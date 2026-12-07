@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "yaml";
+import { checkIcon, type IconSize } from "./icon-check.ts";
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -36,7 +37,7 @@ function files(dir: string): string[] {
 /** Checks the draft output and returns the files for the commit. Throws on anything unexpected. */
 export function draftFiles(dir: string, d: Draft): Map<string, Buffer> {
   if (!ID_RE.test(d.id)) throw new Error(`bad recipe id ${JSON.stringify(d.id)}`);
-  const want = [`icons/${d.id}-128.png`, `icons/${d.id}-512.png`, `recipes/${d.id}.yaml`];
+  const want = [`icons/${d.id}-128.avif`, `icons/${d.id}-512.avif`, `recipes/${d.id}.yaml`];
   const extra = files(dir).filter((f) => !want.includes(f) && f !== "draft.json" && f !== "report.md");
   if (extra.length) throw new Error(`unexpected files in the draft: ${extra.join(", ")}`);
   const out = new Map<string, Buffer>();
@@ -49,9 +50,7 @@ export function draftFiles(dir: string, d: Draft): Map<string, Buffer> {
       const y = parse(data.toString("utf8")) as Record<string, unknown> | null;
       if (!y || typeof y !== "object" || y.id !== d.id) throw new Error(`${f} is not a recipe for ${d.id}`);
     } else {
-      const size = Number(/-(\d+)\.png$/.exec(f)![1]);
-      const png = data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-      if (!png || data.length > 2 * 1024 * 1024 || data.readUInt32BE(16) !== size || data.readUInt32BE(20) !== size) throw new Error(`${f} is not a ${size}x${size} PNG`);
+      checkIcon(data, Number(/-(\d+)\.avif$/.exec(f)![1]) as IconSize, f);
     }
     out.set(f, data);
   }

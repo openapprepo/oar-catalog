@@ -51,13 +51,7 @@ test("the plan keeps shard numbers when rows drop out, and only plans the shards
   assert.equal(one.skipped.length, 0);
 });
 
-const png = (size: number) => {
-  const b = Buffer.alloc(64);
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b);
-  b.writeUInt32BE(size, 16);
-  b.writeUInt32BE(size, 20);
-  return b;
-};
+const avif = (size: number) => readFileSync(join(import.meta.dirname, "fixtures", `icon-${size}.avif`));
 /** A draft directory as tools/draft.ts leaves it. */
 function draftDir(root: string, dirId: string, o: { id?: string; ok?: boolean; error?: string | null; extra?: string } = {}): void {
   const id = o.id ?? dirId;
@@ -67,8 +61,8 @@ function draftDir(root: string, dirId: string, o: { id?: string; ok?: boolean; e
   writeFileSync(join(d, "draft.json"), JSON.stringify({ id, name: id.toUpperCase(), ok: o.ok ?? true, error: o.error ?? null, review: ["category: pick one"], versionSource: "the vendor's feed" }));
   writeFileSync(join(d, "report.md"), `## Recipe check\n\nreport of ${id}\n`);
   writeFileSync(join(d, "recipes", `${id}.yaml`), `id: ${id}\n`);
-  writeFileSync(join(d, "icons", `${id}-512.png`), png(512));
-  writeFileSync(join(d, "icons", `${id}-128.png`), png(128));
+  writeFileSync(join(d, "icons", `${id}-512.avif`), avif(512));
+  writeFileSync(join(d, "icons", `${id}-128.avif`), avif(128));
   if (o.extra) writeFileSync(join(d, o.extra), "#!/bin/sh\n");
 }
 
@@ -84,7 +78,7 @@ test("a shard's drafts: what passed is committed, the rest is named, and one bad
   mkdirSync(join(dir, "odd"));
   writeFileSync(join(dir, "odd", "draft.json"), JSON.stringify({ id: "odd", name: ["not", "text"], ok: true }));
   const c = collect(dir, rows, (id) => id === "known");
-  assert.deepEqual([...c.files.keys()].sort(), ["icons/good-128.png", "icons/good-512.png", "icons/its-real-name-128.png", "icons/its-real-name-512.png", "recipes/good.yaml", "recipes/its-real-name.yaml"]);
+  assert.deepEqual([...c.files.keys()].sort(), ["icons/good-128.avif", "icons/good-512.avif", "icons/its-real-name-128.avif", "icons/its-real-name-512.avif", "recipes/good.yaml", "recipes/its-real-name.yaml"]);
   assert.deepEqual(c.drafted.map((d) => d.draft.id), ["good", "its-real-name"]);
   const why = Object.fromEntries(c.failed.map((f) => [f.name, f.why]));
   assert.match(why.Failed!, /not signed with a Developer ID/);

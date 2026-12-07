@@ -4,7 +4,7 @@
 //   2. read the app itself: bundle ID, version, Developer ID Team ID and vendor, and the icon;
 //   3. add what the Installomator label and the Homebrew cask know (the same draft logic as tools/import-local.ts);
 //   4. run tools/verify.ts on the draft, with the install and uninstall test.
-// Writes <out>/recipes/<id>.yaml, <out>/icons/<id>-512.png and -128.png, <out>/draft.json and <out>/report.md.
+// Writes <out>/recipes/<id>.yaml, <out>/icons/<id>-512.avif and -128.avif, <out>/draft.json and <out>/report.md.
 // Whatever the sources do not settle stays REVIEW, so the pull request cannot be merged before a person finishes it.
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]

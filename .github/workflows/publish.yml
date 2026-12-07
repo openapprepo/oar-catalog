@@ -295,7 +295,7 @@ jobs:
           for f in $files; do cp "$src/$f" .; done
           if [ "$keep" = "yes" ]; then cp "$RUNNER_TEMP/kept/"* .; fi
           mkdir icons
-          find "$src/icons" -maxdepth 1 -type f -name '*.png' -exec cp {} icons/ \;
+          find "$src/icons" -maxdepth 1 -type f -name '*.avif' -exec cp {} icons/ \;
           git add -A
           if git diff --cached --quiet; then
             echo "The branch $branch already has exactly these files."

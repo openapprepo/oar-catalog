@@ -183,11 +183,21 @@ npm ci && npm test && npm run build
 | --- | --- | --- | --- |
 | `catalog.json` | `oar.catalog.v1` | Per app the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label | Anything that shows a list of apps |
 | `recipes.json` | `oar.recipes.v1` | The full recipes, exactly as checked: also where to download an app and how to install and remove it | A tool on a Mac that installs, updates or removes apps |
-| `icons/` | | A 512 and a 128 pixel PNG per app; their SHA-256 is in `catalog.json` | Anything that shows the apps |
+| `icons/` | | A 512 and a 128 pixel AVIF per app; their path, SHA-256 and size are in `catalog.json` (see [Icons](#icons)) | Anything that shows the apps |
 
 Both files carry the same `catalog` name, `sequence` (never goes down), `generated_at` and `expires_at` (14 days after the build). `versions.json` has the sequence of its own build, which is the same or higher: it is renewed more often than the other two. `recipes.json` is a separate file, signed on its own, because a reader of `oar.catalog.v1` refuses unknown fields.
 
 **Size.** Every Mac fetches the whole `recipes.json` again after each change, so it is kept small on purpose: the build fails above 10 MB and `versions.json` is not written above 2 MB. Readers can rely on these limits and refuse anything larger.
+
+### Icons
+
+Every app has two icons, `icons/<id>-512.avif` and `icons/<id>-128.avif`. AVIF keeps them small (about 11 KB at 512 pixels and 3 KB at 128, against 143 KB and 16 KB as PNG) and every current browser shows them. In `catalog.json` each app's `icon` names them: `avif_512`, `sha256_512` and `bytes_512`, and the same for 128.
+
+**Only CI makes icons.** `tools/icon.swift` renders the icon of the real app, as macOS shows it, on a throwaway CI runner and writes it with Apple's AVIF encoder (quality 0.85). The catalog never holds icon bytes that a vendor or a contributor supplied. An icon is encoded once and committed; it is not encoded again on later builds, because an encoder on another macOS version may write different bytes and so a different SHA-256.
+
+**Every icon is checked without decoding it.** `tools/icon-check.ts` reads only the structure of the file, on every pull request and in every build, and refuses anything that is not exactly what `icon.swift` writes: another format, another size, more than 64 KB (512) or 16 KB (128), an image sequence or grid, an ICC profile, a rotation, Exif, XMP or any other extra item, or data outside the file. `npm run build` also fails on a file in `icons/` that no recipe uses.
+
+**What a reader should do before it shows an icon.** Check the signature of `catalog.json`, then the size and SHA-256 of the icon against `bytes_*` and `sha256_*`, and only then hand it to an image decoder, telling the decoder to accept AVIF only. A reader that decodes icons in a separate process without network or file access limits the damage a decoder bug could do.
 
 `versions.json` is added after the build, by `tools/versions.ts` (`npm run versions -- <step>`), in three steps so that the expensive macOS step only runs when a download changed and the step that opens vendor files never has the signing key:
 
@@ -258,7 +268,7 @@ OpenAppRepo is an open-source project. The recipes in this repository are writte
 
 **What the signature means.** The published catalog is signed with the catalog key (ECDSA P-256 and ML-DSA-65, both required). The signature is a basic security measure against a catalog that was modified or injected on the way: a reader that checks it refuses a catalog whose bytes changed, one that is older than the last one it accepted (the sequence never goes down) and one that has expired. The signature proves that the catalog is what this project published. It does not prove that every recipe, or every app a recipe points to, is safe.
 
-**What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json` or `recipes.json`, and the icon hashes in `catalog.json`; otherwise it keeps the last good catalog. A `versions.json` entry should only be used when the reader's own HEAD request of the download shows the same size and Last-Modified. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
+**What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json` or `recipes.json`, and the size and hash of each icon against `catalog.json` before decoding it; otherwise it keeps the last good catalog. A `versions.json` entry should only be used when the reader's own HEAD request of the download shows the same size and Last-Modified. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
 
 **How a change gets in.** Every recipe change goes through a pull request that a maintainer reviews; contributors cannot publish. After a reviewed merge, CI signs and publishes the catalog automatically (built). For now it signs with a temporary development key that is kept as a CI secret of this repository. That is not the final protection: whoever can run a workflow here with that secret can sign. Moving the key to Google Cloud KMS is decided but not built.
 
