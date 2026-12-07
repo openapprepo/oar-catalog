@@ -223,6 +223,6 @@ test("the published public keys are the development key the app is built against
   const doc = JSON.parse(readFileSync(join(ROOT, "keys", "catalog-keys.json"), "utf8"));
   assert.equal(doc.schema, "oar.catalog-keys.v1");
   assert.equal(doc.catalog, "oar");
-  assert.deepEqual(doc.keys.map((k: { kid: string; alg: string }) => [k.kid, k.alg]), [["catalog-oar-dev-ec-20261205", "ecdsa-p256-sha256"], ["catalog-oar-dev-mldsa-20261205", "ml-dsa-65"]]);
+  assert.deepEqual(doc.keys.map((k: { kid: string; alg: string }) => [k.kid, k.alg]), [["catalog-oar-dev-ec-20261207", "ecdsa-p256-sha256"], ["catalog-oar-dev-mldsa-20261207", "ml-dsa-65"]]);
   assert.ok(!JSON.stringify(doc).includes("PRIVATE"));
 });

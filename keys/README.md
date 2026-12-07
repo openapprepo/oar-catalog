@@ -6,7 +6,7 @@
 
 During the beta the catalog is signed on the CI runner itself, which is not secure. The final signing happens in Google Cloud KMS.
 
-The key IDs say so: `catalog-oar-dev-ec-20261205` and `catalog-oar-dev-mldsa-20261205`.
+The key IDs say so: `catalog-oar-dev-ec-20261207` and `catalog-oar-dev-mldsa-20261207`.
 
 - The private half is not in this repository. It is kept as the GitHub Actions secret `CATALOG_DEV_KEY`, and the workflow [`publish.yml`](../.github/workflows/publish.yml) signs with it.
 - A CI secret is not the final protection: anyone who can run a workflow in this repository with that secret can sign a catalog. It is good enough to develop against, and nothing more.
