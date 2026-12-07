@@ -1,0 +1,146 @@
+# The icon release: once a day, and only when the icons changed, a GitHub release "icons-YYYYMMDD" with
+#
+#   all-icons-128.zip, all-icons-512.zip   every icon of the catalog; zip, stored (no compression), fixed order and dates
+#   icons-manifest.json (+ .sig)           per icon id, size, SHA-256, offset and length inside its zip; signed with the
+#                                          catalog key, like catalog.json
+#
+# For mirrors, for clients that ship the icons inside their own build, and for clients that fetch a single icon with one
+# HTTP Range request (offset, length) instead of from the site. Releases are never deleted here, so a client with an
+# older catalog.json (valid for 14 days) still finds its tag. See tools/icon-release.ts for the format.
+#
+# Two jobs, each with only what it needs, as in publish.yml:
+#   build    runs the repository's code and has the key, but a read-only token. Builds and checks dist/ and the release,
+#            stops when the icons are the same as in the newest release or when today's tag exists, and signs the manifest.
+#   release  has the token that may write, but no key, no npm and no code from the repository: it only creates the
+#            release from the files "build" made, with gh.
+name: icons
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: icons
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      changed: ${{ steps.release.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      # The newest icon release and its manifest. None (the first run) or an unreadable one just means: release.
+      - name: Build the release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="icons-$(date -u +%Y%m%d)"
+          out="$RUNNER_TEMP/release"
+          node tools/icon-release.ts build "$out" "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          if curl -fsS -o /dev/null -H "Authorization: Bearer $GITHUB_TOKEN" "$api/releases/tags/$tag"; then
+            echo "::notice::$tag exists already; at most one icon release a day."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          previous=$(curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" "$api/releases?per_page=100" \
+            | jq -r '[.[] | select(.tag_name | test("^icons-[0-9]{8}$"))] | sort_by(.tag_name) | last | .tag_name // empty' || true)
+          if [ -n "$previous" ]; then
+            curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -o "$RUNNER_TEMP/previous.json" \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$previous/icons-manifest.json" || true
+          fi
+          if node tools/icon-release.ts unchanged "$out" "$RUNNER_TEMP/previous.json"; then
+            echo "::notice::The icons are the same as in $previous; no new release."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Only this step sees the secret, and only through its environment: it is never part of a script or a log.
+      - name: Restore the catalog key
+        id: key
+        if: steps.release.outputs.changed == 'true'
+        env:
+          CATALOG_DEV_KEY: ${{ secrets.CATALOG_DEV_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$CATALOG_DEV_KEY" ] || { echo "::error::The secret CATALOG_DEV_KEY is empty; the icon release cannot be signed. See keys/README.md."; exit 1; }
+          umask 077
+          dir="$RUNNER_TEMP/catalog-key"
+          rm -rf "$dir"
+          mkdir -p "$dir/key"
+          printf '%s' "$CATALOG_DEV_KEY" | tr -d '[:space:]' | base64 -d > "$dir/key.tar"
+          tar -xf "$dir/key.tar" -C "$dir/key"
+          rm -f "$dir/key.tar"
+          found=$(find "$dir/key" -type f -name keys.json)
+          if [ "$(printf '%s\n' "$found" | grep -c .)" != "1" ]; then
+            echo "::error::CATALOG_DEV_KEY must be the base64 of a tar of one key directory (see keys/README.md)."
+            exit 1
+          fi
+          echo "dir=$(dirname "$found")" >> "$GITHUB_OUTPUT"
+      - name: Sign
+        if: steps.release.outputs.changed == 'true'
+        env:
+          KEY_DIR: ${{ steps.key.outputs.dir }}
+        run: node tools/sign.ts sign-icons "$KEY_DIR" "$RUNNER_TEMP/release"
+      - name: Remove the catalog key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/catalog-key"
+      # What was signed must be what a reader trusts: the public keys in keys/catalog-keys.json, and nothing else.
+      - name: Check the release
+        if: steps.release.outputs.changed == 'true'
+        run: node tools/icon-release.ts verify "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.release.outputs.changed == 'true'
+        with:
+          name: icon-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 3
+
+  # No checkout, no npm, no code from the repository: only the signed files of the job above, and gh.
+  release:
+    needs: build
+    if: ${{ needs.build.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: icon-release
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          echo "$TAG" | grep -qE '^icons-[0-9]{8}$' || { echo "::error::bad tag $TAG"; exit 1; }
+          cd release
+          for f in all-icons-128.zip all-icons-512.zip icons-manifest.json icons-manifest.json.sig; do
+            [ -s "$f" ] || { echo "::error::$f is missing; nothing was released."; exit 1; }
+          done
+          [ "$(ls | wc -l)" = "4" ] || { echo "::error::the artifact holds other files; nothing was released."; exit 1; }
+          [ "$(jq -er .tag icons-manifest.json)" = "$TAG" ] || { echo "::error::the manifest is not for $TAG."; exit 1; }
+          # Never "latest": readers fetch the catalog from releases/latest/download/. The assets go with the create
+          # call, so gh uploads them while the release is still a draft (needed once releases are immutable).
+          gh release create "$TAG" all-icons-128.zip all-icons-512.zip icons-manifest.json icons-manifest.json.sig \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Icons $TAG" --latest=false \
+            --notes "Every icon of the catalog, as of this day. icons-manifest.json (signed like catalog.json) names each icon's id, size, SHA-256 and where its bytes are in its zip (offset, length). See tools/icon-release.ts."

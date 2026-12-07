@@ -4,11 +4,13 @@
 //   node tools/sign.ts keygen <key-dir> dev   the same, with "dev" in the key IDs (a throw-away key)
 //   node tools/sign.ts sign <key-dir>     signs dist/catalog.json and dist/recipes.json (.sig next to each) and copies catalog-keys.json;
 //                                         also signs dist/versions.json when tools/versions.ts made one
+//   node tools/sign.ts sign-icons <key-dir> <release-dir>   signs icons-manifest.json of an icon release (tools/icon-release.ts)
 //
 // The .sig file has the same form as every other signed file in OpenAppRepo (oar.signature.v1). Keep <key-dir> outside this repository.
-import { createPrivateKey, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
+import { createPrivateKey, createPublicKey, generateKeyPairSync, type KeyObject, sign } from "node:crypto";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { checkRelease, MANIFEST } from "./icon-release.ts";
 import { checkVersionsIn, VERSIONS_FILE } from "./versions.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -65,6 +67,27 @@ export const SIGNED_FILES = ["catalog.json", "recipes.json"] as const;
  */
 export const OPTIONAL_SIGNED_FILES = [VERSIONS_FILE] as const;
 
+function writeSignature(file: string, data: Buffer, index: KeyIndex, ec: KeyObject, pq: KeyObject): void {
+  const sig = {
+    schema: "oar.signature.v1",
+    signatures: [
+      { alg: "ecdsa-p256-sha256", kid: index.ecdsa.kid, sig: sign("sha256", data, { key: ec, dsaEncoding: "der" }).toString("base64") },
+      { alg: "ml-dsa-65", kid: index.mldsa.kid, sig: sign(null, data, pq).toString("base64") },
+    ],
+  };
+  writeFileSync(`${file}.sig`, JSON.stringify(sig, null, 2) + "\n");
+}
+
+/** Signs icons-manifest.json of an icon release, only after the whole release checks out (checkRelease). */
+export function signIconRelease(dir: string, release: string): void {
+  const index = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")) as KeyIndex;
+  const manifest = checkRelease(release);
+  if (manifest.catalog !== index.catalog) throw new Error(`${MANIFEST} is for "${manifest.catalog}", the key for "${index.catalog}"`);
+  const file = join(release, MANIFEST);
+  writeSignature(file, readFileSync(file), index, createPrivateKey(readFileSync(join(dir, index.ecdsa.file))), createPrivateKey(readFileSync(join(dir, index.mldsa.file))));
+  console.log(`${MANIFEST}.sig written`);
+}
+
 export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
   const index = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")) as KeyIndex;
   const ec = createPrivateKey(readFileSync(join(dir, index.ecdsa.file)));
@@ -77,14 +100,7 @@ export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
     const data = readFileSync(file);
     const catalog = (JSON.parse(data.toString("utf8")) as { catalog: string }).catalog;
     if (catalog !== index.catalog) throw new Error(`dist/${name} is for "${catalog}", the key for "${index.catalog}"`);
-    const sig = {
-      schema: "oar.signature.v1",
-      signatures: [
-        { alg: "ecdsa-p256-sha256", kid: index.ecdsa.kid, sig: sign("sha256", data, { key: ec, dsaEncoding: "der" }).toString("base64") },
-        { alg: "ml-dsa-65", kid: index.mldsa.kid, sig: sign(null, data, pq).toString("base64") },
-      ],
-    };
-    writeFileSync(`${file}.sig`, JSON.stringify(sig, null, 2) + "\n");
+    writeSignature(file, data, index, ec, pq);
     console.log(`dist/${name}.sig written`);
   }
   copyFileSync(join(dir, "catalog-keys.json"), join(dist, "catalog-keys.json"));
@@ -92,10 +108,11 @@ export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
 
 if (import.meta.main) {
   const [cmd, dir, label] = process.argv.slice(2);
-  if (!dir || (cmd !== "keygen" && cmd !== "sign")) {
-    console.error("usage: node tools/sign.ts keygen|sign <key-dir>");
+  if (!dir || (cmd !== "keygen" && cmd !== "sign" && cmd !== "sign-icons") || (cmd === "sign-icons" && !label)) {
+    console.error("usage: node tools/sign.ts keygen|sign <key-dir> | sign-icons <key-dir> <release-dir>");
     process.exit(2);
   }
   if (cmd === "keygen") keygen(resolve(dir), "oar", label ?? "");
+  else if (cmd === "sign-icons") signIconRelease(resolve(dir), resolve(label));
   else signCatalog(resolve(dir));
 }
