@@ -2,6 +2,7 @@
 // both (and versions.json when it was assembled), and the signature check refuses anything a reader must refuse. Every test makes its own throw-away key in a
 // temporary directory; the real catalog key is never used here.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -51,7 +52,16 @@ test("a build writes recipes.json next to catalog.json, with the same sequence a
     assert.deepEqual(checkRecipe(`${r.id}.yaml`, r), r);
     assert.ok(r.install && r.uninstall, `${r.id}: install and uninstall`);
   }
-  for (const a of catalog.apps) for (const size of [512, 128]) assert.ok(existsSync(join(dist, a.icon[`png_${size}`])), a.icon[`png_${size}`]);
+  for (const a of catalog.apps) {
+    for (const size of [512, 128]) {
+      const file = join(dist, a.icon[`avif_${size}`]);
+      assert.ok(existsSync(file), a.icon[`avif_${size}`]);
+      const data = readFileSync(file);
+      assert.equal(a.icon[`bytes_${size}`], data.length, `${a.id}: bytes_${size}`);
+      assert.equal(a.icon[`sha256_${size}`], createHash("sha256").update(data).digest("hex"), `${a.id}: sha256_${size}`);
+    }
+    assert.deepEqual(Object.keys(a.icon).sort(), ["avif_128", "avif_512", "bytes_128", "bytes_512", "sha256_128", "sha256_512"]);
+  }
 });
 
 test("signing covers catalog.json and recipes.json, and the check accepts both", () => {

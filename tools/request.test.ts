@@ -63,20 +63,14 @@ test("precheck: reject what cannot work", async () => {
 });
 
 test("only the expected draft files become a pull request", () => {
-  const png = (size: number) => {
-    const b = Buffer.alloc(33);
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b);
-    b.writeUInt32BE(size, 16);
-    b.writeUInt32BE(size, 20);
-    return b;
-  };
+  const avif = (size: number) => readFileSync(join(import.meta.dirname, "fixtures", `icon-${size}.avif`));
   const make = () => {
     const dir = mkdtempSync(join(tmpdir(), "draft-"));
     mkdirSync(join(dir, "recipes"));
     mkdirSync(join(dir, "icons"));
     writeFileSync(join(dir, "recipes/x-app.yaml"), "id: x-app\nname: X\n");
-    writeFileSync(join(dir, "icons/x-app-512.png"), png(512));
-    writeFileSync(join(dir, "icons/x-app-128.png"), png(128));
+    writeFileSync(join(dir, "icons/x-app-512.avif"), avif(512));
+    writeFileSync(join(dir, "icons/x-app-128.avif"), avif(128));
     writeFileSync(join(dir, "draft.json"), "{}");
     return dir;
   };
@@ -86,8 +80,14 @@ test("only the expected draft files become a pull request", () => {
   writeFileSync(join(extra, "recipes/other.yaml"), "id: other\n");
   assert.throws(() => draftFiles(extra, d), /unexpected files/);
   const wrongSize = make();
-  writeFileSync(join(wrongSize, "icons/x-app-128.png"), png(64));
+  writeFileSync(join(wrongSize, "icons/x-app-128.avif"), avif(512));
   assert.throws(() => draftFiles(wrongSize, d), /128x128/);
+  const png = make();
+  writeFileSync(join(png, "icons/x-app-512.png"), Buffer.from("89504e470d0a1a0a", "hex"));
+  assert.throws(() => draftFiles(png, d), /unexpected files/);
+  const notAvif = make();
+  writeFileSync(join(notAvif, "icons/x-app-512.avif"), Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"));
+  assert.throws(() => draftFiles(notAvif, d), /x-app-512\.avif/);
   assert.throws(() => draftFiles(make(), { ...d, id: "../x" }), /bad recipe id/);
   const otherId = make();
   writeFileSync(join(otherId, "recipes/x-app.yaml"), "id: y-app\n");

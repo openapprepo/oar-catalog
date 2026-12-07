@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
+import { checkIcon, type IconSize } from "./icon-check.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -24,6 +25,9 @@ export interface BuildOptions {
   days?: number;
   now?: Date;
 }
+
+/** Every app has an AVIF icon in both sizes (tools/icon-check.ts). */
+export const ICON_SIZES: readonly IconSize[] = [512, 128];
 
 /** Readers may refuse a recipes.json larger than this, so none is built. */
 export const MAX_RECIPES_BYTES = 10 * 1024 * 1024;
@@ -44,17 +48,23 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
       if (bundleIds.has(r.bundle_id) && !r.shares_bundle_id_with?.length) throw new Error(`${f}: bundle_id ${r.bundle_id} is already used by another recipe`);
       bundleIds.add(r.bundle_id);
       recipes.push(r);
-      const icon: Record<string, string> = {};
-      for (const size of [512, 128]) {
-        const name = `${r.id}-${size}.png`;
+      const icon: Record<string, string | number> = {};
+      for (const size of ICON_SIZES) {
+        const name = `${r.id}-${size}.avif`;
         const data = readFileSync(join(ROOT, "icons", name));
-        if (data.readUInt32BE(16) !== size || data.readUInt32BE(20) !== size) throw new Error(`icons/${name}: not ${size}x${size}`);
+        checkIcon(data, size, `icons/${name}`);
         copyFileSync(join(ROOT, "icons", name), join(dist, "icons", name));
-        icon[`png_${size}`] = `icons/${name}`;
+        icon[`avif_${size}`] = `icons/${name}`;
         icon[`sha256_${size}`] = sha256(data);
+        icon[`bytes_${size}`] = data.length;
       }
       return { id: r.id, name: r.name, vendor: r.vendor, bundle_id: r.bundle_id, team_id: r.team_id, category: r.category, labels: { installomator: r.sources.installomator }, icon };
     });
+
+  // Every file in icons/ belongs to a recipe: no leftovers, nothing that rides along unchecked.
+  const expected = new Set(apps.flatMap((a) => ICON_SIZES.map((size) => `${a.id}-${size}.avif`)));
+  const stray = readdirSync(join(ROOT, "icons")).filter((f) => !expected.has(f));
+  if (stray.length) throw new Error(`icons/ holds files no recipe uses: ${stray.join(", ")}`);
 
   const head = {
     catalog,

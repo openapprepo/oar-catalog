@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { checkIcon } from "./icon-check.ts";
 import { draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
@@ -17,11 +18,7 @@ test("every recipe fits the format, is unique and has a 512 and a 128 icon", () 
     const r = checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8")));
     assert.ok(!bundles.has(r.bundle_id), `${f}: duplicate bundle_id`);
     bundles.add(r.bundle_id);
-    for (const size of [512, 128]) {
-      const png = readFileSync(join(ROOT, "icons", `${r.id}-${size}.png`));
-      assert.equal(png.readUInt32BE(16), size, `${r.id}-${size}.png width`);
-      assert.equal(png.readUInt32BE(20), size, `${r.id}-${size}.png height`);
-    }
+    for (const size of [512, 128] as const) checkIcon(readFileSync(join(ROOT, "icons", `${r.id}-${size}.avif`)), size, `${r.id}-${size}.avif`);
   }
   assert.ok(bundles.size > 0);
 });

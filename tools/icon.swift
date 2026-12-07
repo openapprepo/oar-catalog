@@ -1,6 +1,13 @@
-// Renders the icon of an app bundle to PNG files, as macOS itself shows it (icns or asset catalog).
-// Usage: swift tools/icon.swift <App.app> <out-prefix>   ->  <out-prefix>-512.png and <out-prefix>-128.png
+// Renders the icon of an app bundle as macOS itself shows it (icns or asset catalog) and writes it as AVIF.
+// Usage: swift tools/icon.swift <App.app> <out-prefix>   ->  <out-prefix>-512.avif and <out-prefix>-128.avif
+// CI runs this on a throwaway runner. The catalog never holds icon bytes that a vendor or a contributor supplied,
+// only what Apple's encoder writes here. The encoder adds no Exif or XMP; tools/icon-check.ts refuses any file with
+// more than the image, its alpha and their properties.
 import AppKit
+import ImageIO
+
+/// Quality 0.85: about 11 KB at 512 px and 3 KB at 128 px, with no visible loss (README, "Icons").
+let quality = 0.85
 
 let args = CommandLine.arguments
 guard args.count == 3 else {
@@ -17,6 +24,10 @@ for size in [512, 128] {
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     icon.draw(in: NSRect(x: 0, y: 0, width: size, height: size))
     NSGraphicsContext.restoreGraphicsState()
-    guard let png = rep.representation(using: .png, properties: [:]) else { exit(1) }
-    try png.write(to: URL(fileURLWithPath: "\(args[2])-\(size).png"))
+    let data = NSMutableData()
+    guard let image = rep.cgImage,
+          let dest = CGImageDestinationCreateWithData(data, "public.avif" as CFString, 1, nil) else { exit(1) }
+    CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+    guard CGImageDestinationFinalize(dest) else { exit(1) }
+    try (data as Data).write(to: URL(fileURLWithPath: "\(args[2])-\(size).avif"))
 }
