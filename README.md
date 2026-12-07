@@ -237,7 +237,7 @@ It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly o
 
 The signed files go to two places, each chosen for how often its files change and how they are read.
 
-**A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe or an icon changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). So the list of releases is the history of the catalog, and a release never changes once it is made. Readers use the latest release through a fixed URL:
+**A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe or an icon changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). Its tag is `catalog-<sequence>`. Releases in this repository are immutable: a release is created as a draft, gets its assets, and is only then published, after which its assets and tag can no longer change. A release can still be deleted, but its tag is never used again. A catalog is never withdrawn by deleting its release: a reader refuses a sequence lower than the one it already has, so a mistake is corrected by publishing a new catalog with a higher sequence. So the list of releases is the history of the catalog. Readers use the latest release through a fixed URL:
 
 | What | URL |
 | --- | --- |
@@ -249,13 +249,13 @@ The signed files go to two places, each chosen for how often its files change an
 
 These URLs redirect twice: first to the same file under the release's own tag (`releases/download/<tag>/<file>`), then to a signed, short-lived URL on `release-assets.githubusercontent.com`. A reader must follow redirects, over HTTPS only and to these two hosts only. A conditional GET (`If-None-Match` with the `ETag` it got last time) passes through the redirects and is answered with `304 Not Modified` when nothing changed. Only catalog releases are ever marked latest; any other release in this repository is made with "latest" turned off.
 
-**GitHub Pages for what changes often or is fetched one by one.** `versions.json` and `versions.json.sig` are renewed every 6 hours, and the icons are fetched one at a time, only the ones a reader shows. Both are served by Pages:
+**GitHub Pages for what changes often or is fetched one by one.** `versions.json` and `versions.json.sig` are renewed every 6 hours, and the icons are fetched one at a time, only the ones a reader shows. Both are served by Pages, deployed from an Actions artifact (no branch), on the domain `openapprepo.com`:
 
 | What | URL |
 | --- | --- |
-| Versions of apps whose vendor publishes none | `https://openapprepo.github.io/oar-catalog/versions.json` |
-| Their signature | `https://openapprepo.github.io/oar-catalog/versions.json.sig` |
-| Icons | `https://openapprepo.github.io/oar-catalog/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
+| Versions of apps whose vendor publishes none | `https://openapprepo.com/versions.json` |
+| Their signature | `https://openapprepo.com/versions.json.sig` |
+| Icons | `https://openapprepo.com/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
 
 Pages serves only these files. An icon carries no signature of its own: its SHA-256 and size are in the signed `catalog.json`, so a reader checks the icon against that before it decodes it (see [Icons](#icons)). The site is replaced as a whole on every run; right after an icon changed, a reader can briefly hold a `catalog.json` that does not match the icon on Pages yet (or the other way round), refuses the icon and tries again later.
 
