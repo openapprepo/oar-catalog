@@ -252,9 +252,10 @@ export type LinkFn = (r: Recipe) => Promise<string>;
 
 /**
  * The body of a vendor's page, for version_from page. Follows redirects itself so every hop is https, and stops
- * reading at MAX_PAGE. `fetch` is injected so the tests need no network.
+ * reading at MAX_PAGE. With `stopAt`, a redirect to a URL it accepts ends there, without fetching that URL: then
+ * finalUrl is that URL and the body is empty. `fetch` is injected so the tests need no network.
  */
-export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<{ finalUrl: string; body: string }> {
+export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean } = {}): Promise<{ finalUrl: string; body: string }> {
   const fetchFn = o.fetch ?? fetch;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
@@ -265,6 +266,7 @@ export async function page(url: string, o: { fetch?: typeof fetch; timeout?: num
       await res.body?.cancel();
       if (!to) throw new Error(`page: HTTP ${res.status} without a Location`);
       cur = new URL(to, cur).href;
+      if (cur.startsWith("https://") && o.stopAt?.(cur)) return { finalUrl: cur, body: "" };
       continue;
     }
     if (!res.ok) throw new Error(`page: HTTP ${res.status}`);
@@ -283,12 +285,15 @@ export async function page(url: string, o: { fetch?: typeof fetch; timeout?: num
 /**
  * The LinkFn of the real world: the fixed URL, or what the vendor's page says. A page names either the link itself
  * (the first one that fits the recipe's pattern) or, with a `version` mark, only the version: then the link is the
- * pattern with the highest version on the page filled in.
+ * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
+ * pattern gives that link: the file itself is never fetched.
  */
 export async function currentLink(r: Recipe, o: { fetch?: typeof fetch } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
-  const p = await page(vf.url, o);
+  const fits = (u: string) => fitsPattern(r.install.download!, u);
+  const p = await page(vf.url, { ...o, stopAt: fits });
+  if (fits(p.finalUrl)) return p.finalUrl;
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
