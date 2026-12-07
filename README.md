@@ -271,4 +271,4 @@ To report a vulnerability or a malicious recipe, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-The licence of the OpenAppRepo repositories is not decided yet. The projects whose data this catalog starts from are credited in [NOTICE](NOTICE).
+This repository, code and recipe data alike, is licensed under the [Apache License 2.0](LICENSE). Database rights in the recipe data are licensed under the same terms, and the app icons are not covered; see [NOTICE](NOTICE), which also credits the projects whose data this catalog starts from. Keep the NOTICE when you reuse the recipes.
