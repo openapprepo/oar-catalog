@@ -1,4 +1,5 @@
-# Step 1: fast check on every pull request and on main. Recipe format, icons, importer and build; no downloads.
+# Step 1: fast check on every pull request and on main. Recipe format, icons, importer and build; no app downloads.
+# The description check reads only the public Homebrew cask data, to refuse descriptions copied from it.
 name: check
 
 on:
@@ -23,3 +24,4 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
+      - run: node tools/descriptions.ts
