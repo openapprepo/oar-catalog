@@ -233,18 +233,35 @@ It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly o
 
 ### Where the catalog is published
 
-The signed files are committed to the branch [`published`](https://github.com/openapprepo/oar-catalog/tree/published) of this repository. That branch holds `catalog.json`, `catalog.json.sig`, `recipes.json`, `recipes.json.sig`, `versions.json`, `versions.json.sig`, `catalog-keys.json` and `icons/`, and nothing else; every publish is one commit on top, so its history is the history of the catalog.
+> **Changing.** The catalog moves from the branch `published` to GitHub Releases and GitHub Pages of this repository, as described below. Until every reader has switched, the workflow keeps writing the branch as well; then the branch is removed.
+
+The signed files go to two places, each chosen for how often its files change and how they are read.
+
+**A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe or an icon changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). So the list of releases is the history of the catalog, and a release never changes once it is made. Readers use the latest release through a fixed URL:
 
 | What | URL |
 | --- | --- |
-| Recipes | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/recipes.json` |
-| Their signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/recipes.json.sig` |
-| Versions of apps whose vendor publishes none | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/versions.json` |
-| Their signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/versions.json.sig` |
-| App list | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/catalog.json` |
-| Its signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/catalog.json.sig` |
+| Recipes | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json` |
+| Their signature | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json.sig` |
+| App list | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json` |
+| Its signature | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json.sig` |
+| Public keys, for convenience | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog-keys.json` |
 
-While this repository is private, these URLs need a GitHub token that may read it. Always fetch a file together with its `.sig` and check the signature against public keys you already have: the `catalog-keys.json` on the branch is there for convenience and proves nothing by itself.
+These URLs redirect twice: first to the same file under the release's own tag (`releases/download/<tag>/<file>`), then to a signed, short-lived URL on `release-assets.githubusercontent.com`. A reader must follow redirects, over HTTPS only and to these two hosts only. A conditional GET (`If-None-Match` with the `ETag` it got last time) passes through the redirects and is answered with `304 Not Modified` when nothing changed. Only catalog releases are ever marked latest; any other release in this repository is made with "latest" turned off.
+
+**GitHub Pages for what changes often or is fetched one by one.** `versions.json` and `versions.json.sig` are renewed every 6 hours, and the icons are fetched one at a time, only the ones a reader shows. Both are served by Pages:
+
+| What | URL |
+| --- | --- |
+| Versions of apps whose vendor publishes none | `https://openapprepo.github.io/oar-catalog/versions.json` |
+| Their signature | `https://openapprepo.github.io/oar-catalog/versions.json.sig` |
+| Icons | `https://openapprepo.github.io/oar-catalog/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
+
+Pages serves only these files. An icon carries no signature of its own: its SHA-256 and size are in the signed `catalog.json`, so a reader checks the icon against that before it decodes it (see [Icons](#icons)). The site is replaced as a whole on every run; right after an icon changed, a reader can briefly hold a `catalog.json` that does not match the icon on Pages yet (or the other way round), refuses the icon and tries again later.
+
+**What stays the same.** Everything is built and signed in the job that has the key, from `main` only, in the environment `catalog-signing`; the job that opens vendor files has no secrets; `npm run check-signature` runs before anything is published; and the job that publishes has no key and runs no code from this repository. The sequence never goes down: before it makes a release the workflow compares with the latest release, and before it deploys Pages with the `versions.json` on Pages, and it publishes nothing when either is newer than its own build. When it cannot read what is published (as opposed to: nothing is published yet), it publishes nothing.
+
+**Readers.** Always fetch a file together with its `.sig` and check the signature against public keys you already have: the `catalog-keys.json` in a release is there for convenience and proves nothing by itself. A reader that refuses a sequence lower than the last one it accepted can switch from the branch to the release without losing anything: the first release carries a sequence at least as high as the last commit on the branch.
 
 ### Signing by hand
 
