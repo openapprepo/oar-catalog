@@ -238,6 +238,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      deployments: read
     outputs:
       pages: ${{ steps.decide.outputs.pages }}
     env:
@@ -275,25 +276,23 @@ jobs:
           newest=0
           base=""
 
-          # 1. The latest release. None yet (404) is fine; anything else that is not a catalog release stops here,
-          #    because then it is unknown what is published.
-          code=$(curl -sS -o "$cur/latest.json" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/latest")
-          if [ "$code" = "200" ]; then
-            tag=$(jq -er '.tag_name' "$cur/latest.json")
-            echo "$tag" | grep -qE '^catalog-[0-9]{1,15}$' || { echo "::error::The latest release ($tag) is not a catalog release; nothing was published."; exit 1; }
+          # 1. The newest catalog release (tag catalog-<sequence>), looked up by its tag and not as "latest": another
+          #    release in this repository that took "latest" must not stop the catalog. Not being able to list the
+          #    releases stops here, because then it is unknown what is published.
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select((.draft | not) and (.tag_name | test("^catalog-[0-9]{1,15}$"))) | .tag_name')
+          tag=$(printf '%s\n' $tags | sed -n 's/^catalog-//p' | sort -n | tail -n 1)
+          if [ -n "$tag" ]; then
+            tag="catalog-$tag"
             for f in $CATALOG_FILES; do
               curl -fsSL --retry 3 -o "$cur/release/$f" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f"
             done
             [ "catalog-$(seqof "$cur/release/recipes.json")" = "$tag" ] || { echo "::error::The release $tag holds another sequence; nothing was published."; exit 1; }
             newest=$(seqof "$cur/release/recipes.json")
             base="$cur/release"
-            echo "Latest release: $tag."
-          elif [ "$code" = "404" ]; then
-            echo "No release yet."
+            echo "Newest catalog release: $tag."
           else
-            echo "::error::Could not read the latest release (HTTP $code); nothing was published."
-            exit 1
+            echo "No catalog release yet."
           fi
 
           # 2. The branch "published" (transition). The token stays in the environment: git asks this helper for it, it
@@ -320,17 +319,24 @@ jobs:
             exit 1
           fi
 
-          # 3. versions.json on Pages. None (404) is fine. When Pages cannot be read, the branch and the release still go
-          #    ahead but Pages is not deployed: it is unknown whether that would put an older versions.json back. Pages
-          #    is behind a CDN that may serve a copy up to 10 minutes old; the branch and the release above are exact.
+          # 3. versions.json on Pages. Never deployed yet (no deployment in the environment github-pages): nothing to
+          #    compare with. Otherwise it must be readable, or 404; when it cannot be read, the branch and the release
+          #    still go ahead but Pages is not deployed (it is unknown whether that would put an older versions.json
+          #    back) and the job fails at the end, so this never goes unnoticed. Pages is behind a CDN that may serve a
+          #    copy up to 10 minutes old; the branch and the release above are exact.
           pages=yes
-          code=$(curl -sS -o "$cur/pages-versions.json" -w '%{http_code}' "$PAGES_URL/versions.json") || code=error
-          if [ "$code" = "200" ]; then
-            n=$(seqof "$cur/pages-versions.json") || { echo "::warning::versions.json on Pages has no sequence."; n=0; }
-            [ "$n" -le "$newest" ] || newest=$n
-          elif [ "$code" != "404" ]; then
-            echo "::warning::Could not read versions.json on Pages ($code): Pages is not deployed this time."
-            pages=no
+          deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq 'length')
+          if [ "$deployed" != "0" ]; then
+            code=$(curl -sS -o "$cur/pages-versions.json" -w '%{http_code}' "$PAGES_URL/versions.json") || code=error
+            if [ "$code" = "200" ]; then
+              n=$(seqof "$cur/pages-versions.json") || { echo "::warning::versions.json on Pages has no sequence."; n=0; }
+              [ "$n" -le "$newest" ] || newest=$n
+            elif [ "$code" != "404" ]; then
+              echo "::warning::Could not read versions.json on Pages ($code): Pages is not deployed this time."
+              pages=no
+            fi
+          else
+            echo "Pages has never been deployed."
           fi
 
           # The sequence never goes down: re-running this job of an old run must not put an older catalog back, nor an
@@ -412,6 +418,12 @@ jobs:
             -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$tag")
           if [ "$code" = "200" ]; then
             echo "The release $tag exists already."
+            # The newest catalog release is always the one readers get through releases/latest. This stays editable on
+            # an immutable release and puts it back when another release took "latest".
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2> /dev/null || true)" != "$tag" ]; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --latest
+              echo "Marked $tag as latest again."
+            fi
           elif [ "$code" = "404" ]; then
             for id in $(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id"); do
               echo "Removing the unfinished draft $id of $tag."
@@ -452,6 +464,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/site
           retention-days: 3
+      - name: Pages was not deployed
+        if: steps.decide.outputs.pages != 'yes'
+        run: |
+          echo "::error::versions.json on $PAGES_URL could not be read, so Pages was not deployed (the branch and the release were)."
+          exit 1
 
   # Replaces the Pages site with the artifact of "publish". Pages is set to deploy from GitHub Actions, and the
   # environment github-pages only deploys from main.
