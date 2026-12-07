@@ -32,7 +32,8 @@ export type VersionFrom =
   | { type: "redirect" }
   | { type: "catalog" }
   /**
-   * `url` is the vendor's page that names the current download; only this repository's CI reads it. Without `version`
+   * `url` is the vendor's page that names the current download, or a "latest" link that redirects to it; only this
+   * repository's CI reads it. A redirect to a link that fits install.download is that link. Otherwise, without `version`
    * the page names the link itself. With it the page names only the version: `version` is the text around it, with one
    * "*" where the version is ("LightBurn-v*"), and the link is install.download with that version in every "*".
    */

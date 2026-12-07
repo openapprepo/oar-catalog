@@ -156,6 +156,44 @@ test("a page is read over https only, through its redirects, and not beyond its 
   assert.equal(await currentLink(fixed, { fetch: respond({}) }), "https://example.com/App.dmg");
 });
 
+test("a \"latest\" link that redirects to a link that fits gives that link, without fetching the file", async () => {
+  const fetched: string[] = [];
+  const respond = (routes: Record<string, () => Response>) =>
+    (async (url: string | URL | Request) => {
+      fetched.push(String(url));
+      const route = routes[String(url)];
+      if (!route) throw new Error(`fetched ${url}`);
+      return route();
+    }) as typeof fetch;
+  const latest = "https://example.com/download/latest";
+  const r = good();
+  r.install.version_from = { type: "page", url: latest };
+  const redirecting = checkRecipe("x-app.yaml", r);
+  // Through more than one hop; the file at the end is never asked for.
+  const hops = respond({
+    [latest]: () => new Response(null, { status: 302, headers: { location: "/get?os=mac" } }),
+    "https://example.com/get?os=mac": () => new Response(null, { status: 302, headers: { location: LINK } }),
+  });
+  assert.equal(await currentLink(redirecting, { fetch: hops }), LINK);
+  assert.deepEqual(fetched, [latest, "https://example.com/get?os=mac"]);
+  assert.deepEqual(await page(latest, { fetch: hops, stopAt: (u) => u === LINK }), { finalUrl: LINK, body: "" });
+  // A redirect elsewhere is followed and read as a page, as before: no fit there means no link.
+  const elsewhere = respond({
+    [latest]: () => new Response(null, { status: 302, headers: { location: "https://cdn.example.com/releases/4.2/App-4.2.1.pkg" } }),
+    "https://cdn.example.com/releases/4.2/App-4.2.1.pkg": () => new Response("binary"),
+  });
+  await assert.rejects(currentLink(redirecting, { fetch: elsewhere }), /no link on .* fits/);
+  // Another server is never taken, even with the same path.
+  const otherHost = respond({
+    [latest]: () => new Response(null, { status: 302, headers: { location: "https://evil.example/releases/4.2/App-4.2.1.dmg" } }),
+    "https://evil.example/releases/4.2/App-4.2.1.dmg": () => new Response("binary"),
+  });
+  await assert.rejects(currentLink(redirecting, { fetch: otherHost }), /no link on .* fits/);
+  // Over http the redirect is refused before anything is matched.
+  const plain = respond({ [latest]: () => new Response(null, { status: 302, headers: { location: "http://cdn.example.com/releases/4.2/App-4.2.1.dmg" } }) });
+  await assert.rejects(currentLink(redirecting, { fetch: plain }), /non-https/);
+});
+
 test("a page that names only the version: the highest one at the mark, filled into the pattern", async () => {
   const listing = `<a href="LightBurn-v1.7.08/">LightBurn-v1.7.08/</a> <a href="LightBurn-v2.0.05/">LightBurn-v2.0.05/</a> <a href="LightBurn-v2.0.5-RC1/">x</a> <a href="LightBurn-v1.10.0/">LightBurn-v1.10.0/</a>`;
   assert.equal(findVersion(listing, "LightBurn-v*"), "2.0.05");
