@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>OAR Catalog: recent changes</title>
+<link rel="stylesheet" href="site.css">
+<script src="changes.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>OAR Catalog</h1>
+  <p>An open catalog of macOS apps: how to find, check, install, update and remove them. This page lists the last 100 changes: apps added to the catalog, apps removed, and new versions.</p>
+  <nav>
+    <a href="https://github.com/openapprepo/oar-catalog">Repository</a>
+    <a href="https://github.com/openapprepo/oar-catalog/releases/latest">Latest catalog release</a>
+    <a href="versions.json">versions.json</a>
+  </nav>
+</header>
+<main>
+  <p id="status">Loading…</p>
+  <ol id="changes"></ol>
+  <p class="note">New versions are listed only for the apps in <code>versions.json</code>, whose vendor publishes the version nowhere a Mac can read it. For every other app a reader asks the vendor itself, so the catalog does not see those versions. This list is for people and is not signed: software should use the signed <code>catalog.json</code>, <code>recipes.json</code> and <code>versions.json</code>.</p>
+</main>
+<noscript><p>This list needs JavaScript; the data is in <a href="changes.json">changes.json</a>.</p></noscript>
+</body>
+</html>
