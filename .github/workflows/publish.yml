@@ -108,7 +108,9 @@ jobs:
   extract:
     needs: plan
     if: needs.plan.outputs.todo != ''
-    runs-on: macos-26
+    # macos-15, not macos-26: this job only checks downloads (hdiutil, codesign, spctl) and reads their version, which
+    # macos-15 does the same way, and it has far more hosted runners. Jobs that render icons stay on macos-26.
+    runs-on: macos-15
     timeout-minutes: 45
     permissions:
       contents: read
