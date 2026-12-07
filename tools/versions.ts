@@ -202,20 +202,23 @@ export async function head(url: string, o: { userAgent?: string; fetch?: typeof 
 }
 
 type HeadFn = (url: string) => Promise<Head>;
-/** The SHA-256 of the file behind `url`, read up to `size` bytes and no further; anything else is an error. */
-export type HashFn = (url: string, size: number) => Promise<string>;
+/** The SHA-256 of the file behind `url`, read up to `size` bytes and no further, and the Last-Modified it came with. */
+export type HashFn = (url: string, size: number) => Promise<{ sha256: string; lastModified: string }>;
+/** How long plan may spend hashing in all; what is left after that goes to the macOS step as before. */
+const HASH_BUDGET = 15 * 60_000;
 
 /**
  * Downloads `url` only to hash it: nothing is written to disk or parsed. Follows redirects itself so every hop is
  * https, asks for the file as it is (like head), and stops as soon as the body is larger than `size`. A body of another
- * length is an error, so a hash is only ever returned for a file of exactly the size the entry names.
+ * length is an error, so a hash is only ever returned for a file of exactly the size the entry names. The Last-Modified
+ * returned is the one of this response, so it belongs to the bytes that were hashed.
  */
-export async function sha256Of(url: string, size: number, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<string> {
+export async function sha256Of(url: string, size: number, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<{ sha256: string; lastModified: string }> {
   const fetchFn = o.fetch ?? fetch;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
     if (!cur.startsWith("https://")) throw new Error(hop ? "hash: redirected to a non-https URL" : "hash: not an https URL");
-    const res = await fetchFn(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 15 * 60_000) });
+    const res = await fetchFn(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 5 * 60_000) });
     if (res.status >= 300 && res.status < 400) {
       const to = res.headers.get("location");
       await res.body?.cancel();
@@ -224,6 +227,11 @@ export async function sha256Of(url: string, size: number, o: { fetch?: typeof fe
       continue;
     }
     if (!res.ok) throw new Error(`hash: HTTP ${res.status}`);
+    const modified = new Date(res.headers.get("last-modified") ?? "");
+    if (Number.isNaN(modified.getTime())) {
+      await res.body?.cancel();
+      throw new Error("hash: no Last-Modified");
+    }
     const hash = createHash("sha256");
     let got = 0;
     for await (const chunk of res.body ?? []) {
@@ -235,7 +243,7 @@ export async function sha256Of(url: string, size: number, o: { fetch?: typeof fe
       hash.update(chunk);
     }
     if (got !== size) throw new Error("hash: the file is smaller than the entry says");
-    return hash.digest("hex");
+    return { sha256: hash.digest("hex"), lastModified: iso(modified) };
   }
   throw new Error("hash: more than 10 redirects");
 }
@@ -304,10 +312,13 @@ export interface Plan {
  * Which entries of `previous` (the published versions.json, untrusted and possibly missing or broken) still describe
  * the file behind the download, and which recipes need the macOS step. A HEAD that fails gives neither: without a size
  * and a Last-Modified no entry could ever match on a Mac. With `hashFn`, an entry whose link and size still match but
- * whose Last-Modified changed is kept with the new Last-Modified when the file hashes to the entry's SHA-256: those are
- * the bytes the macOS step already checked. A failed or different hash puts the recipe on the todo list.
+ * whose Last-Modified changed is kept with the new Last-Modified when the file hashes to the entry's SHA-256 and the
+ * download itself came with that same Last-Modified: those are the bytes the macOS step already checked. A failed or
+ * different hash puts the recipe on the todo list, and so does everything once `hashBudget` milliseconds of hashing
+ * are spent, so a slow vendor never costs the whole plan.
  */
-export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn): Promise<Plan> {
+export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn, hashBudget = HASH_BUDGET, now: () => number = Date.now): Promise<Plan> {
+  const hashUntil = now() + hashBudget;
   const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json");
   const out: Plan = { keep: [], todo: [] };
   for (const r of recipes.filter(isCatalog).sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -322,16 +333,21 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
     }
     const entry = old.find((e) => e.id === r.id);
     if (entry && entry.download === link && entry.size === h.size && entry.last_modified === h.lastModified) out.keep.push(entry);
-    else if (entry && hashFn && entry.download === link && entry.size === h.size && (await sameBytes(r.id, entry, hashFn, warn))) out.keep.push({ ...entry, last_modified: h.lastModified });
+    else if (entry && hashFn && entry.download === link && entry.size === h.size && (await sameBytes(r.id, entry, h, hashFn, hashUntil, now, warn))) out.keep.push({ ...entry, last_modified: h.lastModified });
     else out.todo.push(r.id);
   }
   return out;
 }
 
-async function sameBytes(id: string, entry: VersionEntry, hashFn: HashFn, warn: (m: string) => void): Promise<boolean> {
+async function sameBytes(id: string, entry: VersionEntry, h: Head, hashFn: HashFn, until: number, now: () => number, warn: (m: string) => void): Promise<boolean> {
+  if (now() >= until) {
+    warn(`${id}: no time left to hash it on Linux; the macOS step opens it again`);
+    return false;
+  }
   try {
-    if ((await hashFn(entry.download, entry.size)) === entry.sha256) return true;
-    warn(`${id}: same size but other bytes than the published entry; the macOS step opens it again`);
+    const got = await hashFn(entry.download, entry.size);
+    if (got.sha256 === entry.sha256 && got.lastModified === h.lastModified) return true;
+    warn(`${id}: ${got.sha256 === entry.sha256 ? "the download and the HEAD disagree on Last-Modified" : "same size but other bytes than the published entry"}; the macOS step opens it again`);
   } catch (e) {
     warn(`${id}: ${(e as Error).message}; the macOS step opens it again`);
   }

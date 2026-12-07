@@ -119,9 +119,9 @@ test("a plan keeps an entry whose Last-Modified moved when the bytes are the sam
   const heads: Record<string, Head> = { "https://dl.example/a-drive.dmg": moved, "https://dl.example/b-viewer.dmg": headOf(entry("b-viewer")) };
   const headFn = async (url: string) => heads[url]!;
   const hashed: string[] = [];
-  const hashOf = (body: string) => async (url: string, size: number) => {
+  const hashOf = (body: string, lastModified = moved.lastModified) => async (url: string, size: number) => {
     hashed.push(`${url} ${size}`);
-    return createHash("sha256").update(body).digest("hex");
+    return { sha256: createHash("sha256").update(body).digest("hex"), lastModified };
   };
 
   // Same bytes: kept, with the Last-Modified the HEAD gives now, and only the moved file is downloaded.
@@ -129,12 +129,20 @@ test("a plan keeps an entry whose Last-Modified moved when the bytes are the sam
   assert.deepEqual(kept, { keep: [{ ...previous.versions[0]!, last_modified: "2026-12-07T08:00:00Z" }, previous.versions[1]], todo: [] });
   assert.deepEqual(hashed, ["https://dl.example/a-drive.dmg 139128902"]);
 
-  // Other bytes, or a download that fails: to do, with a warning.
-  for (const hashFn of [hashOf("other"), async () => { throw new Error("hash: HTTP 503"); }]) {
+  // Other bytes, the same bytes under another Last-Modified than the HEAD gave, or a download that fails: to do, with a warning.
+  for (const hashFn of [hashOf("other"), hashOf("same", "2026-12-03T15:39:51Z"), async () => { throw new Error("hash: HTTP 503"); }]) {
     const { warnings, warn } = collect();
     assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
     assert.equal(warnings.length, 1);
   }
+
+  // Once the hashing budget is spent, the rest is to do without being downloaded.
+  hashed.length = 0;
+  let clock = 0;
+  const { warnings, warn } = collect();
+  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashOf("same"), 1000, () => (clock += 1000)), { keep: [previous.versions[1]], todo: ["a-drive"] });
+  assert.deepEqual(hashed, []);
+  assert.match(warnings[0]!, /no time left/);
 
   // Another size, or no hashFn: never hashed, simply to do.
   hashed.length = 0;
@@ -149,11 +157,13 @@ test("sha256Of hashes exactly the size it is given, over https only", async () =
   const { createHash } = await import("node:crypto");
   const responses: Record<string, () => Response> = {
     "https://dl.example/x.dmg": () => new Response(null, { status: 302, headers: { location: "https://cdn.example/x.dmg" } }),
-    "https://cdn.example/x.dmg": () => new Response("hello"),
+    "https://cdn.example/x.dmg": () => new Response("hello", { headers: { "last-modified": "Mon, 07 Dec 2026 08:00:00 GMT" } }),
+    "https://dl.example/undated.dmg": () => new Response("hello"),
     "https://dl.example/plain.dmg": () => new Response(null, { status: 302, headers: { location: "http://cdn.example/x.dmg" } }),
   };
   const fetchFn = (async (url: string) => responses[url]?.() ?? new Response(null, { status: 404 })) as typeof fetch;
-  assert.equal(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), createHash("sha256").update("hello").digest("hex"));
+  assert.deepEqual(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), { sha256: createHash("sha256").update("hello").digest("hex"), lastModified: "2026-12-07T08:00:00Z" });
+  await assert.rejects(sha256Of("https://dl.example/undated.dmg", 5, { fetch: fetchFn }), /no Last-Modified/);
   await assert.rejects(sha256Of("https://dl.example/x.dmg", 4, { fetch: fetchFn }), /larger/);
   await assert.rejects(sha256Of("https://dl.example/x.dmg", 6, { fetch: fetchFn }), /smaller/);
   await assert.rejects(sha256Of("https://dl.example/plain.dmg", 5, { fetch: fetchFn }), /non-https/);
