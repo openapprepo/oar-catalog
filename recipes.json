@@ -1,0 +1,4835 @@
+{
+  "schema": "oar.recipes.v1",
+  "catalog": "oar",
+  "sequence": 1796649039,
+  "generated_at": "2026-12-07T13:10:39Z",
+  "expires_at": "2026-12-21T13:10:39Z",
+  "recipes": [
+    {
+      "id": "1password",
+      "name": "1Password",
+      "vendor": "AgileBits Inc.",
+      "bundle_id": "com.1password.1password",
+      "team_id": "2BUA8C4S2C",
+      "homepage": "https://1password.com/",
+      "description": "Password manager that keeps passwords, passkeys and other secrets in encrypted vaults.",
+      "category": "security",
+      "install": {
+        "format": "zip",
+        "app": "1Password.app",
+        "version_from": {
+          "type": "json",
+          "url": "https://app-updates.agilebits.com/check/2/14.6.1/aarch64/OPM8/en/80000000/A1/N",
+          "version": "version",
+          "download": "sources[0].url"
+        },
+        "blocking": [
+          "com.1password.1password"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.1password.1password"
+        ],
+        "remove": [
+          "/Applications/1Password.app"
+        ],
+        "launchd": [
+          "2BUA8C4S2C.com.1password.browser-helper",
+          "com.1password.1password-launcher"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/2BUA8C4S2C.com.agilebits",
+          "~/Library/Application Scripts/com.1password.1password-launcher",
+          "~/Library/Application Scripts/com.1password.browser-support",
+          "~/Library/Application Support/1Password",
+          "~/Library/Containers/2BUA8C4S2C.com.1password.browser-helper",
+          "~/Library/Containers/com.1password.browser-support",
+          "~/Library/Group Containers/2BUA8C4S2C.com.1password",
+          "~/Library/Group Containers/2BUA8C4S2C.com.agilebits",
+          "~/Library/Logs/1Password",
+          "~/Library/Preferences/com.1password.1password.plist",
+          "~/Library/Preferences/group.com.1password.plist",
+          "~/Library/Saved Application State/com.1password.1password.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "1password8",
+        "homebrew": "1password"
+      }
+    },
+    {
+      "id": "aldente",
+      "name": "AlDente",
+      "vendor": "AppHouseKitchen GmbH",
+      "bundle_id": "com.apphousekitchen.aldente-pro",
+      "team_id": "3WVC84GB99",
+      "homepage": "https://apphousekitchen.com/",
+      "description": "Menu bar tool that limits how far the MacBook battery charges.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "AppHouseKitchen/AlDente-Battery_Care_and_Monitoring",
+          "asset": "AlDente.dmg"
+        },
+        "blocking": [
+          "com.apphousekitchen.aldente-pro"
+        ],
+        "self_updates": true,
+        "app": "AlDente.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.apphousekitchen.aldente-pro"
+        ],
+        "remove": [
+          "/Applications/AlDente.app",
+          "/Library/PrivilegedHelperTools/com.apphousekitchen.aldente-pro.helper"
+        ],
+        "launchd": [
+          "com.apphousekitchen.aldente-pro.helper"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/AlDente",
+          "~/Library/Caches/com.apphousekitchen.aldente-pro",
+          "~/Library/HTTPStorages/com.apphousekitchen.aldente-pro",
+          "~/Library/HTTPStorages/com.apphousekitchen.aldente-pro.binarycookies",
+          "~/Library/Preferences/com.apphousekitchen.aldente-pro.plist",
+          "~/Library/Preferences/com.apphousekitchen.aldente-pro_backup.plist",
+          "~/Library/Preferences/com.apphousekitchen.aldente-pro_stats.sqlite3"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "aldente",
+        "homebrew": "aldente"
+      }
+    },
+    {
+      "id": "alttab",
+      "name": "AltTab",
+      "vendor": "Louis Pontoise",
+      "bundle_id": "com.lwouis.alt-tab-macos",
+      "team_id": "QXD7GW8FHY",
+      "homepage": "https://alt-tab.app/",
+      "description": "Window switcher that shows previews of all open windows when a keyboard shortcut is pressed.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "lwouis/alt-tab-macos",
+          "asset": "AltTab-*.zip"
+        },
+        "blocking": [
+          "com.lwouis.alt-tab-macos"
+        ],
+        "self_updates": true,
+        "app": "AltTab.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.lwouis.alt-tab-macos"
+        ],
+        "remove": [
+          "/Applications/AltTab.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.lwouis.alt-tab-macos",
+          "~/Library/Caches/com.lwouis.alt-tab-macos",
+          "~/Library/Caches/com.plausiblelabs.crashreporter.data/com.lwouis.alt-tab-macos",
+          "~/Library/Cookies/com.lwouis.alt-tab-macos.binarycookies",
+          "~/Library/HTTPStorages/com.lwouis.alt-tab-macos",
+          "~/Library/HTTPStorages/com.lwouis.alt-tab-macos.binarycookies",
+          "~/Library/LaunchAgents/com.lwouis.alt-tab-macos.plist",
+          "~/Library/Preferences/com.lwouis.alt-tab-macos.license.plist",
+          "~/Library/Preferences/com.lwouis.alt-tab-macos.plist",
+          "~/Library/Preferences/com.lwouis.alt-tab-macos.usage.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "alttab",
+        "homebrew": "alt-tab"
+      }
+    },
+    {
+      "id": "android-studio",
+      "name": "Android Studio",
+      "vendor": "Google LLC",
+      "bundle_id": "com.google.android.studio",
+      "team_id": "EQHXZ8M8AV",
+      "homepage": "https://developer.android.com/studio/",
+      "description": "Integrated development environment for building Android apps.",
+      "category": "development",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "dmg",
+        "download": "https://edgedl.me.gvt1.com/android/studio/install/*/android-studio-*-mac_arm.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://developer.android.com/studio"
+        },
+        "blocking": [
+          "com.google.android.studio"
+        ],
+        "self_updates": true,
+        "app": "Android Studio.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.google.android.studio"
+        ],
+        "remove": [
+          "/Applications/Android Studio.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Google/AndroidStudio2026.2",
+          "~/Library/Caches/Google/AndroidStudio2026.2",
+          "~/Library/Logs/Google/AndroidStudio2026.2",
+          "~/Library/Preferences/com.google.android.studio.plist",
+          "~/Library/Saved Application State/com.google.android.studio.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "androidstudio",
+        "homebrew": "android-studio"
+      }
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "vendor": "Google LLC",
+      "bundle_id": "com.google.antigravity",
+      "team_id": "EQHXZ8M8AV",
+      "homepage": "https://antigravity.google/product/antigravity-2",
+      "description": "Google's development environment for running and coordinating AI coding agents.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://storage.googleapis.com/antigravity-public/antigravity-hub/*/darwin-arm/Antigravity.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://antigravity.google/download"
+        },
+        "blocking": [
+          "com.google.antigravity"
+        ],
+        "self_updates": true,
+        "app": "Antigravity.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.google.antigravity"
+        ],
+        "remove": [
+          "/Applications/Antigravity.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Antigravity",
+          "~/Library/Caches/com.google.antigravity",
+          "~/Library/Caches/com.google.antigravity.ShipIt",
+          "~/Library/HTTPStorages/com.google.antigravity",
+          "~/Library/Logs/Antigravity",
+          "~/Library/Preferences/com.google.antigravity.plist",
+          "~/Library/Saved Application State/com.google.Antigravity.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "antigravity",
+        "homebrew": "antigravity"
+      }
+    },
+    {
+      "id": "anydesk",
+      "name": "AnyDesk",
+      "vendor": "AnyDesk Software GmbH",
+      "bundle_id": "com.philandro.anydesk",
+      "team_id": "KHRWM533LU",
+      "homepage": "https://anydesk.com/",
+      "description": "Remote desktop access and remote support software.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.anydesk.com/anydesk.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.philandro.anydesk",
+          "com.philandro.anydesk.Frontend",
+          "com.philandro.anydesk.Helper",
+          "com.philandro.anydesk.service"
+        ],
+        "app": "AnyDesk.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.philandro.anydesk",
+          "com.philandro.anydesk.Frontend",
+          "com.philandro.anydesk.Helper",
+          "com.philandro.anydesk.service"
+        ],
+        "remove": [
+          "/Applications/AnyDesk.app",
+          "/Library/LaunchAgents/com.philandro.anydesk.Frontend.plist",
+          "/Library/LaunchAgents/com.philandro.anydesk.Hub.plist",
+          "/Library/LaunchDaemons/com.philandro.anydesk.Helper.plist",
+          "/Library/LaunchDaemons/com.philandro.anydesk.service.plist",
+          "/Library/PrivilegedHelperTools/com.philandro.anydesk.Helper"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/com.philandro.anydesk.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "anydesk",
+        "homebrew": "anydesk"
+      }
+    },
+    {
+      "id": "appcleaner",
+      "name": "AppCleaner",
+      "vendor": "Julien Ramseier",
+      "bundle_id": "net.freemacsoft.AppCleaner",
+      "team_id": "X85ZX835W9",
+      "homepage": "https://freemacsoft.net/appcleaner/",
+      "description": "Uninstaller that finds the files an app spread over the system and removes them with it.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "download": "https://freemacsoft.net/downloads/AppCleaner_*.zip",
+        "version_from": {
+          "type": "page",
+          "url": "https://freemacsoft.net/appcleaner/"
+        },
+        "blocking": [
+          "net.freemacsoft.AppCleaner"
+        ],
+        "self_updates": true,
+        "app": "AppCleaner.app"
+      },
+      "uninstall": {
+        "quit": [
+          "net.freemacsoft.AppCleaner"
+        ],
+        "remove": [
+          "/Applications/AppCleaner.app"
+        ],
+        "launchd": [
+          "net.freemacsoft.AppCleaner-SmartDelete"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/net.freemacsoft.AppCleaner",
+          "~/Library/HTTPStorages/net.freemacsoft.AppCleaner",
+          "~/Library/Preferences/net.freemacsoft.AppCleaner-SmartDelete.plist",
+          "~/Library/Preferences/net.freemacsoft.AppCleaner.plist",
+          "~/Library/Saved Application State/net.freemacsoft.AppCleaner.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "appcleaner",
+        "homebrew": "appcleaner"
+      }
+    },
+    {
+      "id": "balenaetcher",
+      "name": "balenaEtcher",
+      "vendor": "Balena Ltd",
+      "bundle_id": "io.balena.etcher",
+      "team_id": "66H43P8FRG",
+      "homepage": "https://balena.io/etcher",
+      "description": "Writes operating system images to SD cards and USB drives and verifies the result.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "balena-io/etcher",
+          "asset": "balenaEtcher-*-arm64.dmg"
+        },
+        "blocking": [
+          "io.balena.etcher"
+        ],
+        "app": "balenaEtcher.app"
+      },
+      "uninstall": {
+        "quit": [
+          "io.balena.etcher"
+        ],
+        "remove": [
+          "/Applications/balenaEtcher.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/balenaEtcher",
+          "~/Library/Preferences/io.balena.etcher.helper.plist",
+          "~/Library/Preferences/io.balena.etcher.plist",
+          "~/Library/Saved Application State/io.balena.etcher.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "balenaetcher",
+        "homebrew": "balenaetcher"
+      }
+    },
+    {
+      "id": "betterdisplay",
+      "name": "BetterDisplay",
+      "vendor": "Kodeon Software Korlatolt Felelossegu Tarsasag",
+      "bundle_id": "pro.betterdisplay.BetterDisplay",
+      "team_id": "299YSU96J7",
+      "homepage": "https://betterdisplay.pro/",
+      "description": "Display management tool for custom resolutions, HiDPI scaling, brightness control and virtual screens.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "waydabber/BetterDisplay",
+          "asset": "BetterDisplay-v*.dmg"
+        },
+        "blocking": [
+          "pro.betterdisplay.BetterDisplay"
+        ],
+        "self_updates": true,
+        "app": "BetterDisplay.app"
+      },
+      "uninstall": {
+        "quit": [
+          "pro.betterdisplay.BetterDisplay"
+        ],
+        "remove": [
+          "/Applications/BetterDisplay.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/BetterDisplay",
+          "~/Library/Application Support/BetterDummy",
+          "~/Library/Application Support/pro.betterdisplay.BetterDisplay",
+          "~/Library/Caches/pro.betterdisplay.BetterDisplay",
+          "~/Library/Caches/SentryCrash/BetterDisplay",
+          "~/Library/HTTPStorages/pro.betterdisplay.BetterDisplay",
+          "~/Library/HTTPStorages/pro.betterdisplay.BetterDisplay.binarycookies",
+          "~/Library/Preferences/pro.betterdisplay.BetterDisplay.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "betterdisplay",
+        "homebrew": "betterdisplay"
+      }
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "vendor": "Bitwarden Inc",
+      "bundle_id": "com.bitwarden.desktop",
+      "team_id": "LTZ2PFU5D6",
+      "homepage": "https://bitwarden.com/",
+      "description": "Password manager that keeps logins in an encrypted vault and fills them in.",
+      "category": "security",
+      "install": {
+        "format": "dmg",
+        "download": "https://vault.bitwarden.com/download/?app=desktop&platform=macos",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.bitwarden.desktop",
+          "com.bitwarden.desktop.helper"
+        ],
+        "self_updates": true,
+        "app": "Bitwarden.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.bitwarden.desktop",
+          "com.bitwarden.desktop.helper"
+        ],
+        "remove": [
+          "/Applications/Bitwarden.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.bitwarden.desktop.autofill-extension",
+          "~/Library/Application Scripts/LTZ2PFU5D6.com.bitwarden.desktop",
+          "~/Library/Application Support/Bitwarden",
+          "~/Library/Caches/com.bitwarden.desktop",
+          "~/Library/Caches/com.bitwarden.desktop.ShipIt",
+          "~/Library/Containers/com.bitwarden.desktop.autofill-extension",
+          "~/Library/Group Containers/LTZ2PFU5D6.com.bitwarden.desktop",
+          "~/Library/Logs/Bitwarden",
+          "~/Library/Preferences/com.bitwarden.desktop.helper.plist",
+          "~/Library/Preferences/com.bitwarden.desktop.plist",
+          "~/Library/Saved Application State/com.bitwarden.desktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "bitwarden",
+        "homebrew": "bitwarden"
+      }
+    },
+    {
+      "id": "brave-browser",
+      "name": "Brave Browser",
+      "vendor": "Brave Software, Inc.",
+      "bundle_id": "com.brave.Browser",
+      "team_id": "KL8N8XSYF4",
+      "homepage": "https://brave.com/",
+      "description": "Web browser with built-in ad and tracker blocking.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "download": "https://referrals.brave.com/latest/Brave-Browser-arm64.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.brave.Browser"
+        ],
+        "self_updates": true,
+        "app": "Brave Browser.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.brave.Browser"
+        ],
+        "remove": [
+          "/Applications/Brave Browser.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/BraveSoftware/Brave-Browser",
+          "~/Library/Caches/BraveSoftware/Brave-Browser",
+          "~/Library/Caches/com.brave.Browser",
+          "~/Library/HTTPStorages/com.brave.Browser",
+          "~/Library/Preferences/com.brave.Browser.plist",
+          "~/Library/Saved Application State/com.brave.Browser.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "brave",
+        "homebrew": "brave-browser"
+      }
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "vendor": "Anoop MD",
+      "bundle_id": "com.usebruno.app",
+      "team_id": "W7LPPWA48L",
+      "homepage": "https://www.usebruno.com/",
+      "description": "API client to build, send and test HTTP requests, with collections stored as plain files.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "usebruno/bruno",
+          "asset": "bruno_*_arm64_mac.dmg"
+        },
+        "blocking": [
+          "com.usebruno.app"
+        ],
+        "self_updates": true,
+        "app": "Bruno.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.usebruno.app"
+        ],
+        "remove": [
+          "/Applications/Bruno.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/bruno",
+          "~/Library/Logs/bruno",
+          "~/Library/Preferences/com.usebruno.app.plist",
+          "~/Library/Saved Application State/com.usebruno.app.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "bruno",
+        "homebrew": "bruno"
+      }
+    },
+    {
+      "id": "calibre",
+      "name": "calibre",
+      "vendor": "Kovid Goyal",
+      "bundle_id": "net.kovidgoyal.calibre",
+      "team_id": "NTY7FVCEKP",
+      "homepage": "https://calibre-ebook.com/",
+      "description": "E-book manager that organises a library, converts between formats and syncs with e-readers.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "kovidgoyal/calibre",
+          "asset": "calibre-*.dmg"
+        },
+        "blocking": [
+          "net.kovidgoyal.calibre"
+        ],
+        "app": "calibre.app"
+      },
+      "uninstall": {
+        "quit": [
+          "net.kovidgoyal.calibre"
+        ],
+        "remove": [
+          "/Applications/calibre.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/calibre-ebook.com",
+          "~/Library/Caches/calibre",
+          "~/Library/Preferences/calibre",
+          "~/Library/Preferences/com.calibre-ebook.ebook-viewer.plist",
+          "~/Library/Preferences/net.kovidgoyal.calibre.plist",
+          "~/Library/Saved Application State/com.calibre-ebook.ebook-viewer.savedState",
+          "~/Library/Saved Application State/net.kovidgoyal.calibre.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "calibre",
+        "homebrew": "calibre"
+      }
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "OpenAI OpCo, LLC",
+      "bundle_id": "com.openai.codex",
+      "team_id": "2DC432GLL2",
+      "homepage": "https://chatgpt.com/",
+      "description": "Desktop app for OpenAI's ChatGPT AI assistant.",
+      "category": "productivity",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://persistent.oaistatic.com/codex-app-prod/appcast.xml"
+        },
+        "blocking": [
+          "com.openai.codex"
+        ],
+        "self_updates": true,
+        "app": "ChatGPT.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.openai.codex"
+        ],
+        "remove": [
+          "/Applications/ChatGPT.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Codex",
+          "~/Library/Application Support/com.openai.codex",
+          "~/Library/Application Support/OpenAI/Codex",
+          "~/Library/Caches/Codex",
+          "~/Library/Caches/com.openai.codex",
+          "~/Library/HTTPStorages/com.openai.codex",
+          "~/Library/HTTPStorages/com.openai.codex.binarycookies",
+          "~/Library/Logs/com.openai.codex",
+          "~/Library/Preferences/com.openai.codex.plist",
+          "~/Library/Saved Application State/com.openai.codex.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "chatgpt",
+        "homebrew": "chatgpt"
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "Anthropic PBC",
+      "bundle_id": "com.anthropic.claudefordesktop",
+      "team_id": "Q6L2SF6YDW",
+      "homepage": "https://claude.com/download",
+      "description": "Desktop app for Anthropic's Claude AI assistant.",
+      "category": "productivity",
+      "install": {
+        "format": "zip",
+        "app": "Claude.app",
+        "version_from": {
+          "type": "json",
+          "url": "https://downloads.claude.ai/releases/darwin/universal/RELEASES.json",
+          "version": "currentRelease",
+          "download": "releases[0].updateTo.url"
+        },
+        "blocking": [
+          "com.anthropic.claudefordesktop"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.anthropic.claudefordesktop",
+          "com.anthropic.claudefordesktop.helper"
+        ],
+        "remove": [
+          "/Applications/Claude.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Claude",
+          "~/Library/Caches/com.anthropic.claudefordesktop",
+          "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt",
+          "~/Library/HTTPStorages/com.anthropic.claudefordesktop",
+          "~/Library/Logs/Claude",
+          "~/Library/Preferences/com.anthropic.claudefordesktop.plist",
+          "~/Library/Saved Application State/com.anthropic.claudefordesktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "claudedesktop",
+        "homebrew": "claude"
+      }
+    },
+    {
+      "id": "cloudflare-warp",
+      "name": "Cloudflare WARP",
+      "vendor": "Cloudflare Inc.",
+      "bundle_id": "com.cloudflare.1dot1dot1dot1.macos",
+      "team_id": "68WVV388M8",
+      "homepage": "https://cloudflarewarp.com/",
+      "description": "Client that connects a Mac to Cloudflare's WARP VPN and Zero Trust network.",
+      "category": "security",
+      "install": {
+        "format": "pkg",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://downloads.cloudflareclient.com/v1/update/sparkle/macos/ga"
+        },
+        "blocking": [
+          "com.cloudflare.1dot1dot1dot1.macos"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.cloudflare.1dot1dot1dot1.macos"
+        ],
+        "remove": [
+          "/Applications/Cloudflare WARP.app"
+        ],
+        "launchd": [
+          "com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp",
+          "com.cloudflare.1dot1dot1dot1.macos.warp.daemon",
+          "com.cloudflare.warp.updater"
+        ],
+        "pkgutil": [
+          "com.cloudflare.1dot1dot1dot1.macos"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp",
+          "~/Library/Application Support/com.cloudflare.1dot1dot1dot1.macos",
+          "~/Library/Caches/com.cloudflare.1dot1dot1dot1.macos",
+          "~/Library/Caches/com.plausiblelabs.crashreporter.data/com.cloudflare.1dot1dot1dot1.macos",
+          "~/Library/Containers/com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp",
+          "~/Library/HTTPStorages/com.cloudflare.1dot1dot1dot1.macos",
+          "~/Library/HTTPStorages/com.cloudflare.1dot1dot1dot1.macos.binarycookies",
+          "~/Library/Preferences/com.cloudflare.1dot1dot1dot1.macos.plist",
+          "~/Library/WebKit/com.cloudflare.1dot1dot1dot1.macos"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "cloudflarewarp",
+        "homebrew": "cloudflare-warp"
+      }
+    },
+    {
+      "id": "coteditor",
+      "name": "CotEditor",
+      "vendor": "Mineko IMANISHI",
+      "bundle_id": "com.coteditor.CotEditor",
+      "team_id": "HT3Z3A72WZ",
+      "homepage": "https://coteditor.com/",
+      "description": "Plain-text editor for code and structured text, with syntax highlighting and scripting.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "coteditor/CotEditor",
+          "asset": "CotEditor_*.dmg"
+        },
+        "blocking": [
+          "com.coteditor.CotEditor"
+        ],
+        "self_updates": true,
+        "app": "CotEditor.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.coteditor.CotEditor"
+        ],
+        "remove": [
+          "/Applications/CotEditor.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.coteditor.CotEditor",
+          "~/Library/Caches/com.coteditor.CotEditor",
+          "~/Library/Containers/com.coteditor.CotEditor",
+          "~/Library/Preferences/com.coteditor.CotEditor.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "coteditor",
+        "homebrew": "coteditor"
+      }
+    },
+    {
+      "id": "cyberduck",
+      "name": "Cyberduck",
+      "vendor": "David Kocher",
+      "bundle_id": "ch.sudo.cyberduck",
+      "team_id": "G69SCX94XU",
+      "homepage": "https://cyberduck.io/",
+      "description": "File transfer client for FTP, SFTP, WebDAV and cloud storage services.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://version.cyberduck.io/release/changelog.rss"
+        },
+        "blocking": [
+          "ch.sudo.cyberduck"
+        ],
+        "self_updates": true,
+        "app": "Cyberduck.app"
+      },
+      "uninstall": {
+        "quit": [
+          "ch.sudo.cyberduck"
+        ],
+        "remove": [
+          "/Applications/Cyberduck.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Cyberduck",
+          "~/Library/Caches/ch.sudo.cyberduck",
+          "~/Library/HTTPStorages/ch.sudo.cyberduck",
+          "~/Library/Logs/Cyberduck",
+          "~/Library/Preferences/ch.sudo.cyberduck.plist",
+          "~/Library/Saved Application State/ch.sudo.cyberduck.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "cyberduck",
+        "homebrew": "cyberduck"
+      }
+    },
+    {
+      "id": "db-browser-for-sqlite",
+      "name": "DB Browser for SQLite",
+      "vendor": "Justin Clift",
+      "bundle_id": "net.sourceforge.sqlitebrowser",
+      "team_id": "C34AV33YLK",
+      "homepage": "https://sqlitebrowser.org/",
+      "description": "Visual tool to create, browse and edit SQLite database files and run SQL queries on them.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "sqlitebrowser/sqlitebrowser",
+          "asset": "DB.Browser.for.SQLite-v*.dmg"
+        },
+        "blocking": [
+          "net.sourceforge.sqlitebrowser"
+        ],
+        "app": "DB Browser for SQLite.app"
+      },
+      "uninstall": {
+        "quit": [
+          "net.sourceforge.sqlitebrowser"
+        ],
+        "remove": [
+          "/Applications/DB Browser for SQLite.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/com.sqlitebrowser.sqlitebrowser.plist",
+          "~/Library/Preferences/net.sourceforge.sqlitebrowser.plist",
+          "~/Library/Saved Application State/net.sourceforge.sqlitebrowser.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "sqlitebrowser",
+        "homebrew": "db-browser-for-sqlite"
+      }
+    },
+    {
+      "id": "dbeaver",
+      "name": "DBeaver",
+      "vendor": "DBeaver Corporation",
+      "bundle_id": "org.jkiss.dbeaver.core.product",
+      "team_id": "42B6MDKMW8",
+      "homepage": "https://dbeaver.io/",
+      "description": "Database tool and SQL client for many database systems (Community Edition).",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "dbeaver/dbeaver",
+          "asset": "dbeaver-ce-*-macos-aarch64.dmg"
+        },
+        "blocking": [
+          "org.jkiss.dbeaver.core.product"
+        ],
+        "self_updates": true,
+        "app": "DBeaver.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.jkiss.dbeaver.core.product"
+        ],
+        "remove": [
+          "/Applications/DBeaver.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/org.jkiss.dbeaver.core.product",
+          "~/Library/DBeaverData",
+          "~/Library/HTTPStorages/org.jkiss.dbeaver.core.product",
+          "~/Library/Preferences/org.jkiss.dbeaver.core.product.plist",
+          "~/Library/Saved Application State/org.jkiss.dbeaver.core.product.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "dbeaverce",
+        "homebrew": "dbeaver-community"
+      }
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "vendor": "Discord, Inc.",
+      "bundle_id": "com.hnc.Discord",
+      "team_id": "53Q6R32WPB",
+      "homepage": "https://discord.com/",
+      "description": "Voice, video and text chat for communities and groups.",
+      "category": "communication",
+      "install": {
+        "format": "dmg",
+        "download": "https://discordapp.com/api/download?platform=osx",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.hnc.Discord",
+          "com.hnc.Discord.helper.Plugin",
+          "com.hnc.Discord.helper.Renderer"
+        ],
+        "self_updates": true,
+        "app": "Discord.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.hnc.Discord",
+          "com.hnc.Discord.helper.Plugin",
+          "com.hnc.Discord.helper.Renderer"
+        ],
+        "remove": [
+          "/Applications/Discord.app"
+        ],
+        "launchd": [
+          "com.discord.discord.ShipIt"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/discord",
+          "~/Library/Caches/com.hnc.Discord",
+          "~/Library/Caches/com.hnc.Discord.ShipIt",
+          "~/Library/Cookies/com.hnc.Discord.binarycookies",
+          "~/Library/HTTPStorages/com.hnc.Discord",
+          "~/Library/HTTPStorages/com.hnc.Discord.binarycookies",
+          "~/Library/Preferences/com.hnc.Discord.helper.plist",
+          "~/Library/Preferences/com.hnc.Discord.plist",
+          "~/Library/Saved Application State/com.hnc.Discord.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "discord",
+        "homebrew": "discord"
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "vendor": "Docker Inc",
+      "bundle_id": "com.docker.docker",
+      "team_id": "9BNSXJN65R",
+      "homepage": "https://www.docker.com/products/docker-desktop",
+      "description": "Builds and runs containers on a Mac, with a desktop app to manage images, containers and volumes.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.docker.docker",
+          "com.electron.dockerdesktop"
+        ],
+        "self_updates": true,
+        "app": "Docker.app",
+        "download": "https://desktop.docker.com/mac/main/arm64/Docker.dmg"
+      },
+      "uninstall": {
+        "quit": [
+          "com.docker.docker",
+          "com.electron.dockerdesktop"
+        ],
+        "remove": [
+          "/Applications/Docker.app",
+          "/Library/PrivilegedHelperTools/com.docker.socket",
+          "/Library/PrivilegedHelperTools/com.docker.vmnetd"
+        ],
+        "launchd": [
+          "com.docker.helper",
+          "com.docker.socket",
+          "com.docker.vmnetd"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.docker.helper",
+          "~/Library/Application Scripts/group.com.docker",
+          "~/Library/Application Support/com.bugsnag.Bugsnag/com.docker.docker",
+          "~/Library/Application Support/Docker Desktop",
+          "~/Library/Application Support/docker-secrets-engine",
+          "~/Library/Caches/com.docker.docker",
+          "~/Library/Caches/com.plausiblelabs.crashreporter.data/com.docker.docker",
+          "~/Library/Caches/Docker Desktop",
+          "~/Library/Caches/docker-secrets-engine",
+          "~/Library/Caches/KSCrashReports/Docker",
+          "~/Library/Containers/com.docker.docker",
+          "~/Library/Containers/com.docker.helper",
+          "~/Library/Group Containers/group.com.docker",
+          "~/Library/HTTPStorages/com.docker.docker",
+          "~/Library/HTTPStorages/com.docker.docker.binarycookies",
+          "~/Library/Logs/Docker Desktop",
+          "~/Library/Preferences/com.docker.docker.plist",
+          "~/Library/Preferences/com.electron.docker-frontend.plist",
+          "~/Library/Preferences/com.electron.dockerdesktop.plist",
+          "~/Library/Saved Application State/com.electron.docker-frontend.savedState",
+          "~/Library/Saved Application State/com.electron.dockerdesktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "docker",
+        "homebrew": "docker-desktop"
+      }
+    },
+    {
+      "id": "draw-io",
+      "name": "draw.io",
+      "vendor": "draw.io Ltd",
+      "bundle_id": "com.jgraph.drawio.desktop",
+      "team_id": "UZEUFB4N53",
+      "homepage": "https://www.diagrams.net/",
+      "description": "Diagram editor for flowcharts, network diagrams, org charts and UML that works on local files.",
+      "category": "design",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "jgraph/drawio-desktop",
+          "asset": "draw.io-arm64-*.dmg"
+        },
+        "blocking": [
+          "com.jgraph.drawio.desktop"
+        ],
+        "self_updates": true,
+        "app": "draw.io.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jgraph.drawio.desktop"
+        ],
+        "remove": [
+          "/Applications/draw.io.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.jgraph.drawio.desktop.PreviewExtension",
+          "~/Library/Application Support/draw.io",
+          "~/Library/Caches/com.jgraph.drawio.desktop",
+          "~/Library/Caches/com.jgraph.drawio.desktop.ShipIt",
+          "~/Library/Caches/draw.io-updater",
+          "~/Library/Containers/com.jgraph.drawio.desktop.PreviewExtension",
+          "~/Library/HTTPStorages/com.jgraph.drawio.desktop",
+          "~/Library/Logs/draw.io",
+          "~/Library/Preferences/com.jgraph.drawio.desktop.helper.plist",
+          "~/Library/Preferences/com.jgraph.drawio.desktop.plist",
+          "~/Library/Saved Application State/com.jgraph.drawio.desktop.savedState",
+          "~/Library/WebKit/com.jgraph.drawio.desktop"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "drawio",
+        "homebrew": "drawio"
+      }
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "vendor": "Dropbox, Inc.",
+      "bundle_id": "com.getdropbox.dropbox",
+      "team_id": "G7HH3F8CAK",
+      "homepage": "https://www.dropbox.com/",
+      "description": "Syncs files between this Mac and a Dropbox account and shows them in Finder.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "download": "https://www.dropbox.com/download?plat=mac&full=1&arch=arm64",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.getdropbox.dropbox"
+        ],
+        "self_updates": true,
+        "app": "Dropbox.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.getdropbox.dropbox"
+        ],
+        "remove": [
+          "/Applications/Dropbox.app",
+          "/Library/DropboxHelperTools",
+          "/Library/Preferences/com.getdropbox.dropbox.dbkextd.plist"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.dropbox.alternatenotificationservice",
+          "~/Library/Application Scripts/com.dropbox.foldertagger",
+          "~/Library/Application Scripts/com.getdropbox.dropbox.fileprovider",
+          "~/Library/Application Scripts/com.getdropbox.dropbox.garcon",
+          "~/Library/Application Scripts/com.getdropbox.dropbox.TransferExtension",
+          "~/Library/Application Support/Dropbox",
+          "~/Library/Application Support/DropboxElectron",
+          "~/Library/Application Support/FileProvider/com.getdropbox.dropbox.fileprovider",
+          "~/Library/Caches/CloudKit/com.apple.bird/iCloud.com.getdropbox.Dropbox",
+          "~/Library/Caches/com.getdropbox.dropbox",
+          "~/Library/Caches/com.getdropbox.DropboxMetaInstaller",
+          "~/Library/Containers/com.dropbox.activityprovider",
+          "~/Library/Containers/com.dropbox.alternatenotificationservice",
+          "~/Library/Containers/com.dropbox.foldertagger",
+          "~/Library/Containers/com.getdropbox.dropbox.fileprovider",
+          "~/Library/Containers/com.getdropbox.dropbox.garcon",
+          "~/Library/Containers/com.getdropbox.dropbox.TransferExtension",
+          "~/Library/Group Containers/com.getdropbox.dropbox.garcon",
+          "~/Library/HTTPStorages/com.getdropbox.dropbox",
+          "~/Library/Logs/Dropbox_debug.log",
+          "~/Library/Preferences/com.apple.FileProvider/com.getdropbox.dropbox.fileprovider",
+          "~/Library/Preferences/com.dropbox.DropboxMonitor.plist",
+          "~/Library/Preferences/com.dropbox.tungsten.helper.plist",
+          "~/Library/Preferences/com.getdropbox.dropbox.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "dropbox",
+        "homebrew": "dropbox"
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "vendor": "Figma, Inc.",
+      "bundle_id": "com.figma.Desktop",
+      "team_id": "T8RA8NE3B7",
+      "homepage": "https://www.figma.com/",
+      "description": "Interface design and prototyping tool in which a team works on the same files together.",
+      "category": "design",
+      "install": {
+        "format": "zip",
+        "download": "https://desktop.figma.com/mac-arm/Figma.zip",
+        "version_from": {
+          "type": "json",
+          "url": "https://desktop.figma.com/mac-arm/RELEASE.json",
+          "version": "version"
+        },
+        "blocking": [
+          "com.figma.Desktop",
+          "com.figma.agent"
+        ],
+        "self_updates": true,
+        "app": "Figma.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.figma.Desktop",
+          "com.figma.agent"
+        ],
+        "remove": [
+          "/Applications/Figma.app"
+        ],
+        "launchd": [
+          "com.figma.Desktop.ShipIt"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Figma",
+          "~/Library/Application Support/figma-desktop",
+          "~/Library/Caches/com.figma.agent",
+          "~/Library/Caches/com.figma.Desktop",
+          "~/Library/HTTPStorages/com.figma.agent",
+          "~/Library/HTTPStorages/com.figma.Desktop",
+          "~/Library/Preferences/com.figma.Desktop.plist",
+          "~/Library/Saved Application State/com.figma.Desktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "figma",
+        "homebrew": "figma"
+      }
+    },
+    {
+      "id": "firefox",
+      "name": "Firefox",
+      "vendor": "Mozilla Corporation",
+      "bundle_id": "org.mozilla.firefox",
+      "team_id": "43AQ936H96",
+      "homepage": "https://www.mozilla.org/firefox/",
+      "description": "Web browser from Mozilla.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.mozilla.org/?product=firefox-latest&os=osx&lang=en-US",
+        "version_from": {
+          "type": "json",
+          "url": "https://product-details.mozilla.org/1.0/firefox_versions.json",
+          "version": "LATEST_FIREFOX_VERSION"
+        },
+        "blocking": [
+          "org.mozilla.firefox"
+        ],
+        "self_updates": true,
+        "app": "Firefox.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.mozilla.firefox"
+        ],
+        "remove": [
+          "/Applications/Firefox.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Firefox",
+          "~/Library/Caches/Firefox",
+          "~/Library/Caches/Mozilla/updates/Applications/Firefox",
+          "~/Library/Caches/org.mozilla.firefox",
+          "~/Library/Preferences/org.mozilla.firefox.plist",
+          "~/Library/Saved Application State/org.mozilla.firefox.savedState",
+          "~/Library/WebKit/org.mozilla.firefox"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "firefox",
+        "homebrew": "firefox"
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "vendor": "Google LLC",
+      "bundle_id": "com.google.GeminiMacOS",
+      "team_id": "EQHXZ8M8AV",
+      "homepage": "https://gemini.google/",
+      "description": "Desktop app for Google's Gemini AI assistant.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "download": "https://dl.google.com/release2/j33ro/release/Gemini.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.google.GeminiMacOS",
+          "com.google.GeminiMacOS.launcher"
+        ],
+        "self_updates": true,
+        "app": "Gemini.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.google.GeminiMacOS",
+          "com.google.GeminiMacOS.launcher"
+        ],
+        "remove": [
+          "/Applications/Gemini.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.google.GeminiMacOS.FinderSync",
+          "~/Library/Application Scripts/com.google.GeminiMacOS.WidgetExtension",
+          "~/Library/Application Scripts/group.com.google.gemini",
+          "~/Library/Application Support/com.google.GeminiMacOS",
+          "~/Library/Application Support/com.google.GeminiMacOS.launcher",
+          "~/Library/Caches/com.google.GeminiMacOS",
+          "~/Library/Caches/com.google.GeminiMacOS.launcher",
+          "~/Library/Containers/com.google.GeminiMacOS.FinderSync",
+          "~/Library/Containers/com.google.GeminiMacOS.WidgetExtension",
+          "~/Library/Group Containers/group.com.google.gemini",
+          "~/Library/HTTPStorages/com.google.GeminiMacOS",
+          "~/Library/WebKit/com.google.GeminiMacOS"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "googlegemini",
+        "homebrew": "google-gemini"
+      }
+    },
+    {
+      "id": "ghostty",
+      "name": "Ghostty",
+      "vendor": "Mitchell Hashimoto",
+      "bundle_id": "com.mitchellh.ghostty",
+      "team_id": "24VZTF6M5V",
+      "homepage": "https://ghostty.org/",
+      "description": "Terminal emulator with a native macOS interface and GPU-accelerated rendering.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://release.files.ghostty.org/*/Ghostty.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://ghostty.org/download"
+        },
+        "blocking": [
+          "com.mitchellh.ghostty"
+        ],
+        "self_updates": true,
+        "app": "Ghostty.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.mitchellh.ghostty"
+        ],
+        "remove": [
+          "/Applications/Ghostty.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.mitchellh.ghostty",
+          "~/Library/Caches/com.mitchellh.ghostty",
+          "~/Library/HTTPStorages/com.mitchellh.ghostty",
+          "~/Library/Preferences/com.mitchellh.ghostty.plist",
+          "~/Library/Saved Application State/com.mitchellh.ghostty.savedState",
+          "~/Library/WebKit/com.mitchellh.ghostty"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "ghostty",
+        "homebrew": "ghostty"
+      }
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "vendor": "GNOME Foundation",
+      "bundle_id": "org.gimp.gimp",
+      "team_id": "T25BQ8HSJF",
+      "homepage": "https://www.gimp.org/",
+      "description": "Open-source image editor for photo retouching, drawing and image composition.",
+      "category": "design",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.gimp.org/gimp/*/macos/gimp-*-arm64.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://www.gimp.org/downloads/"
+        },
+        "blocking": [
+          "org.gimp.gimp"
+        ],
+        "app": "GIMP.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.gimp.gimp"
+        ],
+        "remove": [
+          "/Applications/GIMP.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Gimp",
+          "~/Library/Caches/GIMP",
+          "~/Library/Preferences/org.gimp.gimp-3.2.plist",
+          "~/Library/Preferences/org.gimp.gimp.plist",
+          "~/Library/Saved Application State/org.gimp.gimp-3.2.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "gimp",
+        "homebrew": "gimp"
+      }
+    },
+    {
+      "id": "github-desktop",
+      "name": "GitHub Desktop",
+      "vendor": "GitHub",
+      "bundle_id": "com.github.GitHubClient",
+      "team_id": "VEKTX9H2N7",
+      "homepage": "https://desktop.github.com/",
+      "description": "Graphical Git client to clone, commit, branch and open pull requests on GitHub.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "download": "https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.github.GitHubClient"
+        ],
+        "self_updates": true,
+        "app": "GitHub Desktop.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.github.GitHubClient"
+        ],
+        "remove": [
+          "/Applications/GitHub Desktop.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.github.GitHubClient",
+          "~/Library/Application Support/com.github.GitHubClient.ShipIt",
+          "~/Library/Application Support/GitHub Desktop",
+          "~/Library/Caches/com.github.GitHubClient",
+          "~/Library/Caches/com.github.GitHubClient.ShipIt",
+          "~/Library/HTTPStorages/com.github.GitHubClient",
+          "~/Library/Logs/GitHub Desktop",
+          "~/Library/Preferences/com.github.GitHubClient.helper.plist",
+          "~/Library/Preferences/com.github.GitHubClient.plist",
+          "~/Library/Saved Application State/com.github.GitHubClient.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "githubdesktop",
+        "homebrew": "github"
+      }
+    },
+    {
+      "id": "godot",
+      "name": "Godot",
+      "vendor": "Prehensile Tales B.V.",
+      "bundle_id": "org.godotengine.godot",
+      "team_id": "6K46PWY5DM",
+      "homepage": "https://godotengine.org/",
+      "description": "Open-source game engine with an editor for making 2D and 3D games.",
+      "category": "development",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "zip",
+        "download": "https://github.com/godotengine/godot/releases/download/*-stable/Godot_v*-stable_macos.universal.zip",
+        "version_from": {
+          "type": "page",
+          "url": "https://godotengine.org/download/macos/",
+          "version": "version=*&flavor=stable&slug=macos.universal.zip"
+        },
+        "blocking": [
+          "org.godotengine.godot"
+        ],
+        "app": "Godot.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.godotengine.godot"
+        ],
+        "remove": [
+          "/Applications/Godot.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Godot",
+          "~/Library/Caches/Godot",
+          "~/Library/Saved Application State/org.godotengine.godot.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "godot",
+        "homebrew": "godot"
+      }
+    },
+    {
+      "id": "google-chrome",
+      "name": "Google Chrome",
+      "vendor": "Google LLC",
+      "bundle_id": "com.google.Chrome",
+      "team_id": "EQHXZ8M8AV",
+      "homepage": "https://www.google.com/chrome/",
+      "description": "Web browser from Google.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "app": "Google Chrome.app",
+        "download": "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases?filter=fraction%3E0.01,endtime=none&order_by=version%20desc",
+          "version": "releases[0].version"
+        },
+        "blocking": [
+          "com.google.Chrome"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.google.Chrome"
+        ],
+        "remove": [
+          "/Applications/Google Chrome.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Google/Chrome",
+          "~/Library/Caches/com.google.Chrome",
+          "~/Library/Caches/Google/Chrome",
+          "~/Library/Preferences/com.google.Chrome.plist",
+          "~/Library/Saved Application State/com.google.Chrome.savedState",
+          "~/Library/WebKit/com.google.Chrome"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "googlechromepkg",
+        "homebrew": "google-chrome"
+      }
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "vendor": "Google LLC",
+      "bundle_id": "com.google.drivefs",
+      "team_id": "EQHXZ8M8AV",
+      "homepage": "https://www.google.com/drive/",
+      "description": "Google's client for Google Drive and shared drives, shown as a drive in Finder.",
+      "category": "productivity",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "dmg",
+        "pkg": "GoogleDrive.pkg",
+        "download": "https://dl.google.com/drive-file-stream/GoogleDrive.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.google.drivefs",
+          "com.google.drivefs.finderhelper.findersync"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.google.drivefs",
+          "com.google.drivefs.finderhelper.findersync"
+        ],
+        "remove": [
+          "/Applications/Google Drive.app"
+        ],
+        "pkgutil": [
+          "com.google.drivefs.arm64",
+          "com.google.drivefs.filesystems.dfsfuse.arm64",
+          "com.google.drivefs.filesystems.dfsfuse.x86_64",
+          "com.google.drivefs.shortcuts",
+          "com.google.drivefs.x86_64"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/EQHXZ8M8AV.group.com.google.drivefs",
+          "~/Library/Application Support/FileProvider/com.google.drivefs.fpext",
+          "~/Library/Application Support/Google/DriveFS",
+          "~/Library/Caches/com.google.drivefs",
+          "~/Library/Preferences/Google Drive File Stream Helper.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "googledrive",
+        "homebrew": "google-drive"
+      }
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build",
+      "vendor": "Hilary Stout",
+      "bundle_id": "com.todesktop.230313mzl4w4u92",
+      "team_id": "VDXQ22DGB9",
+      "homepage": "https://www.cursor.com/",
+      "description": "Code editor with built-in AI assistance for writing, editing and discussing code.",
+      "category": "development",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://www.cursor.com/api/download?platform=darwin-arm64&releaseTrack=latest",
+          "version": "version",
+          "download": "downloadUrl"
+        },
+        "blocking": [
+          "com.todesktop.230313mzl4w4u92"
+        ],
+        "self_updates": true,
+        "app": "Grok Build.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.todesktop.230313mzl4w4u92"
+        ],
+        "remove": [
+          "/Applications/Grok Build.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Caches/cursor-updater",
+          "~/Library/Application Support/Cursor",
+          "~/Library/Caches/com.todesktop.230313mzl4w4u92",
+          "~/Library/Caches/com.todesktop.230313mzl4w4u92.ShipIt",
+          "~/Library/HTTPStorages/com.todesktop.230313mzl4w4u92",
+          "~/Library/Logs/Cursor",
+          "~/Library/Preferences/com.todesktop.230313mzl4w4u92.plist",
+          "~/Library/Saved Application State/com.todesktop.230313mzl4w4u92.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "cursorai",
+        "homebrew": "grok-build-app"
+      }
+    },
+    {
+      "id": "hammerspoon",
+      "name": "Hammerspoon",
+      "vendor": "Chris Jones",
+      "bundle_id": "org.hammerspoon.Hammerspoon",
+      "team_id": "VQCYSNZB89",
+      "homepage": "https://www.hammerspoon.org/",
+      "description": "Automation tool in which Lua scripts control windows, hotkeys and other parts of macOS.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "Hammerspoon/hammerspoon",
+          "asset": "Hammerspoon-*.zip"
+        },
+        "blocking": [
+          "org.hammerspoon.Hammerspoon"
+        ],
+        "self_updates": true,
+        "app": "Hammerspoon.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.hammerspoon.Hammerspoon"
+        ],
+        "remove": [
+          "/Applications/Hammerspoon.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.crashlytics/org.hammerspoon.Hammerspoon",
+          "~/Library/Caches/org.hammerspoon.Hammerspoon",
+          "~/Library/Preferences/org.hammerspoon.Hammerspoon.plist",
+          "~/Library/Saved Application State/org.hammerspoon.Hammerspoon.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "hammerspoon",
+        "homebrew": "hammerspoon"
+      }
+    },
+    {
+      "id": "handbrake",
+      "name": "HandBrake",
+      "vendor": "I.D.&.A. di Galassi Damiano & C. S.a.s.",
+      "bundle_id": "fr.handbrake.HandBrake",
+      "team_id": "5X9DE89KYV",
+      "homepage": "https://handbrake.fr/",
+      "description": "Open-source video transcoder that converts video files and discs to common formats.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "HandBrake/HandBrake",
+          "asset": "HandBrake-*.dmg"
+        },
+        "blocking": [
+          "fr.handbrake.HandBrake"
+        ],
+        "self_updates": true,
+        "app": "HandBrake.app"
+      },
+      "uninstall": {
+        "quit": [
+          "fr.handbrake.HandBrake"
+        ],
+        "remove": [
+          "/Applications/HandBrake.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/HandBrake",
+          "~/Library/Caches/fr.handbrake.HandBrake",
+          "~/Library/Preferences/fr.handbrake.HandBrake.plist",
+          "~/Library/Saved Application State/fr.handbrake.HandBrake.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "handbrake",
+        "homebrew": "handbrake-app"
+      }
+    },
+    {
+      "id": "handy",
+      "name": "Handy",
+      "vendor": "Christopher Pais",
+      "bundle_id": "com.pais.handy",
+      "team_id": "UWFLB4GC25",
+      "homepage": "https://handy.computer/",
+      "description": "Offline speech-to-text tool that types what you dictate into the active text field.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "cjpais/Handy",
+          "asset": "Handy_*_aarch64.dmg"
+        },
+        "blocking": [
+          "com.pais.handy"
+        ],
+        "self_updates": true,
+        "app": "Handy.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.pais.handy"
+        ],
+        "remove": [
+          "/Applications/Handy.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.pais.handy",
+          "~/Library/Caches/com.pais.handy",
+          "~/Library/LaunchAgents/Handy.plist",
+          "~/Library/Logs/com.pais.handy",
+          "~/Library/WebKit/com.pais.handy"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "handy",
+        "homebrew": "handy"
+      }
+    },
+    {
+      "id": "hidden-bar",
+      "name": "Hidden Bar",
+      "vendor": "Dwarves Foundation Company Limited",
+      "bundle_id": "com.dwarvesv.minimalbar",
+      "team_id": "W777S7V8TN",
+      "homepage": "https://github.com/consolelabs/hidden/",
+      "description": "Menu bar utility that hides menu bar items behind a collapsible divider.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "consolelabs/hidden",
+          "asset": "Hidden-Bar-v*-macos.zip"
+        },
+        "blocking": [
+          "com.dwarvesv.minimalbar"
+        ],
+        "app": "Hidden Bar.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.dwarvesv.minimalbar"
+        ],
+        "remove": [
+          "/Applications/Hidden Bar.app"
+        ],
+        "launchd": [
+          "com.dwarvesv.LauncherApplication"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.dwarvesv.LauncherApplication",
+          "~/Library/Application Scripts/com.dwarvesv.minimalbar",
+          "~/Library/Containers/com.dwarvesv.LauncherApplication",
+          "~/Library/Containers/com.dwarvesv.minimalbar",
+          "~/Library/Preferences/com.dwarvesv.minimalbar.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "hiddenbar",
+        "homebrew": "hiddenbar"
+      }
+    },
+    {
+      "id": "ice",
+      "name": "Ice",
+      "vendor": "Jordan Baird",
+      "bundle_id": "com.jordanbaird.Ice",
+      "team_id": "K2ATHQPJDP",
+      "homepage": "https://icemenubar.app/",
+      "description": "Menu bar manager that hides, shows and rearranges menu bar items.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "jordanbaird/ice-releases",
+          "asset": "Ice.zip"
+        },
+        "blocking": [
+          "com.jordanbaird.Ice"
+        ],
+        "self_updates": true,
+        "app": "Ice.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jordanbaird.Ice"
+        ],
+        "remove": [
+          "/Applications/Ice.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/com.jordanbaird.Ice",
+          "~/Library/HTTPStorages/com.jordanbaird.Ice",
+          "~/Library/Preferences/com.jordanbaird.Ice.plist",
+          "~/Library/WebKit/com.jordanbaird.Ice"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "ice",
+        "homebrew": "jordanbaird-ice"
+      }
+    },
+    {
+      "id": "iina",
+      "name": "IINA",
+      "vendor": "Hechen Li",
+      "bundle_id": "com.colliderli.iina",
+      "team_id": "67CQ77V27R",
+      "homepage": "https://iina.io/",
+      "description": "Open-source media player for macOS, built on mpv.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "iina/iina",
+          "asset": "IINA.v*.dmg"
+        },
+        "blocking": [
+          "com.colliderli.iina"
+        ],
+        "self_updates": true,
+        "app": "IINA.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.colliderli.iina"
+        ],
+        "remove": [
+          "/Applications/IINA.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.colliderli.iina.OpenInIINA",
+          "~/Library/Application Support/com.colliderli.iina",
+          "~/Library/Caches/com.colliderli.iina",
+          "~/Library/Containers/com.colliderli.iina.OpenInIINA",
+          "~/Library/Cookies/com.colliderli.iina.binarycookies",
+          "~/Library/HTTPStorages/com.colliderli.iina",
+          "~/Library/Logs/com.colliderli.iina",
+          "~/Library/Preferences/com.colliderli.iina.plist",
+          "~/Library/Saved Application State/com.colliderli.iina.savedState",
+          "~/Library/WebKit/com.colliderli.iina"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "iina",
+        "homebrew": "iina"
+      }
+    },
+    {
+      "id": "imazing-profile-editor",
+      "name": "iMazing Profile Editor",
+      "vendor": "DigiDNA SARL",
+      "bundle_id": "com.DigiDNA.iMazingProfileEditorMac",
+      "team_id": "J5PR93692Y",
+      "homepage": "https://imazing.com/profile-editor",
+      "description": "Editor for Apple configuration profiles (.mobileconfig).",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "app": "iMazing Profile Editor.app",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://downloads.imazing.com/com.DigiDNA.iMazingProfileEditorMac.xml"
+        },
+        "blocking": [
+          "com.DigiDNA.iMazingProfileEditorMac"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.DigiDNA.iMazingProfileEditorMac"
+        ],
+        "remove": [
+          "/Applications/iMazing Profile Editor.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.DigiDNA.iMazingProfileEditorMac",
+          "~/Library/Containers/com.DigiDNA.iMazingProfileEditorMac",
+          "~/Library/Saved Application State/com.DigiDNA.iMazingProfileEditorMac.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "imazingprofileeditor",
+        "homebrew": "imazing-profile-editor"
+      }
+    },
+    {
+      "id": "intellij-idea",
+      "name": "IntelliJ IDEA",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.intellij",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/idea/",
+      "description": "Integrated development environment from JetBrains for Java, Kotlin and other languages.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=IIU&latest=true&type=release",
+          "version": "IIU[0].version",
+          "download": "IIU[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.intellij"
+        ],
+        "self_updates": true,
+        "app": "IntelliJ IDEA.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.intellij"
+        ],
+        "remove": [
+          "/Applications/IntelliJ IDEA.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/IntelliJIdea2026.3",
+          "~/Library/Caches/JetBrains/IntelliJIdea2026.3",
+          "~/Library/Logs/JetBrains/IntelliJIdea2026.3",
+          "~/Library/Preferences/com.jetbrains.intellij.plist",
+          "~/Library/Preferences/IntelliJIdea2026.3",
+          "~/Library/Saved Application State/com.jetbrains.intellij.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsintellijidea",
+        "homebrew": "intellij-idea"
+      }
+    },
+    {
+      "id": "iterm",
+      "name": "iTerm",
+      "vendor": "George Nachman",
+      "bundle_id": "com.googlecode.iterm2",
+      "team_id": "H7V7XYVQ7D",
+      "homepage": "https://iterm2.com/",
+      "description": "Terminal emulator with split panes, search, profiles and shell integration.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "download": "https://iterm2.com/downloads/stable/latest",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.googlecode.iterm2"
+        ],
+        "self_updates": true,
+        "app": "iTerm.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.googlecode.iterm2"
+        ],
+        "remove": [
+          "/Applications/iTerm.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.googlecode.iterm2.iTermFileProvider",
+          "~/Library/Application Support/iTerm",
+          "~/Library/Application Support/iTerm2",
+          "~/Library/Caches/com.googlecode.iterm2",
+          "~/Library/Containers/com.googlecode.iterm2.iTermFileProvider",
+          "~/Library/Containers/iTermAI",
+          "~/Library/Cookies/com.googlecode.iterm2.binarycookies",
+          "~/Library/HTTPStorages/com.googlecode.iterm2",
+          "~/Library/HTTPStorages/com.googlecode.iterm2.binarycookies",
+          "~/Library/Preferences/com.googlecode.iterm2.plist",
+          "~/Library/Preferences/com.googlecode.iterm2.private.plist",
+          "~/Library/WebKit/com.googlecode.iterm2"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "iterm2",
+        "homebrew": "iterm2"
+      }
+    },
+    {
+      "id": "jetbrains-toolbox",
+      "name": "JetBrains Toolbox",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.toolbox",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/toolbox-app/",
+      "description": "Installs, updates and launches JetBrains IDEs and manages their projects.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=TBA&latest=true&type=release",
+          "version": "TBA[0].build",
+          "download": "TBA[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.toolbox"
+        ],
+        "self_updates": true,
+        "app": "JetBrains Toolbox.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.toolbox"
+        ],
+        "remove": [
+          "/Applications/JetBrains Toolbox.app"
+        ],
+        "launchd": [
+          "com.jetbrains.toolbox"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/Toolbox",
+          "~/Library/Caches/JetBrains/Toolbox",
+          "~/Library/Logs/JetBrains/Toolbox",
+          "~/Library/Preferences/com.jetbrains.toolbox.plist",
+          "~/Library/Preferences/com.jetbrains.toolbox.renderer.plist",
+          "~/Library/Saved Application State/com.jetbrains.toolbox.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainstoolbox",
+        "homebrew": "jetbrains-toolbox"
+      }
+    },
+    {
+      "id": "karabiner-elements",
+      "name": "Karabiner-Elements",
+      "vendor": "Fumihiko Takayama",
+      "bundle_id": "org.pqrs.Karabiner-Elements.Settings",
+      "team_id": "G43BCU2T37",
+      "homepage": "https://karabiner-elements.pqrs.org/",
+      "description": "Keyboard customiser that remaps keys and adds complex modifications per device.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "pqrs-org/Karabiner-Elements",
+          "asset": "Karabiner-Elements-*.dmg"
+        },
+        "blocking": [
+          "org.pqrs.Karabiner-Elements.Settings"
+        ],
+        "self_updates": true,
+        "pkg": "Karabiner-Elements.pkg"
+      },
+      "uninstall": {
+        "quit": [
+          "org.pqrs.Karabiner-Elements.Settings"
+        ],
+        "remove": [
+          "/Applications/Karabiner-Elements.app",
+          "/Library/Application Support/org.pqrs"
+        ],
+        "launchd": [
+          "org.pqrs.karabiner.agent.karabiner_grabber",
+          "org.pqrs.karabiner.agent.karabiner_observer",
+          "org.pqrs.karabiner.karabiner_console_user_server",
+          "org.pqrs.karabiner.karabiner_grabber",
+          "org.pqrs.karabiner.karabiner_observer",
+          "org.pqrs.karabiner.karabiner_session_monitor",
+          "org.pqrs.karabiner.NotificationWindow",
+          "org.pqrs.service.agent.Karabiner-Console-User-Server-v3",
+          "org.pqrs.service.agent.Karabiner-Core-Service-v3"
+        ],
+        "pkgutil": [
+          "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice",
+          "org.pqrs.Karabiner-Elements"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/org.pqrs.Karabiner-VirtualHIDDevice-Manager",
+          "~/Library/Application Support/Karabiner-Elements",
+          "~/Library/Caches/org.pqrs.Karabiner-Elements.Updater",
+          "~/Library/Containers/org.pqrs.Karabiner-VirtualHIDDevice-Manager",
+          "~/Library/HTTPStorages/org.pqrs.Karabiner-Elements.Settings",
+          "~/Library/Preferences/org.pqrs.Karabiner-Elements.Settings.plist",
+          "~/Library/Preferences/org.pqrs.Karabiner-Elements.Updater.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "karabinerelements",
+        "homebrew": "karabiner-elements"
+      }
+    },
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC",
+      "vendor": "Janek Bevendorff",
+      "bundle_id": "org.keepassxc.keepassxc",
+      "team_id": "G2S7P7J672",
+      "homepage": "https://keepassxc.org/",
+      "description": "Open-source password manager that stores passwords in an encrypted local database.",
+      "category": "security",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "keepassxreboot/keepassxc",
+          "asset": "KeePassXC-*-arm64.dmg"
+        },
+        "blocking": [
+          "org.keepassxc.keepassxc"
+        ],
+        "app": "KeePassXC.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.keepassxc.keepassxc"
+        ],
+        "remove": [
+          "/Applications/KeePassXC.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/keepassxc",
+          "~/Library/Caches/org.keepassx.keepassxc",
+          "~/Library/Preferences/keepassxc.keepassxc.plist",
+          "~/Library/Preferences/org.keepassx.keepassxc.plist",
+          "~/Library/Saved Application State/org.keepassx.keepassxc.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "keepassxc",
+        "homebrew": "keepassxc"
+      }
+    },
+    {
+      "id": "keka",
+      "name": "Keka",
+      "vendor": "Jorge Garcia Armero",
+      "bundle_id": "com.aone.keka",
+      "team_id": "4FG648TM2A",
+      "homepage": "https://www.keka.io/",
+      "description": "File archiver that creates and extracts archives in many formats, such as 7z and zip.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "aonez/Keka",
+          "asset": "Keka-*.dmg"
+        },
+        "blocking": [
+          "com.aone.keka"
+        ],
+        "self_updates": true,
+        "app": "Keka.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.aone.keka"
+        ],
+        "remove": [
+          "/Applications/Keka.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.aone.keka",
+          "~/Library/Application Scripts/com.aone.keka.KekaFinderIntegration",
+          "~/Library/Application Support/Keka",
+          "~/Library/Caches/com.aone.keka",
+          "~/Library/Containers/com.aone.keka",
+          "~/Library/Containers/com.aone.keka.KekaFinderIntegration",
+          "~/Library/Preferences/com.aone.keka.plist",
+          "~/Library/Saved Application State/com.aone.keka.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "keka",
+        "homebrew": "keka"
+      }
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "vendor": "The Document Foundation",
+      "bundle_id": "org.libreoffice.script",
+      "team_id": "7P5S3ZLCN7",
+      "homepage": "https://www.libreoffice.org/",
+      "description": "Office suite with a word processor, spreadsheets, presentations, drawings and databases.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://www.libreoffice.org/download/download-libreoffice/"
+        },
+        "blocking": [
+          "org.libreoffice.script"
+        ],
+        "app": "LibreOffice.app",
+        "download": "https://download.documentfoundation.org/libreoffice/stable/*/mac/aarch64/LibreOffice_*_MacOS_aarch64.dmg"
+      },
+      "uninstall": {
+        "quit": [
+          "org.libreoffice.script"
+        ],
+        "remove": [
+          "/Applications/LibreOffice.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/LibreOffice",
+          "~/Library/Preferences/org.libreoffice.script.plist",
+          "~/Library/Saved Application State/org.libreoffice.script.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "libreoffice",
+        "homebrew": "libreoffice"
+      }
+    },
+    {
+      "id": "linearmouse",
+      "name": "LinearMouse",
+      "vendor": "Jiahao Lu",
+      "bundle_id": "com.lujjjh.LinearMouse",
+      "team_id": "C5686NKYJ7",
+      "homepage": "https://linearmouse.org/",
+      "description": "Sets pointer speed, acceleration, scrolling and button behaviour per mouse or trackpad.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "linearmouse/linearmouse",
+          "asset": "LinearMouse.dmg"
+        },
+        "blocking": [
+          "com.lujjjh.LinearMouse"
+        ],
+        "self_updates": true,
+        "app": "LinearMouse.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.lujjjh.LinearMouse"
+        ],
+        "remove": [
+          "/Applications/LinearMouse.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/com.lujjjh.LinearMouse.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "linearmouse",
+        "homebrew": "linearmouse"
+      }
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio",
+      "vendor": "Element Labs Inc",
+      "bundle_id": "ai.elementlabs.lmstudio",
+      "team_id": "D65G88RHWN",
+      "homepage": "https://lmstudio.ai/",
+      "description": "Runs large language models locally on the Mac, with a chat window and a local API server.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://lmstudio.ai/download/latest/darwin/arm64",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "ai.elementlabs.lmstudio",
+          "ai.elementlabs.lmstudio.helper"
+        ],
+        "self_updates": true,
+        "app": "LM Studio.app"
+      },
+      "uninstall": {
+        "quit": [
+          "ai.elementlabs.lmstudio",
+          "ai.elementlabs.lmstudio.helper"
+        ],
+        "remove": [
+          "/Applications/LM Studio.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/LM Studio",
+          "~/Library/Caches/ai.elementlabs.lmstudio",
+          "~/Library/Caches/ai.elementlabs.lmstudio.ShipIt",
+          "~/Library/HTTPStorages/ai.elementlabs.lmstudio",
+          "~/Library/Logs/LM Studio",
+          "~/Library/Preferences/ai.elementlabs.lmstudio.plist",
+          "~/Library/Saved Application State/ai.elementlabs.lmstudio.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "lmstudio",
+        "homebrew": "lm-studio"
+      }
+    },
+    {
+      "id": "lulu",
+      "name": "LuLu",
+      "vendor": "Objective-See, LLC",
+      "bundle_id": "com.objective-see.lulu.app",
+      "team_id": "VBG97UB4TA",
+      "homepage": "https://objective-see.org/products/lulu.html",
+      "description": "Open-source firewall that asks before an app makes a new outgoing network connection.",
+      "category": "security",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "objective-see/LuLu",
+          "asset": "LuLu_*.dmg"
+        },
+        "blocking": [
+          "com.objective-see.lulu.app"
+        ],
+        "app": "LuLu.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.objective-see.lulu.app"
+        ],
+        "remove": [
+          "/Applications/LuLu.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/com.objective-see.lulu",
+          "~/Library/Caches/com.objective-see.lulu.helper",
+          "~/Library/Preferences/com.objective-see.lulu.helper.plist",
+          "~/Library/Preferences/com.objective-see.lulu.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "lulu",
+        "homebrew": "lulu"
+      }
+    },
+    {
+      "id": "microsoft-edge",
+      "name": "Microsoft Edge",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.edgemac",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://www.microsoft.com/en-us/edge",
+      "description": "Web browser from Microsoft.",
+      "category": "browsers",
+      "install": {
+        "format": "pkg",
+        "download": "https://go.microsoft.com/fwlink/?linkid=2093504",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "com.microsoft.edgemac"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.edgemac"
+        ],
+        "remove": [
+          "/Applications/Microsoft Edge.app"
+        ],
+        "launchd": [
+          "com.microsoft.EdgeUpdater.wake"
+        ],
+        "pkgutil": [
+          "com.microsoft.edgemac"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.microsoft.edgemac.wdgExtension",
+          "~/Library/Application Scripts/UBF8T346G9.com.microsoft.edgemac.widgets",
+          "~/Library/Application Support/Microsoft Edge",
+          "~/Library/Caches/com.microsoft.edgemac",
+          "~/Library/Caches/Microsoft Edge",
+          "~/Library/Containers/com.microsoft.edgemac.wdgExtension",
+          "~/Library/Group Containers/UBF8T346G9.com.microsoft.edgemac.widgets",
+          "~/Library/HTTPStorages/com.microsoft.edgemac",
+          "~/Library/Microsoft/MicrosoftSoftwareUpdate/Actives/com.microsoft.edgemac",
+          "~/Library/Preferences/com.microsoft.edgemac.plist",
+          "~/Library/Saved Application State/com.microsoft.edgemac.savedState",
+          "~/Library/WebKit/com.microsoft.edgemac"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftedge",
+        "homebrew": "microsoft-edge"
+      }
+    },
+    {
+      "id": "microsoft-excel",
+      "name": "Microsoft Excel",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.Excel",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://www.microsoft.com/en-US/microsoft-365/excel",
+      "description": "Spreadsheet application for calculations, charts and data analysis.",
+      "category": "productivity",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "pkg",
+        "download": "https://go.microsoft.com/fwlink/?linkid=525135",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "com.microsoft.Excel"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.Excel"
+        ],
+        "remove": [
+          "/Applications/Microsoft Excel.app"
+        ],
+        "pkgutil": [
+          "com.microsoft.package.Microsoft_Excel.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.microsoft.Excel",
+          "~/Library/Caches/com.microsoft.Excel",
+          "~/Library/Containers/com.microsoft.Excel",
+          "~/Library/Preferences/com.microsoft.Excel.plist",
+          "~/Library/Saved Application State/com.microsoft.Excel.savedState",
+          "~/Library/Webkit/com.microsoft.Excel"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftexcel",
+        "homebrew": "microsoft-excel"
+      }
+    },
+    {
+      "id": "microsoft-teams",
+      "name": "Microsoft Teams",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.teams2",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://www.microsoft.com/en/microsoft-teams/group-chat-software/",
+      "description": "Chat, meetings, calling and file collaboration for Microsoft 365.",
+      "category": "communication",
+      "install": {
+        "format": "pkg",
+        "download": "https://go.microsoft.com/fwlink/?linkid=2249065",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.microsoft.teams2"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.teams2"
+        ],
+        "remove": [
+          "/Applications/Microsoft Teams.app",
+          "/Library/Application Support/Microsoft/TeamsUpdaterDaemon",
+          "/Library/Logs/Microsoft/MSTeams",
+          "/Library/Logs/Microsoft/Teams",
+          "/Library/Preferences/com.microsoft.teams.plist"
+        ],
+        "launchd": [
+          "com.microsoft.teams.TeamsUpdaterDaemon"
+        ],
+        "pkgutil": [
+          "com.microsoft.MSTeamsAudioDevice",
+          "com.microsoft.teams2"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.microsoft.teams",
+          "~/Library/Application Support/Microsoft/Teams",
+          "~/Library/Application Support/Teams",
+          "~/Library/Caches/com.microsoft.teams",
+          "~/Library/Cookies/com.microsoft.teams.binarycookies",
+          "~/Library/HTTPStorages/com.microsoft.teams",
+          "~/Library/HTTPStorages/com.microsoft.teams.binarycookies",
+          "~/Library/Logs/Microsoft Teams Helper (Renderer)",
+          "~/Library/Logs/Microsoft Teams",
+          "~/Library/WebKit/com.microsoft.teams"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftteamsnew",
+        "homebrew": "microsoft-teams"
+      }
+    },
+    {
+      "id": "microsoft-word",
+      "name": "Microsoft Word",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.Word",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://www.microsoft.com/en-US/microsoft-365/word",
+      "description": "Word processor for writing and formatting documents.",
+      "category": "productivity",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "pkg",
+        "download": "https://go.microsoft.com/fwlink/?linkid=525134",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "com.microsoft.Word"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.Word"
+        ],
+        "remove": [
+          "/Applications/Microsoft Word.app"
+        ],
+        "pkgutil": [
+          "com.microsoft.package.Microsoft_Word.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Group Containers/UBF8T346G9.ms/Microsoft Word.MERP.params.txt",
+          "~/Library/Preferences/com.microsoft.Word.plist",
+          "~/Library/Saved Application State/com.microsoft.Word.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftword",
+        "homebrew": "microsoft-word"
+      }
+    },
+    {
+      "id": "mongodb-compass",
+      "name": "MongoDB Compass",
+      "vendor": "MongoDB, Inc.",
+      "bundle_id": "com.mongodb.compass",
+      "team_id": "4XWMY46275",
+      "homepage": "https://www.mongodb.com/products/compass",
+      "description": "Graphical client to explore, query and analyse data in MongoDB databases.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "mongodb-js/compass",
+          "asset": "mongodb-compass-*-darwin-arm64.dmg"
+        },
+        "blocking": [
+          "com.mongodb.compass"
+        ],
+        "self_updates": true,
+        "app": "MongoDB Compass.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.mongodb.compass"
+        ],
+        "remove": [
+          "/Applications/MongoDB Compass.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/MongoDB Compass",
+          "~/Library/Caches/MongoDB Compass",
+          "~/Library/Preferences/com.mongodb.compass.plist",
+          "~/Library/Saved Application State/com.mongodb.compass.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "mongodbcompass",
+        "homebrew": "mongodb-compass"
+      }
+    },
+    {
+      "id": "monitorcontrol",
+      "name": "MonitorControl",
+      "vendor": "Istvan Toth",
+      "bundle_id": "app.monitorcontrol.MonitorControl",
+      "team_id": "299YSU96J7",
+      "homepage": "https://github.com/MonitorControl/MonitorControl",
+      "description": "Controls the brightness and volume of external displays from the menu bar and keyboard.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "MonitorControl/MonitorControl",
+          "asset": "MonitorControl.*.dmg"
+        },
+        "blocking": [
+          "app.monitorcontrol.MonitorControl"
+        ],
+        "self_updates": true,
+        "app": "MonitorControl.app"
+      },
+      "uninstall": {
+        "quit": [
+          "app.monitorcontrol.MonitorControl"
+        ],
+        "remove": [
+          "/Applications/MonitorControl.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/me.guillaumeb.MonitorControlHelper",
+          "~/Library/Containers/me.guillaumeb.MonitorControlHelper",
+          "~/Library/Preferences/me.guillaumeb.MonitorControl.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "monitorcontrol",
+        "homebrew": "monitorcontrol"
+      }
+    },
+    {
+      "id": "munkiadmin",
+      "name": "MunkiAdmin",
+      "vendor": "Hannes Juutilainen",
+      "bundle_id": "com.hjuutilainen.MunkiAdmin",
+      "team_id": "8XXWJ76X9Y",
+      "homepage": "https://hjuutilainen.github.io/munkiadmin/",
+      "description": "App for managing Munki repositories.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "app": "MunkiAdmin.app",
+        "version_from": {
+          "type": "github",
+          "repo": "hjuutilainen/munkiadmin",
+          "asset": "MunkiAdmin-*.dmg"
+        },
+        "blocking": [
+          "com.hjuutilainen.MunkiAdmin"
+        ],
+        "self_updates": false
+      },
+      "uninstall": {
+        "quit": [
+          "com.hjuutilainen.MunkiAdmin"
+        ],
+        "remove": [
+          "/Applications/MunkiAdmin.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/MunkiAdmin",
+          "~/Library/Caches/com.hjuutilainen.MunkiAdmin",
+          "~/Library/Logs/MunkiAdmin",
+          "~/Library/Preferences/com.hjuutilainen.MunkiAdmin.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "munkiadmin",
+        "homebrew": "munkiadmin"
+      }
+    },
+    {
+      "id": "mysql-workbench",
+      "name": "MySQL Workbench",
+      "vendor": "Oracle America, Inc.",
+      "bundle_id": "com.oracle.mysqlworkbench",
+      "team_id": "VB5E2TV963",
+      "homepage": "https://www.mysql.com/products/workbench/",
+      "description": "Database client for MySQL with an SQL editor, data modelling and server administration.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://cdn.mysql.com/Downloads/MySQLGUITools/mysql-workbench-*-macos-arm64.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://docs.oracle.com/cd/E17952_01/workbench-relnotes-en/",
+          "version": "Changes in MySQL Workbench * (20"
+        },
+        "blocking": [
+          "com.oracle.mysqlworkbench"
+        ],
+        "app": "MySQL Workbench.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.oracle.mysqlworkbench"
+        ],
+        "remove": [
+          "/Applications/MySQL Workbench.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/MySQL Workbench",
+          "~/Library/Application Support/MySQL/Workbench",
+          "~/Library/Caches/com.oracle.workbench.MySQLWorkbench",
+          "~/Library/Preferences/com.oracle.mysqlworkbench.plist",
+          "~/Library/Preferences/com.oracle.workbench.MySQLWorkbench.plist",
+          "~/Library/Saved Application State/com.oracle.workbench.MySQLWorkbench.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "mysqlworkbenchce",
+        "homebrew": "mysqlworkbench"
+      }
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "vendor": "Notion Labs, Incorporated",
+      "bundle_id": "notion.id",
+      "team_id": "LBQJ96FQ8D",
+      "homepage": "https://www.notion.com/",
+      "description": "Workspace for notes, documents, wikis and project planning.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "download": "https://www.notion.so/desktop/mac/download",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "notion.id"
+        ],
+        "self_updates": true,
+        "app": "Notion.app"
+      },
+      "uninstall": {
+        "quit": [
+          "notion.id"
+        ],
+        "remove": [
+          "/Applications/Notion.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Caches/notion-updater",
+          "~/Library/Application Support/Notion",
+          "~/Library/Logs/Notion",
+          "~/Library/Saved Application State/notion.id.savedState",
+          "~/Library/WebKit/notion.id"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "notion",
+        "homebrew": "notion"
+      }
+    },
+    {
+      "id": "obs",
+      "name": "OBS",
+      "vendor": "Wizards of OBS LLC",
+      "bundle_id": "com.obsproject.obs-studio",
+      "team_id": "2MMRE5MTB8",
+      "homepage": "https://obsproject.com/",
+      "description": "Records the screen and streams live video, mixing cameras, windows and audio sources into scenes.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "obsproject/obs-studio",
+          "asset": "OBS-Studio-*-macOS-Apple.dmg"
+        },
+        "blocking": [
+          "com.obsproject.obs-studio"
+        ],
+        "self_updates": true,
+        "app": "OBS.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.obsproject.obs-studio"
+        ],
+        "remove": [
+          "/Applications/OBS.app",
+          "/Library/CoreMediaIO/Plug-Ins/DAL/obs-mac-virtualcam.plugin"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/obs-studio",
+          "~/Library/HTTPStorages/com.obsproject.obs-studio",
+          "~/Library/Preferences/com.obsproject.obs-studio.plist",
+          "~/Library/Saved Application State/com.obsproject.obs-studio.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "obs",
+        "homebrew": "obs"
+      }
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "vendor": "Infra Technologies, Inc",
+      "bundle_id": "com.electron.ollama",
+      "team_id": "3MU9H2V9Y9",
+      "homepage": "https://ollama.com/",
+      "description": "Runs large language models locally on the Mac.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "ollama/ollama",
+          "asset": "Ollama-darwin.zip"
+        },
+        "blocking": [
+          "com.electron.ollama"
+        ],
+        "self_updates": true,
+        "app": "Ollama.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.electron.ollama"
+        ],
+        "remove": [
+          "/Applications/Ollama.app"
+        ],
+        "launchd": [
+          "com.ollama.ollama"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Ollama",
+          "~/Library/Caches/com.electron.ollama",
+          "~/Library/Preferences/com.electron.ollama.plist",
+          "~/Library/Saved Application State/com.electron.ollama.savedState",
+          "~/Library/Webkit/com.electron.ollama"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "ollama",
+        "homebrew": "ollama-app"
+      }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "vendor": "Anomaly Innovations, Inc.",
+      "bundle_id": "ai.opencode.desktop",
+      "team_id": "5NZ4Q7NXJ4",
+      "homepage": "https://opencode.ai/",
+      "description": "Desktop client for the OpenCode AI coding agent.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "anomalyco/opencode",
+          "asset": "opencode-desktop-mac-arm64.dmg"
+        },
+        "blocking": [
+          "ai.opencode.desktop"
+        ],
+        "self_updates": true,
+        "app": "OpenCode.app"
+      },
+      "uninstall": {
+        "quit": [
+          "ai.opencode.desktop"
+        ],
+        "remove": [
+          "/Applications/OpenCode.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/ai.opencode.desktop",
+          "~/Library/Caches/ai.opencode.desktop",
+          "~/Library/HTTPStorages/ai.opencode.desktop",
+          "~/Library/Logs/ai.opencode.desktop",
+          "~/Library/Preferences/ai.opencode.desktop.plist",
+          "~/Library/Saved Application State/ai.opencode.desktop.savedState",
+          "~/Library/WebKit/ai.opencode.desktop"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "opencode",
+        "homebrew": "opencode-desktop"
+      }
+    },
+    {
+      "id": "orbstack",
+      "name": "OrbStack",
+      "vendor": "Orbital Labs, LLC (U.S.)",
+      "bundle_id": "dev.kdrag0n.MacVirt",
+      "team_id": "HUAQ24HBR6",
+      "homepage": "https://orbstack.dev/",
+      "description": "Runs Docker containers and Linux virtual machines on a Mac.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://orbstack.dev/download/stable/latest/arm64",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "dev.kdrag0n.MacVirt"
+        ],
+        "self_updates": true,
+        "app": "OrbStack.app"
+      },
+      "uninstall": {
+        "quit": [
+          "dev.kdrag0n.MacVirt"
+        ],
+        "remove": [
+          "/Applications/OrbStack.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/dev.kdrag0n.MacVirt",
+          "~/Library/HTTPStorages/dev.kdrag0n.MacVirt",
+          "~/Library/HTTPStorages/dev.kdrag0n.MacVirt.binarycookies",
+          "~/Library/Preferences/dev.kdrag0n.MacVirt.plist",
+          "~/Library/Saved Application State/dev.kdrag0n.MacVirt.savedState",
+          "~/Library/WebKit/dev.kdrag0n.MacVirt"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "orbstack",
+        "homebrew": "orbstack"
+      }
+    },
+    {
+      "id": "pgadmin-4",
+      "name": "pgAdmin 4",
+      "vendor": "David Page",
+      "bundle_id": "org.pgadmin.pgadmin4",
+      "team_id": "TCHGL2R7C5",
+      "homepage": "https://www.pgadmin.org/",
+      "description": "Administration and query tool for PostgreSQL databases.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "download": "https://ftp.postgresql.org/pub/pgadmin/pgadmin4/v*/macos/pgadmin4-*-arm64.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://www.pgadmin.org/download/pgadmin-4-macos/",
+          "version": "pgadmin4/v*/macos/"
+        },
+        "blocking": [
+          "org.pgadmin.pgadmin4"
+        ],
+        "app": "pgAdmin 4.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.pgadmin.pgadmin4"
+        ],
+        "remove": [
+          "/Applications/pgAdmin 4.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/pgAdmin 4",
+          "~/Library/Caches/pgAdmin 4",
+          "~/Library/Preferences/org.pgadmin.pgadmin4.plist",
+          "~/Library/Saved Application State/org.pgadmin.pgAdmin4.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "pgadmin4",
+        "homebrew": "pgadmin4"
+      }
+    },
+    {
+      "id": "podman-desktop",
+      "name": "Podman Desktop",
+      "vendor": "Red Hat, Inc.",
+      "bundle_id": "io.podmandesktop.PodmanDesktop",
+      "team_id": "HYSCB8KRL2",
+      "homepage": "https://podman-desktop.io/",
+      "description": "Graphical tool to manage containers, images, pods and Kubernetes clusters with Podman.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "podman-desktop/podman-desktop",
+          "asset": "podman-desktop-*-arm64.dmg"
+        },
+        "blocking": [
+          "io.podmandesktop.PodmanDesktop"
+        ],
+        "self_updates": true,
+        "app": "Podman Desktop.app"
+      },
+      "uninstall": {
+        "quit": [
+          "io.podmandesktop.PodmanDesktop"
+        ],
+        "remove": [
+          "/Applications/Podman Desktop.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Podman Desktop",
+          "~/Library/Preferences/io.podmandesktop.PodmanDesktop.plist",
+          "~/Library/Saved Application State/io.podmandesktop.PodmanDesktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "podmandesktop",
+        "homebrew": "podman-desktop"
+      }
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "vendor": "Postdot Technologies, Inc",
+      "bundle_id": "com.postmanlabs.mac",
+      "team_id": "H7H8Q7M5CK",
+      "homepage": "https://www.postman.com/",
+      "description": "Tool for building, testing and documenting APIs.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "download": "https://dl.pstmn.io/download/latest/osx_arm64",
+        "version_from": {
+          "type": "json",
+          "url": "https://mkt.cdn.postman.com/www-next/release-notes/app-release-notes.json",
+          "version": "notes[0].version"
+        },
+        "blocking": [
+          "com.postmanlabs.mac"
+        ],
+        "self_updates": true,
+        "app": "Postman.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.postmanlabs.mac"
+        ],
+        "remove": [
+          "/Applications/Postman.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.postmanlabs.mac.ShipIt",
+          "~/Library/Application Support/Postman",
+          "~/Library/Caches/com.postmanlabs.mac",
+          "~/Library/Caches/com.postmanlabs.mac.ShipIt",
+          "~/Library/Caches/Postman",
+          "~/Library/HTTPStorages/com.postmanlabs.mac",
+          "~/Library/Preferences/com.postmanlabs.mac.plist",
+          "~/Library/Saved Application State/com.postmanlabs.mac.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "postman",
+        "homebrew": "postman"
+      }
+    },
+    {
+      "id": "protonvpn",
+      "name": "ProtonVPN",
+      "vendor": "ProtonVPN AG",
+      "bundle_id": "ch.protonvpn.mac",
+      "team_id": "J6S6Q257EK",
+      "homepage": "https://protonvpn.com/",
+      "description": "VPN client for the Proton VPN service.",
+      "category": "security",
+      "install": {
+        "format": "dmg",
+        "download": "https://vpn.protondownload.com/download/macos/*/ProtonVPN_mac_v*.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://protonvpn.com/download/macos/updates/v5/sparkle.xml",
+          "version": "download/macos/*/ProtonVPN_mac_v"
+        },
+        "blocking": [
+          "ch.protonvpn.mac"
+        ],
+        "self_updates": true,
+        "app": "ProtonVPN.app"
+      },
+      "uninstall": {
+        "quit": [
+          "ch.protonvpn.mac"
+        ],
+        "remove": [
+          "/Applications/ProtonVPN.app"
+        ],
+        "launchd": [
+          "ch.protonvpn.ProtonVPNStarter"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/ProtonVPN",
+          "~/Library/Caches/ch.protonvpn.mac",
+          "~/Library/Caches/com.apple.nsurlsessiond/Downloads/ch.protonvpn.mac",
+          "~/Library/Caches/SentryCrash/ProtonVPN",
+          "~/Library/Cookies/ch.protonvpn.mac.binarycookies",
+          "~/Library/Logs/ProtonVPN.log",
+          "~/Library/Preferences/ch.protonvpn.mac.plist",
+          "~/Library/WebKit/ch.protonvpn.mac"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "protonvpn",
+        "homebrew": "protonvpn"
+      }
+    },
+    {
+      "id": "pycharm",
+      "name": "PyCharm",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.pycharm",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/pycharm/",
+      "description": "Integrated development environment for Python, with debugger, test runner and database tools.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release",
+          "version": "PCP[0].version",
+          "download": "PCP[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.pycharm"
+        ],
+        "self_updates": true,
+        "app": "PyCharm.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.pycharm"
+        ],
+        "remove": [
+          "/Applications/PyCharm.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/PyCharm2026.3",
+          "~/Library/Application Support/PyCharm2026.3",
+          "~/Library/Caches/JetBrains/PyCharm2026.3",
+          "~/Library/Logs/JetBrains/PyCharm2026.3",
+          "~/Library/Preferences/com.jetbrains.pycharm.plist",
+          "~/Library/Preferences/PyCharm2026.3",
+          "~/Library/Saved Application State/com.jetbrains.pycharm.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainspycharm",
+        "homebrew": "pycharm"
+      }
+    },
+    {
+      "id": "rancher-desktop",
+      "name": "Rancher Desktop",
+      "vendor": "SUSE LLC",
+      "bundle_id": "io.rancherdesktop.app",
+      "team_id": "2Q6FHJR3H3",
+      "homepage": "https://rancherdesktop.io/",
+      "description": "Runs Kubernetes and a container runtime on the desktop, with tools to build and run container images.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "rancher-sandbox/rancher-desktop",
+          "asset": "Rancher.Desktop-*.aarch64.dmg"
+        },
+        "blocking": [
+          "io.rancherdesktop.app"
+        ],
+        "self_updates": true,
+        "app": "Rancher Desktop.app"
+      },
+      "uninstall": {
+        "quit": [
+          "io.rancherdesktop.app"
+        ],
+        "remove": [
+          "/Applications/Rancher Desktop.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Caches/rancher-desktop-updater",
+          "~/Library/Application Support/Rancher Desktop",
+          "~/Library/Application Support/rancher-desktop",
+          "~/Library/Caches/rancher-desktop",
+          "~/Library/Logs/rancher-desktop",
+          "~/Library/Preferences/io.rancherdesktop.app.plist",
+          "~/Library/Preferences/rancher-desktop",
+          "~/Library/Saved Application State/io.rancherdesktop.app.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "rancherdesktop",
+        "homebrew": "rancher"
+      }
+    },
+    {
+      "id": "raycast",
+      "name": "Raycast",
+      "vendor": "Raycast Technologies Inc",
+      "bundle_id": "com.raycast.macos",
+      "team_id": "SY64MV22J9",
+      "homepage": "https://raycast.com/",
+      "description": "Keyboard launcher for apps, commands, clipboard history and extensions.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "download": "https://www.raycast.com/download",
+        "version_from": {
+          "type": "json",
+          "url": "https://x.raycast-releases.com/releases/latest",
+          "version": "version"
+        },
+        "blocking": [
+          "com.raycast.macos"
+        ],
+        "self_updates": true,
+        "app": "Raycast.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.raycast.macos"
+        ],
+        "remove": [
+          "/Applications/Raycast.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.raycast.macos.BrowserExtension",
+          "~/Library/Application Scripts/SY64MV22J9.com.raycast.macos.shared",
+          "~/Library/Application Support/.com.raycast.macos.backups",
+          "~/Library/Application Support/com.raycast.macos",
+          "~/Library/Application Support/com.raycast.shared",
+          "~/Library/Caches/com.raycast.macos",
+          "~/Library/Caches/com.raycast.macos.accessibility",
+          "~/Library/Caches/com.raycast.macos.pasteboard",
+          "~/Library/Caches/SentryCrash/Raycast Accessibility",
+          "~/Library/Caches/SentryCrash/Raycast",
+          "~/Library/Containers/com.raycast.macos.BrowserExtension",
+          "~/Library/Cookies/com.raycast.macos.binarycookies",
+          "~/Library/Group Containers/SY64MV22J9.com.raycast.macos.shared",
+          "~/Library/HTTPStorages/com.raycast.macos",
+          "~/Library/Logs/com.raycast.macos",
+          "~/Library/Preferences/com.raycast.macos.plist",
+          "~/Library/WebKit/com.raycast.macos"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "raycast",
+        "homebrew": "raycast"
+      }
+    },
+    {
+      "id": "rectangle",
+      "name": "Rectangle",
+      "vendor": "Ryan Hanson",
+      "bundle_id": "com.knollsoft.Rectangle",
+      "team_id": "XSYZ3E4B7D",
+      "homepage": "https://rectangleapp.com/",
+      "description": "Window manager that moves and resizes windows with keyboard shortcuts or by dragging them to the screen edges.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "rxhanson/Rectangle",
+          "asset": "Rectangle*.dmg"
+        },
+        "blocking": [
+          "com.knollsoft.Rectangle"
+        ],
+        "self_updates": true,
+        "app": "Rectangle.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.knollsoft.Rectangle"
+        ],
+        "remove": [
+          "/Applications/Rectangle.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.knollsoft.RectangleLauncher",
+          "~/Library/Application Support/Rectangle",
+          "~/Library/Caches/com.knollsoft.Rectangle",
+          "~/Library/Containers/com.knollsoft.RectangleLauncher",
+          "~/Library/HTTPStorages/com.knollsoft.Rectangle",
+          "~/Library/Preferences/com.knollsoft.Rectangle.plist",
+          "~/Library/WebKit/com.knollsoft.Rectangle"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "rectangle",
+        "homebrew": "rectangle"
+      }
+    },
+    {
+      "id": "rustdesk",
+      "name": "RustDesk",
+      "vendor": "zhou huabing",
+      "bundle_id": "com.carriez.rustdesk",
+      "team_id": "HZF9JMC8YN",
+      "homepage": "https://rustdesk.com/",
+      "description": "Open-source remote desktop software for remote access and support, with an option to self-host the server.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "rustdesk/rustdesk",
+          "asset": "rustdesk-*-aarch64.dmg"
+        },
+        "blocking": [
+          "com.carriez.rustdesk"
+        ],
+        "app": "RustDesk.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.carriez.rustdesk"
+        ],
+        "remove": [
+          "/Applications/RustDesk.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Logs/RustDesk",
+          "~/Library/Preferences/com.carriez.RustDesk",
+          "~/Library/Saved Application State/com.carriez.rustdesk.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "rustdesk",
+        "homebrew": "rustdesk"
+      }
+    },
+    {
+      "id": "scroll-reverser",
+      "name": "Scroll Reverser",
+      "vendor": "Nicholas Moore",
+      "bundle_id": "com.pilotmoon.scroll-reverser",
+      "team_id": "6W6K75YWQ9",
+      "homepage": "https://pilotmoon.com/scrollreverser/",
+      "description": "Reverses the scrolling direction, with separate settings for trackpad and mouse.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "pilotmoon/Scroll-Reverser",
+          "asset": "ScrollReverser-*.zip"
+        },
+        "blocking": [
+          "com.pilotmoon.scroll-reverser"
+        ],
+        "self_updates": true,
+        "app": "Scroll Reverser.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.pilotmoon.scroll-reverser"
+        ],
+        "remove": [
+          "/Applications/Scroll Reverser.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/com.pilotmoon.scroll-reverser",
+          "~/Library/HTTPStorages/com.pilotmoon.scroll-reverser",
+          "~/Library/Preferences/com.pilotmoon.scroll-reverser.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "scrollreverser",
+        "homebrew": "scroll-reverser"
+      }
+    },
+    {
+      "id": "sequel-ace",
+      "name": "Sequel Ace",
+      "vendor": "Moballo, LLC",
+      "bundle_id": "com.sequel-ace.sequel-ace",
+      "team_id": "NKQ4HJ66PX",
+      "homepage": "https://github.com/Sequel-Ace/Sequel-Ace",
+      "description": "Database management app for MySQL and MariaDB.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "download": "https://github.com/Sequel-Ace/Sequel-Ace/releases/download/production/*/Sequel-Ace-*.zip",
+        "version_from": {
+          "type": "page",
+          "url": "https://api.github.com/repos/Sequel-Ace/Sequel-Ace/releases/latest"
+        },
+        "blocking": [
+          "com.sequel-ace.sequel-ace"
+        ],
+        "app": "Sequel Ace.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.sequel-ace.sequel-ace"
+        ],
+        "remove": [
+          "/Applications/Sequel Ace.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.sequel-ace.sequel-ace",
+          "~/Library/Application Scripts/NKQ4HJ66PX.sequel-ace",
+          "~/Library/Containers/com.sequel-ace.sequel-ace",
+          "~/Library/Group Containers/NKQ4HJ66PX.sequel-ace"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "sequelace",
+        "homebrew": "sequel-ace"
+      }
+    },
+    {
+      "id": "shottr",
+      "name": "Shottr",
+      "vendor": "Max Kovalenko",
+      "bundle_id": "cc.ffitch.shottr",
+      "team_id": "2Y683PRQWN",
+      "homepage": "https://shottr.cc/",
+      "description": "Screenshot tool with annotation, scrolling capture, text recognition and pixel measurement.",
+      "category": "utilities",
+      "install": {
+        "format": "pkg",
+        "version_from": {
+          "type": "json",
+          "url": "https://shottr.cc/api/version.json",
+          "version": "latestVersion",
+          "download": "package"
+        },
+        "blocking": [
+          "cc.ffitch.shottr"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "cc.ffitch.shottr"
+        ],
+        "remove": [
+          "/Applications/Shottr.app"
+        ],
+        "pkgutil": [
+          "cc.ffitch.shottr"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/cc.ffitch.shottr",
+          "~/Library/Application Scripts/cc.ffitch.shottr-LaunchAtLoginHelper",
+          "~/Library/Containers/cc.ffitch.shottr",
+          "~/Library/Containers/cc.ffitch.shottr-LaunchAtLoginHelper"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "shottr",
+        "homebrew": "shottr"
+      }
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "vendor": "Signal Messenger, LLC",
+      "bundle_id": "org.whispersystems.signal-desktop",
+      "team_id": "U68MSDN6DR",
+      "homepage": "https://signal.org/",
+      "description": "End-to-end encrypted messenger; the desktop app links to a Signal account on a phone.",
+      "category": "communication",
+      "install": {
+        "format": "zip",
+        "download": "https://updates.signal.org/desktop/signal-desktop-mac-arm64-*.zip",
+        "version_from": {
+          "type": "page",
+          "url": "https://updates.signal.org/desktop/latest-mac.yml",
+          "version": "signal-desktop-mac-arm64-*.zip"
+        },
+        "blocking": [
+          "org.whispersystems.signal-desktop"
+        ],
+        "self_updates": true,
+        "app": "Signal.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.whispersystems.signal-desktop"
+        ],
+        "remove": [
+          "/Applications/Signal.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Signal",
+          "~/Library/Preferences/org.whispersystems.signal-desktop.helper.plist",
+          "~/Library/Preferences/org.whispersystems.signal-desktop.plist",
+          "~/Library/Saved Application State/org.whispersystems.signal-desktop.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "signal",
+        "homebrew": "signal"
+      }
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "vendor": "Slack Technologies L.L.C.",
+      "bundle_id": "com.tinyspeck.slackmacgap",
+      "team_id": "BQR82RBBHL",
+      "homepage": "https://slack.com/",
+      "description": "Team messaging app with channels, direct messages and calls.",
+      "category": "communication",
+      "install": {
+        "format": "pkg",
+        "download": "https://slack.com/api/desktop.latestRelease?redirect=1&variant=pkg&arch=universal",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "com.tinyspeck.slackmacgap"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.tinyspeck.slackmacgap"
+        ],
+        "remove": [
+          "/Applications/Slack.app"
+        ],
+        "pkgutil": [
+          "com.tinyspeck.slackmacgap"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.tinyspeck.slackmacgap",
+          "~/Library/Application Support/Slack",
+          "~/Library/Cookies/com.tinyspeck.slackmacgap.binarycookies",
+          "~/Library/Logs/Slack",
+          "~/Library/Saved Application State/com.tinyspeck.slackmacgap.savedState",
+          "~/Library/WebKit/com.tinyspeck.slackmacgap"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "slack",
+        "homebrew": "slack"
+      }
+    },
+    {
+      "id": "sonos",
+      "name": "Sonos",
+      "vendor": "Sonos, Inc.",
+      "bundle_id": "com.sonos.macController2",
+      "team_id": "2G4LW83Q3E",
+      "homepage": "https://www.sonos.com/",
+      "description": "Controller app for Sonos speakers (S2 system).",
+      "category": "media",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "dmg",
+        "app": "Sonos.app",
+        "download": "https://www.sonos.com/redir/controller_software_mac2",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "com.sonos.macController2"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.sonos.macController2"
+        ],
+        "remove": [
+          "/Applications/Sonos.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/SonosV2",
+          "~/Library/Caches/com.sonos.macController2",
+          "~/Library/HTTPStorages/com.sonos.macController2",
+          "~/Library/Preferences/com.sonos.macController2.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "sonoss2",
+        "homebrew": "sonos"
+      }
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "vendor": "Spotify",
+      "bundle_id": "com.spotify.client",
+      "team_id": "2FNC3A47ZF",
+      "homepage": "https://www.spotify.com/",
+      "description": "Client for the Spotify music and podcast streaming service.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.scdn.co/SpotifyARM64.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.spotify.client"
+        ],
+        "self_updates": true,
+        "app": "Spotify.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.spotify.client"
+        ],
+        "remove": [
+          "/Applications/Spotify.app"
+        ],
+        "launchd": [
+          "com.spotify.client.startuphelper",
+          "com.spotify.webhelper"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Spotify",
+          "~/Library/Caches/com.spotify.client",
+          "~/Library/Caches/com.spotify.client.helper",
+          "~/Library/Cookies/com.spotify.client.binarycookies",
+          "~/Library/HTTPStorages/com.spotify.client",
+          "~/Library/HTTPStorages/com.spotify.client.helper",
+          "~/Library/Logs/Spotify",
+          "~/Library/Preferences/com.spotify.client.helper.plist",
+          "~/Library/Preferences/com.spotify.client.plist",
+          "~/Library/Saved Application State/com.spotify.client.savedState",
+          "~/Library/WebKit/com.spotify.client"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "spotify",
+        "homebrew": "spotify"
+      }
+    },
+    {
+      "id": "stats",
+      "name": "Stats",
+      "vendor": "Serhiy Mytrovtsiy",
+      "bundle_id": "eu.exelban.Stats",
+      "team_id": "RP2S87B72W",
+      "homepage": "https://github.com/exelban/stats",
+      "description": "Menu bar monitor for CPU, memory, disk, network, battery and sensors.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "exelban/stats",
+          "asset": "Stats.dmg"
+        },
+        "blocking": [
+          "eu.exelban.Stats"
+        ],
+        "self_updates": true,
+        "app": "Stats.app"
+      },
+      "uninstall": {
+        "quit": [
+          "eu.exelban.Stats"
+        ],
+        "remove": [
+          "/Applications/Stats.app"
+        ],
+        "launchd": [
+          "eu.exelban.Stats.SMC.Helper"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/eu.exelban.Stats.LaunchAtLogin",
+          "~/Library/Application Scripts/eu.exelban.Stats.Widgets",
+          "~/Library/Application Scripts/RP2S87B72W.eu.exelban.Stats.widgets",
+          "~/Library/Application Support/Stats",
+          "~/Library/Caches/eu.exelban.Stats",
+          "~/Library/Containers/eu.exelban.Stats.LaunchAtLogin",
+          "~/Library/Containers/eu.exelban.Stats.Widgets",
+          "~/Library/Cookies/eu.exelban.Stats.binarycookies",
+          "~/Library/Group Containers/eu.exelban.Stats.widgets",
+          "~/Library/Group Containers/RP2S87B72W.eu.exelban.Stats.widgets",
+          "~/Library/HTTPStorages/eu.exelban.Stats",
+          "~/Library/Preferences/eu.exelban.Stats.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "stats",
+        "homebrew": "stats"
+      }
+    },
+    {
+      "id": "sublime-text",
+      "name": "Sublime Text",
+      "vendor": "Sublime HQ Pty Ltd",
+      "bundle_id": "com.sublimetext.4",
+      "team_id": "Z6D26JE4Y4",
+      "homepage": "https://www.sublimetext.com/",
+      "description": "Text editor for code and prose with multiple cursors, a command palette and installable packages.",
+      "category": "development",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "zip",
+        "download": "https://download.sublimetext.com/latest/stable/osx",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.sublimetext.4"
+        ],
+        "self_updates": true,
+        "app": "Sublime Text.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.sublimetext.4"
+        ],
+        "remove": [
+          "/Applications/Sublime Text.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Sublime Text (Safe Mode)",
+          "~/Library/Application Support/Sublime Text",
+          "~/Library/Caches/com.sublimetext.4",
+          "~/Library/Caches/Sublime Text (Safe Mode)",
+          "~/Library/Caches/Sublime Text",
+          "~/Library/HTTPStorages/com.sublimetext.4",
+          "~/Library/Preferences/com.sublimetext.4.plist",
+          "~/Library/Saved Application State/com.sublimetext.4.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "sublimetext",
+        "homebrew": "sublime-text"
+      }
+    },
+    {
+      "id": "tableplus",
+      "name": "TablePlus",
+      "vendor": "TablePlus Inc",
+      "bundle_id": "com.tinyapp.TablePlus",
+      "team_id": "3X57WP8E8V",
+      "homepage": "https://tableplus.com/",
+      "description": "Database client to browse, query and edit relational and NoSQL databases.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://tableplus.com/osx/version.xml"
+        },
+        "blocking": [
+          "com.tinyapp.TablePlus"
+        ],
+        "self_updates": true,
+        "app": "TablePlus.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.tinyapp.TablePlus"
+        ],
+        "remove": [
+          "/Applications/TablePlus.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.tinyapp.TablePlus",
+          "~/Library/Caches/com.tinyapp.TablePlus",
+          "~/Library/Cookies/com.tinyapp.TablePlus.binarycookies",
+          "~/Library/HTTPStorages/com.tinyapp.TablePlus",
+          "~/Library/Preferences/com.tinyapp.TablePlus.plist",
+          "~/Library/Saved Application State/com.tinyapp.TablePlus.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "tableplus",
+        "homebrew": "tableplus"
+      }
+    },
+    {
+      "id": "teamviewer",
+      "name": "TeamViewer",
+      "vendor": "TeamViewer Germany GmbH",
+      "bundle_id": "com.teamviewer.TeamViewer",
+      "team_id": "H7UGFBUGV6",
+      "homepage": "https://www.teamviewer.com/",
+      "description": "Remote access and remote support software.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "pkg": "Install TeamViewer.app/Contents/Resources/Install TeamViewer.pkg",
+        "download": "https://download.teamviewer.com/download/TeamViewer.dmg",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://download.teamviewer.com/download/update/macupdates.xml?id=0&lang=en&version=15.0.0&os=macos&osversion=15.0&type=1&channel=1",
+          "version": "version"
+        },
+        "blocking": [
+          "com.teamviewer.TeamViewer"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.teamviewer.TeamViewer",
+          "com.teamviewer.TeamViewerUninstaller"
+        ],
+        "remove": [
+          "/Applications/TeamViewer.app"
+        ],
+        "launchd": [
+          "com.teamviewer.desktop",
+          "com.teamviewer.Helper",
+          "com.teamviewer.service",
+          "com.teamviewer.teamviewer",
+          "com.teamviewer.teamviewer_desktop",
+          "com.teamviewer.teamviewer_service",
+          "com.teamviewer.UninstallerHelper",
+          "com.teamviewer.UninstallerWatcher"
+        ],
+        "pkgutil": [
+          "com.teamviewer.AuthorizationPlugin",
+          "com.teamviewer.AuthorizationResources",
+          "com.teamviewer.remoteaudiodriver",
+          "com.teamviewer.teamviewer",
+          "com.teamviewer.teamviewerEnforceUIVersion",
+          "com.teamviewer.teamviewerPriviledgedHelper",
+          "com.teamviewer.teamviewerUninstallerApp",
+          "com.teamviewer.teamviewerUninstallerHelper",
+          "TeamViewerUninstaller"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/TeamViewer",
+          "~/Library/Caches/com.teamviewer.TeamViewer",
+          "~/Library/Caches/TeamViewer",
+          "~/Library/Cookies/com.teamviewer.TeamViewer.binarycookies",
+          "~/Library/HTTPStorages/com.teamviewer.TeamViewer",
+          "~/Library/Logs/TeamViewer",
+          "~/Library/Saved Application State/com.teamviewer.TeamViewer.savedState",
+          "~/Library/WebKit/com.teamviewer.TeamViewer"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "teamviewer",
+        "homebrew": "teamviewer"
+      }
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "vendor": "Telegram Messenger LLP",
+      "bundle_id": "ru.keepcoder.Telegram",
+      "team_id": "6N38VWS5BX",
+      "homepage": "https://macos.telegram.org/",
+      "description": "Messaging app for chats, groups, channels and voice and video calls, synced across devices.",
+      "category": "communication",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://osx.telegram.org/updates/versions.xml"
+        },
+        "blocking": [
+          "ru.keepcoder.Telegram"
+        ],
+        "self_updates": true,
+        "app": "Telegram.app"
+      },
+      "uninstall": {
+        "quit": [
+          "ru.keepcoder.Telegram"
+        ],
+        "remove": [
+          "/Applications/Telegram.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/ru.keepcoder.Telegram",
+          "~/Library/Caches/com.plausiblelabs.crashreporter.data/ru.keepcoder.Telegram",
+          "~/Library/Caches/ru.keepcoder.Telegram",
+          "~/Library/Cookies/ru.keepcoder.Telegram.binarycookies",
+          "~/Library/HTTPStorages/ru.keepcoder.Telegram",
+          "~/Library/Preferences/ru.keepcoder.Telegram.plist",
+          "~/Library/Saved Application State/ru.keepcoder.Telegram.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "telegram",
+        "homebrew": "telegram"
+      }
+    },
+    {
+      "id": "thaw",
+      "name": "Thaw",
+      "vendor": "Toni Foerster",
+      "bundle_id": "com.stonerl.Thaw",
+      "team_id": "456BPWQ6U5",
+      "homepage": "https://github.com/thaw-app/Thaw/",
+      "description": "Open-source menu bar manager that hides, shows and rearranges menu bar items.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "thaw-app/Thaw",
+          "asset": "Thaw_*.zip"
+        },
+        "blocking": [
+          "com.stonerl.Thaw",
+          "com.stonerl.Thaw.MenuBarItemService"
+        ],
+        "self_updates": true,
+        "app": "Thaw.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.stonerl.Thaw",
+          "com.stonerl.Thaw.MenuBarItemService"
+        ],
+        "remove": [
+          "/Applications/Thaw.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.stonerl.Thaw.ThawControls",
+          "~/Library/Application Support/Thaw",
+          "~/Library/Caches/com.stonerl.Thaw",
+          "~/Library/Containers/com.stonerl.Thaw.ThawControls",
+          "~/Library/HTTPStorages/com.stonerl.Thaw",
+          "~/Library/Logs/Thaw",
+          "~/Library/Preferences/com.stonerl.Thaw.plist",
+          "~/Library/WebKit/com.stonerl.Thaw"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "thaw",
+        "homebrew": "thaw"
+      }
+    },
+    {
+      "id": "the-unarchiver",
+      "name": "The Unarchiver",
+      "vendor": "MacPaw Way Ltd",
+      "bundle_id": "com.macpaw.site.theunarchiver",
+      "team_id": "S8EX82NJP6",
+      "homepage": "https://theunarchiver.com/",
+      "description": "Opens archive files in many formats, such as RAR, 7z, Zip and Tar.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://updateinfo.devmate.com/com.macpaw.site.theunarchiver/updates.xml"
+        },
+        "blocking": [
+          "com.macpaw.site.theunarchiver"
+        ],
+        "self_updates": true,
+        "app": "The Unarchiver.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.macpaw.site.theunarchiver"
+        ],
+        "remove": [
+          "/Applications/The Unarchiver.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/cx.c3.theunarchiver",
+          "~/Library/Cookies/cx.c3.theunarchiver.binarycookies",
+          "~/Library/Preferences/cx.c3.theunarchiver.plist",
+          "~/Library/Saved Application State/cx.c3.theunarchiver.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "theunarchiver",
+        "homebrew": "the-unarchiver"
+      }
+    },
+    {
+      "id": "thunderbird",
+      "name": "Thunderbird",
+      "vendor": "Mozilla Corporation",
+      "bundle_id": "org.mozilla.thunderbird",
+      "team_id": "43AQ936H96",
+      "homepage": "https://www.thunderbird.net/en-US/",
+      "description": "Email, calendar and contacts client from Mozilla.",
+      "category": "communication",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.mozilla.org/?product=thunderbird-latest&os=osx",
+        "version_from": {
+          "type": "json",
+          "url": "https://product-details.mozilla.org/1.0/thunderbird_versions.json",
+          "version": "LATEST_THUNDERBIRD_VERSION"
+        },
+        "blocking": [
+          "org.mozilla.thunderbird"
+        ],
+        "self_updates": true,
+        "app": "Thunderbird.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.mozilla.thunderbird"
+        ],
+        "remove": [
+          "/Applications/Thunderbird.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Thunderbird",
+          "~/Library/Caches/Thunderbird",
+          "~/Library/Thunderbird"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "thunderbird_intl",
+        "homebrew": "thunderbird"
+      }
+    },
+    {
+      "id": "tigervnc",
+      "name": "TigerVNC",
+      "vendor": "Brian Hinz",
+      "bundle_id": "com.tigervnc.tigervnc",
+      "team_id": "S5LX88A9BW",
+      "homepage": "https://tigervnc.org/",
+      "description": "VNC viewer for connecting to and controlling remote desktops.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "download": "https://downloads.sourceforge.net/project/tigervnc/stable/*/TigerVNC-*.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://github.com/TigerVNC/tigervnc/releases/latest",
+          "version": "files/stable/*"
+        },
+        "blocking": [
+          "com.tigervnc.tigervnc"
+        ],
+        "app": "TigerVNC.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.tigervnc.tigervnc"
+        ],
+        "remove": [
+          "/Applications/TigerVNC.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Saved Application State/com.tigervnc.tigervnc.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "tigervnc",
+        "homebrew": "tigervnc"
+      }
+    },
+    {
+      "id": "tor-browser",
+      "name": "Tor Browser",
+      "vendor": "The Tor Project, Inc",
+      "bundle_id": "org.torproject.torbrowser",
+      "team_id": "MADPSAYN6T",
+      "homepage": "https://www.torproject.org/",
+      "description": "Web browser that routes its traffic through the Tor network.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://aus1.torproject.org/torbrowser/update_3/release/download-macos.json",
+          "version": "version",
+          "download": "binary"
+        },
+        "blocking": [
+          "org.torproject.torbrowser"
+        ],
+        "self_updates": true,
+        "app": "Tor Browser.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.torproject.torbrowser"
+        ],
+        "remove": [
+          "/Applications/Tor Browser.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/TorBrowser-Data",
+          "~/Library/Preferences/org.mozilla.tor browser.plist",
+          "~/Library/Preferences/org.torproject.torbrowser.plist",
+          "~/Library/Saved Application State/org.torproject.torbrowser.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "torbrowser",
+        "homebrew": "tor-browser"
+      }
+    },
+    {
+      "id": "unity-hub",
+      "name": "Unity Hub",
+      "vendor": "Unity Technologies SF",
+      "bundle_id": "com.unity3d.unityhub",
+      "team_id": "9QW8UQUTAA",
+      "homepage": "https://docs.unity.com/en-us/hub",
+      "description": "Manages installations of the Unity Editor, Unity projects and licences.",
+      "category": "development",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "dmg",
+        "download": "https://public-cdn.cloud.unity3d.com/hub/prod/UnityHubSetup-arm64.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.unity3d.unityhub"
+        ],
+        "self_updates": true,
+        "app": "Unity Hub.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.unity3d.unityhub"
+        ],
+        "remove": [
+          "/Applications/Unity Hub.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/UnityHub",
+          "~/Library/Preferences/com.unity3d.unityhub.helper.plist",
+          "~/Library/Preferences/com.unity3d.unityhub.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "unityhub",
+        "homebrew": "unity-hub"
+      }
+    },
+    {
+      "id": "utm",
+      "name": "UTM",
+      "vendor": "Turing Software, LLC",
+      "bundle_id": "com.utmapp.UTM",
+      "team_id": "WDNLXAD4W8",
+      "homepage": "https://mac.getutm.app/",
+      "description": "Virtual machine host for Windows, Linux and macOS guests, built on QEMU and Apple's Virtualization framework.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "download": "https://github.com/utmapp/UTM/releases/latest/download/UTM.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.utmapp.UTM"
+        ],
+        "app": "UTM.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.utmapp.UTM"
+        ],
+        "remove": [
+          "/Applications/UTM.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/com.utmapp.UTM.plist",
+          "~/Library/Saved Application State/com.utmapp.UTM.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "utm",
+        "homebrew": "utm"
+      }
+    },
+    {
+      "id": "visual-studio-code",
+      "name": "Visual Studio Code",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.VSCode",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://code.visualstudio.com/",
+      "description": "Code editor from Microsoft with extensions, debugging and built-in Git support.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "json",
+          "url": "https://update.code.visualstudio.com/api/update/darwin-universal/stable/latest",
+          "version": "productVersion",
+          "download": "url"
+        },
+        "blocking": [
+          "com.microsoft.VSCode"
+        ],
+        "self_updates": true,
+        "app": "Visual Studio Code.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.VSCode"
+        ],
+        "remove": [
+          "/Applications/Visual Studio Code.app"
+        ],
+        "launchd": [
+          "com.microsoft.VSCode.ShipIt"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Code",
+          "~/Library/Caches/com.microsoft.VSCode",
+          "~/Library/Caches/com.microsoft.VSCode.ShipIt",
+          "~/Library/HTTPStorages/com.microsoft.VSCode",
+          "~/Library/Preferences/com.microsoft.VSCode.helper.plist",
+          "~/Library/Preferences/com.microsoft.VSCode.plist",
+          "~/Library/Saved Application State/com.microsoft.VSCode.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftvisualstudiocode",
+        "homebrew": "visual-studio-code"
+      }
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "vendor": "VideoLAN",
+      "bundle_id": "org.videolan.vlc",
+      "team_id": "75GAHG3SZQ",
+      "homepage": "https://www.videolan.org/vlc/",
+      "description": "Open-source media player for most audio and video formats and network streams.",
+      "category": "media",
+      "install": {
+        "format": "dmg",
+        "download": "https://get.videolan.org/vlc/*/macosx/vlc-*-universal.dmg",
+        "version_from": {
+          "type": "page",
+          "url": "https://www.videolan.org/vlc/"
+        },
+        "blocking": [
+          "org.videolan.vlc"
+        ],
+        "self_updates": true,
+        "app": "VLC.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.videolan.vlc"
+        ],
+        "remove": [
+          "/Applications/VLC.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/org.videolan.vlc",
+          "~/Library/Application Support/VLC",
+          "~/Library/Caches/org.videolan.vlc",
+          "~/Library/HTTPStorages/org.videolan.vlc",
+          "~/Library/Preferences/org.videolan.vlc",
+          "~/Library/Preferences/org.videolan.vlc.plist",
+          "~/Library/Saved Application State/org.videolan.vlc.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "vlc",
+        "homebrew": "vlc"
+      }
+    },
+    {
+      "id": "vorssaint",
+      "name": "Vorssaint",
+      "vendor": "Pedro Gomes",
+      "bundle_id": "com.vorssaint.utils",
+      "team_id": "3D485NHW29",
+      "homepage": "https://github.com/vorssaint/vorssaint-utils",
+      "description": "Menu bar toolkit with keep-awake, a system monitor and a volume mixer.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "vorssaint/vorssaint-utils",
+          "asset": "Vorssaint-*.dmg"
+        },
+        "blocking": [
+          "com.vorssaint.utils"
+        ],
+        "self_updates": true,
+        "app": "Vorssaint.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.vorssaint.utils"
+        ],
+        "remove": [
+          "/Applications/Vorssaint.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.vorssaint.utils.finder-new-file",
+          "~/Library/Application Support/com.vorssaint.utils",
+          "~/Library/Caches/com.vorssaint.utils",
+          "~/Library/Containers/com.vorssaint.utils.finder-new-file",
+          "~/Library/HTTPStorages/com.vorssaint.utils",
+          "~/Library/Saved Application State/com.vorssaint.utils.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "vorssaint",
+        "homebrew": "vorssaint"
+      }
+    },
+    {
+      "id": "vscodium",
+      "name": "VSCodium",
+      "vendor": "Baptiste Augrain",
+      "bundle_id": "com.vscodium",
+      "team_id": "VC39D2VNQ7",
+      "homepage": "https://github.com/VSCodium/vscodium",
+      "description": "Open-source code editor with extensions, debugging and Git support, distributed without telemetry.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "github",
+          "repo": "VSCodium/vscodium",
+          "asset": "VSCodium-darwin-arm64-*.zip"
+        },
+        "blocking": [
+          "com.vscodium"
+        ],
+        "self_updates": true,
+        "app": "VSCodium.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.vscodium"
+        ],
+        "remove": [
+          "/Applications/VSCodium.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/VSCodium",
+          "~/Library/Caches/com.vscodium",
+          "~/Library/Caches/com.vscodium.ShipIt",
+          "~/Library/Caches/VSCodium",
+          "~/Library/HTTPStorages/com.vscodium",
+          "~/Library/Saved Application State/com.vscodium.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "vscodium",
+        "homebrew": "vscodium"
+      }
+    },
+    {
+      "id": "wechat",
+      "name": "WeChat",
+      "vendor": "Tencent Mobile International Limited",
+      "bundle_id": "com.tencent.xinWeChat",
+      "team_id": "5A4RE8SF68",
+      "homepage": "https://mac.weixin.qq.com/",
+      "description": "Messaging and calling app from Tencent.",
+      "category": "communication",
+      "install": {
+        "format": "dmg",
+        "download": "https://dldir1v6.qq.com/weixin/Universal/Mac/WeChatMac.dmg",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "com.tencent.xinWeChat"
+        ],
+        "self_updates": true,
+        "app": "WeChat.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.tencent.xinWeChat"
+        ],
+        "remove": [
+          "/Applications/WeChat.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/5A4RE8SF68.com.tencent.xinWeChat",
+          "~/Library/Application Scripts/com.tencent.xinWeChat",
+          "~/Library/Application Scripts/com.tencent.xinWeChat.MiniProgram",
+          "~/Library/Application Scripts/com.tencent.xinWeChat.WeChatMacShare",
+          "~/Library/Caches/com.tencent.xinWeChat",
+          "~/Library/Containers/com.tencent.xinWeChat",
+          "~/Library/Containers/com.tencent.xinWeChat.MiniProgram",
+          "~/Library/Containers/com.tencent.xinWeChat.WeChatMacShare",
+          "~/Library/Cookies/com.tencent.xinWeChat.binarycookies",
+          "~/Library/Group Containers/5A4RE8SF68.com.tencent.xinWeChat",
+          "~/Library/Preferences/com.tencent.xinWeChat.plist",
+          "~/Library/Saved Application State/com.tencent.xinWeChat.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "wechat",
+        "homebrew": "wechat"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "vendor": "WhatsApp Inc.",
+      "bundle_id": "net.whatsapp.WhatsApp",
+      "team_id": "57T9237FN3",
+      "homepage": "https://www.whatsapp.com/",
+      "description": "Desktop client for the WhatsApp messaging service.",
+      "category": "communication",
+      "install": {
+        "format": "dmg",
+        "download": "https://web.whatsapp.com/desktop/mac_native/release/?configuration=Release",
+        "version_from": {
+          "type": "catalog"
+        },
+        "blocking": [
+          "net.whatsapp.WhatsApp"
+        ],
+        "self_updates": true,
+        "app": "WhatsApp.app"
+      },
+      "uninstall": {
+        "quit": [
+          "net.whatsapp.WhatsApp"
+        ],
+        "remove": [
+          "/Applications/WhatsApp.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/group.net.whatsapp.WhatsApp.private",
+          "~/Library/Application Scripts/group.net.whatsapp.WhatsApp.shared",
+          "~/Library/Caches/net.whatsapp.WhatsApp",
+          "~/Library/Saved Application State/net.whatsapp.WhatsApp.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "whatsapp",
+        "homebrew": "whatsapp"
+      }
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark",
+      "vendor": "Wireshark Foundation",
+      "bundle_id": "org.wireshark.Wireshark",
+      "team_id": "7Z6EMTD2C6",
+      "homepage": "https://www.wireshark.org/",
+      "description": "Network protocol analyser that captures packets and shows what is in them.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://www.wireshark.org/update/0/Wireshark/5.0.0/macOS/arm64/en-US/stable.xml"
+        },
+        "blocking": [
+          "org.wireshark.Wireshark"
+        ],
+        "self_updates": true,
+        "app": "Wireshark.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.wireshark.Wireshark"
+        ],
+        "remove": [
+          "/Applications/Wireshark.app"
+        ],
+        "launchd": [
+          "org.wireshark.ChmodBPF"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/org.wireshark.Wireshark",
+          "~/Library/Cookies/org.wireshark.Wireshark.binarycookies",
+          "~/Library/HTTPStorages/org.wireshark.Wireshark",
+          "~/Library/HTTPStorages/org.wireshark.Wireshark.binarycookies",
+          "~/Library/Preferences/org.wireshark.Wireshark.plist",
+          "~/Library/Saved Application State/org.wireshark.Wireshark.savedState",
+          "~/Library/WebKit/org.wireshark.Wireshark"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "wireshark",
+        "homebrew": "wireshark-app"
+      }
+    },
+    {
+      "id": "xcodes",
+      "name": "Xcodes",
+      "vendor": "Matt Kiazyk",
+      "bundle_id": "com.xcodesorg.xcodesapp",
+      "team_id": "ZU6GR6B2FY",
+      "homepage": "https://github.com/XcodesOrg/XcodesApp",
+      "description": "Installs and switches between multiple versions of Xcode.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://www.xcodes.app/appcast.xml"
+        },
+        "blocking": [
+          "com.xcodesorg.xcodesapp"
+        ],
+        "self_updates": true,
+        "app": "Xcodes.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.xcodesorg.xcodesapp"
+        ],
+        "remove": [
+          "/Applications/Xcodes.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.robotsandpencils.XcodesApp",
+          "~/Library/Caches/com.xcodesorg.xcodesapp",
+          "~/Library/HTTPStorages/com.xcodesorg.xcodesapp",
+          "~/Library/Preferences/com.xcodesorg.xcodesapp.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "xcodesapp",
+        "homebrew": "xcodes-app"
+      }
+    },
+    {
+      "id": "xquartz",
+      "name": "XQuartz",
+      "vendor": "Apple Inc. - XQuartz",
+      "bundle_id": "org.xquartz.X11",
+      "team_id": "NA574AWV7E",
+      "homepage": "https://www.xquartz.org/",
+      "description": "X11 window system for macOS, for running graphical X11 applications locally or from a remote host.",
+      "category": "utilities",
+      "install": {
+        "format": "pkg",
+        "download": "https://github.com/XQuartz/XQuartz/releases/download/XQuartz-*/XQuartz-*.pkg",
+        "version_from": {
+          "type": "page",
+          "url": "https://www.xquartz.org/",
+          "version": "XQuartz-*.pkg"
+        },
+        "blocking": [
+          "org.xquartz.X11"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "org.xquartz.X11"
+        ],
+        "remove": [
+          "/Applications/Utilities/XQuartz.app",
+          "/Library/LaunchAgents/org.xquartz.startx.plist",
+          "/Library/LaunchDaemons/org.xquartz.privileged_startx.plist"
+        ],
+        "launchd": [
+          "org.xquartz.privileged_startx",
+          "org.xquartz.startx"
+        ],
+        "pkgutil": [
+          "org.xquartz.X11"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/XQuartz",
+          "~/Library/Caches/org.xquartz.X11",
+          "~/Library/Cookies/org.xquartz.X11.binarycookies",
+          "~/Library/HTTPStorages/org.xquartz.X11",
+          "~/Library/Logs/X11/org.xquartz.log",
+          "~/Library/Logs/X11/org.xquartz.log.old",
+          "~/Library/Preferences/org.macosforge.xquartz.X11.plist",
+          "~/Library/Preferences/org.xquartz.X11.plist",
+          "~/Library/Saved Application State/org.xquartz.X11.savedState",
+          "~/Library/WebKit/org.xquartz.X11"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "xquartz",
+        "homebrew": "xquartz"
+      }
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "vendor": "Zed Industries, Inc.",
+      "bundle_id": "dev.zed.Zed",
+      "team_id": "MQ55VZLNZQ",
+      "homepage": "https://zed.dev/",
+      "description": "Code editor with built-in collaboration and AI assistance.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "zed-industries/zed",
+          "asset": "Zed-aarch64.dmg"
+        },
+        "blocking": [
+          "dev.zed.Zed"
+        ],
+        "self_updates": true,
+        "app": "Zed.app"
+      },
+      "uninstall": {
+        "quit": [
+          "dev.zed.Zed"
+        ],
+        "remove": [
+          "/Applications/Zed.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Zed",
+          "~/Library/Caches/dev.zed.Zed",
+          "~/Library/Caches/Zed",
+          "~/Library/HTTPStorages/dev.zed.Zed",
+          "~/Library/Logs/Zed",
+          "~/Library/Preferences/dev.zed.Zed.plist",
+          "~/Library/Saved Application State/dev.zed.Zed.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "zed",
+        "homebrew": "zed"
+      }
+    },
+    {
+      "id": "zen",
+      "name": "Zen",
+      "vendor": "Mauro Baladés",
+      "bundle_id": "app.zen-browser.zen",
+      "team_id": "9V5K9TP787",
+      "homepage": "https://zen-browser.app/",
+      "description": "Web browser built on the Gecko engine, with vertical tabs and workspaces.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "zen-browser/desktop",
+          "asset": "zen.macos-universal.dmg"
+        },
+        "blocking": [
+          "app.zen-browser.zen"
+        ],
+        "self_updates": true,
+        "app": "Zen.app"
+      },
+      "uninstall": {
+        "quit": [
+          "app.zen-browser.zen"
+        ],
+        "remove": [
+          "/Applications/Zen.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/Zen",
+          "~/Library/Caches/Zen",
+          "~/Library/Preferences/app.zen-browser.zen.plist",
+          "~/Library/Saved Application State/app.zen-browser.zen.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "zen",
+        "homebrew": "zen"
+      }
+    },
+    {
+      "id": "zoom-us",
+      "name": "zoom.us",
+      "vendor": "Zoom Communications, Inc.",
+      "bundle_id": "us.zoom.xos",
+      "team_id": "BJ4HAAB9B3",
+      "homepage": "https://www.zoom.us/",
+      "description": "Video meetings, webinars, team chat and phone calls from Zoom.",
+      "category": "communication",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "pkg",
+        "download": "https://zoom.us/client/latest/ZoomInstallerIT.pkg",
+        "version_from": {
+          "type": "json",
+          "url": "https://zoom.us/rest/download?os=mac",
+          "version": "result.downloadVO.zoomArm64.version"
+        },
+        "blocking": [
+          "us.zoom.xos"
+        ]
+      },
+      "uninstall": {
+        "quit": [
+          "us.zoom.xos"
+        ],
+        "remove": [
+          "/Applications/zoom.us.app"
+        ],
+        "launchd": [
+          "us.zoom.ZoomDaemon"
+        ],
+        "pkgutil": [
+          "us.zoom.pkg.videomeeting"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "zoom"
+      }
+    },
+    {
+      "id": "zotero",
+      "name": "Zotero",
+      "vendor": "Corporation for Digital Scholarship",
+      "bundle_id": "org.zotero.zotero",
+      "team_id": "8LAYR367YV",
+      "homepage": "https://www.zotero.org/",
+      "description": "Reference manager that collects, organises and cites research sources.",
+      "category": "productivity",
+      "install": {
+        "format": "dmg",
+        "download": "https://www.zotero.org/download/client/dl?channel=release&platform=mac",
+        "version_from": {
+          "type": "redirect"
+        },
+        "blocking": [
+          "org.zotero.zotero"
+        ],
+        "self_updates": true,
+        "app": "Zotero.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.zotero.zotero"
+        ],
+        "remove": [
+          "/Applications/Zotero.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/org.zotero.SafariExtensionApp.SafariExtension",
+          "~/Library/Application Scripts/org.zotero.zotero.SafariExtension",
+          "~/Library/Application Scripts/org.zotero.zotero.SafariWebExtension",
+          "~/Library/Application Support/Zotero",
+          "~/Library/Caches/Zotero",
+          "~/Library/Containers/org.zotero.SafariExtensionApp.SafariExtension",
+          "~/Library/Containers/org.zotero.zotero.SafariExtension",
+          "~/Library/Containers/org.zotero.zotero.SafariWebExtension",
+          "~/Library/Preferences/org.zotero.zotero.plist",
+          "~/Library/Saved Application State/org.zotero.zotero.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "zotero",
+        "homebrew": "zotero"
+      }
+    }
+  ]
+}
