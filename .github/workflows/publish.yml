@@ -19,9 +19,11 @@
 # when less than 7 days are left, so a Mac fetches the catalog when a recipe changed and otherwise about once a week.
 # versions.json therefore has a sequence of its own, which may be higher than that of the recipes.json next to it.
 #
-# The key is a TEMPORARY DEVELOPMENT KEY, kept as the Actions secret CATALOG_DEV_KEY (see keys/README.md). That is not
-# the final protection: anyone who can run a workflow in this repository with that secret can sign. The key will be
-# replaced by one in Google Cloud KMS, which signs without the key ever being on a runner.
+# The key is a TEMPORARY DEVELOPMENT KEY, kept as the secret CATALOG_DEV_KEY of the environment "catalog-signing" (see
+# keys/README.md). That environment only deploys from main, so only a run of main's own workflow on main gets the key:
+# not a pull request (also not one from a branch in this repository), not a run on another branch. That is not the
+# final protection: whoever can change main can still sign. The key will be replaced by one in Google Cloud KMS, which
+# signs without the key ever being on a runner.
 #
 # Four jobs, each with only what it needs:
 #   plan     Linux, read-only token, no key. One HEAD request per version_from catalog or page recipe (for page after
@@ -36,9 +38,8 @@
 #            without them versions.json is an empty list and recipes.json is published as always.
 #   publish  has the token that may write, but no key, no npm and no code from the repository: it only commits the files
 #            "sign" made, with plain git.
-# On a pull request the catalog is built, signed and checked but never published, and plan and extract do not run; a
-# pull request from a fork gets no secrets, so there the signing is skipped. Uses pull_request (never
-# pull_request_target).
+# On a pull request, and on a run on any branch other than main, the catalog is built and checked but not signed and
+# never published, and on a pull request plan and extract do not run. Uses pull_request (never pull_request_target).
 name: publish
 on:
   push:
@@ -130,6 +131,9 @@ jobs:
     # and signed. Only a cancelled run stops here.
     needs: [plan, extract]
     if: ${{ !cancelled() }}
+    # The key is a secret of this environment, which only deploys from main. Anything else runs without an environment
+    # and therefore without the key.
+    environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'catalog-signing' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -168,12 +172,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$CATALOG_DEV_KEY" ]; then
-            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-              echo "::notice::No catalog key here (a pull request from a fork gets no secrets): the catalog was built but not signed."
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::notice::No catalog key here (only main gets the environment catalog-signing): the catalog was built but not signed."
               echo "signed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "::error::The secret CATALOG_DEV_KEY is empty; the catalog cannot be signed. See keys/README.md."
+            echo "::error::The secret CATALOG_DEV_KEY of the environment catalog-signing is empty; the catalog cannot be signed. See keys/README.md."
             exit 1
           fi
           umask 077
