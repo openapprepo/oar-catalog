@@ -170,14 +170,14 @@ test("a draft takes install data from the label or Homebrew and leaves the rest 
   assert.deepEqual(recipe.uninstall, { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], remove_user_data: ["~/Library/Application Support/X"] });
   assert.equal(recipe.category, "REVIEW");
   assert.ok(review.some((r) => r.startsWith("category")));
-  assert.throws(() => checkRecipe("x-app.yaml", recipe), /category/, "a draft never builds before a person finishes it");
+  assert.throws(() => checkRecipe("x-app.yaml", recipe), /description|category/, "a draft never builds before a person finishes it");
 });
 
-test("a Homebrew description shorter than 20 characters is left to a person", () => {
-  const cask = { token: "y-app", desc: "App for y", homepage: "https://y.example/", artifacts: [{ app: ["Y.app"] }] };
+test("a draft never takes the Homebrew description: a person writes it in our own words", () => {
+  const cask = { token: "y-app", desc: "App that does y for the whole team", homepage: "https://y.example/", artifacts: [{ app: ["Y.app"] }] };
   const { recipe, review } = draftRecipe({ id: "y-app", name: "Y", vendor: "Y Inc.", bundleId: "com.y.app", team: "ABCDE12345", label: { names: ["yapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "yapp", cask });
   assert.equal(recipe.description, "REVIEW");
-  assert.ok(review.some((r) => r.startsWith("description")));
+  assert.ok(review.some((r) => r.startsWith("description") && r.includes("own words")));
 });
 
 test("recipe ids from app names", () => {

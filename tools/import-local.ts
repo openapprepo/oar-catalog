@@ -4,7 +4,8 @@
 //   - the installed app: bundle ID (Info.plist), Team ID and vendor (Developer ID signature), the icon;
 //   - the Installomator label with the same app name AND the same expected Team ID (read as text, never run): the
 //     label name, the install type and a fixed download URL when the label has one;
-//   - the Homebrew cask (formulae.brew.sh API): homepage, description, install artifacts, uninstall and zap data.
+//   - the Homebrew cask (formulae.brew.sh API): homepage, install artifacts, uninstall and zap data. Never its
+//     description: that is text someone wrote, so a person writes ours in our own words (tools/descriptions.ts checks it).
 // The result is a draft. Whatever the sources do not settle is written as REVIEW, which the build refuses, so a person
 // has to decide it. Check every draft against the vendor before it goes into a pull request.
 //
@@ -156,7 +157,7 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     bundle_id: o.bundleId,
     team_id: o.team,
     homepage: typeof cask?.homepage === "string" ? cask.homepage : REVIEW,
-    description: typeof cask?.desc === "string" && cask.desc.length + 1 >= 20 ? `${cask.desc}.` : REVIEW,
+    description: REVIEW,
     category: REVIEW,
     ...(o.label.versionKey === "CFBundleVersion" ? { version_key: "CFBundleVersion" } : {}),
     install,
@@ -164,8 +165,8 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     aliases: [],
     sources: { installomator: o.labelName, ...(typeof cask?.token === "string" ? { homebrew: cask.token } : {}) },
   };
-  review.push("category: pick one", "description: rewrite in our own words where needed, factual, 20 to 200 characters");
-  if (!cask) review.push("no Homebrew cask found: homepage, description and uninstall need a person");
+  review.push("category: pick one", "description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters");
+  if (!cask) review.push("no Homebrew cask found: homepage and uninstall need a person");
   return { recipe, review };
 }
 
@@ -198,7 +199,7 @@ async function main(): Promise<void> {
   const labels = readLabels(args.labels);
   const res = await fetch("https://formulae.brew.sh/api/cask.json", { signal: AbortSignal.timeout(60_000) });
   const casks = res.ok ? ((await res.json()) as Json[]) : null;
-  if (!casks) console.log("warning: Homebrew cask data not available; drafts get REVIEW for homepage, description and uninstall");
+  if (!casks) console.log("warning: Homebrew cask data not available; drafts get REVIEW for homepage and uninstall");
   mkdirSync(join(ROOT, "recipes"), { recursive: true });
   mkdirSync(join(ROOT, "icons"), { recursive: true });
   const report: string[] = [];
