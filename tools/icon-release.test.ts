@@ -34,7 +34,7 @@ function dist(): string {
 test("every icon lies at its offset in a stored zip that unzip accepts", () => {
   const d = dist();
   try {
-    const m = buildRelease(join(d, "out"), "icons-20261207", d, new Date(0));
+    const m = buildRelease(join(d, "out"), "icons-20261207-101500", d, new Date(0));
     assert.deepEqual(m.icons.map((i) => `${i.size} ${i.id}`), ["128 alpha", "128 zeta", "512 alpha", "512 zeta"]);
     for (const i of m.icons) {
       const zip = readFileSync(join(d, "out", `all-icons-${i.size}.zip`));
@@ -47,8 +47,8 @@ test("every icon lies at its offset in a stored zip that unzip accepts", () => {
 test("the release is reproducible", () => {
   const d = dist();
   try {
-    buildRelease(join(d, "a"), "icons-20261207", d, new Date(0));
-    buildRelease(join(d, "b"), "icons-20261207", d, new Date(0));
+    buildRelease(join(d, "a"), "icons-20261207-101500", d, new Date(0));
+    buildRelease(join(d, "b"), "icons-20261207-101500", d, new Date(0));
     for (const f of [MANIFEST, "all-icons-128.zip", "all-icons-512.zip"]) assert.deepEqual(readFileSync(join(d, "a", f)), readFileSync(join(d, "b", f)));
   } finally { rmSync(d, { recursive: true }); }
 });
@@ -57,8 +57,8 @@ test("an icon that is not the one catalog.json names stops the build", () => {
   const d = dist();
   try {
     writeFileSync(join(d, "icons", "alpha-128.avif"), icon(512));
-    assert.throws(() => buildRelease(join(d, "out"), "icons-20261207", d), /not 128x128|not the icon/);
-    assert.throws(() => buildRelease(join(d, "out2"), "icons-2026120", d), /icons-YYYYMMDD/);
+    assert.throws(() => buildRelease(join(d, "out"), "icons-20261207-101500", d), /not 128x128|not the icon/);
+    assert.throws(() => buildRelease(join(d, "out2"), "icons-20261207", d), /icons-YYYYMMDD-HHMMSS/);
   } finally { rmSync(d, { recursive: true }); }
 });
 
@@ -66,7 +66,7 @@ test("the check refuses a changed zip, a wrong offset and stray files", () => {
   const d = dist();
   try {
     const out = join(d, "out");
-    buildRelease(out, "icons-20261207", d, new Date(0));
+    buildRelease(out, "icons-20261207-101500", d, new Date(0));
     const manifest = JSON.parse(readFileSync(join(out, MANIFEST), "utf8")) as Manifest;
     const shifted = structuredClone(manifest);
     shifted.icons[0].offset += 1;
@@ -88,9 +88,9 @@ test("the check refuses a changed zip, a wrong offset and stray files", () => {
 test("a release is only needed when the icons changed", () => {
   const d = dist();
   try {
-    const m = buildRelease(join(d, "out"), "icons-20261207", d, new Date(0));
+    const m = buildRelease(join(d, "out"), "icons-20261207-101500", d, new Date(0));
     const later = structuredClone(m);
-    later.tag = "icons-20261208";
+    later.tag = "icons-20261208-090000";
     later.generated_at = "2026-12-08T00:00:00Z";
     assert.ok(sameIcons(later, m));
     later.icons[0].sha256 = "0".repeat(64);

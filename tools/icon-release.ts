@@ -1,5 +1,5 @@
 // The icon release: every icon of the catalog in two zips plus a signed manifest, as the assets of a GitHub release
-// `icons-YYYYMMDD` (.github/workflows/icons.yml). For mirrors, for clients that ship icons inside their own build, and
+// `icons-YYYYMMDD-HHMMSS` (.github/workflows/icons.yml). For mirrors, for clients that ship icons inside their own build, and
 // for clients that fetch one icon with an HTTP Range request into a zip instead of downloading it from the site.
 //
 //   node tools/icon-release.ts build <out-dir> <tag>        from dist/ (after npm run build): the zips and icons-manifest.json
@@ -26,7 +26,7 @@ export const SIZES: readonly IconSize[] = [128, 512];
 export const zipName = (size: IconSize) => `all-icons-${size}.zip`;
 const DOS_DATE = 0x0021; // 1980-01-01
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
-const TAG = /^icons-\d{8}$/;
+const TAG = /^icons-\d{8}-\d{6}$/;
 
 export interface ManifestIcon { id: string; size: IconSize; sha256: string; offset: number; length: number }
 export interface Manifest {
@@ -93,7 +93,7 @@ export function storedZip(entries: { name: string; data: Buffer }[]): { zip: Buf
 
 /** Builds the release from dist/ into `out`: every icon of catalog.json, checked again and matched to its hash there. */
 export function buildRelease(out: string, tag: string, dist = join(ROOT, "dist"), now = new Date()): Manifest {
-  if (!TAG.test(tag)) throw new Error(`tag ${tag} is not icons-YYYYMMDD`);
+  if (!TAG.test(tag)) throw new Error(`tag ${tag} is not icons-YYYYMMDD-HHMMSS`);
   const catalog = JSON.parse(readFileSync(join(dist, "catalog.json"), "utf8")) as {
     catalog: string;
     apps: { id: string; icon: Record<string, string | number> }[];

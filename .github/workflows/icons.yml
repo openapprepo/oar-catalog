@@ -1,4 +1,4 @@
-# The icon release: once a day, and only when the icons changed, a GitHub release "icons-YYYYMMDD" with
+# The icon release: when a change to icons/ lands on main (or by hand), a GitHub release "icons-YYYYMMDD-HHMMSS" (UTC) with
 #
 #   all-icons-128.zip, all-icons-512.zip   every icon of the catalog; zip, stored (no compression), fixed order and dates
 #   icons-manifest.json (+ .sig)           per icon id, size, SHA-256, offset and length inside its zip; signed with the
@@ -10,13 +10,16 @@
 #
 # Two jobs, each with only what it needs, as in publish.yml:
 #   build    runs the repository's code and has the key, but a read-only token. Builds and checks dist/ and the release,
-#            stops when the icons are the same as in the newest release or when today's tag exists, and signs the manifest.
+#            stops when the icons are the same as in the newest release, and signs the manifest.
 #   release  has the token that may write, but no key, no npm and no code from the repository: it only creates the
 #            release from the files "build" made, with gh.
 name: icons
+# Only icons/ matters: build.ts refuses icons no recipe uses, so adding, removing or renaming an app's icon always
+# changes icons/. A run whose icons are the same as in the newest icon release (a revert, a run by hand) releases nothing.
 on:
-  schedule:
-    - cron: "41 3 * * *"
+  push:
+    branches: [main]
+    paths: ["icons/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,18 +52,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="icons-$(date -u +%Y%m%d)"
+          tag="icons-$(date -u +%Y%m%d-%H%M%S)"
           out="$RUNNER_TEMP/release"
           node tools/icon-release.ts build "$out" "$tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
           if curl -fsS -o /dev/null -H "Authorization: Bearer $GITHUB_TOKEN" "$api/releases/tags/$tag"; then
-            echo "::notice::$tag exists already; at most one icon release a day."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "::error::$tag exists already."
+            exit 1
           fi
           previous=$(curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" "$api/releases?per_page=100" \
-            | jq -r '[.[] | select(.tag_name | test("^icons-[0-9]{8}$"))] | sort_by(.tag_name) | last | .tag_name // empty' || true)
+            | jq -r '[.[] | select(.tag_name | test("^icons-[0-9]{8}-[0-9]{6}$"))] | sort_by(.tag_name) | last | .tag_name // empty' || true)
           if [ -n "$previous" ]; then
             curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -o "$RUNNER_TEMP/previous.json" \
               "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$previous/icons-manifest.json" || true
@@ -132,7 +134,7 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           set -euo pipefail
-          echo "$TAG" | grep -qE '^icons-[0-9]{8}$' || { echo "::error::bad tag $TAG"; exit 1; }
+          echo "$TAG" | grep -qE '^icons-[0-9]{8}-[0-9]{6}$' || { echo "::error::bad tag $TAG"; exit 1; }
           cd release
           for f in all-icons-128.zip all-icons-512.zip icons-manifest.json icons-manifest.json.sig; do
             [ -s "$f" ] || { echo "::error::$f is missing; nothing was released."; exit 1; }
