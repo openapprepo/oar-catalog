@@ -249,13 +249,13 @@ The signed files go to two places, each chosen for how often its files change an
 
 These URLs redirect twice: first to the same file under the release's own tag (`releases/download/<tag>/<file>`), then to a signed, short-lived URL on `release-assets.githubusercontent.com`. A reader must follow redirects, over HTTPS only and to these two hosts only. A conditional GET (`If-None-Match` with the `ETag` it got last time) passes through the redirects and is answered with `304 Not Modified` when nothing changed. Only catalog releases are ever marked latest; any other release in this repository is made with "latest" turned off.
 
-**GitHub Pages for what changes often or is fetched one by one.** `versions.json` and `versions.json.sig` are renewed every 6 hours, and the icons are fetched one at a time, only the ones a reader shows. Both are served by Pages, deployed from an Actions artifact (no branch), on the domain `openapprepo.com`:
+**GitHub Pages for what changes often or is fetched one by one.** `versions.json` and `versions.json.sig` are renewed every 6 hours, and the icons are fetched one at a time, only the ones a reader shows. Both are served by Pages, deployed from an Actions artifact (no branch), on the domain `cdn.openapprepo.com`:
 
 | What | URL |
 | --- | --- |
-| Versions of apps whose vendor publishes none | `https://openapprepo.com/versions.json` |
-| Their signature | `https://openapprepo.com/versions.json.sig` |
-| Icons | `https://openapprepo.com/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
+| Versions of apps whose vendor publishes none | `https://cdn.openapprepo.com/versions.json` |
+| Their signature | `https://cdn.openapprepo.com/versions.json.sig` |
+| Icons | `https://cdn.openapprepo.com/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
 
 Pages serves only these files. An icon carries no signature of its own: its SHA-256 and size are in the signed `catalog.json`, so a reader checks the icon against that before it decodes it (see [Icons](#icons)). The site is replaced as a whole on every run; right after an icon changed, a reader can briefly hold a `catalog.json` that does not match the icon on Pages yet (or the other way round), refuses the icon and tries again later.
 
