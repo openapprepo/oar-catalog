@@ -1,0 +1,38 @@
+id: anydesk
+name: AnyDesk
+vendor: AnyDesk Software GmbH
+bundle_id: com.philandro.anydesk
+team_id: KHRWM533LU
+homepage: https://anydesk.com/
+description: Remote desktop access and remote support software.
+category: utilities
+install:
+  format: dmg
+  download: https://download.anydesk.com/anydesk.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.philandro.anydesk
+    - com.philandro.anydesk.Frontend
+    - com.philandro.anydesk.Helper
+    - com.philandro.anydesk.service
+  app: AnyDesk.app
+uninstall:
+  quit:
+    - com.philandro.anydesk
+    - com.philandro.anydesk.Frontend
+    - com.philandro.anydesk.Helper
+    - com.philandro.anydesk.service
+  remove:
+    - /Applications/AnyDesk.app
+    - /Library/LaunchAgents/com.philandro.anydesk.Frontend.plist
+    - /Library/LaunchAgents/com.philandro.anydesk.Hub.plist
+    - /Library/LaunchDaemons/com.philandro.anydesk.Helper.plist
+    - /Library/LaunchDaemons/com.philandro.anydesk.service.plist
+    - /Library/PrivilegedHelperTools/com.philandro.anydesk.Helper
+  remove_user_data:
+    - ~/Library/Preferences/com.philandro.anydesk.plist
+aliases: []
+sources:
+  installomator: anydesk
+  homebrew: anydesk

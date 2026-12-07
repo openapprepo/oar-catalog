@@ -1,0 +1,34 @@
+id: ghostty
+name: Ghostty
+vendor: Mitchell Hashimoto
+bundle_id: com.mitchellh.ghostty
+team_id: 24VZTF6M5V
+homepage: https://ghostty.org/
+description: Terminal emulator with a native macOS interface and GPU-accelerated rendering.
+category: development
+install:
+  format: dmg
+  download: https://release.files.ghostty.org/*/Ghostty.dmg
+  version_from:
+    type: page
+    url: https://ghostty.org/download
+  blocking:
+    - com.mitchellh.ghostty
+  self_updates: true
+  app: Ghostty.app
+uninstall:
+  quit:
+    - com.mitchellh.ghostty
+  remove:
+    - /Applications/Ghostty.app
+  remove_user_data:
+    - ~/Library/Application Support/com.mitchellh.ghostty
+    - ~/Library/Caches/com.mitchellh.ghostty
+    - ~/Library/HTTPStorages/com.mitchellh.ghostty
+    - ~/Library/Preferences/com.mitchellh.ghostty.plist
+    - ~/Library/Saved Application State/com.mitchellh.ghostty.savedState
+    - ~/Library/WebKit/com.mitchellh.ghostty
+aliases: []
+sources:
+  installomator: ghostty
+  homebrew: ghostty

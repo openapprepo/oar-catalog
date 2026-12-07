@@ -1,0 +1,41 @@
+id: figma
+name: Figma
+vendor: Figma, Inc.
+bundle_id: com.figma.Desktop
+team_id: T8RA8NE3B7
+homepage: https://www.figma.com/
+description: Interface design and prototyping tool in which a team works on the same files together.
+category: design
+install:
+  format: zip
+  download: https://desktop.figma.com/mac-arm/Figma.zip
+  version_from:
+    type: json
+    url: https://desktop.figma.com/mac-arm/RELEASE.json
+    version: version
+  blocking:
+    - com.figma.Desktop
+    - com.figma.agent
+  self_updates: true
+  app: Figma.app
+uninstall:
+  quit:
+    - com.figma.Desktop
+    - com.figma.agent
+  remove:
+    - /Applications/Figma.app
+  launchd:
+    - com.figma.Desktop.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/Figma
+    - ~/Library/Application Support/figma-desktop
+    - ~/Library/Caches/com.figma.agent
+    - ~/Library/Caches/com.figma.Desktop
+    - ~/Library/HTTPStorages/com.figma.agent
+    - ~/Library/HTTPStorages/com.figma.Desktop
+    - ~/Library/Preferences/com.figma.Desktop.plist
+    - ~/Library/Saved Application State/com.figma.Desktop.savedState
+aliases: []
+sources:
+  installomator: figma
+  homebrew: figma

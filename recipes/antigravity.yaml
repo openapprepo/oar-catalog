@@ -1,0 +1,35 @@
+id: antigravity
+name: Antigravity
+vendor: Google LLC
+bundle_id: com.google.antigravity
+team_id: EQHXZ8M8AV
+homepage: https://antigravity.google/product/antigravity-2
+description: Google's development environment for running and coordinating AI coding agents.
+category: development
+install:
+  format: dmg
+  download: https://storage.googleapis.com/antigravity-public/antigravity-hub/*/darwin-arm/Antigravity.dmg
+  version_from:
+    type: page
+    url: https://antigravity.google/download
+  blocking:
+    - com.google.antigravity
+  self_updates: true
+  app: Antigravity.app
+uninstall:
+  quit:
+    - com.google.antigravity
+  remove:
+    - /Applications/Antigravity.app
+  remove_user_data:
+    - ~/Library/Application Support/Antigravity
+    - ~/Library/Caches/com.google.antigravity
+    - ~/Library/Caches/com.google.antigravity.ShipIt
+    - ~/Library/HTTPStorages/com.google.antigravity
+    - ~/Library/Logs/Antigravity
+    - ~/Library/Preferences/com.google.antigravity.plist
+    - ~/Library/Saved Application State/com.google.Antigravity.savedState
+aliases: []
+sources:
+  installomator: antigravity
+  homebrew: antigravity

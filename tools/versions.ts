@@ -1,0 +1,415 @@
+// versions.json (oar.versions.v1): the latest version of the apps whose vendor publishes it nowhere.
+//
+// A client Mac never downloads an app only to learn its version. Most recipes name a small source the Mac reads itself
+// (version_from github, sparkle, json, redirect). For the rest (version_from catalog) this repository's CI downloads
+// the app, checks it like any recipe check (bundle ID, Team ID, notarisation) and publishes the version the app itself
+// says, in a file of its own that is signed like recipes.json. Each entry is bound to the exact file CI saw: the
+// recipe's download URL, the size and Last-Modified a HEAD request gives, and the SHA-256. A Mac only uses an entry
+// when its own HEAD shows the same size and Last-Modified, so an entry that is out of date simply stops matching and
+// the Mac falls back to watching the download for change.
+//
+// For some apps the download link itself changes with every version and only a page of the vendor names it
+// (version_from page). The recipe then holds a link pattern and the page; CI finds the link on the page (findLink) and
+// the entry carries it. That is the one thing an entry says beyond a version: which file on the recipe's own server,
+// within the recipe's pattern. A Mac refuses a link that does not fit the pattern of its recipe.
+//
+// Three steps, so that the macOS runner only starts when a file changed, and the step that opens vendor files never
+// has the signing key:
+//
+//   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
+//       Linux. One HEAD per catalog recipe. An entry of the published versions.json that still matches is kept; the
+//       other recipes go on the todo list. Writes {keep, todo}, and todo=<ids> to $GITHUB_OUTPUT.
+//   node tools/versions.ts extract --out <extracted.json> <recipe id>...
+//       macOS. Downloads and checks each app (tools/verify.ts, never installs) and writes {entries}.
+//   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json>] [--dist dist]
+//       Next to the key. Merges both, keeps only what passes checkVersions and always writes dist/versions.json,
+//       with the sequence of the recipes.json of the same build.
+//
+// A vendor problem (HEAD fails, download does not verify) is a warning and never fails the run: the entry is left out.
+// checkVersions() is the one place that decides what may be in the file: a version number of limited length bound to
+// one file of one catalog recipe, and nothing else.
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parse } from "yaml";
+import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+export const VERSIONS_FILE = "versions.json";
+const USER_AGENT = "oar-catalog-versions";
+const MAX_ENTRIES = 5000;
+/** No input of assemble is ever larger than this; anything bigger is not read at all. */
+const MAX_INPUT = 2 * 1024 * 1024;
+/** Readers may refuse a versions.json larger than this, so none is written. */
+export const MAX_VERSIONS_BYTES = 2 * 1024 * 1024;
+/** A vendor's page is read up to this size, and no further. */
+const MAX_PAGE = 2 * 1024 * 1024;
+
+const ENTRY_KEYS = ["id", "version", "download", "size", "last_modified", "sha256"] as const;
+const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
+const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
+const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const SHA256_RE = /^[0-9a-f]{64}$/;
+const CATALOG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+export interface VersionEntry {
+  id: string;
+  /** What the app itself says under the recipe's version_key. */
+  version: string;
+  /** The recipe's install.download; with version_from page the link CI found, which fits that pattern. */
+  download: string;
+  size: number;
+  last_modified: string;
+  sha256: string;
+}
+
+export interface VersionsFile {
+  schema: "oar.versions.v1";
+  catalog: string;
+  sequence: number;
+  generated_at: string;
+  versions: VersionEntry[];
+}
+
+export class VersionsError extends Error {}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const exactKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
+const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
+/** A real moment in exactly this form: 2026-02-30 and 2026-13-01 are refused too. */
+const utcTime = (v: unknown): v is string => typeof v === "string" && TIME_RE.test(v) && !Number.isNaN(Date.parse(v)) && iso(new Date(v)) === v;
+const isPage = (r: Recipe) => typeof r.install.version_from === "object" && r.install.version_from.type === "page";
+/** The recipes versions.json speaks for: version_from catalog and page. */
+const isCatalog = (r: Recipe) => isPage(r) || (typeof r.install.version_from === "object" && r.install.version_from.type === "catalog");
+
+/**
+ * One entry, or a VersionsError that says what is wrong with it. Returns a new object with exactly the six fields in a
+ * fixed order: nothing of the input object itself ever reaches the file.
+ */
+export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
+  if (!isObj(e)) throw new VersionsError("an entry is not an object");
+  const id = typeof e.id === "string" ? e.id.slice(0, 40) : "?";
+  const bad = (why: string) => new VersionsError(`${JSON.stringify(id)}: ${why}`);
+  if (!exactKeys(e, ENTRY_KEYS)) throw bad(`must have ${ENTRY_KEYS.join(", ")} and nothing else`);
+  const r = recipes.find((x) => x.id === e.id);
+  if (!r || !isCatalog(r)) throw bad("not a recipe with version_from catalog or page");
+  if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
+  if (isPage(r) ? !fitsPattern(r.install.download!, e.download) : e.download !== r.install.download) throw bad(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : "download is not the recipe's install.download");
+  if (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0) throw bad("size is not a positive whole number");
+  if (!utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
+  if (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256)) throw bad("sha256 is not 64 lowercase hex characters");
+  return { id: r.id, version: e.version, download: e.download as string, size: e.size, last_modified: e.last_modified, sha256: e.sha256 };
+}
+
+/** Throws a VersionsError when `doc` is not exactly a versions file for these recipes; returns it, rebuilt, otherwise. */
+export function checkVersions(doc: unknown, recipes: Recipe[]): VersionsFile {
+  if (!isObj(doc) || doc.schema !== "oar.versions.v1") throw new VersionsError("not an oar.versions.v1 file");
+  if (!exactKeys(doc, FILE_KEYS)) throw new VersionsError(`must have ${FILE_KEYS.join(", ")} and nothing else`);
+  if (typeof doc.catalog !== "string" || !CATALOG_RE.test(doc.catalog)) throw new VersionsError("catalog is not a catalog name");
+  if (typeof doc.sequence !== "number" || !Number.isSafeInteger(doc.sequence) || doc.sequence <= 0) throw new VersionsError("sequence is not a positive whole number");
+  if (!utcTime(doc.generated_at)) throw new VersionsError("generated_at is not YYYY-MM-DDTHH:MM:SSZ");
+  if (!Array.isArray(doc.versions) || doc.versions.length > MAX_ENTRIES) throw new VersionsError(`versions is not a list of at most ${MAX_ENTRIES} entries`);
+  const seen = new Set<string>();
+  const versions = doc.versions.map((e) => {
+    const entry = checkEntry(e, recipes);
+    if (seen.has(entry.id)) throw new VersionsError(`"${entry.id}": more than one entry`);
+    seen.add(entry.id);
+    return entry;
+  });
+  return { schema: "oar.versions.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: doc.generated_at, versions };
+}
+
+/**
+ * The versions.json in `dist`, checked against the recipes.json next to it: every entry belongs to a recipe in it, the
+ * catalog is the same, and it is not older than that recipes.json. Signing and the signature check both use it.
+ */
+export function checkVersionsIn(dist: string, o: { sameBuild?: boolean } = {}): VersionsFile {
+  const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] };
+  const doc = checkVersions(JSON.parse(readFileSync(join(dist, VERSIONS_FILE), "utf8")), recipes.recipes);
+  if (doc.catalog !== recipes.catalog) throw new VersionsError("catalog differs from recipes.json");
+  // A build gives both files the same sequence and time. Published, versions.json may be the newer of the two: a
+  // recipes.json that says nothing new is not published again (publish.yml), so that Macs need not fetch it again.
+  // What is signed is always one build (`sameBuild`): there the two must be exactly the same.
+  for (const k of ["sequence", "generated_at"] as const) {
+    if (o.sameBuild && doc[k] !== recipes[k]) throw new VersionsError(`${k} differs from recipes.json`);
+    if (doc[k] < recipes[k]) throw new VersionsError(`${k} is older than that of recipes.json`);
+  }
+  return doc;
+}
+
+/** The entries of an untrusted list that pass the check, one per recipe (the first wins), with a warning for each of the rest. */
+export function validEntries(list: unknown, recipes: Recipe[], warn: (m: string) => void, from: string): VersionEntry[] {
+  if (list === undefined) return [];
+  if (!Array.isArray(list)) {
+    warn(`${from}: not a list, ignored`);
+    return [];
+  }
+  const out = new Map<string, VersionEntry>();
+  // Never more work than a full file could ask for, whatever the input holds.
+  for (const e of list.slice(0, MAX_ENTRIES)) {
+    try {
+      const entry = checkEntry(e, recipes);
+      if (out.has(entry.id)) warn(`${from}: "${entry.id}": more than one entry, the first is used`);
+      else out.set(entry.id, entry);
+    } catch (err) {
+      warn(`${from}: dropped ${(err as Error).message}`);
+    }
+  }
+  if (list.length > MAX_ENTRIES) warn(`${from}: more than ${MAX_ENTRIES} entries, the rest is ignored`);
+  return [...out.values()];
+}
+
+export interface Head {
+  /** Where the URL ends up after its redirects. */
+  finalUrl: string;
+  size: number;
+  /** Last-Modified as YYYY-MM-DDTHH:MM:SSZ. */
+  lastModified: string;
+}
+
+/**
+ * A HEAD request that follows redirects itself, so every hop is checked to be https. What it returns identifies the
+ * file behind a "latest" URL without downloading it; a response without a usable Content-Length or Last-Modified is an
+ * error, because nothing can be bound to it. It asks for the file as it is (Accept-Encoding: identity): some vendors
+ * otherwise answer with the size of a compressed copy, which is not the size of the file and differs per client. A Mac
+ * that compares with an entry has to ask the same way. `fetch` is injected so the tests need no network.
+ */
+export async function head(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number } = {}): Promise<Head> {
+  const fetchFn = o.fetch ?? fetch;
+  let cur = url;
+  for (let hop = 0; hop < 10; hop++) {
+    if (!cur.startsWith("https://")) throw new Error(hop ? "HEAD redirected to a non-https URL" : "HEAD: not an https URL");
+    const res = await fetchFn(cur, { method: "HEAD", redirect: "manual", headers: { "User-Agent": o.userAgent ?? USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+    if (res.status >= 300 && res.status < 400) {
+      const to = res.headers.get("location");
+      if (!to) throw new Error(`HEAD: HTTP ${res.status} without a Location`);
+      cur = new URL(to, cur).href;
+      continue;
+    }
+    if (!res.ok) throw new Error(`HEAD: HTTP ${res.status}`);
+    const encoding = res.headers.get("content-encoding") ?? "identity";
+    if (encoding !== "identity") throw new Error(`HEAD: the size is of a ${encoding.slice(0, 20)} copy, not of the file`);
+    const length = res.headers.get("content-length") ?? "";
+    const modified = new Date(res.headers.get("last-modified") ?? "");
+    if (!/^[1-9][0-9]{0,15}$/.test(length)) throw new Error("HEAD: no Content-Length");
+    if (Number.isNaN(modified.getTime())) throw new Error("HEAD: no Last-Modified");
+    return { finalUrl: cur, size: Number(length), lastModified: iso(modified) };
+  }
+  throw new Error("HEAD: more than 10 redirects");
+}
+
+type HeadFn = (url: string) => Promise<Head>;
+/** The link a recipe downloads from right now: install.download, or for version_from page the link on the vendor's page. */
+export type LinkFn = (r: Recipe) => Promise<string>;
+
+/**
+ * The body of a vendor's page, for version_from page. Follows redirects itself so every hop is https, and stops
+ * reading at MAX_PAGE. `fetch` is injected so the tests need no network.
+ */
+export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<{ finalUrl: string; body: string }> {
+  const fetchFn = o.fetch ?? fetch;
+  let cur = url;
+  for (let hop = 0; hop < 10; hop++) {
+    if (!cur.startsWith("https://")) throw new Error(hop ? "page: redirected to a non-https URL" : "page: not an https URL");
+    const res = await fetchFn(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+    if (res.status >= 300 && res.status < 400) {
+      const to = res.headers.get("location");
+      await res.body?.cancel();
+      if (!to) throw new Error(`page: HTTP ${res.status} without a Location`);
+      cur = new URL(to, cur).href;
+      continue;
+    }
+    if (!res.ok) throw new Error(`page: HTTP ${res.status}`);
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for await (const chunk of res.body ?? []) {
+      size += chunk.length;
+      if (size > MAX_PAGE) throw new Error(`page: larger than ${MAX_PAGE / (1024 * 1024)} MB`);
+      chunks.push(chunk);
+    }
+    return { finalUrl: cur, body: Buffer.concat(chunks).toString("utf8") };
+  }
+  throw new Error("page: more than 10 redirects");
+}
+
+/**
+ * The LinkFn of the real world: the fixed URL, or what the vendor's page says. A page names either the link itself
+ * (the first one that fits the recipe's pattern) or, with a `version` mark, only the version: then the link is the
+ * pattern with the highest version on the page filled in.
+ */
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch } = {}): Promise<string> {
+  const vf = r.install.version_from;
+  if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
+  const p = await page(vf.url, o);
+  if (vf.version !== undefined) {
+    const version = findVersion(p.body, vf.version);
+    if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
+    const filled = fillPattern(r.install.download!, version);
+    if (!filled) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    return filled;
+  }
+  const link = findLink(p.finalUrl, p.body, r.install.download!);
+  if (!link) throw new Error(`page: no link on ${vf.url} fits ${r.install.download}`);
+  return link;
+}
+
+export interface Plan {
+  /** Entries of the previous file whose download still has the same size and Last-Modified. */
+  keep: VersionEntry[];
+  /** Recipes whose download has to be opened (again). */
+  todo: string[];
+}
+
+/**
+ * Which entries of `previous` (the published versions.json, untrusted and possibly missing or broken) still describe
+ * the file behind the download, and which recipes need the macOS step. A HEAD that fails gives neither: without a size
+ * and a Last-Modified no entry could ever match on a Mac.
+ */
+export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!): Promise<Plan> {
+  const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json");
+  const out: Plan = { keep: [], todo: [] };
+  for (const r of recipes.filter(isCatalog).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    let h: Head;
+    let link: string;
+    try {
+      link = await linkFn(r);
+      h = await headFn(link);
+    } catch (e) {
+      warn(`${r.id}: ${(e as Error).message}; no version is published for it`);
+      continue;
+    }
+    const entry = old.find((e) => e.id === r.id);
+    if (entry && entry.download === link && entry.size === h.size && entry.last_modified === h.lastModified) out.keep.push(entry);
+    else out.todo.push(r.id);
+  }
+  return out;
+}
+
+/** What the macOS step needs of tools/verify.ts' result. */
+interface Checked {
+  failures: string[];
+  appVersion: string | null;
+  sha256: string | null;
+  size: number | null;
+}
+
+/**
+ * Entries for `ids`, from the real downloads. An entry is only made when the check has no failures and the file did
+ * not change underneath us: a HEAD before and after the download agree, and the download had exactly that size.
+ */
+export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, check: (r: Recipe, link: string) => Promise<Checked>, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!): Promise<VersionEntry[]> {
+  const entries: VersionEntry[] = [];
+  for (const id of [...new Set(ids)]) {
+    const r = recipes.find((x) => x.id === id);
+    if (!r || !isCatalog(r)) {
+      warn(`${JSON.stringify(id.slice(0, 40))}: not a recipe with version_from catalog or page`);
+      continue;
+    }
+    try {
+      // The check downloads exactly this link, so the entry describes the file that was looked at.
+      const link = await linkFn(r);
+      const before = await headFn(link);
+      const res = await check(r, link);
+      const after = await headFn(link);
+      if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
+      if (!res.appVersion || !res.sha256) throw new Error("the check gave no version or no SHA-256");
+      if (before.size !== after.size || before.lastModified !== after.lastModified) throw new Error("the download changed while it was checked; the next run takes it");
+      if (res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
+      entries.push(checkEntry({ id, version: res.appVersion, download: link, size: before.size, last_modified: before.lastModified, sha256: res.sha256 }, recipes));
+    } catch (e) {
+      warn(`${id}: ${(e as Error).message}; no version is published for it`);
+    }
+  }
+  return entries;
+}
+
+/**
+ * The versions file of a build: the kept entries of the plan and the extracted ones (which win), both untrusted, cut
+ * down to what passes the check and sorted by ID. `build` is the recipes.json of the same build, which gives the
+ * recipes and the catalog name, sequence and time, so a reader can tell the two files belong together.
+ */
+export function assemble(build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] }, planDoc: unknown, extractedDoc: unknown, warn: (m: string) => void = () => {}): VersionsFile {
+  const merged = new Map<string, VersionEntry>();
+  for (const e of validEntries(isObj(planDoc) ? planDoc.keep : undefined, build.recipes, warn, "plan")) merged.set(e.id, e);
+  for (const e of validEntries(isObj(extractedDoc) ? extractedDoc.entries : undefined, build.recipes, warn, "extracted")) merged.set(e.id, e);
+  const versions = [...merged.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+  return checkVersions({ schema: "oar.versions.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, versions }, build.recipes);
+}
+
+/** A JSON file that may be missing, too large or broken: then undefined, with a warning unless it is just not there. */
+function readUntrusted(file: string | null, warn: (m: string) => void): unknown {
+  if (!file || !existsSync(file)) return undefined;
+  try {
+    if (statSync(file).size > MAX_INPUT) throw new Error("too large");
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    warn(`${file}: ignored (${(e as Error).message.slice(0, 100)})`);
+    return undefined;
+  }
+}
+
+function loadRecipes(): Recipe[] {
+  return readdirSync(join(ROOT, "recipes"))
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8"))));
+}
+
+async function main(): Promise<void> {
+  const [cmd, ...argv] = process.argv.slice(2);
+  const opts: Record<string, string> = {};
+  const rest: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (["--previous", "--previous-sig", "--out", "--plan", "--extracted", "--dist"].includes(a)) opts[a.slice(2)] = argv[++i] ?? "";
+    else rest.push(a);
+  }
+  // In a workflow log a warning stands out; it never fails the run.
+  const warn = (m: string) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "warning: "}${m.replace(/[\r\n]+/g, " ")}`);
+  const write = (file: string, doc: unknown) => writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
+
+  if (cmd === "plan" && opts.out) {
+    // The published file is only reused when its signature checks out with the public catalog keys in this
+    // repository: the "published" branch is not where trust comes from. Without that, every download is looked at again.
+    let previous = readUntrusted(opts.previous ?? null, warn);
+    if (previous !== null) {
+      const { loadKeys, signatureFailures } = await import("./signature.ts");
+      let why: string[];
+      try {
+        why = signatureFailures(readFileSync(opts.previous!), readFileSync(opts["previous-sig"] ?? `${opts.previous}.sig`, "utf8"), loadKeys());
+      } catch (e) {
+        why = [(e as Error).message];
+      }
+      if (why.length) {
+        warn(`the published ${VERSIONS_FILE} is not used: ${why.join("; ")}`);
+        previous = null;
+      }
+    }
+    const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => currentLink(r));
+    write(opts.out, out);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);
+    console.log(`kept: ${out.keep.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}`);
+    console.log(`todo: ${out.todo.join(" ") || "none"}`);
+  } else if (cmd === "extract" && opts.out) {
+    // Only this step needs macOS and tools/verify.ts; plan and assemble run without them.
+    const { verifyRecipe } = await import("./verify.ts");
+    const entries = await extract(rest, loadRecipes(), (url) => head(url), (r, link) => verifyRecipe(r, { base: null, install: false, link }), warn, (r) => currentLink(r));
+    write(opts.out, { entries });
+    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size} bytes, ${e.last_modified}, sha256 ${e.sha256.slice(0, 12)})`);
+    console.log(`${entries.length} of ${new Set(rest).size} extracted`);
+  } else if (cmd === "assemble") {
+    const dist = resolve(opts.dist ?? join(ROOT, "dist"));
+    // recipes.json is this build's own output, not an input from elsewhere: without it there is nothing to assemble for.
+    const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as Parameters<typeof assemble>[0];
+    const doc = assemble(recipes, readUntrusted(opts.plan ?? null, warn), readUntrusted(opts.extracted ?? null, warn), warn);
+    // A file the app would refuse is not written: better no versions than a signed file no Mac reads.
+    const bytes = Buffer.byteLength(JSON.stringify(doc, null, 2) + "\n");
+    if (bytes > MAX_VERSIONS_BYTES) throw new VersionsError(`${VERSIONS_FILE} would be ${bytes} bytes; the app reads at most ${MAX_VERSIONS_BYTES}`);
+    write(join(dist, VERSIONS_FILE), doc);
+    console.log(`dist/${VERSIONS_FILE}: ${doc.versions.length} versions (${doc.versions.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}), sequence ${doc.sequence}`);
+  } else {
+    console.error("usage: node tools/versions.ts plan --previous <versions.json> [--previous-sig <versions.json.sig>] --out <plan.json>\n       node tools/versions.ts extract --out <extracted.json> <recipe id>...\n       node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json>] [--dist dist]");
+    process.exit(2);
+  }
+}
+
+if (import.meta.main) await main();

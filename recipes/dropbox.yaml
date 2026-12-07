@@ -1,0 +1,53 @@
+id: dropbox
+name: Dropbox
+vendor: Dropbox, Inc.
+bundle_id: com.getdropbox.dropbox
+team_id: G7HH3F8CAK
+homepage: https://www.dropbox.com/
+description: Syncs files between this Mac and a Dropbox account and shows them in Finder.
+category: productivity
+install:
+  format: dmg
+  download: https://www.dropbox.com/download?plat=mac&full=1&arch=arm64
+  version_from:
+    type: catalog
+  blocking:
+    - com.getdropbox.dropbox
+  self_updates: true
+  app: Dropbox.app
+uninstall:
+  quit:
+    - com.getdropbox.dropbox
+  remove:
+    - /Applications/Dropbox.app
+    - /Library/DropboxHelperTools
+    - /Library/Preferences/com.getdropbox.dropbox.dbkextd.plist
+  remove_user_data:
+    - ~/Library/Application Scripts/com.dropbox.alternatenotificationservice
+    - ~/Library/Application Scripts/com.dropbox.foldertagger
+    - ~/Library/Application Scripts/com.getdropbox.dropbox.fileprovider
+    - ~/Library/Application Scripts/com.getdropbox.dropbox.garcon
+    - ~/Library/Application Scripts/com.getdropbox.dropbox.TransferExtension
+    - ~/Library/Application Support/Dropbox
+    - ~/Library/Application Support/DropboxElectron
+    - ~/Library/Application Support/FileProvider/com.getdropbox.dropbox.fileprovider
+    - ~/Library/Caches/CloudKit/com.apple.bird/iCloud.com.getdropbox.Dropbox
+    - ~/Library/Caches/com.getdropbox.dropbox
+    - ~/Library/Caches/com.getdropbox.DropboxMetaInstaller
+    - ~/Library/Containers/com.dropbox.activityprovider
+    - ~/Library/Containers/com.dropbox.alternatenotificationservice
+    - ~/Library/Containers/com.dropbox.foldertagger
+    - ~/Library/Containers/com.getdropbox.dropbox.fileprovider
+    - ~/Library/Containers/com.getdropbox.dropbox.garcon
+    - ~/Library/Containers/com.getdropbox.dropbox.TransferExtension
+    - ~/Library/Group Containers/com.getdropbox.dropbox.garcon
+    - ~/Library/HTTPStorages/com.getdropbox.dropbox
+    - ~/Library/Logs/Dropbox_debug.log
+    - ~/Library/Preferences/com.apple.FileProvider/com.getdropbox.dropbox.fileprovider
+    - ~/Library/Preferences/com.dropbox.DropboxMonitor.plist
+    - ~/Library/Preferences/com.dropbox.tungsten.helper.plist
+    - ~/Library/Preferences/com.getdropbox.dropbox.plist
+aliases: []
+sources:
+  installomator: dropbox
+  homebrew: dropbox

@@ -1,0 +1,46 @@
+name: Request an app
+description: Ask for an app in the catalog. A runner checks the download and drafts a recipe as a pull request.
+title: "App request: "
+labels: ["app request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A quick check on Linux looks at what you fill in. When everything adds up, a macOS runner downloads the app from the vendor, checks its signature and notarisation, installs and removes it, and opens a pull request with a draft recipe. A person always finishes and merges that pull request. When something does not add up, the request waits for a maintainer to add the label `accepted`.
+
+        To change an existing recipe, open a pull request instead. Want an app someone already asked for? Add a 👍 to that issue instead of opening a new one; maintainers look at the most-voted requests first.
+  - type: input
+    id: name
+    attributes:
+      label: App name
+      description: As in /Applications, without .app.
+      placeholder: Rectangle
+    validations:
+      required: true
+  - type: input
+    id: homepage
+    attributes:
+      label: Homepage
+      description: The vendor's own page for this app.
+      placeholder: https://rectangleapp.com/
+    validations:
+      required: true
+  - type: input
+    id: download
+    attributes:
+      label: Download URL
+      description: A direct https link to the dmg, pkg or zip on the vendor's site (or its GitHub releases). Best is a link that always serves the latest version. A link to one fixed version is fine to identify the app, but then the recipe needs a feed for new versions; the runner looks for one in Homebrew and Installomator, or asks a person to find it.
+      placeholder: https://example.com/download/App.dmg
+    validations:
+      required: true
+  - type: input
+    id: team_id
+    attributes:
+      label: Team ID (optional)
+      description: The 10-character Developer ID Team ID, if you know it. The check reads it from the download anyway.
+      placeholder: ABCDE12345
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else (optional)
+      description: For example a vendor update feed, or why this app matters to you.

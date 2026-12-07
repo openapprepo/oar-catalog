@@ -1,0 +1,21 @@
+{
+  "name": "oar-catalog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "import": "node tools/import-local.ts",
+    "build": "node tools/build.ts",
+    "versions": "node tools/versions.ts",
+    "keygen": "node tools/sign.ts keygen",
+    "sign": "node tools/sign.ts sign",
+    "check-signature": "node tools/check-signature.ts",
+    "test": "node --test tools/*.test.ts"
+  },
+  "dependencies": {
+    "yaml": "2.8.1"
+  }
+}

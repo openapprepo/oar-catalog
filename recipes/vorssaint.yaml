@@ -1,0 +1,34 @@
+id: vorssaint
+name: Vorssaint
+vendor: Pedro Gomes
+bundle_id: com.vorssaint.utils
+team_id: 3D485NHW29
+homepage: https://github.com/vorssaint/vorssaint-utils
+description: Menu bar toolkit with keep-awake, a system monitor and a volume mixer.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: vorssaint/vorssaint-utils
+    asset: "Vorssaint-*.dmg"
+  blocking:
+    - com.vorssaint.utils
+  self_updates: true
+  app: Vorssaint.app
+uninstall:
+  quit:
+    - com.vorssaint.utils
+  remove:
+    - /Applications/Vorssaint.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.vorssaint.utils.finder-new-file
+    - ~/Library/Application Support/com.vorssaint.utils
+    - ~/Library/Caches/com.vorssaint.utils
+    - ~/Library/Containers/com.vorssaint.utils.finder-new-file
+    - ~/Library/HTTPStorages/com.vorssaint.utils
+    - ~/Library/Saved Application State/com.vorssaint.utils.savedState
+aliases: []
+sources:
+  installomator: vorssaint
+  homebrew: vorssaint

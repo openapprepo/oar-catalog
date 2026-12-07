@@ -1,0 +1,36 @@
+id: wireshark
+name: Wireshark
+vendor: Wireshark Foundation
+bundle_id: org.wireshark.Wireshark
+team_id: 7Z6EMTD2C6
+homepage: https://www.wireshark.org/
+description: Network protocol analyser that captures packets and shows what is in them.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.wireshark.org/update/0/Wireshark/5.0.0/macOS/arm64/en-US/stable.xml
+  blocking:
+    - org.wireshark.Wireshark
+  self_updates: true
+  app: Wireshark.app
+uninstall:
+  quit:
+    - org.wireshark.Wireshark
+  remove:
+    - /Applications/Wireshark.app
+  launchd:
+    - org.wireshark.ChmodBPF
+  remove_user_data:
+    - ~/Library/Caches/org.wireshark.Wireshark
+    - ~/Library/Cookies/org.wireshark.Wireshark.binarycookies
+    - ~/Library/HTTPStorages/org.wireshark.Wireshark
+    - ~/Library/HTTPStorages/org.wireshark.Wireshark.binarycookies
+    - ~/Library/Preferences/org.wireshark.Wireshark.plist
+    - ~/Library/Saved Application State/org.wireshark.Wireshark.savedState
+    - ~/Library/WebKit/org.wireshark.Wireshark
+aliases: []
+sources:
+  installomator: wireshark
+  homebrew: wireshark-app

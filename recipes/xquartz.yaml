@@ -1,0 +1,45 @@
+id: xquartz
+name: XQuartz
+vendor: Apple Inc. - XQuartz
+bundle_id: org.xquartz.X11
+team_id: NA574AWV7E
+homepage: https://www.xquartz.org/
+description: X11 window system for macOS, for running graphical X11 applications locally or from a remote host.
+category: utilities
+install:
+  format: pkg
+  download: https://github.com/XQuartz/XQuartz/releases/download/XQuartz-*/XQuartz-*.pkg
+  version_from:
+    type: page
+    url: https://www.xquartz.org/
+    version: "XQuartz-*.pkg"
+  blocking:
+    - org.xquartz.X11
+  self_updates: true
+uninstall:
+  quit:
+    - org.xquartz.X11
+  remove:
+    - /Applications/Utilities/XQuartz.app
+    - /Library/LaunchAgents/org.xquartz.startx.plist
+    - /Library/LaunchDaemons/org.xquartz.privileged_startx.plist
+  launchd:
+    - org.xquartz.privileged_startx
+    - org.xquartz.startx
+  pkgutil:
+    - org.xquartz.X11
+  remove_user_data:
+    - ~/Library/Application Support/XQuartz
+    - ~/Library/Caches/org.xquartz.X11
+    - ~/Library/Cookies/org.xquartz.X11.binarycookies
+    - ~/Library/HTTPStorages/org.xquartz.X11
+    - ~/Library/Logs/X11/org.xquartz.log
+    - ~/Library/Logs/X11/org.xquartz.log.old
+    - ~/Library/Preferences/org.macosforge.xquartz.X11.plist
+    - ~/Library/Preferences/org.xquartz.X11.plist
+    - ~/Library/Saved Application State/org.xquartz.X11.savedState
+    - ~/Library/WebKit/org.xquartz.X11
+aliases: []
+sources:
+  installomator: xquartz
+  homebrew: xquartz

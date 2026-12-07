@@ -1,0 +1,39 @@
+id: iterm
+name: iTerm
+vendor: George Nachman
+bundle_id: com.googlecode.iterm2
+team_id: H7V7XYVQ7D
+homepage: https://iterm2.com/
+description: Terminal emulator with split panes, search, profiles and shell integration.
+category: development
+install:
+  format: zip
+  download: https://iterm2.com/downloads/stable/latest
+  version_from:
+    type: catalog
+  blocking:
+    - com.googlecode.iterm2
+  self_updates: true
+  app: iTerm.app
+uninstall:
+  quit:
+    - com.googlecode.iterm2
+  remove:
+    - /Applications/iTerm.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.googlecode.iterm2.iTermFileProvider
+    - ~/Library/Application Support/iTerm
+    - ~/Library/Application Support/iTerm2
+    - ~/Library/Caches/com.googlecode.iterm2
+    - ~/Library/Containers/com.googlecode.iterm2.iTermFileProvider
+    - ~/Library/Containers/iTermAI
+    - ~/Library/Cookies/com.googlecode.iterm2.binarycookies
+    - ~/Library/HTTPStorages/com.googlecode.iterm2
+    - ~/Library/HTTPStorages/com.googlecode.iterm2.binarycookies
+    - ~/Library/Preferences/com.googlecode.iterm2.plist
+    - ~/Library/Preferences/com.googlecode.iterm2.private.plist
+    - ~/Library/WebKit/com.googlecode.iterm2
+aliases: []
+sources:
+  installomator: iterm2
+  homebrew: iterm2

@@ -1,0 +1,32 @@
+id: zen
+name: Zen
+vendor: Mauro Baladés
+bundle_id: app.zen-browser.zen
+team_id: 9V5K9TP787
+homepage: https://zen-browser.app/
+description: Web browser built on the Gecko engine, with vertical tabs and workspaces.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zen-browser/desktop
+    asset: "zen.macos-universal.dmg"
+  blocking:
+    - app.zen-browser.zen
+  self_updates: true
+  app: Zen.app
+uninstall:
+  quit:
+    - app.zen-browser.zen
+  remove:
+    - /Applications/Zen.app
+  remove_user_data:
+    - ~/Library/Application Support/Zen
+    - ~/Library/Caches/Zen
+    - ~/Library/Preferences/app.zen-browser.zen.plist
+    - ~/Library/Saved Application State/app.zen-browser.zen.savedState
+aliases: []
+sources:
+  installomator: zen
+  homebrew: zen

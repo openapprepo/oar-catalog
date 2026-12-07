@@ -1,0 +1,35 @@
+id: zed
+name: Zed
+vendor: Zed Industries, Inc.
+bundle_id: dev.zed.Zed
+team_id: MQ55VZLNZQ
+homepage: https://zed.dev/
+description: Code editor with built-in collaboration and AI assistance.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zed-industries/zed
+    asset: "Zed-aarch64.dmg"
+  blocking:
+    - dev.zed.Zed
+  self_updates: true
+  app: Zed.app
+uninstall:
+  quit:
+    - dev.zed.Zed
+  remove:
+    - /Applications/Zed.app
+  remove_user_data:
+    - ~/Library/Application Support/Zed
+    - ~/Library/Caches/dev.zed.Zed
+    - ~/Library/Caches/Zed
+    - ~/Library/HTTPStorages/dev.zed.Zed
+    - ~/Library/Logs/Zed
+    - ~/Library/Preferences/dev.zed.Zed.plist
+    - ~/Library/Saved Application State/dev.zed.Zed.savedState
+aliases: []
+sources:
+  installomator: zed
+  homebrew: zed

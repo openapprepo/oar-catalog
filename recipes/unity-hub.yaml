@@ -1,0 +1,31 @@
+id: unity-hub
+name: Unity Hub
+vendor: Unity Technologies SF
+bundle_id: com.unity3d.unityhub
+team_id: 9QW8UQUTAA
+homepage: https://docs.unity.com/en-us/hub
+description: Manages installations of the Unity Editor, Unity projects and licences.
+category: development
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://public-cdn.cloud.unity3d.com/hub/prod/UnityHubSetup-arm64.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.unity3d.unityhub
+  self_updates: true
+  app: Unity Hub.app
+uninstall:
+  quit:
+    - com.unity3d.unityhub
+  remove:
+    - /Applications/Unity Hub.app
+  remove_user_data:
+    - ~/Library/Application Support/UnityHub
+    - ~/Library/Preferences/com.unity3d.unityhub.helper.plist
+    - ~/Library/Preferences/com.unity3d.unityhub.plist
+aliases: []
+sources:
+  installomator: unityhub
+  homebrew: unity-hub

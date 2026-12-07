@@ -1,0 +1,57 @@
+id: teamviewer
+name: TeamViewer
+vendor: TeamViewer Germany GmbH
+bundle_id: com.teamviewer.TeamViewer
+team_id: H7UGFBUGV6
+homepage: https://www.teamviewer.com/
+description: Remote access and remote support software.
+category: utilities
+
+install:
+  format: dmg
+  pkg: Install TeamViewer.app/Contents/Resources/Install TeamViewer.pkg
+  download: https://download.teamviewer.com/download/TeamViewer.dmg
+  version_from:
+    type: sparkle
+    feed: https://download.teamviewer.com/download/update/macupdates.xml?id=0&lang=en&version=15.0.0&os=macos&osversion=15.0&type=1&channel=1
+    version: version
+  blocking: [com.teamviewer.TeamViewer]
+  self_updates: true
+
+uninstall:
+  quit: [com.teamviewer.TeamViewer, com.teamviewer.TeamViewerUninstaller]
+  remove:
+    - /Applications/TeamViewer.app
+  launchd:
+    - com.teamviewer.desktop
+    - com.teamviewer.Helper
+    - com.teamviewer.service
+    - com.teamviewer.teamviewer
+    - com.teamviewer.teamviewer_desktop
+    - com.teamviewer.teamviewer_service
+    - com.teamviewer.UninstallerHelper
+    - com.teamviewer.UninstallerWatcher
+  pkgutil:
+    - com.teamviewer.AuthorizationPlugin
+    - com.teamviewer.AuthorizationResources
+    - com.teamviewer.remoteaudiodriver
+    - com.teamviewer.teamviewer
+    - com.teamviewer.teamviewerEnforceUIVersion
+    - com.teamviewer.teamviewerPriviledgedHelper
+    - com.teamviewer.teamviewerUninstallerApp
+    - com.teamviewer.teamviewerUninstallerHelper
+    - TeamViewerUninstaller
+  remove_user_data:
+    - ~/Library/Application Support/TeamViewer
+    - ~/Library/Caches/com.teamviewer.TeamViewer
+    - ~/Library/Caches/TeamViewer
+    - ~/Library/Cookies/com.teamviewer.TeamViewer.binarycookies
+    - ~/Library/HTTPStorages/com.teamviewer.TeamViewer
+    - ~/Library/Logs/TeamViewer
+    - ~/Library/Saved Application State/com.teamviewer.TeamViewer.savedState
+    - ~/Library/WebKit/com.teamviewer.TeamViewer
+
+aliases: []
+sources:
+  installomator: teamviewer
+  homebrew: teamviewer

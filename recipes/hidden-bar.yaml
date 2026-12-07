@@ -1,0 +1,34 @@
+id: hidden-bar
+name: Hidden Bar
+vendor: Dwarves Foundation Company Limited
+bundle_id: com.dwarvesv.minimalbar
+team_id: W777S7V8TN
+homepage: https://github.com/consolelabs/hidden/
+description: Menu bar utility that hides menu bar items behind a collapsible divider.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: consolelabs/hidden
+    asset: "Hidden-Bar-v*-macos.zip"
+  blocking:
+    - com.dwarvesv.minimalbar
+  app: Hidden Bar.app
+uninstall:
+  quit:
+    - com.dwarvesv.minimalbar
+  remove:
+    - /Applications/Hidden Bar.app
+  launchd:
+    - com.dwarvesv.LauncherApplication
+  remove_user_data:
+    - ~/Library/Application Scripts/com.dwarvesv.LauncherApplication
+    - ~/Library/Application Scripts/com.dwarvesv.minimalbar
+    - ~/Library/Containers/com.dwarvesv.LauncherApplication
+    - ~/Library/Containers/com.dwarvesv.minimalbar
+    - ~/Library/Preferences/com.dwarvesv.minimalbar.plist
+aliases: []
+sources:
+  installomator: hiddenbar
+  homebrew: hiddenbar

@@ -1,0 +1,31 @@
+id: imazing-profile-editor
+name: iMazing Profile Editor
+vendor: DigiDNA SARL
+bundle_id: com.DigiDNA.iMazingProfileEditorMac
+team_id: J5PR93692Y
+homepage: https://imazing.com/profile-editor
+description: Editor for Apple configuration profiles (.mobileconfig).
+category: utilities
+
+install:
+  format: dmg
+  app: iMazing Profile Editor.app
+  version_from:
+    type: sparkle
+    feed: https://downloads.imazing.com/com.DigiDNA.iMazingProfileEditorMac.xml
+  blocking: [com.DigiDNA.iMazingProfileEditorMac]
+  self_updates: true
+
+uninstall:
+  quit: [com.DigiDNA.iMazingProfileEditorMac]
+  remove:
+    - /Applications/iMazing Profile Editor.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.DigiDNA.iMazingProfileEditorMac
+    - ~/Library/Containers/com.DigiDNA.iMazingProfileEditorMac
+    - ~/Library/Saved Application State/com.DigiDNA.iMazingProfileEditorMac.savedState
+
+aliases: []
+sources:
+  installomator: imazingprofileeditor
+  homebrew: imazing-profile-editor

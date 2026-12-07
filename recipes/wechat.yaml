@@ -1,0 +1,39 @@
+id: wechat
+name: WeChat
+vendor: Tencent Mobile International Limited
+bundle_id: com.tencent.xinWeChat
+team_id: 5A4RE8SF68
+homepage: https://mac.weixin.qq.com/
+description: Messaging and calling app from Tencent.
+category: communication
+install:
+  format: dmg
+  download: https://dldir1v6.qq.com/weixin/Universal/Mac/WeChatMac.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.tencent.xinWeChat
+  self_updates: true
+  app: WeChat.app
+uninstall:
+  quit:
+    - com.tencent.xinWeChat
+  remove:
+    - /Applications/WeChat.app
+  remove_user_data:
+    - ~/Library/Application Scripts/5A4RE8SF68.com.tencent.xinWeChat
+    - ~/Library/Application Scripts/com.tencent.xinWeChat
+    - ~/Library/Application Scripts/com.tencent.xinWeChat.MiniProgram
+    - ~/Library/Application Scripts/com.tencent.xinWeChat.WeChatMacShare
+    - ~/Library/Caches/com.tencent.xinWeChat
+    - ~/Library/Containers/com.tencent.xinWeChat
+    - ~/Library/Containers/com.tencent.xinWeChat.MiniProgram
+    - ~/Library/Containers/com.tencent.xinWeChat.WeChatMacShare
+    - ~/Library/Cookies/com.tencent.xinWeChat.binarycookies
+    - ~/Library/Group Containers/5A4RE8SF68.com.tencent.xinWeChat
+    - ~/Library/Preferences/com.tencent.xinWeChat.plist
+    - ~/Library/Saved Application State/com.tencent.xinWeChat.savedState
+aliases: []
+sources:
+  installomator: wechat
+  homebrew: wechat

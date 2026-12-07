@@ -1,0 +1,36 @@
+id: lm-studio
+name: LM Studio
+vendor: Element Labs Inc
+bundle_id: ai.elementlabs.lmstudio
+team_id: D65G88RHWN
+homepage: https://lmstudio.ai/
+description: Runs large language models locally on the Mac, with a chat window and a local API server.
+category: development
+install:
+  format: dmg
+  download: https://lmstudio.ai/download/latest/darwin/arm64
+  version_from:
+    type: catalog
+  blocking:
+    - ai.elementlabs.lmstudio
+    - ai.elementlabs.lmstudio.helper
+  self_updates: true
+  app: LM Studio.app
+uninstall:
+  quit:
+    - ai.elementlabs.lmstudio
+    - ai.elementlabs.lmstudio.helper
+  remove:
+    - /Applications/LM Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/LM Studio
+    - ~/Library/Caches/ai.elementlabs.lmstudio
+    - ~/Library/Caches/ai.elementlabs.lmstudio.ShipIt
+    - ~/Library/HTTPStorages/ai.elementlabs.lmstudio
+    - ~/Library/Logs/LM Studio
+    - ~/Library/Preferences/ai.elementlabs.lmstudio.plist
+    - ~/Library/Saved Application State/ai.elementlabs.lmstudio.savedState
+aliases: []
+sources:
+  installomator: lmstudio
+  homebrew: lm-studio

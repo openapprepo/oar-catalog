@@ -1,0 +1,31 @@
+id: sequel-ace
+name: Sequel Ace
+vendor: Moballo, LLC
+bundle_id: com.sequel-ace.sequel-ace
+team_id: NKQ4HJ66PX
+homepage: https://github.com/Sequel-Ace/Sequel-Ace
+description: Database management app for MySQL and MariaDB.
+category: development
+install:
+  format: zip
+  download: https://github.com/Sequel-Ace/Sequel-Ace/releases/download/production/*/Sequel-Ace-*.zip
+  version_from:
+    type: page
+    url: https://api.github.com/repos/Sequel-Ace/Sequel-Ace/releases/latest
+  blocking:
+    - com.sequel-ace.sequel-ace
+  app: Sequel Ace.app
+uninstall:
+  quit:
+    - com.sequel-ace.sequel-ace
+  remove:
+    - /Applications/Sequel Ace.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sequel-ace.sequel-ace
+    - ~/Library/Application Scripts/NKQ4HJ66PX.sequel-ace
+    - ~/Library/Containers/com.sequel-ace.sequel-ace
+    - ~/Library/Group Containers/NKQ4HJ66PX.sequel-ace
+aliases: []
+sources:
+  installomator: sequelace
+  homebrew: sequel-ace

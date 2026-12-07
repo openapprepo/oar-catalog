@@ -1,0 +1,33 @@
+id: signal
+name: Signal
+vendor: Signal Messenger, LLC
+bundle_id: org.whispersystems.signal-desktop
+team_id: U68MSDN6DR
+homepage: https://signal.org/
+description: End-to-end encrypted messenger; the desktop app links to a Signal account on a phone.
+category: communication
+install:
+  format: zip
+  download: https://updates.signal.org/desktop/signal-desktop-mac-arm64-*.zip
+  version_from:
+    type: page
+    url: https://updates.signal.org/desktop/latest-mac.yml
+    version: "signal-desktop-mac-arm64-*.zip"
+  blocking:
+    - org.whispersystems.signal-desktop
+  self_updates: true
+  app: Signal.app
+uninstall:
+  quit:
+    - org.whispersystems.signal-desktop
+  remove:
+    - /Applications/Signal.app
+  remove_user_data:
+    - ~/Library/Application Support/Signal
+    - ~/Library/Preferences/org.whispersystems.signal-desktop.helper.plist
+    - ~/Library/Preferences/org.whispersystems.signal-desktop.plist
+    - ~/Library/Saved Application State/org.whispersystems.signal-desktop.savedState
+aliases: []
+sources:
+  installomator: signal
+  homebrew: signal

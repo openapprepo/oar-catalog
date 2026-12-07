@@ -1,0 +1,35 @@
+id: opencode
+name: OpenCode
+vendor: Anomaly Innovations, Inc.
+bundle_id: ai.opencode.desktop
+team_id: 5NZ4Q7NXJ4
+homepage: https://opencode.ai/
+description: Desktop client for the OpenCode AI coding agent.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: anomalyco/opencode
+    asset: "opencode-desktop-mac-arm64.dmg"
+  blocking:
+    - ai.opencode.desktop
+  self_updates: true
+  app: OpenCode.app
+uninstall:
+  quit:
+    - ai.opencode.desktop
+  remove:
+    - /Applications/OpenCode.app
+  remove_user_data:
+    - ~/Library/Application Support/ai.opencode.desktop
+    - ~/Library/Caches/ai.opencode.desktop
+    - ~/Library/HTTPStorages/ai.opencode.desktop
+    - ~/Library/Logs/ai.opencode.desktop
+    - ~/Library/Preferences/ai.opencode.desktop.plist
+    - ~/Library/Saved Application State/ai.opencode.desktop.savedState
+    - ~/Library/WebKit/ai.opencode.desktop
+aliases: []
+sources:
+  installomator: opencode
+  homebrew: opencode-desktop

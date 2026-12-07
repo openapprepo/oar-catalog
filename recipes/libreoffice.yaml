@@ -1,0 +1,30 @@
+id: libreoffice
+name: LibreOffice
+vendor: The Document Foundation
+bundle_id: org.libreoffice.script
+team_id: 7P5S3ZLCN7
+homepage: https://www.libreoffice.org/
+description: Office suite with a word processor, spreadsheets, presentations, drawings and databases.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.libreoffice.org/download/download-libreoffice/
+  blocking:
+    - org.libreoffice.script
+  app: LibreOffice.app
+  download: https://download.documentfoundation.org/libreoffice/stable/*/mac/aarch64/LibreOffice_*_MacOS_aarch64.dmg
+uninstall:
+  quit:
+    - org.libreoffice.script
+  remove:
+    - /Applications/LibreOffice.app
+  remove_user_data:
+    - ~/Library/Application Support/LibreOffice
+    - ~/Library/Preferences/org.libreoffice.script.plist
+    - ~/Library/Saved Application State/org.libreoffice.script.savedState
+aliases: []
+sources:
+  installomator: libreoffice
+  homebrew: libreoffice

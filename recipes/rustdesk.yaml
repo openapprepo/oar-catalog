@@ -1,0 +1,30 @@
+id: rustdesk
+name: RustDesk
+vendor: zhou huabing
+bundle_id: com.carriez.rustdesk
+team_id: HZF9JMC8YN
+homepage: https://rustdesk.com/
+description: Open-source remote desktop software for remote access and support, with an option to self-host the server.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rustdesk/rustdesk
+    asset: "rustdesk-*-aarch64.dmg"
+  blocking:
+    - com.carriez.rustdesk
+  app: RustDesk.app
+uninstall:
+  quit:
+    - com.carriez.rustdesk
+  remove:
+    - /Applications/RustDesk.app
+  remove_user_data:
+    - ~/Library/Logs/RustDesk
+    - ~/Library/Preferences/com.carriez.RustDesk
+    - ~/Library/Saved Application State/com.carriez.rustdesk.savedState
+aliases: []
+sources:
+  installomator: rustdesk
+  homebrew: rustdesk

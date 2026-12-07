@@ -1,0 +1,38 @@
+id: thaw
+name: Thaw
+vendor: Toni Foerster
+bundle_id: com.stonerl.Thaw
+team_id: 456BPWQ6U5
+homepage: https://github.com/thaw-app/Thaw/
+description: Open-source menu bar manager that hides, shows and rearranges menu bar items.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: thaw-app/Thaw
+    asset: "Thaw_*.zip"
+  blocking:
+    - com.stonerl.Thaw
+    - com.stonerl.Thaw.MenuBarItemService
+  self_updates: true
+  app: Thaw.app
+uninstall:
+  quit:
+    - com.stonerl.Thaw
+    - com.stonerl.Thaw.MenuBarItemService
+  remove:
+    - /Applications/Thaw.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.stonerl.Thaw.ThawControls
+    - ~/Library/Application Support/Thaw
+    - ~/Library/Caches/com.stonerl.Thaw
+    - ~/Library/Containers/com.stonerl.Thaw.ThawControls
+    - ~/Library/HTTPStorages/com.stonerl.Thaw
+    - ~/Library/Logs/Thaw
+    - ~/Library/Preferences/com.stonerl.Thaw.plist
+    - ~/Library/WebKit/com.stonerl.Thaw
+aliases: []
+sources:
+  installomator: thaw
+  homebrew: thaw

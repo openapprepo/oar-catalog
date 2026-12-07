@@ -1,0 +1,33 @@
+id: munkiadmin
+name: MunkiAdmin
+vendor: Hannes Juutilainen
+bundle_id: com.hjuutilainen.MunkiAdmin
+team_id: 8XXWJ76X9Y
+homepage: https://hjuutilainen.github.io/munkiadmin/
+description: App for managing Munki repositories.
+category: utilities
+
+install:
+  format: dmg
+  app: MunkiAdmin.app
+  version_from:
+    type: github
+    repo: hjuutilainen/munkiadmin
+    asset: "MunkiAdmin-*.dmg"
+  blocking: [com.hjuutilainen.MunkiAdmin]
+  self_updates: false
+
+uninstall:
+  quit: [com.hjuutilainen.MunkiAdmin]
+  remove:
+    - /Applications/MunkiAdmin.app
+  remove_user_data:
+    - ~/Library/Application Support/MunkiAdmin
+    - ~/Library/Caches/com.hjuutilainen.MunkiAdmin
+    - ~/Library/Logs/MunkiAdmin
+    - ~/Library/Preferences/com.hjuutilainen.MunkiAdmin.plist
+
+aliases: []
+sources:
+  installomator: munkiadmin
+  homebrew: munkiadmin

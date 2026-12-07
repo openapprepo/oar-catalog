@@ -1,0 +1,42 @@
+id: stats
+name: Stats
+vendor: Serhiy Mytrovtsiy
+bundle_id: eu.exelban.Stats
+team_id: RP2S87B72W
+homepage: https://github.com/exelban/stats
+description: Menu bar monitor for CPU, memory, disk, network, battery and sensors.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: exelban/stats
+    asset: "Stats.dmg"
+  blocking:
+    - eu.exelban.Stats
+  self_updates: true
+  app: Stats.app
+uninstall:
+  quit:
+    - eu.exelban.Stats
+  remove:
+    - /Applications/Stats.app
+  launchd:
+    - eu.exelban.Stats.SMC.Helper
+  remove_user_data:
+    - ~/Library/Application Scripts/eu.exelban.Stats.LaunchAtLogin
+    - ~/Library/Application Scripts/eu.exelban.Stats.Widgets
+    - ~/Library/Application Scripts/RP2S87B72W.eu.exelban.Stats.widgets
+    - ~/Library/Application Support/Stats
+    - ~/Library/Caches/eu.exelban.Stats
+    - ~/Library/Containers/eu.exelban.Stats.LaunchAtLogin
+    - ~/Library/Containers/eu.exelban.Stats.Widgets
+    - ~/Library/Cookies/eu.exelban.Stats.binarycookies
+    - ~/Library/Group Containers/eu.exelban.Stats.widgets
+    - ~/Library/Group Containers/RP2S87B72W.eu.exelban.Stats.widgets
+    - ~/Library/HTTPStorages/eu.exelban.Stats
+    - ~/Library/Preferences/eu.exelban.Stats.plist
+aliases: []
+sources:
+  installomator: stats
+  homebrew: stats

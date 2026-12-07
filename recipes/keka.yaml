@@ -1,0 +1,36 @@
+id: keka
+name: Keka
+vendor: Jorge Garcia Armero
+bundle_id: com.aone.keka
+team_id: 4FG648TM2A
+homepage: https://www.keka.io/
+description: File archiver that creates and extracts archives in many formats, such as 7z and zip.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: aonez/Keka
+    asset: "Keka-*.dmg"
+  blocking:
+    - com.aone.keka
+  self_updates: true
+  app: Keka.app
+uninstall:
+  quit:
+    - com.aone.keka
+  remove:
+    - /Applications/Keka.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.aone.keka
+    - ~/Library/Application Scripts/com.aone.keka.KekaFinderIntegration
+    - ~/Library/Application Support/Keka
+    - ~/Library/Caches/com.aone.keka
+    - ~/Library/Containers/com.aone.keka
+    - ~/Library/Containers/com.aone.keka.KekaFinderIntegration
+    - ~/Library/Preferences/com.aone.keka.plist
+    - ~/Library/Saved Application State/com.aone.keka.savedState
+aliases: []
+sources:
+  installomator: keka
+  homebrew: keka

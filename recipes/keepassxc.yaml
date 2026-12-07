@@ -1,0 +1,32 @@
+id: keepassxc
+name: KeePassXC
+vendor: Janek Bevendorff
+bundle_id: org.keepassxc.keepassxc
+team_id: G2S7P7J672
+homepage: https://keepassxc.org/
+description: Open-source password manager that stores passwords in an encrypted local database.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: keepassxreboot/keepassxc
+    asset: "KeePassXC-*-arm64.dmg"
+  blocking:
+    - org.keepassxc.keepassxc
+  app: KeePassXC.app
+uninstall:
+  quit:
+    - org.keepassxc.keepassxc
+  remove:
+    - /Applications/KeePassXC.app
+  remove_user_data:
+    - ~/Library/Application Support/keepassxc
+    - ~/Library/Caches/org.keepassx.keepassxc
+    - ~/Library/Preferences/keepassxc.keepassxc.plist
+    - ~/Library/Preferences/org.keepassx.keepassxc.plist
+    - ~/Library/Saved Application State/org.keepassx.keepassxc.savedState
+aliases: []
+sources:
+  installomator: keepassxc
+  homebrew: keepassxc

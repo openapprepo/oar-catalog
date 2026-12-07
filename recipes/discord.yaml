@@ -1,0 +1,42 @@
+id: discord
+name: Discord
+vendor: Discord, Inc.
+bundle_id: com.hnc.Discord
+team_id: 53Q6R32WPB
+homepage: https://discord.com/
+description: Voice, video and text chat for communities and groups.
+category: communication
+install:
+  format: dmg
+  download: https://discordapp.com/api/download?platform=osx
+  version_from:
+    type: catalog
+  blocking:
+    - com.hnc.Discord
+    - com.hnc.Discord.helper.Plugin
+    - com.hnc.Discord.helper.Renderer
+  self_updates: true
+  app: Discord.app
+uninstall:
+  quit:
+    - com.hnc.Discord
+    - com.hnc.Discord.helper.Plugin
+    - com.hnc.Discord.helper.Renderer
+  remove:
+    - /Applications/Discord.app
+  launchd:
+    - com.discord.discord.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/discord
+    - ~/Library/Caches/com.hnc.Discord
+    - ~/Library/Caches/com.hnc.Discord.ShipIt
+    - ~/Library/Cookies/com.hnc.Discord.binarycookies
+    - ~/Library/HTTPStorages/com.hnc.Discord
+    - ~/Library/HTTPStorages/com.hnc.Discord.binarycookies
+    - ~/Library/Preferences/com.hnc.Discord.helper.plist
+    - ~/Library/Preferences/com.hnc.Discord.plist
+    - ~/Library/Saved Application State/com.hnc.Discord.savedState
+aliases: []
+sources:
+  installomator: discord
+  homebrew: discord

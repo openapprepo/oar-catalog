@@ -1,0 +1,34 @@
+id: calibre
+name: calibre
+vendor: Kovid Goyal
+bundle_id: net.kovidgoyal.calibre
+team_id: NTY7FVCEKP
+homepage: https://calibre-ebook.com/
+description: E-book manager that organises a library, converts between formats and syncs with e-readers.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kovidgoyal/calibre
+    asset: "calibre-*.dmg"
+  blocking:
+    - net.kovidgoyal.calibre
+  app: calibre.app
+uninstall:
+  quit:
+    - net.kovidgoyal.calibre
+  remove:
+    - /Applications/calibre.app
+  remove_user_data:
+    - ~/Library/Application Support/calibre-ebook.com
+    - ~/Library/Caches/calibre
+    - ~/Library/Preferences/calibre
+    - ~/Library/Preferences/com.calibre-ebook.ebook-viewer.plist
+    - ~/Library/Preferences/net.kovidgoyal.calibre.plist
+    - ~/Library/Saved Application State/com.calibre-ebook.ebook-viewer.savedState
+    - ~/Library/Saved Application State/net.kovidgoyal.calibre.savedState
+aliases: []
+sources:
+  installomator: calibre
+  homebrew: calibre

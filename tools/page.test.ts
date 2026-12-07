@@ -1,0 +1,191 @@
+// version_from page: the download link changes with every version and only a page of the vendor names it. What a link
+// pattern may be, which links fit it, which link is taken from a page, and that an entry of versions.json can only
+// name a link that fits the pattern of its recipe. No network: pages and HEAD are stand-ins.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, linkPattern, RecipeError, versionMark, type Recipe } from "./recipe.ts";
+import { checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+
+const PATTERN = "https://cdn.example.com/releases/*/App-*.dmg";
+const PAGE = "https://example.com/download";
+const LINK = "https://cdn.example.com/releases/4.2/App-4.2.1.dmg";
+const good = (): Record<string, any> => ({
+  id: "x-app",
+  name: "X App",
+  vendor: "X Corp",
+  bundle_id: "com.example.x",
+  team_id: "ABCDE12345",
+  homepage: "https://example.com/",
+  description: "An app that does something useful for its users.",
+  category: "utilities",
+  install: { format: "dmg", app: "X.app", download: PATTERN, version_from: { type: "page", url: PAGE } },
+  sources: { installomator: "xapp" },
+});
+const recipe = checkRecipe("x-app.yaml", good());
+const entry = (over: Partial<VersionEntry> = {}): VersionEntry => ({ id: "x-app", version: "4.2.1", download: LINK, size: 1000, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
+const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size, lastModified: e.last_modified });
+
+test("a link pattern is an https URL with stars in its path only", () => {
+  for (const ok of [PATTERN, "https://example.com/App-*.dmg", "https://example.com:8443/a/*/b/*/c-*.pkg", "https://example.com/App%20Name-*.zip"]) assert.ok(linkPattern(ok), ok);
+  for (const bad of [
+    "https://cdn.example.com/releases/App.dmg", // no star: that is a fixed link, for version_from catalog
+    "https://*.example.com/App-*.dmg",
+    "https://*/App-*.dmg",
+    "https://example.com*/App.dmg",
+    "http://example.com/App-*.dmg",
+    "https://user@example.com/App-*.dmg",
+    "https://example.com/App-*.dmg?v=1",
+    "https://example.com/App.dmg?v=*",
+    "https://example.com/App-*.dmg#x",
+    "https://example.com/**/App.dmg",
+    "https://example.com/a b/App-*.dmg",
+    `https://example.com/${"*-".repeat(9)}App.dmg`,
+    `https://example.com/${"a".repeat(500)}*`,
+    "*",
+    7,
+    null,
+  ]) assert.ok(!linkPattern(bad), String(bad).slice(0, 60));
+});
+
+test("a link fits only when every literal part is the same and a star stays inside one path segment", () => {
+  for (const ok of [LINK, "https://cdn.example.com/releases/v4/App-4.2.1_arm64+b7.dmg"]) assert.ok(fitsPattern(PATTERN, ok), ok);
+  for (const bad of [
+    "https://evil.example/releases/4.2/App-4.2.1.dmg",
+    "https://cdn.example.com.evil.example/releases/4.2/App-4.2.1.dmg",
+    "https://cdn.example.com/releases/4.2/extra/App-4.2.1.dmg",
+    "https://cdn.example.com/releases/../App-4.2.1.dmg",
+    "https://cdn.example.com/releases/./App-4.2.1.dmg",
+    "https://cdn.example.com/releases//App-4.2.1.dmg",
+    "https://cdn.example.com/releases/4.2/App-.dmg",
+    "https://cdn.example.com/releases/4.2/App-4.2.1.dmg?to=https://evil.example/",
+    "https://cdn.example.com/releases/4.2/App-4.2.1.dmg#x",
+    "https://cdn.example.com/releases/4.2/App-4%2F2.dmg",
+    "https://cdn.example.com/releases/4.2/App-4.2.1.dmg.pkg",
+    "https://cdn.example.com/releases/4.2/Other-4.2.1.dmg",
+    "http://cdn.example.com/releases/4.2/App-4.2.1.dmg",
+    "https://user@cdn.example.com/releases/4.2/App-4.2.1.dmg",
+    `https://cdn.example.com/releases/4.2/App-${"1".repeat(101)}.dmg`,
+    PATTERN,
+    null,
+  ]) assert.ok(!fitsPattern(PATTERN, bad), String(bad));
+  // A pattern that is no pattern fits nothing.
+  assert.ok(!fitsPattern(LINK, LINK));
+});
+
+test("the link on a page is the first one that fits, written out or in an href, also relative", () => {
+  const old = "https://cdn.example.com/releases/4.1/App-4.1.0.dmg";
+  assert.equal(findLink(PAGE, `<a href="${LINK}">Download</a> <a href="${old}">Older</a>`, PATTERN), LINK);
+  assert.equal(findLink(PAGE, `<a href='https://evil.example/releases/9/App-9.dmg'>x</a><a href='${LINK}'>y</a>`, PATTERN), LINK);
+  assert.equal(findLink("https://cdn.example.com/get/", `<a class="b" href="/releases/4.2/App-4.2.1.dmg">`, PATTERN), LINK);
+  assert.equal(findLink(PAGE, `{"mac":{"url":"https:\\/\\/cdn.example.com\\/releases\\/4.2\\/App-4.2.1.dmg"}}`, PATTERN), LINK);
+  assert.equal(findLink(PAGE, `window.dl = '${LINK}';`, PATTERN), LINK);
+  assert.equal(findLink(PAGE, `<a href="https://cdn.example.com/releases/4.2/App-4.2.1.pkg">`, PATTERN), null);
+  assert.equal(findLink(PAGE, "", PATTERN), null);
+  assert.equal(findLink(PAGE, `<a href="http://[bad">${"x".repeat(1000)}`, PATTERN), null);
+});
+
+test("a recipe with version_from page needs a page and a pattern, and nothing else decides how the link is found", () => {
+  assert.equal(recipe.install.download, PATTERN);
+  const refuse = (change: (r: Record<string, any>) => void, why: RegExp) => {
+    const r = good();
+    change(r);
+    assert.throws(() => checkRecipe("x-app.yaml", r), (e: unknown) => e instanceof RecipeError && why.test((e as Error).message));
+  };
+  refuse((r) => (r.install.download = LINK), /install\.download.*link pattern/);
+  refuse((r) => delete r.install.download, /install\.download.*link pattern/);
+  refuse((r) => (r.install.download = "https://*.example.com/App-*.dmg"), /install\.download.*link pattern/);
+  refuse((r) => delete r.install.version_from.url, /version_from\.url/);
+  refuse((r) => (r.install.version_from.url = "http://example.com/download"), /version_from\.url/);
+  refuse((r) => (r.install.version_from.regex = "href=\"(.*)\""), /version_from\.regex.*unknown field/);
+  refuse((r) => (r.install.version_from.script = "curl | sh"), /version_from\.script.*unknown field/);
+  // A pattern belongs to page alone: the other types keep a fixed link.
+  for (const vf of ["download", { type: "catalog" }, { type: "redirect" }]) refuse((r) => (r.install.version_from = vf), /install\.download.*only version_from page/);
+});
+
+test("an entry for a page recipe may only name a link that fits the recipe's pattern", () => {
+  assert.deepEqual(checkEntry(entry(), [recipe]), entry());
+  for (const download of ["https://evil.example/releases/4.2/App-4.2.1.dmg", "https://cdn.example.com/releases/4.2/x/App-4.2.1.dmg", "https://cdn.example.com/releases/../App-4.2.1.dmg", PATTERN, "", null]) {
+    assert.throws(() => checkEntry(entry({ download: download as string }), [recipe]), (e: unknown) => e instanceof VersionsError && /does not fit the pattern/.test((e as Error).message), String(download));
+  }
+});
+
+test("the plan looks the link up and keeps an entry only while link, size and date are the same", async () => {
+  const head = async (url: string) => {
+    if (url !== LINK) throw new Error("HEAD: HTTP 404");
+    return headOf(entry());
+  };
+  const previous = { versions: [entry()] };
+  assert.deepEqual(await plan([recipe], previous, head, () => {}, async () => LINK), { keep: [entry()], todo: [] });
+  // The page names a new link: the old entry describes another file, however alike.
+  const next = "https://cdn.example.com/releases/4.3/App-4.3.0.dmg";
+  assert.deepEqual(await plan([recipe], previous, async () => headOf(entry()), () => {}, async () => next), { keep: [], todo: ["x-app"] });
+  // No link on the page: nothing to keep and nothing to do, with a warning.
+  const warnings: string[] = [];
+  assert.deepEqual(await plan([recipe], previous, head, (m) => void warnings.push(m), async () => { throw new Error("page: no link fits"); }), { keep: [], todo: [] });
+  assert.deepEqual(warnings, ["x-app: page: no link fits; no version is published for it"]);
+});
+
+test("the macOS step checks the link it found and puts that link in the entry", async () => {
+  const checked: string[] = [];
+  const ok = { failures: [], appVersion: "4.2.1", sha256: "ab".repeat(32), size: 1000 };
+  const got = await extract(["x-app"], [recipe], async (url) => ({ ...headOf(entry()), finalUrl: url }), async (_r, link) => (checked.push(link), ok), () => {}, async () => LINK);
+  assert.deepEqual(got, [entry()]);
+  assert.deepEqual(checked, [LINK]);
+  // A link outside the pattern never becomes an entry, whatever the lookup returns.
+  const warnings: string[] = [];
+  assert.deepEqual(await extract(["x-app"], [recipe], async () => headOf(entry()), async () => ok, (m) => void warnings.push(m), async () => "https://evil.example/App-1.dmg"), []);
+  assert.match(warnings[0]!, /does not fit the pattern/);
+});
+
+test("a page is read over https only, through its redirects, and not beyond its size limit", async () => {
+  const respond = (routes: Record<string, () => Response>) => (async (url: string | URL | Request) => routes[String(url)]!()) as typeof fetch;
+  const html = `<a href="/releases/4.2/App-4.2.1.dmg">Download</a>`;
+  const fetchFn = respond({
+    [PAGE]: () => new Response(null, { status: 302, headers: { location: "https://cdn.example.com/get/" } }),
+    "https://cdn.example.com/get/": () => new Response(html),
+  });
+  assert.deepEqual(await page(PAGE, { fetch: fetchFn }), { finalUrl: "https://cdn.example.com/get/", body: html });
+  // Relative links count from where the page ended up.
+  assert.equal(await currentLink(recipe, { fetch: fetchFn }), LINK);
+  await assert.rejects(page(PAGE, { fetch: respond({ [PAGE]: () => new Response(null, { status: 301, headers: { location: "http://example.com/" } }) }) }), /non-https/);
+  await assert.rejects(page(PAGE, { fetch: respond({ [PAGE]: () => new Response("no", { status: 503 }) }) }), /HTTP 503/);
+  await assert.rejects(page(PAGE, { fetch: respond({ [PAGE]: () => new Response("x".repeat(2 * 1024 * 1024 + 1)) }) }), /larger than 2 MB/);
+  await assert.rejects(currentLink(recipe, { fetch: respond({ [PAGE]: () => new Response("<p>Coming soon</p>") }) }), /no link on .* fits/);
+  // A recipe with a fixed link needs no page.
+  const fixed = { ...recipe, install: { ...recipe.install, download: "https://example.com/App.dmg", version_from: { type: "catalog" } } } as Recipe;
+  assert.equal(await currentLink(fixed, { fetch: respond({}) }), "https://example.com/App.dmg");
+});
+
+test("a page that names only the version: the highest one at the mark, filled into the pattern", async () => {
+  const listing = `<a href="LightBurn-v1.7.08/">LightBurn-v1.7.08/</a> <a href="LightBurn-v2.0.05/">LightBurn-v2.0.05/</a> <a href="LightBurn-v2.0.5-RC1/">x</a> <a href="LightBurn-v1.10.0/">LightBurn-v1.10.0/</a>`;
+  assert.equal(findVersion(listing, "LightBurn-v*"), "2.0.05");
+  // A pre-release is never taken, however the mark is written: nobody looks at what the scheduled job picks.
+  assert.equal(findVersion(listing, "LightBurn-v*/"), "2.0.05");
+  assert.equal(findVersion("App-3.0-beta2.dmg App-2.9.dmg", "App-*.dmg"), "2.9");
+  assert.equal(findVersion("App-3.0-beta2.dmg App-3.0rc1.dmg App-2.9.dmg", "App-*"), "2.9");
+  assert.equal(findVersion("App-3.0-beta2.dmg", "App-*"), null);
+  assert.equal(findVersion(`<a href="131.0.5856.59/">x</a><a href="99.0.1.2/">y</a><a href="../">up</a>`, `href="*/"`), "131.0.5856.59");
+  assert.equal(findVersion("Version 4.2.1 (build 7)", "Version * ("), "4.2.1");
+  assert.equal(findVersion("Version four", "Version *"), null);
+  assert.equal(findVersion(listing, "v(.*)"), null, "a mark is text, not an expression");
+  assert.equal(findVersion(listing, "*"), null);
+
+  for (const [a, b, want] of [["1.10", "1.9", 1], ["1.9", "1.10", -1], ["2.0", "2.0.0", 0], ["2.0.05", "2.0.5", 0], ["1.0-2", "1.0.10", -1], ["131.0.5856.59", "99.9", 1], ["2.1-beta", "2.1", -1], ["2.1", "2.1-rc.1", 1], ["2.1-beta", "2.0.9", 1]] as const) assert.equal(compareVersions(a, b), want, `${a} ${b}`);
+
+  for (const ok of ["LightBurn-v*", `href="*/"`, "Version * (", "v*."]) assert.ok(versionMark(ok), ok);
+  for (const bad of ["*", "v*", "a*b*c", "no star", "a\n*", "é-*", "x".repeat(100) + "*", 7, null]) assert.ok(!versionMark(bad), String(bad));
+
+  assert.equal(fillPattern("https://files.example.com/Release/App-v*/App.V*.dmg", "2.0.05"), "https://files.example.com/Release/App-v2.0.05/App.V2.0.05.dmg");
+  assert.equal(fillPattern("https://files.example.com/App-*.dmg", "1/../2"), null);
+  assert.equal(fillPattern("https://files.example.com/App-*.dmg", "1".repeat(101)), null);
+
+  const r = good();
+  r.install.download = "https://files.example.com/Release/App-v*/App.V*.dmg";
+  r.install.version_from = { type: "page", url: PAGE, version: "LightBurn-v*" };
+  const marked = checkRecipe("x-app.yaml", r);
+  const respond = (body: string) => (async () => new Response(body)) as unknown as typeof fetch;
+  assert.equal(await currentLink(marked, { fetch: respond(listing) }), "https://files.example.com/Release/App-v2.0.05/App.V2.0.05.dmg");
+  await assert.rejects(currentLink(marked, { fetch: respond("<p>Coming soon</p>") }), /no version on .* at LightBurn-v\*/);
+  r.install.version_from.version = "v(.*)*x*";
+  assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.version/);
+});

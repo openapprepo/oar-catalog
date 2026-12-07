@@ -1,0 +1,36 @@
+id: google-chrome
+name: Google Chrome
+vendor: Google LLC
+bundle_id: com.google.Chrome
+team_id: EQHXZ8M8AV
+homepage: https://www.google.com/chrome/
+description: Web browser from Google.
+category: browsers
+
+install:
+  format: dmg
+  app: Google Chrome.app
+  download: https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg
+  version_from:
+    type: json
+    url: https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases?filter=fraction%3E0.01,endtime=none&order_by=version%20desc
+    version: releases[0].version
+  blocking: [com.google.Chrome]
+  self_updates: true
+
+uninstall:
+  quit: [com.google.Chrome]
+  remove:
+    - /Applications/Google Chrome.app
+  remove_user_data:
+    - ~/Library/Application Support/Google/Chrome
+    - ~/Library/Caches/com.google.Chrome
+    - ~/Library/Caches/Google/Chrome
+    - ~/Library/Preferences/com.google.Chrome.plist
+    - ~/Library/Saved Application State/com.google.Chrome.savedState
+    - ~/Library/WebKit/com.google.Chrome
+
+aliases: []
+sources:
+  installomator: googlechromepkg
+  homebrew: google-chrome

@@ -1,0 +1,57 @@
+# Re-runs a recipe check, app request or bulk draft whose macOS job never started because GitHub had no runner free
+# ("The job was not acquired by Runner of type hosted even after multiple attempts"). Up to 3 extra attempts, a few
+# minutes apart. After the last one it says on the pull request or issue that no runner was available, so that a
+# red cross from a missing runner is not mistaken for a rejected recipe.
+#
+# workflow_run runs from the default branch; this job checks out nothing and only reads run metadata.
+name: retry on missing runner
+on:
+  workflow_run:
+    workflows: ["recipes", "app request", "bulk drafts"]
+    types: [completed]
+permissions: {}
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Re-run when no runner was free
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          MAX_ATTEMPTS: "4"
+        run: |
+          set -euo pipefail
+          starved=false
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then starved=true; fi
+          done
+          if [ "$starved" != "true" ]; then echo "Not a missing runner; nothing to do."; exit 0; fi
+
+          if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+            echo "No runner on attempt $ATTEMPT; waiting, then attempt $((ATTEMPT + 1))."
+            sleep 180
+            gh run rerun "$RUN_ID" --repo "$REPO" --failed
+            exit 0
+          fi
+
+          msg=$(printf '## No macOS runner\n\nGitHub had no free macOS runner, %s times in a row. The recipe was **not** checked, and not rejected either. Re-run the check later from the [run log](%s).\n' "$ATTEMPT" "$RUN_URL")
+          if [ -n "$PR" ]; then
+            gh pr comment "$PR" --repo "$REPO" --body "$msg"
+          else
+            issue=$(printf '%s' "$TITLE" | sed -nE 's/^app request #([0-9]+)$/\1/p')
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --repo "$REPO" --body "$msg"
+              gh issue edit "$issue" --repo "$REPO" --remove-label drafting || true
+            fi
+          fi

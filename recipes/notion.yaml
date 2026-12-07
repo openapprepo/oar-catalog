@@ -1,0 +1,32 @@
+id: notion
+name: Notion
+vendor: Notion Labs, Incorporated
+bundle_id: notion.id
+team_id: LBQJ96FQ8D
+homepage: https://www.notion.com/
+description: Workspace for notes, documents, wikis and project planning.
+category: productivity
+install:
+  format: dmg
+  download: https://www.notion.so/desktop/mac/download
+  version_from:
+    type: redirect
+  blocking:
+    - notion.id
+  self_updates: true
+  app: Notion.app
+uninstall:
+  quit:
+    - notion.id
+  remove:
+    - /Applications/Notion.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/notion-updater
+    - ~/Library/Application Support/Notion
+    - ~/Library/Logs/Notion
+    - ~/Library/Saved Application State/notion.id.savedState
+    - ~/Library/WebKit/notion.id
+aliases: []
+sources:
+  installomator: notion
+  homebrew: notion

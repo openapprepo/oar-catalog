@@ -1,0 +1,274 @@
+# oar-catalog
+
+An open catalog of macOS apps, part of OpenAppRepo. For every app it records, as plain data, what the app is, where its vendor publishes it, how to find its latest version and how to install and **uninstall** it. The goal is one shared, reviewed source of good data about macOS apps that any tool can use: an update tool on a Mac, an MDM or a script.
+
+> **Status:** OpenAppRepo also builds **OAR Agent**, a free and open-source macOS app that keeps the apps on a Mac up to date from this catalog. It is work in progress and will be released later. The catalog itself is usable today by any tool.
+>
+> **Beta: signing is not yet secure.** The catalog will be signed in Google Cloud KMS, so that the private key never leaves the key service. During the beta it is still signed on the CI runner itself, with a development key kept as a CI secret of this repository. That is not secure: anyone who can run a workflow here with that secret can sign a catalog. Do not rely on the signature for production use until signing has moved to Google Cloud KMS.
+
+## Why
+
+Projects such as [Installomator](https://github.com/Installomator/Installomator) and [Homebrew Cask](https://github.com/Homebrew/homebrew-cask) showed how much the Mac community gains from a shared, open list of apps and how to get them. This catalog is inspired by both and starts from their public data (see [NOTICE](NOTICE)). It adds what we missed for managing Macs:
+
+- **Data, not scripts.** A recipe is a small YAML file with fixed fields and no shell, so any tool in any language can read it, and every change can be reviewed.
+- **Identity you can check.** Every recipe names the bundle ID and the Team ID of the only developer whose signature counts.
+- **Uninstalling, too.** Every recipe says which processes to quit and which files to remove, and keeps user data apart so that it is only removed when someone explicitly asks.
+- **Signed.** The published files carry a detached hybrid signature (ECDSA P-256 and ML-DSA-65), so a reader can tell that what it fetched is what this project published.
+
+## Principles
+
+1. **A single Mac can check for updates with the recipe alone.** Every recipe names the smallest source that says the latest version: a GitHub release, a Sparkle appcast, a vendor's JSON feed or the file name a download redirects to. A Mac reads that source itself; it needs no server and never downloads an app only to learn its version.
+2. **One list with every version and link.** On top of that, this repository publishes `versions.json`, a signed list of versions and download links, so a Mac can learn in one request what is current instead of asking every vendor. Today it covers the apps whose vendor publishes the version nowhere but inside the app, or names the current link only on a web page; covering every app in the catalog is the goal.
+3. **Small and stable.** The recipes change when a recipe changes, not when an app does. All recipes are in one file, `recipes.json`, that a Mac fetches whole.
+
+## What is published
+
+From the recipes CI builds signed files with the icons next to them:
+
+- `recipes.json`: the full recipes, for anything that installs, updates or removes apps.
+- `catalog.json`: the display data per app (name, vendor, bundle ID, Team ID, category, icon), for showing a list of apps.
+- `versions.json`: the version list described above.
+
+## What a recipe looks like
+
+```yaml
+# recipes/google-chrome.yaml
+id: google-chrome                 # the file name, lowercase with hyphens; never changes
+name: Google Chrome
+vendor: Google LLC                # as in the app's Developer ID signature
+bundle_id: com.google.Chrome      # how a Mac recognises the installed app
+team_id: EQHXZ8M8AV               # the only developer whose signature counts
+homepage: https://www.google.com/chrome/
+description: Web browser from Google.
+category: browsers
+
+install:
+  format: dmg                     # dmg | pkg | zip
+  app: Google Chrome.app          # what to copy out of the dmg or zip
+  download: https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg
+  version_from:                   # how the latest version is found, without downloading the app
+    type: json                    # the vendor's own JSON feed
+    url: https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases?filter=fraction%3E0.01,endtime=none&order_by=version%20desc
+    version: releases[0].version  # where the version is in that feed
+  blocking: [com.google.Chrome]   # ask the user to quit these first
+  self_updates: true              # the app also updates itself
+
+uninstall:
+  quit: [com.google.Chrome]
+  remove:
+    - /Applications/Google Chrome.app
+  remove_user_data:               # only when explicitly asked, never by default
+    - ~/Library/Application Support/Google/Chrome
+
+aliases: []
+sources:                          # where the data came from
+  installomator: googlechromepkg  # the matching Installomator label
+  homebrew: google-chrome
+```
+
+A recipe is **data, never code**: there is no shell in it and every field has a fixed shape. `tools/recipe.ts` checks this and refuses unknown fields, paths with wildcards or `..`, removal outside `/Applications`, `/Library` or `~/Library`, and any `version_from` that is not one of the fixed types.
+
+### How the latest version is found
+
+`version_from` is one of seven types. Each type is a small piece of code, reviewed once, never per recipe: a recipe only fills in the fields. The principle behind them: **a client Mac never downloads an app only to learn its version.** So a recipe names the smallest source that says the version. The recipe check here uses it to test the recipe and a client on a Mac uses it to see whether there is something new.
+
+| Type | Fields | Where the version comes from | Read | Used by |
+| --- | --- | --- | --- | --- |
+| `github` | `repo`, and `asset`: the file's name with a `*` where the version goes (`Rectangle*.dmg`), or a fixed name (`Stats.dmg`) | The latest GitHub release, from where `https://github.com/<repo>/releases/latest` redirects to: the tag, without a leading `v`. The download is `https://github.com/<repo>/releases/download/<tag>/<asset>` with the version in its `*`. One HEAD request, not GitHub's API (60 requests per hour per address without a login). A release is not offered before GitHub serves that file | On the Mac | MunkiAdmin, Rectangle |
+| `sparkle` | `feed`: the appcast URL, optionally `version`: `shortVersionString` (default) or `version` | The first item of the vendor's Sparkle appcast. Without `install.download` it also gives the download. With a fixed `install.download` it only gives the version, and `version: version` then reads `sparkle:version` for a vendor whose appcast names nothing else | On the Mac | iMazing Profile Editor; TeamViewer (fixed download, `version: version`) |
+| `json` | `url` of the vendor's JSON, the `version` path in it and optionally the `download` path | The vendor's JSON feed. With a `download` path the feed also gives the download; without it `install.download` is a fixed URL that always serves the latest version | On the Mac | 1Password, Claude (with `download`); Google Chrome (without) |
+| `redirect` | none; `install.download` is a fixed URL | The file name that the download URL redirects to, read with one HEAD request. One built-in rule, no pattern in the recipe: the first run of numbers joined by `.`, `_` or `-` in the last part of the final URL (`Sonos_90.0-82050.dmg` gives `90.0-82050`) | On the Mac | Sonos |
+| `catalog` | none; `install.download` is a fixed URL | `versions.json`: the vendor publishes the version nowhere, so the CI of this repository reads it from the app itself and publishes it (see below) | Centrally, by this repository | Google Drive |
+| `page` | `url`: the vendor's page that names the current download, optionally `version`: where that page names the version; `install.download` is a **link pattern** | `versions.json`: the download link itself changes with every version and only a page of the vendor names it. The CI of this repository finds the link on that page and publishes the link and the version (see below) | Centrally, by this repository | (none yet) |
+| `download` | `install.download`: a fixed URL | Nowhere. The Mac can only watch the download for change (a HEAD request) | On the Mac | (none; a last resort) |
+
+When a version is compared with what an installed app says, `.`, `_` and `-` count as the same separator, so `90.0-82050` from a file name equals the app's `90.0.82050`. For a recipe with a fixed `install.download`, a Mac that cannot get the version from the source falls back to watching the download for change with a HEAD request; it still does not download the app to look inside.
+
+### Versions are not in the catalog, with one small exception
+
+`catalog.json` and `recipes.json` hold recipes and icons, not app versions. That keeps them small and stable: they change when a recipe changes, not when an app does. The recipe check on every pull request (and, once it is built, a weekly check of every recipe) makes sure each recipe still finds, downloads, installs and removes its app. `catalog.json` carries only the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label. The install and uninstall data is in `recipes.json`.
+
+A Mac finds versions itself, through `version_from`. For some apps that is not possible: the vendor has one "latest" link and says the version nowhere but inside the app. A Mac must not download such an app just to look, so for these apps only (`version_from: {type: catalog}`, and `page`, see [below](#a-download-link-that-changes-with-every-version)) this repository does it once for everyone and publishes the result in a separate signed file, **`versions.json`** (`oar.versions.v1`):
+
+```json
+{
+  "schema": "oar.versions.v1",
+  "catalog": "oar",
+  "sequence": 1796467607,
+  "generated_at": "2026-12-05T10:46:47Z",
+  "versions": [
+    {
+      "id": "google-drive",
+      "version": "134.0.1",
+      "download": "https://dl.google.com/drive-file-stream/GoogleDrive.dmg",
+      "size": 139128902,
+      "last_modified": "2026-12-03T15:39:51Z",
+      "sha256": "81133901d4dc794c5f736e862af69a89a34b5d79feab975e0b13fbd09fc1dcc0"
+    }
+  ]
+}
+```
+
+- **Built every 6 hours** by [`publish.yml`](.github/workflows/publish.yml). For a `page` recipe the vendor's page is read first, to find the link. A HEAD request per app shows whether the file behind the download changed; only then a macOS runner downloads it, checks it like the recipe check does (bundle ID, Team ID, Developer ID signature, notarisation; it is never installed) and reads the version the app itself says under the recipe's `version_key`.
+- **Each entry is bound to the file CI saw:** the recipe's `install.download` (for a `page` recipe: the link CI found), the size and Last-Modified that a HEAD request of it gives, and the SHA-256 of the file. A Mac uses an entry only when its own HEAD request shows the same size and Last-Modified. An entry that is out of date, because the vendor released something in the last hours, simply stops matching; the Mac then knows there is something new and falls back to watching the download. The HEAD request asks for the file as it is (`Accept-Encoding: identity`), because some vendors otherwise give the size of a compressed copy.
+- **A version number, and for `page` recipes a link within the recipe's pattern.** `tools/versions.ts` (`checkVersions`) is the one place that decides what may be in the file: per entry exactly these six fields, an `id` of a recipe with `version_from` `catalog` or `page`, a `version` of at most 60 characters from a small set of characters, and as `download` the recipe's own `install.download` or, for a `page` recipe, a link that fits the pattern there. The file cannot add an app, name another server or change how an app is installed: that is only in `recipes.json`. The job that signs treats what the download step made as untrusted and runs this check before it signs.
+- **Own file, own sequence.** `versions.json` carries the `catalog` name and the `sequence` and `generated_at` of its own build, and its own detached signature. It is signed together with the `recipes.json` of that build; published, it may be newer than the `recipes.json` next to it, never older. It has no expiry of its own: an entry only counts while it matches the download. A reader should refuse a `versions.json` with a lower sequence than the last one it accepted.
+
+### A download link that changes with every version
+
+Many vendors put the version in the download link (`.../releases/4.2/App-4.2.1.dmg`) and name the current link only on their download page. If the recipe held that link, the recipe would need a reviewed change with every release. So such a recipe holds a **link pattern** and the page, and `versions.json` carries the link:
+
+```yaml
+install:
+  download: https://cdn.example.com/releases/*/App-*.dmg
+  version_from:
+    type: page
+    url: https://example.com/download
+    version: "App-*.dmg"   # only when the page names the version and not the link
+```
+
+- **The pattern** is an https URL with one to eight `*` in its path. The host is always written out, so a pattern names one server; there is no query and no fragment. A `*` stands for 1 to 100 letters, digits, `.`, `_`, `+` or `-` inside one path segment: it never takes a `/`, and no segment may be `.` or `..`.
+- **Finding the link** is built-in code, the same for every recipe; a recipe never holds an expression that is run over the page. The page is read over https only, up to 2 MB. There are two rules:
+  - **The page names the link** (no `version` field): the first link on the page that fits the pattern, in the order of the page. Links are the https URLs written out in the page and the `href` values, also relative ones.
+  - **The page names only the version** (`version: "LightBurn-v*"`): `version` is the literal text around the version on the page, with one `*` where the version is. A version is numbers joined by `.`, `_` or `-` and nothing else, so a pre-release such as `2.1-beta` is never taken. Of every place where that text stands, the highest version is taken, and the link is the pattern with that version in every `*`.
+- **What a Mac does:** it takes the link from the signed `versions.json`, refuses it unless it fits the pattern of its recipe, and then treats it like any entry: same size and Last-Modified, and the download must have the entry's SHA-256, the recipe's Team ID and Apple's notarisation. Without an entry the app is listed but has no version and cannot be installed yet.
+- **What this costs:** for these apps a Mac depends on this repository's job having seen the new version, at most 6 hours after the vendor published it. Use `page` only when no feed (`github`, `sparkle`, `json`) and no fixed link exists.
+- **Check what the rule picks before you propose a recipe:** the recipe check downloads the link it finds and reports the app's version, but it has nothing to compare that with. A `*` also takes `-`, so a pattern can fit an older release, a beta or a build for another processor. Look at the reported version yourself.
+- **What the rules cover:** tried on the pages of 56 Installomator labels that build the link from a scraped version, with the `version` text guessed from the file name, they gave a link that exists for 16 (8 named on the page, 8 through the version). A person who picks the `version` text gets further; a page that only shows the version after running JavaScript, or a link with two different numbers in it, is out of reach.
+
+## Adding an app
+
+The importer drafts recipes from apps installed on a Mac. It only reads: nothing is downloaded or run. It combines three sources:
+
+- **The installed app:** bundle ID, Team ID and vendor from its signature, and the icon.
+- **The Installomator label** with the same app name and the same expected Team ID. Labels are read as text and never executed. A fixed download URL is only taken when the label has one without shell in it.
+- **The Homebrew cask:** homepage, description, install artifacts and the `uninstall` and `zap` data.
+
+```bash
+node tools/import-local.ts --labels <Installomator>/fragments/labels "/Applications/Some App.app"
+```
+
+Anything the sources do not settle is written as `REVIEW`, and the build refuses `REVIEW`, so a person has to decide it. At the top of each draft is a list of what to check. Always check these:
+
+- **`category`:** pick one from the fixed list.
+- **`description`:** rewrite it in our own words where needed.
+- **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`). If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `catalog`. If the link itself changes with every version and only a page names it, use `page` with a link pattern. `download` is a last resort.
+- **`remove_user_data`:** drop paths that other apps share, such as a vendor's updater. That is why Google's Keystone is not in the Chrome recipe.
+
+Run the commands from the root of this repository. Existing recipes are left alone unless you pass `--update`.
+
+### Many apps at once
+
+For a whole list of apps, a maintainer uses the bulk job instead of one request per app. The list is [`bulk/apps.yaml`](bulk/apps.yaml): per app the three fields of the request form (name, homepage, download). It is a file in this repository, so every URL in it is reviewed in a pull request before anything is downloaded.
+
+Start the workflow [`bulk drafts`](.github/workflows/bulk.yml) by hand from `main`, with the shard numbers to draft. A shard is a fixed slice of 8 rows of the list (shard 1 is rows 1 to 8, shard 2 rows 9 to 16), so add new apps at the end. The first list holds the apps with an Installomator label that Homebrew users install most. Per shard:
+
+| Job | Runs on | What it does |
+| --- | --- | --- |
+| `plan` | Linux, read-only | Checks the list and runs the request precheck on every row, without downloading. Rows that cannot work (already in the catalog, download not reachable) and shards whose branch already exists are left out and named in the run summary |
+| `draft` | macOS, read-only token | Drafts every app of the shard from its real download, like an app request: bundle ID, Team ID and vendor from the signature, the icon, and the recipe check with the install and uninstall test. One failed draft does not stop the others |
+| `open-pr` | Linux, the only job with write access | One branch (`recipes/bulk-<shard>`) and one pull request per shard, with per app the points a person has to settle and a list of what could not be drafted. The drafts are treated as data: only a recipe and two icons per app are accepted |
+
+A shard is one pull request because the recipe check installs every recipe that a pull request changes. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
+
+## Build and sign
+
+```bash
+npm ci && npm test && npm run build
+```
+
+`npm run build` checks every recipe and icon and writes into `dist/`:
+
+| File | Schema | What it holds | Read by |
+| --- | --- | --- | --- |
+| `catalog.json` | `oar.catalog.v1` | Per app the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label | Anything that shows a list of apps |
+| `recipes.json` | `oar.recipes.v1` | The full recipes, exactly as checked: also where to download an app and how to install and remove it | A tool on a Mac that installs, updates or removes apps |
+| `icons/` | | A 512 and a 128 pixel PNG per app; their SHA-256 is in `catalog.json` | Anything that shows the apps |
+
+Both files carry the same `catalog` name, `sequence` (never goes down), `generated_at` and `expires_at` (14 days after the build). `versions.json` has the sequence of its own build, which is the same or higher: it is renewed more often than the other two. `recipes.json` is a separate file, signed on its own, because a reader of `oar.catalog.v1` refuses unknown fields.
+
+**Size.** Every Mac fetches the whole `recipes.json` again after each change, so it is kept small on purpose: the build fails above 10 MB and `versions.json` is not written above 2 MB. Readers can rely on these limits and refuse anything larger.
+
+`versions.json` is added after the build, by `tools/versions.ts` (`npm run versions -- <step>`), in three steps so that the expensive macOS step only runs when a download changed and the step that opens vendor files never has the signing key:
+
+| Step | Runs on | What it does |
+| --- | --- | --- |
+| `plan --previous <versions.json> --out <plan.json>` | Linux | Per `page` recipe the vendor's page, to find the link; then one HEAD request per `catalog` or `page` recipe. Entries of the published `versions.json` that still match are kept; the other recipes go on the todo list |
+| `extract --out <extracted.json> <id>...` | macOS | Downloads and checks each app on the todo list and reads its version. Never installs |
+| `assemble [--plan <plan.json>] [--extracted <extracted.json>]` | Linux, before signing | Merges both, drops every entry that does not pass `checkVersions` and always writes a valid `dist/versions.json`. Without inputs the list is empty |
+
+A problem at a vendor (a download that cannot be reached or does not verify) is a warning, never a failed run: that app gets no entry, and a Mac falls back to watching its download. To build everything by hand:
+
+```bash
+npm run build && node tools/versions.ts assemble
+```
+
+### Signing
+
+The catalog has its own key (ECDSA P-256 + ML-DSA-65). Signing writes a detached signature next to each file (`catalog.json.sig`, `recipes.json.sig` and, when `versions.json` is there, `versions.json.sig`; `oar.signature.v1`, one signature per algorithm and both required) and copies the public `catalog-keys.json` into `dist/`. A `versions.json` that does not pass `checkVersions` for the `recipes.json` next to it is refused, and then nothing is signed. For now all three are signed with the same key; when the key moves to Google Cloud KMS, `versions.json` gets a key of its own, so that the scheduled job that renews it cannot sign recipes.
+
+**Signing is automatic.** The workflow [`publish.yml`](.github/workflows/publish.yml) builds, signs and checks the catalog on every merge to `main`, and every 6 hours to renew `versions.json`.
+
+**`recipes.json` is only published when it says something new.** Every Mac fetches the whole `recipes.json` again whenever the published file changes. A build that differs from the published one only in its sequence and dates is therefore not published: the published `catalog.json` and `recipes.json` stay, with their signatures, and only `versions.json` is renewed. They are published again when a recipe or icon changed, when the keys changed, or when less than 7 of their 14 days are left. So a Mac fetches the catalog when something changed and otherwise about once a week, not four times a day. On a pull request it builds, signs and checks, but does not publish, and no vendor downloads are opened.
+
+**The key is a temporary development key.** Its public half is [`keys/catalog-keys.json`](keys/catalog-keys.json); its private half is kept as a CI secret of this repository (`CATALOG_DEV_KEY`). That is not the final protection: anyone who can run a workflow here with that secret can sign a catalog. The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a build machine. See [`keys/README.md`](keys/README.md).
+
+After signing, CI checks the result the way a reader does, against the public keys in this repository:
+
+```bash
+npm run check-signature
+```
+
+It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly one ECDSA P-256 and one ML-DSA-65 signature, whose key IDs are not in `keys/catalog-keys.json`, or whose signatures are not valid over the exact bytes of the file. When `versions.json` or its `.sig` is there it is checked the same way, and its content must pass `checkVersions`. To check another directory or other keys: `node tools/check-signature.ts <dist-dir> <keys-file>`.
+
+### Where the catalog is published
+
+The signed files are committed to the branch [`published`](https://github.com/openapprepo/oar-catalog/tree/published) of this repository. That branch holds `catalog.json`, `catalog.json.sig`, `recipes.json`, `recipes.json.sig`, `versions.json`, `versions.json.sig`, `catalog-keys.json` and `icons/`, and nothing else; every publish is one commit on top, so its history is the history of the catalog.
+
+| What | URL |
+| --- | --- |
+| Recipes | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/recipes.json` |
+| Their signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/recipes.json.sig` |
+| Versions of apps whose vendor publishes none | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/versions.json` |
+| Their signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/versions.json.sig` |
+| App list | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/catalog.json` |
+| Its signature | `https://raw.githubusercontent.com/openapprepo/oar-catalog/published/catalog.json.sig` |
+
+While this repository is private, these URLs need a GitHub token that may read it. Always fetch a file together with its `.sig` and check the signature against public keys you already have: the `catalog-keys.json` on the branch is there for convenience and proves nothing by itself.
+
+### Signing by hand
+
+To try signing on your own machine, make a throw-away key. Keep the key directory outside this repository:
+
+```bash
+node tools/sign.ts keygen "$HOME/oar-catalog-key" dev
+```
+
+```bash
+node tools/sign.ts sign "$HOME/oar-catalog-key"
+```
+
+```bash
+node tools/check-signature.ts dist "$HOME/oar-catalog-key/catalog-keys.json"
+```
+
+## Open source, signed, maintained by the community
+
+OpenAppRepo is an open-source project. The recipes in this repository are written and reviewed by the community and are provided as is, without warranty of any kind.
+
+**What the signature means.** The published catalog is signed with the catalog key (ECDSA P-256 and ML-DSA-65, both required). The signature is a basic security measure against a catalog that was modified or injected on the way: a reader that checks it refuses a catalog whose bytes changed, one that is older than the last one it accepted (the sequence never goes down) and one that has expired. The signature proves that the catalog is what this project published. It does not prove that every recipe, or every app a recipe points to, is safe.
+
+**What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json` or `recipes.json`, and the icon hashes in `catalog.json`; otherwise it keeps the last good catalog. A `versions.json` entry should only be used when the reader's own HEAD request of the download shows the same size and Last-Modified. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
+
+**How a change gets in.** Every recipe change goes through a pull request that a maintainer reviews; contributors cannot publish. After a reviewed merge, CI signs and publishes the catalog automatically (built). For now it signs with a temporary development key that is kept as a CI secret of this repository. That is not the final protection: whoever can run a workflow here with that secret can sign. Moving the key to Google Cloud KMS is decided but not built.
+
+**Our advice.**
+
+- Review the recipes of the apps you use. Every change is public in the history of this repository.
+- Organisations should not trust a community catalog blindly. Choose which apps your Macs get, review recipe changes before you take them, and add your own checks where you need them.
+
+To report a vulnerability or a malicious recipe, see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+The licence of the OpenAppRepo repositories is not decided yet. The projects whose data this catalog starts from are credited in [NOTICE](NOTICE).

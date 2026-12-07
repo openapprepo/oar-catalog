@@ -1,0 +1,30 @@
+id: zoom-us
+name: zoom.us
+vendor: Zoom Communications, Inc.
+bundle_id: us.zoom.xos
+team_id: BJ4HAAB9B3
+homepage: https://www.zoom.us/
+description: Video meetings, webinars, team chat and phone calls from Zoom.
+category: communication
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://zoom.us/client/latest/ZoomInstallerIT.pkg
+  version_from:
+    type: json
+    url: https://zoom.us/rest/download?os=mac
+    version: result.downloadVO.zoomArm64.version
+  blocking:
+    - us.zoom.xos
+uninstall:
+  quit:
+    - us.zoom.xos
+  remove:
+    - /Applications/zoom.us.app
+  launchd:
+    - us.zoom.ZoomDaemon
+  pkgutil:
+    - us.zoom.pkg.videomeeting
+aliases: []
+sources:
+  installomator: zoom

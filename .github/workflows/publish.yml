@@ -1,0 +1,309 @@
+# Step 3: build, sign and publish the catalog. On every push to main, every 6 hours and by hand. The result goes to the
+# branch "published", where readers fetch it:
+#
+#   https://raw.githubusercontent.com/openapprepo/oar-catalog/published/recipes.json      (and recipes.json.sig)
+#   https://raw.githubusercontent.com/openapprepo/oar-catalog/published/catalog.json      (and catalog.json.sig)
+#   https://raw.githubusercontent.com/openapprepo/oar-catalog/published/versions.json     (and versions.json.sig)
+#
+# While this repository is private these URLs need a token.
+#
+# Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the few apps
+# whose vendor publishes the version nowhere (version_from catalog) this workflow reads it from the app and publishes
+# it (tools/versions.ts). Each entry is bound to the file that was read (size, Last-Modified, SHA-256); a Mac ignores
+# an entry that does not match what it sees itself.
+#
+# catalog.json and recipes.json are built and signed on every run, but only published when they say something new.
+# Every Mac fetches the whole recipes.json again whenever the published file changes, so a file that differs only in
+# its sequence and dates is not worth publishing: the publish job then keeps the published catalog.json and
+# recipes.json, with their signatures, and only versions.json moves on. They are valid for 14 days and are renewed
+# when less than 7 days are left, so a Mac fetches the catalog when a recipe changed and otherwise about once a week.
+# versions.json therefore has a sequence of its own, which may be higher than that of the recipes.json next to it.
+#
+# The key is a TEMPORARY DEVELOPMENT KEY, kept as the Actions secret CATALOG_DEV_KEY (see keys/README.md). That is not
+# the final protection: anyone who can run a workflow in this repository with that secret can sign. The key will be
+# replaced by one in Google Cloud KMS, which signs without the key ever being on a runner.
+#
+# Four jobs, each with only what it needs:
+#   plan     Linux, read-only token, no key. One HEAD request per version_from catalog or page recipe (for page after
+#            reading the vendor's page, to find the link): which entries of the published versions.json still match,
+#            and which downloads have to be opened.
+#   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download changed. Downloads the vendor
+#            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
+#            that opens vendor files, which is why it has nothing worth stealing.
+#   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
+#            untrusted input: only entries that pass checkVersions (a version number of limited length for a catalog
+#            recipe's own download, or for a page recipe a link that fits its pattern; nothing else) reach versions.json. It runs whatever happened to plan and extract:
+#            without them versions.json is an empty list and recipes.json is published as always.
+#   publish  has the token that may write, but no key, no npm and no code from the repository: it only commits the files
+#            "sign" made, with plain git.
+# On a pull request the catalog is built, signed and checked but never published, and plan and extract do not run; a
+# pull request from a fork gets no secrets, so there the signing is skipped. Uses pull_request (never
+# pull_request_target).
+name: publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+# One run at a time per branch, in the order they were started, and a running publish is never cancelled: the sequence
+# of the published catalog must never go down. Pull requests have their own group, so they never hold up a publish.
+concurrency:
+  group: publish-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      todo: ${{ steps.plan.outputs.todo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      # The versions.json that is published now, through the API so it also works while the repository is private. The
+      # token stays in the environment. No file (the first run), a broken one or one whose signature does not check out
+      # with keys/catalog-keys.json just means everything is looked at again.
+      - name: Fetch the published versions.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json?ref=published" -o "$RUNNER_TEMP/previous.json" || true
+          curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json.sig?ref=published" -o "$RUNNER_TEMP/previous.json.sig" || true
+      - name: Plan
+        id: plan
+        run: node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: versions-plan
+          path: ${{ runner.temp }}/plan.json
+          if-no-files-found: error
+          retention-days: 3
+
+  # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
+  extract:
+    needs: plan
+    if: needs.plan.outputs.todo != ''
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Extract
+        env:
+          TODO: ${{ needs.plan.outputs.todo }}
+        run: |
+          set -euo pipefail
+          for id in $TODO; do
+            echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
+          done
+          # shellcheck disable=SC2086 # one argument per recipe ID
+          node tools/versions.ts extract --out "$RUNNER_TEMP/extracted.json" $TODO
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: versions-extracted
+          path: ${{ runner.temp }}/extracted.json
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    # Whatever happened to plan and extract (failed, skipped, not run on a pull request): recipes.json is always built
+    # and signed. Only a cancelled run stops here.
+    needs: [plan, extract]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # Outside the checkout and outside dist/ (the build replaces dist/). Either may be missing: on a pull request, when
+      # no download changed, or when a job above failed.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: versions-plan
+          path: ${{ runner.temp }}/versions-plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: versions-extracted
+          path: ${{ runner.temp }}/versions-extracted
+      - run: npm run build
+      # Both inputs are untrusted (one was made next to vendor files): assemble keeps only entries that pass
+      # checkVersions and always writes a valid dist/versions.json, if need be with an empty list. The key is not here yet.
+      - name: Assemble versions.json
+        run: node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted/extracted.json"
+      # Only this step sees the secret, and only through its environment: it is never part of a script or a log.
+      - name: Restore the catalog key
+        id: key
+        env:
+          CATALOG_DEV_KEY: ${{ secrets.CATALOG_DEV_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CATALOG_DEV_KEY" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              echo "::notice::No catalog key here (a pull request from a fork gets no secrets): the catalog was built but not signed."
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::The secret CATALOG_DEV_KEY is empty; the catalog cannot be signed. See keys/README.md."
+            exit 1
+          fi
+          umask 077
+          dir="$RUNNER_TEMP/catalog-key"
+          rm -rf "$dir"
+          mkdir -p "$dir/key"
+          printf '%s' "$CATALOG_DEV_KEY" | tr -d '[:space:]' | base64 -d > "$dir/key.tar"
+          tar -xf "$dir/key.tar" -C "$dir/key"
+          rm -f "$dir/key.tar"
+          # The tar may hold the files themselves or the key directory; either way there is exactly one keys.json.
+          found=$(find "$dir/key" -type f -name keys.json)
+          if [ "$(printf '%s\n' "$found" | grep -c .)" != "1" ]; then
+            echo "::error::CATALOG_DEV_KEY must be the base64 of a tar of one key directory (see keys/README.md)."
+            exit 1
+          fi
+          echo "dir=$(dirname "$found")" >> "$GITHUB_OUTPUT"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Sign
+        if: steps.key.outputs.signed == 'true'
+        env:
+          KEY_DIR: ${{ steps.key.outputs.dir }}
+        run: node tools/sign.ts sign "$KEY_DIR"
+      - name: Remove the catalog key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/catalog-key"
+      # What was signed must be what a reader trusts: the public keys in keys/catalog-keys.json, and nothing else.
+      - name: Check the signatures
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          set -euo pipefail
+          npm run check-signature
+          cmp dist/catalog-keys.json keys/catalog-keys.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  # No checkout, no npm, no code from the repository: only the signed files of the job above, and plain git.
+  publish:
+    needs: sign
+    # "sign" must have succeeded; said outright, because without a status check here a skipped "extract" (no download
+    # changed, the usual case) would skip this job too.
+    if: ${{ !cancelled() && needs.sign.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: catalog
+          path: catalog
+      - name: Commit to the branch "published"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=published
+          src="$GITHUB_WORKSPACE/catalog"
+          files="catalog.json catalog.json.sig recipes.json recipes.json.sig versions.json versions.json.sig catalog-keys.json"
+
+          # Never publish a catalog that is not complete and signed.
+          for f in $files; do
+            [ -s "$src/$f" ] || { echo "::error::$f is missing; nothing was published."; exit 1; }
+          done
+          [ -d "$src/icons" ] || { echo "::error::icons/ is missing; nothing was published."; exit 1; }
+          seq=$(jq -er '.sequence | select(type == "number")' "$src/recipes.json")
+          [ "$(jq -er '.sequence' "$src/catalog.json")" = "$seq" ] || { echo "::error::catalog.json and recipes.json have different sequences."; exit 1; }
+          [ "$(jq -er '.sequence' "$src/versions.json")" = "$seq" ] || { echo "::error::versions.json and recipes.json have different sequences."; exit 1; }
+
+          keep=no
+          work="$RUNNER_TEMP/published"
+          rm -rf "$work"
+          git init -q "$work"
+          cd "$work"
+          # The token stays in the environment: git asks this helper for it, it is not written to a file or a URL.
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+
+          status=0
+          git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null || status=$?
+          if [ "$status" = "0" ]; then
+            git fetch -q --depth 1 origin "refs/heads/$branch"
+            git checkout -q -b "$branch" FETCH_HEAD
+            # The sequence never goes down: re-running this job of an old run must not put an older catalog back, nor
+            # an older versions.json. The published versions.json can be the newer of the two (see above), and the app
+            # refuses one that is older than the last it accepted, so the newest of both counts.
+            old=$(jq -er '.sequence | select(type == "number")' recipes.json)
+            newest=$(jq -er '.sequence | select(type == "number")' versions.json 2> /dev/null) || newest=$old
+            [ "$newest" -gt "$old" ] || newest=$old
+            if [ "$seq" -lt "$newest" ]; then
+              echo "::error::What is published (sequence $newest) is newer than this build ($seq); nothing was published."
+              exit 1
+            fi
+            # Does the new catalog say anything the published one does not? Only then every Mac has to fetch it again.
+            # "The same" is: the same recipes and apps, signed by the same keys, and still valid for more than 7 days.
+            content() { jq -cS 'del(.sequence, .generated_at, .expires_at)' "$1"; }
+            unchanged() { [ -s "$1" ] && [ -s "$1.sig" ] && [ "$(content "$1")" = "$(content "$src/$1")" ]; }
+            left=$(jq -er '((.expires_at | fromdateiso8601) - now) | floor' recipes.json 2> /dev/null) || left=0
+            if unchanged recipes.json && unchanged catalog.json && cmp -s catalog-keys.json "$src/catalog-keys.json" && [ "$left" -gt $((7 * 86400)) ]; then
+              keep=yes
+              rm -rf "$RUNNER_TEMP/kept"
+              mkdir "$RUNNER_TEMP/kept"
+              cp recipes.json recipes.json.sig catalog.json catalog.json.sig "$RUNNER_TEMP/kept/"
+              echo "The published catalog (sequence $old) says the same and is valid for another $((left / 86400)) days: it stays, only versions.json is renewed."
+            fi
+            git rm -rq --ignore-unmatch -- .
+            git clean -fdxq
+          elif [ "$status" = "2" ]; then
+            git checkout -q --orphan "$branch"
+          else
+            echo "::error::Could not read the branches of the repository (git ls-remote: $status)."
+            exit 1
+          fi
+
+          # Exactly these files and the icons, nothing else that happens to be in the artifact.
+          for f in $files; do cp "$src/$f" .; done
+          if [ "$keep" = "yes" ]; then cp "$RUNNER_TEMP/kept/"* .; fi
+          mkdir icons
+          find "$src/icons" -maxdepth 1 -type f -name '*.png' -exec cp {} icons/ \;
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The branch $branch already has exactly these files."
+            exit 0
+          fi
+          expected=$(printf '%s\n' $files icons | sort)
+          [ "$(git ls-files | cut -d/ -f1 | sort -u)" = "$expected" ] || { echo "::error::Unexpected files in the published tree."; exit 1; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "$([ "$keep" = "yes" ] && echo "Versions sequence $seq, catalog unchanged" || echo "Catalog sequence $seq")" -m "Built and signed from $GITHUB_SHA in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push -q origin "HEAD:refs/heads/$branch"
+          echo "Published sequence $seq to the branch $branch (catalog kept as it was: $keep)."

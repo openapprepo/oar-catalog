@@ -1,0 +1,37 @@
+id: jetbrains-toolbox
+name: JetBrains Toolbox
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.toolbox
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/toolbox-app/
+description: Installs, updates and launches JetBrains IDEs and manages their projects.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=TBA&latest=true&type=release
+    version: TBA[0].build
+    download: TBA[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.toolbox
+  self_updates: true
+  app: JetBrains Toolbox.app
+uninstall:
+  quit:
+    - com.jetbrains.toolbox
+  remove:
+    - /Applications/JetBrains Toolbox.app
+  launchd:
+    - com.jetbrains.toolbox
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/Toolbox
+    - ~/Library/Caches/JetBrains/Toolbox
+    - ~/Library/Logs/JetBrains/Toolbox
+    - ~/Library/Preferences/com.jetbrains.toolbox.plist
+    - ~/Library/Preferences/com.jetbrains.toolbox.renderer.plist
+    - ~/Library/Saved Application State/com.jetbrains.toolbox.savedState
+aliases: []
+sources:
+  installomator: jetbrainstoolbox
+  homebrew: jetbrains-toolbox

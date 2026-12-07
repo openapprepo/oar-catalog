@@ -1,0 +1,38 @@
+id: iina
+name: IINA
+vendor: Hechen Li
+bundle_id: com.colliderli.iina
+team_id: 67CQ77V27R
+homepage: https://iina.io/
+description: Open-source media player for macOS, built on mpv.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: iina/iina
+    asset: "IINA.v*.dmg"
+  blocking:
+    - com.colliderli.iina
+  self_updates: true
+  app: IINA.app
+uninstall:
+  quit:
+    - com.colliderli.iina
+  remove:
+    - /Applications/IINA.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.colliderli.iina.OpenInIINA
+    - ~/Library/Application Support/com.colliderli.iina
+    - ~/Library/Caches/com.colliderli.iina
+    - ~/Library/Containers/com.colliderli.iina.OpenInIINA
+    - ~/Library/Cookies/com.colliderli.iina.binarycookies
+    - ~/Library/HTTPStorages/com.colliderli.iina
+    - ~/Library/Logs/com.colliderli.iina
+    - ~/Library/Preferences/com.colliderli.iina.plist
+    - ~/Library/Saved Application State/com.colliderli.iina.savedState
+    - ~/Library/WebKit/com.colliderli.iina
+aliases: []
+sources:
+  installomator: iina
+  homebrew: iina

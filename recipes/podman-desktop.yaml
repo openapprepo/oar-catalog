@@ -1,0 +1,31 @@
+id: podman-desktop
+name: Podman Desktop
+vendor: Red Hat, Inc.
+bundle_id: io.podmandesktop.PodmanDesktop
+team_id: HYSCB8KRL2
+homepage: https://podman-desktop.io/
+description: Graphical tool to manage containers, images, pods and Kubernetes clusters with Podman.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: podman-desktop/podman-desktop
+    asset: "podman-desktop-*-arm64.dmg"
+  blocking:
+    - io.podmandesktop.PodmanDesktop
+  self_updates: true
+  app: Podman Desktop.app
+uninstall:
+  quit:
+    - io.podmandesktop.PodmanDesktop
+  remove:
+    - /Applications/Podman Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/Podman Desktop
+    - ~/Library/Preferences/io.podmandesktop.PodmanDesktop.plist
+    - ~/Library/Saved Application State/io.podmandesktop.PodmanDesktop.savedState
+aliases: []
+sources:
+  installomator: podmandesktop
+  homebrew: podman-desktop

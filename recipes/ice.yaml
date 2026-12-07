@@ -1,0 +1,32 @@
+id: ice
+name: Ice
+vendor: Jordan Baird
+bundle_id: com.jordanbaird.Ice
+team_id: K2ATHQPJDP
+homepage: https://icemenubar.app/
+description: Menu bar manager that hides, shows and rearranges menu bar items.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: jordanbaird/ice-releases
+    asset: "Ice.zip"
+  blocking:
+    - com.jordanbaird.Ice
+  self_updates: true
+  app: Ice.app
+uninstall:
+  quit:
+    - com.jordanbaird.Ice
+  remove:
+    - /Applications/Ice.app
+  remove_user_data:
+    - ~/Library/Caches/com.jordanbaird.Ice
+    - ~/Library/HTTPStorages/com.jordanbaird.Ice
+    - ~/Library/Preferences/com.jordanbaird.Ice.plist
+    - ~/Library/WebKit/com.jordanbaird.Ice
+aliases: []
+sources:
+  installomator: ice
+  homebrew: jordanbaird-ice

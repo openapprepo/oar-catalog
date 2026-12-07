@@ -1,0 +1,31 @@
+id: whatsapp
+name: WhatsApp
+vendor: WhatsApp Inc.
+bundle_id: net.whatsapp.WhatsApp
+team_id: 57T9237FN3
+homepage: https://www.whatsapp.com/
+description: Desktop client for the WhatsApp messaging service.
+category: communication
+install:
+  format: dmg
+  download: https://web.whatsapp.com/desktop/mac_native/release/?configuration=Release
+  version_from:
+    type: catalog
+  blocking:
+    - net.whatsapp.WhatsApp
+  self_updates: true
+  app: WhatsApp.app
+uninstall:
+  quit:
+    - net.whatsapp.WhatsApp
+  remove:
+    - /Applications/WhatsApp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.net.whatsapp.WhatsApp.private
+    - ~/Library/Application Scripts/group.net.whatsapp.WhatsApp.shared
+    - ~/Library/Caches/net.whatsapp.WhatsApp
+    - ~/Library/Saved Application State/net.whatsapp.WhatsApp.savedState
+aliases: []
+sources:
+  installomator: whatsapp
+  homebrew: whatsapp

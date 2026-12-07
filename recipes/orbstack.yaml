@@ -1,0 +1,33 @@
+id: orbstack
+name: OrbStack
+vendor: Orbital Labs, LLC (U.S.)
+bundle_id: dev.kdrag0n.MacVirt
+team_id: HUAQ24HBR6
+homepage: https://orbstack.dev/
+description: Runs Docker containers and Linux virtual machines on a Mac.
+category: development
+install:
+  format: dmg
+  download: https://orbstack.dev/download/stable/latest/arm64
+  version_from:
+    type: catalog
+  blocking:
+    - dev.kdrag0n.MacVirt
+  self_updates: true
+  app: OrbStack.app
+uninstall:
+  quit:
+    - dev.kdrag0n.MacVirt
+  remove:
+    - /Applications/OrbStack.app
+  remove_user_data:
+    - ~/Library/Caches/dev.kdrag0n.MacVirt
+    - ~/Library/HTTPStorages/dev.kdrag0n.MacVirt
+    - ~/Library/HTTPStorages/dev.kdrag0n.MacVirt.binarycookies
+    - ~/Library/Preferences/dev.kdrag0n.MacVirt.plist
+    - ~/Library/Saved Application State/dev.kdrag0n.MacVirt.savedState
+    - ~/Library/WebKit/dev.kdrag0n.MacVirt
+aliases: []
+sources:
+  installomator: orbstack
+  homebrew: orbstack

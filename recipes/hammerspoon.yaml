@@ -1,0 +1,32 @@
+id: hammerspoon
+name: Hammerspoon
+vendor: Chris Jones
+bundle_id: org.hammerspoon.Hammerspoon
+team_id: VQCYSNZB89
+homepage: https://www.hammerspoon.org/
+description: Automation tool in which Lua scripts control windows, hotkeys and other parts of macOS.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Hammerspoon/hammerspoon
+    asset: "Hammerspoon-*.zip"
+  blocking:
+    - org.hammerspoon.Hammerspoon
+  self_updates: true
+  app: Hammerspoon.app
+uninstall:
+  quit:
+    - org.hammerspoon.Hammerspoon
+  remove:
+    - /Applications/Hammerspoon.app
+  remove_user_data:
+    - ~/Library/Application Support/com.crashlytics/org.hammerspoon.Hammerspoon
+    - ~/Library/Caches/org.hammerspoon.Hammerspoon
+    - ~/Library/Preferences/org.hammerspoon.Hammerspoon.plist
+    - ~/Library/Saved Application State/org.hammerspoon.Hammerspoon.savedState
+aliases: []
+sources:
+  installomator: hammerspoon
+  homebrew: hammerspoon

@@ -1,0 +1,31 @@
+id: balenaetcher
+name: balenaEtcher
+vendor: Balena Ltd
+bundle_id: io.balena.etcher
+team_id: 66H43P8FRG
+homepage: https://balena.io/etcher
+description: Writes operating system images to SD cards and USB drives and verifies the result.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: balena-io/etcher
+    asset: "balenaEtcher-*-arm64.dmg"
+  blocking:
+    - io.balena.etcher
+  app: balenaEtcher.app
+uninstall:
+  quit:
+    - io.balena.etcher
+  remove:
+    - /Applications/balenaEtcher.app
+  remove_user_data:
+    - ~/Library/Application Support/balenaEtcher
+    - ~/Library/Preferences/io.balena.etcher.helper.plist
+    - ~/Library/Preferences/io.balena.etcher.plist
+    - ~/Library/Saved Application State/io.balena.etcher.savedState
+aliases: []
+sources:
+  installomator: balenaetcher
+  homebrew: balenaetcher

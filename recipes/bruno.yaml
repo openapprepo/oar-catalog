@@ -1,0 +1,32 @@
+id: bruno
+name: Bruno
+vendor: Anoop MD
+bundle_id: com.usebruno.app
+team_id: W7LPPWA48L
+homepage: https://www.usebruno.com/
+description: API client to build, send and test HTTP requests, with collections stored as plain files.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: usebruno/bruno
+    asset: "bruno_*_arm64_mac.dmg"
+  blocking:
+    - com.usebruno.app
+  self_updates: true
+  app: Bruno.app
+uninstall:
+  quit:
+    - com.usebruno.app
+  remove:
+    - /Applications/Bruno.app
+  remove_user_data:
+    - ~/Library/Application Support/bruno
+    - ~/Library/Logs/bruno
+    - ~/Library/Preferences/com.usebruno.app.plist
+    - ~/Library/Saved Application State/com.usebruno.app.savedState
+aliases: []
+sources:
+  installomator: bruno
+  homebrew: bruno

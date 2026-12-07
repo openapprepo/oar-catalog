@@ -1,0 +1,33 @@
+id: tor-browser
+name: Tor Browser
+vendor: The Tor Project, Inc
+bundle_id: org.torproject.torbrowser
+team_id: MADPSAYN6T
+homepage: https://www.torproject.org/
+description: Web browser that routes its traffic through the Tor network.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://aus1.torproject.org/torbrowser/update_3/release/download-macos.json
+    version: version
+    download: binary
+  blocking:
+    - org.torproject.torbrowser
+  self_updates: true
+  app: Tor Browser.app
+uninstall:
+  quit:
+    - org.torproject.torbrowser
+  remove:
+    - /Applications/Tor Browser.app
+  remove_user_data:
+    - ~/Library/Application Support/TorBrowser-Data
+    - ~/Library/Preferences/org.mozilla.tor browser.plist
+    - ~/Library/Preferences/org.torproject.torbrowser.plist
+    - ~/Library/Saved Application State/org.torproject.torbrowser.savedState
+aliases: []
+sources:
+  installomator: torbrowser
+  homebrew: tor-browser

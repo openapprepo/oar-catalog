@@ -1,0 +1,33 @@
+id: sonos
+name: Sonos
+vendor: Sonos, Inc.
+bundle_id: com.sonos.macController2
+team_id: 2G4LW83Q3E
+homepage: https://www.sonos.com/
+description: Controller app for Sonos speakers (S2 system).
+category: media
+version_key: CFBundleVersion
+
+install:
+  format: dmg
+  app: Sonos.app
+  download: https://www.sonos.com/redir/controller_software_mac2
+  version_from:
+    type: redirect
+  blocking: [com.sonos.macController2]
+  self_updates: true
+
+uninstall:
+  quit: [com.sonos.macController2]
+  remove:
+    - /Applications/Sonos.app
+  remove_user_data:
+    - ~/Library/Application Support/SonosV2
+    - ~/Library/Caches/com.sonos.macController2
+    - ~/Library/HTTPStorages/com.sonos.macController2
+    - ~/Library/Preferences/com.sonos.macController2.plist
+
+aliases: []
+sources:
+  installomator: sonoss2
+  homebrew: sonos

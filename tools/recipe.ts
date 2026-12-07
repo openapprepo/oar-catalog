@@ -1,0 +1,353 @@
+// The recipe format (see README.md). A recipe is data only: every field has a
+// fixed shape, unknown fields are refused, and nothing in it is ever run. checkRecipe() is the one place that decides
+// whether a recipe file is acceptable; build.ts, the importer and the tests all use it.
+
+export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
+export const FORMATS = ["dmg", "pkg", "zip"] as const;
+export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "redirect", "catalog", "page"] as const;
+
+// How the latest version is found. A client Mac never downloads an app only to learn its version, so every type but
+// "download" names a source that is much smaller than the app:
+//   github, sparkle, json  the vendor's own feed, read on the Mac;
+//   redirect               the file name the fixed download URL redirects to (versionInFileName), read on the Mac;
+//   catalog                no such source exists: this repository's CI reads the version from the app itself and
+//                          publishes it in versions.json (tools/versions.ts);
+//   page                   the download link itself changes with every version and only a page of the vendor names
+//                          it: this repository's CI finds the link on that page and publishes link and version in
+//                          versions.json. install.download is then a pattern the link must fit, not a link;
+//   "download"             nothing known: the Mac can only watch the download for change.
+export type VersionFrom =
+  | "download"
+  /** `asset`: the file of the release, with a "*" where the version goes ("Rectangle*.dmg") or a fixed name ("Stats.dmg"). */
+  | { type: "github"; repo: string; asset: string }
+  /**
+   * Without install.download the appcast's first item also gives the download. With it the appcast only gives the
+   * version and install.download is the fixed "latest" URL (TeamViewer: its appcast offers an update package, not the
+   * installer). `version` says which attribute holds the version: shortVersionString (the default) or, only with a fixed
+   * download, version, for a vendor whose appcast names nothing else (in Sparkle it is usually the build number).
+   */
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
+  /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
+  | { type: "json"; url: string; version: string; download?: string }
+  | { type: "redirect" }
+  | { type: "catalog" }
+  /**
+   * `url` is the vendor's page that names the current download; only this repository's CI reads it. Without `version`
+   * the page names the link itself. With it the page names only the version: `version` is the text around it, with one
+   * "*" where the version is ("LightBurn-v*"), and the link is install.download with that version in every "*".
+   */
+  | { type: "page"; url: string; version?: string };
+
+export interface Recipe {
+  id: string;
+  name: string;
+  vendor: string;
+  bundle_id: string;
+  team_id: string;
+  homepage: string;
+  description: string;
+  category: (typeof CATEGORIES)[number];
+  version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
+  min_macos?: string;
+  updates?: { by: "vendor"; reason: string };
+  install: {
+    format: (typeof FORMATS)[number];
+    /** What to copy out of a dmg or zip. */
+    app?: string;
+    /** A pkg inside a dmg, installed whole. */
+    pkg?: string;
+    /**
+     * A fixed URL that always serves the latest version. Required with version_from download, redirect, catalog and
+     * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
+     * and json with a download path, where the feed gives the URL. With version_from page it is a link pattern (see linkPattern): versions.json names the link.
+     */
+    download?: string;
+    version_from: VersionFrom;
+    blocking?: string[];
+    self_updates?: boolean;
+  };
+  uninstall?: {
+    quit?: string[];
+    remove?: string[];
+    launchd?: string[];
+    pkgutil?: string[];
+    remove_user_data?: string[];
+  };
+  aliases?: string[];
+  shares_bundle_id_with?: string[];
+  sources: { installomator: string; homebrew?: string };
+}
+
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const BUNDLE_RE = /^[A-Za-z0-9][A-Za-z0-9.-]{0,254}$/;
+const TEAM_RE = /^[A-Z0-9]{10}$/;
+const LABEL_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const HOMEBREW_RE = /^[a-z0-9][a-z0-9@._+-]{0,63}$/;
+const LAUNCHD_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
+const PKG_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
+const REPO_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+const JSON_PATH_RE = /^[A-Za-z_][A-Za-z0-9_]*(\[\d+\])?(\.[A-Za-z_][A-Za-z0-9_]*(\[\d+\])?)*$/;
+const MACOS_RE = /^\d{2}(\.\d+){0,2}$/;
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const httpsUrl = (v: unknown): v is string => {
+  if (typeof v !== "string" || v.length > 500) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+};
+/** What one "*" of a link pattern stands for: part of one path segment, never a "/" and never a whole "." or "..". */
+const STAR = "[A-Za-z0-9._+-]{1,100}";
+const MAX_STARS = 8;
+
+// A link pattern, for version_from page: an https URL with one to eight "*" in its path, such as
+// "https://cdn.example.com/releases/*/App-*.dmg". The host is always literal, so a pattern names one server; there is
+// no query and no fragment. A reader on the Mac must apply the same rules.
+export const linkPattern = (v: unknown): v is string => {
+  if (typeof v !== "string" || v.length > 500 || /[?#\s\\]/.test(v)) return false;
+  const m = /^https:\/\/([^/]+)(\/.*)$/.exec(v);
+  if (!m || !/^[A-Za-z0-9.-]+(:[0-9]{1,5})?$/.test(m[1]!)) return false;
+  const stars = m[2]!.split("*").length - 1;
+  return stars >= 1 && stars <= MAX_STARS && !m[2]!.includes("**") && httpsUrl(v.replaceAll("*", "x"));
+};
+
+/**
+ * Does `url` fit `pattern`? Compared per path segment, so a "*" never takes a "/": scheme, host and the number of
+ * segments must be the same, every literal character too, and no segment of the URL is "." or "..".
+ */
+export function fitsPattern(pattern: string, url: unknown): url is string {
+  if (!linkPattern(pattern) || !httpsUrl(url)) return false;
+  const want = pattern.split("/");
+  const have = url.split("/");
+  if (want.length !== have.length) return false;
+  return want.every((w, n) => {
+    const h = have[n]!;
+    if (!w.includes("*")) return w === h;
+    return h !== "." && h !== ".." && new RegExp(`^${w.split("*").map((lit) => lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(STAR)}$`).test(h);
+  });
+}
+
+/**
+ * The download link on a vendor's page, for version_from page: the first link in the page that fits the recipe's
+ * pattern, in the order of the page. Links are the https URLs written out in the page and the href values, which may
+ * be relative to the page. One fixed rule for every recipe: a recipe gives a pattern, never an expression that is run
+ * over the page. Null when no link fits.
+ */
+export function findLink(pageUrl: string, body: string, pattern: string): string | null {
+  const text = body.replaceAll("\\/", "/").replaceAll("&amp;", "&");
+  const found: { at: number; url: string }[] = [];
+  for (const m of text.matchAll(/https:\/\/[^\s"'<>\\()]+/g)) found.push({ at: m.index, url: m[0] });
+  for (const m of text.matchAll(/href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    try {
+      found.push({ at: m.index, url: new URL(m[1] ?? m[2] ?? "", pageUrl).href });
+    } catch {
+      // Not a link.
+    }
+  }
+  return found.sort((a, b) => a.at - b.at).find((f) => fitsPattern(pattern, f.url))?.url ?? null;
+}
+
+/** Where a page names the version, for version_from page: literal text with exactly one "*", such as "LightBurn-v*". */
+export const versionMark = (v: unknown): v is string => typeof v === "string" && v.length >= 3 && v.length <= 100 && /^[\x20-\x7e]+$/.test(v) && v.split("*").length === 2;
+
+/** -1, 0 or 1: versions compared part by part ("." "_" "-" "+" separate), numbers as numbers, so 1.10 is above 1.9. */
+// Only used to pick the newest version a vendor's page names; what is installed is compared by the app itself.
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split(/[._+-]/);
+  const pb = b.split(/[._+-]/);
+  for (let n = 0; n < Math.max(pa.length, pb.length); n++) {
+    // A part with letters where the other version has ended is a pre-release of it: 2.1-beta is below 2.1.
+    const digits = (s: string | undefined) => s === undefined || /^[0-9]+$/.test(s);
+    if (pa[n] === undefined && !digits(pb[n])) return 1;
+    if (pb[n] === undefined && !digits(pa[n])) return -1;
+    const x = pa[n] ?? "0";
+    const y = pb[n] ?? "0";
+    if (x === y) continue;
+    const num = /^[0-9]+$/.test(x) && /^[0-9]+$/.test(y);
+    if (num ? BigInt(x) !== BigInt(y) : true) return (num ? BigInt(x) < BigInt(y) : x < y) ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * The version a page names, for version_from page with a `version` mark: every place where the text of the mark
+ * stands with a version in the place of its "*", and of those the highest version. A version is numbers joined by
+ * ".", "_" or "-" and nothing else, so "2.1-beta" and "3.0rc1" are never taken: this runs every 6 hours with nobody
+ * looking, and a pre-release must not become the latest version that way. One fixed rule for every recipe: the mark is
+ * literal text, never an expression. Null when the page has none.
+ */
+export function findVersion(body: string, mark: string): string | null {
+  if (!versionMark(mark)) return null;
+  const lit = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const [before, after] = mark.split("*") as [string, string];
+  // A mark that ends in "*" must not stop halfway: "App-*" takes the 2.9 of "App-2.9.dmg", but not the 3.0 of
+  // "App-3.0-beta.dmg" or "App-3.0rc1.dmg", nor the 3 of "App-3.0".
+  const re = new RegExp(`${lit(before)}([0-9]+(?:[._-][0-9]+){0,19})${after ? lit(after) : "(?![A-Za-z0-9]|[._-][0-9]|[-+_][A-Za-z])"}`, "g");
+  let best: string | null = null;
+  for (const m of body.matchAll(re)) if (best === null || compareVersions(m[1]!, best) > 0) best = m[1]!;
+  return best;
+}
+
+/**
+ * The file of a GitHub release, for version_from github: letters, digits, ".", "_", "-" and at most one "*", which is
+ * where the version goes. Filled in, never matched: the Mac builds the download from the tag and this name.
+ */
+export const githubAsset = (v: unknown): v is string => typeof v === "string" && /^(?=.{1,100}$)[A-Za-z0-9._-]*\*?[A-Za-z0-9._-]*$/.test(v) && v !== "." && v !== "..";
+
+/**
+ * Version and download of the latest GitHub release, from where https://github.com/<repo>/releases/latest redirects to:
+ * the same rule a reader on the Mac applies. Only a tag of the recipe's own repository, from a fixed
+ * character set; the version is the tag without a leading "v"; the download is built from the tag and the asset name.
+ */
+export function githubRelease(location: string, repo: string, asset: string): { url: string; version: string } {
+  const prefix = `https://github.com/${repo}/releases/tag/`;
+  if (location.length > 300 || !location.toLowerCase().startsWith(prefix.toLowerCase())) throw new Error(`GitHub releases of ${repo}: no published release`);
+  const tag = location.slice(prefix.length);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(tag) || tag.includes("..")) throw new Error(`GitHub release of ${repo}: the tag ${tag.slice(0, 40)} is not a version`);
+  const version = /^[vV]/.test(tag) ? tag.slice(1) : tag;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/.test(version)) throw new Error(`GitHub release of ${repo}: the tag ${tag} is not a version`);
+  return { url: `https://github.com/${repo}/releases/download/${tag}/${asset.replaceAll("*", version)}`, version };
+}
+
+/** The pattern with `version` in every "*"; null when that is not a link the pattern itself would accept. */
+export function fillPattern(pattern: string, version: string): string | null {
+  const link = pattern.replaceAll("*", version);
+  return fitsPattern(pattern, link) ? link : null;
+}
+
+/** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
+const innerPath = (v: unknown, ext: string): v is string =>
+  typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
+/** An absolute path to remove: only under the given roots, never with wildcards or "..". */
+const removable = (v: unknown, roots: string[]): v is string =>
+  typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
+
+/**
+ * The version in the file name of a download URL, for version_from redirect: the last path component of the URL, and
+ * in it the first run of numbers joined by ".", "_" or "-" ("…/Sonos_90.0-82050.dmg" -> "90.0-82050"). One fixed rule
+ * for every recipe, so a recipe never carries a pattern. Null when the name has no such run.
+ */
+export function versionInFileName(url: string): string | null {
+  let name: string;
+  try {
+    name = new URL(url).pathname.split("/").filter(Boolean).pop() ?? "";
+    name = decodeURIComponent(name);
+  } catch {
+    return null;
+  }
+  return /[0-9]+(?:[._-][0-9]+)+/.exec(name)?.[0] ?? null;
+}
+
+/** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
+export function sameVersion(a: string, b: string): boolean {
+  const parts = (v: string) => v.trim().split(/[._-]/).join(".");
+  return parts(a) === parts(b);
+}
+
+export class RecipeError extends Error {}
+
+/** Throws a RecipeError naming the file and the field when the recipe does not fit; returns it otherwise. */
+export function checkRecipe(file: string, raw: unknown): Recipe {
+  const bad = (field: string, why = "") => new RecipeError(`${file}: ${field}${why ? ` (${why})` : ""}`);
+  const only = (o: Record<string, unknown>, where: string, keys: string[]) => {
+    for (const k of Object.keys(o)) if (!keys.includes(k)) throw bad(`${where}${k}`, "unknown field");
+  };
+  const list = (v: unknown, field: string, ok: (x: unknown) => boolean, why: string) => {
+    if (v === undefined) return;
+    if (!Array.isArray(v) || v.length > 50 || !v.every(ok)) throw bad(field, why);
+    if (new Set(v).size !== v.length) throw bad(field, "duplicates");
+  };
+  const str = (v: unknown, re: RegExp) => typeof v === "string" && re.test(v);
+
+  if (!isObj(raw)) throw bad("the file", "not a YAML mapping");
+  const r = raw;
+  only(r, "", ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"]);
+  if (!str(r.id, ID_RE) || `${r.id}.yaml` !== file) throw bad("id", "lowercase with hyphens, same as the file name");
+  for (const f of ["name", "vendor"] as const) if (typeof r[f] !== "string" || !r[f] || (r[f] as string).length > 100) throw bad(f);
+  if (!str(r.bundle_id, BUNDLE_RE)) throw bad("bundle_id");
+  if (!str(r.team_id, TEAM_RE)) throw bad("team_id", "10 capitals or digits");
+  if (!httpsUrl(r.homepage)) throw bad("homepage", "an https URL");
+  if (typeof r.description !== "string" || r.description.length < 20 || r.description.length > 200) throw bad("description", "20 to 200 characters");
+  if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
+  if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
+  if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
+  if (r.updates !== undefined) {
+    if (!isObj(r.updates)) throw bad("updates");
+    only(r.updates, "updates.", ["by", "reason"]);
+    if (r.updates.by !== "vendor" || typeof r.updates.reason !== "string" || !r.updates.reason) throw bad("updates", "by: vendor, with a reason");
+  }
+
+  if (!isObj(r.install)) throw bad("install");
+  const i = r.install;
+  only(i, "install.", ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates"]);
+  if (!FORMATS.includes(i.format as Recipe["install"]["format"])) throw bad("install.format", FORMATS.join(" | "));
+  if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
+  if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy");
+  if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app or pkg");
+  if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
+  if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
+  const vf = i.version_from;
+  // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
+  let fixed: boolean;
+  let pattern = false;
+  if (vf === "download") fixed = true;
+  else {
+    if (!isObj(vf)) throw bad("install.version_from", VERSION_FROM_TYPES.join(" | "));
+    if (vf.type === "github") {
+      only(vf, "install.version_from.", ["type", "repo", "asset"]);
+      if (!str(vf.repo, REPO_RE)) throw bad("install.version_from.repo", "owner/name");
+      if (!githubAsset(vf.asset)) throw bad("install.version_from.asset", 'the file name, with a "*" where the version goes');
+      fixed = false;
+    } else if (vf.type === "sparkle") {
+      only(vf, "install.version_from.", ["type", "feed", "version"]);
+      if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
+      fixed = i.download !== undefined;
+      if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
+      if (vf.version === "version" && !fixed) throw bad("install.version_from.version", "version only with a fixed install.download; the appcast's download goes with its shortVersionString");
+    } else if (vf.type === "json") {
+      only(vf, "install.version_from.", ["type", "url", "version", "download"]);
+      if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
+      if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
+      fixed = vf.download === undefined;
+    } else if (vf.type === "redirect" || vf.type === "catalog") {
+      // No fields: how a version is read from a file name, or by CI, is fixed code and never up to a recipe.
+      only(vf, "install.version_from.", ["type"]);
+      fixed = true;
+    } else if (vf.type === "page") {
+      // Only where to look. How a link is found on the page is fixed code (findLink), never up to a recipe.
+      only(vf, "install.version_from.", ["type", "url", "version"]);
+      if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
+      if (vf.version !== undefined && !versionMark(vf.version)) throw bad("install.version_from.version", "the text around the version on the page, with one * where the version is, such as LightBurn-v*");
+      fixed = false;
+      pattern = true;
+    } else throw bad("install.version_from.type", VERSION_FROM_TYPES.join(" | "));
+  }
+  if (fixed && !httpsUrl(i.download)) throw bad("install.download", "an https URL that always serves the latest version");
+  if (fixed && (i.download as string).includes("*")) throw bad("install.download", "a * makes a link pattern, which only version_from page takes");
+  if (pattern && !linkPattern(i.download)) throw bad("install.download", "a link pattern: an https URL with one to eight * in its path, such as https://cdn.example.com/releases/*/App-*.dmg");
+  if (!fixed && !pattern && i.download !== undefined) throw bad("install.download", "not with this version_from; the feed gives the URL");
+  list(i.blocking, "install.blocking", (x) => str(x, BUNDLE_RE), "bundle IDs");
+  if (i.self_updates !== undefined && typeof i.self_updates !== "boolean") throw bad("install.self_updates", "true or false");
+
+  if (r.uninstall !== undefined) {
+    if (!isObj(r.uninstall)) throw bad("uninstall");
+    const u = r.uninstall;
+    only(u, "uninstall.", ["quit", "remove", "launchd", "pkgutil", "remove_user_data"]);
+    list(u.quit, "uninstall.quit", (x) => str(x, BUNDLE_RE), "bundle IDs");
+    list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
+    list(u.launchd, "uninstall.launchd", (x) => str(x, LAUNCHD_RE), "launchd labels");
+    list(u.pkgutil, "uninstall.pkgutil", (x) => str(x, PKG_ID_RE), "package IDs, no wildcards");
+    list(u.remove_user_data, "uninstall.remove_user_data", (x) => removable(x, ["~/Library/"]), "paths under ~/Library/, no wildcards");
+  }
+
+  list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
+  list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
+  if (!isObj(r.sources)) throw bad("sources");
+  only(r.sources, "sources.", ["installomator", "homebrew"]);
+  if (!str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");
+  if (r.sources.homebrew !== undefined && !str(r.sources.homebrew, HOMEBREW_RE)) throw bad("sources.homebrew");
+  return r as unknown as Recipe;
+}

@@ -1,0 +1,32 @@
+id: godot
+name: Godot
+vendor: Prehensile Tales B.V.
+bundle_id: org.godotengine.godot
+team_id: 6K46PWY5DM
+homepage: https://godotengine.org/
+description: Open-source game engine with an editor for making 2D and 3D games.
+category: development
+version_key: CFBundleVersion
+install:
+  format: zip
+  download: https://github.com/godotengine/godot/releases/download/*-stable/Godot_v*-stable_macos.universal.zip
+  version_from:
+    type: page
+    url: https://godotengine.org/download/macos/
+    version: "version=*&flavor=stable&slug=macos.universal.zip"
+  blocking:
+    - org.godotengine.godot
+  app: Godot.app
+uninstall:
+  quit:
+    - org.godotengine.godot
+  remove:
+    - /Applications/Godot.app
+  remove_user_data:
+    - ~/Library/Application Support/Godot
+    - ~/Library/Caches/Godot
+    - ~/Library/Saved Application State/org.godotengine.godot.savedState
+aliases: []
+sources:
+  installomator: godot
+  homebrew: godot

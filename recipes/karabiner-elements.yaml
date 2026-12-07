@@ -1,0 +1,49 @@
+id: karabiner-elements
+name: Karabiner-Elements
+vendor: Fumihiko Takayama
+bundle_id: org.pqrs.Karabiner-Elements.Settings
+team_id: G43BCU2T37
+homepage: https://karabiner-elements.pqrs.org/
+description: Keyboard customiser that remaps keys and adds complex modifications per device.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pqrs-org/Karabiner-Elements
+    asset: "Karabiner-Elements-*.dmg"
+  blocking:
+    - org.pqrs.Karabiner-Elements.Settings
+  self_updates: true
+  pkg: Karabiner-Elements.pkg
+uninstall:
+  quit:
+    - org.pqrs.Karabiner-Elements.Settings
+  remove:
+    - /Applications/Karabiner-Elements.app
+    - /Library/Application Support/org.pqrs
+  launchd:
+    - org.pqrs.karabiner.agent.karabiner_grabber
+    - org.pqrs.karabiner.agent.karabiner_observer
+    - org.pqrs.karabiner.karabiner_console_user_server
+    - org.pqrs.karabiner.karabiner_grabber
+    - org.pqrs.karabiner.karabiner_observer
+    - org.pqrs.karabiner.karabiner_session_monitor
+    - org.pqrs.karabiner.NotificationWindow
+    - org.pqrs.service.agent.Karabiner-Console-User-Server-v3
+    - org.pqrs.service.agent.Karabiner-Core-Service-v3
+  pkgutil:
+    - org.pqrs.Karabiner-DriverKit-VirtualHIDDevice
+    - org.pqrs.Karabiner-Elements
+  remove_user_data:
+    - ~/Library/Application Scripts/org.pqrs.Karabiner-VirtualHIDDevice-Manager
+    - ~/Library/Application Support/Karabiner-Elements
+    - ~/Library/Caches/org.pqrs.Karabiner-Elements.Updater
+    - ~/Library/Containers/org.pqrs.Karabiner-VirtualHIDDevice-Manager
+    - ~/Library/HTTPStorages/org.pqrs.Karabiner-Elements.Settings
+    - ~/Library/Preferences/org.pqrs.Karabiner-Elements.Settings.plist
+    - ~/Library/Preferences/org.pqrs.Karabiner-Elements.Updater.plist
+aliases: []
+sources:
+  installomator: karabinerelements
+  homebrew: karabiner-elements

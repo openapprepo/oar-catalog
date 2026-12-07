@@ -1,0 +1,35 @@
+id: appcleaner
+name: AppCleaner
+vendor: Julien Ramseier
+bundle_id: net.freemacsoft.AppCleaner
+team_id: X85ZX835W9
+homepage: https://freemacsoft.net/appcleaner/
+description: Uninstaller that finds the files an app spread over the system and removes them with it.
+category: utilities
+install:
+  format: zip
+  download: https://freemacsoft.net/downloads/AppCleaner_*.zip
+  version_from:
+    type: page
+    url: https://freemacsoft.net/appcleaner/
+  blocking:
+    - net.freemacsoft.AppCleaner
+  self_updates: true
+  app: AppCleaner.app
+uninstall:
+  quit:
+    - net.freemacsoft.AppCleaner
+  remove:
+    - /Applications/AppCleaner.app
+  launchd:
+    - net.freemacsoft.AppCleaner-SmartDelete
+  remove_user_data:
+    - ~/Library/Caches/net.freemacsoft.AppCleaner
+    - ~/Library/HTTPStorages/net.freemacsoft.AppCleaner
+    - ~/Library/Preferences/net.freemacsoft.AppCleaner-SmartDelete.plist
+    - ~/Library/Preferences/net.freemacsoft.AppCleaner.plist
+    - ~/Library/Saved Application State/net.freemacsoft.AppCleaner.savedState
+aliases: []
+sources:
+  installomator: appcleaner
+  homebrew: appcleaner

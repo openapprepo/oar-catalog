@@ -1,0 +1,36 @@
+id: rancher-desktop
+name: Rancher Desktop
+vendor: SUSE LLC
+bundle_id: io.rancherdesktop.app
+team_id: 2Q6FHJR3H3
+homepage: https://rancherdesktop.io/
+description: Runs Kubernetes and a container runtime on the desktop, with tools to build and run container images.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rancher-sandbox/rancher-desktop
+    asset: "Rancher.Desktop-*.aarch64.dmg"
+  blocking:
+    - io.rancherdesktop.app
+  self_updates: true
+  app: Rancher Desktop.app
+uninstall:
+  quit:
+    - io.rancherdesktop.app
+  remove:
+    - /Applications/Rancher Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/rancher-desktop-updater
+    - ~/Library/Application Support/Rancher Desktop
+    - ~/Library/Application Support/rancher-desktop
+    - ~/Library/Caches/rancher-desktop
+    - ~/Library/Logs/rancher-desktop
+    - ~/Library/Preferences/io.rancherdesktop.app.plist
+    - ~/Library/Preferences/rancher-desktop
+    - ~/Library/Saved Application State/io.rancherdesktop.app.savedState
+aliases: []
+sources:
+  installomator: rancherdesktop
+  homebrew: rancher

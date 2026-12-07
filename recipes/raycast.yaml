@@ -1,0 +1,46 @@
+id: raycast
+name: Raycast
+vendor: Raycast Technologies Inc
+bundle_id: com.raycast.macos
+team_id: SY64MV22J9
+homepage: https://raycast.com/
+description: Keyboard launcher for apps, commands, clipboard history and extensions.
+category: productivity
+install:
+  format: dmg
+  download: https://www.raycast.com/download
+  version_from:
+    type: json
+    url: https://x.raycast-releases.com/releases/latest
+    version: version
+  blocking:
+    - com.raycast.macos
+  self_updates: true
+  app: Raycast.app
+uninstall:
+  quit:
+    - com.raycast.macos
+  remove:
+    - /Applications/Raycast.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.raycast.macos.BrowserExtension
+    - ~/Library/Application Scripts/SY64MV22J9.com.raycast.macos.shared
+    - ~/Library/Application Support/.com.raycast.macos.backups
+    - ~/Library/Application Support/com.raycast.macos
+    - ~/Library/Application Support/com.raycast.shared
+    - ~/Library/Caches/com.raycast.macos
+    - ~/Library/Caches/com.raycast.macos.accessibility
+    - ~/Library/Caches/com.raycast.macos.pasteboard
+    - ~/Library/Caches/SentryCrash/Raycast Accessibility
+    - ~/Library/Caches/SentryCrash/Raycast
+    - ~/Library/Containers/com.raycast.macos.BrowserExtension
+    - ~/Library/Cookies/com.raycast.macos.binarycookies
+    - ~/Library/Group Containers/SY64MV22J9.com.raycast.macos.shared
+    - ~/Library/HTTPStorages/com.raycast.macos
+    - ~/Library/Logs/com.raycast.macos
+    - ~/Library/Preferences/com.raycast.macos.plist
+    - ~/Library/WebKit/com.raycast.macos
+aliases: []
+sources:
+  installomator: raycast
+  homebrew: raycast

@@ -1,0 +1,56 @@
+id: docker
+name: Docker
+vendor: Docker Inc
+bundle_id: com.docker.docker
+team_id: 9BNSXJN65R
+homepage: https://www.docker.com/products/docker-desktop
+description: Builds and runs containers on a Mac, with a desktop app to manage images, containers and volumes.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.docker.docker
+    - com.electron.dockerdesktop
+  self_updates: true
+  app: Docker.app
+  download: https://desktop.docker.com/mac/main/arm64/Docker.dmg
+uninstall:
+  quit:
+    - com.docker.docker
+    - com.electron.dockerdesktop
+  remove:
+    - /Applications/Docker.app
+    - /Library/PrivilegedHelperTools/com.docker.socket
+    - /Library/PrivilegedHelperTools/com.docker.vmnetd
+  launchd:
+    - com.docker.helper
+    - com.docker.socket
+    - com.docker.vmnetd
+  remove_user_data:
+    - ~/Library/Application Scripts/com.docker.helper
+    - ~/Library/Application Scripts/group.com.docker
+    - ~/Library/Application Support/com.bugsnag.Bugsnag/com.docker.docker
+    - ~/Library/Application Support/Docker Desktop
+    - ~/Library/Application Support/docker-secrets-engine
+    - ~/Library/Caches/com.docker.docker
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.docker.docker
+    - ~/Library/Caches/Docker Desktop
+    - ~/Library/Caches/docker-secrets-engine
+    - ~/Library/Caches/KSCrashReports/Docker
+    - ~/Library/Containers/com.docker.docker
+    - ~/Library/Containers/com.docker.helper
+    - ~/Library/Group Containers/group.com.docker
+    - ~/Library/HTTPStorages/com.docker.docker
+    - ~/Library/HTTPStorages/com.docker.docker.binarycookies
+    - ~/Library/Logs/Docker Desktop
+    - ~/Library/Preferences/com.docker.docker.plist
+    - ~/Library/Preferences/com.electron.docker-frontend.plist
+    - ~/Library/Preferences/com.electron.dockerdesktop.plist
+    - ~/Library/Saved Application State/com.electron.docker-frontend.savedState
+    - ~/Library/Saved Application State/com.electron.dockerdesktop.savedState
+aliases: []
+sources:
+  installomator: docker
+  homebrew: docker-desktop

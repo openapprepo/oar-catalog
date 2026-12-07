@@ -1,0 +1,42 @@
+id: microsoft-edge
+name: Microsoft Edge
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.edgemac
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/edge
+description: Web browser from Microsoft.
+category: browsers
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2093504
+  version_from:
+    type: redirect
+  blocking:
+    - com.microsoft.edgemac
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.edgemac
+  remove:
+    - /Applications/Microsoft Edge.app
+  launchd:
+    - com.microsoft.EdgeUpdater.wake
+  pkgutil:
+    - com.microsoft.edgemac
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.edgemac.wdgExtension
+    - ~/Library/Application Scripts/UBF8T346G9.com.microsoft.edgemac.widgets
+    - ~/Library/Application Support/Microsoft Edge
+    - ~/Library/Caches/com.microsoft.edgemac
+    - ~/Library/Caches/Microsoft Edge
+    - ~/Library/Containers/com.microsoft.edgemac.wdgExtension
+    - ~/Library/Group Containers/UBF8T346G9.com.microsoft.edgemac.widgets
+    - ~/Library/HTTPStorages/com.microsoft.edgemac
+    - ~/Library/Microsoft/MicrosoftSoftwareUpdate/Actives/com.microsoft.edgemac
+    - ~/Library/Preferences/com.microsoft.edgemac.plist
+    - ~/Library/Saved Application State/com.microsoft.edgemac.savedState
+    - ~/Library/WebKit/com.microsoft.edgemac
+aliases: []
+sources:
+  installomator: microsoftedge
+  homebrew: microsoft-edge

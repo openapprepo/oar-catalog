@@ -1,0 +1,35 @@
+id: vlc
+name: VLC
+vendor: VideoLAN
+bundle_id: org.videolan.vlc
+team_id: 75GAHG3SZQ
+homepage: https://www.videolan.org/vlc/
+description: Open-source media player for most audio and video formats and network streams.
+category: media
+install:
+  format: dmg
+  download: https://get.videolan.org/vlc/*/macosx/vlc-*-universal.dmg
+  version_from:
+    type: page
+    url: https://www.videolan.org/vlc/
+  blocking:
+    - org.videolan.vlc
+  self_updates: true
+  app: VLC.app
+uninstall:
+  quit:
+    - org.videolan.vlc
+  remove:
+    - /Applications/VLC.app
+  remove_user_data:
+    - ~/Library/Application Support/org.videolan.vlc
+    - ~/Library/Application Support/VLC
+    - ~/Library/Caches/org.videolan.vlc
+    - ~/Library/HTTPStorages/org.videolan.vlc
+    - ~/Library/Preferences/org.videolan.vlc
+    - ~/Library/Preferences/org.videolan.vlc.plist
+    - ~/Library/Saved Application State/org.videolan.vlc.savedState
+aliases: []
+sources:
+  installomator: vlc
+  homebrew: vlc

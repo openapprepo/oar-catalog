@@ -1,0 +1,528 @@
+// Step 2 of the CI pipeline: checks recipes against the real downloads, on a throwaway macOS runner.
+//
+// For every recipe given:
+//   1. resolve the latest version and download URL through version_from (download, github, json, sparkle, redirect, page,
+//      catalog), the same way a reader on a Mac does;
+//   2. download it from the vendor and compute the SHA-256;
+//   3. open it (dmg, zip, pkg) and check the app: bundle ID, version, Developer ID signature with the recipe's Team ID,
+//      and notarisation by Apple;
+//   4. with --install: install it, check what landed on disk, uninstall it with exactly the recipe's paths and check
+//      it is gone. Package receipts and launchd jobs the install added must be in the recipe.
+// Hard failures (wrong Team ID, wrong bundle ID, not notarised, install fails) fail the run. Things a person must look
+// at (new recipe, changed install data, a download domain that does not match the homepage, a Team ID that differs
+// from Installomator's label) are flags: the workflow labels the pull request "needs review".
+//
+// Usage: node tools/verify.ts [--base <git ref>] [--install] [--report report.md] [--json report.json] <recipe id>...
+// --install changes the machine (sudo); only use it on a throwaway runner.
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createWriteStream, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { parse } from "yaml";
+import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const MAX_DOWNLOAD = 2 * 1024 * 1024 * 1024;
+
+export interface Result {
+  id: string;
+  version: string | null;
+  url: string | null;
+  sha256: string | null;
+  /** Bytes downloaded; the SHA-256 is of exactly these. */
+  size: number | null;
+  /** The version the app itself says (Info.plist, version_key). */
+  appVersion: string | null;
+  install: "passed" | "failed" | "skipped" | "not run";
+  failures: string[];
+  flags: string[];
+  notes: string[];
+}
+
+const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; ok?: boolean } = {}): string => {
+  const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
+  try {
+    return execFileSync(c, a, { encoding: "utf8", input: o.input, stdio: ["pipe", "pipe", "pipe"], timeout: 15 * 60_000, maxBuffer: 64 * 1024 * 1024 });
+  } catch (e) {
+    if (o.ok) return `${(e as { stdout?: string }).stdout ?? ""}${(e as { stderr?: string }).stderr ?? ""}`;
+    throw new Error(`${basename(cmd)} ${a.join(" ")}: ${((e as { stderr?: string }).stderr ?? (e as Error).message).trim().split("\n").slice(-3).join(" ")}`);
+  }
+};
+
+/** codesign and spctl write their details to stderr, also on success. */
+const both = (cmd: string, args: string[]) => {
+  try {
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', cmd, ...args], { encoding: "utf8", timeout: 5 * 60_000 });
+  } catch (e) {
+    return String((e as { stdout?: string }).stdout ?? "");
+  }
+};
+
+/** "a.b.example.com" -> "example.com"; good enough to compare a download host with the homepage. */
+export function siteOf(host: string): string {
+  return host.toLowerCase().split(".").slice(-2).join(".");
+}
+
+/** Value at a path like "releases[0].updateTo.url". */
+export function jsonPath(doc: unknown, path: string): unknown {
+  let cur: unknown = doc;
+  for (const part of path.split(".")) {
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?$/.exec(part);
+    if (!m || cur === null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[m[1]!];
+    if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+  }
+  return cur;
+}
+
+/**
+ * Where a URL ends up, for version_from redirect: a HEAD as the app does on a Mac, or for a server that refuses HEAD a
+ * GET whose body is never read.
+ */
+async function finalUrl(url: string): Promise<string> {
+  const ask = (method: string) => fetch(url, { method, headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(30_000) });
+  let res = await ask("HEAD");
+  if (!res.ok) {
+    res = await ask("GET");
+    await res.body?.cancel();
+  }
+  if (!res.ok) throw new Error(`redirect: HTTP ${res.status}`);
+  if (!res.url.startsWith("https://")) throw new Error("redirect: ends at a non-https URL");
+  return res.url;
+}
+
+/** The latest version (when the source says it) and download URL, from version_from. */
+async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null }> {
+  const vf = r.install.version_from;
+  if (vf === "download") return { url: r.install.download!, version: null };
+  // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
+  if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r)), version: null };
+  // The version comes from versions.json, which tools/versions.ts makes from this very check: nothing to compare with.
+  if (vf.type === "catalog") return { url: r.install.download!, version: null };
+  if (vf.type === "redirect") {
+    const end = await finalUrl(r.install.download!);
+    const version = versionInFileName(end);
+    if (!version) throw new Error(`redirect: no version in the file name of ${end}`);
+    return { url: r.install.download!, version };
+  }
+  if (vf.type === "github") {
+    // As the app does on a Mac: the redirect of releases/latest, never GitHub's API (60 requests per hour without a login).
+    const res = await fetch(`https://github.com/${vf.repo}/releases/latest`, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(30_000) });
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status > 399 || !location) throw new Error(`GitHub releases of ${vf.repo}: HTTP ${res.status}`);
+    return githubRelease(location, vf.repo, vf.asset);
+  }
+  if (vf.type === "json") {
+    const res = await fetch(vf.url);
+    if (!res.ok) throw new Error(`version feed: HTTP ${res.status}`);
+    const doc = await res.json();
+    const version = jsonPath(doc, vf.version);
+    // Without a download path the feed only gives the version; then a feed without one is of no use at all.
+    if (vf.download === undefined) {
+      if (typeof version !== "string" || !version) throw new Error(`version feed: no version at ${vf.version}`);
+      return { url: r.install.download!, version };
+    }
+    const url = jsonPath(doc, vf.download);
+    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
+    return { url, version: typeof version === "string" ? version : null };
+  }
+  const res = await fetch(vf.feed);
+  if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
+  const xml = await res.text();
+  // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
+  if (r.install.download !== undefined) {
+    const read = vf.version ?? "shortVersionString";
+    const version = appcastVersion(xml, read);
+    if (!version) throw new Error(`appcast: no sparkle:${read} in the first item`);
+    return { url: r.install.download, version };
+  }
+  return parseAppcast(xml);
+}
+
+/** A version as the Mac accepts one from a feed ; the same set as versions.json. */
+const FEED_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
+
+/**
+ * Download URL and version of the first item in a Sparkle appcast. Values are read as XML says them: an attribute in
+ * double or single quotes with its entities decoded, an element's text trimmed or a CDATA section as it stands. Only
+ * then are they checked, as strictly as on the Mac: an https URL of at most 2000 characters in APPCAST_URL_SHAPE, and
+ * a version from the fixed character set. A reader on the Mac must read an appcast by the same rules.
+ */
+export function parseAppcast(xml: string): { url: string; version: string | null } {
+  const item = /<item>([\s\S]*?)<\/item>/.exec(xml)?.[1] ?? "";
+  const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
+  const url = raw === undefined ? undefined : xmlText(raw);
+  if (!url || !httpsUrl(url)) throw new Error("appcast: no https enclosure in the first item");
+  return { url, version: appcastVersion(xml, "shortVersionString") };
+}
+
+/**
+ * The version of the first item of a Sparkle appcast, from the attribute or element `read` names, read as XML says it
+ * and checked like every version; null when the item names none. A reader on the Mac reads it the same way.
+ */
+export function appcastVersion(xml: string, read: "shortVersionString" | "version"): string | null {
+  const item = /<item>([\s\S]*?)<\/item>/.exec(xml)?.[1] ?? "";
+  const attr = new RegExp(`\\ssparkle:${read}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(item)?.[2];
+  const version = attr !== undefined ? xmlText(attr) : element(new RegExp(`<sparkle:${read}>([\\s\\S]*?)<\\/sparkle:${read}>`).exec(item)?.[1]);
+  return version !== null && FEED_VERSION_RE.test(version) ? version : null;
+}
+
+function element(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const cdata = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(raw);
+  if (cdata) return cdata[1];
+  return raw.includes("<") ? null : xmlText(raw).trim();
+}
+
+/**
+ * The shape an appcast's download URL must have after decoding, the same shape a reader on the Mac accepts: https,
+ * a plain host name, no user, port or fragment, and only the ASCII characters RFC 3986 allows in a path and query.
+ * Within it Node and Foundation read a URL alike; outside it one would re-encode or refuse what the other takes.
+ */
+const APPCAST_URL_SHAPE = /^https:\/\/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?(\?[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*)?$/;
+
+function httpsUrl(s: string): boolean {
+  if (s.length > 2000 || !APPCAST_URL_SHAPE.test(s) || /%(?![0-9A-Fa-f]{2})/.test(s)) return false;
+  try {
+    return new URL(s).hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Text with the entities XML defines decoded in one pass ("&amp;lt;" is "&lt;", never "<"). A bare "&", an entity XML
+ * does not define, or a numeric reference to NUL, a surrogate or past Unicode stays as it stands.
+ */
+export function xmlText(s: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return s.replace(/&(amp|lt|gt|quot|apos|#[0-9]{1,7}|#x[0-9A-Fa-f]{1,6});/g, (whole, name: string) => {
+    if (name in named) return named[name];
+    const code = name.startsWith("#x") ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+    if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return whole;
+    return String.fromCodePoint(code);
+  });
+}
+
+export async function download(url: string, to: string): Promise<{ sha256: string; size: number; finalUrl: string }> {
+  const res = await fetch(url, { headers: { "User-Agent": "oar-catalog-verify" } });
+  if (!res.ok || !res.body) throw new Error(`download: HTTP ${res.status}`);
+  if (!res.url.startsWith("https://")) throw new Error(`download redirected to a non-https URL`);
+  const hash = createHash("sha256");
+  let size = 0;
+  const counted = Readable.fromWeb(res.body as import("node:stream/web").ReadableStream).map((chunk: Buffer) => {
+    size += chunk.length;
+    if (size > MAX_DOWNLOAD) throw new Error("download larger than 2 GB");
+    hash.update(chunk);
+    return chunk;
+  });
+  await pipeline(counted, createWriteStream(to));
+  return { sha256: hash.digest("hex"), size, finalUrl: res.url };
+}
+
+interface Signed {
+  team: string | null;
+  authority: string | null;
+  valid: boolean;
+  notarized: boolean;
+  /** What spctl said, for the report when notarisation is not accepted. */
+  gatekeeper: string;
+  detail?: string;
+  strict?: string | null;
+}
+
+function appSignature(app: string): Signed {
+  const d = both("/usr/bin/codesign", ["-dv", "--verbose=2", app]);
+  // The hard check is what macOS itself enforces. --strict also refuses things that do not break the seal, such as
+  // Finder information on a file inside the bundle (Google Chrome has that); a strict failure is shown to a person.
+  const ok = (out: string) => /valid on disk/.test(out) && /satisfies its Designated Requirement/.test(out);
+  const verifyOut = both("/usr/bin/codesign", ["--verify", "--deep", "--verbose=1", app]).trim();
+  const strictOut = both("/usr/bin/codesign", ["--verify", "--deep", "--strict", "--verbose=1", app]).trim();
+  const valid = ok(verifyOut);
+  const spctl = both("/usr/sbin/spctl", ["--assess", "--type", "execute", "-vv", app]);
+  return {
+    team: /TeamIdentifier=([A-Z0-9]{10})/.exec(d)?.[1] ?? null,
+    authority: /Authority=(Developer ID Application: [^\n]+)/.exec(d)?.[1] ?? null,
+    valid,
+    notarized: /accepted/.test(spctl) && /Notarized Developer ID/.test(spctl),
+    gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
+    strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
+  };
+}
+
+function pkgSignature(pkg: string): Signed {
+  const out = both("/usr/sbin/pkgutil", ["--check-signature", pkg]);
+  const spctl = both("/usr/sbin/spctl", ["--assess", "--type", "install", "-vv", pkg]);
+  const cert = /Developer ID Installer: [^\n]*\(([A-Z0-9]{10})\)/.exec(out);
+  return {
+    team: cert?.[1] ?? null,
+    authority: cert ? cert[0].trim() : null,
+    valid: /Status: signed by a (developer )?certificate issued by Apple/.test(out),
+    notarized: /Notarized Developer ID/.test(spctl) || /Notarization: trusted by the Apple notary service/.test(out),
+    gatekeeper: spctl.trim().replace(/\s+/g, " "),
+  };
+}
+
+const plistValue = (plist: string, key: string): string | null => {
+  try {
+    return execFileSync("/usr/bin/plutil", ["-extract", key, "raw", "-o", "-", plist], { encoding: "utf8" }).trim();
+  } catch {
+    return null;
+  }
+};
+
+/** Top-level .app bundles inside an expanded pkg payload. */
+function appsIn(dir: string, depth = 4): string[] {
+  if (depth < 0 || !existsSync(dir)) return [];
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const p = join(dir, e.name);
+    if (e.name.endsWith(".app")) out.push(p);
+    else out.push(...appsIn(p, depth - 1));
+  }
+  return out;
+}
+
+function checkApp(r: Recipe, app: string, res: Result, where: string): void {
+  if (!existsSync(join(app, "Contents/Info.plist"))) {
+    res.failures.push(`${where}: no app at ${app}`);
+    return;
+  }
+  const plist = join(app, "Contents/Info.plist");
+  const bundle = plistValue(plist, "CFBundleIdentifier");
+  const version = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
+  if (bundle !== r.bundle_id) res.failures.push(`${where}: bundle ID is ${bundle}, the recipe says ${r.bundle_id}`);
+  if (version && where !== "installed") {
+    // ".", "_" and "-" count as one separator, as in the app: a file name says 90.0-82050 where the app says 90.0.82050.
+    if (res.version && !sameVersion(res.version, version) && !res.notes.some((n) => n.startsWith("feed version"))) {
+      res.flags.push(`the feed says version ${res.version}, the app says ${version} (${r.version_key ?? "CFBundleShortVersionString"}); a reader would compare these`);
+      res.notes.push(`feed version ${res.version}`);
+    }
+    res.appVersion ??= version;
+  }
+  const s = appSignature(app);
+  if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
+  if (s.team !== r.team_id) res.failures.push(`${where}: signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+  if (s.valid && s.strict) res.flags.push(`${where}: the signature is valid but fails codesign --strict: ${s.strict}`);
+  if (!s.notarized) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+  if (s.authority) res.notes.push(`${where}: ${s.authority}`);
+}
+
+/** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
+export function ownPath(r: Recipe, path: string): boolean {
+  const p = path.toLowerCase();
+  const name = r.name.toLowerCase();
+  const tokens = [r.bundle_id, r.team_id, name, name.replace(/\s+/g, ""), name.split(/\s+/)[0]!, r.bundle_id.split(".").slice(-1)[0]!, r.id].map((t) => t.toLowerCase()).filter((t) => t.length >= 3);
+  return tokens.some((t) => p.includes(t));
+}
+
+const receipts = () => new Set(run("/usr/sbin/pkgutil", ["--pkgs"], { ok: true }).split("\n").filter(Boolean));
+const launchdFiles = () =>
+  new Set(["/Library/LaunchDaemons", "/Library/LaunchAgents"].flatMap((d) => (existsSync(d) ? readdirSync(d).map((f) => join(d, f)) : [])));
+
+function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Result): void {
+  const beforePkgs = receipts();
+  const beforeLaunchd = launchdFiles();
+  const target = r.uninstall?.remove?.find((p) => p.startsWith("/Applications/") && p.endsWith(".app")) ?? `/Applications/${basename(r.install.app ?? `${r.name}.app`)}`;
+  if (payload.app) run("/usr/bin/ditto", [payload.app, target], { sudo: true });
+  else if (payload.pkg) run("/usr/sbin/installer", ["-pkg", payload.pkg, "-target", "/"], { sudo: true });
+  const failuresBefore = res.failures.length;
+  checkApp(r, target, res, "installed");
+  for (const p of r.uninstall?.remove ?? []) {
+    if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);
+  }
+  for (const p of [...receipts()].filter((p) => !beforePkgs.has(p))) {
+    if (!(r.uninstall?.pkgutil ?? []).includes(p)) res.flags.push(`the install added package receipt ${p}, which is not in uninstall.pkgutil`);
+  }
+  for (const f of [...launchdFiles()].filter((f) => !beforeLaunchd.has(f))) {
+    const label = plistValue(f, "Label") ?? basename(f, ".plist");
+    if (!(r.uninstall?.launchd ?? []).includes(label)) res.flags.push(`the install added launchd job ${label}, which is not in uninstall.launchd`);
+  }
+  // Uninstall with exactly the recipe's data.
+  for (const label of r.uninstall?.launchd ?? []) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
+  for (const id of r.uninstall?.quit ?? []) run("/usr/bin/osascript", ["-e", `tell application id "${id}" to quit`], { ok: true });
+  for (const p of r.uninstall?.remove ?? []) run("/bin/rm", ["-rf", p], { sudo: true });
+  for (const id of r.uninstall?.pkgutil ?? []) run("/usr/sbin/pkgutil", ["--forget", id], { sudo: true, ok: true });
+  for (const p of [target, ...(r.uninstall?.remove ?? [])]) if (existsSync(p)) res.failures.push(`uninstall: ${p} is still there`);
+  res.install = res.failures.length > failuresBefore ? "failed" : "passed";
+  res.notes.push(`install test: installed to ${target} and removed again`);
+}
+
+/** The Installomator label's expected Team ID, read as text from the Installomator repository. */
+async function labelTeam(label: string): Promise<string | null> {
+  const res = await fetch(`https://raw.githubusercontent.com/Installomator/Installomator/main/fragments/labels/${encodeURIComponent(label)}.sh`);
+  if (!res.ok) return null;
+  return /^\s*expectedTeamID="([A-Z0-9]{10})"/m.exec(await res.text())?.[1] ?? null;
+}
+
+function baseRecipe(base: string | null, id: string): Recipe | null {
+  if (!base) return null;
+  try {
+    const text = execFileSync("/usr/bin/git", ["-C", ROOT, "show", `${base}:recipes/${id}.yaml`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return parse(text) as Recipe;
+  } catch {
+    return null;
+  }
+}
+
+export async function verify(id: string, o: { base: string | null; install: boolean }): Promise<Result> {
+  let r: Recipe;
+  try {
+    r = checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
+  } catch (e) {
+    return { id, version: null, url: null, sha256: null, size: null, appVersion: null, install: o.install ? "skipped" : "not run", failures: [(e as Error).message], flags: [], notes: [] };
+  }
+  return verifyRecipe(r, o);
+}
+
+/** Checks a recipe object against the real download. The draft runner uses this for a draft that still has REVIEW fields. */
+export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string }): Promise<Result> {
+  const id = r.id;
+  const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, install: "not run", failures: [], flags: [], notes: [] };
+  const work = mkdtempSync(join(tmpdir(), `verify-${id}-`));
+  let mounted: string | null = null;
+  try {
+    const old = baseRecipe(o.base, id);
+    if (o.base && !old) res.flags.push("new recipe");
+    if (old) {
+      const changed = (["bundle_id", "team_id", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
+    }
+
+    const { url, version } = await resolveDownload(r, o.link);
+    res.version = version;
+    const file = join(work, `download.${r.install.format}`);
+    const d = await download(url, file);
+    res.url = d.finalUrl;
+    res.sha256 = d.sha256;
+    res.size = d.size;
+    const host = new URL(d.finalUrl).hostname;
+    const github = typeof r.install.version_from === "object" && r.install.version_from.type === "github";
+    const githubHost = /(^|\.)github\.com$|(^|\.)githubusercontent\.com$/.test(host);
+    if (github ? !githubHost : siteOf(host) !== siteOf(new URL(r.homepage).hostname)) res.flags.push(`download comes from ${host}, the homepage is ${new URL(r.homepage).hostname}`);
+    if (old) {
+      const oldHost = old.install?.download ? new URL(old.install.download).hostname : null;
+      if (oldHost && r.install.download && oldHost !== new URL(r.install.download).hostname) res.flags.push(`new download domain: ${oldHost} -> ${new URL(r.install.download).hostname}`);
+    }
+
+    const payload: { app?: string; pkg?: string } = {};
+    if (r.install.format === "pkg") payload.pkg = file;
+    else if (r.install.format === "zip") {
+      run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
+      payload.app = join(work, "zip", r.install.app!);
+    } else {
+      mounted = join(work, "mnt");
+      run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mounted, file], { input: "Y\n" });
+      if (r.install.app) payload.app = join(mounted, r.install.app);
+      else payload.pkg = join(mounted, r.install.pkg!);
+    }
+
+    if (payload.app) checkApp(r, payload.app, res, "download");
+    if (payload.pkg) {
+      if (!existsSync(payload.pkg)) res.failures.push(`download: no package at ${r.install.pkg ?? "the download"}`);
+      else {
+        const s = pkgSignature(payload.pkg);
+        if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
+        if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+        if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        if (s.authority) res.notes.push(`download: ${s.authority}`);
+        const expanded = join(work, "pkg");
+        run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
+        const app = appsIn(expanded).find((a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier") === r.bundle_id);
+        if (!app) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
+        else checkApp(r, app, res, "package payload");
+      }
+    }
+
+    const team = /^[A-Za-z0-9._-]+$/.test(r.sources.installomator) ? await labelTeam(r.sources.installomator) : null;
+    if (!team) res.flags.push(`Installomator label ${r.sources.installomator} not found, or it has no fixed expectedTeamID`);
+    else if (team !== r.team_id) res.flags.push(`Installomator label ${r.sources.installomator} expects Team ID ${team}, the recipe says ${r.team_id}`);
+
+    for (const p of [...(r.uninstall?.remove ?? []), ...(r.uninstall?.remove_user_data ?? [])]) {
+      if (!ownPath(r, p)) res.flags.push(`uninstall path does not look like this app's own: ${p}`);
+    }
+
+    if (o.install) {
+      if (res.failures.length === 0) installTest(r, payload, res);
+      else res.install = "skipped";
+    }
+  } catch (e) {
+    res.failures.push((e as Error).message);
+    if (o.install && res.install === "not run") res.install = "failed";
+  } finally {
+    if (mounted) run("/usr/bin/hdiutil", ["detach", "-force", mounted], { ok: true });
+    rmSync(work, { recursive: true, force: true });
+  }
+  return res;
+}
+
+export function report(results: Result[], o: { install: boolean; system: string }): string {
+  const icon = (r: Result) => (r.failures.length ? "❌" : r.flags.length ? "⚠️" : "✅");
+  const lines = [
+    "## Recipe check",
+    "",
+    `Downloaded from the vendor and checked on ${o.system}.${o.install ? " Install and uninstall test only for recipes without failures." : ""}`,
+    "",
+    "| | Recipe | Version | Download | SHA-256 | Install test |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...results.map((r) => `| ${icon(r)} | \`${r.id}\` | ${r.appVersion ?? r.version ?? "?"} | ${r.url ? new URL(r.url).hostname : "?"} | \`${r.sha256?.slice(0, 12) ?? "?"}\` | ${r.install} |`),
+    "",
+  ];
+  for (const r of results) {
+    if (!r.failures.length && !r.flags.length) continue;
+    lines.push(`### ${icon(r)} \`${r.id}\``, "");
+    for (const f of r.failures) lines.push(`- **Fails:** ${f}`);
+    for (const f of r.flags) lines.push(`- **Needs a person:** ${f}`);
+    for (const n of r.notes) lines.push(`- ${n}`);
+    lines.push("");
+  }
+  const failed = results.some((r) => r.failures.length);
+  const flagged = results.some((r) => r.flags.length);
+  if (failed) lines.push("Fix the points marked ❌ first; the check fails until they are solved.");
+  if (flagged) lines.push("A person has to look at the points marked ⚠️ before this can be merged.");
+  if (!failed && !flagged) lines.push("Nothing for a person to look at.");
+  return lines.join("\n") + "\n";
+}
+
+async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+  let base: string | null = null;
+  let install = false;
+  let md: string | null = null;
+  let json: string | null = null;
+  const ids: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === "--base") base = argv[++i] ?? null;
+    else if (a === "--install") install = true;
+    else if (a === "--report") md = argv[++i] ?? null;
+    else if (a === "--json") json = argv[++i] ?? null;
+    else ids.push(a);
+  }
+  if (ids.length === 0) {
+    console.log("no recipes to check");
+    return;
+  }
+  const results: Result[] = [];
+  for (const id of ids) {
+    console.log(`::group::${id}`);
+    const r = await verify(id, { base, install });
+    console.log(JSON.stringify(r, null, 2));
+    console.log("::endgroup::");
+    results.push(r);
+  }
+  console.log(`Gatekeeper: ${both("/usr/sbin/spctl", ["--status"]).trim()}`);
+  const system = `macOS ${run("/usr/bin/sw_vers", ["-productVersion"], { ok: true }).trim()} (${run("/usr/bin/uname", ["-m"], { ok: true }).trim()})`;
+  const text = report(results, { install, system });
+  console.log(text);
+  if (md) writeFileSync(md, text);
+  if (json) writeFileSync(json, JSON.stringify({ results, flagged: results.some((r) => r.flags.length), failed: results.some((r) => r.failures.length) }, null, 2));
+  if (results.some((r) => r.failures.length)) process.exitCode = 1;
+}
+
+if (import.meta.main) await main();

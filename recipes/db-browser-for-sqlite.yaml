@@ -1,0 +1,30 @@
+id: db-browser-for-sqlite
+name: DB Browser for SQLite
+vendor: Justin Clift
+bundle_id: net.sourceforge.sqlitebrowser
+team_id: C34AV33YLK
+homepage: https://sqlitebrowser.org/
+description: Visual tool to create, browse and edit SQLite database files and run SQL queries on them.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: sqlitebrowser/sqlitebrowser
+    asset: "DB.Browser.for.SQLite-v*.dmg"
+  blocking:
+    - net.sourceforge.sqlitebrowser
+  app: DB Browser for SQLite.app
+uninstall:
+  quit:
+    - net.sourceforge.sqlitebrowser
+  remove:
+    - /Applications/DB Browser for SQLite.app
+  remove_user_data:
+    - ~/Library/Preferences/com.sqlitebrowser.sqlitebrowser.plist
+    - ~/Library/Preferences/net.sourceforge.sqlitebrowser.plist
+    - ~/Library/Saved Application State/net.sourceforge.sqlitebrowser.savedState
+aliases: []
+sources:
+  installomator: sqlitebrowser
+  homebrew: db-browser-for-sqlite

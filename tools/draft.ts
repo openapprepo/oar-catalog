@@ -1,0 +1,307 @@
+// macOS runner for an app request: drafts a recipe from the real download, then checks it like the recipe check does.
+//
+//   1. download the URL from the request and open it (dmg, zip or pkg);
+//   2. read the app itself: bundle ID, version, Developer ID Team ID and vendor, and the icon;
+//   3. add what the Installomator label and the Homebrew cask know (the same draft logic as tools/import-local.ts);
+//   4. run tools/verify.ts on the draft, with the install and uninstall test.
+// Writes <out>/recipes/<id>.yaml, <out>/icons/<id>-512.png and -128.png, <out>/draft.json and <out>/report.md.
+// Whatever the sources do not settle stays REVIEW, so the pull request cannot be merged before a person finishes it.
+//
+// Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { stringify } from "yaml";
+import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
+import { parseRequest } from "./precheck.ts";
+import type { Recipe } from "./recipe.ts";
+import { download, report, siteOf, verifyRecipe, type Result } from "./verify.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const REVIEW = "REVIEW";
+type Json = Record<string, unknown>;
+
+const sh = (cmd: string, args: string[]) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], input: "Y\n", timeout: 10 * 60_000 });
+const both = (cmd: string, args: string[]) => {
+  try {
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', cmd, ...args], { encoding: "utf8" });
+  } catch (e) {
+    return String((e as { stdout?: string }).stdout ?? "");
+  }
+};
+const plist = (app: string, key: string): string | null => {
+  try {
+    return execFileSync("/usr/bin/plutil", ["-extract", key, "raw", "-o", "-", join(app, "Contents/Info.plist")], { encoding: "utf8" }).trim();
+  } catch {
+    return null;
+  }
+};
+const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".")) : []);
+
+/** The format from the file's first bytes; a dmg has no magic at the start, hdiutil decides. */
+function formatOf(file: string): "dmg" | "pkg" | "zip" {
+  const head = readFileSync(file).subarray(0, 4).toString("latin1");
+  return head === "PK\u0003\u0004" ? "zip" : head === "xar!" ? "pkg" : "dmg";
+}
+
+interface Found {
+  format: "dmg" | "pkg" | "zip";
+  /** Path of the app to read (inside the opened download). */
+  app: string;
+  /** install.app or install.pkg, relative to the dmg or zip root. */
+  inner: { app?: string; pkg?: string };
+  /** The app's file name once installed. */
+  appFile: string;
+}
+
+function open(file: string, work: string): { found: Found; detach: () => void } {
+  const format = formatOf(file);
+  let detach = () => {};
+  const pkgApp = (pkg: string): string => {
+    const out = join(work, "pkg");
+    sh("/usr/sbin/pkgutil", ["--expand-full", pkg, out]);
+    const apps: string[] = [];
+    const walk = (d: string, depth: number) => {
+      if (depth < 0) return;
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        if (!e.isDirectory()) continue;
+        if (e.name.endsWith(".app")) apps.push(join(d, e.name));
+        else walk(join(d, e.name), depth - 1);
+      }
+    };
+    walk(out, 4);
+    const app = apps.find((a) => existsSync(join(a, "Contents/Info.plist")));
+    if (!app) throw new Error("no app found in the package payload");
+    return app;
+  };
+  if (format === "zip") {
+    const dir = join(work, "zip");
+    sh("/usr/bin/ditto", ["-x", "-k", file, dir]);
+    const top = entries(dir, ".app");
+    const nested = top.length ? [] : readdirSync(dir).flatMap((d) => entries(join(dir, d), ".app").map((a) => `${d}/${a}`));
+    const inner = top[0] ?? nested[0];
+    if (!inner) throw new Error("no .app in the zip");
+    return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner) }, detach };
+  }
+  if (format === "pkg") {
+    const app = pkgApp(file);
+    return { found: { format, app, inner: {}, appFile: basename(app) }, detach };
+  }
+  const mnt = join(work, "mnt");
+  sh("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, file]);
+  detach = () => void both("/usr/bin/hdiutil", ["detach", "-force", mnt]);
+  const app = entries(mnt, ".app")[0];
+  if (app) return { found: { format, app: join(mnt, app), inner: { app }, appFile: app }, detach };
+  const pkg = entries(mnt, ".pkg")[0];
+  if (!pkg) throw new Error("no .app or .pkg at the top of the disk image");
+  const inside = pkgApp(join(mnt, pkg));
+  return { found: { format, app: inside, inner: { pkg }, appFile: basename(inside) }, detach };
+}
+
+/** -1, 0 or 1 for dotted versions such as 2.8.0 and 2.10; non-numeric parts are ignored. */
+export function compareVersions(a: string, b: string): number {
+  const x = a.split(/[^0-9]+/).filter(Boolean).map(Number);
+  const y = b.split(/[^0-9]+/).filter(Boolean).map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return Math.sign(d);
+  }
+  return 0;
+}
+
+/**
+ * The Sparkle feed the app names in its Info.plist (SUFeedURL), when it can serve as version_from: https, no user name or
+ * password, and on the same site as the download or the homepage. A feed elsewhere is only mentioned for review.
+ */
+export function sparkleFeed(feed: string | null, download: string, homepage: string): { feed: string | null; note: string | null } {
+  if (!feed) return { feed: null, note: null };
+  let u: URL;
+  try {
+    u = new URL(feed);
+  } catch {
+    return { feed: null, note: `the app's Sparkle feed (SUFeedURL) is not a URL: ${feed.slice(0, 100)}` };
+  }
+  if (u.protocol !== "https:" || u.username || u.password) return { feed: null, note: `the app's Sparkle feed is not plain https: ${feed}` };
+  const site = siteOf(u.hostname);
+  if (site !== siteOf(new URL(download).hostname) && site !== siteOf(new URL(homepage).hostname)) {
+    return { feed: null, note: `the app's Sparkle feed ${feed} is not on the site of the download or the homepage; check who runs it before using it` };
+  }
+  return { feed, note: null };
+}
+
+/** Where new versions will be found (through version_from), in words for the pull request. */
+export function versionSource(vf: unknown, download: string | undefined, origin: string): string {
+  if (vf === "download") return `the download URL ${download}, which must always serve the latest version (${origin})`;
+  if (vf && typeof vf === "object") {
+    const v = vf as Record<string, string>;
+    if (v.type === "github") return `the latest GitHub release of ${v.repo}, file \`${v.asset}\` (${origin})`;
+    if (v.type === "json") return `the vendor's JSON feed ${v.url}, version at \`${v.version}\` (${origin})`;
+    if (v.type === "redirect") return `the file name that the download URL ${download} redirects to (${origin})`;
+    if (v.type === "catalog") return `versions.json, where this repository's CI publishes the version it reads from the download ${download} (${origin})`;
+    if (v.type === "sparkle") return `the vendor's Sparkle appcast ${v.feed} (${origin})`;
+  }
+  return "not settled: no source knows a feed, and the requested link serves one fixed version";
+}
+
+export interface Draft {
+  id: string;
+  name: string;
+  ok: boolean;
+  error: string | null;
+  review: string[];
+  label: string | null;
+  cask: string | null;
+  result: Result | null;
+  /** Where new versions come from, for the pull request text. */
+  versionSource: string | null;
+  /** The version of the app behind the requested link. */
+  requestedVersion: string | null;
+}
+
+async function draft(body: string, o: { labels: string; out: string; install: boolean; selfTest: boolean }): Promise<Draft> {
+  const req = parseRequest(body);
+  const work = mkdtempSync(join(tmpdir(), "draft-"));
+  const d: Draft = { id: recipeId(req.name), name: req.name, ok: false, error: null, review: [], label: null, cask: null, result: null, versionSource: null, requestedVersion: null };
+  let detach = () => {};
+  try {
+    const file = join(work, "download");
+    await download(req.download, file);
+    const opened = open(file, work);
+    detach = opened.detach;
+    const f = opened.found;
+
+    const bundleId = plist(f.app, "CFBundleIdentifier");
+    const version = plist(f.app, "CFBundleShortVersionString");
+    const sig = both("/usr/bin/codesign", ["-dv", "--verbose=2", f.app]);
+    const team = /TeamIdentifier=([A-Z0-9]{10})/.exec(sig)?.[1] ?? null;
+    const vendor = /Authority=Developer ID Application: (.+) \([A-Z0-9]{10}\)/.exec(sig)?.[1] ?? null;
+    if (!bundleId) throw new Error("the app has no bundle ID");
+    if (!team || !vendor) throw new Error("the app is not signed with a Developer ID");
+    if (req.team && req.team !== team) throw new Error(`the request says Team ID ${req.team}, the app is signed by ${team}`);
+
+    // The app's own file name is the truth for matching sources; the request's name is what people call it.
+    const appName = basename(f.appFile, ".app");
+    const name = appName;
+    const id = recipeId(name);
+    d.id = id;
+    d.name = name;
+    if (!o.selfTest && existsSync(join(ROOT, "recipes", `${id}.yaml`))) throw new Error(`recipes/${id}.yaml already exists`);
+    if (appName.toLowerCase() !== req.name.toLowerCase()) d.review.push(`name: the request says ${req.name}, the app is called ${appName}`);
+
+    const labels = readLabels(o.labels).get(`${appName}\u0000${team}`) ?? [];
+    const label: LabelInfo | null = [...labels].sort((x, y) => Number(!!y.downloadURL) - Number(!!x.downloadURL) || x.names[0]!.length - y.names[0]!.length)[0] ?? null;
+    const res = await fetch("https://formulae.brew.sh/api/cask.json", { signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    const casks = res?.ok ? ((await res.json()) as Json[]) : null;
+    const cask = findCask(casks, id, f.appFile);
+    d.label = label?.names[0] ?? null;
+    d.cask = typeof cask?.token === "string" ? cask.token : null;
+
+    const none: LabelInfo = { names: [REVIEW], type: null, downloadURL: null, pkgName: null, versionKey: null };
+    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? REVIEW, cask });
+    d.review.push(...review);
+    if (!label) d.review.push("sources.installomator: there is no Installomator label for this app and Team ID; every recipe names one, so a person has to decide");
+
+    // What the download showed beats what the sources guessed.
+    const install = recipe.install as Json;
+    d.requestedVersion = version;
+    let origin = install.version_from === REVIEW ? "" : label?.downloadURL && install.version_from === "download" ? `from the Installomator label ${d.label}` : `from the Homebrew cask ${d.cask}`;
+    install.format = f.format;
+    delete install.app;
+    delete install.pkg;
+    if (f.inner.app) install.app = f.inner.app;
+    if (f.inner.pkg) install.pkg = f.inner.pkg;
+    // The vendor's own Sparkle feed, named by the app itself, beats a moving "latest" link and a guess.
+    const sparkle = sparkleFeed(plist(f.app, "SUFeedURL"), req.download, req.homepage);
+    if (sparkle.note) d.review.push(`version_from: ${sparkle.note}`);
+    if (sparkle.feed && (install.version_from === REVIEW || install.version_from === "download")) {
+      install.version_from = { type: "sparkle", feed: sparkle.feed };
+      delete install.download;
+      origin = "named by the app itself (SUFeedURL in its Info.plist)";
+      d.review.push(`version_from: the Sparkle feed ${sparkle.feed} comes from the app's Info.plist; check that it lists the newest version first`);
+    } else if (sparkle.feed) {
+      d.review.push(`version_from: the app also names a Sparkle feed (${sparkle.feed}); consider it if the current source is unreliable`);
+    }
+    if (install.version_from === REVIEW) {
+      if (version && req.download.includes(version)) {
+        d.review.push(`version_from: the download URL contains the version (${version}), so it is not a latest link; find the vendor's feed`);
+      } else {
+        install.version_from = "download";
+        install.download = req.download;
+        origin = "the link from the request";
+        d.review.push("version_from: download assumes the requested URL always serves the latest version and gives no version; check it, and prefer a source that says the version (see the README)");
+      }
+    } else if (install.version_from === "download" && install.download !== req.download) {
+      d.review.push(`install.download: the Installomator label's URL (${install.download}) differs from the requested one (${req.download})`);
+    }
+    if (recipe.homepage === REVIEW) recipe.homepage = req.homepage;
+    const uninstall = recipe.uninstall as Json;
+    uninstall.remove = [...new Set([`/Applications/${f.appFile}`, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === `/Applications/${f.appFile}`)])];
+
+    d.versionSource = versionSource(install.version_from, install.download as string | undefined, origin);
+    mkdirSync(join(o.out, "recipes"), { recursive: true });
+    mkdirSync(join(o.out, "icons"), { recursive: true });
+    const head = [
+      `# Draft from an app request: the download, Installomator label ${d.label ?? "(none)"} and Homebrew cask ${d.cask ?? "(none)"}. Check before merging:`,
+      ...d.review.map((r) => `#   - ${r}`),
+    ];
+    writeFileSync(join(o.out, "recipes", `${id}.yaml`), head.join("\n") + "\n" + stringify(recipe, { lineWidth: 0, aliasDuplicateObjects: false }));
+    execFileSync("/usr/bin/swift", [join(ROOT, "tools/icon.swift"), f.app, join(o.out, "icons", id)], { stdio: "inherit" });
+    detach();
+    detach = () => {};
+
+    // Check the draft like any recipe. REVIEW fields that the check does not use get a placeholder here only.
+    const check = structuredClone(recipe) as unknown as Recipe;
+    if ((check.install.version_from as unknown) === REVIEW) {
+      check.install.version_from = "download";
+      check.install.download = req.download;
+    }
+    const result = await verifyRecipe(check, { base: null, install: o.install });
+    result.flags.unshift("new recipe, drafted from an app request");
+    // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
+    // version people asked for? An older version means the feed is probably not the right one.
+    if (recipe.install && (recipe.install as Json).version_from === REVIEW) {
+      result.notes.push("new versions: not checked, because version_from is not settled");
+    } else {
+      result.notes.push(`new versions: checked through ${d.versionSource}, not through the requested link`);
+      const feed = result.appVersion;
+      if (feed && version && compareVersions(feed, version) < 0) {
+        result.flags.push(`version_from finds ${feed}, older than the ${version} behind the requested link; it is probably not the right feed`);
+      } else if (feed && version) {
+        result.notes.push(`version_from finds ${feed}; the requested link has ${version}`);
+      } else {
+        result.flags.push("version_from gave no version to compare with the requested link");
+      }
+    }
+    d.result = result;
+    d.ok = result.failures.length === 0;
+  } catch (e) {
+    d.error = (e as Error).message;
+  } finally {
+    detach();
+    rmSync(work, { recursive: true, force: true });
+  }
+  return d;
+}
+
+async function main(): Promise<void> {
+  const a = process.argv.slice(2);
+  const arg = (k: string) => {
+    const i = a.indexOf(k);
+    return i >= 0 ? a[i + 1] : undefined;
+  };
+  const out = arg("--out")!;
+  const install = a.includes("--install");
+  mkdirSync(out, { recursive: true });
+  const d = await draft(readFileSync(arg("--body-file")!, "utf8"), { labels: arg("--labels")!, out, install, selfTest: a.includes("--self-test") });
+  console.log(JSON.stringify(d, null, 2));
+  const system = `macOS ${both("/usr/bin/sw_vers", ["-productVersion"]).trim()} (${both("/usr/bin/uname", ["-m"]).trim()})`;
+  const md = d.result
+    ? report([d.result], { install, system })
+    : `## Recipe check\n\nNo draft: ${d.error}\n`;
+  writeFileSync(join(out, "report.md"), md);
+  writeFileSync(join(out, "draft.json"), JSON.stringify(d, null, 2));
+  if (!d.ok) process.exitCode = 1;
+}
+
+if (import.meta.main) await main();

@@ -1,0 +1,37 @@
+id: claude
+name: Claude
+vendor: Anthropic PBC
+bundle_id: com.anthropic.claudefordesktop
+team_id: Q6L2SF6YDW
+homepage: https://claude.com/download
+description: Desktop app for Anthropic's Claude AI assistant.
+category: productivity
+
+install:
+  format: zip
+  app: Claude.app
+  version_from:
+    type: json
+    url: https://downloads.claude.ai/releases/darwin/universal/RELEASES.json
+    version: currentRelease
+    download: releases[0].updateTo.url
+  blocking: [com.anthropic.claudefordesktop]
+  self_updates: true
+
+uninstall:
+  quit: [com.anthropic.claudefordesktop, com.anthropic.claudefordesktop.helper]
+  remove:
+    - /Applications/Claude.app
+  remove_user_data:
+    - ~/Library/Application Support/Claude
+    - ~/Library/Caches/com.anthropic.claudefordesktop
+    - ~/Library/Caches/com.anthropic.claudefordesktop.ShipIt
+    - ~/Library/HTTPStorages/com.anthropic.claudefordesktop
+    - ~/Library/Logs/Claude
+    - ~/Library/Preferences/com.anthropic.claudefordesktop.plist
+    - ~/Library/Saved Application State/com.anthropic.claudefordesktop.savedState
+
+aliases: []
+sources:
+  installomator: claudedesktop
+  homebrew: claude

@@ -1,0 +1,31 @@
+id: monitorcontrol
+name: MonitorControl
+vendor: Istvan Toth
+bundle_id: app.monitorcontrol.MonitorControl
+team_id: 299YSU96J7
+homepage: https://github.com/MonitorControl/MonitorControl
+description: Controls the brightness and volume of external displays from the menu bar and keyboard.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MonitorControl/MonitorControl
+    asset: "MonitorControl.*.dmg"
+  blocking:
+    - app.monitorcontrol.MonitorControl
+  self_updates: true
+  app: MonitorControl.app
+uninstall:
+  quit:
+    - app.monitorcontrol.MonitorControl
+  remove:
+    - /Applications/MonitorControl.app
+  remove_user_data:
+    - ~/Library/Application Scripts/me.guillaumeb.MonitorControlHelper
+    - ~/Library/Containers/me.guillaumeb.MonitorControlHelper
+    - ~/Library/Preferences/me.guillaumeb.MonitorControl.plist
+aliases: []
+sources:
+  installomator: monitorcontrol
+  homebrew: monitorcontrol

@@ -1,0 +1,317 @@
+# The list for the bulk job (.github/workflows/bulk.yml, tools/bulk.ts): per app the three fields of the request form.
+# The Installomator labels were the starting point (an app needs a label with a fixed Team ID and a dmg, pkg or zip),
+# ranked by Homebrew cask installs over 365 days (6 December 2026); apps already in the catalog were left out.
+# The download only has to identify the app: where new versions come from is settled in the draft's review.
+# Order matters: a shard is a fixed slice of 8 rows. Add new apps at the end.
+- name: Docker
+  homepage: https://www.docker.com/products/docker-desktop
+  download: https://desktop.docker.com/mac/main/arm64/247714/Docker.dmg
+- name: Visual Studio Code
+  homepage: https://code.visualstudio.com/
+  download: https://update.code.visualstudio.com/latest/darwin-universal/stable
+- name: LibreOffice
+  homepage: https://www.libreoffice.org/
+  download: https://download.documentfoundation.org/libreoffice/stable/26.8.3/mac/aarch64/LibreOffice_26.8.3_MacOS_aarch64.dmg
+- name: ghostty
+  homepage: https://ghostty.org/
+  download: https://release.files.ghostty.org/1.4.0/Ghostty.dmg
+- name: iTerm
+  homepage: https://iterm2.com/
+  download: https://iterm2.com/downloads/stable/latest
+- name: Obsidian
+  homepage: https://obsidian.md/
+  download: https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.dmg
+- name: Firefox
+  homepage: https://www.mozilla.org/firefox/
+  download: https://download.mozilla.org/?product=firefox-latest&os=osx&lang=en-US
+- name: OrbStack
+  homepage: https://orbstack.dev/
+  download: https://orbstack.dev/download/stable/latest/arm64
+- name: Stats
+  homepage: https://github.com/exelban/stats
+  download: https://github.com/exelban/stats/releases/download/v3.1.3/Stats.dmg
+- name: Postman
+  homepage: https://www.postman.com/
+  download: https://dl.pstmn.io/download/latest/osx_arm64
+- name: ChatGPT
+  homepage: https://chatgpt.com/
+  download: https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1201.41126.zip
+- name: Blender
+  homepage: https://www.blender.org/
+  download: https://download.blender.org/release/Blender5.3/blender-5.3.0-macos-arm64.dmg
+- name: DBeaver
+  homepage: https://dbeaver.io/
+  download: https://dbeaver.io/files/dbeaver-ce-latest-macos-aarch64.dmg
+- name: Warp
+  homepage: https://www.warp.dev/terminal
+  download: https://app.warp.dev/download/brew?version=v0.2026.12.02.08.21.stable_02&package=dmg
+- name: Android Studio
+  homepage: https://developer.android.com/studio/
+  download: https://edgedl.me.gvt1.com/android/studio/install/2026.2.2.11/android-studio-rabbit2-patch3-mac_arm.dmg
+- name: Zed
+  homepage: https://zed.dev/
+  download: https://github.com/zed-industries/zed/releases/download/v1.31.0/Zed-aarch64.dmg
+- name: Grok Build
+  homepage: https://www.cursor.com/
+  download: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/darwin/arm64/Cursor-darwin-arm64.zip
+- name: Raycast
+  homepage: https://raycast.com/
+  download: https://www.raycast.com/download
+- name: VLC
+  homepage: https://www.videolan.org/vlc/
+  download: https://get.videolan.org/vlc/3.0.24/macosx/vlc-3.0.24-arm64.dmg
+- name: Discord
+  homepage: https://discord.com/
+  download: https://discordapp.com/api/download?platform=osx
+- name: OpenCode
+  homepage: https://opencode.ai/
+  download: https://opencode.ai/files/bin/2.4.5/opencode-desktop-mac-arm64.dmg
+- name: Spotify
+  homepage: https://www.spotify.com/
+  download: https://download.scdn.co/SpotifyARM64.dmg
+- name: Ollama
+  homepage: https://ollama.com/
+  download: https://github.com/ollama/ollama/releases/download/v0.40.21/Ollama-darwin.zip
+- name: BetterDisplay
+  homepage: https://betterdisplay.pro/
+  download: https://github.com/waydabber/BetterDisplay/releases/download/v5.3.3/BetterDisplay-v5.3.3.dmg
+- name: Slack
+  homepage: https://slack.com/
+  download: https://slack.com/api/desktop.latestRelease?redirect=1&variant=pkg&arch=universal
+- name: Brave Browser
+  homepage: https://brave.com/
+  download: https://updates-cdn.bravesoftware.com/sparkle/Brave-Browser/stable-arm64/200.62/Brave-Browser-arm64.dmg
+- name: WhatsApp
+  homepage: https://www.whatsapp.com/
+  download: https://web.whatsapp.com/desktop/mac_native/release/?configuration=Release
+- name: IINA
+  homepage: https://iina.io/
+  download: https://dl.iina.io/IINA.v1.5.2.dmg
+- name: UTM
+  homepage: https://mac.getutm.app/
+  download: https://github.com/utmapp/UTM/releases/download/v5.0.9-2/UTM.dmg
+- name: Antigravity
+  homepage: https://antigravity.google/product/antigravity-2
+  download: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.38.0-4725664708952064/darwin-arm/Antigravity.dmg
+- name: XQuartz
+  homepage: https://www.xquartz.org/
+  download: https://github.com/XQuartz/XQuartz/releases/download/XQuartz-2.8.6/XQuartz-2.8.6.pkg
+- name: Notion
+  homepage: https://www.notion.com/
+  download: https://www.notion.so/desktop/mac/download
+- name: Bruno
+  homepage: https://www.usebruno.com/
+  download: https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_arm64_mac.dmg
+- name: LM Studio
+  homepage: https://lmstudio.ai/
+  download: https://installers.lmstudio.ai/darwin/arm64/0.4.30-2/LM-Studio-0.4.30-2-arm64.dmg
+- name: zoom.us
+  homepage: https://www.zoom.us/
+  download: https://zoom.us/client/latest/ZoomInstallerIT.pkg
+- name: AltTab
+  homepage: https://alt-tab.app/
+  download: https://github.com/lwouis/alt-tab-macos/releases/download/v11.11.0/AltTab-11.11.0.zip
+- name: OBS
+  homepage: https://obsproject.com/
+  download: https://cdn-fastly.obsproject.com/downloads/obs-studio-33.0.3-macos-apple.dmg
+- name: draw.io
+  homepage: https://www.diagrams.net/
+  download: https://github.com/jgraph/drawio-desktop/releases/download/v32.8.0/draw.io-arm64-32.8.0.dmg
+- name: Bitwarden
+  homepage: https://bitwarden.com/
+  download: https://vault.bitwarden.com/download/?app=desktop&platform=macos
+- name: GitHub Desktop
+  homepage: https://desktop.github.com/
+  download: https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64
+- name: Karabiner-Elements
+  homepage: https://karabiner-elements.pqrs.org/
+  download: https://github.com/pqrs-org/Karabiner-Elements/releases/download/v17.0.0/Karabiner-Elements-17.0.0.dmg
+- name: Microsoft Edge
+  homepage: https://www.microsoft.com/en-us/edge?form=
+  download: https://go.microsoft.com/fwlink/?linkid=2093504
+- name: Sublime Text
+  homepage: https://www.sublimetext.com/
+  download: https://download.sublimetext.com/sublime_text_build_4215_mac.zip
+- name: Hammerspoon
+  homepage: https://www.hammerspoon.org/
+  download: https://github.com/Hammerspoon/hammerspoon/releases/download/1.1.1/Hammerspoon-1.1.1.zip
+- name: Telegram
+  homepage: https://macos.telegram.org/
+  download: https://telegram.org/dl/macos
+- name: Ice
+  homepage: https://icemenubar.app/
+  download: https://github.com/jordanbaird/ice-releases/releases/download/0.11.12/Ice.zip
+- name: Wireshark
+  homepage: https://www.wireshark.org/
+  download: https://www.wireshark.org/download/osx/all-versions/Wireshark%205.0.0.dmg
+- name: Vorssaint
+  homepage: https://github.com/vorssaint/vorssaint-utils
+  download: https://github.com/vorssaint/vorssaint-utils/releases/download/v3.4.6/Vorssaint-3.4.6.dmg
+- name: Inkscape
+  homepage: https://inkscape.org/
+  download: https://media.inkscape.org/dl/resources/file/Inkscape-1.4.4_arm64.dmg
+- name: Godot
+  homepage: https://godotengine.org/
+  download: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
+- name: LinearMouse
+  homepage: https://linearmouse.org/
+  download: https://dl.linearmouse.org/v0.13.0/LinearMouse.dmg
+- name: calibre
+  homepage: https://calibre-ebook.com/
+  download: https://calibre-ebook.com/dist/osx
+- name: AppCleaner
+  homepage: https://freemacsoft.net/appcleaner/
+  download: https://www.freemacsoft.net/downloads/AppCleaner_3.7.zip
+- name: pgAdmin 4
+  homepage: https://www.pgadmin.org/
+  download: https://ftp.postgresql.org/pub/pgadmin/pgadmin4/v9.19/macos/pgadmin4-9.19-arm64.dmg
+- name: Figma
+  homepage: https://www.figma.com/
+  download: https://desktop.figma.com/mac-arm/Figma.zip
+- name: DB Browser for SQLite
+  homepage: https://sqlitebrowser.org/
+  download: https://github.com/sqlitebrowser/sqlitebrowser/releases/download/v3.13.1/DB.Browser.for.SQLite-v3.13.1.dmg
+- name: Microsoft Teams
+  homepage: https://www.microsoft.com/en/microsoft-teams/group-chat-software/
+  download: https://statics.teams.cdn.office.net/production-osx/26304.1206.5384.1209/MicrosoftTeams.pkg
+- name: Keka
+  homepage: https://www.keka.io/
+  download: https://github.com/aonez/Keka/releases/download/v1.6.8/Keka-1.6.8.dmg
+- name: GIMP
+  homepage: https://www.gimp.org/
+  download: https://download.gimp.org/gimp/v3.2/macos/gimp-3.2.8-arm64.dmg
+- name: Adobe Acrobat Reader
+  homepage: https://www.adobe.com/acrobat/pdf-reader.html
+  download: https://ardownload2.adobe.com/pub/adobe/reader/mac/AcrobatDC/2600322110/AcroRdrDC_2600322110_MUI.dmg
+- name: Podman Desktop
+  homepage: https://podman-desktop.io/
+  download: https://github.com/containers/podman-desktop/releases/download/v1.31.0/podman-desktop-1.31.0-arm64.dmg
+- name: VSCodium
+  homepage: https://github.com/VSCodium/vscodium
+  download: https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-darwin-arm64-1.143.17232.zip
+- name: Signal
+  homepage: https://signal.org/
+  download: https://updates.signal.org/desktop/signal-desktop-mac-arm64-8.37.0.zip
+- name: Hidden Bar
+  homepage: https://github.com/consolelabs/hidden/
+  download: https://github.com/consolelabs/hidden/releases/download/v1.13.4/Hidden-Bar-v1.13.4-macos.zip
+- name: IntelliJ IDEA
+  homepage: https://www.jetbrains.com/idea/
+  download: https://download.jetbrains.com/idea/ideaIU-2026.3.1-aarch64.dmg
+- name: RustDesk
+  homepage: https://rustdesk.com/
+  download: https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64.dmg
+- name: balenaEtcher
+  homepage: https://balena.io/etcher
+  download: https://github.com/balena-io/etcher/releases/download/v2.1.9/balenaEtcher-2.1.9-arm64.dmg
+- name: Zen
+  homepage: https://zen-browser.app/
+  download: https://github.com/zen-browser/desktop/releases/latest/download/zen.macos-universal.dmg
+- name: MonitorControl
+  homepage: https://github.com/MonitorControl/MonitorControl
+  download: https://github.com/MonitorControl/MonitorControl/releases/download/v4.4.0/MonitorControl.4.4.0.dmg
+- name: MongoDB Compass
+  homepage: https://www.mongodb.com/products/compass
+  download: https://downloads.mongodb.com/compass/mongodb-compass-1.53.4-darwin-arm64.dmg
+- name: Cyberduck
+  homepage: https://cyberduck.io/
+  download: https://update.cyberduck.io/Cyberduck-9.6.0.46406.zip
+- name: Thaw
+  homepage: https://github.com/thaw-app/Thaw/
+  download: https://github.com/thaw-app/Thaw/releases/download/2.1.0/Thaw_2.1.0.zip
+- name: KeePassXC
+  homepage: https://keepassxc.org/
+  download: https://github.com/keepassxreboot/keepassxc/releases/download/2.8.0/KeePassXC-2.8.0-1-arm64.dmg
+- name: TablePlus
+  homepage: https://tableplus.com/
+  download: https://tableplus.com/release/osx/tableplus_latest
+- name: JetBrains Toolbox
+  homepage: https://www.jetbrains.com/toolbox-app/
+  download: https://download.jetbrains.com/toolbox/jetbrains-toolbox-3.10.0.90010-arm64.dmg
+- name: Unity Hub
+  homepage: https://docs.unity.com/en-us/hub
+  download: https://public-cdn.cloud.unity3d.com/hub/prod/UnityHubSetup-x64.dmg
+- name: Shottr
+  homepage: https://shottr.cc/
+  download: https://shottr.cc/dl/Shottr-1.10.0b.dmg
+- name: Rancher Desktop
+  homepage: https://rancherdesktop.io/
+  download: https://github.com/rancher-sandbox/rancher-desktop/releases/download/v1.25.0/Rancher.Desktop-1.25.0.aarch64.dmg
+- name: Gemini
+  homepage: https://gemini.google/
+  download: https://dl.google.com/release2/j33ro/release/Gemini.dmg
+- name: multipass
+  homepage: https://github.com/canonical/multipass/
+  download: https://github.com/canonical/multipass/releases/download/v1.17.2/multipass-1.17.2+mac-Darwin.pkg
+- name: TigerVNC
+  homepage: https://tigervnc.org/
+  download: https://downloads.sourceforge.net/tigervnc/TigerVNC-1.16.2.dmg
+- name: Emacs
+  homepage: https://emacsformacosx.com/
+  download: https://emacsformacosx.com/emacs-builds/Emacs-31.1-universal.dmg
+- name: The Unarchiver
+  homepage: https://theunarchiver.com/
+  download: https://dl.devmate.com/com.macpaw.site.theunarchiver/TheUnarchiver.dmg
+- name: ProtonVPN
+  homepage: https://protonvpn.com/
+  download: https://vpn.protondownload.com/download/macos/6.5.2/ProtonVPN_mac_v6.5.2.dmg
+- name: Handy
+  homepage: https://handy.computer/
+  download: https://github.com/cjpais/Handy/releases/download/v0.10.2/Handy_0.10.2_aarch64.dmg
+- name: Tor Browser
+  homepage: https://www.torproject.org/
+  download: https://www.torproject.org/dist/torbrowser/16.0.3/tor-browser-macos-16.0.3.dmg
+- name: Xcodes
+  homepage: https://github.com/XcodesOrg/XcodesApp
+  download: https://github.com/XcodesOrg/XcodesApp/releases/download/v4.2.1b43/Xcodes.zip
+- name: LuLu
+  homepage: https://objective-see.org/products/lulu.html
+  download: https://github.com/objective-see/LuLu/releases/download/v4.6.0/LuLu_4.6.0.dmg
+- name: Sequel Ace
+  homepage: https://github.com/Sequel-Ace/Sequel-Ace
+  download: https://github.com/Sequel-Ace/Sequel-Ace/releases/download/production/6.1.0-20117/Sequel-Ace-6.1.0.zip
+- name: Thunderbird
+  homepage: https://www.thunderbird.net/en-US/
+  download: https://download.mozilla.org/?product=thunderbird-latest&os=osx
+- name: HandBrake
+  homepage: https://handbrake.fr/
+  download: https://handbrake.fr/rotation.php?file=HandBrake-1.11.2.dmg&update=true
+- name: WeChat
+  homepage: https://mac.weixin.qq.com/
+  download: https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.2.1.12_270604.dmg
+- name: Scroll Reverser
+  homepage: https://pilotmoon.com/scrollreverser/
+  download: https://pilotmoon.com/downloads/ScrollReverser-2.1.1.zip
+- name: Cloudflare_WARP
+  homepage: https://cloudflarewarp.com/
+  download: https://downloads.cloudflareclient.com/v1/download/macos/version/2026.9.3927.0
+- name: OneDrive
+  homepage: https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage
+  download: https://go.microsoft.com/fwlink/?linkid=861009
+- name: AlDente
+  homepage: https://apphousekitchen.com/
+  download: https://apphousekitchen.com/aldente/AlDente1.40.3.dmg
+- name: Microsoft Word
+  homepage: https://www.microsoft.com/en-US/microsoft-365/word
+  download: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_Word_16.115.26112915_Installer.pkg
+- name: Microsoft Excel
+  homepage: https://www.microsoft.com/en-US/microsoft-365/excel
+  download: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_Excel_16.115.26112915_Installer.pkg
+- name: CotEditor
+  homepage: https://coteditor.com/
+  download: https://github.com/coteditor/CotEditor/releases/download/7.2.0/CotEditor_7.2.0.dmg
+- name: Zotero
+  homepage: https://www.zotero.org/
+  download: https://download.zotero.org/client/release/10.0.10/Zotero-10.0.10.dmg
+- name: AnyDesk
+  homepage: https://anydesk.com/
+  download: https://download.anydesk.com/anydesk.dmg
+- name: PyCharm
+  homepage: https://www.jetbrains.com/pycharm/
+  download: https://download.jetbrains.com/python/pycharm-professional-2026.3.0.2-aarch64.dmg
+- name: Dropbox
+  homepage: https://www.dropbox.com/
+  download: https://www.dropbox.com/download?plat=mac&full=1&arch=arm64
+- name: MySQL Workbench
+  homepage: https://www.mysql.com/products/workbench/
+  download: https://cdn.mysql.com/Downloads/MySQLGUITools/mysql-workbench-26.10.0-macos-arm64.dmg

@@ -1,0 +1,199 @@
+// Every recipe in recipes/ fits the recipe format and has both icons; the format refuses what does not fit; the
+// importer reads labels as text and drafts recipes that a person still has to finish.
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+import { parse } from "yaml";
+import { draftRecipe, readLabels, recipeId } from "./import-local.ts";
+import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+
+test("every recipe fits the format, is unique and has a 512 and a 128 icon", () => {
+  const bundles = new Set<string>();
+  for (const f of readdirSync(join(ROOT, "recipes")).filter((n) => n.endsWith(".yaml"))) {
+    const r = checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8")));
+    assert.ok(!bundles.has(r.bundle_id), `${f}: duplicate bundle_id`);
+    bundles.add(r.bundle_id);
+    for (const size of [512, 128]) {
+      const png = readFileSync(join(ROOT, "icons", `${r.id}-${size}.png`));
+      assert.equal(png.readUInt32BE(16), size, `${r.id}-${size}.png width`);
+      assert.equal(png.readUInt32BE(20), size, `${r.id}-${size}.png height`);
+    }
+  }
+  assert.ok(bundles.size > 0);
+});
+
+const good = (): Recipe => ({
+  id: "x-app",
+  name: "X",
+  vendor: "X Inc.",
+  bundle_id: "com.x.app",
+  team_id: "ABCDE12345",
+  homepage: "https://x.example/",
+  description: "An app for testing recipes.",
+  category: "utilities",
+  install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: "download", blocking: ["com.x.app"], self_updates: true },
+  uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], remove_user_data: ["~/Library/Application Support/X"] },
+  aliases: [],
+  sources: { installomator: "xapp", homebrew: "x-app" },
+});
+
+test("the format accepts a complete recipe and every version_from type", () => {
+  assert.equal(checkRecipe("x-app.yaml", good()).id, "x-app");
+  const feed = (vf: Recipe["install"]["version_from"]) => {
+    const r = structuredClone(good());
+    delete r.install.download;
+    r.install.version_from = vf;
+    return r;
+  };
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", asset: "X-*.dmg" })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", asset: "X.dmg" })), "a fixed name");
+  // The file of a GitHub release is named, never matched: one "*" for the version at most, no other wildcard, no path.
+  for (const asset of [undefined, "", "X-*-*.dmg", "X-?.dmg", "../X.dmg", "x/X.dmg", "X-{version}.dmg", "..", "X".repeat(101)]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", ...(asset === undefined ? {} : { asset }) })), /install\.version_from\.asset/, String(asset));
+  }
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "json", url: "https://x.example/latest.json", version: "version", download: "sources[0].url" })));
+  // The types that keep the fixed "latest" URL: the source only gives the version.
+  const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/latest.json", version: "releases[0].version" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "redirect" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "catalog" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "version" })));
+});
+
+test("install.download is required or refused, depending on version_from", () => {
+  const refuse = (vf: unknown, download: boolean, why: RegExp) => {
+    const r = structuredClone(good()) as Record<string, any>;
+    r.install.version_from = vf;
+    if (!download) delete r.install.download;
+    assert.throws(() => checkRecipe("x-app.yaml", r), (e: unknown) => e instanceof RecipeError && why.test((e as Error).message), JSON.stringify(vf));
+  };
+  refuse("download", false, /install\.download.*always serves the latest/);
+  refuse({ type: "redirect" }, false, /install\.download.*always serves the latest/);
+  refuse({ type: "catalog" }, false, /install\.download.*always serves the latest/);
+  refuse({ type: "json", url: "https://x.example/j", version: "version" }, false, /install\.download.*always serves the latest/);
+  refuse({ type: "json", url: "https://x.example/j", version: "version", download: "url" }, true, /install\.download.*the feed gives the URL/);
+  // sparkle:version (usually a build number) only for a fixed download, never next to the appcast's own download.
+  refuse({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "version" }, false, /version_from\.version.*only with a fixed/);
+  refuse({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "build" }, true, /version_from\.version/);
+  // No pattern, URL or anything else in a redirect or catalog source: how the version is read is fixed code.
+  refuse({ type: "redirect", pattern: "[0-9.]+" }, true, /version_from\.pattern.*unknown field/);
+  refuse({ type: "redirect", url: "https://x.example/latest" }, true, /version_from\.url.*unknown field/);
+  refuse({ type: "catalog", version: "1.0" }, true, /version_from\.version.*unknown field/);
+  refuse({ type: "json", url: "https://x.example/j", version: "version", header: "x" }, true, /version_from\.header.*unknown field/);
+  refuse({ type: "json", url: "https://x.example/j" }, true, /version_from/);
+  refuse({ type: "versions" }, true, /version_from\.type/);
+});
+
+test("the version in the file name a download redirects to", () => {
+  assert.equal(versionInFileName("https://update-software.sonos.com/software/vHbjDs9q4X/Sonos_90.0-82050.dmg"), "90.0-82050");
+  assert.equal(versionInFileName("https://x.example/dl/App-2.8.0.zip"), "2.8.0");
+  assert.equal(versionInFileName("https://x.example/dl/App_12_3_1.pkg?token=9.9.9#7.7.7"), "12_3_1");
+  assert.equal(versionInFileName("https://x.example/dl/App%201.2.dmg"), "1.2");
+  // Only the last path component counts, and one number alone is not a version.
+  assert.equal(versionInFileName("https://x.example/v2.8.0/App.dmg"), null);
+  assert.equal(versionInFileName("https://x.example/dl/App2.dmg"), null);
+  assert.equal(versionInFileName("https://x.example/dl/1.2.3/"), "1.2.3");
+  assert.equal(versionInFileName("https://x.example/"), null);
+  assert.equal(versionInFileName("not a url"), null);
+  assert.equal(versionInFileName("https://x.example/dl/App-%E0%A4%A.dmg"), null);
+});
+
+test("versions are compared with '.', '_' and '-' as the same separator", () => {
+  assert.ok(sameVersion("90.0-82050", "90.0.82050"));
+  assert.ok(sameVersion("12_3_1", "12.3.1"));
+  assert.ok(sameVersion("1.2.3", "1.2.3"));
+  assert.ok(!sameVersion("1.2.3", "1.2.30"));
+  assert.ok(!sameVersion("1.2", "1.2.0"));
+});
+
+test("the format refuses what does not fit", () => {
+  const refuse = (change: (r: Record<string, any>) => void, field: RegExp) => {
+    const r = structuredClone(good()) as Record<string, any>;
+    change(r);
+    assert.throws(() => checkRecipe("x-app.yaml", r), (e: unknown) => e instanceof RecipeError && field.test((e as Error).message));
+  };
+  assert.throws(() => checkRecipe("other.yaml", good()), /id/);
+  refuse((r) => (r.team_id = "abcde12345"), /team_id/);
+  refuse((r) => (r.category = "REVIEW"), /category/);
+  refuse((r) => (r.description = "REVIEW"), /description/);
+  refuse((r) => (r.homepage = "http://x.example/"), /homepage/);
+  refuse((r) => (r.script = "curl | sh"), /script.*unknown field/);
+  refuse((r) => (r.install.preinstall = "rm -rf /"), /install\.preinstall.*unknown field/);
+  refuse((r) => (r.install.version_from = "REVIEW"), /version_from/);
+  refuse((r) => (r.install.version_from = { type: "shell", command: "x" }), /version_from/);
+  refuse((r) => {
+    delete r.install.download;
+    r.install.version_from = { type: "json", url: "https://x.example/j", version: "version", download: "x; rm" };
+  }, /version_from/);
+  refuse((r) => (r.install.version_from = { type: "github", repo: "x/x", asset: "X-*.dmg" }), /install\.download.*not with this version_from/);
+  refuse((r) => (r.install.download = "http://x.example/x.dmg"), /install\.download/);
+  refuse((r) => (r.install.app = "../../etc/x.app"), /install\.app/);
+  refuse((r) => (r.install.pkg = "X.pkg"), /either app or pkg/);
+  refuse((r) => (r.install.format = "pkg"), /installed whole/);
+  refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
+  refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);
+  refuse((r) => (r.uninstall.remove_user_data = ["~/Library/../../.ssh"]), /remove_user_data/);
+  refuse((r) => (r.uninstall.remove_user_data = ["~/Documents"]), /remove_user_data/);
+  refuse((r) => (r.uninstall.pkgutil = ["com.x.*"]), /pkgutil/);
+  refuse((r) => (r.sources.installomator = "x; rm -rf /"), /sources\.installomator/);
+});
+
+test("labels are read as text, also when their names span lines, and shell values are ignored", () => {
+  const dir = mkdtempSync(join(tmpdir(), "labels-"));
+  writeFileSync(
+    join(dir, "x.sh"),
+    'xapp|\\\nxappalt)\n    name="X"\n    type="pkgInDmg"\n    pkgName="Install X.pkg"\n    downloadURL="https://x.example/x.dmg"\n    expectedTeamID="ABCDE12345"\n    ;;\n' +
+      'yapp)\n    name="Y"\n    type="zip"\n    downloadURL=$(curl -fs https://y.example | grep zip)\n    expectedTeamID="BCDEF23456"\n    ;;\n',
+  );
+  const labels = readLabels(dir);
+  assert.deepEqual(labels.get("X\u0000ABCDE12345"), [{ names: ["xapp", "xappalt"], type: "pkgInDmg", downloadURL: "https://x.example/x.dmg", pkgName: "Install X.pkg", versionKey: null }]);
+  assert.equal(labels.get("Y\u0000BCDEF23456")![0]!.downloadURL, null);
+});
+
+test("a draft takes install data from the label or Homebrew and leaves the rest to a person", () => {
+  const cask = {
+    token: "x-app",
+    desc: "App that does x for the whole team",
+    homepage: "https://x.example/",
+    url: "https://github.com/x/x/releases/download/v1/X-1.dmg",
+    auto_updates: true,
+    artifacts: [{ uninstall: [{ quit: "com.x.app", launchctl: ["com.x.helper"], pkgutil: ["com.x.*"] }] }, { app: ["X.app"] }, { zap: [{ trash: ["~/Library/Application Support/X", "~/Library/Caches/X*", "/Library/Shared/X"] }] }],
+  };
+  const { recipe, review } = draftRecipe({ id: "x-app", name: "X", vendor: "X Inc.", bundleId: "com.x.app", team: "ABCDE12345", label: { names: ["xapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "xapp", cask });
+  assert.deepEqual(recipe.install, { format: "dmg", app: "X.app", version_from: { type: "github", repo: "x/x", asset: "X-*.dmg" }, blocking: ["com.x.app"], self_updates: true });
+  assert.deepEqual(recipe.uninstall, { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], remove_user_data: ["~/Library/Application Support/X"] });
+  assert.equal(recipe.category, "REVIEW");
+  assert.ok(review.some((r) => r.startsWith("category")));
+  assert.throws(() => checkRecipe("x-app.yaml", recipe), /category/, "a draft never builds before a person finishes it");
+});
+
+test("a Homebrew description shorter than 20 characters is left to a person", () => {
+  const cask = { token: "y-app", desc: "App for y", homepage: "https://y.example/", artifacts: [{ app: ["Y.app"] }] };
+  const { recipe, review } = draftRecipe({ id: "y-app", name: "Y", vendor: "Y Inc.", bundleId: "com.y.app", team: "ABCDE12345", label: { names: ["yapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "yapp", cask });
+  assert.equal(recipe.description, "REVIEW");
+  assert.ok(review.some((r) => r.startsWith("description")));
+});
+
+test("recipe ids from app names", () => {
+  assert.equal(recipeId("Google Chrome"), "google-chrome");
+  assert.equal(recipeId("iMazing Profile Editor"), "imazing-profile-editor");
+  assert.equal(recipeId("1Password"), "1password");
+});
+
+test("a GitHub release is read from where releases/latest redirects to, by the same rule as the app", () => {
+  const tag = "https://github.com/rxhanson/Rectangle/releases/tag/v2.0.5";
+  assert.deepEqual(githubRelease(tag, "rxhanson/Rectangle", "Rectangle*.dmg"), { url: "https://github.com/rxhanson/Rectangle/releases/download/v2.0.5/Rectangle2.0.5.dmg", version: "2.0.5" });
+  assert.equal(githubRelease(tag, "rxhanson/rectangle", "Stats.dmg").url, "https://github.com/rxhanson/rectangle/releases/download/v2.0.5/Stats.dmg");
+  assert.equal(githubRelease("https://github.com/o/r/releases/tag/26.3.0", "o/r", "App-*-arm64.dmg").version, "26.3.0");
+  for (const location of ["https://github.com/o/r/releases", "https://github.com/evil/r/releases/tag/v1.0", "http://github.com/o/r/releases/tag/v1.0",
+    "https://github.com/o/r/releases/tag/production/6.1.0", "https://github.com/o/r/releases/tag/v1.0%2F..%2Fx", "https://github.com/o/r/releases/tag/..",
+    "https://github.com/o/r/releases/tag/v", "https://github.com/o/r/releases/tag/v1.0?x=1"]) {
+    assert.throws(() => githubRelease(location, "o/r", "App-*.dmg"), /GitHub/, location);
+  }
+});

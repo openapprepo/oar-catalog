@@ -1,0 +1,32 @@
+id: handbrake
+name: HandBrake
+vendor: I.D.&.A. di Galassi Damiano & C. S.a.s.
+bundle_id: fr.handbrake.HandBrake
+team_id: 5X9DE89KYV
+homepage: https://handbrake.fr/
+description: Open-source video transcoder that converts video files and discs to common formats.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: HandBrake/HandBrake
+    asset: "HandBrake-*.dmg"
+  blocking:
+    - fr.handbrake.HandBrake
+  self_updates: true
+  app: HandBrake.app
+uninstall:
+  quit:
+    - fr.handbrake.HandBrake
+  remove:
+    - /Applications/HandBrake.app
+  remove_user_data:
+    - ~/Library/Application Support/HandBrake
+    - ~/Library/Caches/fr.handbrake.HandBrake
+    - ~/Library/Preferences/fr.handbrake.HandBrake.plist
+    - ~/Library/Saved Application State/fr.handbrake.HandBrake.savedState
+aliases: []
+sources:
+  installomator: handbrake
+  homebrew: handbrake-app

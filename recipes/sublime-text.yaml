@@ -1,0 +1,36 @@
+id: sublime-text
+name: Sublime Text
+vendor: Sublime HQ Pty Ltd
+bundle_id: com.sublimetext.4
+team_id: Z6D26JE4Y4
+homepage: https://www.sublimetext.com/
+description: Text editor for code and prose with multiple cursors, a command palette and installable packages.
+category: development
+version_key: CFBundleVersion
+install:
+  format: zip
+  download: https://download.sublimetext.com/latest/stable/osx
+  version_from:
+    type: catalog
+  blocking:
+    - com.sublimetext.4
+  self_updates: true
+  app: Sublime Text.app
+uninstall:
+  quit:
+    - com.sublimetext.4
+  remove:
+    - /Applications/Sublime Text.app
+  remove_user_data:
+    - ~/Library/Application Support/Sublime Text (Safe Mode)
+    - ~/Library/Application Support/Sublime Text
+    - ~/Library/Caches/com.sublimetext.4
+    - ~/Library/Caches/Sublime Text (Safe Mode)
+    - ~/Library/Caches/Sublime Text
+    - ~/Library/HTTPStorages/com.sublimetext.4
+    - ~/Library/Preferences/com.sublimetext.4.plist
+    - ~/Library/Saved Application State/com.sublimetext.4.savedState
+aliases: []
+sources:
+  installomator: sublimetext
+  homebrew: sublime-text

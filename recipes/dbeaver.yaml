@@ -1,0 +1,33 @@
+id: dbeaver
+name: DBeaver
+vendor: DBeaver Corporation
+bundle_id: org.jkiss.dbeaver.core.product
+team_id: 42B6MDKMW8
+homepage: https://dbeaver.io/
+description: Database tool and SQL client for many database systems (Community Edition).
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: dbeaver/dbeaver
+    asset: "dbeaver-ce-*-macos-aarch64.dmg"
+  blocking:
+    - org.jkiss.dbeaver.core.product
+  self_updates: true
+  app: DBeaver.app
+uninstall:
+  quit:
+    - org.jkiss.dbeaver.core.product
+  remove:
+    - /Applications/DBeaver.app
+  remove_user_data:
+    - ~/Library/Caches/org.jkiss.dbeaver.core.product
+    - ~/Library/DBeaverData
+    - ~/Library/HTTPStorages/org.jkiss.dbeaver.core.product
+    - ~/Library/Preferences/org.jkiss.dbeaver.core.product.plist
+    - ~/Library/Saved Application State/org.jkiss.dbeaver.core.product.savedState
+aliases: []
+sources:
+  installomator: dbeaverce
+  homebrew: dbeaver-community

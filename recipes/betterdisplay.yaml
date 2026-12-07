@@ -1,0 +1,36 @@
+id: betterdisplay
+name: BetterDisplay
+vendor: Kodeon Software Korlatolt Felelossegu Tarsasag
+bundle_id: pro.betterdisplay.BetterDisplay
+team_id: 299YSU96J7
+homepage: https://betterdisplay.pro/
+description: Display management tool for custom resolutions, HiDPI scaling, brightness control and virtual screens.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: waydabber/BetterDisplay
+    asset: "BetterDisplay-v*.dmg"
+  blocking:
+    - pro.betterdisplay.BetterDisplay
+  self_updates: true
+  app: BetterDisplay.app
+uninstall:
+  quit:
+    - pro.betterdisplay.BetterDisplay
+  remove:
+    - /Applications/BetterDisplay.app
+  remove_user_data:
+    - ~/Library/Application Support/BetterDisplay
+    - ~/Library/Application Support/BetterDummy
+    - ~/Library/Application Support/pro.betterdisplay.BetterDisplay
+    - ~/Library/Caches/pro.betterdisplay.BetterDisplay
+    - ~/Library/Caches/SentryCrash/BetterDisplay
+    - ~/Library/HTTPStorages/pro.betterdisplay.BetterDisplay
+    - ~/Library/HTTPStorages/pro.betterdisplay.BetterDisplay.binarycookies
+    - ~/Library/Preferences/pro.betterdisplay.BetterDisplay.plist
+aliases: []
+sources:
+  installomator: betterdisplay
+  homebrew: betterdisplay

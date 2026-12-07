@@ -1,0 +1,261 @@
+// versions.json: what the check lets into the file (a version number bound to one download of one catalog recipe, and
+// nothing else), which entries a plan keeps, when the macOS step makes an entry, and that assembling always gives a
+// valid file whatever its inputs hold. No network and no downloads: HEAD and the recipe check are stand-ins.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+import { build } from "./build.ts";
+import type { Recipe } from "./recipe.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, plan, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+
+const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
+  ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
+const recipes = [recipe("a-drive", { type: "catalog" }), recipe("b-viewer", { type: "catalog" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
+const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
+const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
+const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size, lastModified: e.last_modified });
+const collect = () => {
+  const warnings: string[] = [];
+  return { warnings, warn: (m: string) => void warnings.push(m) };
+};
+
+test("the check accepts a versions file and gives it back with exactly its fields", () => {
+  const doc = file([entry("b-viewer", { version: "15.72.5 (a1+b)" }), entry()]);
+  assert.deepEqual(checkVersions(doc, recipes), doc);
+  assert.deepEqual(Object.keys(checkVersions(doc, recipes)), ["schema", "catalog", "sequence", "generated_at", "versions"]);
+  assert.deepEqual(Object.keys(checkVersions(doc, recipes).versions[0]!), ["id", "version", "download", "size", "last_modified", "sha256"]);
+  assert.deepEqual(checkVersions(file([]), recipes).versions, []);
+});
+
+test("the check refuses anything but a version number bound to a catalog recipe's download", () => {
+  const refuse = (doc: unknown, why: RegExp) => assert.throws(() => checkVersions(doc, recipes), (e: unknown) => e instanceof VersionsError && why.test((e as Error).message), JSON.stringify(doc).slice(0, 200));
+  const with_ = (over: Record<string, unknown>) => file([{ ...entry(), ...over }]);
+  const without = (key: string) => file([Object.fromEntries(Object.entries(entry()).filter(([k]) => k !== key))]);
+
+  refuse(with_({ script: "curl | sh" }), /nothing else/);
+  refuse(with_({ url: "https://evil.example/x.dmg" }), /nothing else/);
+  refuse(JSON.parse(JSON.stringify(file()).replace('"id":', '"__proto__":{},"id":')), /nothing else/);
+  for (const k of Object.keys(entry())) refuse(without(k), /nothing else/);
+  refuse(file(["a-drive"]), /not an object/);
+  refuse(file([null]), /not an object/);
+  refuse(file([[entry()]]), /not an object/);
+
+  refuse(with_({ id: "c-chrome", download: "https://dl.example/c-chrome.dmg" }), /not a recipe with version_from catalog/);
+  refuse(with_({ id: "d-plain", download: "https://dl.example/d-plain.dmg" }), /not a recipe with version_from catalog/);
+  refuse(with_({ id: "unknown" }), /not a recipe with version_from catalog/);
+  refuse(with_({ id: 7 }), /not a recipe with version_from catalog/);
+  refuse(file([entry(), entry()]), /more than one entry/);
+
+  for (const version of ["", " 1.0", "-1.0", "1.0\n", "1.0; rm -rf /", "1.0<script>", "1.0/2", "$(id)", "1".repeat(61), "1.0 é", 1.5, null, ["1.0"]]) refuse(with_({ version }), /version is not a version number/);
+  assert.ok(checkVersions(with_({ version: "1".repeat(60) }), recipes));
+
+  refuse(with_({ download: "https://dl.example/b-viewer.dmg" }), /download is not the recipe's/);
+  refuse(with_({ download: "https://dl.example/a-drive.dmg?x" }), /download is not the recipe's/);
+  for (const size of [0, -1, 1.5, "139128902", 2 ** 60, null, Number.NaN]) refuse(with_({ size }), /size/);
+  for (const last_modified of ["2026-12-03T15:39:51.000Z", "2026-12-03T15:39:51+01:00", "2026-12-03 15:39:51Z", "Thu, 03 Dec 2026 15:39:51 GMT", "2026-13-03T15:39:51Z", "2026-02-30T15:39:51Z", 1796465192, null]) refuse(with_({ last_modified }), /last_modified/);
+  for (const sha256 of ["AB".repeat(32), "ab".repeat(31), "ab".repeat(33), "zz".repeat(32), null]) refuse(with_({ sha256 }), /sha256/);
+
+  refuse({ ...file(), schema: "oar.versions.v2" }, /oar\.versions\.v1/);
+  refuse({ ...file(), expires_at: "2026-12-19T10:00:00Z" }, /nothing else/);
+  refuse({ ...file(), recipes: [] }, /nothing else/);
+  refuse({ ...file(), catalog: "OAR!" }, /catalog/);
+  refuse({ ...file(), sequence: "1796465192" }, /sequence/);
+  refuse({ ...file(), sequence: 0 }, /sequence/);
+  refuse({ ...file(), generated_at: "today" }, /generated_at/);
+  refuse({ ...file(), versions: { "a-drive": entry() } }, /versions is not a list/);
+  refuse(file(Array.from({ length: 5001 }, () => entry())), /at most 5000/);
+  refuse(null, /oar\.versions\.v1/);
+  refuse([], /oar\.versions\.v1/);
+});
+
+test("a checked entry is a new object: nothing of the input travels along", () => {
+  const input = Object.assign(Object.create({ inherited: "x" }), entry());
+  const out = checkEntry(input, recipes);
+  assert.notEqual(out, input);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.deepEqual(out, entry());
+});
+
+test("a plan keeps what still matches the download and puts the rest on the todo list", async () => {
+  const previous = file([entry("a-drive"), entry("b-viewer", { version: "15.71.4" })]);
+  const heads: Record<string, Head> = { "https://dl.example/a-drive.dmg": headOf(entry("a-drive")), "https://dl.example/b-viewer.dmg": headOf(entry("b-viewer")) };
+  const asked: string[] = [];
+  const headFn = async (url: string) => {
+    asked.push(url);
+    if (!heads[url]) throw new Error("HEAD: HTTP 503");
+    return heads[url]!;
+  };
+
+  // Nothing changed: both kept, and only catalog recipes are ever asked for.
+  assert.deepEqual(await plan(recipes, previous, headFn), { keep: previous.versions, todo: [] });
+  assert.deepEqual(asked, ["https://dl.example/a-drive.dmg", "https://dl.example/b-viewer.dmg"]);
+
+  // Another size, or another Last-Modified: the file changed, so it must be opened again.
+  heads["https://dl.example/a-drive.dmg"] = { ...headOf(entry()), size: 139128903 };
+  assert.deepEqual(await plan(recipes, previous, headFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
+  heads["https://dl.example/a-drive.dmg"] = { ...headOf(entry()), lastModified: "2026-12-04T08:00:00Z" };
+  assert.deepEqual(await plan(recipes, previous, headFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
+
+  // No previous file, or a broken one: everything is to do, and what does not pass the check is never kept.
+  heads["https://dl.example/a-drive.dmg"] = headOf(entry());
+  for (const broken of [undefined, null, "garbage", [], {}, { versions: "x" }, { versions: [{ ...entry(), version: "1.0; rm" }, { ...entry("b-viewer"), extra: 1 }] }]) {
+    assert.deepEqual(await plan(recipes, broken, headFn), { keep: [], todo: ["a-drive", "b-viewer"] }, JSON.stringify(broken));
+  }
+
+  // A HEAD that fails: neither kept nor to do, and a warning instead of an error.
+  delete heads["https://dl.example/b-viewer.dmg"];
+  const { warnings, warn } = collect();
+  assert.deepEqual(await plan(recipes, previous, headFn, warn), { keep: [previous.versions[0]], todo: [] });
+  assert.deepEqual(warnings, ["b-viewer: HEAD: HTTP 503; no version is published for it"]);
+});
+
+test("the macOS step makes an entry only for a download that passes the check and did not change meanwhile", async () => {
+  const e = entry();
+  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  const steady = async () => headOf(e);
+  assert.deepEqual(await extract(["a-drive"], recipes, steady, async () => ok), [e]);
+  assert.deepEqual(await extract(["a-drive", "a-drive"], recipes, steady, async () => ok), [e]);
+
+  const none = async (ids: string[], headFn: (url: string) => Promise<Head>, checked: object, why: RegExp) => {
+    const { warnings, warn } = collect();
+    assert.deepEqual(await extract(ids, recipes, headFn, async () => ({ ...ok, ...checked }), warn), []);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0]!, why);
+  };
+  await none(["a-drive"], steady, { failures: ["download: signed by Team ID none, the recipe says ABCDE12345"] }, /does not pass the recipe check: download: signed by Team ID none/);
+  await none(["a-drive"], steady, { appVersion: null }, /no version/);
+  await none(["a-drive"], steady, { sha256: null }, /no version or no SHA-256/);
+  await none(["a-drive"], steady, { size: e.size - 1 }, /downloaded 139128901 bytes where HEAD says 139128902/);
+  await none(["a-drive"], steady, { appVersion: "1.0 $(id)" }, /version is not a version number/);
+  await none(["c-chrome"], steady, {}, /not a recipe with version_from catalog/);
+  await none(["nope"], steady, {}, /not a recipe with version_from catalog/);
+  await none(["a-drive"], async () => { throw new Error("HEAD: no Last-Modified"); }, {}, /HEAD: no Last-Modified/);
+  // The vendor replaced the file between the two HEAD requests: which file was hashed is not certain.
+  let calls = 0;
+  await none(["a-drive"], async () => ({ ...headOf(e), lastModified: calls++ ? "2026-12-05T09:00:00Z" : e.last_modified }), {}, /changed while it was checked/);
+  // One bad app never costs the others their entry.
+  const { warnings, warn } = collect();
+  assert.deepEqual(await extract(["a-drive", "b-viewer"], recipes, async (url) => headOf(entry(url.includes("b-viewer") ? "b-viewer" : "a-drive")), async (r) => (r.id === "a-drive" ? { ...ok, failures: ["x"] } : ok), warn), [entry("b-viewer")]);
+  assert.equal(warnings.length, 1);
+});
+
+test("assembling merges kept and extracted entries, and the extracted one wins", () => {
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes };
+  const kept = [entry("b-viewer", { version: "15.71.4" }), entry("a-drive", { version: "133.0.0" })];
+  const doc = assemble(head, { keep: kept, todo: [] }, { entries: [entry("a-drive")] });
+  assert.deepEqual(doc, file([entry("a-drive"), kept[0]]));
+  assert.deepEqual(checkVersions(doc, recipes), doc);
+});
+
+test("assembling always gives a valid file, whatever the inputs hold", () => {
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes };
+  for (const garbage of [undefined, null, 7, "x", [], {}, { keep: "x", entries: "x" }, { keep: [null, 1, "a-drive", []], entries: [{}] }, { keep: { length: 1, 0: entry() } }]) {
+    assert.deepEqual(assemble(head, garbage, garbage), file([]), JSON.stringify(garbage));
+  }
+  // Bad entries are dropped one by one, with a warning each; the good ones stay.
+  const { warnings, warn } = collect();
+  const planDoc = { keep: [entry("b-viewer"), { ...entry(), version: "1.0\nevil" }, entry("b-viewer", { version: "9" }), { ...entry("c-chrome") }], todo: ["x"], more: "ignored" };
+  const extracted = { entries: [{ ...entry(), note: "x" }, { ...entry(), download: "https://evil.example/a.dmg" }, { ...entry(), sha256: "x" }] };
+  const doc = assemble(head, planDoc, extracted, warn);
+  assert.deepEqual(doc, file([entry("b-viewer")]));
+  assert.equal(warnings.length, 6, warnings.join("\n"));
+  assert.ok(warnings.every((w) => /^(plan|extracted): /.test(w) && !w.includes("\n")), warnings.join("\n"));
+  // An input can never make more entries than the file may hold, and no list is too long to handle.
+  assert.deepEqual(validEntries(Array.from({ length: 6000 }, () => entry()), recipes, () => {}, "x"), [entry()]);
+});
+
+test("a versions file belongs to the recipes.json of the same build", () => {
+  const dist = join(mkdtempSync(join(tmpdir(), "oar-versions-")), "dist");
+  build({ dist, now: new Date("2026-12-05T10:00:00Z") });
+  const built = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8"));
+  const real = (built.recipes as Recipe[]).filter((r) => typeof r.install.version_from === "object" && r.install.version_from.type === "catalog");
+  assert.ok(real.length > 0, "the catalog has recipes with version_from catalog");
+  const doc = assemble(built, { keep: real.map((r) => entry(r.id, { download: r.install.download! })) }, undefined);
+  assert.deepEqual(doc.versions.map((e) => e.id), real.map((r) => r.id).sort());
+  for (const k of ["catalog", "sequence", "generated_at"] as const) assert.equal(doc[k], built[k]);
+  assert.throws(() => checkVersionsIn(dist), /ENOENT/);
+});
+
+test("the commands run to the end: no ids give no entries, broken inputs give a valid empty file", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "oar-versions-"));
+  const tool = resolve(import.meta.dirname, "versions.ts");
+  const cli = (...args: string[]) => execFileSync(process.execPath, [tool, ...args], { encoding: "utf8", timeout: 60_000, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GITHUB_OUTPUT: "", GITHUB_ACTIONS: "" } });
+  const json = (name: string) => JSON.parse(readFileSync(join(tmp, name), "utf8"));
+
+  // Loads tools/verify.ts next to this tool, without a download.
+  cli("extract", "--out", join(tmp, "extracted.json"));
+  assert.deepEqual(json("extracted.json"), { entries: [] });
+  assert.match(cli("extract", "--out", join(tmp, "extracted.json"), "google-chrome", "no-such-app"), /"google-chrome": not a recipe with version_from catalog[\s\S]*0 of 2 extracted/);
+
+  const dist = join(tmp, "dist");
+  build({ dist });
+  const recipes = json("dist/recipes.json");
+  const empty = { schema: "oar.versions.v1", catalog: recipes.catalog, sequence: recipes.sequence, generated_at: recipes.generated_at, versions: [] };
+  cli("assemble", "--dist", dist);
+  assert.deepEqual(json("dist/versions.json"), empty);
+  writeFileSync(join(tmp, "plan.json"), '{"keep": [');
+  writeFileSync(join(tmp, "big.json"), `{"entries": ["${"x".repeat(5 * 1024 * 1024)}"]}`);
+  const out = cli("assemble", "--dist", dist, "--plan", join(tmp, "plan.json"), "--extracted", join(tmp, "big.json"));
+  assert.match(out, /plan\.json: ignored[\s\S]*big\.json: ignored \(too large\)/);
+  assert.deepEqual(json("dist/versions.json"), empty);
+  assert.deepEqual(checkVersionsIn(dist), empty);
+  // Published, versions.json may be newer than the recipes.json next to it (a recipes.json that says nothing new is
+  // not published again), but never older and never of another catalog.
+  const put = (over: object) => writeFileSync(join(dist, "versions.json"), JSON.stringify({ ...empty, ...over }));
+  put({ sequence: recipes.sequence + 5, generated_at: "2099-01-01T00:00:00Z" });
+  assert.equal(checkVersionsIn(dist).sequence, recipes.sequence + 5);
+  put({ sequence: recipes.sequence - 1 });
+  assert.throws(() => checkVersionsIn(dist), /sequence is older than that of recipes\.json/);
+  put({ generated_at: "2000-01-01T00:00:00Z" });
+  assert.throws(() => checkVersionsIn(dist), /generated_at is older than that of recipes\.json/);
+  put({ catalog: "other" });
+  assert.throws(() => checkVersionsIn(dist), /catalog differs from recipes\.json/);
+  cli("assemble", "--dist", dist, "--plan", join(tmp, "missing.json"), "--extracted", join(tmp, "missing-too.json"));
+  assert.deepEqual(json("dist/versions.json"), empty);
+
+  // Without a build there is nothing to assemble for, and a wrong command says how it is used.
+  assert.throws(() => cli("assemble", "--dist", join(tmp, "nowhere")), /ENOENT/);
+  assert.throws(() => cli("publish"), /usage: node tools\/versions\.ts plan/);
+});
+
+test("a HEAD follows redirects itself, only over https, and needs a size and a Last-Modified", async () => {
+  const pages: Record<string, { status: number; headers: Record<string, string> }> = {
+    "https://x.example/latest": { status: 302, headers: { location: "https://dl.x.example/dl" } },
+    "https://dl.x.example/dl": { status: 301, headers: { location: "/v15/X.dmg" } },
+    "https://dl.x.example/v15/X.dmg": { status: 200, headers: { "content-length": "138617397", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } },
+    "https://x.example/insecure": { status: 302, headers: { location: "http://dl.x.example/X.dmg" } },
+    "https://x.example/loop": { status: 302, headers: { location: "https://x.example/loop" } },
+    "https://x.example/nowhere": { status: 302, headers: {} },
+    "https://x.example/gone": { status: 404, headers: {} },
+    "https://x.example/chunked": { status: 200, headers: { "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } },
+    "https://x.example/empty": { status: 200, headers: { "content-length": "0", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } },
+    "https://x.example/zipped": { status: 200, headers: { "content-length": "10", "content-encoding": "gzip", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } },
+    "https://x.example/undated": { status: 200, headers: { "content-length": "10" } },
+    "https://x.example/baddate": { status: 200, headers: { "content-length": "10", "last-modified": "yesterday" } },
+  };
+  const seen: { url: string; method?: string; redirect?: string; agent?: string; encoding?: string }[] = [];
+  const fake = (async (url: string, init?: RequestInit) => {
+    seen.push({ url, method: init?.method, redirect: init?.redirect, agent: (init?.headers as Record<string, string>)["User-Agent"], encoding: (init?.headers as Record<string, string>)["Accept-Encoding"] });
+    const p = pages[url]!;
+    return new Response(null, { status: p.status, headers: p.headers });
+  }) as typeof fetch;
+
+  assert.deepEqual(await head("https://x.example/latest", { fetch: fake }), { finalUrl: "https://dl.x.example/v15/X.dmg", size: 138617397, lastModified: "2026-12-02T16:26:06Z" });
+  assert.equal(seen.length, 3);
+  assert.ok(seen.every((s) => s.method === "HEAD" && s.redirect === "manual" && s.agent === "oar-catalog-versions"));
+  // The size must be the file's own, not that of a compressed copy (which differs per client).
+  assert.ok(seen.every((s) => s.encoding === "identity"));
+  await assert.rejects(head("https://x.example/zipped", { fetch: fake }), /gzip copy, not of the file/);
+  await assert.rejects(head("http://x.example/latest", { fetch: fake }), /not an https URL/);
+  await assert.rejects(head("https://x.example/insecure", { fetch: fake }), /non-https/);
+  await assert.rejects(head("https://x.example/loop", { fetch: fake }), /more than 10 redirects/);
+  await assert.rejects(head("https://x.example/nowhere", { fetch: fake }), /without a Location/);
+  await assert.rejects(head("https://x.example/gone", { fetch: fake }), /HTTP 404/);
+  await assert.rejects(head("https://x.example/chunked", { fetch: fake }), /no Content-Length/);
+  await assert.rejects(head("https://x.example/empty", { fetch: fake }), /no Content-Length/);
+  await assert.rejects(head("https://x.example/undated", { fetch: fake }), /no Last-Modified/);
+  await assert.rejects(head("https://x.example/baddate", { fetch: fake }), /no Last-Modified/);
+});

@@ -1,0 +1,33 @@
+id: obs
+name: OBS
+vendor: Wizards of OBS LLC
+bundle_id: com.obsproject.obs-studio
+team_id: 2MMRE5MTB8
+homepage: https://obsproject.com/
+description: Records the screen and streams live video, mixing cameras, windows and audio sources into scenes.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: obsproject/obs-studio
+    asset: "OBS-Studio-*-macOS-Apple.dmg"
+  blocking:
+    - com.obsproject.obs-studio
+  self_updates: true
+  app: OBS.app
+uninstall:
+  quit:
+    - com.obsproject.obs-studio
+  remove:
+    - /Applications/OBS.app
+    - /Library/CoreMediaIO/Plug-Ins/DAL/obs-mac-virtualcam.plugin
+  remove_user_data:
+    - ~/Library/Application Support/obs-studio
+    - ~/Library/HTTPStorages/com.obsproject.obs-studio
+    - ~/Library/Preferences/com.obsproject.obs-studio.plist
+    - ~/Library/Saved Application State/com.obsproject.obs-studio.savedState
+aliases: []
+sources:
+  installomator: obs
+  homebrew: obs

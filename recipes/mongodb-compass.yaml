@@ -1,0 +1,32 @@
+id: mongodb-compass
+name: MongoDB Compass
+vendor: MongoDB, Inc.
+bundle_id: com.mongodb.compass
+team_id: 4XWMY46275
+homepage: https://www.mongodb.com/products/compass
+description: Graphical client to explore, query and analyse data in MongoDB databases.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mongodb-js/compass
+    asset: "mongodb-compass-*-darwin-arm64.dmg"
+  blocking:
+    - com.mongodb.compass
+  self_updates: true
+  app: MongoDB Compass.app
+uninstall:
+  quit:
+    - com.mongodb.compass
+  remove:
+    - /Applications/MongoDB Compass.app
+  remove_user_data:
+    - ~/Library/Application Support/MongoDB Compass
+    - ~/Library/Caches/MongoDB Compass
+    - ~/Library/Preferences/com.mongodb.compass.plist
+    - ~/Library/Saved Application State/com.mongodb.compass.savedState
+aliases: []
+sources:
+  installomator: mongodbcompass
+  homebrew: mongodb-compass

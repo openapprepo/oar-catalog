@@ -1,0 +1,31 @@
+id: lulu
+name: LuLu
+vendor: Objective-See, LLC
+bundle_id: com.objective-see.lulu.app
+team_id: VBG97UB4TA
+homepage: https://objective-see.org/products/lulu.html
+description: Open-source firewall that asks before an app makes a new outgoing network connection.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: objective-see/LuLu
+    asset: "LuLu_*.dmg"
+  blocking:
+    - com.objective-see.lulu.app
+  app: LuLu.app
+uninstall:
+  quit:
+    - com.objective-see.lulu.app
+  remove:
+    - /Applications/LuLu.app
+  remove_user_data:
+    - ~/Library/Caches/com.objective-see.lulu
+    - ~/Library/Caches/com.objective-see.lulu.helper
+    - ~/Library/Preferences/com.objective-see.lulu.helper.plist
+    - ~/Library/Preferences/com.objective-see.lulu.plist
+aliases: []
+sources:
+  installomator: lulu
+  homebrew: lulu

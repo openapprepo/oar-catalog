@@ -1,0 +1,86 @@
+// Builds dist/: catalog.json (oar.catalog.v1), recipes.json (oar.recipes.v1) and the icons. Unsigned; tools/sign.ts signs both.
+// Every recipe is checked against the full recipe format first (tools/recipe.ts). For now catalog.json only carries
+// the display data (name, vendor, IDs, category, icon) and the Installomator label; the install data follows. App
+// versions never go in these two files: a reader finds them through the source the recipe names.
+// Only for apps whose vendor publishes the version nowhere, tools/versions.ts adds a
+// third file after this build, versions.json, with the same sequence.
+// Usage: node tools/build.ts [--catalog oar] [--valid-days 14]
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parse } from "yaml";
+import { checkRecipe, type Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+export { CATEGORIES, checkRecipe, type Recipe } from "./recipe.ts";
+const sha256 = (b: Buffer) => createHash("sha256").update(b).digest("hex");
+const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
+
+export interface BuildOptions {
+  /** Where to write; replaced completely. */
+  dist?: string;
+  catalog?: string;
+  /** How long the catalog is valid. */
+  days?: number;
+  now?: Date;
+}
+
+/** Readers may refuse a recipes.json larger than this, so none is built. */
+export const MAX_RECIPES_BYTES = 10 * 1024 * 1024;
+
+/** Checks every recipe and icon and writes catalog.json, recipes.json and icons/ into `dist`. */
+export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, now = new Date() }: BuildOptions = {}): { apps: number; sequence: number; expires_at: string } {
+  if (!Number.isFinite(days) || days <= 0) throw new Error("--valid-days must be a positive number");
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(join(dist, "icons"), { recursive: true });
+
+  const bundleIds = new Set<string>();
+  const recipes: Recipe[] = [];
+  const apps = readdirSync(join(ROOT, "recipes"))
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const r = checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8")));
+      if (bundleIds.has(r.bundle_id) && !r.shares_bundle_id_with?.length) throw new Error(`${f}: bundle_id ${r.bundle_id} is already used by another recipe`);
+      bundleIds.add(r.bundle_id);
+      recipes.push(r);
+      const icon: Record<string, string> = {};
+      for (const size of [512, 128]) {
+        const name = `${r.id}-${size}.png`;
+        const data = readFileSync(join(ROOT, "icons", name));
+        if (data.readUInt32BE(16) !== size || data.readUInt32BE(20) !== size) throw new Error(`icons/${name}: not ${size}x${size}`);
+        copyFileSync(join(ROOT, "icons", name), join(dist, "icons", name));
+        icon[`png_${size}`] = `icons/${name}`;
+        icon[`sha256_${size}`] = sha256(data);
+      }
+      return { id: r.id, name: r.name, vendor: r.vendor, bundle_id: r.bundle_id, team_id: r.team_id, category: r.category, labels: { installomator: r.sources.installomator }, icon };
+    });
+
+  const head = {
+    catalog,
+    sequence: Math.floor(now.getTime() / 1000),
+    generated_at: iso(now),
+    expires_at: iso(new Date(now.getTime() + days * 86400_000)),
+  };
+  const out = { schema: "oar.catalog.v1", ...head, apps };
+  writeFileSync(join(dist, "catalog.json"), JSON.stringify(out, null, 2) + "\n");
+  // The full recipes, for a tool on a Mac that installs and updates from them. A separate file, signed on its own,
+  // because a reader of catalog.v1 refuses unknown fields.
+  const recipesJson = JSON.stringify({ schema: "oar.recipes.v1", ...head, recipes }, null, 2) + "\n";
+  // Every Mac fetches the whole file again after each change, and readers may refuse a larger one.
+  if (Buffer.byteLength(recipesJson) > MAX_RECIPES_BYTES) throw new Error(`recipes.json would be ${Buffer.byteLength(recipesJson)} bytes; the app reads at most ${MAX_RECIPES_BYTES}`);
+  writeFileSync(join(dist, "recipes.json"), recipesJson);
+  return { apps: apps.length, sequence: head.sequence, expires_at: head.expires_at };
+}
+
+function main(): void {
+  const argv = process.argv.slice(2);
+  const opt = (name: string, dflt: string) => {
+    const i = argv.indexOf(name);
+    return i >= 0 ? argv[i + 1]! : dflt;
+  };
+  const out = build({ catalog: opt("--catalog", "oar"), days: Number(opt("--valid-days", "14")) });
+  console.log(`dist/catalog.json and dist/recipes.json: ${out.apps} apps, sequence ${out.sequence}, valid until ${out.expires_at}`);
+}
+
+if (import.meta.main) main();

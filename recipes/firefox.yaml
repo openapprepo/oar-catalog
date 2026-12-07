@@ -1,0 +1,36 @@
+id: firefox
+name: Firefox
+vendor: Mozilla Corporation
+bundle_id: org.mozilla.firefox
+team_id: 43AQ936H96
+homepage: https://www.mozilla.org/firefox/
+description: Web browser from Mozilla.
+category: browsers
+install:
+  format: dmg
+  download: https://download.mozilla.org/?product=firefox-latest&os=osx&lang=en-US
+  version_from:
+    type: json
+    url: https://product-details.mozilla.org/1.0/firefox_versions.json
+    version: LATEST_FIREFOX_VERSION
+  blocking:
+    - org.mozilla.firefox
+  self_updates: true
+  app: Firefox.app
+uninstall:
+  quit:
+    - org.mozilla.firefox
+  remove:
+    - /Applications/Firefox.app
+  remove_user_data:
+    - ~/Library/Application Support/Firefox
+    - ~/Library/Caches/Firefox
+    - ~/Library/Caches/Mozilla/updates/Applications/Firefox
+    - ~/Library/Caches/org.mozilla.firefox
+    - ~/Library/Preferences/org.mozilla.firefox.plist
+    - ~/Library/Saved Application State/org.mozilla.firefox.savedState
+    - ~/Library/WebKit/org.mozilla.firefox
+aliases: []
+sources:
+  installomator: firefox
+  homebrew: firefox

@@ -1,0 +1,38 @@
+id: visual-studio-code
+name: Visual Studio Code
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.VSCode
+team_id: UBF8T346G9
+homepage: https://code.visualstudio.com/
+description: Code editor from Microsoft with extensions, debugging and built-in Git support.
+category: development
+install:
+  format: zip
+  version_from:
+    type: json
+    url: https://update.code.visualstudio.com/api/update/darwin-universal/stable/latest
+    version: productVersion
+    download: url
+  blocking:
+    - com.microsoft.VSCode
+  self_updates: true
+  app: Visual Studio Code.app
+uninstall:
+  quit:
+    - com.microsoft.VSCode
+  remove:
+    - /Applications/Visual Studio Code.app
+  launchd:
+    - com.microsoft.VSCode.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/Code
+    - ~/Library/Caches/com.microsoft.VSCode
+    - ~/Library/Caches/com.microsoft.VSCode.ShipIt
+    - ~/Library/HTTPStorages/com.microsoft.VSCode
+    - ~/Library/Preferences/com.microsoft.VSCode.helper.plist
+    - ~/Library/Preferences/com.microsoft.VSCode.plist
+    - ~/Library/Saved Application State/com.microsoft.VSCode.savedState
+aliases: []
+sources:
+  installomator: microsoftvisualstudiocode
+  homebrew: visual-studio-code

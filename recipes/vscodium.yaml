@@ -1,0 +1,34 @@
+id: vscodium
+name: VSCodium
+vendor: Baptiste Augrain
+bundle_id: com.vscodium
+team_id: VC39D2VNQ7
+homepage: https://github.com/VSCodium/vscodium
+description: Open-source code editor with extensions, debugging and Git support, distributed without telemetry.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: VSCodium/vscodium
+    asset: "VSCodium-darwin-arm64-*.zip"
+  blocking:
+    - com.vscodium
+  self_updates: true
+  app: VSCodium.app
+uninstall:
+  quit:
+    - com.vscodium
+  remove:
+    - /Applications/VSCodium.app
+  remove_user_data:
+    - ~/Library/Application Support/VSCodium
+    - ~/Library/Caches/com.vscodium
+    - ~/Library/Caches/com.vscodium.ShipIt
+    - ~/Library/Caches/VSCodium
+    - ~/Library/HTTPStorages/com.vscodium
+    - ~/Library/Saved Application State/com.vscodium.savedState
+aliases: []
+sources:
+  installomator: vscodium
+  homebrew: vscodium

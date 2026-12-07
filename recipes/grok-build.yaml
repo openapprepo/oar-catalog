@@ -1,0 +1,38 @@
+id: grok-build
+name: Grok Build
+vendor: Hilary Stout
+bundle_id: com.todesktop.230313mzl4w4u92
+team_id: VDXQ22DGB9
+homepage: https://www.cursor.com/
+description: Code editor with built-in AI assistance for writing, editing and discussing code.
+category: development
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://www.cursor.com/api/download?platform=darwin-arm64&releaseTrack=latest
+    version: version
+    download: downloadUrl
+  blocking:
+    - com.todesktop.230313mzl4w4u92
+  self_updates: true
+  app: Grok Build.app
+uninstall:
+  quit:
+    - com.todesktop.230313mzl4w4u92
+  remove:
+    - /Applications/Grok Build.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/cursor-updater
+    - ~/Library/Application Support/Cursor
+    - ~/Library/Caches/com.todesktop.230313mzl4w4u92
+    - ~/Library/Caches/com.todesktop.230313mzl4w4u92.ShipIt
+    - ~/Library/HTTPStorages/com.todesktop.230313mzl4w4u92
+    - ~/Library/Logs/Cursor
+    - ~/Library/Preferences/com.todesktop.230313mzl4w4u92.plist
+    - ~/Library/Saved Application State/com.todesktop.230313mzl4w4u92.savedState
+aliases: []
+sources:
+  installomator: cursorai
+  homebrew: grok-build-app

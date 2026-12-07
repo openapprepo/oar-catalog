@@ -1,0 +1,27 @@
+# Security
+
+## Reporting a vulnerability or a malicious recipe
+
+Please do not open a public issue. Report it privately through GitHub: on this repository, open **Security** and choose **Report a vulnerability**.
+
+Report for example:
+
+- a recipe whose download, Team ID or bundle ID does not belong to the vendor it names;
+- an app in the catalog that has become malicious, or whose vendor's signing identity was compromised;
+- a weakness in the tools in this repository, in how the catalog is built or in how it is signed.
+
+## What the catalog promises
+
+OpenAppRepo is an open-source project, and the recipes are written and reviewed by the community. They are provided as is, without warranty of any kind.
+
+- **A recipe is data, never code.** There is no shell in a recipe, and `tools/recipe.ts` refuses unknown fields and unsafe paths.
+- **The catalog is signed** with the catalog key (ECDSA P-256 and ML-DSA-65, both required), together with a sequence that never goes down and an expiry. Every published file is signed, each on its own: `catalog.json` (the app list), `recipes.json` (the full recipes) and `versions.json` (see below). A reader that checks the signature refuses a modified, injected, older or expired catalog. The signature proves where the catalog comes from, not that every recipe or app is safe.
+- **`versions.json` holds version numbers and nothing else.** A client Mac never downloads an app only to learn its version. For the few apps whose vendor publishes the version nowhere, CI reads it from the app every 6 hours and publishes it in `versions.json`. `tools/versions.ts` refuses anything in that file but, per app, a version of limited length and the download URL of the recipe, bound to the file CI saw (size, Last-Modified and SHA-256); a Mac ignores an entry that does not match what its own HEAD request shows. The file cannot add an app or change where an app comes from or how it is installed. The job that opens vendor files has no secrets and no key, and the job that signs treats its output as untrusted. The file has the sequence of its build but no expiry of its own; a wrong or withheld entry can at most make a Mac think an app is or is not up to date, never change what is installed or where it comes from. For now it is signed with the same key as the recipes; it gets a key of its own when the key moves to Google Cloud KMS (decided, not built).
+- **Beta: the signing key is a temporary development key, used on the CI runner itself.** This is not secure. CI signs and publishes the catalog automatically after a reviewed merge (built). The private key is kept as a CI secret of this repository, and its public half is in [`keys/catalog-keys.json`](keys/catalog-keys.json). This is not the final protection: whoever can run a workflow in this repository with that secret can sign a catalog. The key will move to Google Cloud KMS (decided, not built).
+- **What a reader should check.** The signature, catalog name, expiry and sequence before it uses a file, and before installing, every download against its recipe (Team ID, Apple's notarisation, never an older version).
+
+Organisations should review the recipes of the apps they use instead of trusting a community catalog blindly.
+
+## If the catalog key is compromised
+
+There is no key rotation mechanism yet: readers have the public catalog keys configured or built in. Until rotation exists, the maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY`, warn users in this repository, and publish new keys with new releases. Designing key rotation is an open point.

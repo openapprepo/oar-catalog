@@ -1,0 +1,38 @@
+id: aldente
+name: AlDente
+vendor: AppHouseKitchen GmbH
+bundle_id: com.apphousekitchen.aldente-pro
+team_id: 3WVC84GB99
+homepage: https://apphousekitchen.com/
+description: Menu bar tool that limits how far the MacBook battery charges.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: AppHouseKitchen/AlDente-Battery_Care_and_Monitoring
+    asset: AlDente.dmg
+  blocking:
+    - com.apphousekitchen.aldente-pro
+  self_updates: true
+  app: AlDente.app
+uninstall:
+  quit:
+    - com.apphousekitchen.aldente-pro
+  remove:
+    - /Applications/AlDente.app
+    - /Library/PrivilegedHelperTools/com.apphousekitchen.aldente-pro.helper
+  launchd:
+    - com.apphousekitchen.aldente-pro.helper
+  remove_user_data:
+    - ~/Library/Application Support/AlDente
+    - ~/Library/Caches/com.apphousekitchen.aldente-pro
+    - ~/Library/HTTPStorages/com.apphousekitchen.aldente-pro
+    - ~/Library/HTTPStorages/com.apphousekitchen.aldente-pro.binarycookies
+    - ~/Library/Preferences/com.apphousekitchen.aldente-pro.plist
+    - ~/Library/Preferences/com.apphousekitchen.aldente-pro_backup.plist
+    - ~/Library/Preferences/com.apphousekitchen.aldente-pro_stats.sqlite3
+aliases: []
+sources:
+  installomator: aldente
+  homebrew: aldente

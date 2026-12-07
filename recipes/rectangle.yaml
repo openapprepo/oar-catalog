@@ -1,0 +1,35 @@
+id: rectangle
+name: Rectangle
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Rectangle
+team_id: XSYZ3E4B7D
+homepage: https://rectangleapp.com/
+description: Window manager that moves and resizes windows with keyboard shortcuts or by dragging them to the screen edges.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rxhanson/Rectangle
+    asset: "Rectangle*.dmg"
+  blocking:
+    - com.knollsoft.Rectangle
+  self_updates: true
+  app: Rectangle.app
+uninstall:
+  quit:
+    - com.knollsoft.Rectangle
+  remove:
+    - /Applications/Rectangle.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.knollsoft.RectangleLauncher
+    - ~/Library/Application Support/Rectangle
+    - ~/Library/Caches/com.knollsoft.Rectangle
+    - ~/Library/Containers/com.knollsoft.RectangleLauncher
+    - ~/Library/HTTPStorages/com.knollsoft.Rectangle
+    - ~/Library/Preferences/com.knollsoft.Rectangle.plist
+    - ~/Library/WebKit/com.knollsoft.Rectangle
+aliases: []
+sources:
+  installomator: rectangle
+  homebrew: rectangle

@@ -1,0 +1,40 @@
+id: google-drive
+name: Google Drive
+vendor: Google LLC
+bundle_id: com.google.drivefs
+team_id: EQHXZ8M8AV
+homepage: https://www.google.com/drive/
+description: Google's client for Google Drive and shared drives, shown as a drive in Finder.
+category: productivity
+version_key: CFBundleVersion
+
+install:
+  format: dmg
+  pkg: GoogleDrive.pkg
+  download: https://dl.google.com/drive-file-stream/GoogleDrive.dmg
+  version_from:
+    type: catalog
+  blocking: [com.google.drivefs, com.google.drivefs.finderhelper.findersync]
+  self_updates: true
+
+uninstall:
+  quit: [com.google.drivefs, com.google.drivefs.finderhelper.findersync]
+  remove:
+    - /Applications/Google Drive.app
+  pkgutil:
+    - com.google.drivefs.arm64
+    - com.google.drivefs.filesystems.dfsfuse.arm64
+    - com.google.drivefs.filesystems.dfsfuse.x86_64
+    - com.google.drivefs.shortcuts
+    - com.google.drivefs.x86_64
+  remove_user_data:
+    - ~/Library/Application Scripts/EQHXZ8M8AV.group.com.google.drivefs
+    - ~/Library/Application Support/FileProvider/com.google.drivefs.fpext
+    - ~/Library/Application Support/Google/DriveFS
+    - ~/Library/Caches/com.google.drivefs
+    - ~/Library/Preferences/Google Drive File Stream Helper.plist
+
+aliases: []
+sources:
+  installomator: googledrive
+  homebrew: google-drive

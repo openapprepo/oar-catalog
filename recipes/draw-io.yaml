@@ -1,0 +1,40 @@
+id: draw-io
+name: draw.io
+vendor: draw.io Ltd
+bundle_id: com.jgraph.drawio.desktop
+team_id: UZEUFB4N53
+homepage: https://www.diagrams.net/
+description: Diagram editor for flowcharts, network diagrams, org charts and UML that works on local files.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jgraph/drawio-desktop
+    asset: "draw.io-arm64-*.dmg"
+  blocking:
+    - com.jgraph.drawio.desktop
+  self_updates: true
+  app: draw.io.app
+uninstall:
+  quit:
+    - com.jgraph.drawio.desktop
+  remove:
+    - /Applications/draw.io.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.jgraph.drawio.desktop.PreviewExtension
+    - ~/Library/Application Support/draw.io
+    - ~/Library/Caches/com.jgraph.drawio.desktop
+    - ~/Library/Caches/com.jgraph.drawio.desktop.ShipIt
+    - ~/Library/Caches/draw.io-updater
+    - ~/Library/Containers/com.jgraph.drawio.desktop.PreviewExtension
+    - ~/Library/HTTPStorages/com.jgraph.drawio.desktop
+    - ~/Library/Logs/draw.io
+    - ~/Library/Preferences/com.jgraph.drawio.desktop.helper.plist
+    - ~/Library/Preferences/com.jgraph.drawio.desktop.plist
+    - ~/Library/Saved Application State/com.jgraph.drawio.desktop.savedState
+    - ~/Library/WebKit/com.jgraph.drawio.desktop
+aliases: []
+sources:
+  installomator: drawio
+  homebrew: drawio

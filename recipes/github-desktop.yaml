@@ -1,0 +1,37 @@
+id: github-desktop
+name: GitHub Desktop
+vendor: GitHub
+bundle_id: com.github.GitHubClient
+team_id: VEKTX9H2N7
+homepage: https://desktop.github.com/
+description: Graphical Git client to clone, commit, branch and open pull requests on GitHub.
+category: development
+install:
+  format: zip
+  download: https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64
+  version_from:
+    type: catalog
+  blocking:
+    - com.github.GitHubClient
+  self_updates: true
+  app: GitHub Desktop.app
+uninstall:
+  quit:
+    - com.github.GitHubClient
+  remove:
+    - /Applications/GitHub Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/com.github.GitHubClient
+    - ~/Library/Application Support/com.github.GitHubClient.ShipIt
+    - ~/Library/Application Support/GitHub Desktop
+    - ~/Library/Caches/com.github.GitHubClient
+    - ~/Library/Caches/com.github.GitHubClient.ShipIt
+    - ~/Library/HTTPStorages/com.github.GitHubClient
+    - ~/Library/Logs/GitHub Desktop
+    - ~/Library/Preferences/com.github.GitHubClient.helper.plist
+    - ~/Library/Preferences/com.github.GitHubClient.plist
+    - ~/Library/Saved Application State/com.github.GitHubClient.savedState
+aliases: []
+sources:
+  installomator: githubdesktop
+  homebrew: github

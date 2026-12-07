@@ -1,0 +1,31 @@
+id: scroll-reverser
+name: Scroll Reverser
+vendor: Nicholas Moore
+bundle_id: com.pilotmoon.scroll-reverser
+team_id: 6W6K75YWQ9
+homepage: https://pilotmoon.com/scrollreverser/
+description: Reverses the scrolling direction, with separate settings for trackpad and mouse.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pilotmoon/Scroll-Reverser
+    asset: "ScrollReverser-*.zip"
+  blocking:
+    - com.pilotmoon.scroll-reverser
+  self_updates: true
+  app: Scroll Reverser.app
+uninstall:
+  quit:
+    - com.pilotmoon.scroll-reverser
+  remove:
+    - /Applications/Scroll Reverser.app
+  remove_user_data:
+    - ~/Library/Caches/com.pilotmoon.scroll-reverser
+    - ~/Library/HTTPStorages/com.pilotmoon.scroll-reverser
+    - ~/Library/Preferences/com.pilotmoon.scroll-reverser.plist
+aliases: []
+sources:
+  installomator: scrollreverser
+  homebrew: scroll-reverser

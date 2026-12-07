@@ -1,0 +1,33 @@
+id: handy
+name: Handy
+vendor: Christopher Pais
+bundle_id: com.pais.handy
+team_id: UWFLB4GC25
+homepage: https://handy.computer/
+description: Offline speech-to-text tool that types what you dictate into the active text field.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: cjpais/Handy
+    asset: "Handy_*_aarch64.dmg"
+  blocking:
+    - com.pais.handy
+  self_updates: true
+  app: Handy.app
+uninstall:
+  quit:
+    - com.pais.handy
+  remove:
+    - /Applications/Handy.app
+  remove_user_data:
+    - ~/Library/Application Support/com.pais.handy
+    - ~/Library/Caches/com.pais.handy
+    - ~/Library/LaunchAgents/Handy.plist
+    - ~/Library/Logs/com.pais.handy
+    - ~/Library/WebKit/com.pais.handy
+aliases: []
+sources:
+  installomator: handy
+  homebrew: handy

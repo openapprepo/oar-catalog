@@ -1,0 +1,33 @@
+id: cyberduck
+name: Cyberduck
+vendor: David Kocher
+bundle_id: ch.sudo.cyberduck
+team_id: G69SCX94XU
+homepage: https://cyberduck.io/
+description: File transfer client for FTP, SFTP, WebDAV and cloud storage services.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://version.cyberduck.io/release/changelog.rss
+  blocking:
+    - ch.sudo.cyberduck
+  self_updates: true
+  app: Cyberduck.app
+uninstall:
+  quit:
+    - ch.sudo.cyberduck
+  remove:
+    - /Applications/Cyberduck.app
+  remove_user_data:
+    - ~/Library/Application Support/Cyberduck
+    - ~/Library/Caches/ch.sudo.cyberduck
+    - ~/Library/HTTPStorages/ch.sudo.cyberduck
+    - ~/Library/Logs/Cyberduck
+    - ~/Library/Preferences/ch.sudo.cyberduck.plist
+    - ~/Library/Saved Application State/ch.sudo.cyberduck.savedState
+aliases: []
+sources:
+  installomator: cyberduck
+  homebrew: cyberduck

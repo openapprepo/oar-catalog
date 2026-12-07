@@ -1,0 +1,29 @@
+id: tigervnc
+name: TigerVNC
+vendor: Brian Hinz
+bundle_id: com.tigervnc.tigervnc
+team_id: S5LX88A9BW
+homepage: https://tigervnc.org/
+description: VNC viewer for connecting to and controlling remote desktops.
+category: utilities
+install:
+  format: dmg
+  download: https://downloads.sourceforge.net/project/tigervnc/stable/*/TigerVNC-*.dmg
+  version_from:
+    type: page
+    url: https://github.com/TigerVNC/tigervnc/releases/latest
+    version: "files/stable/*"
+  blocking:
+    - com.tigervnc.tigervnc
+  app: TigerVNC.app
+uninstall:
+  quit:
+    - com.tigervnc.tigervnc
+  remove:
+    - /Applications/TigerVNC.app
+  remove_user_data:
+    - ~/Library/Saved Application State/com.tigervnc.tigervnc.savedState
+aliases: []
+sources:
+  installomator: tigervnc
+  homebrew: tigervnc

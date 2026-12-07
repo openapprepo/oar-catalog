@@ -1,0 +1,35 @@
+id: microsoft-excel
+name: Microsoft Excel
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.Excel
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-US/microsoft-365/excel
+description: Spreadsheet application for calculations, charts and data analysis.
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=525135
+  version_from:
+    type: redirect
+  blocking:
+    - com.microsoft.Excel
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.Excel
+  remove:
+    - /Applications/Microsoft Excel.app
+  pkgutil:
+    - com.microsoft.package.Microsoft_Excel.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.Excel
+    - ~/Library/Caches/com.microsoft.Excel
+    - ~/Library/Containers/com.microsoft.Excel
+    - ~/Library/Preferences/com.microsoft.Excel.plist
+    - ~/Library/Saved Application State/com.microsoft.Excel.savedState
+    - ~/Library/Webkit/com.microsoft.Excel
+aliases: []
+sources:
+  installomator: microsoftexcel
+  homebrew: microsoft-excel

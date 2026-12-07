@@ -1,0 +1,32 @@
+id: microsoft-word
+name: Microsoft Word
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.Word
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-US/microsoft-365/word
+description: Word processor for writing and formatting documents.
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=525134
+  version_from:
+    type: redirect
+  blocking:
+    - com.microsoft.Word
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.Word
+  remove:
+    - /Applications/Microsoft Word.app
+  pkgutil:
+    - com.microsoft.package.Microsoft_Word.app
+  remove_user_data:
+    - ~/Library/Group Containers/UBF8T346G9.ms/Microsoft Word.MERP.params.txt
+    - ~/Library/Preferences/com.microsoft.Word.plist
+    - ~/Library/Saved Application State/com.microsoft.Word.savedState
+aliases: []
+sources:
+  installomator: microsoftword
+  homebrew: microsoft-word

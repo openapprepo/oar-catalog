@@ -1,0 +1,34 @@
+id: shottr
+name: Shottr
+vendor: Max Kovalenko
+bundle_id: cc.ffitch.shottr
+team_id: 2Y683PRQWN
+homepage: https://shottr.cc/
+description: Screenshot tool with annotation, scrolling capture, text recognition and pixel measurement.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: json
+    url: https://shottr.cc/api/version.json
+    version: latestVersion
+    download: package
+  blocking:
+    - cc.ffitch.shottr
+  self_updates: true
+uninstall:
+  quit:
+    - cc.ffitch.shottr
+  remove:
+    - /Applications/Shottr.app
+  pkgutil:
+    - cc.ffitch.shottr
+  remove_user_data:
+    - ~/Library/Application Scripts/cc.ffitch.shottr
+    - ~/Library/Application Scripts/cc.ffitch.shottr-LaunchAtLoginHelper
+    - ~/Library/Containers/cc.ffitch.shottr
+    - ~/Library/Containers/cc.ffitch.shottr-LaunchAtLoginHelper
+aliases: []
+sources:
+  installomator: shottr
+  homebrew: shottr

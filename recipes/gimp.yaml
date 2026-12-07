@@ -1,0 +1,32 @@
+id: gimp
+name: GIMP
+vendor: GNOME Foundation
+bundle_id: org.gimp.gimp
+team_id: T25BQ8HSJF
+homepage: https://www.gimp.org/
+description: Open-source image editor for photo retouching, drawing and image composition.
+category: design
+install:
+  format: dmg
+  download: https://download.gimp.org/gimp/*/macos/gimp-*-arm64.dmg
+  version_from:
+    type: page
+    url: https://www.gimp.org/downloads/
+  blocking:
+    - org.gimp.gimp
+  app: GIMP.app
+uninstall:
+  quit:
+    - org.gimp.gimp
+  remove:
+    - /Applications/GIMP.app
+  remove_user_data:
+    - ~/Library/Application Support/Gimp
+    - ~/Library/Caches/GIMP
+    - ~/Library/Preferences/org.gimp.gimp-3.2.plist
+    - ~/Library/Preferences/org.gimp.gimp.plist
+    - ~/Library/Saved Application State/org.gimp.gimp-3.2.savedState
+aliases: []
+sources:
+  installomator: gimp
+  homebrew: gimp

@@ -1,0 +1,33 @@
+id: brave-browser
+name: Brave Browser
+vendor: Brave Software, Inc.
+bundle_id: com.brave.Browser
+team_id: KL8N8XSYF4
+homepage: https://brave.com/
+description: Web browser with built-in ad and tracker blocking.
+category: browsers
+install:
+  format: dmg
+  download: https://referrals.brave.com/latest/Brave-Browser-arm64.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.brave.Browser
+  self_updates: true
+  app: Brave Browser.app
+uninstall:
+  quit:
+    - com.brave.Browser
+  remove:
+    - /Applications/Brave Browser.app
+  remove_user_data:
+    - ~/Library/Application Support/BraveSoftware/Brave-Browser
+    - ~/Library/Caches/BraveSoftware/Brave-Browser
+    - ~/Library/Caches/com.brave.Browser
+    - ~/Library/HTTPStorages/com.brave.Browser
+    - ~/Library/Preferences/com.brave.Browser.plist
+    - ~/Library/Saved Application State/com.brave.Browser.savedState
+aliases: []
+sources:
+  installomator: brave
+  homebrew: brave-browser

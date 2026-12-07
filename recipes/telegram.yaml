@@ -1,0 +1,34 @@
+id: telegram
+name: Telegram
+vendor: Telegram Messenger LLP
+bundle_id: ru.keepcoder.Telegram
+team_id: 6N38VWS5BX
+homepage: https://macos.telegram.org/
+description: Messaging app for chats, groups, channels and voice and video calls, synced across devices.
+category: communication
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://osx.telegram.org/updates/versions.xml
+  blocking:
+    - ru.keepcoder.Telegram
+  self_updates: true
+  app: Telegram.app
+uninstall:
+  quit:
+    - ru.keepcoder.Telegram
+  remove:
+    - /Applications/Telegram.app
+  remove_user_data:
+    - ~/Library/Application Support/ru.keepcoder.Telegram
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/ru.keepcoder.Telegram
+    - ~/Library/Caches/ru.keepcoder.Telegram
+    - ~/Library/Cookies/ru.keepcoder.Telegram.binarycookies
+    - ~/Library/HTTPStorages/ru.keepcoder.Telegram
+    - ~/Library/Preferences/ru.keepcoder.Telegram.plist
+    - ~/Library/Saved Application State/ru.keepcoder.Telegram.savedState
+aliases: []
+sources:
+  installomator: telegram
+  homebrew: telegram

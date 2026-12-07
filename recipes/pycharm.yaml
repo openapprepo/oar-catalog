@@ -1,0 +1,36 @@
+id: pycharm
+name: PyCharm
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.pycharm
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/pycharm/
+description: Integrated development environment for Python, with debugger, test runner and database tools.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release
+    version: PCP[0].version
+    download: PCP[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.pycharm
+  self_updates: true
+  app: PyCharm.app
+uninstall:
+  quit:
+    - com.jetbrains.pycharm
+  remove:
+    - /Applications/PyCharm.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/PyCharm2026.3
+    - ~/Library/Application Support/PyCharm2026.3
+    - ~/Library/Caches/JetBrains/PyCharm2026.3
+    - ~/Library/Logs/JetBrains/PyCharm2026.3
+    - ~/Library/Preferences/com.jetbrains.pycharm.plist
+    - ~/Library/Preferences/PyCharm2026.3
+    - ~/Library/Saved Application State/com.jetbrains.pycharm.savedState
+aliases: []
+sources:
+  installomator: jetbrainspycharm
+  homebrew: pycharm

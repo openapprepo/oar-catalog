@@ -1,0 +1,35 @@
+id: intellij-idea
+name: IntelliJ IDEA
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.intellij
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/idea/
+description: Integrated development environment from JetBrains for Java, Kotlin and other languages.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=IIU&latest=true&type=release
+    version: IIU[0].version
+    download: IIU[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.intellij
+  self_updates: true
+  app: IntelliJ IDEA.app
+uninstall:
+  quit:
+    - com.jetbrains.intellij
+  remove:
+    - /Applications/IntelliJ IDEA.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/IntelliJIdea2026.3
+    - ~/Library/Caches/JetBrains/IntelliJIdea2026.3
+    - ~/Library/Logs/JetBrains/IntelliJIdea2026.3
+    - ~/Library/Preferences/com.jetbrains.intellij.plist
+    - ~/Library/Preferences/IntelliJIdea2026.3
+    - ~/Library/Saved Application State/com.jetbrains.intellij.savedState
+aliases: []
+sources:
+  installomator: jetbrainsintellijidea
+  homebrew: intellij-idea

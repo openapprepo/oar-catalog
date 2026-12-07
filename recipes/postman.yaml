@@ -1,0 +1,37 @@
+id: postman
+name: Postman
+vendor: Postdot Technologies, Inc
+bundle_id: com.postmanlabs.mac
+team_id: H7H8Q7M5CK
+homepage: https://www.postman.com/
+description: Tool for building, testing and documenting APIs.
+category: development
+install:
+  format: zip
+  download: https://dl.pstmn.io/download/latest/osx_arm64
+  version_from:
+    type: json
+    url: https://mkt.cdn.postman.com/www-next/release-notes/app-release-notes.json
+    version: notes[0].version
+  blocking:
+    - com.postmanlabs.mac
+  self_updates: true
+  app: Postman.app
+uninstall:
+  quit:
+    - com.postmanlabs.mac
+  remove:
+    - /Applications/Postman.app
+  remove_user_data:
+    - ~/Library/Application Support/com.postmanlabs.mac.ShipIt
+    - ~/Library/Application Support/Postman
+    - ~/Library/Caches/com.postmanlabs.mac
+    - ~/Library/Caches/com.postmanlabs.mac.ShipIt
+    - ~/Library/Caches/Postman
+    - ~/Library/HTTPStorages/com.postmanlabs.mac
+    - ~/Library/Preferences/com.postmanlabs.mac.plist
+    - ~/Library/Saved Application State/com.postmanlabs.mac.savedState
+aliases: []
+sources:
+  installomator: postman
+  homebrew: postman

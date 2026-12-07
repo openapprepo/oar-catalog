@@ -1,0 +1,207 @@
+# App requests: the issue form "Request an app" becomes a draft recipe pull request.
+#
+#   precheck  Linux, read-only, ~30 s: checks the form, probes the download (no download), looks for the Installomator
+#             label and Homebrew cask, and applies daily limits. Decides auto, review or reject.
+#   comment   writes the decision on the issue; closes a rejected request.
+#   draft     macOS, read-only token: downloads, reads the app, drafts the recipe and runs the recipe check with the
+#             install test. Starts on "auto", or on "review" once a maintainer adds the label "accepted".
+#   open-pr   Linux, the only job with write access; nothing is checked out from the request, the draft is data.
+#
+# Issue events run this workflow as it is on the default branch. On a pull request that changes the request tools, the
+# same chain runs on tools/fixtures/app-request.md as a self-test, without comment or pull request.
+name: app request
+run-name: "${{ github.event_name == 'issues' && format('app request #{0}', github.event.issue.number) || format('app request self-test #{0}', github.event.pull_request.number) }}"
+on:
+  issues:
+    types: [opened, edited, labeled]
+  pull_request:
+    paths:
+      - "tools/precheck.ts"
+      - "tools/draft.ts"
+      - "tools/open-pr.ts"
+      - "tools/import-local.ts"
+      - "tools/icon.swift"
+      - "tools/fixtures/app-request.md"
+      - ".github/workflows/request.yml"
+permissions: {}
+# Concurrency per job, not for the whole workflow: the form adds its label while it creates the issue, so "opened" and
+# "labeled" arrive together. The "labeled" run skips its jobs, and a workflow-wide group would still cancel "opened".
+jobs:
+  precheck:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+       contains(github.event.issue.labels.*.name, 'app request') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'accepted'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: request-precheck-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      decision: ${{ steps.check.outputs.decision }}
+      run_draft: ${{ steps.check.outputs.run_draft }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Installomator labels (read as text, never run)
+        run: git clone --quiet --depth 1 https://github.com/Installomator/Installomator.git "$RUNNER_TEMP/installomator"
+      - name: Request and limits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            cp tools/fixtures/app-request.md "$RUNNER_TEMP/body.md"
+            echo "0 0" > "$RUNNER_TEMP/counts"
+          else
+            printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+            since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            by_author=$(gh api -X GET search/issues -f q="repo:$REPO is:issue label:\"app request\" author:$AUTHOR created:>$since" --jq .total_count)
+            auto=$(gh api -X GET search/issues -f q="repo:$REPO is:issue label:\"auto drafted\" updated:>$since" --jq .total_count)
+            echo "$by_author $auto" > "$RUNNER_TEMP/counts"
+          fi
+      - name: Precheck
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          read -r by_author auto < "$RUNNER_TEMP/counts"
+          selftest=""; [ "$EVENT" = "pull_request" ] && selftest="--self-test"
+          # shellcheck disable=SC2086
+          node tools/precheck.ts $selftest --labels "$RUNNER_TEMP/installomator/fragments/labels" --body-file "$RUNNER_TEMP/body.md" \
+            --out precheck.json --comment comment.md --recent-author "$by_author" --recent-auto "$auto"
+          decision=$(jq -r .decision precheck.json)
+          run_draft=false
+          if [ "$EVENT" = "pull_request" ] && [ "$decision" != "reject" ]; then run_draft=true; fi
+          if [ "$EVENT" = "issues" ] && [ "$decision" = "auto" ]; then run_draft=true; fi
+          if [ "$ACTION" = "labeled" ] && [ "$LABEL" = "accepted" ] && [ "$decision" = "review" ]; then
+            run_draft=true
+            printf '\nA maintainer added `accepted`: the macOS runner starts anyway.\n' >> comment.md
+          fi
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "run_draft=$run_draft" >> "$GITHUB_OUTPUT"
+          cp "$RUNNER_TEMP/body.md" body.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: precheck
+          path: |
+            precheck.json
+            comment.md
+            body.md
+
+  comment:
+    needs: precheck
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: precheck
+      - name: Comment, label, close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          DECISION: ${{ needs.precheck.outputs.decision }}
+          RUN_DRAFT: ${{ needs.precheck.outputs.run_draft }}
+        run: |
+          for l in "drafting:1d76db:The macOS runner is drafting a recipe" "auto drafted:c5def5:Drafted without a maintainer" "accepted:0e8a16:A maintainer lets the macOS runner start"; do
+            gh label create "${l%%:*}" --repo "$REPO" --color "$(echo "$l" | cut -d: -f2)" --description "${l##*:}" 2>/dev/null || true
+          done
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md
+          if [ "$RUN_DRAFT" = "true" ]; then
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label drafting
+            [ "$DECISION" = "auto" ] && gh issue edit "$ISSUE" --repo "$REPO" --add-label "auto drafted"
+          fi
+          if [ "$DECISION" = "reject" ]; then gh issue close "$ISSUE" --repo "$REPO" --reason "not planned"; fi
+
+  draft:
+    needs: precheck
+    if: needs.precheck.outputs.run_draft == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    concurrency:
+      group: request-draft-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: precheck
+          path: ${{ runner.temp }}/precheck
+      - name: Installomator labels (read as text, never run)
+        run: git clone --quiet --depth 1 https://github.com/Installomator/Installomator.git "$RUNNER_TEMP/installomator"
+      - name: Draft and check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          selftest=""; [ "$EVENT" = "pull_request" ] && selftest="--self-test"
+          # shellcheck disable=SC2086
+          node tools/draft.ts $selftest --labels "$RUNNER_TEMP/installomator/fragments/labels" \
+            --body-file "$RUNNER_TEMP/precheck/body.md" --out draft --install
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: draft
+          path: draft/
+          if-no-files-found: ignore
+
+  open-pr:
+    needs: [precheck, draft]
+    if: always() && github.event_name == 'issues' && needs.precheck.outputs.run_draft == 'true' && needs.draft.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: draft
+          path: ${{ runner.temp }}/draft
+      - name: Branch and pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/draft"
+          node tools/open-pr.ts --dir "$RUNNER_TEMP/draft" --issue "$ISSUE" --repo "$REPO" --base "$BASE"

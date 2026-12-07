@@ -1,0 +1,29 @@
+id: linearmouse
+name: LinearMouse
+vendor: Jiahao Lu
+bundle_id: com.lujjjh.LinearMouse
+team_id: C5686NKYJ7
+homepage: https://linearmouse.org/
+description: Sets pointer speed, acceleration, scrolling and button behaviour per mouse or trackpad.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: linearmouse/linearmouse
+    asset: "LinearMouse.dmg"
+  blocking:
+    - com.lujjjh.LinearMouse
+  self_updates: true
+  app: LinearMouse.app
+uninstall:
+  quit:
+    - com.lujjjh.LinearMouse
+  remove:
+    - /Applications/LinearMouse.app
+  remove_user_data:
+    - ~/Library/Preferences/com.lujjjh.LinearMouse.plist
+aliases: []
+sources:
+  installomator: linearmouse
+  homebrew: linearmouse

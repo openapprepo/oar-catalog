@@ -1,0 +1,41 @@
+id: gemini
+name: Gemini
+vendor: Google LLC
+bundle_id: com.google.GeminiMacOS
+team_id: EQHXZ8M8AV
+homepage: https://gemini.google/
+description: Desktop app for Google's Gemini AI assistant.
+category: productivity
+install:
+  format: dmg
+  download: https://dl.google.com/release2/j33ro/release/Gemini.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.google.GeminiMacOS
+    - com.google.GeminiMacOS.launcher
+  self_updates: true
+  app: Gemini.app
+uninstall:
+  quit:
+    - com.google.GeminiMacOS
+    - com.google.GeminiMacOS.launcher
+  remove:
+    - /Applications/Gemini.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.google.GeminiMacOS.FinderSync
+    - ~/Library/Application Scripts/com.google.GeminiMacOS.WidgetExtension
+    - ~/Library/Application Scripts/group.com.google.gemini
+    - ~/Library/Application Support/com.google.GeminiMacOS
+    - ~/Library/Application Support/com.google.GeminiMacOS.launcher
+    - ~/Library/Caches/com.google.GeminiMacOS
+    - ~/Library/Caches/com.google.GeminiMacOS.launcher
+    - ~/Library/Containers/com.google.GeminiMacOS.FinderSync
+    - ~/Library/Containers/com.google.GeminiMacOS.WidgetExtension
+    - ~/Library/Group Containers/group.com.google.gemini
+    - ~/Library/HTTPStorages/com.google.GeminiMacOS
+    - ~/Library/WebKit/com.google.GeminiMacOS
+aliases: []
+sources:
+  installomator: googlegemini
+  homebrew: google-gemini

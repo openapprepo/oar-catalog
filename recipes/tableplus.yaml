@@ -1,0 +1,33 @@
+id: tableplus
+name: TablePlus
+vendor: TablePlus Inc
+bundle_id: com.tinyapp.TablePlus
+team_id: 3X57WP8E8V
+homepage: https://tableplus.com/
+description: Database client to browse, query and edit relational and NoSQL databases.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://tableplus.com/osx/version.xml
+  blocking:
+    - com.tinyapp.TablePlus
+  self_updates: true
+  app: TablePlus.app
+uninstall:
+  quit:
+    - com.tinyapp.TablePlus
+  remove:
+    - /Applications/TablePlus.app
+  remove_user_data:
+    - ~/Library/Application Support/com.tinyapp.TablePlus
+    - ~/Library/Caches/com.tinyapp.TablePlus
+    - ~/Library/Cookies/com.tinyapp.TablePlus.binarycookies
+    - ~/Library/HTTPStorages/com.tinyapp.TablePlus
+    - ~/Library/Preferences/com.tinyapp.TablePlus.plist
+    - ~/Library/Saved Application State/com.tinyapp.TablePlus.savedState
+aliases: []
+sources:
+  installomator: tableplus
+  homebrew: tableplus

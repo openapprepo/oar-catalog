@@ -1,0 +1,31 @@
+id: xcodes
+name: Xcodes
+vendor: Matt Kiazyk
+bundle_id: com.xcodesorg.xcodesapp
+team_id: ZU6GR6B2FY
+homepage: https://github.com/XcodesOrg/XcodesApp
+description: Installs and switches between multiple versions of Xcode.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.xcodes.app/appcast.xml
+  blocking:
+    - com.xcodesorg.xcodesapp
+  self_updates: true
+  app: Xcodes.app
+uninstall:
+  quit:
+    - com.xcodesorg.xcodesapp
+  remove:
+    - /Applications/Xcodes.app
+  remove_user_data:
+    - ~/Library/Application Support/com.robotsandpencils.XcodesApp
+    - ~/Library/Caches/com.xcodesorg.xcodesapp
+    - ~/Library/HTTPStorages/com.xcodesorg.xcodesapp
+    - ~/Library/Preferences/com.xcodesorg.xcodesapp.plist
+aliases: []
+sources:
+  installomator: xcodesapp
+  homebrew: xcodes-app

@@ -1,0 +1,39 @@
+id: protonvpn
+name: ProtonVPN
+vendor: ProtonVPN AG
+bundle_id: ch.protonvpn.mac
+team_id: J6S6Q257EK
+homepage: https://protonvpn.com/
+description: VPN client for the Proton VPN service.
+category: security
+install:
+  format: dmg
+  download: https://vpn.protondownload.com/download/macos/*/ProtonVPN_mac_v*.dmg
+  version_from:
+    type: page
+    url: https://protonvpn.com/download/macos/updates/v5/sparkle.xml
+    version: "download/macos/*/ProtonVPN_mac_v"
+  blocking:
+    - ch.protonvpn.mac
+  self_updates: true
+  app: ProtonVPN.app
+uninstall:
+  quit:
+    - ch.protonvpn.mac
+  remove:
+    - /Applications/ProtonVPN.app
+  launchd:
+    - ch.protonvpn.ProtonVPNStarter
+  remove_user_data:
+    - ~/Library/Application Support/ProtonVPN
+    - ~/Library/Caches/ch.protonvpn.mac
+    - ~/Library/Caches/com.apple.nsurlsessiond/Downloads/ch.protonvpn.mac
+    - ~/Library/Caches/SentryCrash/ProtonVPN
+    - ~/Library/Cookies/ch.protonvpn.mac.binarycookies
+    - ~/Library/Logs/ProtonVPN.log
+    - ~/Library/Preferences/ch.protonvpn.mac.plist
+    - ~/Library/WebKit/ch.protonvpn.mac
+aliases: []
+sources:
+  installomator: protonvpn
+  homebrew: protonvpn

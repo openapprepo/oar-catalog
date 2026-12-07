@@ -1,0 +1,160 @@
+# Bulk drafts: the app request flow for the whole list bulk/apps.yaml, started by a maintainer.
+#
+#   plan     Linux, read-only: checks the list, runs the request precheck on every row (no download) and splits it into
+#            shards of 8 rows. A shard whose branch already exists is left out.
+#   draft    macOS, read-only token, one job per shard: downloads each app, reads it, drafts the recipe and runs the
+#            recipe check with the install test. One failed draft never stops the others.
+#   open-pr  Linux, the only job with write access: one branch and one pull request per shard. The drafts are data;
+#            nothing from them is checked out or run.
+#
+# The input is shard numbers only. Every name and URL comes from bulk/apps.yaml on the branch the workflow runs from,
+# so a download gets here through a reviewed pull request, never through a form field. On a pull request that changes
+# the bulk tools, the same chain runs on tools/fixtures/bulk-apps.yaml as a self-test, without a pull request.
+name: bulk drafts
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('bulk drafts: shards {0}', inputs.shards) || format('bulk drafts self-test #{0}', github.event.pull_request.number) }}"
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Shard numbers separated by spaces (shard 1 is rows 1 to 8 of bulk/apps.yaml, shard 2 rows 9 to 16, ...)"
+        required: true
+        default: "1"
+  pull_request:
+    paths:
+      - "tools/bulk.ts"
+      - "tools/fixtures/bulk-apps.yaml"
+      - ".github/workflows/bulk.yml"
+permissions: {}
+concurrency:
+  group: bulk-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    # Only from the default branch: the list that is drafted is the list a maintainer merged.
+    if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Installomator labels (read as text, never run)
+        run: git clone --quiet --depth 1 https://github.com/Installomator/Installomator.git "$RUNNER_TEMP/installomator"
+      - name: Plan
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            node tools/bulk.ts plan --self-test --list tools/fixtures/bulk-apps.yaml --labels "$RUNNER_TEMP/installomator/fragments/labels" --out plan.json
+          else
+            node tools/bulk.ts plan --list bulk/apps.yaml --shards "$SHARDS" --repo "$REPO" --labels "$RUNNER_TEMP/installomator/fragments/labels" --out plan.json
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan
+          path: plan.json
+
+  draft:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]' && needs.plan.outputs.shards != ''
+    runs-on: macos-26
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - name: Installomator labels (read as text, never run)
+        run: git clone --quiet --depth 1 https://github.com/Installomator/Installomator.git "$RUNNER_TEMP/installomator"
+      - name: Draft and check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          selftest=""; [ "$EVENT" = "pull_request" ] && selftest="--self-test"
+          # shellcheck disable=SC2086
+          node tools/bulk.ts draft $selftest --plan "$RUNNER_TEMP/plan/plan.json" --shard "$SHARD" \
+            --labels "$RUNNER_TEMP/installomator/fragments/labels" --out drafts --install
+      - name: What the pull request would hold (nothing is written)
+        env:
+          EVENT: ${{ github.event_name }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          selftest=""; [ "$EVENT" = "pull_request" ] && selftest="--self-test"
+          # shellcheck disable=SC2086
+          node tools/bulk.ts open-pr --dry-run $selftest --plan "$RUNNER_TEMP/plan/plan.json" --shard "$SHARD" --dir drafts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: drafts-${{ matrix.shard }}
+          path: drafts/
+          if-no-files-found: ignore
+
+  open-pr:
+    needs: [plan, draft]
+    if: always() && github.event_name == 'workflow_dispatch' && needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.draft.result != 'cancelled' && needs.draft.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: drafts-${{ matrix.shard }}
+          path: ${{ runner.temp }}/drafts
+      - name: Branch and pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/drafts"
+          node tools/bulk.ts open-pr --plan "$RUNNER_TEMP/plan/plan.json" --shard "$SHARD" --dir "$RUNNER_TEMP/drafts" --repo "$REPO" --base "$BASE"

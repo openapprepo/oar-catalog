@@ -1,0 +1,41 @@
+id: cloudflare-warp
+name: Cloudflare WARP
+vendor: Cloudflare Inc.
+bundle_id: com.cloudflare.1dot1dot1dot1.macos
+team_id: 68WVV388M8
+homepage: https://cloudflarewarp.com/
+description: Client that connects a Mac to Cloudflare's WARP VPN and Zero Trust network.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://downloads.cloudflareclient.com/v1/update/sparkle/macos/ga
+  blocking:
+    - com.cloudflare.1dot1dot1dot1.macos
+  self_updates: true
+uninstall:
+  quit:
+    - com.cloudflare.1dot1dot1dot1.macos
+  remove:
+    - /Applications/Cloudflare WARP.app
+  launchd:
+    - com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp
+    - com.cloudflare.1dot1dot1dot1.macos.warp.daemon
+    - com.cloudflare.warp.updater
+  pkgutil:
+    - com.cloudflare.1dot1dot1dot1.macos
+  remove_user_data:
+    - ~/Library/Application Scripts/com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp
+    - ~/Library/Application Support/com.cloudflare.1dot1dot1dot1.macos
+    - ~/Library/Caches/com.cloudflare.1dot1dot1dot1.macos
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.cloudflare.1dot1dot1dot1.macos
+    - ~/Library/Containers/com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp
+    - ~/Library/HTTPStorages/com.cloudflare.1dot1dot1dot1.macos
+    - ~/Library/HTTPStorages/com.cloudflare.1dot1dot1dot1.macos.binarycookies
+    - ~/Library/Preferences/com.cloudflare.1dot1dot1dot1.macos.plist
+    - ~/Library/WebKit/com.cloudflare.1dot1dot1dot1.macos
+aliases: []
+sources:
+  installomator: cloudflarewarp
+  homebrew: cloudflare-warp

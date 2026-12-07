@@ -1,0 +1,31 @@
+id: the-unarchiver
+name: The Unarchiver
+vendor: MacPaw Way Ltd
+bundle_id: com.macpaw.site.theunarchiver
+team_id: S8EX82NJP6
+homepage: https://theunarchiver.com/
+description: Opens archive files in many formats, such as RAR, 7z, Zip and Tar.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updateinfo.devmate.com/com.macpaw.site.theunarchiver/updates.xml
+  blocking:
+    - com.macpaw.site.theunarchiver
+  self_updates: true
+  app: The Unarchiver.app
+uninstall:
+  quit:
+    - com.macpaw.site.theunarchiver
+  remove:
+    - /Applications/The Unarchiver.app
+  remove_user_data:
+    - ~/Library/Caches/cx.c3.theunarchiver
+    - ~/Library/Cookies/cx.c3.theunarchiver.binarycookies
+    - ~/Library/Preferences/cx.c3.theunarchiver.plist
+    - ~/Library/Saved Application State/cx.c3.theunarchiver.savedState
+aliases: []
+sources:
+  installomator: theunarchiver
+  homebrew: the-unarchiver

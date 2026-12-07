@@ -1,0 +1,32 @@
+id: thunderbird
+name: Thunderbird
+vendor: Mozilla Corporation
+bundle_id: org.mozilla.thunderbird
+team_id: 43AQ936H96
+homepage: https://www.thunderbird.net/en-US/
+description: Email, calendar and contacts client from Mozilla.
+category: communication
+install:
+  format: dmg
+  download: https://download.mozilla.org/?product=thunderbird-latest&os=osx
+  version_from:
+    type: json
+    url: https://product-details.mozilla.org/1.0/thunderbird_versions.json
+    version: LATEST_THUNDERBIRD_VERSION
+  blocking:
+    - org.mozilla.thunderbird
+  self_updates: true
+  app: Thunderbird.app
+uninstall:
+  quit:
+    - org.mozilla.thunderbird
+  remove:
+    - /Applications/Thunderbird.app
+  remove_user_data:
+    - ~/Library/Application Support/Thunderbird
+    - ~/Library/Caches/Thunderbird
+    - ~/Library/Thunderbird
+aliases: []
+sources:
+  installomator: thunderbird_intl
+  homebrew: thunderbird

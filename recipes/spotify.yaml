@@ -1,0 +1,41 @@
+id: spotify
+name: Spotify
+vendor: Spotify
+bundle_id: com.spotify.client
+team_id: 2FNC3A47ZF
+homepage: https://www.spotify.com/
+description: Client for the Spotify music and podcast streaming service.
+category: media
+install:
+  format: dmg
+  download: https://download.scdn.co/SpotifyARM64.dmg
+  version_from:
+    type: catalog
+  blocking:
+    - com.spotify.client
+  self_updates: true
+  app: Spotify.app
+uninstall:
+  quit:
+    - com.spotify.client
+  remove:
+    - /Applications/Spotify.app
+  launchd:
+    - com.spotify.client.startuphelper
+    - com.spotify.webhelper
+  remove_user_data:
+    - ~/Library/Application Support/Spotify
+    - ~/Library/Caches/com.spotify.client
+    - ~/Library/Caches/com.spotify.client.helper
+    - ~/Library/Cookies/com.spotify.client.binarycookies
+    - ~/Library/HTTPStorages/com.spotify.client
+    - ~/Library/HTTPStorages/com.spotify.client.helper
+    - ~/Library/Logs/Spotify
+    - ~/Library/Preferences/com.spotify.client.helper.plist
+    - ~/Library/Preferences/com.spotify.client.plist
+    - ~/Library/Saved Application State/com.spotify.client.savedState
+    - ~/Library/WebKit/com.spotify.client
+aliases: []
+sources:
+  installomator: spotify
+  homebrew: spotify

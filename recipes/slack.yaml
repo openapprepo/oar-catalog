@@ -1,0 +1,34 @@
+id: slack
+name: Slack
+vendor: Slack Technologies L.L.C.
+bundle_id: com.tinyspeck.slackmacgap
+team_id: BQR82RBBHL
+homepage: https://slack.com/
+description: Team messaging app with channels, direct messages and calls.
+category: communication
+install:
+  format: pkg
+  download: https://slack.com/api/desktop.latestRelease?redirect=1&variant=pkg&arch=universal
+  version_from:
+    type: redirect
+  blocking:
+    - com.tinyspeck.slackmacgap
+  self_updates: true
+uninstall:
+  quit:
+    - com.tinyspeck.slackmacgap
+  remove:
+    - /Applications/Slack.app
+  pkgutil:
+    - com.tinyspeck.slackmacgap
+  remove_user_data:
+    - ~/Library/Application Scripts/com.tinyspeck.slackmacgap
+    - ~/Library/Application Support/Slack
+    - ~/Library/Cookies/com.tinyspeck.slackmacgap.binarycookies
+    - ~/Library/Logs/Slack
+    - ~/Library/Saved Application State/com.tinyspeck.slackmacgap.savedState
+    - ~/Library/WebKit/com.tinyspeck.slackmacgap
+aliases: []
+sources:
+  installomator: slack
+  homebrew: slack

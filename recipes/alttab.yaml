@@ -1,0 +1,38 @@
+id: alttab
+name: AltTab
+vendor: Louis Pontoise
+bundle_id: com.lwouis.alt-tab-macos
+team_id: QXD7GW8FHY
+homepage: https://alt-tab.app/
+description: Window switcher that shows previews of all open windows when a keyboard shortcut is pressed.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: lwouis/alt-tab-macos
+    asset: "AltTab-*.zip"
+  blocking:
+    - com.lwouis.alt-tab-macos
+  self_updates: true
+  app: AltTab.app
+uninstall:
+  quit:
+    - com.lwouis.alt-tab-macos
+  remove:
+    - /Applications/AltTab.app
+  remove_user_data:
+    - ~/Library/Application Support/com.lwouis.alt-tab-macos
+    - ~/Library/Caches/com.lwouis.alt-tab-macos
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.lwouis.alt-tab-macos
+    - ~/Library/Cookies/com.lwouis.alt-tab-macos.binarycookies
+    - ~/Library/HTTPStorages/com.lwouis.alt-tab-macos
+    - ~/Library/HTTPStorages/com.lwouis.alt-tab-macos.binarycookies
+    - ~/Library/LaunchAgents/com.lwouis.alt-tab-macos.plist
+    - ~/Library/Preferences/com.lwouis.alt-tab-macos.license.plist
+    - ~/Library/Preferences/com.lwouis.alt-tab-macos.plist
+    - ~/Library/Preferences/com.lwouis.alt-tab-macos.usage.plist
+aliases: []
+sources:
+  installomator: alttab
+  homebrew: alt-tab

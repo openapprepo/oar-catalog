@@ -1,0 +1,45 @@
+id: microsoft-teams
+name: Microsoft Teams
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.teams2
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en/microsoft-teams/group-chat-software/
+description: Chat, meetings, calling and file collaboration for Microsoft 365.
+category: communication
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2249065
+  version_from:
+    type: catalog
+  blocking:
+    - com.microsoft.teams2
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.teams2
+  remove:
+    - /Applications/Microsoft Teams.app
+    - /Library/Application Support/Microsoft/TeamsUpdaterDaemon
+    - /Library/Logs/Microsoft/MSTeams
+    - /Library/Logs/Microsoft/Teams
+    - /Library/Preferences/com.microsoft.teams.plist
+  launchd:
+    - com.microsoft.teams.TeamsUpdaterDaemon
+  pkgutil:
+    - com.microsoft.MSTeamsAudioDevice
+    - com.microsoft.teams2
+  remove_user_data:
+    - ~/Library/Application Support/com.microsoft.teams
+    - ~/Library/Application Support/Microsoft/Teams
+    - ~/Library/Application Support/Teams
+    - ~/Library/Caches/com.microsoft.teams
+    - ~/Library/Cookies/com.microsoft.teams.binarycookies
+    - ~/Library/HTTPStorages/com.microsoft.teams
+    - ~/Library/HTTPStorages/com.microsoft.teams.binarycookies
+    - ~/Library/Logs/Microsoft Teams Helper (Renderer)
+    - ~/Library/Logs/Microsoft Teams
+    - ~/Library/WebKit/com.microsoft.teams
+aliases: []
+sources:
+  installomator: microsoftteamsnew
+  homebrew: microsoft-teams

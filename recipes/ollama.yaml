@@ -1,0 +1,35 @@
+id: ollama
+name: Ollama
+vendor: Infra Technologies, Inc
+bundle_id: com.electron.ollama
+team_id: 3MU9H2V9Y9
+homepage: https://ollama.com/
+description: Runs large language models locally on the Mac.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ollama/ollama
+    asset: "Ollama-darwin.zip"
+  blocking:
+    - com.electron.ollama
+  self_updates: true
+  app: Ollama.app
+uninstall:
+  quit:
+    - com.electron.ollama
+  remove:
+    - /Applications/Ollama.app
+  launchd:
+    - com.ollama.ollama
+  remove_user_data:
+    - ~/Library/Application Support/Ollama
+    - ~/Library/Caches/com.electron.ollama
+    - ~/Library/Preferences/com.electron.ollama.plist
+    - ~/Library/Saved Application State/com.electron.ollama.savedState
+    - ~/Library/Webkit/com.electron.ollama
+aliases: []
+sources:
+  installomator: ollama
+  homebrew: ollama-app

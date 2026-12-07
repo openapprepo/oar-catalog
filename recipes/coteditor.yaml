@@ -1,0 +1,32 @@
+id: coteditor
+name: CotEditor
+vendor: Mineko IMANISHI
+bundle_id: com.coteditor.CotEditor
+team_id: HT3Z3A72WZ
+homepage: https://coteditor.com/
+description: Plain-text editor for code and structured text, with syntax highlighting and scripting.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: coteditor/CotEditor
+    asset: "CotEditor_*.dmg"
+  blocking:
+    - com.coteditor.CotEditor
+  self_updates: true
+  app: CotEditor.app
+uninstall:
+  quit:
+    - com.coteditor.CotEditor
+  remove:
+    - /Applications/CotEditor.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.coteditor.CotEditor
+    - ~/Library/Caches/com.coteditor.CotEditor
+    - ~/Library/Containers/com.coteditor.CotEditor
+    - ~/Library/Preferences/com.coteditor.CotEditor.plist
+aliases: []
+sources:
+  installomator: coteditor
+  homebrew: coteditor
