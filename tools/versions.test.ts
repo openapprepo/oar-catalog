@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, plan, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, plan, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -110,6 +110,55 @@ test("a plan keeps what still matches the download and puts the rest on the todo
   const { warnings, warn } = collect();
   assert.deepEqual(await plan(recipes, previous, headFn, warn), { keep: [previous.versions[0]], todo: [] });
   assert.deepEqual(warnings, ["b-viewer: HEAD: HTTP 503; no version is published for it"]);
+});
+
+test("a plan keeps an entry whose Last-Modified moved when the bytes are the same, and only then", async () => {
+  const { createHash } = await import("node:crypto");
+  const previous = file([entry("a-drive", { sha256: createHash("sha256").update("same").digest("hex") }), entry("b-viewer")]);
+  const moved = { ...headOf(entry()), lastModified: "2026-12-07T08:00:00Z" };
+  const heads: Record<string, Head> = { "https://dl.example/a-drive.dmg": moved, "https://dl.example/b-viewer.dmg": headOf(entry("b-viewer")) };
+  const headFn = async (url: string) => heads[url]!;
+  const hashed: string[] = [];
+  const hashOf = (body: string) => async (url: string, size: number) => {
+    hashed.push(`${url} ${size}`);
+    return createHash("sha256").update(body).digest("hex");
+  };
+
+  // Same bytes: kept, with the Last-Modified the HEAD gives now, and only the moved file is downloaded.
+  const kept = await plan(recipes, previous, headFn, undefined, undefined, hashOf("same"));
+  assert.deepEqual(kept, { keep: [{ ...previous.versions[0]!, last_modified: "2026-12-07T08:00:00Z" }, previous.versions[1]], todo: [] });
+  assert.deepEqual(hashed, ["https://dl.example/a-drive.dmg 139128902"]);
+
+  // Other bytes, or a download that fails: to do, with a warning.
+  for (const hashFn of [hashOf("other"), async () => { throw new Error("hash: HTTP 503"); }]) {
+    const { warnings, warn } = collect();
+    assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
+    assert.equal(warnings.length, 1);
+  }
+
+  // Another size, or no hashFn: never hashed, simply to do.
+  hashed.length = 0;
+  heads["https://dl.example/a-drive.dmg"] = { ...moved, size: 139128903 };
+  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, hashOf("same")), { keep: [previous.versions[1]], todo: ["a-drive"] });
+  assert.deepEqual(hashed, []);
+  heads["https://dl.example/a-drive.dmg"] = moved;
+  assert.deepEqual(await plan(recipes, previous, headFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
+});
+
+test("sha256Of hashes exactly the size it is given, over https only", async () => {
+  const { createHash } = await import("node:crypto");
+  const responses: Record<string, () => Response> = {
+    "https://dl.example/x.dmg": () => new Response(null, { status: 302, headers: { location: "https://cdn.example/x.dmg" } }),
+    "https://cdn.example/x.dmg": () => new Response("hello"),
+    "https://dl.example/plain.dmg": () => new Response(null, { status: 302, headers: { location: "http://cdn.example/x.dmg" } }),
+  };
+  const fetchFn = (async (url: string) => responses[url]?.() ?? new Response(null, { status: 404 })) as typeof fetch;
+  assert.equal(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), createHash("sha256").update("hello").digest("hex"));
+  await assert.rejects(sha256Of("https://dl.example/x.dmg", 4, { fetch: fetchFn }), /larger/);
+  await assert.rejects(sha256Of("https://dl.example/x.dmg", 6, { fetch: fetchFn }), /smaller/);
+  await assert.rejects(sha256Of("https://dl.example/plain.dmg", 5, { fetch: fetchFn }), /non-https/);
+  await assert.rejects(sha256Of("http://dl.example/x.dmg", 5, { fetch: fetchFn }), /not an https/);
+  await assert.rejects(sha256Of("https://dl.example/gone.dmg", 5, { fetch: fetchFn }), /HTTP 404/);
 });
 
 test("the macOS step makes an entry only for a download that passes the check and did not change meanwhile", async () => {

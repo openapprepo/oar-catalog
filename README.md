@@ -203,7 +203,7 @@ Every app has two icons, `icons/<id>-512.avif` and `icons/<id>-128.avif`. AVIF k
 
 | Step | Runs on | What it does |
 | --- | --- | --- |
-| `plan --previous <versions.json> --out <plan.json>` | Linux | Per `page` recipe the vendor's page, to find the link; then one HEAD request per `catalog` or `page` recipe. Entries of the published `versions.json` that still match are kept; the other recipes go on the todo list |
+| `plan --previous <versions.json> --out <plan.json>` | Linux | Per `page` recipe the vendor's page, to find the link; then one HEAD request per `catalog` or `page` recipe. Entries of the published `versions.json` that still match are kept. When only the Last-Modified moved, the file is downloaded and hashed here (never opened): the same SHA-256 keeps the entry with the new date, so macOS is only needed for files it has not checked before. The other recipes go on the todo list |
 | `extract --out <extracted.json> <id>...` | macOS | Downloads and checks each app on the todo list and reads its version. Never installs |
 | `assemble [--plan <plan.json>] [--extracted <extracted.json>]` | Linux, before signing | Merges both, drops every entry that does not pass `checkVersions` and always writes a valid `dist/versions.json`. Without inputs the list is empty |
 
