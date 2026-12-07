@@ -3,7 +3,7 @@
 #
 #   https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json   (and catalog.json, their .sig
 #                                                                                         and catalog-keys.json)
-#   https://openapprepo.com/versions.json                                                (and versions.json.sig, icons/)
+#   https://cdn.openapprepo.com/versions.json                                                (and versions.json.sig, icons/)
 #
 # The catalog is a GitHub Release, tagged catalog-<sequence>, made only when a new catalog is published (see below).
 # Releases in this repository are immutable: a release is created as a draft, gets its assets and is then published.
@@ -86,7 +86,7 @@ jobs:
       - name: Fetch the published versions.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PAGES_URL: https://openapprepo.com
+          PAGES_URL: https://cdn.openapprepo.com
         run: |
           if ! { curl -fsS "$PAGES_URL/versions.json" -o "$RUNNER_TEMP/previous.json" && curl -fsS "$PAGES_URL/versions.json.sig" -o "$RUNNER_TEMP/previous.json.sig"; }; then
             curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
@@ -242,7 +242,7 @@ jobs:
       pages: ${{ steps.decide.outputs.pages }}
     env:
       GH_TOKEN: ${{ github.token }}
-      PAGES_URL: https://openapprepo.com
+      PAGES_URL: https://cdn.openapprepo.com
       CATALOG_FILES: catalog.json catalog.json.sig recipes.json recipes.json.sig catalog-keys.json
       FILES: catalog.json catalog.json.sig recipes.json recipes.json.sig versions.json versions.json.sig catalog-keys.json
     steps:
