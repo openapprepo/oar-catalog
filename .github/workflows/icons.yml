@@ -25,6 +25,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    # The key is a secret of the environment catalog-signing, which only deploys from main (as the job sign in
+    # publish.yml). Run on any other branch, this job has no environment and therefore no key.
+    environment: ${{ github.ref == 'refs/heads/main' && 'catalog-signing' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -79,7 +82,7 @@ jobs:
           CATALOG_DEV_KEY: ${{ secrets.CATALOG_DEV_KEY }}
         run: |
           set -euo pipefail
-          [ -n "$CATALOG_DEV_KEY" ] || { echo "::error::The secret CATALOG_DEV_KEY is empty; the icon release cannot be signed. See keys/README.md."; exit 1; }
+          [ -n "$CATALOG_DEV_KEY" ] || { echo "::error::The secret CATALOG_DEV_KEY of the environment catalog-signing is empty; the icon release cannot be signed. See keys/README.md."; exit 1; }
           umask 077
           dir="$RUNNER_TEMP/catalog-key"
           rm -rf "$dir"
