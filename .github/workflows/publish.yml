@@ -34,8 +34,9 @@
 # Five jobs, each with only what it needs:
 #   plan     Linux, read-only token, no key. One HEAD request per version_from catalog or page recipe (for page after
 #            reading the vendor's page, to find the link): which entries of the published versions.json still match,
-#            and which downloads have to be opened.
-#   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download changed. Downloads the vendor
+#            and which downloads have to be opened. A file whose Last-Modified moved but whose size did not is hashed
+#            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.
+#   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
 #            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
 #            that opens vendor files, which is why it has nothing worth stealing.
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
@@ -67,7 +68,8 @@ jobs:
   plan:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Room to hash the files whose Last-Modified moved (see tools/versions.ts plan), so that macOS is not needed for them.
+    timeout-minutes: 30
     permissions:
       contents: read
     outputs:
