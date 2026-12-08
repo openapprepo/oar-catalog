@@ -1,0 +1,24 @@
+id: enreach-contact
+name: Enreach Contact
+vendor: Enreach Holding B.V.
+bundle_id: com.enreach.contact
+team_id: 7LR8VY2Z97
+homepage: https://desktop.enreach.com/
+description: Desktop client for Enreach business telephony, with calling, click-to-dial, voicemail and call queues, plus an AI assistant for calls.
+category: communication
+install:
+  format: pkg
+  download: https://download.contact.enreach.com/EnreachContact-arm64.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.enreach.contact
+uninstall:
+  quit:
+    - com.enreach.contact
+  remove:
+    - /Applications/Enreach Contact.app
+  pkgutil:
+    - com.enreach.contact
+aliases: []
+sources: {}
