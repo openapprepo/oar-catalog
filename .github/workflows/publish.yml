@@ -50,8 +50,9 @@
 #            files "sign" made, with plain git, curl, jq and gh (the branch, the release and the Pages artifact).
 #   pages    only deploys the Pages artifact of "publish" (pages: write, id-token: write); no checkout, no token that
 #            may write to the repository.
-#   issues   only on main: opens an issue for each new warning or error of the other jobs (issues: write, checks: read,
-#            actions: read); no checkout, no code from the repository, no key.
+#   issues   only on main: opens an issue for each warning or error of the other jobs; one about a single app only once
+#            that app has had a problem in every run for 24 hours (issues: write, checks: read, actions: read); no
+#            checkout, no code from the repository, no key.
 # On a pull request, and on a run on any branch other than main, the catalog is built and checked but not signed and
 # never published, and on a pull request plan and extract do not run. Uses pull_request (never pull_request_target).
 name: publish
@@ -116,7 +117,8 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       # The sources a Mac reads itself (github, sparkle, json, redirect): one HEAD per download, nothing downloaded. A
-      # problem is a warning, which the issues job turns into an issue; it never stops the versions or the catalog.
+      # problem is a warning, which the issues job turns into an issue once it lasts 24 hours; it never stops the
+      # versions or the catalog.
       - name: Check the sources a Mac reads itself
         continue-on-error: true
         timeout-minutes: 10
@@ -558,38 +560,72 @@ jobs:
       checks: read
       issues: write
     steps:
-      - name: Open issues for new warnings
+      # A problem with one app (a feed that did not answer, a download that is gone) is often gone by the next run: it
+      # stays a warning in its job, and only becomes an issue once that app has had a problem in every run for 24 hours.
+      # Since when is kept in warnings-seen.json, an artifact that each run of this job hands to the next. Without one
+      # (the first run, or the last one was lost) every problem starts its 24 hours again. A warning that is not about one
+      # app ("Publish: ...") becomes an issue at once.
+      - name: Open issues for warnings that stay
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WAIT_SECONDS: "86400"
         run: |
           set -euo pipefail
           label="run warning"
+          now=$(date -u +%s)
+          echo '{}' > "$RUNNER_TEMP/seen-before.json"
+          echo '{}' > "$RUNNER_TEMP/warnings-seen.json"
+          # The state the last run of this job left on main.
+          artifact=$(gh api "repos/$GH_REPO/actions/artifacts?name=warnings-seen&per_page=20" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main") | select(.workflow_run.id != '"$GITHUB_RUN_ID"')][0].id // empty' 2>/dev/null) || artifact=""
+          if [ -n "$artifact" ] && gh api "repos/$GH_REPO/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/seen.zip" 2>/dev/null &&
+            unzip -p "$RUNNER_TEMP/seen.zip" warnings-seen.json > "$RUNNER_TEMP/seen-unzipped.json" 2>/dev/null &&
+            jq -e 'type == "object" and all(.[]; type == "number")' "$RUNNER_TEMP/seen-unzipped.json" > /dev/null 2>&1; then
+            cp "$RUNNER_TEMP/seen-unzipped.json" "$RUNNER_TEMP/seen-before.json"
+          else
+            echo "No usable warnings-seen.json from an earlier run: every problem starts its 24 hours now."
+          fi
           gh label create "$label" --color fbca04 --description "A warning or error of the publish workflow" 2>/dev/null || true
           # Every warning and error of the other jobs of this run, as "level<TAB>message", once each. Informational
           # warnings that the next step already handles are left out.
-          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "issues") | .id') ||
-            { echo "::warning::Could not list the jobs of this run; no issues were opened."; exit 0; }
+          # When this run did not check every app (plan did not succeed, or annotations could not be read), an app without a
+          # warning now may just not have been asked: then what was seen before is kept, so its 24 hours do not start again.
+          incomplete=0
+          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "issues") | [.id, .name, (.conclusion // "")] | @tsv') ||
+            { echo "::warning::Could not list the jobs of this run; no issues were opened."; cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; exit 0; }
           : > "$RUNNER_TEMP/all.tsv"
-          for job in $jobs; do
+          while IFS=$'\t' read -r job name conclusion; do
+            [ -n "$job" ] || continue
+            if [ "$name" = plan ] && [ "$conclusion" != success ]; then incomplete=1; fi
             gh api --paginate "repos/$GH_REPO/check-runs/$job/annotations?per_page=100" \
               --jq '.[] | select(.annotation_level == "warning" or .annotation_level == "failure") | [.annotation_level, (.message | gsub("[\\r\\n\\t]+"; " "))] | @tsv' >> "$RUNNER_TEMP/all.tsv" ||
-              echo "::warning::Could not read the annotations of job $job; its warnings get no issue this time."
-          done
+              { echo "::warning::Could not read the annotations of job $job; its warnings get no issue this time."; incomplete=1; }
+          done <<< "$jobs"
+          if [ "$incomplete" = 1 ]; then cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; fi
           { grep -v 'the macOS step opens it again$' "$RUNNER_TEMP/all.tsv" || true; } | sort -u > "$RUNNER_TEMP/warnings.tsv"
           if [ ! -s "$RUNNER_TEMP/warnings.tsv" ]; then echo "No warnings in this run."; exit 0; fi
           gh issue list --label "$label" --state open --limit 500 --json title --jq '.[].title' > "$RUNNER_TEMP/open.txt"
           while IFS=$'\t' read -r level message; do
             # "dropbox: HEAD: no Last-Modified; ..." is about the app dropbox: one issue per app, whatever the message.
             id=${message%%: *}
+            since=""
             if [ "$id" != "$message" ] && printf '%s' "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$'; then
               title="Version check: $id"
+              # Since when this app has had a problem in every run; only the apps with a problem now are kept.
+              since=$(jq -r --arg t "$title" --argjson now "$now" '.[$t] // $now' "$RUNNER_TEMP/seen-before.json")
+              jq --arg t "$title" --argjson since "$since" '.[$t] = $since' "$RUNNER_TEMP/warnings-seen.json" > "$RUNNER_TEMP/next.json"
+              mv "$RUNNER_TEMP/next.json" "$RUNNER_TEMP/warnings-seen.json"
             else
               title="Publish: $(printf '%s' "$message" | cut -c1-100)"
             fi
             if grep -qxF -- "$title" "$RUNNER_TEMP/open.txt"; then
               echo "Already open: $title"
+              continue
+            fi
+            if [ -n "$since" ] && [ $((now - since)) -lt "$WAIT_SECONDS" ]; then
+              echo "Not yet an issue: $title, a problem in every run since $(date -u -d "@$since" +%Y-%m-%dT%H:%MZ)"
               continue
             fi
             body="$RUNNER_TEMP/body.md"
@@ -600,8 +636,21 @@ jobs:
               printf '%s\n' "$message" | tr -d '`'
               echo '```'
               echo
+              if [ -n "$since" ]; then
+                echo "This app has had a problem in every publish run since $(date -u -d "@$since" '+%Y-%m-%d %H:%M UTC')."
+                echo
+              fi
               echo "Opened by the workflow. While this issue is open, the same problem does not open another one; close it when it is fixed."
             } > "$body"
             gh issue create --title "$title" --label "$label" --body-file "$body"
             printf '%s\n' "$title" >> "$RUNNER_TEMP/open.txt"
           done < "$RUNNER_TEMP/warnings.tsv"
+      - name: Hand the warnings seen to the next run
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: warnings-seen
+          path: ${{ runner.temp }}/warnings-seen.json
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
