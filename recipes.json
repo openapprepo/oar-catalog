@@ -1,9 +1,9 @@
 {
   "schema": "oar.recipes.v1",
   "catalog": "oar",
-  "sequence": 1796696249,
-  "generated_at": "2026-12-08T02:17:29Z",
-  "expires_at": "2026-12-22T02:17:29Z",
+  "sequence": 1796696565,
+  "generated_at": "2026-12-08T02:22:45Z",
+  "expires_at": "2026-12-22T02:22:45Z",
   "recipes": [
     {
       "id": "1password",
@@ -1156,6 +1156,39 @@
         "installomator": "dropbox",
         "homebrew": "dropbox"
       }
+    },
+    {
+      "id": "enreach-contact",
+      "name": "Enreach Contact",
+      "vendor": "Enreach Holding B.V.",
+      "bundle_id": "com.enreach.contact",
+      "team_id": "7LR8VY2Z97",
+      "homepage": "https://desktop.enreach.com/",
+      "description": "Desktop client for Enreach business telephony, with calling, click-to-dial, voicemail and call queues, plus an AI assistant for calls.",
+      "category": "communication",
+      "install": {
+        "format": "pkg",
+        "download": "https://download.contact.enreach.com/EnreachContact-arm64.pkg",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "com.enreach.contact"
+        ]
+      },
+      "uninstall": {
+        "quit": [
+          "com.enreach.contact"
+        ],
+        "remove": [
+          "/Applications/Enreach Contact.app"
+        ],
+        "pkgutil": [
+          "com.enreach.contact"
+        ]
+      },
+      "aliases": [],
+      "sources": {}
     },
     {
       "id": "figma",
