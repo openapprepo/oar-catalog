@@ -29,6 +29,11 @@ const recipe = (version_from: unknown, extra: Record<string, unknown> = {}): Rec
 
 test("the recipe names only the update file", () => {
   assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED })));
+  assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, asset: "App-*-arm64-mac.zip" })));
+  // An asset is a file name with at most one "*" for the version, of the recipe's format.
+  for (const bad of ["App-*-*.zip", "../App-*.zip", "a/App-*.zip", "App-*.dmg", "App ?.zip", "", 5]) {
+    assert.throws(() => checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, asset: bad })), /install\.version_from\.asset/, String(bad));
+  }
   // The update file names the download, so the recipe has none; no other field, and only an https .yml without a query.
   assert.throws(() => checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED }, { download: "https://download.contact.enreach.com/EnreachContact-arm64.pkg" })), /install\.download/);
   assert.throws(() => checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, version: "x" })), /version_from/);
@@ -65,6 +70,10 @@ test("every value is checked and needed exactly once", () => {
   const feed = FEED;
   assert.ok(parseElectron(file(), feed, "zip"));
   assert.ok(parseElectron(file().replaceAll("\n", "\r\n"), feed, "zip"), "Windows line ends");
+  assert.ok(parseElectron(file().replaceAll("\n", "\r"), feed, "zip"), "old Mac line ends");
+  assert.ok(parseElectron("\uFEFF" + file(), feed, "zip"), "a byte order mark");
+  // Only "\r\n", "\r" and "\n" end a line, as on the Mac: another line separator keeps the line whole.
+  assert.throws(() => parseElectron(file().replace("\npath:", "\u2028path:"), feed, "zip"), /update file/);
   for (const bad of ["", "1.0; rm -rf /", "'1.0", "1".repeat(61)]) assert.throws(() => parseElectron(file({ version: bad }), feed, "zip"), /update file/, bad);
   const short = SHA512.slice(0, -4) + "==";
   for (const bad of ["", "not base64", short, SHA512 + "AA", "a".repeat(128), SHA512.replaceAll("/", "_")]) assert.throws(() => parseElectron(file({ sha512: bad }), feed, "zip"), /update file/, bad);
@@ -90,4 +99,43 @@ test("resolveDownload reads the update file the recipe names", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+// As Beekeeper Studio's latest-mac.yml (8 December 2026), shortened: `path` names the Intel zip.
+const MULTI = [
+  "version: 6.3.5",
+  "files:",
+  "  - url: Beekeeper-Studio-6.3.5-mac.zip",
+  `    sha512: ${"A".repeat(86)}==`,
+  "    size: 1",
+  "  - url: Beekeeper-Studio-6.3.5.dmg",
+  `    sha512: ${"B".repeat(86)}==`,
+  "  - url: Beekeeper-Studio-6.3.5-arm64-mac.zip",
+  `    sha512: ${"C".repeat(86)}==`,
+  "    size: 2",
+  "path: Beekeeper-Studio-6.3.5-mac.zip",
+  `sha512: ${"A".repeat(86)}==`,
+  "releaseDate: '2026-12-01T00:00:00.000Z'",
+].join("\n");
+
+test("an asset picks the entry of the right architecture", () => {
+  const feed = "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/latest-mac.yml";
+  const arm = parseElectron(MULTI, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip");
+  assert.equal(arm.url.split("/").pop(), "Beekeeper-Studio-6.3.5-arm64-mac.zip");
+  assert.equal(arm.sha512, "C".repeat(86) + "==", "that entry's hash, not the top-level one");
+  assert.equal(parseElectron(MULTI, feed, "zip").url.split("/").pop(), "Beekeeper-Studio-6.3.5-mac.zip", "without asset: path, the Intel zip");
+  assert.equal(parseElectron(MULTI, feed, "dmg", "Beekeeper-Studio-*.dmg").sha512, "B".repeat(86) + "==");
+  // No entry, an entry twice, an entry without or with two hashes: refused.
+  assert.throws(() => parseElectron(MULTI, feed, "zip", "Beekeeper-Studio-*-universal-mac.zip"), /no single entry/);
+  const twice = MULTI.replace("  - url: Beekeeper-Studio-6.3.5.dmg", "  - url: Beekeeper-Studio-6.3.5-arm64-mac.zip");
+  assert.throws(() => parseElectron(twice, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /no single entry/);
+  const bare = MULTI.replace(`    sha512: ${"C".repeat(86)}==\n`, "");
+  assert.throws(() => parseElectron(bare, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /sha512/);
+  const double = MULTI.replace("    size: 2", `    sha512: ${"D".repeat(86)}==`);
+  assert.throws(() => parseElectron(double, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /twice/);
+  // An entry's name is checked like path: never another folder.
+  const escape = MULTI.replaceAll("Beekeeper-Studio-6.3.5-arm64-mac.zip", "../x/Beekeeper-Studio-6.3.5-arm64-mac.zip");
+  assert.throws(() => parseElectron(escape, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /update file/);
+  // A files list only counts at the top level, and only once.
+  assert.throws(() => parseElectron(MULTI + "\nfiles:\n  - url: x.zip\n", feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /files twice/);
 });

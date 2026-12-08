@@ -40,9 +40,11 @@ export type VersionFrom =
   /**
    * `feed` is the app's electron-builder update file (latest-mac.yml or a renamed one): it names the version, the file
    * next to it and that file's SHA-512, which the download must have (parseElectron in tools/verify.ts). The update file
-   * gives the download, so the recipe has no install.download.
+   * gives the download, so the recipe has no install.download. Without `asset` the download is the file the update
+   * file's top-level `path` names; with it, the entry of its `files` list named `asset` with the version in its "*"
+   * (a feed for several architectures names the Intel file in `path`).
    */
-  | { type: "electron"; feed: string }
+  | { type: "electron"; feed: string; asset?: string }
   | { type: "redirect" }
   | { type: "extract" }
   /**
@@ -370,8 +372,9 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
       fixed = vf.download === undefined;
     } else if (vf.type === "electron") {
-      only(vf, "install.version_from.", ["type", "feed"]);
+      only(vf, "install.version_from.", ["type", "feed", "asset"]);
       if (!electronFeed(vf.feed)) throw bad("install.version_from.feed", "the https URL of the app's update file, ending in .yml, without a query or fragment");
+      if (vf.asset !== undefined && (!githubAsset(vf.asset) || !(vf.asset as string).toLowerCase().endsWith(`.${i.format}`))) throw bad("install.version_from.asset", 'the file name in the update file\'s files list, with a "*" where the version goes, of the recipe\'s format');
       fixed = false;
     } else if (vf.type === "redirect" || vf.type === "extract") {
       // No fields: how a version is read from a file name, or by CI, is fixed code and never up to a recipe.

@@ -131,7 +131,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   if (vf.type === "electron") {
     const res = await fetch(vf.feed, { headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`update file: HTTP ${res.status}`);
-    return parseElectron(await res.text(), vf.feed, r.install.format);
+    return parseElectron(await res.text(), vf.feed, r.install.format, vf.asset);
   }
   if (vf.type === "json") {
     const res = await fetch(vf.url);
@@ -173,38 +173,77 @@ const FEED_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 const ELECTRON_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._+ -]*$/;
 
 /**
- * Version, download and SHA-512 from an electron-builder update file (latest-mac.yml): the top-level `version`, `path`
- * and `sha512` lines, read line by line, not as YAML. A key is a line that starts with it, a value is the rest of that
- * line, trimmed, and in single or double quotes only when it starts and ends with the same one (and holds no other).
- * Each of the three must be there exactly once and is then checked strictly: a version from the fixed set, a bare file
- * name with the recipe's format as its extension, and a SHA-512 of 64 bytes in base64. The download is that file name in
- * the update file's own folder, so the feed can never point at another server. The Mac reads it by the same rules
- * (Feeds.electron in AppToDate).
+ * Version, download and SHA-512 from an electron-builder update file (latest-mac.yml), read line by line, not as YAML.
+ * Lines end at "\r\n", "\r" or "\n", and a leading byte order mark is dropped. A top-level line (no indentation) that
+ * starts with `version:`, `path:` or `sha512:` gives that value; each may be there once. The lines indented under a
+ * top-level `files:` are its entries: a line `- url: <name>` starts one, and a `sha512:` line after it gives that entry's
+ * hash (once per entry). A value is the rest of its line, trimmed, and in single or double quotes only when it starts and
+ * ends with the same one, holding no other. Without `asset` the download is the top-level `path` with the top-level
+ * `sha512`; with it, the one entry whose url is `asset` with the version in its "*", with that entry's `sha512`. Then
+ * everything is checked strictly: a version from the fixed set, a bare file name with the recipe's format as its
+ * extension, and a SHA-512 of 64 bytes in base64. The download is that file name in the update file's own folder, so the
+ * feed can never point at another server. The Mac reads it by the same rules (Feeds.electron in AppToDate).
  */
-export function parseElectron(text: string, feed: string, format: string): { url: string; version: string; sha512: string } {
-  const found = new Map<string, string>();
-  for (const line of text.split(/\r\n|\r|\n/)) {
-    const colon = line.indexOf(":");
-    if (colon < 0) continue;
-    const key = line.slice(0, colon);
-    if (key !== "version" && key !== "path" && key !== "sha512") continue;
-    if (found.has(key)) throw new Error(`update file: ${key} twice`);
-    let value = line.slice(colon + 1).trim();
+export function parseElectron(text: string, feed: string, format: string, asset?: string): { url: string; version: string; sha512: string } {
+  const unquote = (key: string, raw: string): string => {
+    let value = raw.trim();
     const q = value[0];
     if (q === "'" || q === '"') {
       if (value.length < 2 || !value.endsWith(q)) throw new Error(`update file: ${key} is not quoted properly`);
       value = value.slice(1, -1);
       if (value.includes(q)) throw new Error(`update file: ${key} is not quoted properly`);
     }
-    found.set(key, value);
+    return value;
+  };
+  if (text.startsWith("\uFEFF")) text = text.slice(1);
+  const top = new Map<string, string>();
+  const entries: { url: string; sha512?: string }[] = [];
+  let inFiles = false;
+  let sawFiles = false;
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    if (line[0] === " " || line[0] === "\t") {
+      if (!inFiles) continue;
+      const item = line.replace(/^[ \t]+/, "");
+      if (item.startsWith("- ") || item === "-") {
+        const rest = item.slice(1).replace(/^[ \t]+/, "");
+        entries.push({ url: rest.startsWith("url:") ? unquote("files url", rest.slice(4)) : "" });
+      } else if (item.startsWith("sha512:") && entries.length) {
+        const last = entries[entries.length - 1]!;
+        if (last.sha512 !== undefined) throw new Error("update file: sha512 twice in one entry of files");
+        last.sha512 = unquote("files sha512", item.slice(7));
+      }
+      continue;
+    }
+    inFiles = false;
+    const colon = line.indexOf(":");
+    if (colon < 0) continue;
+    const key = line.slice(0, colon);
+    if (key === "files") {
+      if (sawFiles) throw new Error("update file: files twice");
+      sawFiles = inFiles = true;
+      continue;
+    }
+    if (key !== "version" && key !== "path" && key !== "sha512") continue;
+    if (top.has(key)) throw new Error(`update file: ${key} twice`);
+    top.set(key, unquote(key, line.slice(colon + 1)));
   }
-  const version = found.get("version");
+  const version = top.get("version");
   if (version === undefined || !FEED_VERSION_RE.test(version)) throw new Error("update file: no valid version");
-  const name = found.get("path");
-  if (name === undefined || name.length > 200 || !ELECTRON_NAME_RE.test(name) || name.includes("..")) throw new Error("update file: no valid file name in path");
+  let name: string | undefined;
+  let sha512: string | undefined;
+  if (asset !== undefined) {
+    const wanted = asset.replace("*", version);
+    const found = entries.filter((e) => e.url === wanted);
+    if (found.length !== 1) throw new Error(`update file: no single entry ${wanted} in files`);
+    name = found[0]!.url;
+    sha512 = found[0]!.sha512;
+  } else {
+    name = top.get("path");
+    sha512 = top.get("sha512");
+  }
+  if (name === undefined || name.length > 200 || !ELECTRON_NAME_RE.test(name) || name.includes("..")) throw new Error("update file: no valid file name");
   const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";
   if (ext !== format) throw new Error(`update file: ${name} is not a ${format}`);
-  const sha512 = found.get("sha512");
   if (sha512 === undefined || !/^[A-Za-z0-9+/]{86}==$/.test(sha512) || Buffer.from(sha512, "base64").length !== 64) throw new Error("update file: no valid sha512");
   const u = new URL(feed);
   const folder = u.pathname.slice(0, u.pathname.lastIndexOf("/") + 1);
