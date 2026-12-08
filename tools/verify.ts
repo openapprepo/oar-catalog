@@ -455,9 +455,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       }
     }
 
-    const team = /^[A-Za-z0-9._-]+$/.test(r.sources.installomator) ? await labelTeam(r.sources.installomator) : null;
-    if (!team) res.flags.push(`Installomator label ${r.sources.installomator} not found, or it has no fixed expectedTeamID`);
-    else if (team !== r.team_id) res.flags.push(`Installomator label ${r.sources.installomator} expects Team ID ${team}, the recipe says ${r.team_id}`);
+    const label = r.sources.installomator;
+    if (label) {
+      const team = /^[A-Za-z0-9._-]+$/.test(label) ? await labelTeam(label) : null;
+      if (!team) res.flags.push(`Installomator label ${label} not found, or it has no fixed expectedTeamID`);
+      else if (team !== r.team_id) res.flags.push(`Installomator label ${label} expects Team ID ${team}, the recipe says ${r.team_id}`);
+    }
 
     for (const p of [...(r.uninstall?.remove ?? []), ...(r.uninstall?.remove_user_data ?? [])]) {
       if (!ownPath(r, p)) res.flags.push(`uninstall path does not look like this app's own: ${p}`);

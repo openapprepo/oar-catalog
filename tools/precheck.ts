@@ -3,8 +3,8 @@
 //
 //   reject  the request cannot work (form incomplete, app already in the catalog, download not reachable or not an
 //           installer); the issue gets the reasons and is closed;
-//   review  it may work, but something does not add up (download domain unknown, no Installomator label, Team ID
-//           differs, too many requests); the issue waits for a maintainer to add the label "accepted";
+//   review  it may work, but something does not add up (download domain unknown, Installomator label with another
+//           Team ID, too many requests); the issue waits for a maintainer to add the label "accepted";
 //   auto    everything adds up; the macOS runner starts.
 //
 // The download itself is not fetched here: one HEAD request (or a 1-byte range request) for status, type and size.
@@ -187,7 +187,7 @@ export async function precheck(body: string, ctx: Context): Promise<Decision> {
   const label = blocks.find(([k]) => !req.team || k.endsWith(`\u0000${req.team}`)) ?? null;
   if (label) passed.push(`Installomator label \`${label[1][0]!.names[0]}\` (Team ID ${label[0].split("\u0000")[1]})`);
   else if (blocks.length) soft.push(`the Installomator label for ${req.name} expects Team ID ${blocks[0]![0].split("\u0000")[1]}, the request says ${req.team}`);
-  else soft.push(`no Installomator label for ${req.name}; every recipe names one, so a person has to decide`);
+  else notes.push(`no Installomator label for ${req.name}; the recipe does without one`);
 
   if (ctx.recentByAuthor >= LIMITS.perAuthorPerDay) soft.push(`more than ${LIMITS.perAuthorPerDay} requests from this account in 24 hours`);
   if (ctx.recentAuto >= LIMITS.autoPerDay) soft.push(`the daily limit of ${LIMITS.autoPerDay} automatic drafts is reached`);

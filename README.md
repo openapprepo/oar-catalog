@@ -61,8 +61,8 @@ uninstall:
     - ~/Library/Application Support/Google/Chrome
 
 aliases: []
-sources:                          # where the data came from
-  installomator: googlechromepkg  # the matching Installomator label
+sources:                          # where the data came from; optional, to find the app quickly there
+  installomator: googlechromepkg  # the matching Installomator label, when there is one
   homebrew: google-chrome
 ```
 
@@ -86,7 +86,7 @@ When a version is compared with what an installed app says, `.`, `_` and `-` cou
 
 ### Versions are not in the catalog, with one small exception
 
-`catalog.json` and `recipes.json` hold recipes and icons, not app versions. That keeps them small and stable: they change when a recipe changes, not when an app does. The recipe check on every pull request (and, once it is built, a weekly check of every recipe) makes sure each recipe still finds, downloads, installs and removes its app. `catalog.json` carries only the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label. The install and uninstall data is in `recipes.json`.
+`catalog.json` and `recipes.json` hold recipes and icons, not app versions. That keeps them small and stable: they change when a recipe changes, not when an app does. The recipe check on every pull request (and, once it is built, a weekly check of every recipe) makes sure each recipe still finds, downloads, installs and removes its app. `catalog.json` carries only the display data: name, vendor, bundle ID, Team ID, category, icon and, when there is one, the Installomator label. The install and uninstall data is in `recipes.json`.
 
 A Mac finds versions itself, through `version_from`. For some apps that is not possible: the vendor has one "latest" link and says the version nowhere but inside the app. A Mac must not download such an app just to look, so for these apps only (`version_from: {type: extract}`, and `page`, see [below](#a-download-link-that-changes-with-every-version)) this repository does it once for everyone and publishes the result in a separate signed file, **`versions.json`** (`oar.versions.v1`):
 
@@ -152,14 +152,14 @@ Administrators who deploy apps through an MDM need, per app, what to allow in co
 The importer drafts recipes from apps installed on a Mac. It only reads: nothing is downloaded or run. It combines three sources:
 
 - **The installed app:** bundle ID, Team ID and vendor from its signature, and the icon.
-- **The Installomator label** with the same app name and the same expected Team ID. Labels are read as text and never executed. A fixed download URL is only taken when the label has one without shell in it.
+- **The Installomator label** with the same app name and the same expected Team ID, when there is one. Labels are read as text and never executed. A fixed download URL is only taken when the label has one without shell in it. A recipe does not need a label: `sources.installomator` and `sources.homebrew` are only there to find the app quickly in those projects.
 - **The Homebrew cask:** homepage, description, install artifacts and the `uninstall` and `zap` data.
 
 ```bash
 node tools/import-local.ts --labels <Installomator>/fragments/labels "/Applications/Some App.app"
 ```
 
-Anything the sources do not settle is written as `REVIEW`, and the build refuses `REVIEW`, so a person has to decide it. At the top of each draft is a list of what to check. Always check these:
+Anything the sources do not settle is written as `REVIEW`, and the recipe check refuses `REVIEW` in any field, so a person has to decide it. At the top of each draft is a list of what to check. Always check these:
 
 - **`category`:** pick one from the fixed list.
 - **`description`:** rewrite it in our own words where needed.
@@ -192,7 +192,7 @@ npm ci && npm test && npm run build
 
 | File | Schema | What it holds | Read by |
 | --- | --- | --- | --- |
-| `catalog.json` | `oar.catalog.v1` | Per app the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label | Anything that shows a list of apps |
+| `catalog.json` | `oar.catalog.v1` | Per app the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label (`labels` is empty when the recipe names none) | Anything that shows a list of apps |
 | `recipes.json` | `oar.recipes.v1` | The full recipes, exactly as checked: also where to download an app and how to install and remove it | A tool on a Mac that installs, updates or removes apps |
 | `icons/` | | A 512 and a 128 pixel AVIF per app; their path, SHA-256 and size are in `catalog.json` (see [Icons](#icons)) | Anything that shows the apps |
 

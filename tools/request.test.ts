@@ -47,11 +47,16 @@ test("precheck: auto when everything adds up", async () => {
 });
 
 test("precheck: review when a source or a limit does not add up", async () => {
-  assert.equal((await precheck(fixture, ctx({ labels: new Map() }))).decision, "review");
   assert.equal((await precheck(fixture, ctx({ casks: [] }))).decision, "review", "GitHub download without a cask to vouch for it");
   assert.equal((await precheck(form("Rectangle", "https://rectangleapp.com/", "https://github.com/rxhanson/Rectangle/releases/download/v2.0.5/Rectangle2.0.5.dmg", "ABCDE12345"), ctx())).decision, "review", "Team ID differs from the label");
   assert.equal((await precheck(fixture, ctx({ recentByAuthor: 3 }))).decision, "review");
   assert.equal((await precheck(fixture, ctx({ recentAuto: 20 }))).decision, "review");
+});
+
+test("precheck: no Installomator label is only a note", async () => {
+  const d = await precheck(fixture, ctx({ labels: new Map() }));
+  assert.equal(d.decision, "auto", d.reasons.join("; "));
+  assert.ok(d.notes.some((n) => n.startsWith("no Installomator label")));
 });
 
 test("precheck: reject what cannot work", async () => {
