@@ -182,7 +182,7 @@ const ELECTRON_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._+ -]*$/;
  * `sha512`; with it, the one entry whose url is `asset` with the version in its "*", with that entry's `sha512`. Then
  * everything is checked strictly: a version from the fixed set, a bare file name with the recipe's format as its
  * extension, and a SHA-512 of 64 bytes in base64. The download is that file name in the update file's own folder, so the
- * feed can never point at another server. The Mac reads it by the same rules (Feeds.electron in AppToDate).
+ * feed can never point at another server. A reader on the Mac must apply the same rules.
  */
 export function parseElectron(text: string, feed: string, format: string, asset?: string): { url: string; version: string; sha512: string } {
   const unquote = (key: string, raw: string): string => {

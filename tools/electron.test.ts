@@ -1,11 +1,11 @@
 // version_from electron: an app's electron-builder update file names the version, the file next to it and its SHA-512.
 // fixtures/EnreachContact-arm64-mac.yml is Enreach's real file (8 December 2026) with the release notes cut short; the
-// Mac reads it with the same rules and the same cases (AppToDate tests/AppToDateCoreTests/ElectronFeedTests.swift).
+// reader on the Mac must apply the same rules and pass the same cases.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { ALL_FIELDS, checkRecipe, type Recipe } from "./recipe.ts";
+import { checkRecipe, type Recipe } from "./recipe.ts";
 import { parseElectron, resolveDownload } from "./verify.ts";
 
 const FIXTURES = resolve(import.meta.dirname, "fixtures");
@@ -28,8 +28,8 @@ const recipe = (version_from: unknown, extra: Record<string, unknown> = {}): Rec
   }) as unknown as Recipe;
 
 test("the recipe names only the update file", () => {
-  assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED }), ALL_FIELDS));
-  assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, asset: "App-*-arm64-mac.zip" }), ALL_FIELDS));
+  assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED })));
+  assert.ok(checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, asset: "App-*-arm64-mac.zip" })));
   // An asset is a file name with at most one "*" for the version, of the recipe's format.
   for (const bad of ["App-*-*.zip", "../App-*.zip", "a/App-*.zip", "App-*.dmg", "App ?.zip", "", 5]) {
     assert.throws(() => checkRecipe("enreach-contact.yaml", recipe({ type: "electron", feed: FEED, asset: bad })), /install\.version_from\.asset/, String(bad));
