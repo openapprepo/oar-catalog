@@ -132,7 +132,7 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     const asset = gh && version ? gh[3]!.replace(version, "*") : null;
     install.version_from = gh && githubAsset(asset) ? { type: "github", repo: gh[1], asset } : REVIEW;
     if (gh && !githubAsset(asset)) review.push(`version_from: a GitHub release, but ${gh[3]} is not a file name the recipe can name; write the asset with a "*" where the version goes`);
-    else if (!gh) review.push("version_from: choose github, sparkle or json from the vendor's own feed, else redirect or catalog (see the README); download only as a last resort");
+    else if (!gh) review.push("version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README); download only as a last resort");
   }
   install.blocking = quit.length ? quit : [o.bundleId];
   if (typeof cask?.auto_updates === "boolean") install.self_updates = cask.auto_updates;

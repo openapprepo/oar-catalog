@@ -28,7 +28,7 @@ const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size,
 test("a link pattern is an https URL with stars in its path only", () => {
   for (const ok of [PATTERN, "https://example.com/App-*.dmg", "https://example.com:8443/a/*/b/*/c-*.pkg", "https://example.com/App%20Name-*.zip"]) assert.ok(linkPattern(ok), ok);
   for (const bad of [
-    "https://cdn.example.com/releases/App.dmg", // no star: that is a fixed link, for version_from catalog
+    "https://cdn.example.com/releases/App.dmg", // no star: that is a fixed link, for version_from extract
     "https://*.example.com/App-*.dmg",
     "https://*/App-*.dmg",
     "https://example.com*/App.dmg",
@@ -99,7 +99,7 @@ test("a recipe with version_from page needs a page and a pattern, and nothing el
   refuse((r) => (r.install.version_from.regex = "href=\"(.*)\""), /version_from\.regex.*unknown field/);
   refuse((r) => (r.install.version_from.script = "curl | sh"), /version_from\.script.*unknown field/);
   // A pattern belongs to page alone: the other types keep a fixed link.
-  for (const vf of ["download", { type: "catalog" }, { type: "redirect" }]) refuse((r) => (r.install.version_from = vf), /install\.download.*only version_from page/);
+  for (const vf of ["download", { type: "extract" }, { type: "redirect" }]) refuse((r) => (r.install.version_from = vf), /install\.download.*only version_from page/);
 });
 
 test("an entry for a page recipe may only name a link that fits the recipe's pattern", () => {
@@ -152,7 +152,7 @@ test("a page is read over https only, through its redirects, and not beyond its 
   await assert.rejects(page(PAGE, { fetch: respond({ [PAGE]: () => new Response("x".repeat(2 * 1024 * 1024 + 1)) }) }), /larger than 2 MB/);
   await assert.rejects(currentLink(recipe, { fetch: respond({ [PAGE]: () => new Response("<p>Coming soon</p>") }) }), /no link on .* fits/);
   // A recipe with a fixed link needs no page.
-  const fixed = { ...recipe, install: { ...recipe.install, download: "https://example.com/App.dmg", version_from: { type: "catalog" } } } as Recipe;
+  const fixed = { ...recipe, install: { ...recipe.install, download: "https://example.com/App.dmg", version_from: { type: "extract" } } } as Recipe;
   assert.equal(await currentLink(fixed, { fetch: respond({}) }), "https://example.com/App.dmg");
 });
 

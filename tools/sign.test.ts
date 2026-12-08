@@ -198,7 +198,7 @@ test("a versions.json that does not pass the check is never signed, and never tr
     ["an extra field", (d) => (d.versions[0].postinstall = "curl | sh"), /nothing else/],
     ["no version number", (d) => (d.versions[0].version = "1.0; rm -rf /"), /version is not a version number/],
     ["another download", (d) => (d.versions[0].download = "https://evil.example/GoogleDrive.dmg"), /not the recipe's install\.download/],
-    ["an app that is not a catalog recipe", (d) => (d.versions[0].id = "google-chrome"), /not a recipe with version_from catalog/],
+    ["an app that is not an extract recipe", (d) => (d.versions[0].id = "google-chrome"), /not a recipe with version_from extract/],
     // A signer wants the two of one build; a reader only refuses an older versions.json (see publish.yml).
     ["an older sequence than recipes.json", (d) => (d.sequence -= 1), /sequence (differs from|is older than that of) recipes\.json/],
     ["recipes in it", (d) => (d.recipes = []), /nothing else/],

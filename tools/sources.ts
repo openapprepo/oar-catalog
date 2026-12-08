@@ -8,7 +8,7 @@
 // notarisation) needs the file and is the recipe check's job, not this one.
 //
 // A problem is a warning "<id>: <what>" (in Actions an annotation, which the issues job of publish.yml turns into an
-// issue) and never fails the run. version_from catalog and page are left out: tools/versions.ts checks those.
+// issue) and never fails the run. version_from extract and page are left out: tools/versions.ts checks those.
 //
 // Usage: node tools/sources.ts [<recipe id>...]
 import { readdirSync, readFileSync } from "node:fs";
@@ -27,7 +27,7 @@ export type Exists = (url: string) => Promise<void>;
 /** The recipes whose source a Mac reads itself. */
 export const readOnMac = (r: Recipe): boolean => {
   const vf = r.install.version_from;
-  return vf === "download" || (vf.type !== "catalog" && vf.type !== "page");
+  return vf === "download" || (vf.type !== "extract" && vf.type !== "page");
 };
 
 /**

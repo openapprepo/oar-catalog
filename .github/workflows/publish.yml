@@ -15,7 +15,7 @@
 # release never carries an older catalog than the branch.
 #
 # Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the few apps
-# whose vendor publishes the version nowhere (version_from catalog) this workflow reads it from the app and publishes
+# whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
 # it (tools/versions.ts). Each entry is bound to the file that was read (size, Last-Modified, SHA-256); a Mac ignores
 # an entry that does not match what it sees itself.
 #
@@ -33,7 +33,7 @@
 # signs without the key ever being on a runner.
 #
 # Six jobs, each with only what it needs:
-#   plan     Linux, read-only token, no key. One HEAD request per version_from catalog or page recipe (for page after
+#   plan     Linux, read-only token, no key. One HEAD request per version_from extract or page recipe (for page after
 #            reading the vendor's page, to find the link): which entries of the published versions.json still match,
 #            and which downloads have to be opened. A file whose Last-Modified moved but whose size did not is hashed
 #            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.

@@ -58,7 +58,7 @@ test("the format accepts a complete recipe and every version_from type", () => {
   const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/latest.json", version: "releases[0].version" })));
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "redirect" })));
-  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "catalog" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "extract" })));
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "version" })));
 });
@@ -72,7 +72,7 @@ test("install.download is required or refused, depending on version_from", () =>
   };
   refuse("download", false, /install\.download.*always serves the latest/);
   refuse({ type: "redirect" }, false, /install\.download.*always serves the latest/);
-  refuse({ type: "catalog" }, false, /install\.download.*always serves the latest/);
+  refuse({ type: "extract" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "json", url: "https://x.example/j", version: "version" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "json", url: "https://x.example/j", version: "version", download: "url" }, true, /install\.download.*the feed gives the URL/);
   // sparkle:version (usually a build number) only for a fixed download, never next to the appcast's own download.
@@ -81,7 +81,7 @@ test("install.download is required or refused, depending on version_from", () =>
   // No pattern, URL or anything else in a redirect or catalog source: how the version is read is fixed code.
   refuse({ type: "redirect", pattern: "[0-9.]+" }, true, /version_from\.pattern.*unknown field/);
   refuse({ type: "redirect", url: "https://x.example/latest" }, true, /version_from\.url.*unknown field/);
-  refuse({ type: "catalog", version: "1.0" }, true, /version_from\.version.*unknown field/);
+  refuse({ type: "extract", version: "1.0" }, true, /version_from\.version.*unknown field/);
   refuse({ type: "json", url: "https://x.example/j", version: "version", header: "x" }, true, /version_from\.header.*unknown field/);
   refuse({ type: "json", url: "https://x.example/j" }, true, /version_from/);
   refuse({ type: "versions" }, true, /version_from\.type/);

@@ -1,4 +1,4 @@
-// versions.json: what the check lets into the file (a version number bound to one download of one catalog recipe, and
+// versions.json: what the check lets into the file (a version number bound to one download of one extract recipe, and
 // nothing else), which entries a plan keeps, when the macOS step makes an entry, and that assembling always gives a
 // valid file whatever its inputs hold. No network and no downloads: HEAD and the recipe check are stand-ins.
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, pl
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
-const recipes = [recipe("a-drive", { type: "catalog" }), recipe("b-viewer", { type: "catalog" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
+const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
 const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
 const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size, lastModified: e.last_modified });
@@ -30,7 +30,7 @@ test("the check accepts a versions file and gives it back with exactly its field
   assert.deepEqual(checkVersions(file([]), recipes).versions, []);
 });
 
-test("the check refuses anything but a version number bound to a catalog recipe's download", () => {
+test("the check refuses anything but a version number bound to an extract recipe's download", () => {
   const refuse = (doc: unknown, why: RegExp) => assert.throws(() => checkVersions(doc, recipes), (e: unknown) => e instanceof VersionsError && why.test((e as Error).message), JSON.stringify(doc).slice(0, 200));
   const with_ = (over: Record<string, unknown>) => file([{ ...entry(), ...over }]);
   const without = (key: string) => file([Object.fromEntries(Object.entries(entry()).filter(([k]) => k !== key))]);
@@ -43,10 +43,10 @@ test("the check refuses anything but a version number bound to a catalog recipe'
   refuse(file([null]), /not an object/);
   refuse(file([[entry()]]), /not an object/);
 
-  refuse(with_({ id: "c-chrome", download: "https://dl.example/c-chrome.dmg" }), /not a recipe with version_from catalog/);
-  refuse(with_({ id: "d-plain", download: "https://dl.example/d-plain.dmg" }), /not a recipe with version_from catalog/);
-  refuse(with_({ id: "unknown" }), /not a recipe with version_from catalog/);
-  refuse(with_({ id: 7 }), /not a recipe with version_from catalog/);
+  refuse(with_({ id: "c-chrome", download: "https://dl.example/c-chrome.dmg" }), /not a recipe with version_from extract/);
+  refuse(with_({ id: "d-plain", download: "https://dl.example/d-plain.dmg" }), /not a recipe with version_from extract/);
+  refuse(with_({ id: "unknown" }), /not a recipe with version_from extract/);
+  refuse(with_({ id: 7 }), /not a recipe with version_from extract/);
   refuse(file([entry(), entry()]), /more than one entry/);
 
   for (const version of ["", " 1.0", "-1.0", "1.0\n", "1.0; rm -rf /", "1.0<script>", "1.0/2", "$(id)", "1".repeat(61), "1.0 é", 1.5, null, ["1.0"]]) refuse(with_({ version }), /version is not a version number/);
@@ -89,7 +89,7 @@ test("a plan keeps what still matches the download and puts the rest on the todo
     return heads[url]!;
   };
 
-  // Nothing changed: both kept, and only catalog recipes are ever asked for.
+  // Nothing changed: both kept, and only extract recipes are ever asked for.
   assert.deepEqual(await plan(recipes, previous, headFn), { keep: previous.versions, todo: [] });
   assert.deepEqual(asked, ["https://dl.example/a-drive.dmg", "https://dl.example/b-viewer.dmg"]);
 
@@ -189,8 +189,8 @@ test("the macOS step makes an entry only for a download that passes the check an
   await none(["a-drive"], steady, { sha256: null }, /no version or no SHA-256/);
   await none(["a-drive"], steady, { size: e.size - 1 }, /downloaded 139128901 bytes where HEAD says 139128902/);
   await none(["a-drive"], steady, { appVersion: "1.0 $(id)" }, /version is not a version number/);
-  await none(["c-chrome"], steady, {}, /not a recipe with version_from catalog/);
-  await none(["nope"], steady, {}, /not a recipe with version_from catalog/);
+  await none(["c-chrome"], steady, {}, /not a recipe with version_from extract/);
+  await none(["nope"], steady, {}, /not a recipe with version_from extract/);
   await none(["a-drive"], async () => { throw new Error("HEAD: no Last-Modified"); }, {}, /HEAD: no Last-Modified/);
   // The vendor replaced the file between the two HEAD requests: which file was hashed is not certain.
   let calls = 0;
@@ -230,8 +230,8 @@ test("a versions file belongs to the recipes.json of the same build", () => {
   const dist = join(mkdtempSync(join(tmpdir(), "oar-versions-")), "dist");
   build({ dist, now: new Date("2026-12-05T10:00:00Z") });
   const built = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8"));
-  const real = (built.recipes as Recipe[]).filter((r) => typeof r.install.version_from === "object" && r.install.version_from.type === "catalog");
-  assert.ok(real.length > 0, "the catalog has recipes with version_from catalog");
+  const real = (built.recipes as Recipe[]).filter((r) => typeof r.install.version_from === "object" && r.install.version_from.type === "extract");
+  assert.ok(real.length > 0, "the catalog has recipes with version_from extract");
   const doc = assemble(built, { keep: real.map((r) => entry(r.id, { download: r.install.download! })) }, undefined);
   assert.deepEqual(doc.versions.map((e) => e.id), real.map((r) => r.id).sort());
   for (const k of ["catalog", "sequence", "generated_at"] as const) assert.equal(doc[k], built[k]);
@@ -247,7 +247,7 @@ test("the commands run to the end: no ids give no entries, broken inputs give a 
   // Loads tools/verify.ts next to this tool, without a download.
   cli("extract", "--out", join(tmp, "extracted.json"));
   assert.deepEqual(json("extracted.json"), { entries: [] });
-  assert.match(cli("extract", "--out", join(tmp, "extracted.json"), "google-chrome", "no-such-app"), /"google-chrome": not a recipe with version_from catalog[\s\S]*0 of 2 extracted/);
+  assert.match(cli("extract", "--out", join(tmp, "extracted.json"), "google-chrome", "no-such-app"), /"google-chrome": not a recipe with version_from extract[\s\S]*0 of 2 extracted/);
 
   const dist = join(tmp, "dist");
   build({ dist });

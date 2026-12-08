@@ -1,7 +1,7 @@
 // versions.json (oar.versions.v1): the latest version of the apps whose vendor publishes it nowhere.
 //
 // A client Mac never downloads an app only to learn its version. Most recipes name a small source the Mac reads itself
-// (version_from github, sparkle, json, redirect). For the rest (version_from catalog) this repository's CI downloads
+// (version_from github, sparkle, json, redirect). For the rest (version_from extract) this repository's CI downloads
 // the app, checks it like any recipe check (bundle ID, Team ID, notarisation) and publishes the version the app itself
 // says, in a file of its own that is signed like recipes.json. Each entry is bound to the exact file CI saw: the
 // recipe's download URL, the size and Last-Modified a HEAD request gives, and the SHA-256. A Mac only uses an entry
@@ -17,7 +17,7 @@
 // has the signing key:
 //
 //   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
-//       Linux. One HEAD per catalog recipe. An entry of the published versions.json that still matches is kept; the
+//       Linux. One HEAD per extract recipe. An entry of the published versions.json that still matches is kept; the
 //       other recipes go on the todo list. When only the Last-Modified differs (vendors and CDNs touch it without
 //       changing the file), plan downloads the file here and compares its SHA-256 with the entry: the same bytes were
 //       already checked on macOS, so the entry is kept with the new Last-Modified and the file is not opened again.
@@ -30,7 +30,7 @@
 //
 // A vendor problem (HEAD fails, download does not verify) is a warning and never fails the run: the entry is left out.
 // checkVersions() is the one place that decides what may be in the file: a version number of limited length bound to
-// one file of one catalog recipe, and nothing else.
+// one file of one extract recipe, and nothing else.
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -82,8 +82,8 @@ const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
 /** A real moment in exactly this form: 2026-02-30 and 2026-13-01 are refused too. */
 const utcTime = (v: unknown): v is string => typeof v === "string" && TIME_RE.test(v) && !Number.isNaN(Date.parse(v)) && iso(new Date(v)) === v;
 const isPage = (r: Recipe) => typeof r.install.version_from === "object" && r.install.version_from.type === "page";
-/** The recipes versions.json speaks for: version_from catalog and page. */
-const isCatalog = (r: Recipe) => isPage(r) || (typeof r.install.version_from === "object" && r.install.version_from.type === "catalog");
+/** The recipes versions.json speaks for: version_from extract and page. */
+const isExtract = (r: Recipe) => isPage(r) || (typeof r.install.version_from === "object" && r.install.version_from.type === "extract");
 
 /**
  * One entry, or a VersionsError that says what is wrong with it. Returns a new object with exactly the six fields in a
@@ -95,7 +95,7 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   const bad = (why: string) => new VersionsError(`${JSON.stringify(id)}: ${why}`);
   if (!exactKeys(e, ENTRY_KEYS)) throw bad(`must have ${ENTRY_KEYS.join(", ")} and nothing else`);
   const r = recipes.find((x) => x.id === e.id);
-  if (!r || !isCatalog(r)) throw bad("not a recipe with version_from catalog or page");
+  if (!r || !isExtract(r)) throw bad("not a recipe with version_from extract or page");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
   if (isPage(r) ? !fitsPattern(r.install.download!, e.download) : e.download !== r.install.download) throw bad(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : "download is not the recipe's install.download");
   if (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0) throw bad("size is not a positive whole number");
@@ -326,7 +326,7 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const hashUntil = now() + hashBudget;
   const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json");
   const out: Plan = { keep: [], todo: [] };
-  for (const r of recipes.filter(isCatalog).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+  for (const r of recipes.filter(isExtract).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     let h: Head;
     let link: string;
     try {
@@ -375,8 +375,8 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
   const entries: VersionEntry[] = [];
   for (const id of [...new Set(ids)]) {
     const r = recipes.find((x) => x.id === id);
-    if (!r || !isCatalog(r)) {
-      warn(`${JSON.stringify(id.slice(0, 40))}: not a recipe with version_from catalog or page`);
+    if (!r || !isExtract(r)) {
+      warn(`${JSON.stringify(id.slice(0, 40))}: not a recipe with version_from extract or page`);
       continue;
     }
     try {
