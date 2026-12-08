@@ -1,0 +1,48 @@
+{
+  "id": "gemini",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.153.4.1690",
+    "at": "2026-12-08T03:24:42Z",
+    "source_sha256": "37390237e38e4bbb56549d5fef4a76bca9d992ede247e3cdb0e28a3eba6fb506",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.google.GeminiMacOS",
+    "team_id": "EQHXZ8M8AV",
+    "designated_requirement": "identifier \"com.google.GeminiMacOS\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/XPCServices/backup_manager.xpc/Contents/MacOS/backup_manager",
+      "identifier_type": "path",
+      "identifier": "com.google.GeminiMacOS.backupmanager",
+      "team_id": "EQHXZ8M8AV",
+      "designated_requirement": "identifier \"com.google.GeminiMacOS.backupmanager\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.google.gemini.backupmanager",
+      "program": "Contents/XPCServices/backup_manager.xpc/Contents/MacOS/backup_manager",
+      "team_id": "EQHXZ8M8AV"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

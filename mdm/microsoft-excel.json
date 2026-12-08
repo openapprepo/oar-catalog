@@ -1,0 +1,49 @@
+{
+  "id": "microsoft-excel",
+  "status": "analysed",
+  "analysed": {
+    "version": "16.115.26112915",
+    "at": "2026-12-08T03:35:37Z",
+    "source_sha256": "ac76af6e6872c2c0260e3af461c41ec34706b6a3f65789437beb6ebcf2dbbd4a",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.microsoft.Excel",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.Excel\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Microphone",
+    "Photos",
+    "SpeechRecognition"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.microsoft.office.licensingV3.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.office.licensingV3.helper",
+      "team_id": "UBF8T346G9"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

@@ -1,0 +1,59 @@
+{
+  "id": "stats",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.3",
+    "at": "2026-12-08T03:22:17Z",
+    "source_sha256": "d281e65442b73df7fede2a23e9e181ac13a24e10f75063ebc7d02363b2ca4658",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "eu.exelban.Stats",
+    "team_id": "RP2S87B72W",
+    "designated_requirement": "anchor apple generic and identifier \"eu.exelban.Stats\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RP2S87B72W)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/eu.exelban.Stats.SMC.Helper",
+      "identifier_type": "path",
+      "identifier": "eu.exelban.Stats.SMC.Helper",
+      "team_id": "RP2S87B72W",
+      "designated_requirement": "anchor apple generic and identifier \"eu.exelban.Stats.SMC.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RP2S87B72W)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLogin.app",
+      "identifier_type": "bundleID",
+      "identifier": "eu.exelban.Stats.LaunchAtLogin",
+      "team_id": "RP2S87B72W",
+      "designated_requirement": "anchor apple generic and identifier \"eu.exelban.Stats.LaunchAtLogin\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RP2S87B72W)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Location"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "eu.exelban.Stats.SMC.Helper",
+      "bundle_id": "eu.exelban.Stats",
+      "program": "Contents/Library/LaunchServices/eu.exelban.Stats.SMC.Helper",
+      "team_id": "RP2S87B72W"
+    },
+    {
+      "kind": "login_item",
+      "label": "eu.exelban.Stats.LaunchAtLogin",
+      "bundle_id": "eu.exelban.Stats.LaunchAtLogin",
+      "program": "Contents/Library/LoginItems/LaunchAtLogin.app",
+      "team_id": "RP2S87B72W",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

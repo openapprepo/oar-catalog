@@ -1,0 +1,77 @@
+{
+  "id": "microsoft-teams",
+  "status": "analysed",
+  "analysed": {
+    "version": "26304.1206.5384.1209",
+    "at": "2026-12-08T03:40:17Z",
+    "source_sha256": "523c173942f1375df8c28fe9721711313cb56456257a180253a80bf27748be83",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.microsoft.teams2",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.teams2\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchAgents/com.microsoft.teams2.agent",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.teams2.agent",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.teams2.agent\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
+    {
+      "path": "Contents/Library/LaunchAgents/com.microsoft.teams2.respawn",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.teams2.respawn",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.teams2.respawn\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.microsoft.teams2.agent",
+      "program": "Contents/Library/LaunchAgents/com.microsoft.teams2.agent",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.microsoft.teams2.respawn",
+      "program": "Contents/Library/LaunchAgents/com.microsoft.teams2.respawn",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.microsoft.teams.TeamsUpdaterDaemon",
+      "found_in": "recipe"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

@@ -1,0 +1,68 @@
+{
+  "id": "raycast",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.15.1.0",
+    "at": "2026-12-08T03:47:50Z",
+    "source_sha256": "4998c459b6a6cdf232f055e90ccf67e4a9d7108ded0aadaca6ef8033bd6f26da",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.raycast.macos",
+    "team_id": "SY64MV22J9",
+    "designated_requirement": "anchor apple generic and identifier \"com.raycast.macos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SY64MV22J9)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Resources/Updater",
+      "identifier_type": "path",
+      "identifier": "Updater",
+      "team_id": "SY64MV22J9",
+      "designated_requirement": "anchor apple generic and identifier Updater and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SY64MV22J9)"
+    },
+    {
+      "path": "Contents/Resources/UpdaterDaemon",
+      "identifier_type": "path",
+      "identifier": "UpdaterDaemon",
+      "team_id": "SY64MV22J9",
+      "designated_requirement": "anchor apple generic and identifier UpdaterDaemon and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SY64MV22J9)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Reminders",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.raycast.macos.updater",
+      "program": "Contents/Resources/Updater",
+      "team_id": "SY64MV22J9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.raycast.macos.updater.daemon",
+      "bundle_id": "com.raycast.macos",
+      "program": "Contents/Resources/UpdaterDaemon",
+      "team_id": "SY64MV22J9"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

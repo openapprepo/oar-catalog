@@ -1,0 +1,40 @@
+{
+  "id": "google-drive",
+  "status": "analysed",
+  "analysed": {
+    "version": "134.0.1",
+    "at": "2026-12-08T03:11:43Z",
+    "source_sha256": "81133901d4dc794c5f736e862af69a89a34b5d79feab975e0b13fbd09fc1dcc0",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.google.drivefs",
+    "team_id": "EQHXZ8M8AV",
+    "designated_requirement": "identifier \"com.google.drivefs\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.google.GoogleUpdater.wake.system",
+      "bundle_id": "com.google.GoogleUpdater",
+      "program": "/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater.app/Contents/MacOS/GoogleUpdater",
+      "team_id": "EQHXZ8M8AV"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

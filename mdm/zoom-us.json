@@ -1,0 +1,47 @@
+{
+  "id": "zoom-us",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.2.5.90525",
+    "at": "2026-12-08T03:20:20Z",
+    "source_sha256": "f880af3051cdc08a89d94575227570fe2d7d7a155ca7632be7fe66598de8a089",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "us.zoom.xos",
+    "team_id": "BJ4HAAB9B3",
+    "designated_requirement": "identifier \"us.zoom.xos\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BJ4HAAB9B3",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/us.zoom.ZoomDaemon",
+      "identifier_type": "path",
+      "identifier": "us.zoom.ZoomDaemon",
+      "team_id": "BJ4HAAB9B3",
+      "designated_requirement": "identifier \"us.zoom.ZoomDaemon\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BJ4HAAB9B3"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "label": "us.zoom.ZoomDaemon",
+      "found_in": "install",
+      "bundle_id": "us.zoom.xos",
+      "program": "/Library/PrivilegedHelperTools/us.zoom.ZoomDaemon",
+      "team_id": "BJ4HAAB9B3"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
