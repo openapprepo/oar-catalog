@@ -15,7 +15,10 @@
 // With --mdm <dir> it also reads what an administrator needs to allow the app through MDM (tools/mdm.ts) and writes
 // <dir>/<id>.json per recipe; with --install the launchd jobs the install added are part of that.
 //
-// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--report report.md] [--json report.json] <recipe id>...
+// With --icons <dir> it renders the icon of the app with tools/icon.swift and writes <dir>/<id>-512.avif and
+// <dir>/<id>-128.avif, only for an app that passed every check, and checks both files like the build does.
+//
+// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--icons <dir>] [--report report.md] [--json report.json] <recipe id>...
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -25,6 +28,7 @@ import { basename, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
+import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
@@ -43,6 +47,8 @@ export interface Result {
   install: "passed" | "failed" | "skipped" | "not run";
   /** With --mdm: the MDM facts of the app, or why there are none. */
   mdm?: MdmEntry;
+  /** With --icons: whether both icons were written and passed the icon check. */
+  icons?: "written" | "failed";
   failures: string[];
   flags: string[];
   notes: string[];
@@ -378,7 +384,7 @@ function baseRecipe(base: string | null, id: string): Recipe | null {
   }
 }
 
-export async function verify(id: string, o: { base: string | null; install: boolean; mdm?: boolean }): Promise<Result> {
+export async function verify(id: string, o: { base: string | null; install: boolean; mdm?: boolean; icons?: string }): Promise<Result> {
   let r: Recipe;
   try {
     r = checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
@@ -389,7 +395,7 @@ export async function verify(id: string, o: { base: string | null; install: bool
 }
 
 /** Checks a recipe object against the real download. The draft runner uses this for a draft that still has REVIEW fields. */
-export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string; mdm?: boolean }): Promise<Result> {
+export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string; mdm?: boolean; icons?: string }): Promise<Result> {
   const id = r.id;
   const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, install: "not run", failures: [], flags: [], notes: [] };
   const work = mkdtempSync(join(tmpdir(), `verify-${id}-`));
@@ -480,6 +486,17 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       }
     }
 
+    // The icon, like the MDM facts, only of an app that passed every check: an icon of another app would be shown as this one.
+    if (o.icons) {
+      if (res.failures.length || !looked) res.icons = "failed";
+      else {
+        mkdirSync(o.icons, { recursive: true });
+        run("/usr/bin/swift", [join(ROOT, "tools/icon.swift"), looked.app, join(o.icons, id)]);
+        for (const size of [512, 128] as const) checkIcon(readFileSync(join(o.icons, `${id}-${size}.avif`)), size, `${id}-${size}.avif`);
+        res.icons = "written";
+      }
+    }
+
     if (o.install) {
       if (res.failures.length === 0) installTest(r, payload, res);
       else res.install = "skipped";
@@ -488,6 +505,10 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     res.failures.push((e as Error).message);
     if (o.install && res.install === "not run") res.install = "failed";
     if (o.mdm && !res.mdm) res.mdm = { id, status: "failed", reason: res.sha256 ? "not-verified" : "download-failed" };
+    if (o.icons && res.icons !== "written") {
+      res.icons = "failed";
+      for (const size of [512, 128]) rmSync(join(o.icons, `${id}-${size}.avif`), { force: true });
+    }
   } finally {
     if (mounted) run("/usr/bin/hdiutil", ["detach", "-force", mounted], { ok: true });
     rmSync(work, { recursive: true, force: true });
@@ -530,6 +551,7 @@ async function main(): Promise<void> {
   let md: string | null = null;
   let json: string | null = null;
   let mdmDir: string | null = null;
+  let iconDir: string | null = null;
   const ids: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -538,6 +560,7 @@ async function main(): Promise<void> {
     else if (a === "--report") md = argv[++i] ?? null;
     else if (a === "--json") json = argv[++i] ?? null;
     else if (a === "--mdm") mdmDir = argv[++i] ?? null;
+    else if (a === "--icons") iconDir = argv[++i] ?? null;
     else ids.push(a);
   }
   if (ids.length === 0) {
@@ -547,7 +570,7 @@ async function main(): Promise<void> {
   const results: Result[] = [];
   for (const id of ids) {
     console.log(`::group::${id}`);
-    const r = await verify(id, { base, install, mdm: mdmDir !== null });
+    const r = await verify(id, { base, install, mdm: mdmDir !== null, ...(iconDir ? { icons: iconDir } : {}) });
     if (mdmDir && r.mdm) {
       mkdirSync(mdmDir, { recursive: true });
       writeFileSync(join(mdmDir, `${id}.json`), JSON.stringify(r.mdm, null, 2) + "\n");
