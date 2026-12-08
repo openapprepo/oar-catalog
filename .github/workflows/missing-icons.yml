@@ -1,0 +1,128 @@
+# Icons for recipes that have none: a recipe written by hand has no icons, and only CI makes icons (README, "Icons").
+#
+#   plan     Linux, read-only: the recipes on main without both icons (tools/missing-icons.ts plan).
+#   render   macOS, read-only token: downloads and checks each app like the recipe check and renders its icon, only of
+#            an app that passed (tools/verify.ts --icons). Nothing is installed.
+#   open-pr  Linux, the only job with write access: one branch icons/<id> and one pull request per app. The icons are
+#            data: only the two expected files per app are taken, each through tools/icon-check.ts.
+#
+# Runs after every push to main that changes a recipe, and by hand. There is no input: which apps get icons follows
+# from the recipes on main, which were reviewed in a pull request. On a pull request that changes this workflow or its
+# tool, plan and render run as a self-test and open-pr only shows what it would do, without a token that can write.
+name: missing icons
+on:
+  push:
+    branches: [main]
+    paths:
+      - "recipes/**"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/missing-icons.ts"
+      - ".github/workflows/missing-icons.yml"
+permissions: {}
+concurrency:
+  group: missing-icons-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    # By hand only from the default branch: the recipes that get icons are the recipes a maintainer merged.
+    if: github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      ids: ${{ steps.plan.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Plan
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node tools/missing-icons.ts plan --repo "$REPO" --out plan.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan
+          path: plan.json
+
+  render:
+    needs: plan
+    if: needs.plan.outputs.ids != ''
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - name: Check each app and render its icon
+        env:
+          IDS: ${{ needs.plan.outputs.ids }}
+        # One failed app does not stop the others; open-pr reports which have no icons.
+        run: |
+          # shellcheck disable=SC2086
+          node tools/verify.ts --icons "$RUNNER_TEMP/icons" --report report.md $IDS || true
+          cat report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: What the pull requests would hold (nothing is written)
+        run: |
+          mkdir -p "$RUNNER_TEMP/icons"
+          node tools/missing-icons.ts open-pr --dry-run --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/icons"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: icons
+          path: ${{ runner.temp }}/icons/
+          if-no-files-found: ignore
+
+  open-pr:
+    needs: [plan, render]
+    # Never on a pull request: this job has a token that can write, and a pull request runs its own code.
+    if: always() && github.event_name != 'pull_request' && needs.plan.outputs.ids != '' && needs.render.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: icons
+          path: ${{ runner.temp }}/icons
+      - name: Branch and pull request per app
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/icons"
+          node tools/missing-icons.ts open-pr --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/icons" --repo "$REPO" --base "$BASE"
