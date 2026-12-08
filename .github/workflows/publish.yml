@@ -533,7 +533,8 @@ jobs:
   # Turns the warnings and errors of this run into issues, so a vendor problem (a download that no longer passes, a
   # header that went missing) is seen without reading every run. One open issue per app, or per message for warnings
   # that are not about one app; nothing new while that issue is open, a new one after it is closed and the problem
-  # comes back. Only on main. No checkout and no code from the repository: it reads the annotations of the other jobs
+  # comes back. Notices (an entry of the published versions.json that no longer fits a recipe that changed since) get
+  # no issue: nothing needs fixing. Only on main. No checkout and no code from the repository: it reads the annotations of the other jobs
   # with gh and jq and may only write issues. The text comes from vendor responses: it goes into a code block of the
   # body and, for a warning that is not about one app, into the title, always as an argument and never into a command.
   # A failure here never makes the run fail: the catalog was published either way.

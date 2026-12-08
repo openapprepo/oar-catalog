@@ -29,6 +29,8 @@
 //       with the sequence of the recipes.json of the same build.
 //
 // A vendor problem (HEAD fails, download does not verify) is a warning and never fails the run: the entry is left out.
+// An entry of the published file that no longer fits its recipe (the recipe changed since) is only a notice: the
+// recipe is planned again as if it had no entry, and nothing needs fixing.
 // checkVersions() is the one place that decides what may be in the file: a version number of limited length bound to
 // one file of one extract recipe, and nothing else.
 import { createHash } from "node:crypto";
@@ -75,6 +77,15 @@ export interface VersionsFile {
 }
 
 export class VersionsError extends Error {}
+/**
+ * An entry that belongs to no recipe as the recipes are now: the recipe is gone, no longer version_from extract or
+ * page, or downloads from elsewhere. In a file that was signed for older recipes this is what a recipe change looks
+ * like, not a problem.
+ */
+export class RecipeChangedError extends VersionsError {}
+
+/** A warning; with "notice" only something to know, which the workflow shows but opens no issue for. */
+export type Warn = (m: string, level?: "notice") => void;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const exactKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
@@ -95,9 +106,10 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   const bad = (why: string) => new VersionsError(`${JSON.stringify(id)}: ${why}`);
   if (!exactKeys(e, ENTRY_KEYS)) throw bad(`must have ${ENTRY_KEYS.join(", ")} and nothing else`);
   const r = recipes.find((x) => x.id === e.id);
-  if (!r || !isExtract(r)) throw bad("not a recipe with version_from extract or page");
+  const changed = (why: string) => new RecipeChangedError(`${JSON.stringify(id)}: ${why}`);
+  if (!r || !isExtract(r)) throw changed("not a recipe with version_from extract or page");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
-  if (isPage(r) ? !fitsPattern(r.install.download!, e.download) : e.download !== r.install.download) throw bad(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : "download is not the recipe's install.download");
+  if (isPage(r) ? !fitsPattern(r.install.download!, e.download) : e.download !== r.install.download) throw changed(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : "download is not the recipe's install.download");
   if (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0) throw bad("size is not a positive whole number");
   if (!utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
   if (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256)) throw bad("sha256 is not 64 lowercase hex characters");
@@ -141,7 +153,7 @@ export function checkVersionsIn(dist: string, o: { sameBuild?: boolean } = {}): 
 }
 
 /** The entries of an untrusted list that pass the check, one per recipe (the first wins), with a warning for each of the rest. */
-export function validEntries(list: unknown, recipes: Recipe[], warn: (m: string) => void, from: string): VersionEntry[] {
+export function validEntries(list: unknown, recipes: Recipe[], warn: Warn, from: string, o: { recipesChanged?: boolean } = {}): VersionEntry[] {
   if (list === undefined) return [];
   if (!Array.isArray(list)) {
     warn(`${from}: not a list, ignored`);
@@ -155,7 +167,10 @@ export function validEntries(list: unknown, recipes: Recipe[], warn: (m: string)
       if (out.has(entry.id)) warn(`${from}: "${entry.id}": more than one entry, the first is used`);
       else out.set(entry.id, entry);
     } catch (err) {
-      warn(`${from}: dropped ${(err as Error).message}`);
+      // With `recipesChanged` the list was signed for the recipes of an earlier build: an entry that no longer fits its
+      // recipe is the result of a change in this repository, and the recipe is planned as if it had no entry.
+      if (o.recipesChanged && err instanceof RecipeChangedError) warn(`${from}: left out ${err.message}; the recipe changed since that file was published`, "notice");
+      else warn(`${from}: dropped ${(err as Error).message}`);
     }
   }
   if (list.length > MAX_ENTRIES) warn(`${from}: more than ${MAX_ENTRIES} entries, the rest is ignored`);
@@ -322,9 +337,9 @@ export interface Plan {
  * different hash puts the recipe on the todo list, and so does everything once `hashBudget` milliseconds of hashing
  * are spent, so a slow vendor never costs the whole plan.
  */
-export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn, hashBudget = HASH_BUDGET, now: () => number = Date.now): Promise<Plan> {
+export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: Warn = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn, hashBudget = HASH_BUDGET, now: () => number = Date.now): Promise<Plan> {
   const hashUntil = now() + hashBudget;
-  const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json");
+  const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json", { recipesChanged: true });
   const out: Plan = { keep: [], todo: [] };
   for (const r of recipes.filter(isExtract).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     let h: Head;
@@ -439,7 +454,8 @@ async function main(): Promise<void> {
     else rest.push(a);
   }
   // In a workflow log a warning stands out; it never fails the run.
-  const warn = (m: string) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "warning: "}${m.replace(/[\r\n]+/g, " ")}`);
+  // A notice is shown too, but the issues job of publish.yml opens no issue for it.
+  const warn: Warn = (m, level) => console.log(`${process.env.GITHUB_ACTIONS ? (level === "notice" ? "::notice::" : "::warning::") : level === "notice" ? "notice: " : "warning: "}${m.replace(/[\r\n]+/g, " ")}`);
   const write = (file: string, doc: unknown) => writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
 
   if (cmd === "plan" && opts.out) {
