@@ -32,11 +32,13 @@
 # final protection: whoever can change main can still sign. The key will be replaced by one in Google Cloud KMS, which
 # signs without the key ever being on a runner.
 #
-# Five jobs, each with only what it needs:
+# Six jobs, each with only what it needs:
 #   plan     Linux, read-only token, no key. One HEAD request per version_from catalog or page recipe (for page after
 #            reading the vendor's page, to find the link): which entries of the published versions.json still match,
 #            and which downloads have to be opened. A file whose Last-Modified moved but whose size did not is hashed
 #            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.
+#            It also checks the sources the other recipes name for a Mac (tools/sources.ts): a feed that gives no version
+#            or a download that is gone is a warning, and so an issue.
 #   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
 #            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
 #            that opens vendor files, which is why it has nothing worth stealing.
@@ -48,6 +50,8 @@
 #            files "sign" made, with plain git, curl, jq and gh (the branch, the release and the Pages artifact).
 #   pages    only deploys the Pages artifact of "publish" (pages: write, id-token: write); no checkout, no token that
 #            may write to the repository.
+#   issues   only on main: opens an issue for each new warning or error of the other jobs (issues: write, checks: read,
+#            actions: read); no checkout, no code from the repository, no key.
 # On a pull request, and on a run on any branch other than main, the catalog is built and checked but not signed and
 # never published, and on a pull request plan and extract do not run. Uses pull_request (never pull_request_target).
 name: publish
@@ -106,6 +110,12 @@ jobs:
           path: ${{ runner.temp }}/plan.json
           if-no-files-found: error
           retention-days: 3
+      # The sources a Mac reads itself (github, sparkle, json, redirect): one HEAD per download, nothing downloaded. A
+      # problem is a warning, which the issues job turns into an issue; it never stops the versions or the catalog.
+      - name: Check the sources a Mac reads itself
+        continue-on-error: true
+        timeout-minutes: 10
+        run: node tools/sources.ts
 
   # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
   extract:
@@ -519,3 +529,69 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Turns the warnings and errors of this run into issues, so a vendor problem (a download that no longer passes, a
+  # header that went missing) is seen without reading every run. One open issue per app, or per message for warnings
+  # that are not about one app; nothing new while that issue is open, a new one after it is closed and the problem
+  # comes back. Only on main. No checkout and no code from the repository: it reads the annotations of the other jobs
+  # with gh and jq and may only write issues. The text comes from vendor responses: it goes into a code block of the
+  # body and, for a warning that is not about one app, into the title, always as an argument and never into a command.
+  # A failure here never makes the run fail: the catalog was published either way.
+  issues:
+    needs: [plan, extract, sign, publish, pages]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      actions: read
+      checks: read
+      issues: write
+    steps:
+      - name: Open issues for new warnings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          label="run warning"
+          gh label create "$label" --color fbca04 --description "A warning or error of the publish workflow" 2>/dev/null || true
+          # Every warning and error of the other jobs of this run, as "level<TAB>message", once each. Informational
+          # warnings that the next step already handles are left out.
+          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "issues") | .id') ||
+            { echo "::warning::Could not list the jobs of this run; no issues were opened."; exit 0; }
+          : > "$RUNNER_TEMP/all.tsv"
+          for job in $jobs; do
+            gh api --paginate "repos/$GH_REPO/check-runs/$job/annotations?per_page=100" \
+              --jq '.[] | select(.annotation_level == "warning" or .annotation_level == "failure") | [.annotation_level, (.message | gsub("[\\r\\n\\t]+"; " "))] | @tsv' >> "$RUNNER_TEMP/all.tsv" ||
+              echo "::warning::Could not read the annotations of job $job; its warnings get no issue this time."
+          done
+          { grep -v 'the macOS step opens it again$' "$RUNNER_TEMP/all.tsv" || true; } | sort -u > "$RUNNER_TEMP/warnings.tsv"
+          if [ ! -s "$RUNNER_TEMP/warnings.tsv" ]; then echo "No warnings in this run."; exit 0; fi
+          gh issue list --label "$label" --state open --limit 500 --json title --jq '.[].title' > "$RUNNER_TEMP/open.txt"
+          while IFS=$'\t' read -r level message; do
+            # "dropbox: HEAD: no Last-Modified; ..." is about the app dropbox: one issue per app, whatever the message.
+            id=${message%%: *}
+            if [ "$id" != "$message" ] && printf '%s' "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$'; then
+              title="Version check: $id"
+            else
+              title="Publish: $(printf '%s' "$message" | cut -c1-100)"
+            fi
+            if grep -qxF -- "$title" "$RUNNER_TEMP/open.txt"; then
+              echo "Already open: $title"
+              continue
+            fi
+            body="$RUNNER_TEMP/body.md"
+            {
+              echo "The publish workflow reported this $([ "$level" = failure ] && echo error || echo warning) in $RUN_URL:"
+              echo
+              echo '```text'
+              printf '%s\n' "$message" | tr -d '`'
+              echo '```'
+              echo
+              echo "Opened by the workflow. While this issue is open, the same problem does not open another one; close it when it is fixed."
+            } > "$body"
+            gh issue create --title "$title" --label "$label" --body-file "$body"
+            printf '%s\n' "$title" >> "$RUNNER_TEMP/open.txt"
+          done < "$RUNNER_TEMP/warnings.tsv"

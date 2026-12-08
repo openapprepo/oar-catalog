@@ -101,7 +101,7 @@ async function finalUrl(url: string): Promise<string> {
 }
 
 /** The latest version (when the source says it) and download URL, from version_from. */
-async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null }> {
+export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null }> {
   const vf = r.install.version_from;
   if (vf === "download") return { url: r.install.download!, version: null };
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.

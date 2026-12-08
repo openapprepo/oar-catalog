@@ -220,7 +220,11 @@ Every app has two icons, `icons/<id>-512.avif` and `icons/<id>-128.avif`. AVIF k
 | `extract --out <extracted.json> <id>...` | macOS | Downloads and checks each app on the todo list and reads its version. Never installs |
 | `assemble [--plan <plan.json>] [--extracted <extracted.json>]` | Linux, before signing | Merges both, drops every entry that does not pass `checkVersions` and always writes a valid `dist/versions.json`. Without inputs the list is empty |
 
-A problem at a vendor (a download that cannot be reached or does not verify) is a warning, never a failed run: that app gets no entry, and a Mac falls back to watching its download. To build everything by hand:
+A problem at a vendor (a download that cannot be reached or does not verify) is a warning, never a failed run: that app gets no entry, and a Mac falls back to watching its download.
+
+The same run also checks the sources that a Mac reads itself (`github`, `sparkle`, `json`, `redirect`), with `tools/sources.ts`: per recipe the source is resolved as the recipe check does, and the download it names is asked for with one HEAD request, over https on every hop. Nothing is downloaded, so whether the app still passes its check is left to the recipe check. A feed that gives no version or a download that is gone (a vendor that renamed its release files) is a warning. On `main` every warning and error of a publish run becomes an issue with the label `run warning`: one open issue per app (`Version check: <id>`), and no new one while it is open.
+
+To build everything by hand:
 
 ```bash
 npm run build && node tools/versions.ts assemble
