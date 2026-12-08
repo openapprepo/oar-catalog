@@ -676,7 +676,9 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
   }
   // Labels the reviewed recipe removes on uninstall, which neither the bundle nor the payload shows: a package's
   // script or the app itself makes them.
-  for (const label of r.uninstall?.launchd ?? []) {
+  // A draft may still say REVIEW here instead of a list.
+  const named = Array.isArray(r.uninstall?.launchd) ? r.uninstall!.launchd : [];
+  for (const label of named) {
     if (!background.some((b) => b.label === label || b.bundle_id === label) && LABEL_RE.test(label)) background.push({ kind: "unknown", label, found_in: "recipe" });
   }
 
