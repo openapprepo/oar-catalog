@@ -642,12 +642,14 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
       if (bid) addItem({ kind: "login_item", label: bid, bundle_id: bid, program: show(a), ...(s.team ? { team_id: s.team } : {}), found_in: foundIn });
       for (const p of declaredPrivacy(Object.keys(info ?? {}))) declared.add(p);
     }
-    for (const x of dirs(join(c, "Library/SystemExtensions"), ".systemextension")) {
+    // Network and endpoint security extensions end in .systemextension, DriverKit drivers in .dext.
+    for (const x of [...dirs(join(c, "Library/SystemExtensions"), ".systemextension"), ...dirs(join(c, "Library/SystemExtensions"), ".dext")]) {
       const info = readPlist(join(x, "Contents/Info.plist"));
       const s = signing(x);
       const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : s.identifier;
       if (!bid || !BUNDLE_RE.test(bid) || !s.team || system_extensions.some((e) => e.bundle_id === bid)) continue;
-      system_extensions.push({ bundle_id: bid, team_id: s.team, types: extensionTypes(entitlements(x), info) });
+      const types = extensionTypes(entitlements(x), info);
+      system_extensions.push({ bundle_id: bid, team_id: s.team, types: x.endsWith(".dext") && types.includes("other") ? ["driver"] : types });
     }
     addKexts(join(c, "Library/Extensions"));
   };
@@ -704,7 +706,7 @@ function bundlesIn(root: string, depth = 8): string[] {
     if (!e.isDirectory()) continue;
     const p = join(root, e.name);
     if (e.name.endsWith(".app")) out.push(p);
-    else if (!/\.(framework|bundle|plugin|kext|systemextension|xpc|appex)$/.test(e.name)) out.push(...bundlesIn(p, depth - 1));
+    else if (!/\.(framework|bundle|plugin|kext|systemextension|dext|xpc|appex)$/.test(e.name)) out.push(...bundlesIn(p, depth - 1));
   }
   return out.sort();
 }
