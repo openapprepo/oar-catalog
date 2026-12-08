@@ -37,6 +37,8 @@
 #            reading the vendor's page, to find the link): which entries of the published versions.json still match,
 #            and which downloads have to be opened. A file whose Last-Modified moved but whose size did not is hashed
 #            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.
+#            It also checks the sources the other recipes name for a Mac (tools/sources.ts): a feed that gives no version
+#            or a download that is gone is a warning, and so an issue.
 #   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
 #            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
 #            that opens vendor files, which is why it has nothing worth stealing.
@@ -108,6 +110,12 @@ jobs:
           path: ${{ runner.temp }}/plan.json
           if-no-files-found: error
           retention-days: 3
+      # The sources a Mac reads itself (github, sparkle, json, redirect): one HEAD per download, nothing downloaded. A
+      # problem is a warning, which the issues job turns into an issue; it never stops the versions or the catalog.
+      - name: Check the sources a Mac reads itself
+        continue-on-error: true
+        timeout-minutes: 10
+        run: node tools/sources.ts
 
   # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
   extract:
