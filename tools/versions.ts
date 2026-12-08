@@ -44,8 +44,9 @@ export const VERSIONS_FILE = "versions.json";
 const USER_AGENT = "oar-catalog-versions";
 /**
  * The workflow's read-only token, for a `page` recipe whose page is the GitHub API: without it every runner shares the
- * 60 requests an hour that GitHub allows an IP address, and the page answers 403. Read once and removed from the
- * environment at once, so that nothing this process starts (hdiutil, codesign, a vendor's installer) inherits it.
+ * 60 requests an hour that GitHub allows an IP address, and the page answers 403. Only the plan step gets it; the
+ * extract step, which opens vendor files, never does and reads such a page without it. Read once and removed from the
+ * environment at once, so that nothing this process starts inherits it.
  */
 const GITHUB_API_TOKEN = process.env.OAR_GITHUB_API_TOKEN || undefined;
 delete process.env.OAR_GITHUB_API_TOKEN;
