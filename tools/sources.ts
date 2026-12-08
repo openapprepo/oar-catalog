@@ -1,4 +1,4 @@
-// The sources a Mac reads itself (version_from github, sparkle, json, redirect, download): do they still give a version
+// The sources a Mac reads itself (version_from github, sparkle, json, electron, redirect, download): do they still give a version
 // and a download that exists? Run every 6 hours in the plan job of publish.yml, so a vendor that renames its release
 // files (balenaEtcher became Etcher) or moves its feed is seen within hours, not when a Mac fails to update.
 //
