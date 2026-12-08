@@ -12,16 +12,20 @@
 // at (new recipe, changed install data, a download domain that does not match the homepage, a Team ID that differs
 // from Installomator's label) are flags: the workflow labels the pull request "needs review".
 //
-// Usage: node tools/verify.ts [--base <git ref>] [--install] [--report report.md] [--json report.json] <recipe id>...
+// With --mdm <dir> it also reads what an administrator needs to allow the app through MDM (tools/mdm.ts) and writes
+// <dir>/<id>.json per recipe; with --install the launchd jobs the install added are part of that.
+//
+// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--report report.md] [--json report.json] <recipe id>...
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createWriteStream, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
+import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -37,6 +41,8 @@ export interface Result {
   /** The version the app itself says (Info.plist, version_key). */
   appVersion: string | null;
   install: "passed" | "failed" | "skipped" | "not run";
+  /** With --mdm: the MDM facts of the app, or why there are none. */
+  mdm?: MdmEntry;
   failures: string[];
   flags: string[];
   notes: string[];
@@ -339,7 +345,9 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Re
   for (const p of [...receipts()].filter((p) => !beforePkgs.has(p))) {
     if (!(r.uninstall?.pkgutil ?? []).includes(p)) res.flags.push(`the install added package receipt ${p}, which is not in uninstall.pkgutil`);
   }
-  for (const f of [...launchdFiles()].filter((f) => !beforeLaunchd.has(f))) {
+  const added = [...launchdFiles()].filter((f) => !beforeLaunchd.has(f));
+  if (res.mdm) addInstalled(res.mdm, installedItems(added));
+  for (const f of added) {
     const label = plistValue(f, "Label") ?? basename(f, ".plist");
     if (!(r.uninstall?.launchd ?? []).includes(label)) res.flags.push(`the install added launchd job ${label}, which is not in uninstall.launchd`);
   }
@@ -370,7 +378,7 @@ function baseRecipe(base: string | null, id: string): Recipe | null {
   }
 }
 
-export async function verify(id: string, o: { base: string | null; install: boolean }): Promise<Result> {
+export async function verify(id: string, o: { base: string | null; install: boolean; mdm?: boolean }): Promise<Result> {
   let r: Recipe;
   try {
     r = checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
@@ -381,7 +389,7 @@ export async function verify(id: string, o: { base: string | null; install: bool
 }
 
 /** Checks a recipe object against the real download. The draft runner uses this for a draft that still has REVIEW fields. */
-export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string }): Promise<Result> {
+export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string; mdm?: boolean }): Promise<Result> {
   const id = r.id;
   const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, install: "not run", failures: [], flags: [], notes: [] };
   const work = mkdtempSync(join(tmpdir(), `verify-${id}-`));
@@ -422,7 +430,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       else payload.pkg = join(mounted, r.install.pkg!);
     }
 
-    if (payload.app) checkApp(r, payload.app, res, "download");
+    // The app whose MDM facts are read, and for a pkg the expanded payload around it.
+    let looked: { app: string; payload?: string } | null = null;
+    if (payload.app) {
+      checkApp(r, payload.app, res, "download");
+      looked = { app: payload.app };
+    }
     if (payload.pkg) {
       if (!existsSync(payload.pkg)) res.failures.push(`download: no package at ${r.install.pkg ?? "the download"}`);
       else {
@@ -435,7 +448,10 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
         const app = appsIn(expanded).find((a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier") === r.bundle_id);
         if (!app) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
-        else checkApp(r, app, res, "package payload");
+        else {
+          checkApp(r, app, res, "package payload");
+          looked = { app, payload: expanded };
+        }
       }
     }
 
@@ -447,6 +463,20 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!ownPath(r, p)) res.flags.push(`uninstall path does not look like this app's own: ${p}`);
     }
 
+    // Only an app that passed every check is read: facts about an app that is not the recipe's are worth nothing.
+    if (o.mdm) {
+      if (res.failures.length || !looked) res.mdm = { id, status: "failed", reason: "not-verified" };
+      else {
+        try {
+          res.mdm = inspect(looked.app, r, { payload: looked.payload, version: res.appVersion ?? res.version, sha256: res.sha256 });
+        } catch (e) {
+          const why = (e as Error).message;
+          res.mdm = { id, status: "failed", reason: why.startsWith("requirement:") ? "requirement-refused" : "inspect-failed" };
+          res.notes.push(`MDM facts: ${why}`);
+        }
+      }
+    }
+
     if (o.install) {
       if (res.failures.length === 0) installTest(r, payload, res);
       else res.install = "skipped";
@@ -454,6 +484,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
   } catch (e) {
     res.failures.push((e as Error).message);
     if (o.install && res.install === "not run") res.install = "failed";
+    if (o.mdm && !res.mdm) res.mdm = { id, status: "failed", reason: res.sha256 ? "not-verified" : "download-failed" };
   } finally {
     if (mounted) run("/usr/bin/hdiutil", ["detach", "-force", mounted], { ok: true });
     rmSync(work, { recursive: true, force: true });
@@ -495,6 +526,7 @@ async function main(): Promise<void> {
   let install = false;
   let md: string | null = null;
   let json: string | null = null;
+  let mdmDir: string | null = null;
   const ids: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -502,6 +534,7 @@ async function main(): Promise<void> {
     else if (a === "--install") install = true;
     else if (a === "--report") md = argv[++i] ?? null;
     else if (a === "--json") json = argv[++i] ?? null;
+    else if (a === "--mdm") mdmDir = argv[++i] ?? null;
     else ids.push(a);
   }
   if (ids.length === 0) {
@@ -511,7 +544,11 @@ async function main(): Promise<void> {
   const results: Result[] = [];
   for (const id of ids) {
     console.log(`::group::${id}`);
-    const r = await verify(id, { base, install });
+    const r = await verify(id, { base, install, mdm: mdmDir !== null });
+    if (mdmDir && r.mdm) {
+      mkdirSync(mdmDir, { recursive: true });
+      writeFileSync(join(mdmDir, `${id}.json`), JSON.stringify(r.mdm, null, 2) + "\n");
+    }
     console.log(JSON.stringify(r, null, 2));
     console.log("::endgroup::");
     results.push(r);

@@ -137,6 +137,16 @@ install:
 - **Check what the rule picks before you propose a recipe:** the recipe check downloads the link it finds and reports the app's version, but it has nothing to compare that with. A `*` also takes `-`, so a pattern can fit an older release, a beta or a build for another processor. Look at the reported version yourself.
 - **What the rules cover:** tried on the pages of 56 Installomator labels that build the link from a scraped version, with the `version` text guessed from the file name, they gave a link that exists for 16 (8 named on the page, 8 through the version). A person who picks the `version` text gets further; a page that only shows the version after running JavaScript, or a link with two different numbers in it, is out of reach.
 
+## MDM facts (work in progress)
+
+Administrators who deploy apps through an MDM need, per app, what to allow in configuration profiles: the app's designated requirement, the privacy permissions it may ask for, its system and kernel extensions, its background items and whether it posts notifications. `mdm/<id>.json` holds those facts for one recipe. They are optional help: they never hold back a recipe or a release, and they say what an app may need at most, never what an organisation should grant.
+
+- **Read from the signed app, never run.** `node tools/verify.ts --mdm <dir> <id>...` downloads and checks each app like the recipe check, then reads it with `codesign`, `plutil` and `otool` (`tools/mdm.ts`). For a pkg recipe it reads the whole expanded payload too. With `--install` the launchd jobs the install added are included. Facts are only read from an app that passed every check.
+- **Every recipe is listed.** `node tools/mdm.ts assemble` writes `mdm.json` with one entry per recipe: `analysed` (every field present, empty lists where nothing applies), `pending` (not looked at yet) or `failed` (with a fixed reason). A missing or broken `mdm/<id>.json` makes its app `pending` or `failed`, never a failed build. `node tools/mdm.ts check` reports what is pending.
+- **Designated requirements are checked.** Only the shape Apple's tools make for a Developer ID app is accepted, for the recipe's own bundle ID and Team ID. When a vendor's own requirement is weaker (for example without a Team ID), the entry carries the standard Developer ID requirement instead, marked `"requirement_from": "catalog"`, and only after the app was checked to satisfy it.
+- **Background items show everything found.** Each item has its label, bundle ID, program and the Team ID that signed the program, and says where it was found: in the app, in the package, after the install, or only in the recipe's `uninstall.launchd`. An administrator can then choose how broad a rule to make.
+- **Not published yet.** `mdm.json` is not part of the signed release yet.
+
 ## Adding an app
 
 The importer drafts recipes from apps installed on a Mac. It only reads: nothing is downloaded or run. It combines three sources:
