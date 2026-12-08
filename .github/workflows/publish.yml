@@ -172,13 +172,17 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       # Outside the checkout and outside dist/ (the build replaces dist/). Either may be missing: on a pull request, when
-      # no download changed, or when a job above failed.
+      # no download changed, or when a job above failed. Each is only fetched when its job succeeded: a skipped or failed
+      # job uploaded nothing, and the error of a download that cannot work would open a "run warning" issue for nothing
+      # (issue #28). assemble reads a missing file as an empty list.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.plan.result == 'success'
         continue-on-error: true
         with:
           name: versions-plan
           path: ${{ runner.temp }}/versions-plan
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.extract.result == 'success'
         continue-on-error: true
         with:
           name: versions-extracted
