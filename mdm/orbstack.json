@@ -1,0 +1,63 @@
+{
+  "id": "orbstack",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.5",
+    "at": "2026-12-08T03:48:50Z",
+    "source_sha256": "f2b887d26a21e0a12147eb005297782794b26f461f77c6b9cdfb57f576ad5e6d",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "dev.kdrag0n.MacVirt",
+    "team_id": "HUAQ24HBR6",
+    "designated_requirement": "anchor apple generic and identifier \"dev.kdrag0n.MacVirt\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HUAQ24HBR6)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/dev.orbstack.OrbStack.privhelper",
+      "identifier_type": "path",
+      "identifier": "dev.orbstack.OrbStack.privhelper",
+      "team_id": "HUAQ24HBR6",
+      "designated_requirement": "anchor apple generic and identifier \"dev.orbstack.OrbStack.privhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HUAQ24HBR6)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "dev.kdrag0n.MacVirt-LaunchAtLoginHelper",
+      "team_id": "HUAQ24HBR6",
+      "designated_requirement": "anchor apple generic and identifier \"dev.kdrag0n.MacVirt-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HUAQ24HBR6)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Photos",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "dev.kdrag0n.MacVirt-LaunchAtLoginHelper",
+      "bundle_id": "dev.kdrag0n.MacVirt-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "HUAQ24HBR6",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

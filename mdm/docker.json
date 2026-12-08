@@ -1,0 +1,50 @@
+{
+  "id": "docker",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.102.0",
+    "at": "2026-12-08T03:37:50Z",
+    "source_sha256": "c9a34fff8702323ded38d525421d4f3e95530413f7ce540f975d1713193f4567",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.docker.docker",
+    "team_id": "9BNSXJN65R",
+    "designated_requirement": "identifier \"com.docker.docker\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9BNSXJN65R\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/DockerHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.docker.helper",
+      "team_id": "9BNSXJN65R",
+      "designated_requirement": "anchor apple generic and identifier \"com.docker.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9BNSXJN65R\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.docker.helper",
+      "bundle_id": "com.docker.helper",
+      "program": "Contents/Library/LoginItems/DockerHelper.app",
+      "team_id": "9BNSXJN65R",
+      "found_in": "app"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.docker.socket",
+      "found_in": "recipe"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.docker.vmnetd",
+      "found_in": "recipe"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

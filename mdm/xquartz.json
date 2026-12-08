@@ -1,0 +1,61 @@
+{
+  "id": "xquartz",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.8.7",
+    "at": "2026-12-08T03:43:10Z",
+    "source_sha256": "025cde5c3541950b7f12ba9cf04861892d500b3b3072a622302bc20764e2fce6",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "org.xquartz.X11",
+    "team_id": "NA574AWV7E",
+    "designated_requirement": "identifier \"org.xquartz.X11\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NA574AWV7E",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/opt/X11/libexec/launchd_startx",
+      "identifier_type": "path",
+      "identifier": "org.xquartz.launchd_startx",
+      "team_id": "NA574AWV7E",
+      "designated_requirement": "identifier \"org.xquartz.launchd_startx\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NA574AWV7E"
+    },
+    {
+      "path": "/opt/X11/libexec/privileged_startx",
+      "identifier_type": "path",
+      "identifier": "org.xquartz.privileged_startx",
+      "team_id": "NA574AWV7E",
+      "designated_requirement": "identifier \"org.xquartz.privileged_startx\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NA574AWV7E"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Reminders"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "org.xquartz.startx",
+      "program": "/opt/X11/libexec/launchd_startx",
+      "team_id": "NA574AWV7E"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "org.xquartz.privileged_startx",
+      "program": "/opt/X11/libexec/privileged_startx",
+      "team_id": "NA574AWV7E"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}
