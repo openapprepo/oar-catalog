@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { sparkleFeed } from "./draft.ts";
-import { appcastVersion, parseAppcast, xmlText } from "./verify.ts";
+import type { Recipe } from "./recipe.ts";
+import { appcastVersion, parseAppcast, resolveDownload, xmlText } from "./verify.ts";
 
 const FIXTURES = resolve(import.meta.dirname, "fixtures");
 
@@ -91,4 +92,52 @@ test("the app's own feed is used only on the site of the download or the homepag
   assert.match(sparkleFeed("http://example.com/appcast.xml", "https://example.com/A.dmg", home).note!, /not plain https/);
   assert.match(sparkleFeed("https://user:pw@example.com/appcast.xml", "https://example.com/A.dmg", home).note!, /not plain https/);
   assert.match(sparkleFeed("not a url", "https://example.com/A.dmg", home).note!, /not a URL/);
+});
+
+test("rule S: the appcast's own download with its sparkle:version, only when the recipe asks for version", () => {
+  const item = '<rss><channel><item><enclosure url="https://x.example/Dia-1.60.1-92169.zip" sparkle:version="92169" sparkle:shortVersionString="1.60.1 (92169)"/></item></channel></rss>';
+  assert.deepEqual(parseAppcast(item, "version"), { url: "https://x.example/Dia-1.60.1-92169.zip", version: "92169" });
+  assert.deepEqual(parseAppcast(item), { url: "https://x.example/Dia-1.60.1-92169.zip", version: "1.60.1 (92169)" });
+  // The element form, and a hostile value that the version charset refuses.
+  assert.equal(parseAppcast('<item><sparkle:version>6610</sparkle:version><enclosure url="https://x.example/T.zip"/></item>', "version").version, "6610");
+  assert.equal(parseAppcast('<item><enclosure url="https://x.example/T.zip" sparkle:version="1; rm -rf /"/></item>', "version").version, null);
+});
+
+const recipe = (version_from: unknown, download?: string) =>
+  ({ id: "x", name: "X", bundle_id: "com.x", team_id: "ABCDE12345", install: { format: "zip", app: "X.app", version_from, ...(download ? { download } : {}) } }) as unknown as Recipe;
+
+async function withFetch<T>(answer: (url: string, init?: RequestInit) => Response, run: () => Promise<T>): Promise<T> {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL, init?: RequestInit) => answer(String(url), init)) as typeof fetch;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test("rule S: resolveDownload takes the enclosure and sparkle:version without a fixed download", async () => {
+  const feed = "https://x.example/appcast.xml";
+  const xml = (attrs: string) => `<rss><channel><item><enclosure url="https://x.example/X-2.0.zip" ${attrs}/></item></channel></rss>`;
+  const vf = { type: "sparkle", feed, version: "version" };
+  assert.deepEqual(await withFetch(() => new Response(xml('sparkle:version="200" sparkle:shortVersionString="2.0 (build 200)"')), () => resolveDownload(recipe(vf))), { url: "https://x.example/X-2.0.zip", version: "200" });
+  // Asked for by name: an item without a valid sparkle:version is of no use.
+  await assert.rejects(withFetch(() => new Response(xml('sparkle:shortVersionString="2.0"')), () => resolveDownload(recipe(vf))), /no sparkle:version/);
+  await assert.rejects(withFetch(() => new Response(xml('sparkle:version="2.0&quot;; x"')), () => resolveDownload(recipe(vf))), /no sparkle:version/);
+  // Without version: unchanged, the shortVersionString or nothing.
+  assert.deepEqual(await withFetch(() => new Response(xml('sparkle:version="200"')), () => resolveDownload(recipe({ type: "sparkle", feed }))), { url: "https://x.example/X-2.0.zip", version: null });
+  // With a fixed download: unchanged, the appcast only gives the version.
+  assert.deepEqual(await withFetch(() => new Response(xml('sparkle:version="200"')), () => resolveDownload(recipe(vf, "https://x.example/latest.pkg"))), { url: "https://x.example/latest.pkg", version: "200" });
+});
+
+test("rule G: resolveDownload passes the tag prefix to the GitHub redirect", async () => {
+  const redirect = (location: string) => () => new Response(null, { status: 302, headers: { location } });
+  const vf = { type: "github", repo: "Kong/insomnia", asset: "Insomnia.Core-*.dmg", tag_prefix: "core@" };
+  assert.deepEqual(await withFetch(redirect("https://github.com/Kong/insomnia/releases/tag/core@13.5.0"), () => resolveDownload(recipe(vf))), {
+    url: "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.dmg",
+    version: "13.5.0",
+  });
+  await assert.rejects(withFetch(redirect("https://github.com/Kong/insomnia/releases/tag/lib@1.0.0"), () => resolveDownload(recipe(vf))), /does not start with core@/);
+  const { tag_prefix: _, ...plain } = vf;
+  await assert.rejects(withFetch(redirect("https://github.com/Kong/insomnia/releases/tag/core@13.5.0"), () => resolveDownload(recipe(plain))), /not a version/);
 });

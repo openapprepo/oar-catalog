@@ -1,0 +1,148 @@
+// The pure parts of drafting and checking that do not need a download: what the draft does with an appcast's file
+// type, a moved GitHub repository, an app one folder down in a disk image, and a package whose payload is the app
+// bundle itself (rule P). The file trees here are made by the test; nothing is downloaded and no macOS tool runs.
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp } from "./draft.ts";
+import type { Recipe } from "./recipe.ts";
+import { applicationsApp, installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
+
+const tree = (files: Record<string, string>): string => {
+  const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
+  for (const [path, body] of Object.entries(files)) {
+    mkdirSync(join(root, path, ".."), { recursive: true });
+    writeFileSync(join(root, path), body);
+  }
+  return root;
+};
+const pkgInfo = (location: string) => `<?xml version="1.0"?>\n<pkg-info format-version="2" identifier="org.x.pkg" version="1" install-location="${location}" auth="root"></pkg-info>`;
+
+test("the kind of file an appcast offers, from its enclosure's extension", () => {
+  assert.equal(enclosureKind("https://x.example/Dia-1.60.1-92169.zip"), "zip");
+  assert.equal(enclosureKind("https://x.example/A.DMG"), "dmg");
+  assert.equal(enclosureKind("https://x.example/A.pkg?x=1"), "pkg");
+  assert.equal(enclosureKind("https://x.example/A.mpkg"), "pkg");
+  for (const u of ["https://x.example/ProtonDrive-3.2.0.tar.xz", "https://x.example/A.delta", "https://x.example/download", "https://x.example/A.zip.sig", "not a url"]) assert.equal(enclosureKind(u), "other", u);
+});
+
+test("what a draft does when the appcast's file differs from the requested download", () => {
+  assert.equal(appcastPlan("dmg", "dmg", true), "same");
+  assert.equal(appcastPlan("zip", "zip", false), "same");
+  assert.equal(appcastPlan("zip", "dmg", false), "zip");
+  assert.equal(appcastPlan("zip", "pkg", true), "zip");
+  // No install format: keep the requested link when it is a "latest" link, otherwise a person decides.
+  assert.equal(appcastPlan("other", "dmg", true), "fixed");
+  assert.equal(appcastPlan("other", "dmg", false), "review");
+  assert.equal(appcastPlan("pkg", "dmg", true), "fixed");
+  assert.equal(appcastPlan("dmg", "pkg", false), "review");
+});
+
+test("a GitHub repository that moved, or has no release, is told to the reviewer", () => {
+  assert.equal(githubRedirectNote("https://github.com/o/r/releases/tag/v1.0", "o/r"), null);
+  assert.equal(githubRedirectNote("https://github.com/O/R/releases/tag/v1.0", "o/r"), null);
+  assert.match(githubRedirectNote("https://github.com/kubernetes-sigs/headlamp/releases/latest", "headlamp-k8s/headlamp")!, /another repository, kubernetes-sigs\/headlamp/);
+  assert.match(githubRedirectNote(null, "o/r")!, /no published release/);
+  assert.match(githubRedirectNote("https://evil.example/o/r/releases/tag/v1", "o/r")!, /outside its releases/);
+});
+
+test("an app one folder down in a disk image, never through a symbolic link", () => {
+  const mnt = tree({ "KiCad/KiCad.app/Contents/Info.plist": "", "KiCad/demos/readme.txt": "", ".hidden/Evil.app/Contents/Info.plist": "", "Top.app.txt": "" });
+  symlinkSync("/Applications", join(mnt, "Applications"));
+  mkdirSync(join(mnt, "Links"));
+  symlinkSync(join(mnt, "KiCad/KiCad.app"), join(mnt, "Links/Linked.app"));
+  assert.deepEqual(appsOneFolderDown(mnt), ["KiCad/KiCad.app"]);
+  assert.deepEqual(appsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("install paths from a package's install-location: /Applications, at most one folder down", () => {
+  assert.equal(packageInstallLocation(pkgInfo("/Applications/OpenVPN Connect/OpenVPN Connect.app")), "/Applications/OpenVPN Connect/OpenVPN Connect.app");
+  assert.equal(packageInstallLocation(pkgInfo("/Applications/A &amp; B.app")), "/Applications/A & B.app");
+  assert.equal(packageInstallLocation("<pkg-info install-location='/Applications/X.app'/>"), "/Applications/X.app");
+  for (const loc of ["/", "/Applications", "/Applications/", "/Library/X.app", "/Applications/a/b/X.app", "/Applications/../X.app", "/Applications/./X.app", "/Applications/X", "/Applications/X.app/",
+    "/Applications/*.app", "/Applications/X&#10;.app", "/Applications//X.app", "/Applications/.app", "Applications/X.app", "/Applications/ X.app"]) {
+    assert.equal(packageInstallLocation(pkgInfo(loc)), null, loc);
+  }
+  assert.equal(packageInstallLocation("<pkg-info identifier='x'/>"), null);
+  assert.ok(applicationsApp("/Applications/KiCad/KiCad.app"));
+});
+
+test("rule P: a payload that is the bundle itself, in a distribution or a flat component package", () => {
+  const dist = tree({
+    "Distribution": "",
+    "openvpn.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/OpenVPN Connect.app"),
+    "openvpn.pkg/Payload/Contents/Info.plist": "",
+    "openvpn.pkg/Payload/Contents/Frameworks/Helper (GPU).app/Contents/Info.plist": "",
+    "other.pkg/PackageInfo": pkgInfo("/Library/X"),
+    "other.pkg/Payload/Library/LaunchDaemons/x.plist": "",
+  });
+  assert.deepEqual(payloadBundles(dist).map((b) => b.location), ["/Applications/OpenVPN Connect/OpenVPN Connect.app"]);
+  const flat = tree({ PackageInfo: pkgInfo("/Applications/X.app"), "Payload/Contents/Info.plist": "" });
+  assert.deepEqual(payloadBundles(flat).map((b) => b.location), ["/Applications/X.app"]);
+  // A payload, Contents or Info.plist that is a symbolic link is not used.
+  const linked = tree({ "a.pkg/PackageInfo": pkgInfo("/Applications/X.app"), "real/Contents/Info.plist": "" });
+  symlinkSync(join(linked, "real"), join(linked, "a.pkg/Payload"));
+  assert.deepEqual(payloadBundles(linked), []);
+  const linkedPlist = tree({ "a.pkg/PackageInfo": pkgInfo("/Applications/X.app"), "a.pkg/Payload/Contents/x": "", "elsewhere.plist": "" });
+  symlinkSync(join(linkedPlist, "elsewhere.plist"), join(linkedPlist, "a.pkg/Payload/Contents/Info.plist"));
+  assert.deepEqual(payloadBundles(linkedPlist), []);
+  // A payload bundle with an install-location outside /Applications is not used.
+  assert.deepEqual(payloadBundles(tree({ "a.pkg/PackageInfo": pkgInfo("/Library/Filesystems/x.fs"), "a.pkg/Payload/Contents/Info.plist": "" })), []);
+});
+
+test("rule P in the check: a fallback only, and only with the recipe's bundle ID", () => {
+  const ids: Record<string, string> = {};
+  const bundleIdOf = (app: string) => ids[app.slice(app.lastIndexOf(".pkg/") + 5)] ?? null;
+  const make = () =>
+    tree({
+      "openvpn.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/OpenVPN Connect.app"),
+      "openvpn.pkg/Payload/Contents/Info.plist": "",
+      "openvpn.pkg/Payload/Contents/Frameworks/Helper.app/Contents/Info.plist": "",
+    });
+  ids["Payload"] = "org.openvpn.client.app";
+  ids["Payload/Contents/Frameworks/Helper.app"] = "org.openvpn.client.helper";
+  // The helper is a *.app but has another bundle ID; the payload itself is the app, renamed to its installed name.
+  const a = make();
+  const found = packageApp(a, "org.openvpn.client.app", bundleIdOf);
+  assert.deepEqual(found, { app: join(a, "openvpn.pkg/OpenVPN Connect.app"), location: "/Applications/OpenVPN Connect/OpenVPN Connect.app" });
+  assert.ok(existsSync(join(a, "openvpn.pkg/OpenVPN Connect.app/Contents/Info.plist")) && !existsSync(join(a, "openvpn.pkg/Payload")));
+  // A payload bundle with the wrong bundle ID is never taken.
+  const b = make();
+  assert.equal(packageApp(b, "org.openvpn.other", bundleIdOf), null);
+  assert.ok(existsSync(join(b, "openvpn.pkg/Payload")), "nothing renamed");
+  // A *.app with the recipe's bundle ID wins: the payload is not looked at.
+  const c = make();
+  assert.deepEqual(packageApp(c, "org.openvpn.client.helper", bundleIdOf), { app: join(c, "openvpn.pkg/Payload/Contents/Frameworks/Helper.app"), location: null });
+});
+
+test("rule P in the draft: a payload bundle wins over its own helpers, not over a separate app", () => {
+  const a = tree({
+    "openvpn.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/OpenVPN Connect.app"),
+    "openvpn.pkg/Payload/Contents/Info.plist": "",
+    "openvpn.pkg/Payload/Contents/Frameworks/Helper (GPU).app/Contents/Info.plist": "",
+  });
+  assert.deepEqual(pickPackageApp(a), { app: join(a, "openvpn.pkg/OpenVPN Connect.app"), installed: "OpenVPN Connect/OpenVPN Connect.app" });
+  const b = tree({
+    "app.pkg/PackageInfo": pkgInfo("/"),
+    "app.pkg/Payload/Applications/Real.app/Contents/Info.plist": "",
+    "tool.pkg/PackageInfo": pkgInfo("/Applications/Tool.app"),
+    "tool.pkg/Payload/Contents/Info.plist": "",
+  });
+  assert.deepEqual(pickPackageApp(b), { app: join(b, "app.pkg/Payload/Applications/Real.app"), installed: "Real.app" });
+  assert.throws(() => pickPackageApp(tree({ "x.pkg/PackageInfo": pkgInfo("/usr/local/bin"), "x.pkg/Payload/bin/tool": "" })), /no app found/);
+});
+
+test("rule F: install.app with one folder installs into that folder; everything else as before", () => {
+  const r = (app: string | undefined, remove?: string[]) => ({ name: "X", install: { format: "dmg", ...(app ? { app } : {}) }, ...(remove ? { uninstall: { remove } } : {}) }) as unknown as Recipe;
+  assert.equal(installTarget(r("KiCad/KiCad.app")), "/Applications/KiCad/KiCad.app");
+  assert.equal(installTarget(r("KiCad/KiCad.app", ["/Applications/KiCad.app"])), "/Applications/KiCad/KiCad.app");
+  assert.equal(installTarget(r("X.app")), "/Applications/X.app");
+  assert.equal(installTarget(r("X.app", ["/Applications/Utilities/X.app"])), "/Applications/Utilities/X.app");
+  assert.equal(installTarget(r(undefined, ["/Applications/OpenVPN Connect/OpenVPN Connect.app"])), "/Applications/OpenVPN Connect/OpenVPN Connect.app");
+  assert.equal(installTarget(r(undefined)), "/Applications/X.app");
+  assert.equal(installTarget(r("a/b/X.app")), "/Applications/X.app");
+  assert.equal(installTarget(r(".hidden/X.app")), "/Applications/X.app");
+  assert.equal(installTarget(r("Outer.app/X.app")), "/Applications/X.app");
+});

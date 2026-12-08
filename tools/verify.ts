@@ -22,7 +22,7 @@
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { Readable } from "node:stream";
@@ -125,7 +125,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
     const res = await fetch(`https://github.com/${vf.repo}/releases/latest`, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(30_000) });
     const location = res.headers.get("location");
     if (res.status < 300 || res.status > 399 || !location) throw new Error(`GitHub releases of ${vf.repo}: HTTP ${res.status}`);
-    return githubRelease(location, vf.repo, vf.asset);
+    return githubRelease(location, vf.repo, vf.asset, vf.tag_prefix);
   }
   if (vf.type === "json") {
     const res = await fetch(vf.url);
@@ -151,6 +151,13 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
     if (!version) throw new Error(`appcast: no sparkle:${read} in the first item`);
     return { url: r.install.download, version };
   }
+  // Without a fixed download the first item gives the download, and with version: version also its sparkle:version,
+  // which the recipe asked for by name: an item without one is of no use then.
+  if (vf.version === "version") {
+    const found = parseAppcast(xml, "version");
+    if (!found.version) throw new Error("appcast: no sparkle:version in the first item");
+    return found;
+  }
   return parseAppcast(xml);
 }
 
@@ -163,12 +170,12 @@ const FEED_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
  * then are they checked, as strictly as on the Mac: an https URL of at most 2000 characters in APPCAST_URL_SHAPE, and
  * a version from the fixed character set. A reader on the Mac must read an appcast by the same rules.
  */
-export function parseAppcast(xml: string): { url: string; version: string | null } {
+export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString"): { url: string; version: string | null } {
   const item = /<item>([\s\S]*?)<\/item>/.exec(xml)?.[1] ?? "";
   const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
   const url = raw === undefined ? undefined : xmlText(raw);
   if (!url || !httpsUrl(url)) throw new Error("appcast: no https enclosure in the first item");
-  return { url, version: appcastVersion(xml, "shortVersionString") };
+  return { url, version: appcastVersion(xml, read) };
 }
 
 /**
@@ -288,7 +295,7 @@ const plistValue = (plist: string, key: string): string | null => {
 };
 
 /** Top-level .app bundles inside an expanded pkg payload. */
-function appsIn(dir: string, depth = 4): string[] {
+export function appsIn(dir: string, depth = 4): string[] {
   if (depth < 0 || !existsSync(dir)) return [];
   const out: string[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -298,6 +305,96 @@ function appsIn(dir: string, depth = 4): string[] {
     else out.push(...appsIn(p, depth - 1));
   }
   return out;
+}
+
+/** An install path for an app: /Applications/<App>.app or /Applications/<folder>/<App>.app, nothing deeper or odd. */
+export function applicationsApp(p: string): boolean {
+  if (p.length > 300 || !/^\/Applications\/(?:[^/\n*?[\]]+\/)?[^/\n*?[\]]+\.app$/.test(p)) return false;
+  return p.split("/").slice(2).every((seg) => seg !== "." && seg !== ".." && seg.trim() === seg && seg !== ".app");
+}
+
+/**
+ * The install-location of a component package, from its PackageInfo, when it is an app in /Applications (at most one
+ * folder down); null otherwise. The attribute is read as XML says it, entities decoded. A reader on the Mac reads it
+ * the same way.
+ */
+export function packageInstallLocation(packageInfo: string): string | null {
+  const raw = /<pkg-info\b[^>]*?\sinstall-location\s*=\s*(["'])([\s\S]*?)\1/.exec(packageInfo)?.[2];
+  if (raw === undefined) return null;
+  const location = xmlText(raw);
+  return applicationsApp(location) ? location : null;
+}
+
+export interface PayloadBundle {
+  /** The payload folder that is itself a bundle: it has Contents/Info.plist. */
+  payload: string;
+  /** Where the package installs it, from PackageInfo: /Applications/[<folder>/]<App>.app. */
+  location: string;
+  /** The component folder (or the expanded root for a flat component package). */
+  component: string;
+}
+
+/**
+ * Payload folders of an expanded package (pkgutil --expand-full) that are themselves an app bundle: <component>.pkg/Payload,
+ * or Payload at the root of a flat component package, with Contents/Info.plist and an install-location in
+ * /Applications. Payload, Contents and Info.plist must be real (no symbolic link), as on the Mac. Some vendors build
+ * packages that way, without a folder named *.app.
+ */
+export function payloadBundles(expanded: string): PayloadBundle[] {
+  if (!existsSync(expanded)) return [];
+  const components = [expanded, ...readdirSync(expanded, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.endsWith(".pkg") && !e.name.startsWith(".")).map((e) => join(expanded, e.name))];
+  const out: PayloadBundle[] = [];
+  for (const component of components) {
+    const payload = join(component, "Payload");
+    const info = join(component, "PackageInfo");
+    const real = (p: string, dir: boolean) => {
+      try {
+        const st = lstatSync(p);
+        return !st.isSymbolicLink() && (dir ? st.isDirectory() : st.isFile());
+      } catch {
+        return false;
+      }
+    };
+    if (!real(payload, true) || !real(join(payload, "Contents"), true) || !real(join(payload, "Contents/Info.plist"), false) || !real(info, false)) continue;
+    const location = packageInstallLocation(readFileSync(info, "utf8"));
+    if (location) out.push({ payload, location, component });
+  }
+  return out;
+}
+
+/**
+ * The payload folder renamed (inside the throwaway expanded package) to the name it gets once installed, so codesign,
+ * spctl and the icon renderer see an ordinary <App>.app. Returns the new path.
+ */
+export function adoptPayload(b: PayloadBundle): string {
+  const to = join(b.component, basename(b.location));
+  if (existsSync(to)) throw new Error(`package payload: ${basename(b.location)} already exists next to the payload`);
+  renameSync(b.payload, to);
+  return to;
+}
+
+/**
+ * The app with the recipe's bundle ID in an expanded package: a *.app folder in the payload as always, and only when
+ * there is none, a payload folder that is itself that bundle (rule P). The bundle ID, Team ID and notarisation are
+ * checked on what this returns like on any app.
+ */
+export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app: string) => string | null): { app: string; location: string | null } | null {
+  const app = appsIn(expanded).find((a) => bundleIdOf(a) === bundleId);
+  if (app) return { app, location: null };
+  const bundle = payloadBundles(expanded).find((b) => bundleIdOf(b.payload) === bundleId);
+  return bundle ? { app: adoptPayload(bundle), location: bundle.location } : null;
+}
+
+/**
+ * Where the install test puts the app. install.app with one folder ("KiCad/KiCad.app") installs into that folder of
+ * /Applications (rule F), unless the folder is hidden or itself ends in .app; otherwise the recipe's own path in
+ * uninstall.remove, else /Applications/<App>.app.
+ */
+export function installTarget(r: Recipe): string {
+  const app = r.install.app;
+  const parts = app?.split("/") ?? [];
+  if (parts.length === 2 && !parts[0]!.startsWith(".") && !parts[0]!.endsWith(".app")) return `/Applications/${app}`;
+  return r.uninstall?.remove?.find((p) => p.startsWith("/Applications/") && p.endsWith(".app")) ?? `/Applications/${basename(app ?? `${r.name}.app`)}`;
 }
 
 function checkApp(r: Recipe, app: string, res: Result, where: string): void {
@@ -340,7 +437,7 @@ const launchdFiles = () =>
 function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Result): void {
   const beforePkgs = receipts();
   const beforeLaunchd = launchdFiles();
-  const target = r.uninstall?.remove?.find((p) => p.startsWith("/Applications/") && p.endsWith(".app")) ?? `/Applications/${basename(r.install.app ?? `${r.name}.app`)}`;
+  const target = installTarget(r);
   if (payload.app) run("/usr/bin/ditto", [payload.app, target], { sudo: true });
   else if (payload.pkg) run("/usr/sbin/installer", ["-pkg", payload.pkg, "-target", "/"], { sudo: true });
   const failuresBefore = res.failures.length;
@@ -452,11 +549,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
-        const app = appsIn(expanded).find((a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier") === r.bundle_id);
-        if (!app) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
+        const found = packageApp(expanded, r.bundle_id, (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier"));
+        if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
         else {
-          checkApp(r, app, res, "package payload");
-          looked = { app, payload: expanded };
+          if (found.location) res.notes.push(`download: the package payload is the app itself, installed at ${found.location}`);
+          checkApp(r, found.app, res, "package payload");
+          looked = { app: found.app, payload: expanded };
         }
       }
     }

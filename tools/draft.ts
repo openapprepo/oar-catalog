@@ -16,8 +16,8 @@ import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
-import type { Recipe } from "./recipe.ts";
-import { download, report, siteOf, verifyRecipe, type Result } from "./verify.ts";
+import { githubRelease, type Recipe } from "./recipe.ts";
+import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -54,50 +54,122 @@ interface Found {
   inner: { app?: string; pkg?: string };
   /** The app's file name once installed. */
   appFile: string;
+  /** Where it is installed, below /Applications: "App.app", or "<folder>/App.app" (rule F, or a package's install-location). */
+  installed: string;
+}
+
+/**
+ * Real folders (never a symbolic link, such as the Applications link in almost every disk image) one level below `dir`
+ * that hold a real <App>.app folder, as "<folder>/<App>.app", sorted. Hidden names are skipped.
+ */
+export function appsOneFolderDown(dir: string): string[] {
+  const real = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")) : []);
+  return real(dir)
+    .filter((e) => !e.name.endsWith(".app"))
+    .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app")).map((a) => `${e.name}/${a.name}`))
+    .sort();
+}
+
+/**
+ * The app of an expanded package, for a draft, which does not know the bundle ID yet: the first *.app folder as before,
+ * except that apps inside a payload folder that is itself a bundle are that bundle's helpers. Such a payload (rule P)
+ * counts as the app when no other *.app is found; it is renamed to its installed name and `installed` comes from the
+ * package's install-location.
+ */
+export function pickPackageApp(expanded: string): { app: string; installed: string } {
+  const bundles = payloadBundles(expanded);
+  const apps: string[] = [];
+  const walk = (d: string, depth: number) => {
+    if (depth < 0) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      if (e.name.endsWith(".app")) apps.push(join(d, e.name));
+      else walk(join(d, e.name), depth - 1);
+    }
+  };
+  walk(expanded, 4);
+  const app = apps.find((a) => existsSync(join(a, "Contents/Info.plist")) && !bundles.some((b) => a.startsWith(b.payload + "/")));
+  if (app) return { app, installed: basename(app) };
+  const bundle = bundles[0];
+  if (!bundle) throw new Error("no app found in the package payload");
+  return { app: adoptPayload(bundle), installed: bundle.location.slice("/Applications/".length) };
 }
 
 function open(file: string, work: string): { found: Found; detach: () => void } {
   const format = formatOf(file);
   let detach = () => {};
-  const pkgApp = (pkg: string): string => {
+  const pkgApp = (pkg: string): { app: string; installed: string } => {
     const out = join(work, "pkg");
     sh("/usr/sbin/pkgutil", ["--expand-full", pkg, out]);
-    const apps: string[] = [];
-    const walk = (d: string, depth: number) => {
-      if (depth < 0) return;
-      for (const e of readdirSync(d, { withFileTypes: true })) {
-        if (!e.isDirectory()) continue;
-        if (e.name.endsWith(".app")) apps.push(join(d, e.name));
-        else walk(join(d, e.name), depth - 1);
-      }
-    };
-    walk(out, 4);
-    const app = apps.find((a) => existsSync(join(a, "Contents/Info.plist")));
-    if (!app) throw new Error("no app found in the package payload");
-    return app;
+    return pickPackageApp(out);
   };
   if (format === "zip") {
     const dir = join(work, "zip");
     sh("/usr/bin/ditto", ["-x", "-k", file, dir]);
     const top = entries(dir, ".app");
-    const nested = top.length ? [] : readdirSync(dir).flatMap((d) => entries(join(dir, d), ".app").map((a) => `${d}/${a}`));
-    const inner = top[0] ?? nested[0];
+    const inner = top[0] ?? appsOneFolderDown(dir)[0];
     if (!inner) throw new Error("no .app in the zip");
-    return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner) }, detach };
+    // Rule F: an app one folder down installs into that folder of /Applications.
+    return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner), installed: inner }, detach };
   }
   if (format === "pkg") {
-    const app = pkgApp(file);
-    return { found: { format, app, inner: {}, appFile: basename(app) }, detach };
+    const { app, installed } = pkgApp(file);
+    return { found: { format, app, inner: {}, appFile: basename(app), installed }, detach };
   }
   const mnt = join(work, "mnt");
   sh("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, file]);
   detach = () => void both("/usr/bin/hdiutil", ["detach", "-force", mnt]);
   const app = entries(mnt, ".app")[0];
-  if (app) return { found: { format, app: join(mnt, app), inner: { app }, appFile: app }, detach };
+  if (app) return { found: { format, app: join(mnt, app), inner: { app }, appFile: app, installed: app }, detach };
   const pkg = entries(mnt, ".pkg")[0];
-  if (!pkg) throw new Error("no .app or .pkg at the top of the disk image");
-  const inside = pkgApp(join(mnt, pkg));
-  return { found: { format, app: inside, inner: { pkg }, appFile: basename(inside) }, detach };
+  if (pkg) {
+    const inside = pkgApp(join(mnt, pkg));
+    return { found: { format, app: inside.app, inner: { pkg }, appFile: basename(inside.app), installed: inside.installed }, detach };
+  }
+  // Nothing at the top: an app one folder down ("KiCad/KiCad.app"), installed into that folder (rule F).
+  const nested = appsOneFolderDown(mnt)[0];
+  if (!nested) throw new Error("no .app or .pkg at the top of the disk image, nor an .app one folder down");
+  return { found: { format, app: join(mnt, nested), inner: { app: nested }, appFile: basename(nested), installed: nested }, detach };
+}
+
+/** The kind of file an appcast item offers, from the extension of its enclosure URL's path. */
+export function enclosureKind(url: string): "dmg" | "pkg" | "zip" | "other" {
+  let path: string;
+  try {
+    path = new URL(url).pathname.toLowerCase();
+  } catch {
+    return "other";
+  }
+  if (path.endsWith(".dmg")) return "dmg";
+  if (path.endsWith(".pkg") || path.endsWith(".mpkg")) return "pkg";
+  if (path.endsWith(".zip")) return "zip";
+  return "other";
+}
+
+/**
+ * What a draft does with an appcast whose first item offers `kind` while the requested download is `requested`:
+ *   same      the appcast gives version and download as it is;
+ *   zip       the appcast offers a zip: format zip, and the app is looked up in that zip;
+ *   fixed     a type that is no install format (tar.xz, a delta, unknown): keep the requested link as a fixed
+ *             install.download and take only the version from the appcast, when the requested link is a "latest" link;
+ *   review    the same, but the requested link names a version, so it is no "latest" link: a person decides.
+ */
+export function appcastPlan(kind: ReturnType<typeof enclosureKind>, requested: "dmg" | "pkg" | "zip", requestedIsLatest: boolean): "same" | "zip" | "fixed" | "review" {
+  if (kind === requested) return "same";
+  if (kind === "zip") return "zip";
+  return requestedIsLatest ? "fixed" : "review";
+}
+
+/**
+ * What a draft should tell a reviewer about the redirect of https://github.com/<repo>/releases/latest: null when it
+ * points at a tag of the same repository; a note when it points at another repository (it moved) or nowhere.
+ */
+export function githubRedirectNote(location: string | null, repo: string): string | null {
+  if (!location) return `GitHub: https://github.com/${repo}/releases/latest does not redirect; the repository has no published release`;
+  const m = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//i.exec(location);
+  if (!m) return `GitHub: the latest release of ${repo} redirects outside its releases (${location.slice(0, 120)})`;
+  if (m[1]!.toLowerCase() !== repo.toLowerCase()) return `GitHub: ${repo} redirects to another repository, ${m[1]}; the repository probably moved, use the new name in version_from.repo`;
+  return null;
 }
 
 /** -1, 0 or 1 for dotted versions such as 2.8.0 and 2.10; non-numeric parts are ignored. */
@@ -214,15 +286,61 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // The vendor's own Sparkle feed, named by the app itself, beats a moving "latest" link and a guess.
     const sparkle = sparkleFeed(plist(f.app, "SUFeedURL"), req.download, req.homepage);
     if (sparkle.note) d.review.push(`version_from: ${sparkle.note}`);
+    // Settled to REVIEW on purpose below: then no "download" is assumed for it.
+    let keepReview = false;
+    const requestedIsLatest = !(version && req.download.includes(version));
     if (sparkle.feed && (install.version_from === REVIEW || install.version_from === "download")) {
       install.version_from = { type: "sparkle", feed: sparkle.feed };
       delete install.download;
       origin = "named by the app itself (SUFeedURL in its Info.plist)";
       d.review.push(`version_from: the Sparkle feed ${sparkle.feed} comes from the app's Info.plist; check that it lists the newest version first`);
+      // The appcast's file is often not what the requested link serves: a zip, or an update archive (tar.xz, delta).
+      let enclosure: string | null = null;
+      try {
+        const res = await fetch(sparkle.feed, { headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        enclosure = parseAppcast(await res.text()).url;
+      } catch (e) {
+        d.review.push(`version_from: the appcast could not be read (${(e as Error).message}); settle version_from by hand`);
+      }
+      const plan = enclosure ? appcastPlan(enclosureKind(enclosure), f.format, requestedIsLatest) : "review";
+      if (plan === "zip") {
+        try {
+          const zipFile = join(work, "appcast-download");
+          await download(enclosure!, zipFile);
+          const zipWork = join(work, "appcast");
+          mkdirSync(zipWork);
+          const z = open(zipFile, zipWork).found;
+          if (z.format !== "zip") throw new Error("the appcast's .zip is not a zip");
+          install.format = "zip";
+          delete install.pkg;
+          install.app = z.inner.app;
+          f.installed = z.installed;
+          d.review.push(`install.format: the appcast offers a zip (${enclosure}) where the requested link is a ${f.format}; format is zip with app ${z.inner.app}`);
+        } catch (e) {
+          // No app in the appcast's zip: usually an update package for the vendor's own updater. Like a file that is no
+          // install format, keep the requested "latest" link and take only the version from the appcast.
+          if (requestedIsLatest) {
+            install.download = req.download;
+            d.review.push(`version_from: the appcast offers a zip (${enclosure}) without an app in it (${(e as Error).message}); install.download is the requested link and the appcast only gives the version: check that the link always serves the latest version`);
+          } else {
+            install.version_from = REVIEW;
+            keepReview = true;
+            d.review.push(`version_from: the appcast offers a zip (${enclosure}) whose app could not be read (${(e as Error).message}); settle version_from and format by hand`);
+          }
+        }
+      } else if (plan === "fixed") {
+        install.download = req.download;
+        d.review.push(`version_from: the appcast offers ${enclosure}, which is no install format; install.download is the requested link and the appcast only gives the version: check that the link always serves the latest version`);
+      } else if (plan === "review") {
+        install.version_from = REVIEW;
+        keepReview = true;
+        if (enclosure) d.review.push(`version_from: the appcast offers ${enclosure}, which is not a ${f.format}, and the requested link names version ${version}, so it is no latest link to pair with the appcast; settle version_from by hand`);
+      }
     } else if (sparkle.feed) {
       d.review.push(`version_from: the app also names a Sparkle feed (${sparkle.feed}); consider it if the current source is unreliable`);
     }
-    if (install.version_from === REVIEW) {
+    if (install.version_from === REVIEW && !keepReview) {
       if (version && req.download.includes(version)) {
         d.review.push(`version_from: the download URL contains the version (${version}), so it is not a latest link; find the vendor's feed`);
       } else {
@@ -236,7 +354,30 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     }
     if (recipe.homepage === REVIEW) recipe.homepage = req.homepage;
     const uninstall = recipe.uninstall as Json;
-    uninstall.remove = [...new Set([`/Applications/${f.appFile}`, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === `/Applications/${f.appFile}`)])];
+    const installedAt = `/Applications/${f.installed}`;
+    uninstall.remove = [...new Set([installedAt, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === installedAt)])];
+    if (f.installed.includes("/")) d.review.push(`install: the app is installed into a folder, ${installedAt}; check that the app alone is complete and whether the folder holds more to remove`);
+
+    // A GitHub source: the repository may have moved, and its latest release may have no file of this name.
+    const githubFlags: string[] = [];
+    const vfNow = install.version_from as Json | string;
+    if (typeof vfNow === "object" && vfNow.type === "github") {
+      const repo = String(vfNow.repo);
+      try {
+        const res = await fetch(`https://github.com/${repo}/releases/latest`, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+        const location = res.status >= 300 && res.status <= 399 ? res.headers.get("location") : null;
+        const note = githubRedirectNote(location, repo);
+        if (note) githubFlags.push(note);
+        else {
+          const rel = githubRelease(location!, repo, String(vfNow.asset), vfNow.tag_prefix as string | undefined);
+          const head = await fetch(rel.url, { method: "HEAD", headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+          if (!head.ok) githubFlags.push(`GitHub: the latest release of ${repo} (${rel.version}) has no asset ${String(vfNow.asset).replaceAll("*", rel.version)} (HTTP ${head.status}); check the asset name, or whether the latest release is for another platform`);
+        }
+      } catch (e) {
+        githubFlags.push(`GitHub: the latest release of ${repo} could not be checked: ${(e as Error).message}`);
+      }
+      d.review.push(...githubFlags.map((g) => `version_from: ${g}`));
+    }
 
     d.versionSource = versionSource(install.version_from, install.download as string | undefined, origin);
     mkdirSync(join(o.out, "recipes"), { recursive: true });
@@ -265,6 +406,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     }
     delete result.mdm;
     result.flags.unshift("new recipe, drafted from an app request");
+    result.flags.push(...githubFlags);
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
     // version people asked for? An older version means the feed is probably not the right one.
     if (recipe.install && (recipe.install as Json).version_from === REVIEW) {
