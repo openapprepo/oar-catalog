@@ -4,6 +4,8 @@
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
+/** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
+export const REVIEW = "REVIEW";
 export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "redirect", "extract", "page"] as const;
 
 // How the latest version is found. A client Mac never downloads an app only to learn its version, so every type but
@@ -76,7 +78,8 @@ export interface Recipe {
   };
   aliases?: string[];
   shares_bundle_id_with?: string[];
-  sources: { installomator: string; homebrew?: string };
+  /** Where the data came from, to find an app quickly in those projects. Both optional: the catalog does not depend on them. */
+  sources: { installomator?: string; homebrew?: string };
 }
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -265,6 +268,17 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
 
   if (!isObj(raw)) throw bad("the file", "not a YAML mapping");
   const r = raw;
+  // A draft marks what a person still has to settle with REVIEW. Some fields would take that word as a value (a label,
+  // a file name), so it is refused wherever it stands, also as a key.
+  const review = (v: unknown, at: string): void => {
+    if (v === REVIEW) throw bad(at, "REVIEW: a person still has to settle this");
+    if (Array.isArray(v)) v.forEach((x, i) => review(x, `${at}[${i}]`));
+    else if (isObj(v)) for (const [k, x] of Object.entries(v)) {
+      if (k === REVIEW) throw bad(`${at}${at ? "." : ""}${k}`, "REVIEW: a person still has to settle this");
+      review(x, `${at}${at ? "." : ""}${k}`);
+    }
+  };
+  review(r, "");
   only(r, "", ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"]);
   if (!str(r.id, ID_RE) || `${r.id}.yaml` !== file) throw bad("id", "lowercase with hyphens, same as the file name");
   for (const f of ["name", "vendor"] as const) if (typeof r[f] !== "string" || !r[f] || (r[f] as string).length > 100) throw bad(f);
@@ -348,7 +362,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
   if (!isObj(r.sources)) throw bad("sources");
   only(r.sources, "sources.", ["installomator", "homebrew"]);
-  if (!str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");
+  if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");
   if (r.sources.homebrew !== undefined && !str(r.sources.homebrew, HOMEBREW_RE)) throw bad("sources.homebrew");
   return r as unknown as Recipe;
 }

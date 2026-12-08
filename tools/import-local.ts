@@ -102,7 +102,7 @@ function artifact(cask: Json, key: "app" | "pkg"): string | null {
 }
 
 /** The recipe draft from the three sources. Exported for the tests. */
-export function draftRecipe(o: { id: string; name: string; vendor: string; bundleId: string; team: string; label: LabelInfo; labelName: string; cask: Json | null }): { recipe: Json; review: string[] } {
+export function draftRecipe(o: { id: string; name: string; vendor: string; bundleId: string; team: string; label: LabelInfo; labelName: string | null; cask: Json | null }): { recipe: Json; review: string[] } {
   const review: string[] = [];
   const cask = o.cask;
   const caskUrl = typeof cask?.url === "string" ? (cask.url as string) : "";
@@ -163,7 +163,7 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     install,
     uninstall,
     aliases: [],
-    sources: { installomator: o.labelName, ...(typeof cask?.token === "string" ? { homebrew: cask.token } : {}) },
+    sources: { ...(o.labelName ? { installomator: o.labelName } : {}), ...(typeof cask?.token === "string" ? { homebrew: cask.token } : {}) },
   };
   review.push("category: pick one", "description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters");
   if (!cask) review.push("no Homebrew cask found: homepage and uninstall need a person");

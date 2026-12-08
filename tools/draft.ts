@@ -197,10 +197,9 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     d.label = label?.names[0] ?? null;
     d.cask = typeof cask?.token === "string" ? cask.token : null;
 
-    const none: LabelInfo = { names: [REVIEW], type: null, downloadURL: null, pkgName: null, versionKey: null };
-    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? REVIEW, cask });
+    const none: LabelInfo = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
+    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask });
     d.review.push(...review);
-    if (!label) d.review.push("sources.installomator: there is no Installomator label for this app and Team ID; every recipe names one, so a person has to decide");
 
     // What the download showed beats what the sources guessed.
     const install = recipe.install as Json;

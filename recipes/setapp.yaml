@@ -1,5 +1,4 @@
-# Hand-written from the installed app (4.0.3, build 168), the vendor's Sparkle appcast and the Homebrew cask setapp. Check before merging:
-#   - sources.installomator: there is no Installomator label for Setapp; every recipe names one, so a person has to decide
+# Hand-written from the installed app (4.0.3, build 168), the vendor's Sparkle appcast and the Homebrew cask setapp. Notes:
 #   - remove: /Applications/Setapp/ is left alone on purpose: it holds the apps installed through Setapp, from other vendors
 #   - remove_user_data: the four ~/Library/LaunchAgents plists are there because uninstall.remove only takes /Applications and /Library
 id: setapp
@@ -64,5 +63,4 @@ uninstall:
     - ~/Library/Saved Application State/com.setapp.DesktopClient.savedState
 aliases: []
 sources:
-  installomator: REVIEW
   homebrew: setapp

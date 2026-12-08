@@ -139,6 +139,23 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.uninstall.remove_user_data = ["~/Documents"]), /remove_user_data/);
   refuse((r) => (r.uninstall.pkgutil = ["com.x.*"]), /pkgutil/);
   refuse((r) => (r.sources.installomator = "x; rm -rf /"), /sources\.installomator/);
+  refuse((r) => (r.sources.installomator = "REVIEW"), /sources\.installomator \(REVIEW/);
+  refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
+  refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("the Installomator and Homebrew names are optional", () => {
+  const r = good() as Recipe;
+  delete r.sources.installomator;
+  assert.equal(checkRecipe("x-app.yaml", r).sources.installomator, undefined);
+  r.sources = {};
+  assert.ok(checkRecipe("x-app.yaml", r));
+});
+
+test("a draft without an Installomator label names none", () => {
+  const none = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
+  const { recipe } = draftRecipe({ id: "x-app", name: "X", vendor: "X Inc.", bundleId: "com.x.app", team: "ABCDE12345", label: none, labelName: null, cask: { token: "x-app" } });
+  assert.deepEqual(recipe.sources, { homebrew: "x-app" });
 });
 
 test("labels are read as text, also when their names span lines, and shell values are ignored", () => {

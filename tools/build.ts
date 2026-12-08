@@ -1,6 +1,6 @@
 // Builds dist/: catalog.json (oar.catalog.v1), recipes.json (oar.recipes.v1) and the icons. Unsigned; tools/sign.ts signs both.
 // Every recipe is checked against the full recipe format first (tools/recipe.ts). For now catalog.json only carries
-// the display data (name, vendor, IDs, category, icon) and the Installomator label; the install data follows. App
+// the display data (name, vendor, IDs, category, icon) and the Installomator label when there is one; the install data follows. App
 // versions never go in these two files: a reader finds them through the source the recipe names.
 // Only for apps whose vendor publishes the version nowhere, tools/versions.ts adds a
 // third file after this build, versions.json, with the same sequence.
@@ -58,7 +58,7 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
         icon[`sha256_${size}`] = sha256(data);
         icon[`bytes_${size}`] = data.length;
       }
-      return { id: r.id, name: r.name, vendor: r.vendor, bundle_id: r.bundle_id, team_id: r.team_id, category: r.category, labels: { installomator: r.sources.installomator }, icon };
+      return { id: r.id, name: r.name, vendor: r.vendor, bundle_id: r.bundle_id, team_id: r.team_id, category: r.category, labels: r.sources.installomator ? { installomator: r.sources.installomator } : {}, icon };
     });
 
   // Every file in icons/ belongs to a recipe: no leftovers, nothing that rides along unchecked.
