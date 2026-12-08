@@ -92,7 +92,7 @@ export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
   const index = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")) as KeyIndex;
   const ec = createPrivateKey(readFileSync(join(dir, index.ecdsa.file)));
   const pq = createPrivateKey(readFileSync(join(dir, index.mldsa.file)));
-  // Nothing but a checked versions file is ever signed: versions of catalog recipes of this same build, nothing else.
+  // Nothing but a checked versions file is ever signed: versions of extract recipes of this same build, nothing else.
   const versions = existsSync(join(dist, VERSIONS_FILE));
   if (versions) checkVersionsIn(dist, { sameBuild: true });
   for (const name of [...SIGNED_FILES, ...(versions ? OPTIONAL_SIGNED_FILES : [])]) {

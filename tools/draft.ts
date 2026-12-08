@@ -138,7 +138,7 @@ export function versionSource(vf: unknown, download: string | undefined, origin:
     if (v.type === "github") return `the latest GitHub release of ${v.repo}, file \`${v.asset}\` (${origin})`;
     if (v.type === "json") return `the vendor's JSON feed ${v.url}, version at \`${v.version}\` (${origin})`;
     if (v.type === "redirect") return `the file name that the download URL ${download} redirects to (${origin})`;
-    if (v.type === "catalog") return `versions.json, where this repository's CI publishes the version it reads from the download ${download} (${origin})`;
+    if (v.type === "extract") return `versions.json, where this repository's CI publishes the version it reads from the download ${download} (${origin})`;
     if (v.type === "sparkle") return `the vendor's Sparkle appcast ${v.feed} (${origin})`;
   }
   return "not settled: no source knows a feed, and the requested link serves one fixed version";

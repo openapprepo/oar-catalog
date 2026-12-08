@@ -107,7 +107,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
   if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r)), version: null };
   // The version comes from versions.json, which tools/versions.ts makes from this very check: nothing to compare with.
-  if (vf.type === "catalog") return { url: r.install.download!, version: null };
+  if (vf.type === "extract") return { url: r.install.download!, version: null };
   if (vf.type === "redirect") {
     const end = await finalUrl(r.install.download!);
     const version = versionInFileName(end);

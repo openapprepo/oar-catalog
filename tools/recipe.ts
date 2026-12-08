@@ -4,13 +4,13 @@
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
-export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "redirect", "catalog", "page"] as const;
+export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "redirect", "extract", "page"] as const;
 
 // How the latest version is found. A client Mac never downloads an app only to learn its version, so every type but
 // "download" names a source that is much smaller than the app:
 //   github, sparkle, json  the vendor's own feed, read on the Mac;
 //   redirect               the file name the fixed download URL redirects to (versionInFileName), read on the Mac;
-//   catalog                no such source exists: this repository's CI reads the version from the app itself and
+//   extract                no such source exists: this repository's CI reads the version from the app itself and
 //                          publishes it in versions.json (tools/versions.ts);
 //   page                   the download link itself changes with every version and only a page of the vendor names
 //                          it: this repository's CI finds the link on that page and publishes link and version in
@@ -30,7 +30,7 @@ export type VersionFrom =
   /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
   | { type: "json"; url: string; version: string; download?: string }
   | { type: "redirect" }
-  | { type: "catalog" }
+  | { type: "extract" }
   /**
    * `url` is the vendor's page that names the current download, or a "latest" link that redirects to it; only this
    * repository's CI reads it. A redirect to a link that fits install.download is that link. Otherwise, without `version`
@@ -313,7 +313,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
       fixed = vf.download === undefined;
-    } else if (vf.type === "redirect" || vf.type === "catalog") {
+    } else if (vf.type === "redirect" || vf.type === "extract") {
       // No fields: how a version is read from a file name, or by CI, is fixed code and never up to a recipe.
       only(vf, "install.version_from.", ["type"]);
       fixed = true;

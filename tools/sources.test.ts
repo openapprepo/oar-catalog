@@ -24,7 +24,7 @@ test("only the recipes a Mac reads itself are checked", () => {
   assert.equal(readOnMac(recipe("a", { type: "github", repo: "o/r", asset: "A-*.dmg" })), true);
   assert.equal(readOnMac(recipe("b", { type: "redirect" })), true);
   assert.equal(readOnMac(recipe("c", "download")), true);
-  assert.equal(readOnMac(recipe("d", { type: "catalog" })), false);
+  assert.equal(readOnMac(recipe("d", { type: "extract" })), false);
   assert.equal(readOnMac(recipe("e", { type: "page", url: "https://x.example/" })), false);
 });
 
@@ -44,7 +44,7 @@ test("a missing file, an http hop or endless redirects is a problem", async () =
 });
 
 test("every problem is one warning that starts with the recipe id, and nothing else stops the check", async () => {
-  const recipes = [recipe("etcher", { type: "github", repo: "o/r", asset: "E-*.dmg" }), recipe("fine", { type: "redirect" }), recipe("feed", { type: "json", url: "https://x.example/j", version: "v" }), recipe("cat", { type: "catalog" })];
+  const recipes = [recipe("etcher", { type: "github", repo: "o/r", asset: "E-*.dmg" }), recipe("fine", { type: "redirect" }), recipe("feed", { type: "json", url: "https://x.example/j", version: "v" }), recipe("cat", { type: "extract" })];
   const warnings: string[] = [];
   const result = await checkSources(
     recipes,
