@@ -397,28 +397,35 @@ export function appsIn(dir: string, depth = 4): string[] {
   return out;
 }
 
-/** An install path for an app: /Applications/<App>.app or /Applications/<folder>/<App>.app, nothing deeper or odd. */
-export function applicationsApp(p: string): boolean {
-  if (p.length > 300 || !/^\/Applications\/(?:[^/\n*?[\]]+\/)?[^/\n*?[\]]+\.app$/.test(p)) return false;
-  return p.split("/").slice(2).every((seg) => seg !== "." && seg !== ".." && seg.trim() === seg && seg !== ".app");
+/**
+ * A package's install-location for an app: /Applications/<App>.app with at most two folders between, such as
+ * "/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app" (the package's scripts move the app afterwards). Only used to
+ * recognise a payload bundle and take its name, never as the install target. No "." or ".." segment, no wildcard or
+ * newline, no empty segment; a folder does not start with "." or end in ".app".
+ */
+export function packageLocation(p: string): boolean {
+  if (p.length > 300 || !p.startsWith("/Applications/") || /[\n\r*?[\]]/.test(p)) return false;
+  const segs = p.slice("/Applications/".length).split("/");
+  const app = segs.pop()!;
+  if (segs.length > 2 || !app.endsWith(".app") || app === ".app" || app.trim() !== app || app === "..") return false;
+  return segs.every((seg) => seg !== "" && seg.trim() === seg && !seg.startsWith(".") && !seg.endsWith(".app"));
 }
 
 /**
- * The install-location of a component package, from its PackageInfo, when it is an app in /Applications (at most one
- * folder down); null otherwise. The attribute is read as XML says it, entities decoded. A reader on the Mac reads it
- * the same way.
+ * The install-location of a component package, from its PackageInfo, when it is an app in /Applications (see
+ * packageLocation); null otherwise. The attribute is read as XML says it, entities decoded.
  */
 export function packageInstallLocation(packageInfo: string): string | null {
   const raw = /<pkg-info\b[^>]*?\sinstall-location\s*=\s*(["'])([\s\S]*?)\1/.exec(packageInfo)?.[2];
   if (raw === undefined) return null;
   const location = xmlText(raw);
-  return applicationsApp(location) ? location : null;
+  return packageLocation(location) ? location : null;
 }
 
 export interface PayloadBundle {
   /** The payload folder that is itself a bundle: it has Contents/Info.plist. */
   payload: string;
-  /** Where the package installs it, from PackageInfo: /Applications/[<folder>/]<App>.app. */
+  /** The package's install-location, from PackageInfo: /Applications/[<folder>/[<folder>/]]<App>.app. Gives the app's name; the install test still checks installTarget(r). */
   location: string;
   /** The component folder (or the expanded root for a flat component package). */
   component: string;
@@ -652,7 +659,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         const found = packageApp(expanded, r.bundle_id, (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier"));
         if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
         else {
-          if (found.location) res.notes.push(`download: the package payload is the app itself, installed at ${found.location}`);
+          if (found.location) res.notes.push(`download: the package payload is the app itself (package install-location ${found.location})`);
           checkApp(r, found.app, res, "package payload");
           looked = { app: found.app, payload: expanded };
         }
