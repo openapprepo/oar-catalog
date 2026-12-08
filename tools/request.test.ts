@@ -99,6 +99,51 @@ test("only the expected draft files become a pull request", () => {
   assert.throws(() => draftFiles(otherId, d), /not a recipe/);
 });
 
+test("a draft's MDM facts go along only when they pass the check, and never stop the draft", () => {
+  const avif = (size: number) => readFileSync(join(import.meta.dirname, "fixtures", `icon-${size}.avif`));
+  const FIREFOX = 'identifier "org.mozilla.firefox" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "43AQ936H96"';
+  const entry = (o: Record<string, unknown> = {}) => ({
+    id: "firefox",
+    status: "analysed",
+    analysed: { version: "146.0", at: "2026-12-08T10:00:00Z", source_sha256: "ab".repeat(32), method: "install" },
+    code: { identifier: "org.mozilla.firefox", team_id: "43AQ936H96", designated_requirement: FIREFOX },
+    helpers: [],
+    declared_privacy: ["Camera"],
+    system_extensions: [],
+    kernel_extensions: [],
+    background_items: [],
+    notifications: true,
+    advice: [],
+    ...o,
+  });
+  const make = (mdm?: unknown) => {
+    const dir = mkdtempSync(join(tmpdir(), "draft-"));
+    mkdirSync(join(dir, "recipes"));
+    mkdirSync(join(dir, "icons"));
+    writeFileSync(join(dir, "recipes/firefox.yaml"), "id: firefox\nname: Firefox\nbundle_id: org.mozilla.firefox\nteam_id: 43AQ936H96\nhomepage: REVIEW\n");
+    writeFileSync(join(dir, "icons/firefox-512.avif"), avif(512));
+    writeFileSync(join(dir, "icons/firefox-128.avif"), avif(128));
+    if (mdm !== undefined) {
+      mkdirSync(join(dir, "mdm"));
+      writeFileSync(join(dir, "mdm/firefox.json"), typeof mdm === "string" ? mdm : JSON.stringify(mdm));
+    }
+    return dir;
+  };
+  const d = { id: "firefox", name: "Firefox", ok: true, error: null, review: [] };
+  const good = draftFiles(make(entry()), d);
+  assert.equal(good.size, 4);
+  assert.equal(JSON.parse(good.get("mdm/firefox.json")!.toString("utf8")).declared_privacy[0], "Camera");
+  // Left out, the draft itself still goes through: another Team ID, an unknown field, not JSON, a failed entry.
+  assert.equal(draftFiles(make(entry({ code: { identifier: "org.mozilla.firefox", team_id: "EQHXZ8M8AV", designated_requirement: FIREFOX } })), d).size, 3);
+  assert.equal(draftFiles(make(entry({ script: "rm -rf /" })), d).size, 3);
+  assert.equal(draftFiles(make("{"), d).size, 3);
+  assert.equal(draftFiles(make({ id: "firefox", status: "failed", reason: "inspect-failed" }), d).size, 3);
+  // Only the draft's own id: facts for another app are an unexpected file.
+  const other = make(entry());
+  writeFileSync(join(other, "mdm/chrome.json"), "{}");
+  assert.throws(() => draftFiles(other, d), /unexpected files/);
+});
+
 test("fixed-version links are recognised", async () => {
   const { fixedVersion } = await import("./precheck.ts");
   assert.equal(fixedVersion("https://github.com/p0deje/Maccy/releases/download/2.8.0/Maccy.app.zip"), "2.8.0");

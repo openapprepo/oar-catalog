@@ -4,7 +4,8 @@
 //   2. read the app itself: bundle ID, version, Developer ID Team ID and vendor, and the icon;
 //   3. add what the Installomator label and the Homebrew cask know (the same draft logic as tools/import-local.ts);
 //   4. run tools/verify.ts on the draft, with the install and uninstall test.
-// Writes <out>/recipes/<id>.yaml, <out>/icons/<id>-512.avif and -128.avif, <out>/draft.json and <out>/report.md.
+// Writes <out>/recipes/<id>.yaml, <out>/icons/<id>-512.avif and -128.avif, <out>/draft.json and <out>/report.md, and
+// <out>/mdm/<id>.json with the MDM facts when the check could read them (tools/mdm.ts).
 // Whatever the sources do not settle stays REVIEW, so the pull request cannot be merged before a person finishes it.
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
@@ -255,7 +256,14 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       check.install.version_from = "download";
       check.install.download = req.download;
     }
-    const result = await verifyRecipe(check, { base: null, install: o.install });
+    const result = await verifyRecipe(check, { base: null, install: o.install, mdm: true });
+    // The MDM facts go with the draft as their own file. Only an analysed entry: anything else stays pending in
+    // mdm.json until the next bulk run reads the app again.
+    if (result.mdm?.status === "analysed") {
+      mkdirSync(join(o.out, "mdm"), { recursive: true });
+      writeFileSync(join(o.out, "mdm", `${id}.json`), JSON.stringify(result.mdm, null, 2) + "\n");
+    }
+    delete result.mdm;
     result.flags.unshift("new recipe, drafted from an app request");
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
     // version people asked for? An older version means the feed is probably not the right one.

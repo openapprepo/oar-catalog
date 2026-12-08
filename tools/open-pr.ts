@@ -1,13 +1,16 @@
 // Last step of an app request, on Linux with a write token: turns the draft runner's output into a branch and a pull
 // request, or tells the issue why there is none. The draft is treated as data: only the three expected files are
-// accepted, each checked for shape and size, and nothing from it is run.
+// accepted, each checked for shape and size, and nothing from it is run. A fourth file, the app's MDM facts, is
+// optional: it is checked like the catalog checks it and written again from the checked entry, or left out.
 //
 // Usage: node tools/open-pr.ts --dir <draft artifact> --issue <number> --repo <owner/name> --base main
 // Needs GITHUB_TOKEN with contents, pull-requests and issues write.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "yaml";
 import { checkIcon, type IconSize } from "./icon-check.ts";
+import { checkMdmEntry } from "./mdm.ts";
+import type { Recipe } from "./recipe.ts";
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -38,9 +41,11 @@ function files(dir: string): string[] {
 export function draftFiles(dir: string, d: Draft): Map<string, Buffer> {
   if (!ID_RE.test(d.id)) throw new Error(`bad recipe id ${JSON.stringify(d.id)}`);
   const want = [`icons/${d.id}-128.avif`, `icons/${d.id}-512.avif`, `recipes/${d.id}.yaml`];
-  const extra = files(dir).filter((f) => !want.includes(f) && f !== "draft.json" && f !== "report.md");
+  const mdm = `mdm/${d.id}.json`;
+  const extra = files(dir).filter((f) => !want.includes(f) && f !== mdm && f !== "draft.json" && f !== "report.md");
   if (extra.length) throw new Error(`unexpected files in the draft: ${extra.join(", ")}`);
   const out = new Map<string, Buffer>();
+  let recipe: Record<string, unknown> | null = null;
   for (const f of want) {
     const p = join(dir, f);
     if (!existsSync(p)) throw new Error(`missing ${f}`);
@@ -49,12 +54,31 @@ export function draftFiles(dir: string, d: Draft): Map<string, Buffer> {
       if (data.length > 20_000) throw new Error(`${f} is too large`);
       const y = parse(data.toString("utf8")) as Record<string, unknown> | null;
       if (!y || typeof y !== "object" || y.id !== d.id) throw new Error(`${f} is not a recipe for ${d.id}`);
+      recipe = y;
     } else {
       checkIcon(data, Number(/-(\d+)\.avif$/.exec(f)![1]) as IconSize, f);
     }
     out.set(f, data);
   }
+  const facts = mdmFile(join(dir, mdm), recipe!);
+  if (facts) out.set(mdm, facts);
   return out;
+}
+
+/**
+ * The draft's MDM facts, or null. Never a reason to refuse the draft: a file that is missing, too large, not an
+ * analysed entry for this recipe's app or not valid is left out, and mdm.json lists the app as pending until the next
+ * bulk run. What is committed is the checked entry written again, so only known fields get through.
+ */
+export function mdmFile(path: string, recipe: Record<string, unknown>): Buffer | null {
+  try {
+    const st = lstatSync(path);
+    if (!st.isFile() || st.size > 200_000) return null;
+    const entry = checkMdmEntry(JSON.parse(readFileSync(path, "utf8")), recipe as unknown as Recipe);
+    return entry.status === "analysed" ? Buffer.from(JSON.stringify(entry, null, 2) + "\n") : null;
+  } catch {
+    return null;
+  }
 }
 
 async function main(): Promise<void> {

@@ -25,3 +25,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node tools/descriptions.ts
+      # Which apps have no MDM facts yet, or broken ones. Only a report: it never fails the check.
+      - run: node tools/mdm.ts check
