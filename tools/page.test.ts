@@ -156,6 +156,30 @@ test("a page is read over https only, through its redirects, and not beyond its 
   assert.equal(await currentLink(fixed, { fetch: respond({}) }), "https://example.com/App.dmg");
 });
 
+test("the workflow token goes to the GitHub API alone, per hop, and only when there is one", async () => {
+  const API = "https://api.github.com/repos/x/y/releases/latest";
+  const seen: Record<string, string | null> = {};
+  const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
+    seen[String(url)] = new Headers(init?.headers).get("authorization");
+    if (String(url) === API) return new Response(null, { status: 302, headers: { location: "https://api.github.com.example.com/next" } });
+    if (String(url) === PAGE) return new Response(null, { status: 302, headers: { location: API } });
+    return new Response("ok");
+  }) as typeof fetch;
+  // To the API, with the token; a redirect from there to another host (even one that starts with the same name) without it.
+  await page(API, { fetch: fetchFn, githubToken: "t0ken" });
+  assert.deepEqual(seen, { [API]: "Bearer t0ken", "https://api.github.com.example.com/next": null });
+  // A vendor's page never gets it, also not when it redirects to the API: there only the API hop carries it.
+  for (const k of Object.keys(seen)) delete seen[k];
+  await page(PAGE, { fetch: fetchFn, githubToken: "t0ken" });
+  assert.deepEqual(seen, { [PAGE]: null, [API]: "Bearer t0ken", "https://api.github.com.example.com/next": null });
+  // Without a token the request is as it always was.
+  for (const k of Object.keys(seen)) delete seen[k];
+  await page(API, { fetch: fetchFn, githubToken: undefined });
+  assert.equal(seen[API], null);
+  // The token is read from the environment once and removed from it, so nothing started later inherits it.
+  assert.equal(process.env.OAR_GITHUB_API_TOKEN, undefined);
+});
+
 test("a \"latest\" link that redirects to a link that fits gives that link, without fetching the file", async () => {
   const fetched: string[] = [];
   const respond = (routes: Record<string, () => Response>) =>
