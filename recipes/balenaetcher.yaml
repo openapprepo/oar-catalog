@@ -1,5 +1,5 @@
 id: balenaetcher
-name: balenaEtcher
+name: Etcher
 vendor: Balena Ltd
 bundle_id: io.balena.etcher
 team_id: 66H43P8FRG
@@ -11,16 +11,18 @@ install:
   version_from:
     type: github
     repo: balena-io/etcher
-    asset: "balenaEtcher-*-arm64.dmg"
+    asset: "Etcher-*-arm64.dmg"
   blocking:
     - io.balena.etcher
-  app: balenaEtcher.app
+  app: Etcher.app
 uninstall:
   quit:
     - io.balena.etcher
   remove:
+    - /Applications/Etcher.app
     - /Applications/balenaEtcher.app
   remove_user_data:
+    - ~/Library/Application Support/Etcher
     - ~/Library/Application Support/balenaEtcher
     - ~/Library/Preferences/io.balena.etcher.helper.plist
     - ~/Library/Preferences/io.balena.etcher.plist
