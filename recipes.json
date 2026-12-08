@@ -1,9 +1,9 @@
 {
   "schema": "oar.recipes.v1",
   "catalog": "oar",
-  "sequence": 1796684774,
-  "generated_at": "2026-12-07T23:06:14Z",
-  "expires_at": "2026-12-21T23:06:14Z",
+  "sequence": 1796693614,
+  "generated_at": "2026-12-08T01:33:34Z",
+  "expires_at": "2026-12-22T01:33:34Z",
   "recipes": [
     {
       "id": "1password",
@@ -259,7 +259,7 @@
         "format": "dmg",
         "download": "https://download.anydesk.com/anydesk.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.philandro.anydesk",
@@ -342,7 +342,7 @@
     },
     {
       "id": "balenaetcher",
-      "name": "balenaEtcher",
+      "name": "Etcher",
       "vendor": "Balena Ltd",
       "bundle_id": "io.balena.etcher",
       "team_id": "66H43P8FRG",
@@ -354,21 +354,23 @@
         "version_from": {
           "type": "github",
           "repo": "balena-io/etcher",
-          "asset": "balenaEtcher-*-arm64.dmg"
+          "asset": "Etcher-*-arm64.dmg"
         },
         "blocking": [
           "io.balena.etcher"
         ],
-        "app": "balenaEtcher.app"
+        "app": "Etcher.app"
       },
       "uninstall": {
         "quit": [
           "io.balena.etcher"
         ],
         "remove": [
+          "/Applications/Etcher.app",
           "/Applications/balenaEtcher.app"
         ],
         "remove_user_data": [
+          "~/Library/Application Support/Etcher",
           "~/Library/Application Support/balenaEtcher",
           "~/Library/Preferences/io.balena.etcher.helper.plist",
           "~/Library/Preferences/io.balena.etcher.plist",
@@ -440,7 +442,7 @@
         "format": "dmg",
         "download": "https://vault.bitwarden.com/download/?app=desktop&platform=macos",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.bitwarden.desktop",
@@ -490,7 +492,7 @@
         "format": "dmg",
         "download": "https://referrals.brave.com/latest/Brave-Browser-arm64.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.brave.Browser"
@@ -987,7 +989,7 @@
       "install": {
         "format": "dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.docker.docker",
@@ -1105,7 +1107,7 @@
         "format": "dmg",
         "download": "https://www.dropbox.com/download?plat=mac&full=1&arch=arm64",
         "version_from": {
-          "type": "catalog"
+          "type": "redirect"
         },
         "blocking": [
           "com.getdropbox.dropbox"
@@ -1266,7 +1268,7 @@
         "format": "dmg",
         "download": "https://dl.google.com/release2/j33ro/release/Gemini.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.google.GeminiMacOS",
@@ -1540,7 +1542,7 @@
         "pkg": "GoogleDrive.pkg",
         "download": "https://dl.google.com/drive-file-stream/GoogleDrive.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.google.drivefs",
@@ -2499,7 +2501,7 @@
         "format": "pkg",
         "download": "https://go.microsoft.com/fwlink/?linkid=2249065",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.microsoft.teams2"
@@ -3658,7 +3660,7 @@
         "format": "dmg",
         "download": "https://download.scdn.co/SpotifyARM64.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.spotify.client"
@@ -4180,7 +4182,7 @@
         "format": "dmg",
         "download": "https://public-cdn.cloud.unity3d.com/hub/prod/UnityHubSetup-arm64.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.unity3d.unityhub"
@@ -4220,7 +4222,7 @@
         "format": "dmg",
         "download": "https://github.com/utmapp/UTM/releases/latest/download/UTM.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.utmapp.UTM"
@@ -4305,10 +4307,11 @@
       "category": "media",
       "install": {
         "format": "dmg",
-        "download": "https://get.videolan.org/vlc/*/macosx/vlc-*-universal.dmg",
+        "download": "https://download.videolan.org/pub/videolan/vlc/*/macosx/vlc-*-universal.dmg",
         "version_from": {
           "type": "page",
-          "url": "https://www.videolan.org/vlc/"
+          "url": "https://www.videolan.org/vlc/",
+          "version": "/macosx/vlc-*-universal.dmg"
         },
         "blocking": [
           "org.videolan.vlc"
@@ -4440,7 +4443,7 @@
         "format": "dmg",
         "download": "https://dldir1v6.qq.com/weixin/Universal/Mac/WeChatMac.dmg",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "com.tencent.xinWeChat"
@@ -4489,7 +4492,7 @@
         "format": "dmg",
         "download": "https://web.whatsapp.com/desktop/mac_native/release/?configuration=Release",
         "version_from": {
-          "type": "catalog"
+          "type": "extract"
         },
         "blocking": [
           "net.whatsapp.WhatsApp"
