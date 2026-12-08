@@ -66,3 +66,70 @@ test("a source that gives no version is a problem, except for version_from downl
   await checkSources([recipe("nover", { type: "redirect" }), recipe("plain", "download")], async () => ({ url: "https://dl.example/x.dmg", version: null }), async () => {}, (m) => warnings.push(m));
   assert.deepEqual(warnings, ["nover: the source gives no version; a Mac cannot update it"]);
 });
+
+/** What fetch throws when the connection drops: a TypeError "fetch failed" with the system error as its cause. */
+const dropped = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
+
+test("a failure below HTTP is tried again, and a source that answers the second time is no problem", async () => {
+  const warnings: string[] = [];
+  const waits: number[] = [];
+  let tries = 0;
+  const result = await checkSources(
+    [recipe("telegram", { type: "sparkle", feed: "https://feed.example/appcast.xml" })],
+    async () => {
+      if (tries++ === 0) throw dropped("ECONNRESET");
+      return { url: "https://dl.example/t.zip", version: "13.4.0" };
+    },
+    async () => {},
+    (m) => warnings.push(m),
+    { sleep: async (ms) => void waits.push(ms) },
+  );
+  assert.deepEqual(result, { checked: 1, failed: 0 });
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(waits, [3_000]);
+});
+
+test("a failure below HTTP that stays is one warning naming the cause, the step and the tries", async () => {
+  const warnings: string[] = [];
+  let tries = 0;
+  const result = await checkSources(
+    [recipe("feed", { type: "sparkle", feed: "https://feed.example/appcast.xml" }), recipe("dl", { type: "redirect" })],
+    async (r) => {
+      if (r.id === "feed") {
+        tries++;
+        throw dropped("ETIMEDOUT");
+      }
+      return { url: "https://dl.example/dl.dmg", version: "1.0" };
+    },
+    async () => {
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    },
+    (m) => warnings.push(m),
+    { sleep: async () => {} },
+  );
+  assert.equal(tries, 3);
+  assert.deepEqual(result, { checked: 2, failed: 2 });
+  assert.deepEqual(warnings.sort(), [
+    "dl: no answer in time asking for the download, 3 times; a Mac cannot update it",
+    "feed: fetch failed (ETIMEDOUT) reading the source, 3 times; a Mac cannot update it",
+  ]);
+});
+
+test("an HTTP status or a feed without a version is asked once", async () => {
+  const warnings: string[] = [];
+  let tries = 0;
+  await checkSources(
+    [recipe("gone", { type: "redirect" })],
+    async () => {
+      tries++;
+      return { url: "https://dl.example/gone.dmg", version: "1.0" };
+    },
+    async () => {
+      throw new Error("download: HTTP 404");
+    },
+    (m) => warnings.push(m),
+    { sleep: async () => assert.fail("no wait for an HTTP status") },
+  );
+  assert.equal(tries, 1);
+  assert.deepEqual(warnings, ["gone: download: HTTP 404; a Mac cannot update it"]);
+});
