@@ -56,6 +56,8 @@ interface Found {
   appFile: string;
   /** Where it is installed, below /Applications: "App.app", or "<folder>/App.app" (rule F, or a package's install-location). */
   installed: string;
+  /** Points for the reviewer that only opening the download shows. */
+  review?: string[];
 }
 
 /**
@@ -74,9 +76,10 @@ export function appsOneFolderDown(dir: string): string[] {
  * The app of an expanded package, for a draft, which does not know the bundle ID yet: the first *.app folder as before,
  * except that apps inside a payload folder that is itself a bundle are that bundle's helpers. Such a payload (rule P)
  * counts as the app when no other *.app is found; it is renamed to its installed name and `installed` comes from the
- * package's install-location.
+ * package's install-location. An install-location two folders down ("OpenVPN Connect/tmp/OpenVPN Connect.app") is
+ * one the package's scripts move away from: the draft guesses the first folder and asks the reviewer to check.
  */
-export function pickPackageApp(expanded: string): { app: string; installed: string } {
+export function pickPackageApp(expanded: string): { app: string; installed: string; review?: string[] } {
   const bundles = payloadBundles(expanded);
   const apps: string[] = [];
   const walk = (d: string, depth: number) => {
@@ -92,13 +95,20 @@ export function pickPackageApp(expanded: string): { app: string; installed: stri
   if (app) return { app, installed: basename(app) };
   const bundle = bundles[0];
   if (!bundle) throw new Error("no app found in the package payload");
-  return { app: adoptPayload(bundle), installed: bundle.location.slice("/Applications/".length) };
+  const segs = bundle.location.slice("/Applications/".length).split("/");
+  if (segs.length <= 2) return { app: adoptPayload(bundle), installed: segs.join("/") };
+  const installed = `${segs[0]}/${segs.at(-1)}`;
+  return {
+    app: adoptPayload(bundle),
+    installed,
+    review: [`install: the package's install-location is ${bundle.location}, two folders down; its scripts likely move the app. The draft assumes /Applications/${installed}: check where it ends up and fix uninstall.remove`],
+  };
 }
 
 function open(file: string, work: string): { found: Found; detach: () => void } {
   const format = formatOf(file);
   let detach = () => {};
-  const pkgApp = (pkg: string): { app: string; installed: string } => {
+  const pkgApp = (pkg: string): { app: string; installed: string; review?: string[] } => {
     const out = join(work, "pkg");
     sh("/usr/sbin/pkgutil", ["--expand-full", pkg, out]);
     return pickPackageApp(out);
@@ -113,8 +123,8 @@ function open(file: string, work: string): { found: Found; detach: () => void } 
     return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner), installed: inner }, detach };
   }
   if (format === "pkg") {
-    const { app, installed } = pkgApp(file);
-    return { found: { format, app, inner: {}, appFile: basename(app), installed }, detach };
+    const { app, installed, review } = pkgApp(file);
+    return { found: { format, app, inner: {}, appFile: basename(app), installed, review }, detach };
   }
   const mnt = join(work, "mnt");
   sh("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, file]);
@@ -124,7 +134,7 @@ function open(file: string, work: string): { found: Found; detach: () => void } 
   const pkg = entries(mnt, ".pkg")[0];
   if (pkg) {
     const inside = pkgApp(join(mnt, pkg));
-    return { found: { format, app: inside.app, inner: { pkg }, appFile: basename(inside.app), installed: inside.installed }, detach };
+    return { found: { format, app: inside.app, inner: { pkg }, appFile: basename(inside.app), installed: inside.installed, review: inside.review }, detach };
   }
   // Nothing at the top: an app one folder down ("KiCad/KiCad.app"), installed into that folder (rule F).
   const nested = appsOneFolderDown(mnt)[0];
@@ -316,6 +326,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
           delete install.pkg;
           install.app = z.inner.app;
           f.installed = z.installed;
+          f.review = z.review;
           d.review.push(`install.format: the appcast offers a zip (${enclosure}) where the requested link is a ${f.format}; format is zip with app ${z.inner.app}`);
         } catch (e) {
           // No app in the appcast's zip: usually an update package for the vendor's own updater. Like a file that is no
@@ -356,6 +367,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const uninstall = recipe.uninstall as Json;
     const installedAt = `/Applications/${f.installed}`;
     uninstall.remove = [...new Set([installedAt, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === installedAt)])];
+    d.review.push(...(f.review ?? []));
     if (f.installed.includes("/")) d.review.push(`install: the app is installed into a folder, ${installedAt}; check that the app alone is complete and whether the folder holds more to remove`);
 
     // A GitHub source: the repository may have moved, and its latest release may have no file of this name.

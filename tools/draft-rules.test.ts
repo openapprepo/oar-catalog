@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { applicationsApp, installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
+import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
 const tree = (files: Record<string, string>): string => {
   const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
@@ -57,16 +57,18 @@ test("an app one folder down in a disk image, never through a symbolic link", ()
   assert.deepEqual(appsOneFolderDown(join(mnt, "missing")), []);
 });
 
-test("install paths from a package's install-location: /Applications, at most one folder down", () => {
+test("install paths from a package's install-location: /Applications, at most two folders down", () => {
   assert.equal(packageInstallLocation(pkgInfo("/Applications/OpenVPN Connect/OpenVPN Connect.app")), "/Applications/OpenVPN Connect/OpenVPN Connect.app");
+  // OpenVPN Connect 3.9: the scripts move the app out of tmp/ afterwards.
+  assert.equal(packageInstallLocation(pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app")), "/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app");
   assert.equal(packageInstallLocation(pkgInfo("/Applications/A &amp; B.app")), "/Applications/A & B.app");
   assert.equal(packageInstallLocation("<pkg-info install-location='/Applications/X.app'/>"), "/Applications/X.app");
-  for (const loc of ["/", "/Applications", "/Applications/", "/Library/X.app", "/Applications/a/b/X.app", "/Applications/../X.app", "/Applications/./X.app", "/Applications/X", "/Applications/X.app/",
+  for (const loc of ["/", "/Applications", "/Applications/", "/Library/X.app", "/Applications/a/b/c/X.app", "/Applications/../X.app", "/Applications/a/../X.app", "/Applications/a/./X.app",
+    "/Applications/a.app/b/X.app", "/Applications/a/b.app/X.app", "/Applications/.hidden/X.app", "/Applications/a/.tmp/X.app", "/Applications/a//X.app", "/Applications/a/b/..", "/Applications/./X.app", "/Applications/X", "/Applications/X.app/",
     "/Applications/*.app", "/Applications/X&#10;.app", "/Applications//X.app", "/Applications/.app", "Applications/X.app", "/Applications/ X.app"]) {
     assert.equal(packageInstallLocation(pkgInfo(loc)), null, loc);
   }
   assert.equal(packageInstallLocation("<pkg-info identifier='x'/>"), null);
-  assert.ok(applicationsApp("/Applications/KiCad/KiCad.app"));
 });
 
 test("rule P: a payload that is the bundle itself, in a distribution or a flat component package", () => {
@@ -88,6 +90,14 @@ test("rule P: a payload that is the bundle itself, in a distribution or a flat c
   const linkedPlist = tree({ "a.pkg/PackageInfo": pkgInfo("/Applications/X.app"), "a.pkg/Payload/Contents/x": "", "elsewhere.plist": "" });
   symlinkSync(join(linkedPlist, "elsewhere.plist"), join(linkedPlist, "a.pkg/Payload/Contents/Info.plist"));
   assert.deepEqual(payloadBundles(linkedPlist), []);
+  // Two folders down (OpenVPN Connect 3.9) is recognised; three is not.
+  const deep = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
+  assert.deepEqual(payloadBundles(deep).map((b) => b.location), ["/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"]);
+  assert.deepEqual(payloadBundles(tree({ "a.pkg/PackageInfo": pkgInfo("/Applications/a/b/c/X.app"), "a.pkg/Payload/Contents/Info.plist": "" })), []);
+  // A symbolic link for Contents is not used either.
+  const linkedContents = tree({ "a.pkg/PackageInfo": pkgInfo("/Applications/X.app"), "a.pkg/Payload/x": "", "real/Info.plist": "" });
+  symlinkSync(join(linkedContents, "real"), join(linkedContents, "a.pkg/Payload/Contents"));
+  assert.deepEqual(payloadBundles(linkedContents), []);
   // A payload bundle with an install-location outside /Applications is not used.
   assert.deepEqual(payloadBundles(tree({ "a.pkg/PackageInfo": pkgInfo("/Library/Filesystems/x.fs"), "a.pkg/Payload/Contents/Info.plist": "" })), []);
 });
@@ -112,6 +122,14 @@ test("rule P in the check: a fallback only, and only with the recipe's bundle ID
   const b = make();
   assert.equal(packageApp(b, "org.openvpn.other", bundleIdOf), null);
   assert.ok(existsSync(join(b, "openvpn.pkg/Payload")), "nothing renamed");
+  // OpenVPN Connect 3.9: install-location in a tmp folder. The payload is taken by bundle ID and named after the
+  // install-location; the install test still looks at installTarget(r), from uninstall.remove.
+  const d = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
+  assert.deepEqual(packageApp(d, "org.openvpn.client.app", bundleIdOf), { app: join(d, "org.openvpn.client.pkg/OpenVPN Connect.app"), location: "/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app" });
+  const e = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
+  assert.equal(packageApp(e, "org.openvpn.other", bundleIdOf), null);
+  const recipe = { name: "OpenVPN Connect", install: { format: "pkg" }, uninstall: { remove: ["/Applications/OpenVPN Connect/OpenVPN Connect.app", "/Applications/OpenVPN Connect/Uninstall OpenVPN Connect.app"] } } as unknown as Recipe;
+  assert.equal(installTarget(recipe), "/Applications/OpenVPN Connect/OpenVPN Connect.app");
   // A *.app with the recipe's bundle ID wins: the payload is not looked at.
   const c = make();
   assert.deepEqual(packageApp(c, "org.openvpn.client.helper", bundleIdOf), { app: join(c, "openvpn.pkg/Payload/Contents/Frameworks/Helper.app"), location: null });
@@ -131,6 +149,10 @@ test("rule P in the draft: a payload bundle wins over its own helpers, not over 
     "tool.pkg/Payload/Contents/Info.plist": "",
   });
   assert.deepEqual(pickPackageApp(b), { app: join(b, "app.pkg/Payload/Applications/Real.app"), installed: "Real.app" });
+  const deep = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
+  const picked = pickPackageApp(deep);
+  assert.equal(picked.installed, "OpenVPN Connect/OpenVPN Connect.app");
+  assert.match(picked.review?.[0] ?? "", /two folders down/);
   assert.throws(() => pickPackageApp(tree({ "x.pkg/PackageInfo": pkgInfo("/usr/local/bin"), "x.pkg/Payload/bin/tool": "" })), /no app found/);
 });
 
