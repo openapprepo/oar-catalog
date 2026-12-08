@@ -112,6 +112,29 @@ test("a plan keeps what still matches the download and puts the rest on the todo
   assert.deepEqual(warnings, ["b-viewer: HEAD: HTTP 503; no version is published for it"]);
 });
 
+test("an entry of the published file that a recipe change left behind is a notice, not a warning", async () => {
+  const headFn = async (url: string) => headOf(entry(url.includes("b-viewer") ? "b-viewer" : "a-drive"));
+  const logged: [string, string | undefined][] = [];
+  const warn = (m: string, level?: "notice") => void logged.push([m, level]);
+  // a-drive downloads from elsewhere now, c-chrome is no longer an extract recipe, z-gone is no recipe at all: each
+  // was right for the recipes it was published with. The extract recipes are planned as if they had no entry.
+  const previous = file([entry("a-drive", { download: "https://old.example/a-drive.dmg" }), entry("b-viewer"), entry("c-chrome", { download: "https://dl.example/c-chrome.dmg" }), entry("z-gone")]);
+  assert.deepEqual(await plan(recipes, previous, headFn, warn), { keep: [entry("b-viewer")], todo: ["a-drive"] });
+  assert.deepEqual(logged.map(([m, level]) => [m.split(":")[1]!.trim(), level]), [
+    ['left out "a-drive"', "notice"],
+    ['left out "c-chrome"', "notice"],
+    ['left out "z-gone"', "notice"],
+  ]);
+  // An entry that is wrong in itself is still a warning, and nothing else of a published file is a notice.
+  logged.length = 0;
+  assert.deepEqual(await plan(recipes, file([{ ...entry(), version: "1.0; rm" }]), headFn, warn), { keep: [], todo: ["a-drive", "b-viewer"] });
+  assert.deepEqual(logged.map(([, level]) => level), [undefined]);
+  // Elsewhere (plan.json and extracted.json of the same build) an entry that fits no recipe is never a notice.
+  const { warnings, warn: w } = collect();
+  assemble({ catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes }, { keep: [entry("z-gone")] }, null, w);
+  assert.match(warnings[0]!, /^plan: dropped "z-gone"/);
+});
+
 test("a plan keeps an entry whose Last-Modified moved when the bytes are the same, and only then", async () => {
   const { createHash } = await import("node:crypto");
   const previous = file([entry("a-drive", { sha256: createHash("sha256").update("same").digest("hex") }), entry("b-viewer")]);
