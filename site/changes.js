@@ -73,4 +73,35 @@ async function load() {
   }
 }
 
+// The last successful run of the publish workflow on main, which reads the versions (tools/versions.ts). Asked of the
+// GitHub API by the browser, because Pages is only deployed when versions.json changes: a time written into the page
+// would go stale. Pull-request runs do not count: they check, but publish nothing.
+const RUNS = "https://api.github.com/repos/openapprepo/oar-catalog/actions/workflows/publish.yml/runs?branch=main&status=success&exclude_pull_requests=true&per_page=20";
+const EVENT = { schedule: "scheduled", push: "after a merge", workflow_dispatch: "started by hand" };
+
+async function lastRun() {
+  const p = document.getElementById("lastrun");
+  try {
+    const res = await fetch(RUNS, { headers: { Accept: "application/vnd.github+json" }, referrerPolicy: "no-referrer" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
+    const run = runs.find((r) => Object.hasOwn(EVENT, r.event) && Number.isSafeInteger(r.id) && r.conclusion === "success");
+    if (!run) {
+      p.textContent = "No successful version check found yet.";
+      return;
+    }
+    const at = run.updated_at || run.run_started_at;
+    const a = el("a", "", when(at));
+    a.href = `https://github.com/openapprepo/oar-catalog/actions/runs/${run.id}`;
+    const n = Number.isSafeInteger(run.run_number) ? `run ${run.run_number}, ` : "";
+    p.replaceChildren("Last successful version check: ", a, ` (${n}${EVENT[run.event]}). It runs every 6 hours.`);
+  } catch (e) {
+    const a = el("a", "", "see the runs");
+    a.href = "https://github.com/openapprepo/oar-catalog/actions/workflows/publish.yml?query=branch%3Amain+is%3Asuccess";
+    p.replaceChildren(`The last version check could not be loaded (${e.message}); `, a, ".");
+  }
+}
+
 load();
+lastRun();
