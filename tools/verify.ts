@@ -386,15 +386,23 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
 }
 
 /**
- * Where the install test puts the app. install.app with one folder ("KiCad/KiCad.app") installs into that folder of
- * /Applications (rule F), unless the folder is hidden or itself ends in .app; otherwise the recipe's own path in
- * uninstall.remove, else /Applications/<App>.app.
+ * Where the install test puts the app, by the same rule as the Mac (rule F): install.app with one folder
+ * ("KiCad/KiCad.app") installs into that folder of /Applications; or else the first /Applications/*.app in
+ * uninstall.remove, when it is /Applications/<App>.app or /Applications/<folder>/<App>.app and, with install.app set,
+ * names the same <App>.app. A folder may not start with "." or end in ".app". Otherwise /Applications/<App>.app.
  */
 export function installTarget(r: Recipe): string {
+  const goodFolder = (f: string) => f !== "" && !f.startsWith(".") && !f.endsWith(".app");
   const app = r.install.app;
   const parts = app?.split("/") ?? [];
-  if (parts.length === 2 && !parts[0]!.startsWith(".") && !parts[0]!.endsWith(".app")) return `/Applications/${app}`;
-  return r.uninstall?.remove?.find((p) => p.startsWith("/Applications/") && p.endsWith(".app")) ?? `/Applications/${basename(app ?? `${r.name}.app`)}`;
+  if (parts.length === 2 && goodFolder(parts[0]!)) return `/Applications/${app}`;
+  const fallback = `/Applications/${basename(app ?? `${r.name}.app`)}`;
+  const removed = r.uninstall?.remove?.find((p) => p.startsWith("/Applications/") && p.endsWith(".app"));
+  if (!removed) return fallback;
+  const rest = removed.slice("/Applications/".length).split("/");
+  if (rest.length > 2 || (rest.length === 2 && !goodFolder(rest[0]!)) || !rest.at(-1)) return fallback;
+  if (app !== undefined && rest.at(-1) !== basename(app)) return fallback;
+  return removed;
 }
 
 function checkApp(r: Recipe, app: string, res: Result, where: string): void {

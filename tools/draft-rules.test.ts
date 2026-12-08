@@ -145,4 +145,10 @@ test("rule F: install.app with one folder installs into that folder; everything 
   assert.equal(installTarget(r("a/b/X.app")), "/Applications/X.app");
   assert.equal(installTarget(r(".hidden/X.app")), "/Applications/X.app");
   assert.equal(installTarget(r("Outer.app/X.app")), "/Applications/X.app");
+  // The uninstall path counts only for the same app and at most one good folder down, as on the Mac.
+  assert.equal(installTarget(r("X.app", ["/Applications/Other/Y.app"])), "/Applications/X.app");
+  assert.equal(installTarget(r("X.app", ["/Applications/a/b/X.app"])), "/Applications/X.app");
+  assert.equal(installTarget(r("X.app", ["/Applications/.hidden/X.app"])), "/Applications/X.app");
+  assert.equal(installTarget(r(undefined, ["/Applications/Outer.app/X.app"])), "/Applications/X.app");
+  assert.equal(installTarget(r(undefined, ["/Applications/Utilities/XQuartz.app"])), "/Applications/Utilities/XQuartz.app");
 });
