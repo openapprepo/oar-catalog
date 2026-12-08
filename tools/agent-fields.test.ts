@@ -45,12 +45,12 @@ test("agent-fields.json is well formed and lists only fields the recipe format k
   }
 });
 
-test("agent-fields.json for 0.5.0: the format knows exactly tag_prefix, electron and info more (update this test with agent-fields.json)", () => {
+test("agent-fields.json for 0.6.0: the format knows nothing more (update this test with agent-fields.json)", () => {
   const f = AGENT_FIELDS();
-  assert.equal(f.agent_version, "0.5.0");
-  assert.deepEqual(RECIPE_FIELDS.top.filter((x) => !f.top.includes(x)), ["info"]);
-  assert.deepEqual(RECIPE_FIELDS.version_from.github.filter((x) => !f.version_from.github!.includes(x)), ["tag_prefix"]);
-  assert.deepEqual(Object.keys(RECIPE_FIELDS.version_from).filter((t) => !(t in f.version_from)), ["electron"]);
+  assert.equal(f.agent_version, "0.6.0");
+  assert.deepEqual(RECIPE_FIELDS.top.filter((x) => !f.top.includes(x)), []);
+  assert.deepEqual(RECIPE_FIELDS.version_from.github.filter((x) => !f.version_from.github!.includes(x)), []);
+  assert.deepEqual(Object.keys(RECIPE_FIELDS.version_from).filter((t) => !(t in f.version_from)), []);
 });
 
 test("a field in the list passes, a field not in it is refused with what to do", () => {
@@ -85,9 +85,10 @@ test("info: the format takes a mapping of informative data, the gate refuses it 
   for (const bad of ["text", ["a"], null, 1, { long: "x".repeat(2000) }]) {
     assert.throws(() => checkRecipe("x-app.yaml", withInfo(bad), ALL_FIELDS), /info \(a mapping/, JSON.stringify(bad)?.slice(0, 20));
   }
-  // agent-fields.json does not list info yet: refused until an OAR Agent version ignores it.
-  assert.throws(() => checkRecipe("x-app.yaml", withInfo({ notes: "Installs a helper." })), /: info needs a newer OAR Agent first/);
-  assert.ok(!AGENT_FIELDS().top.includes("info"));
+  // OAR Agent 0.6.0 ignores info, so the committed agent-fields.json lets it through; a list without it refuses it.
+  assert.ok(checkRecipe("x-app.yaml", withInfo({ notes: "Installs a helper." })));
+  const noInfo = without((f) => (f.top = f.top.filter((x) => x !== "info")));
+  assert.throws(() => checkRecipe("x-app.yaml", withInfo({ notes: "Installs a helper." }), noInfo), /: info needs a newer OAR Agent first/);
 });
 
 test("a broken agent-fields.json is refused", () => {
