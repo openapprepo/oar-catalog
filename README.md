@@ -2,8 +2,6 @@
 
 An open catalog of macOS apps, part of OpenAppRepo. For every app it records, as plain data, what the app is, where its vendor publishes it, how to find its latest version and how to install and **uninstall** it. The goal is one shared, reviewed source of good data about macOS apps that any tool can use: an update tool on a Mac, an MDM or a script.
 
-> **Status:** OpenAppRepo also builds **OAR Agent**, a free and open-source macOS app that keeps the apps on a Mac up to date from this catalog. It is work in progress and will be released later. The catalog itself is usable today by any tool.
->
 > **Beta: signing is not yet secure.** The catalog will be signed in Google Cloud KMS, so that the private key never leaves the key service. During the beta it is still signed on the CI runner itself, with a development key kept as a CI secret of this repository. That is not secure: anyone who can run a workflow here with that secret can sign a catalog. Do not rely on the signature for production use until signing has moved to Google Cloud KMS.
 
 ## Why
@@ -70,15 +68,9 @@ sources:                          # where the data came from; optional, to find 
 
 A recipe is **data, never code**: there is no shell in it and every field has a fixed shape. `tools/recipe.ts` checks this and refuses unknown fields, paths with wildcards or `..`, removal outside `/Applications`, `/Library` or `~/Library`, and any `version_from` that is not one of the fixed types.
 
-### New fields wait for the OAR Agent
+### Informative data: `info`
 
-The OAR Agent reads every recipe as strictly as the check here: a Mac skips a recipe with a field or a `version_from` type it does not know. So a recipe may only use what the current OAR Agent version knows. [`agent-fields.json`](agent-fields.json) lists that per place (top level, `install`, each `version_from` type, `updates`, `uninstall`, `sources`), with `agent_version` naming that version. The recipe check refuses anything else with "needs a newer OAR Agent first". The order is always:
-
-1. An OAR Agent version that reads the new field is out.
-2. The field is added to `agent-fields.json`, with `agent_version` set to that version. The test "agent-fields.json for 0.6.0" in `tools/agent-fields.test.ts` and the next paragraph name what is held back; update both in the same change.
-3. Recipes use the field.
-
-Right now (`agent_version` 0.6.0) nothing is held back: OAR Agent 0.6.0 reads every field the format below describes, including the `electron` type, `github`'s `tag_prefix` and `info`. Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field.
+Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. Every other field is part of the format and is described here. A reader should read a recipe whole or not at all: a recipe with a field or a `version_from` type it does not know is best left out, never half applied.
 
 ### How the latest version is found
 

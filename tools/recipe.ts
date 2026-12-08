@@ -1,8 +1,6 @@
 // The recipe format (see README.md). A recipe is data only: every field has a
 // fixed shape, unknown fields are refused, and nothing in it is ever run. checkRecipe() is the one place that decides
 // whether a recipe file is acceptable; build.ts, the importer and the tests all use it.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
@@ -68,7 +66,7 @@ export interface Recipe {
   category: (typeof CATEGORIES)[number];
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
   min_macos?: string;
-  /** Informative data only: no reader acts on it, and the OAR Agent ignores it from the version that knows the field. Free contents, at most 2000 characters as JSON. */
+  /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
   info?: Record<string, unknown>;
   updates?: { by: "vendor"; reason: string };
   install: {
@@ -317,50 +315,10 @@ export const RECIPE_FIELDS = {
   sources: ["installomator", "homebrew"],
 } as const;
 
-/**
- * The fields the current OAR Agent version knows (agent-fields.json at the root), in the same shape as RECIPE_FIELDS.
- * A Mac skips a recipe with a field or a version_from type it does not know, so a recipe may only use what is listed
- * here. The order is: an OAR Agent version that reads the field, then the field in agent-fields.json, then recipes.
- * The string form `version_from: download` is known to every release and is not listed.
- */
-export interface AgentFields {
-  agent_version: string;
-  top: string[];
-  updates: string[];
-  install: string[];
-  version_from: Record<string, string[]>;
-  uninstall: string[];
-  sources: string[];
-}
-
-/** What the recipe format itself knows, as AgentFields: for tests of the format apart from any release. */
-export const ALL_FIELDS: AgentFields = {
-  agent_version: "format",
-  ...Object.fromEntries(Object.entries(RECIPE_FIELDS).map(([k, v]) => [k, Array.isArray(v) ? [...v] : Object.fromEntries(Object.entries(v).map(([t, f]) => [t, [...(f as readonly string[])]]))])),
-} as AgentFields;
-
-/** Reads agent-fields.json and checks its shape. */
-export function readAgentFields(file = resolve(import.meta.dirname, "../agent-fields.json")): AgentFields {
-  const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
-  const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
-  if (!isObj(raw) || typeof raw.agent_version !== "string" || !/^\d+\.\d+\.\d+$/.test(raw.agent_version)) throw new Error(`${file}: agent_version must be a version such as 0.5.0`);
-  for (const k of ["top", "updates", "install", "uninstall", "sources"]) if (!strings(raw[k])) throw new Error(`${file}: ${k} must be a list of field names`);
-  if (!isObj(raw.version_from) || !Object.values(raw.version_from).every(strings)) throw new Error(`${file}: version_from must map each type to its field names`);
-  const known = Object.keys(raw).filter((k) => !["agent_version", ...Object.keys(RECIPE_FIELDS)].includes(k));
-  if (known.length) throw new Error(`${file}: unknown key ${known[0]}`);
-  return raw as unknown as AgentFields;
-}
-
-let agentFields: AgentFields | undefined;
-/** agent-fields.json, read once. */
-export function AGENT_FIELDS(): AgentFields {
-  return (agentFields ??= readAgentFields());
-}
-
 export class RecipeError extends Error {}
 
 /** Throws a RecipeError naming the file and the field when the recipe does not fit; returns it otherwise. */
-export function checkRecipe(file: string, raw: unknown, agent: AgentFields = AGENT_FIELDS()): Recipe {
+export function checkRecipe(file: string, raw: unknown): Recipe {
   const bad = (field: string, why = "") => new RecipeError(`${file}: ${field}${why ? ` (${why})` : ""}`);
   const only = (o: Record<string, unknown>, where: string, keys: readonly string[]) => {
     for (const k of Object.keys(o)) if (!keys.includes(k)) throw bad(`${where}${k}`, "unknown field");
@@ -477,21 +435,5 @@ export function checkRecipe(file: string, raw: unknown, agent: AgentFields = AGE
   if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");
   if (r.sources.homebrew !== undefined && !str(r.sources.homebrew, HOMEBREW_RE)) throw bad("sources.homebrew");
 
-  // The format is fine; now only what the current OAR Agent version knows. A Mac skips a recipe with anything else.
-  const later = (field: string) => new RecipeError(`${file}: ${field} needs a newer OAR Agent first (agent-fields.json lists what OAR Agent ${agent.agent_version} knows); add it to agent-fields.json once an OAR Agent version reads it`);
-  const known = (o: Record<string, unknown>, where: string, keys: readonly string[]) => {
-    for (const k of Object.keys(o)) if (!keys.includes(k)) throw later(`${where}${k}`);
-  };
-  known(r, "", agent.top);
-  if (isObj(r.updates)) known(r.updates, "updates.", agent.updates);
-  known(i, "install.", agent.install);
-  if (isObj(vf)) {
-    const type = vf.type as string;
-    const fields = Object.hasOwn(agent.version_from, type) ? agent.version_from[type] : undefined;
-    if (!fields) throw later(`install.version_from.type ${type}`);
-    known(vf, "install.version_from.", fields);
-  }
-  if (isObj(r.uninstall)) known(r.uninstall, "uninstall.", agent.uninstall);
-  known(r.sources, "sources.", agent.sources);
   return r as unknown as Recipe;
 }

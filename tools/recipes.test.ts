@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { draftRecipe, readLabels, recipeId } from "./import-local.ts";
-import { AGENT_FIELDS, ALL_FIELDS, checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -220,15 +220,15 @@ test("rule G: github tag_prefix is a short literal, never a path, an encoding or
     x.install.version_from = { type: "github", repo: "Kong/insomnia", asset: "Insomnia.Core-*.dmg", tag_prefix };
     return x;
   };
-  for (const p of ["core@", "macfuse-", "v", "release-", "Pkg_1.x+", "a".repeat(40)]) assert.ok(checkRecipe("x-app.yaml", r(p), ALL_FIELDS), p);
+  for (const p of ["core@", "macfuse-", "v", "release-", "Pkg_1.x+", "a".repeat(40)]) assert.ok(checkRecipe("x-app.yaml", r(p)), p);
   for (const p of ["", "a/b", "core/", "/", "..", "a..b", "x..", "a%40", "%", "core @", " core@", "core@\n", "-x", "@core", ".x", "a".repeat(41), "a*", "a?", 1, null, ["core@"]]) {
-    assert.throws(() => checkRecipe("x-app.yaml", r(p), ALL_FIELDS), /install\.version_from\.tag_prefix/, JSON.stringify(p));
+    assert.throws(() => checkRecipe("x-app.yaml", r(p)), /install\.version_from\.tag_prefix/, JSON.stringify(p));
   }
   // Only on github.
   const s = structuredClone(good()) as Record<string, any>;
   delete s.install.download;
   s.install.version_from = { type: "sparkle", feed: "https://x.example/a.xml", tag_prefix: "v" };
-  assert.throws(() => checkRecipe("x-app.yaml", s, ALL_FIELDS), /tag_prefix.*unknown field/);
+  assert.throws(() => checkRecipe("x-app.yaml", s), /tag_prefix.*unknown field/);
 });
 
 test("rule G: a tag with a prefix gives the version without it and a download with @ as %40", () => {
