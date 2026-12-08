@@ -42,6 +42,14 @@ import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Reci
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
 const USER_AGENT = "oar-catalog-versions";
+/**
+ * The workflow's read-only token, for a `page` recipe whose page is the GitHub API: without it every runner shares the
+ * 60 requests an hour that GitHub allows an IP address, and the page answers 403. Only the plan step gets it; the
+ * extract step, which opens vendor files, never does and reads such a page without it. Read once and removed from the
+ * environment at once, so that nothing this process starts inherits it.
+ */
+const GITHUB_API_TOKEN = process.env.OAR_GITHUB_API_TOKEN || undefined;
+delete process.env.OAR_GITHUB_API_TOKEN;
 const MAX_ENTRIES = 5000;
 /** No input of assemble is ever larger than this; anything bigger is not read at all. */
 const MAX_INPUT = 2 * 1024 * 1024;
@@ -328,16 +336,20 @@ export type LinkFn = (r: Recipe) => Promise<string>;
  * reading at MAX_PAGE. With `stopAt`, a redirect to a URL it accepts ends there, without fetching that URL: then
  * finalUrl is that URL and the body is empty. `fetch` is injected so the tests need no network.
  */
-export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean } & RetryOptions = {}): Promise<{ finalUrl: string; body: string }> {
+export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean; githubToken?: string } & RetryOptions = {}): Promise<{ finalUrl: string; body: string }> {
   return retrying(() => pageOnce(url, o), o);
 }
 
-async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean }): Promise<{ finalUrl: string; body: string }> {
+async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean; githubToken?: string }): Promise<{ finalUrl: string; body: string }> {
   const fetchFn = o.fetch ?? fetch;
+  const token = "githubToken" in o ? o.githubToken : GITHUB_API_TOKEN;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
     if (!cur.startsWith("https://")) throw new Error(hop ? "page: redirected to a non-https URL" : "page: not an https URL");
-    const res = await send(fetchFn, cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+    const headers: Record<string, string> = { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8" };
+    // The token goes to the GitHub API alone, decided per hop: a redirect to any other host never carries it.
+    if (token && new URL(cur).hostname === "api.github.com") headers.Authorization = `Bearer ${token}`;
+    const res = await send(fetchFn, cur, { redirect: "manual", headers, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
     if (res.status >= 300 && res.status < 400) {
       const to = res.headers.get("location");
       await res.body?.cancel();
@@ -369,7 +381,7 @@ async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number
  * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
  * pattern gives that link: the file itself is never fetched.
  */
-export async function currentLink(r: Recipe, o: { fetch?: typeof fetch } = {}): Promise<string> {
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
