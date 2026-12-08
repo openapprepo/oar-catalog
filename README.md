@@ -44,7 +44,7 @@ category: browsers
 
 install:
   format: dmg                     # dmg | pkg | zip
-  app: Google Chrome.app          # what to copy out of the dmg or zip
+  app: Google Chrome.app          # what to copy out of the dmg or zip; "<folder>/<App>.app" installs into that folder of /Applications
   download: https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg
   version_from:                   # how the latest version is found, without downloading the app
     type: json                    # the vendor's own JSON feed
@@ -66,6 +66,8 @@ sources:                          # where the data came from; optional, to find 
   homebrew: google-chrome
 ```
 
+`install.app` is a path relative to the root of the dmg or zip. When it has exactly one folder (`KiCad/KiCad.app`), the app is installed in that folder of `/Applications` (`/Applications/KiCad/KiCad.app`), and `uninstall.remove` names that path; without a folder it goes to `/Applications/<App>.app`. A `pkg` is installed whole by macOS's installer; the recipe check finds the app in the expanded package by its bundle ID. When no `*.app` folder in the package has that bundle ID, a component's payload that is itself the bundle (`<component>.pkg/Payload/Contents/Info.plist`, as some vendors build it) counts as the app, and its install location comes from the component's `PackageInfo` (only `/Applications/<App>.app` or `/Applications/<folder>/<App>.app`). The checks of bundle ID, Team ID and notarisation are the same either way.
+
 A recipe is **data, never code**: there is no shell in it and every field has a fixed shape. `tools/recipe.ts` checks this and refuses unknown fields, paths with wildcards or `..`, removal outside `/Applications`, `/Library` or `~/Library`, and any `version_from` that is not one of the fixed types.
 
 ### How the latest version is found
@@ -74,13 +76,15 @@ A recipe is **data, never code**: there is no shell in it and every field has a 
 
 | Type | Fields | Where the version comes from | Read | Used by |
 | --- | --- | --- | --- | --- |
-| `github` | `repo`, and `asset`: the file's name with a `*` where the version goes (`Rectangle*.dmg`), or a fixed name (`Stats.dmg`) | The latest GitHub release, from where `https://github.com/<repo>/releases/latest` redirects to: the tag, without a leading `v`. The download is `https://github.com/<repo>/releases/download/<tag>/<asset>` with the version in its `*`. One HEAD request, not GitHub's API (60 requests per hour per address without a login). A release is not offered before GitHub serves that file | On the Mac | MunkiAdmin, Rectangle |
-| `sparkle` | `feed`: the appcast URL, optionally `version`: `shortVersionString` (default) or `version` | The first item of the vendor's Sparkle appcast. Without `install.download` it also gives the download. With a fixed `install.download` it only gives the version, and `version: version` then reads `sparkle:version` for a vendor whose appcast names nothing else | On the Mac | iMazing Profile Editor; TeamViewer (fixed download, `version: version`) |
+| `github` | `repo`, and `asset`: the file's name with a `*` where the version goes (`Rectangle*.dmg`), or a fixed name (`Stats.dmg`); optionally `tag_prefix`: the fixed text before the version in every tag (`core@`, `macfuse-`) | The latest GitHub release, from where `https://github.com/<repo>/releases/latest` redirects to: the tag, without a leading `v`. The download is `https://github.com/<repo>/releases/download/<tag>/<asset>` with the version in its `*`. With `tag_prefix` the tag must start with exactly that text and the version is the tag without it (then without a leading `v`); such a tag may hold `@` inside the prefix, which GitHub may send as `%40` and which is `%40` in the download URL (see below). One HEAD request, not GitHub's API (60 requests per hour per address without a login). A release is not offered before GitHub serves that file | On the Mac | MunkiAdmin, Rectangle |
+| `sparkle` | `feed`: the appcast URL, optionally `version`: `shortVersionString` (default) or `version` | The first item of the vendor's Sparkle appcast. Without `install.download` it also gives the download, and the version from `sparkle:shortVersionString`, or with `version: version` from `sparkle:version` (then an item without it gives nothing). With a fixed `install.download` it only gives the version. `version: version` is for a vendor whose appcast names nothing else, or whose short version carries words or brackets (`1.60.1 (92169)`); `sparkle:version` is usually the build number, so such a recipe normally sets `version_key: CFBundleVersion` | On the Mac | iMazing Profile Editor; TeamViewer (fixed download, `version: version`) |
 | `json` | `url` of the vendor's JSON, the `version` path in it and optionally the `download` path | The vendor's JSON feed. With a `download` path the feed also gives the download; without it `install.download` is a fixed URL that always serves the latest version | On the Mac | 1Password, Claude (with `download`); Google Chrome (without) |
 | `redirect` | none; `install.download` is a fixed URL | The file name that the download URL redirects to, read with one HEAD request. One built-in rule, no pattern in the recipe: the first run of numbers joined by `.`, `_` or `-` in the last part of the final URL (`Sonos_90.0-82050.dmg` gives `90.0-82050`) | On the Mac | Sonos |
 | `extract` | none; `install.download` is a fixed URL | `versions.json`: the vendor publishes the version nowhere, so the CI of this repository reads it from the app itself and publishes it (see below) | Centrally, by this repository | Google Drive |
 | `page` | `url`: the vendor's page that names the current download, optionally `version`: where that page names the version; `install.download` is a **link pattern** | `versions.json`: the download link itself changes with every version and only a page of the vendor names it. The CI of this repository finds the link on that page and publishes the link and the version (see below) | Centrally, by this repository | (none yet) |
 | `download` | `install.download`: a fixed URL | Nowhere. The Mac can only watch the download for change (a HEAD request) | On the Mac | (none; a last resort) |
+
+**`tag_prefix`, exactly.** For a repository whose tags carry a fixed prefix (`core@13.5.0`, `macfuse-5.5.0`). The prefix is literal: a letter or digit, then letters, digits, `.`, `_`, `@`, `+` or `-`, at most 40 characters, never `..`. A reader on the Mac applies the same steps: in the tag from the redirect only `%40` is decoded to `@`, and any other `%` is refused; the tag must then match `^[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}$` without `..`, start with the prefix (case counts), and have something after it with no `@` in it; that rest without a leading `v` or `V` must be a valid version. Without `tag_prefix` nothing changes: a tag with `@` or `%` is refused as before.
 
 When a version is compared with what an installed app says, `.`, `_` and `-` count as the same separator, so `90.0-82050` from a file name equals the app's `90.0.82050`. For a recipe with a fixed `install.download`, a Mac that cannot get the version from the source falls back to watching the download for change with a HEAD request; it still does not download the app to look inside.
 
@@ -159,6 +163,8 @@ The importer drafts recipes from apps installed on a Mac. It only reads: nothing
 ```bash
 node tools/import-local.ts --labels <Installomator>/fragments/labels "/Applications/Some App.app"
 ```
+
+An app request or a bulk draft (`tools/draft.ts`, on a macOS runner) also reads the real download and a few things around it. When the app names its own Sparkle feed, the draft looks at the file the appcast's first item offers: a zip where the request has a dmg or pkg makes the recipe `format: zip` with the app found in that zip; a file that is no install format (`.tar.xz`, a delta, unknown) keeps the requested link as a fixed `install.download` with the appcast only for the version, when that link serves the latest version, and otherwise leaves `version_from` as `REVIEW`. A dmg with no app or package at its top is searched one folder down (`KiCad/KiCad.app`). For a GitHub source the report says when `releases/latest` redirects to another repository (it moved) and when the latest release has no file of the asset's name.
 
 Anything the sources do not settle is written as `REVIEW`, and the recipe check refuses `REVIEW` in any field, so a person has to decide it. At the top of each draft is a list of what to check. Always check these:
 

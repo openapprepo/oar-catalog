@@ -75,8 +75,7 @@ test("install.download is required or refused, depending on version_from", () =>
   refuse({ type: "extract" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "json", url: "https://x.example/j", version: "version" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "json", url: "https://x.example/j", version: "version", download: "url" }, true, /install\.download.*the feed gives the URL/);
-  // sparkle:version (usually a build number) only for a fixed download, never next to the appcast's own download.
-  refuse({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "version" }, false, /version_from\.version.*only with a fixed/);
+  // sparkle:version (usually a build number) is also allowed next to the appcast's own download (rule S); see below.
   refuse({ type: "sparkle", feed: "https://x.example/appcast.xml", version: "build" }, true, /version_from\.version/);
   // No pattern, URL or anything else in a redirect or catalog source: how the version is read is fixed code.
   refuse({ type: "redirect", pattern: "[0-9.]+" }, true, /version_from\.pattern.*unknown field/);
@@ -192,6 +191,70 @@ test("a draft never takes the Homebrew description: a person writes it in our ow
   const { recipe, review } = draftRecipe({ id: "y-app", name: "Y", vendor: "Y Inc.", bundleId: "com.y.app", team: "ABCDE12345", label: { names: ["yapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "yapp", cask });
   assert.equal(recipe.description, "REVIEW");
   assert.ok(review.some((r) => r.startsWith("description") && r.includes("own words")));
+});
+
+test("rule S: sparkle version: version also without a fixed download; other values stay refused", () => {
+  const r = structuredClone(good());
+  delete r.install.download;
+  r.version_key = "CFBundleVersion";
+  r.install.format = "zip";
+  r.install.version_from = { type: "sparkle", feed: "https://x.example/appcast.xml", version: "version" };
+  assert.ok(checkRecipe("x-app.yaml", r));
+  for (const version of ["build", "Version", "", 1, null, "version; rm -rf /"]) {
+    const bad = structuredClone(r) as Record<string, any>;
+    bad.install.version_from.version = version;
+    assert.throws(() => checkRecipe("x-app.yaml", bad), /install\.version_from\.version/, String(version));
+  }
+  // Without version (or with shortVersionString) nothing changed.
+  for (const vf of [{ type: "sparkle", feed: "https://x.example/appcast.xml" }, { type: "sparkle", feed: "https://x.example/appcast.xml", version: "shortVersionString" }]) {
+    const ok = structuredClone(r);
+    ok.install.version_from = vf as Recipe["install"]["version_from"];
+    assert.ok(checkRecipe("x-app.yaml", ok));
+  }
+});
+
+test("rule G: github tag_prefix is a short literal, never a path, an encoding or a pattern", () => {
+  const r = (tag_prefix: unknown) => {
+    const x = structuredClone(good()) as Record<string, any>;
+    delete x.install.download;
+    x.install.version_from = { type: "github", repo: "Kong/insomnia", asset: "Insomnia.Core-*.dmg", tag_prefix };
+    return x;
+  };
+  for (const p of ["core@", "macfuse-", "v", "release-", "Pkg_1.x+", "a".repeat(40)]) assert.ok(checkRecipe("x-app.yaml", r(p)), p);
+  for (const p of ["", "a/b", "core/", "/", "..", "a..b", "x..", "a%40", "%", "core @", " core@", "core@\n", "-x", "@core", ".x", "a".repeat(41), "a*", "a?", 1, null, ["core@"]]) {
+    assert.throws(() => checkRecipe("x-app.yaml", r(p)), /install\.version_from\.tag_prefix/, JSON.stringify(p));
+  }
+  // Only on github.
+  const s = structuredClone(good()) as Record<string, any>;
+  delete s.install.download;
+  s.install.version_from = { type: "sparkle", feed: "https://x.example/a.xml", tag_prefix: "v" };
+  assert.throws(() => checkRecipe("x-app.yaml", s), /tag_prefix.*unknown field/);
+});
+
+test("rule G: a tag with a prefix gives the version without it and a download with @ as %40", () => {
+  const at = (tail: string, repo = "Kong/insomnia") => `https://github.com/${repo}/releases/tag/${tail}`;
+  const insomnia = { url: "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.dmg", version: "13.5.0" };
+  // GitHub sends the "@" as it is; "%40" is accepted too.
+  assert.deepEqual(githubRelease(at("core@13.5.0"), "Kong/insomnia", "Insomnia.Core-*.dmg", "core@"), insomnia);
+  assert.deepEqual(githubRelease(at("core%4013.5.0"), "Kong/insomnia", "Insomnia.Core-*.dmg", "core@"), insomnia);
+  assert.deepEqual(githubRelease(at("core@v13.5.0"), "Kong/insomnia", "Insomnia.Core-*.dmg", "core@").version, "13.5.0");
+  assert.deepEqual(githubRelease(at("macfuse-5.5.0", "macfuse/macfuse"), "macfuse/macfuse", "macfuse-*.dmg", "macfuse-"), {
+    url: "https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg",
+    version: "5.5.0",
+  });
+  for (const tail of ["Core@13.5.0", "13.5.0", "v13.5.0", "core@", "core@v", "core@1@2", "core%2F13.5.0", "core%4013%2e5", "core%40", "core%2540", "core@../x", "core@1..2",
+    "core@13.5.0/x", "core@13.5.0?x=1", "core@13 5", "core@" + "1".repeat(100), "xcore@13.5.0"]) {
+    assert.throws(() => githubRelease(at(tail), "Kong/insomnia", "Insomnia.Core-*.dmg", "core@"), /GitHub/, tail);
+  }
+  // ".." over the prefix and the rest together.
+  assert.throws(() => githubRelease(at("a..1"), "Kong/insomnia", "A-*.dmg", "a."), /GitHub/);
+  // Another repository, or no release, as without a prefix.
+  assert.throws(() => githubRelease(at("core@13.5.0", "evil/insomnia"), "Kong/insomnia", "A-*.dmg", "core@"), /no published release/);
+  // A prefix the recipe check would refuse is refused here too.
+  for (const p of ["core/", "..", "a%", "c d", ""]) assert.throws(() => githubRelease(at("core@1.0"), "Kong/insomnia", "A-*.dmg", p), /tag prefix/, p);
+  // Without a prefix nothing changed: "@" and "%" in a tag are refused as before.
+  assert.throws(() => githubRelease(at("core@13.5.0"), "Kong/insomnia", "A-*.dmg"), /not a version/);
+  assert.throws(() => githubRelease(at("core%4013.5.0"), "Kong/insomnia", "A-*.dmg"), /not a version/);
 });
 
 test("recipe ids from app names", () => {

@@ -20,13 +20,18 @@ export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "red
 //   "download"             nothing known: the Mac can only watch the download for change.
 export type VersionFrom =
   | "download"
-  /** `asset`: the file of the release, with a "*" where the version goes ("Rectangle*.dmg") or a fixed name ("Stats.dmg"). */
-  | { type: "github"; repo: string; asset: string }
+  /**
+   * `asset`: the file of the release, with a "*" where the version goes ("Rectangle*.dmg") or a fixed name ("Stats.dmg").
+   * `tag_prefix`: for a repository whose tags carry a fixed prefix before the version ("core@13.5.0", "macfuse-5.5.0");
+   * the version is the tag without it (see githubRelease).
+   */
+  | { type: "github"; repo: string; asset: string; tag_prefix?: string }
   /**
    * Without install.download the appcast's first item also gives the download. With it the appcast only gives the
    * version and install.download is the fixed "latest" URL (TeamViewer: its appcast offers an update package, not the
-   * installer). `version` says which attribute holds the version: shortVersionString (the default) or, only with a fixed
-   * download, version, for a vendor whose appcast names nothing else (in Sparkle it is usually the build number).
+   * installer). `version` says which attribute holds the version: shortVersionString (the default) or version, for a
+   * vendor whose appcast names nothing else or whose shortVersionString carries words or brackets ("1.60.1 (92169)"); in
+   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion.
    */
   | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
   /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
@@ -202,18 +207,43 @@ export function findVersion(body: string, mark: string): string | null {
 export const githubAsset = (v: unknown): v is string => typeof v === "string" && /^(?=.{1,100}$)[A-Za-z0-9._-]*\*?[A-Za-z0-9._-]*$/.test(v) && v !== "." && v !== "..";
 
 /**
+ * The fixed text before the version in every tag of a GitHub repository, for version_from github: "core@" for tags
+ * like "core@13.5.0", "macfuse-" for "macfuse-5.5.0". Literal, never a pattern; never "/", "%", a space or "..".
+ */
+export const tagPrefix = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9._@+-]{0,39}$/.test(v) && !v.includes("..");
+
+/**
  * Version and download of the latest GitHub release, from where https://github.com/<repo>/releases/latest redirects to:
  * the same rule a reader on the Mac applies. Only a tag of the recipe's own repository, from a fixed
  * character set; the version is the tag without a leading "v"; the download is built from the tag and the asset name.
+ *
+ * With a tag prefix ("core@") the tag must start with exactly that text, and the version is the tag without it (and
+ * then without a leading "v"). Such a tag may hold "@", which GitHub sends as it is or as "%40": only "%40" is decoded,
+ * any other "%" is refused, and "@" may stand only inside the prefix. In the download URL the tag has "@" as "%40".
  */
-export function githubRelease(location: string, repo: string, asset: string): { url: string; version: string } {
+export function githubRelease(location: string, repo: string, asset: string, prefixOfTag?: string): { url: string; version: string } {
   const prefix = `https://github.com/${repo}/releases/tag/`;
   if (location.length > 300 || !location.toLowerCase().startsWith(prefix.toLowerCase())) throw new Error(`GitHub releases of ${repo}: no published release`);
+  if (prefixOfTag !== undefined) return prefixedRelease(location.slice(prefix.length), repo, asset, prefixOfTag);
   const tag = location.slice(prefix.length);
   if (!/^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(tag) || tag.includes("..")) throw new Error(`GitHub release of ${repo}: the tag ${tag.slice(0, 40)} is not a version`);
   const version = /^[vV]/.test(tag) ? tag.slice(1) : tag;
   if (!/^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/.test(version)) throw new Error(`GitHub release of ${repo}: the tag ${tag} is not a version`);
   return { url: `https://github.com/${repo}/releases/download/${tag}/${asset.replaceAll("*", version)}`, version };
+}
+
+function prefixedRelease(raw: string, repo: string, asset: string, prefixOfTag: string): { url: string; version: string } {
+  const notVersion = (why: string) => new Error(`GitHub release of ${repo}: the tag ${raw.slice(0, 40)} is not a version (${why})`);
+  if (!tagPrefix(prefixOfTag)) throw new Error(`GitHub release of ${repo}: the tag prefix is not allowed`);
+  const tag = raw.replaceAll("%40", "@");
+  if (tag.includes("%")) throw notVersion("only %40 may be encoded");
+  if (!/^[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}$/.test(tag) || tag.includes("..")) throw notVersion("characters");
+  if (!tag.startsWith(prefixOfTag)) throw notVersion(`it does not start with ${prefixOfTag}`);
+  const rest = tag.slice(prefixOfTag.length);
+  if (!rest || rest.includes("@")) throw notVersion("nothing, or an @, after the prefix");
+  const version = /^[vV]/.test(rest) ? rest.slice(1) : rest;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/.test(version)) throw notVersion("the version");
+  return { url: `https://github.com/${repo}/releases/download/${tag.replaceAll("@", "%40")}/${asset.replaceAll("*", version)}`, version };
 }
 
 /** The pattern with `version` in every "*"; null when that is not a link the pattern itself would accept. */
@@ -312,16 +342,16 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   else {
     if (!isObj(vf)) throw bad("install.version_from", VERSION_FROM_TYPES.join(" | "));
     if (vf.type === "github") {
-      only(vf, "install.version_from.", ["type", "repo", "asset"]);
+      only(vf, "install.version_from.", ["type", "repo", "asset", "tag_prefix"]);
       if (!str(vf.repo, REPO_RE)) throw bad("install.version_from.repo", "owner/name");
       if (!githubAsset(vf.asset)) throw bad("install.version_from.asset", 'the file name, with a "*" where the version goes');
+      if (vf.tag_prefix !== undefined && !tagPrefix(vf.tag_prefix)) throw bad("install.version_from.tag_prefix", "the literal text before the version in the tag, such as core@ or macfuse-: letters, digits and . _ @ + -, at most 40, no ..");
       fixed = false;
     } else if (vf.type === "sparkle") {
       only(vf, "install.version_from.", ["type", "feed", "version"]);
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
-      if (vf.version === "version" && !fixed) throw bad("install.version_from.version", "version only with a fixed install.download; the appcast's download goes with its shortVersionString");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", ["type", "url", "version", "download"]);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
