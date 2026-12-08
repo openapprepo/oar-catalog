@@ -1,6 +1,8 @@
 // The recipe format (see README.md). A recipe is data only: every field has a
 // fixed shape, unknown fields are refused, and nothing in it is ever run. checkRecipe() is the one place that decides
 // whether a recipe file is acceptable; build.ts, the importer and the tests all use it.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
@@ -66,6 +68,8 @@ export interface Recipe {
   category: (typeof CATEGORIES)[number];
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
   min_macos?: string;
+  /** Informative data only: no reader acts on it, and the OAR Agent ignores it from the version that knows the field. Free contents, at most 2000 characters as JSON. */
+  info?: Record<string, unknown>;
   updates?: { by: "vendor"; reason: string };
   install: {
     format: (typeof FORMATS)[number];
@@ -295,12 +299,70 @@ export function sameVersion(a: string, b: string): boolean {
   return parts(a) === parts(b);
 }
 
+/** Every field the recipe format knows, per place. checkRecipe() refuses any other. */
+export const RECIPE_FIELDS = {
+  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  updates: ["by", "reason"],
+  install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates"],
+  version_from: {
+    github: ["type", "repo", "asset", "tag_prefix"],
+    sparkle: ["type", "feed", "version"],
+    json: ["type", "url", "version", "download"],
+    electron: ["type", "feed", "asset"],
+    redirect: ["type"],
+    extract: ["type"],
+    page: ["type", "url", "version"],
+  },
+  uninstall: ["quit", "remove", "launchd", "pkgutil", "remove_user_data"],
+  sources: ["installomator", "homebrew"],
+} as const;
+
+/**
+ * The fields the current OAR Agent version knows (agent-fields.json at the root), in the same shape as RECIPE_FIELDS.
+ * A Mac skips a recipe with a field or a version_from type it does not know, so a recipe may only use what is listed
+ * here. The order is: an OAR Agent version that reads the field, then the field in agent-fields.json, then recipes.
+ * The string form `version_from: download` is known to every release and is not listed.
+ */
+export interface AgentFields {
+  agent_version: string;
+  top: string[];
+  updates: string[];
+  install: string[];
+  version_from: Record<string, string[]>;
+  uninstall: string[];
+  sources: string[];
+}
+
+/** What the recipe format itself knows, as AgentFields: for tests of the format apart from any release. */
+export const ALL_FIELDS: AgentFields = {
+  agent_version: "format",
+  ...Object.fromEntries(Object.entries(RECIPE_FIELDS).map(([k, v]) => [k, Array.isArray(v) ? [...v] : Object.fromEntries(Object.entries(v).map(([t, f]) => [t, [...(f as readonly string[])]]))])),
+} as AgentFields;
+
+/** Reads agent-fields.json and checks its shape. */
+export function readAgentFields(file = resolve(import.meta.dirname, "../agent-fields.json")): AgentFields {
+  const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+  if (!isObj(raw) || typeof raw.agent_version !== "string" || !/^\d+\.\d+\.\d+$/.test(raw.agent_version)) throw new Error(`${file}: agent_version must be a version such as 0.5.0`);
+  for (const k of ["top", "updates", "install", "uninstall", "sources"]) if (!strings(raw[k])) throw new Error(`${file}: ${k} must be a list of field names`);
+  if (!isObj(raw.version_from) || !Object.values(raw.version_from).every(strings)) throw new Error(`${file}: version_from must map each type to its field names`);
+  const known = Object.keys(raw).filter((k) => !["agent_version", ...Object.keys(RECIPE_FIELDS)].includes(k));
+  if (known.length) throw new Error(`${file}: unknown key ${known[0]}`);
+  return raw as unknown as AgentFields;
+}
+
+let agentFields: AgentFields | undefined;
+/** agent-fields.json, read once. */
+export function AGENT_FIELDS(): AgentFields {
+  return (agentFields ??= readAgentFields());
+}
+
 export class RecipeError extends Error {}
 
 /** Throws a RecipeError naming the file and the field when the recipe does not fit; returns it otherwise. */
-export function checkRecipe(file: string, raw: unknown): Recipe {
+export function checkRecipe(file: string, raw: unknown, agent: AgentFields = AGENT_FIELDS()): Recipe {
   const bad = (field: string, why = "") => new RecipeError(`${file}: ${field}${why ? ` (${why})` : ""}`);
-  const only = (o: Record<string, unknown>, where: string, keys: string[]) => {
+  const only = (o: Record<string, unknown>, where: string, keys: readonly string[]) => {
     for (const k of Object.keys(o)) if (!keys.includes(k)) throw bad(`${where}${k}`, "unknown field");
   };
   const list = (v: unknown, field: string, ok: (x: unknown) => boolean, why: string) => {
@@ -323,7 +385,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     }
   };
   review(r, "");
-  only(r, "", ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"]);
+  only(r, "", RECIPE_FIELDS.top);
   if (!str(r.id, ID_RE) || `${r.id}.yaml` !== file) throw bad("id", "lowercase with hyphens, same as the file name");
   for (const f of ["name", "vendor"] as const) if (typeof r[f] !== "string" || !r[f] || (r[f] as string).length > 100) throw bad(f);
   if (!str(r.bundle_id, BUNDLE_RE)) throw bad("bundle_id");
@@ -333,15 +395,16 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
   if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
+  if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
   if (r.updates !== undefined) {
     if (!isObj(r.updates)) throw bad("updates");
-    only(r.updates, "updates.", ["by", "reason"]);
+    only(r.updates, "updates.", RECIPE_FIELDS.updates);
     if (r.updates.by !== "vendor" || typeof r.updates.reason !== "string" || !r.updates.reason) throw bad("updates", "by: vendor, with a reason");
   }
 
   if (!isObj(r.install)) throw bad("install");
   const i = r.install;
-  only(i, "install.", ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates"]);
+  only(i, "install.", RECIPE_FIELDS.install);
   if (!FORMATS.includes(i.format as Recipe["install"]["format"])) throw bad("install.format", FORMATS.join(" | "));
   if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
   if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy");
@@ -356,33 +419,33 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   else {
     if (!isObj(vf)) throw bad("install.version_from", VERSION_FROM_TYPES.join(" | "));
     if (vf.type === "github") {
-      only(vf, "install.version_from.", ["type", "repo", "asset", "tag_prefix"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.github);
       if (!str(vf.repo, REPO_RE)) throw bad("install.version_from.repo", "owner/name");
       if (!githubAsset(vf.asset)) throw bad("install.version_from.asset", 'the file name, with a "*" where the version goes');
       if (vf.tag_prefix !== undefined && !tagPrefix(vf.tag_prefix)) throw bad("install.version_from.tag_prefix", "the literal text before the version in the tag, such as core@ or macfuse-: letters, digits and . _ @ + -, at most 40, no ..");
       fixed = false;
     } else if (vf.type === "sparkle") {
-      only(vf, "install.version_from.", ["type", "feed", "version"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.sparkle);
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
     } else if (vf.type === "json") {
-      only(vf, "install.version_from.", ["type", "url", "version", "download"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
       fixed = vf.download === undefined;
     } else if (vf.type === "electron") {
-      only(vf, "install.version_from.", ["type", "feed", "asset"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.electron);
       if (!electronFeed(vf.feed)) throw bad("install.version_from.feed", "the https URL of the app's update file, ending in .yml, without a query or fragment");
       if (vf.asset !== undefined && (!githubAsset(vf.asset) || !(vf.asset as string).toLowerCase().endsWith(`.${i.format}`))) throw bad("install.version_from.asset", 'the file name in the update file\'s files list, with a "*" where the version goes, of the recipe\'s format');
       fixed = false;
     } else if (vf.type === "redirect" || vf.type === "extract") {
       // No fields: how a version is read from a file name, or by CI, is fixed code and never up to a recipe.
-      only(vf, "install.version_from.", ["type"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.redirect);
       fixed = true;
     } else if (vf.type === "page") {
       // Only where to look. How a link is found on the page is fixed code (findLink), never up to a recipe.
-      only(vf, "install.version_from.", ["type", "url", "version"]);
+      only(vf, "install.version_from.", RECIPE_FIELDS.version_from.page);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (vf.version !== undefined && !versionMark(vf.version)) throw bad("install.version_from.version", "the text around the version on the page, with one * where the version is, such as LightBurn-v*");
       fixed = false;
@@ -399,7 +462,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (r.uninstall !== undefined) {
     if (!isObj(r.uninstall)) throw bad("uninstall");
     const u = r.uninstall;
-    only(u, "uninstall.", ["quit", "remove", "launchd", "pkgutil", "remove_user_data"]);
+    only(u, "uninstall.", RECIPE_FIELDS.uninstall);
     list(u.quit, "uninstall.quit", (x) => str(x, BUNDLE_RE), "bundle IDs");
     list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
     list(u.launchd, "uninstall.launchd", (x) => str(x, LAUNCHD_RE), "launchd labels");
@@ -410,8 +473,25 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
   list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
   if (!isObj(r.sources)) throw bad("sources");
-  only(r.sources, "sources.", ["installomator", "homebrew"]);
+  only(r.sources, "sources.", RECIPE_FIELDS.sources);
   if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");
   if (r.sources.homebrew !== undefined && !str(r.sources.homebrew, HOMEBREW_RE)) throw bad("sources.homebrew");
+
+  // The format is fine; now only what the current OAR Agent version knows. A Mac skips a recipe with anything else.
+  const later = (field: string) => new RecipeError(`${file}: ${field} needs a newer OAR Agent first (agent-fields.json lists what OAR Agent ${agent.agent_version} knows); add it to agent-fields.json once an OAR Agent version reads it`);
+  const known = (o: Record<string, unknown>, where: string, keys: readonly string[]) => {
+    for (const k of Object.keys(o)) if (!keys.includes(k)) throw later(`${where}${k}`);
+  };
+  known(r, "", agent.top);
+  if (isObj(r.updates)) known(r.updates, "updates.", agent.updates);
+  known(i, "install.", agent.install);
+  if (isObj(vf)) {
+    const type = vf.type as string;
+    const fields = Object.hasOwn(agent.version_from, type) ? agent.version_from[type] : undefined;
+    if (!fields) throw later(`install.version_from.type ${type}`);
+    known(vf, "install.version_from.", fields);
+  }
+  if (isObj(r.uninstall)) known(r.uninstall, "uninstall.", agent.uninstall);
+  known(r.sources, "sources.", agent.sources);
   return r as unknown as Recipe;
 }

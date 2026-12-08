@@ -70,6 +70,16 @@ sources:                          # where the data came from; optional, to find 
 
 A recipe is **data, never code**: there is no shell in it and every field has a fixed shape. `tools/recipe.ts` checks this and refuses unknown fields, paths with wildcards or `..`, removal outside `/Applications`, `/Library` or `~/Library`, and any `version_from` that is not one of the fixed types.
 
+### New fields wait for the OAR Agent
+
+The OAR Agent reads every recipe as strictly as the check here: a Mac skips a recipe with a field or a `version_from` type it does not know. So a recipe may only use what the current OAR Agent version knows. [`agent-fields.json`](agent-fields.json) lists that per place (top level, `install`, each `version_from` type, `updates`, `uninstall`, `sources`), with `agent_version` naming that version. The recipe check refuses anything else with "needs a newer OAR Agent first". The order is always:
+
+1. An OAR Agent version that reads the new field is out.
+2. The field is added to `agent-fields.json`, with `agent_version` set to that version. The test "agent-fields.json for 0.5.0" in `tools/agent-fields.test.ts` and the next paragraph name what is held back; update both in the same change.
+3. Recipes use the field.
+
+Right now (`agent_version` 0.5.0) that holds back the `electron` type and `github`'s `tag_prefix`: the format below describes them, but no recipe can use them yet. Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. `info` itself also waits for the OAR Agent version that ignores it.
+
 ### How the latest version is found
 
 `version_from` is one of eight types. Each type is a small piece of code, reviewed once, never per recipe: a recipe only fills in the fields. The principle behind them: **a client Mac never downloads an app only to learn its version.** So a recipe names the smallest source that says the version. The recipe check here uses it to test the recipe and a client on a Mac uses it to see whether there is something new.
