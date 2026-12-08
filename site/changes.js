@@ -75,8 +75,9 @@ async function load() {
 
 // The last successful run of the publish workflow on main, which reads the versions (tools/versions.ts). Asked of the
 // GitHub API by the browser, because Pages is only deployed when versions.json changes: a time written into the page
-// would go stale. Pull-request runs do not count: they check, but publish nothing.
-const RUNS = "https://api.github.com/repos/openapprepo/oar-catalog/actions/workflows/publish.yml/runs?branch=main&status=success&exclude_pull_requests=true&per_page=20";
+// would go stale. Pull-request runs do not count: they check, but publish nothing. Not filtered with status=success:
+// GitHub leaves recent runs out of that filter for a while, so the newest runs are asked for and checked here.
+const RUNS = "https://api.github.com/repos/openapprepo/oar-catalog/actions/workflows/publish.yml/runs?branch=main&exclude_pull_requests=true&per_page=30";
 const EVENT = { schedule: "scheduled", push: "after a merge", workflow_dispatch: "started by hand" };
 
 async function lastRun() {
