@@ -1,8 +1,9 @@
 // Step 2 of the CI pipeline: checks recipes against the real downloads, on a throwaway macOS runner.
 //
 // For every recipe given:
-//   1. resolve the latest version and download URL through version_from (download, github, json, sparkle, redirect, page,
-//      catalog), the same way a reader on a Mac does;
+//   1. resolve the latest version and download URL through version_from (download, github, json, sparkle, electron,
+//      redirect, page, extract), the same way a reader on a Mac does; with electron the download must have the SHA-512
+//      the update file names;
 //   2. download it from the vendor and compute the SHA-256;
 //   3. open it (dmg, zip, pkg) and check the app: bundle ID, version, Developer ID signature with the recipe's Team ID,
 //      and notarisation by Apple;
@@ -107,7 +108,7 @@ async function finalUrl(url: string): Promise<string> {
 }
 
 /** The latest version (when the source says it) and download URL, from version_from. */
-export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null }> {
+export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null; sha512?: string }> {
   const vf = r.install.version_from;
   if (vf === "download") return { url: r.install.download!, version: null };
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
@@ -126,6 +127,11 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
     const location = res.headers.get("location");
     if (res.status < 300 || res.status > 399 || !location) throw new Error(`GitHub releases of ${vf.repo}: HTTP ${res.status}`);
     return githubRelease(location, vf.repo, vf.asset, vf.tag_prefix);
+  }
+  if (vf.type === "electron") {
+    const res = await fetch(vf.feed, { headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`update file: HTTP ${res.status}`);
+    return parseElectron(await res.text(), vf.feed, r.install.format);
   }
   if (vf.type === "json") {
     const res = await fetch(vf.url);
@@ -163,6 +169,49 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
 
 /** A version as the Mac accepts one from a feed ; the same set as versions.json. */
 const FEED_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
+/** A file name an update file may name; the same on the Mac (Feeds.electronNameShape). */
+const ELECTRON_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._+ -]*$/;
+
+/**
+ * Version, download and SHA-512 from an electron-builder update file (latest-mac.yml): the top-level `version`, `path`
+ * and `sha512` lines, read line by line, not as YAML. A key is a line that starts with it, a value is the rest of that
+ * line, trimmed, and in single or double quotes only when it starts and ends with the same one (and holds no other).
+ * Each of the three must be there exactly once and is then checked strictly: a version from the fixed set, a bare file
+ * name with the recipe's format as its extension, and a SHA-512 of 64 bytes in base64. The download is that file name in
+ * the update file's own folder, so the feed can never point at another server. The Mac reads it by the same rules
+ * (Feeds.electron in AppToDate).
+ */
+export function parseElectron(text: string, feed: string, format: string): { url: string; version: string; sha512: string } {
+  const found = new Map<string, string>();
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    const colon = line.indexOf(":");
+    if (colon < 0) continue;
+    const key = line.slice(0, colon);
+    if (key !== "version" && key !== "path" && key !== "sha512") continue;
+    if (found.has(key)) throw new Error(`update file: ${key} twice`);
+    let value = line.slice(colon + 1).trim();
+    const q = value[0];
+    if (q === "'" || q === '"') {
+      if (value.length < 2 || !value.endsWith(q)) throw new Error(`update file: ${key} is not quoted properly`);
+      value = value.slice(1, -1);
+      if (value.includes(q)) throw new Error(`update file: ${key} is not quoted properly`);
+    }
+    found.set(key, value);
+  }
+  const version = found.get("version");
+  if (version === undefined || !FEED_VERSION_RE.test(version)) throw new Error("update file: no valid version");
+  const name = found.get("path");
+  if (name === undefined || name.length > 200 || !ELECTRON_NAME_RE.test(name) || name.includes("..")) throw new Error("update file: no valid file name in path");
+  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";
+  if (ext !== format) throw new Error(`update file: ${name} is not a ${format}`);
+  const sha512 = found.get("sha512");
+  if (sha512 === undefined || !/^[A-Za-z0-9+/]{86}==$/.test(sha512) || Buffer.from(sha512, "base64").length !== 64) throw new Error("update file: no valid sha512");
+  const u = new URL(feed);
+  const folder = u.pathname.slice(0, u.pathname.lastIndexOf("/") + 1);
+  const url = `https://${u.host}${folder}${encodeURIComponent(name).replace(/%2B/g, "+")}`;
+  if (new URL(url).host !== u.host) throw new Error("update file: no download link");
+  return { url, version, sha512 };
+}
 
 /**
  * Download URL and version of the first item in a Sparkle appcast. Values are read as XML says them: an attribute in
@@ -226,20 +275,22 @@ export function xmlText(s: string): string {
   });
 }
 
-export async function download(url: string, to: string): Promise<{ sha256: string; size: number; finalUrl: string }> {
+export async function download(url: string, to: string): Promise<{ sha256: string; sha512: string; size: number; finalUrl: string }> {
   const res = await fetch(url, { headers: { "User-Agent": "oar-catalog-verify" } });
   if (!res.ok || !res.body) throw new Error(`download: HTTP ${res.status}`);
   if (!res.url.startsWith("https://")) throw new Error(`download redirected to a non-https URL`);
   const hash = createHash("sha256");
+  const hash512 = createHash("sha512");
   let size = 0;
   const counted = Readable.fromWeb(res.body as import("node:stream/web").ReadableStream).map((chunk: Buffer) => {
     size += chunk.length;
     if (size > MAX_DOWNLOAD) throw new Error("download larger than 2 GB");
     hash.update(chunk);
+    hash512.update(chunk);
     return chunk;
   });
   await pipeline(counted, createWriteStream(to));
-  return { sha256: hash.digest("hex"), size, finalUrl: res.url };
+  return { sha256: hash.digest("hex"), sha512: hash512.digest("base64"), size, finalUrl: res.url };
 }
 
 interface Signed {
@@ -513,10 +564,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
 
-    const { url, version } = await resolveDownload(r, o.link);
+    const { url, version, sha512 } = await resolveDownload(r, o.link);
     res.version = version;
     const file = join(work, `download.${r.install.format}`);
     const d = await download(url, file);
+    // The update file named the download by its SHA-512: a Mac refuses any other file, so the check does too.
+    if (sha512 !== undefined && d.sha512 !== sha512) throw new Error("the download is not the file the update file names (its SHA-512 differs)");
     res.url = d.finalUrl;
     res.sha256 = d.sha256;
     res.size = d.size;

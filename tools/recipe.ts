@@ -6,11 +6,12 @@ export const CATEGORIES = ["browsers", "communication", "development", "design",
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
-export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "redirect", "extract", "page"] as const;
+export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "electron", "redirect", "extract", "page"] as const;
 
 // How the latest version is found. A client Mac never downloads an app only to learn its version, so every type but
 // "download" names a source that is much smaller than the app:
-//   github, sparkle, json  the vendor's own feed, read on the Mac;
+//   github, sparkle, json, electron  the vendor's own feed, read on the Mac (electron: the update file
+//                          electron-builder writes, such as latest-mac.yml, with the download's SHA-512);
 //   redirect               the file name the fixed download URL redirects to (versionInFileName), read on the Mac;
 //   extract                no such source exists: this repository's CI reads the version from the app itself and
 //                          publishes it in versions.json (tools/versions.ts);
@@ -36,6 +37,12 @@ export type VersionFrom =
   | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
   /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
   | { type: "json"; url: string; version: string; download?: string }
+  /**
+   * `feed` is the app's electron-builder update file (latest-mac.yml or a renamed one): it names the version, the file
+   * next to it and that file's SHA-512, which the download must have (parseElectron in tools/verify.ts). The update file
+   * gives the download, so the recipe has no install.download.
+   */
+  | { type: "electron"; feed: string }
   | { type: "redirect" }
   | { type: "extract" }
   /**
@@ -107,6 +114,11 @@ const httpsUrl = (v: unknown): v is string => {
   } catch {
     return false;
   }
+};
+/** An electron-builder update file: an https URL of a .yml, without a query or fragment. The same rule on the Mac. */
+export const electronFeed = (v: unknown): v is string => {
+  if (!httpsUrl(v) || /[?#]/.test(v)) return false;
+  return new URL(v).pathname.endsWith(".yml");
 };
 /** What one "*" of a link pattern stands for: part of one path segment, never a "/" and never a whole "." or "..". */
 const STAR = "[A-Za-z0-9._+-]{1,100}";
@@ -357,6 +369,10 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
       fixed = vf.download === undefined;
+    } else if (vf.type === "electron") {
+      only(vf, "install.version_from.", ["type", "feed"]);
+      if (!electronFeed(vf.feed)) throw bad("install.version_from.feed", "the https URL of the app's update file, ending in .yml, without a query or fragment");
+      fixed = false;
     } else if (vf.type === "redirect" || vf.type === "extract") {
       // No fields: how a version is read from a file name, or by CI, is fixed code and never up to a recipe.
       only(vf, "install.version_from.", ["type"]);
