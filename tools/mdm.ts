@@ -19,7 +19,7 @@
 //   node tools/mdm.ts check                    checks every file in mdm/ and lists what is pending
 // The facts themselves are made by tools/verify.ts --mdm <dir>, which downloads and checks each app first.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkRecipe, type Recipe } from "./recipe.ts";
@@ -570,10 +570,9 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     requirementFrom = "catalog";
   }
   const contents = join(app, "Contents");
-  const rel = (p: string) => relative(app, p);
 
   // Helpers that may need a permission of their own: privileged helpers (SMJobBless), login item apps, and the
-  // programs of the app's own launchd property lists.
+  // programs of launchd property lists.
   const helpers: Helper[] = [];
   const addHelper = (path: string, shown: string) => {
     const s = signing(path);
@@ -587,43 +586,90 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     const isBundle = existsSync(join(path, "Contents/Info.plist"));
     helpers.push({ path: shown, identifier_type: isBundle ? "bundleID" : "path", identifier: s.identifier, team_id: s.team, designated_requirement: s.requirement });
   };
-  for (const f of dirs(join(contents, "Library/LaunchServices"), "")) if (statSync(f).isFile()) addHelper(f, rel(f));
-  for (const a of dirs(join(contents, "Library/LoginItems"), ".app")) addHelper(a, rel(a));
-
-  const inBundle = (p: string): string | null => {
-    const full = p.startsWith("/") ? null : join(app, p);
-    return full && existsSync(full) ? full : null;
-  };
   const background: BackgroundItem[] = [];
-  for (const [d, kind] of [["Library/LaunchAgents", "agent"], ["Library/LaunchDaemons", "daemon"]] as const) {
-    for (const f of dirs(join(contents, d), ".plist")) {
-      const it = launchdItem(f, kind, "app", inBundle);
-      if (it) background.push(it);
-      if (it?.program && inBundle(it.program)) addHelper(inBundle(it.program)!, it.program);
+  const addItem = (it: BackgroundItem) => {
+    if (!background.some((b) => (it.label && b.label === it.label) || (!it.label && it.bundle_id && b.bundle_id === it.bundle_id))) background.push(it);
+  };
+  const system_extensions: SystemExtension[] = [];
+  const kernel_extensions: { bundle_id: string; team_id: string }[] = [];
+  const addKexts = (dir: string) => {
+    for (const k of dirs(dir, ".kext")) {
+      const info = readPlist(join(k, "Contents/Info.plist"));
+      const s = signing(k);
+      const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : null;
+      if (bid && BUNDLE_RE.test(bid) && s.team && !kernel_extensions.some((e) => e.bundle_id === bid)) kernel_extensions.push({ bundle_id: bid, team_id: s.team });
     }
-  }
-  for (const a of dirs(join(contents, "Library/LoginItems"), ".app")) {
-    const info = readPlist(join(a, "Contents/Info.plist"));
-    const s = signing(a);
-    const bid = typeof info?.CFBundleIdentifier === "string" && BUNDLE_RE.test(info.CFBundleIdentifier) ? info.CFBundleIdentifier : null;
-    if (bid) background.push({ kind: "login_item", label: bid, bundle_id: bid, program: rel(a), ...(s.team ? { team_id: s.team } : {}), found_in: "app" });
-  }
-  // A pkg puts launchd property lists in /Library itself; the payload holds them as files.
-  if (o.payload) {
-    const inPayload = (p: string): string | null => {
-      if (!p.startsWith("/")) return null;
-      for (const root of payloadRoots(o.payload!)) if (existsSync(join(root, p))) return join(root, p);
-      return null;
+  };
+  const declared = new Set<string>();
+
+  const roots = o.payload ? payloadRoots(o.payload) : [];
+  // Where a file of the payload ends up: its path below the payload root, from "/".
+  const installedPath = (file: string): string => {
+    const root = roots.find((r) => file.startsWith(r + "/"));
+    return root ? `/${relative(root, file)}` : file;
+  };
+  const inPayload = (p: string): string | null => {
+    if (!p.startsWith("/")) return null;
+    for (const root of roots) if (existsSync(join(root, p))) return join(root, p);
+    return null;
+  };
+
+  /**
+   * One bundle: the app itself, or for a pkg every other app the package installs (Karabiner-Elements puts its
+   * driver extension in a separate manager app). `show` turns a file into the path an admin sees.
+   */
+  const scanBundle = (bundle: string, foundIn: BackgroundItem["found_in"], show: (f: string) => string) => {
+    const c = join(bundle, "Contents");
+    const resolve = (p: string): string | null => {
+      if (p.startsWith("/")) return inPayload(p);
+      const full = join(bundle, p);
+      return existsSync(full) ? full : null;
     };
-    for (const root of payloadRoots(o.payload)) {
+    for (const f of dirs(join(c, "Library/LaunchServices"), "")) if (statSync(f).isFile()) addHelper(f, show(f));
+    for (const [d, kind] of [["Library/LaunchAgents", "agent"], ["Library/LaunchDaemons", "daemon"]] as const) {
+      for (const f of dirs(join(c, d), ".plist")) {
+        const it = launchdItem(f, kind, foundIn, resolve);
+        if (it) addItem(it);
+        const prog = it?.program ? resolve(it.program) : null;
+        if (prog) addHelper(prog, show(prog));
+      }
+    }
+    for (const a of dirs(join(c, "Library/LoginItems"), ".app")) {
+      addHelper(a, show(a));
+      const info = readPlist(join(a, "Contents/Info.plist"));
+      const s = signing(a);
+      const bid = typeof info?.CFBundleIdentifier === "string" && BUNDLE_RE.test(info.CFBundleIdentifier) ? info.CFBundleIdentifier : null;
+      if (bid) addItem({ kind: "login_item", label: bid, bundle_id: bid, program: show(a), ...(s.team ? { team_id: s.team } : {}), found_in: foundIn });
+      for (const p of declaredPrivacy(Object.keys(info ?? {}))) declared.add(p);
+    }
+    for (const x of dirs(join(c, "Library/SystemExtensions"), ".systemextension")) {
+      const info = readPlist(join(x, "Contents/Info.plist"));
+      const s = signing(x);
+      const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : s.identifier;
+      if (!bid || !BUNDLE_RE.test(bid) || !s.team || system_extensions.some((e) => e.bundle_id === bid)) continue;
+      system_extensions.push({ bundle_id: bid, team_id: s.team, types: extensionTypes(entitlements(x), info) });
+    }
+    addKexts(join(c, "Library/Extensions"));
+  };
+
+  scanBundle(app, "app", (f) => relative(app, f));
+  if (o.payload) {
+    const own = realpathSync(app);
+    for (const b of roots.flatMap((r) => bundlesIn(r))) {
+      if (realpathSync(b) !== own) scanBundle(b, "package", installedPath);
+    }
+    // A pkg also puts launchd property lists, helpers and kexts in /Library itself.
+    for (const root of roots) {
       for (const [d, kind] of [["Library/LaunchAgents", "agent"], ["Library/LaunchDaemons", "daemon"]] as const) {
         for (const f of dirs(join(root, d), ".plist")) {
           const it = launchdItem(f, kind, "package", inPayload);
-          if (it && !background.some((b) => b.label && b.label === it.label)) background.push(it);
-          if (it?.program && inPayload(it.program)) addHelper(inPayload(it.program)!, it.program);
+          if (it) addItem(it);
+          const prog = it?.program ? inPayload(it.program) : null;
+          if (prog) addHelper(prog, installedPath(prog));
         }
       }
-      for (const f of dirs(join(root, "Library/PrivilegedHelperTools"), "")) if (statSync(f).isFile()) addHelper(f, `/Library/PrivilegedHelperTools/${basename(f)}`);
+      for (const f of dirs(join(root, "Library/PrivilegedHelperTools"), "")) if (statSync(f).isFile()) addHelper(f, installedPath(f));
+      addKexts(join(root, "Library/Extensions"));
     }
   }
   // Labels the reviewed recipe removes on uninstall, which neither the bundle nor the payload shows: a package's
@@ -632,26 +678,8 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     if (!background.some((b) => b.label === label || b.bundle_id === label) && LABEL_RE.test(label)) background.push({ kind: "unknown", label, found_in: "recipe" });
   }
 
-  const system_extensions: SystemExtension[] = [];
-  for (const x of dirs(join(contents, "Library/SystemExtensions"), ".systemextension")) {
-    const info = readPlist(join(x, "Contents/Info.plist"));
-    const s = signing(x);
-    const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : s.identifier;
-    if (!bid || !BUNDLE_RE.test(bid) || !s.team) continue;
-    system_extensions.push({ bundle_id: bid, team_id: s.team, types: extensionTypes(entitlements(x), info) });
-  }
-  const kernel_extensions: { bundle_id: string; team_id: string }[] = [];
-  const kextDirs = [join(contents, "Library/Extensions"), ...(o.payload ? payloadRoots(o.payload).map((p) => join(p, "Library/Extensions")) : [])];
-  for (const k of kextDirs.flatMap((d) => dirs(d, ".kext"))) {
-    const info = readPlist(join(k, "Contents/Info.plist"));
-    const s = signing(k);
-    const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : null;
-    if (bid && BUNDLE_RE.test(bid) && s.team && !kernel_extensions.some((e) => e.bundle_id === bid)) kernel_extensions.push({ bundle_id: bid, team_id: s.team });
-  }
-
   const info = readPlist(join(contents, "Info.plist")) ?? {};
-  const declared = new Set(declaredPrivacy(Object.keys(info)));
-  for (const h of dirs(join(contents, "Library/LoginItems"), ".app")) for (const p of declaredPrivacy(Object.keys(readPlist(join(h, "Contents/Info.plist")) ?? {}))) declared.add(p);
+  for (const p of declaredPrivacy(Object.keys(info))) declared.add(p);
 
   return {
     id: r.id,
@@ -666,6 +694,19 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     notifications: postsNotifications(app, info),
     advice: [],
   };
+}
+
+/** Every .app a payload holds, also hidden ones and ones deep in /Library, but not apps inside another bundle. */
+function bundlesIn(root: string, depth = 8): string[] {
+  if (depth < 0 || !existsSync(root)) return [];
+  const out: string[] = [];
+  for (const e of readdirSync(root, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const p = join(root, e.name);
+    if (e.name.endsWith(".app")) out.push(p);
+    else if (!/\.(framework|bundle|plugin|kext|systemextension|xpc|appex)$/.test(e.name)) out.push(...bundlesIn(p, depth - 1));
+  }
+  return out.sort();
 }
 
 /** The folders of an expanded package that stand for "/": each component package's Payload. */
