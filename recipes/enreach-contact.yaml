@@ -7,10 +7,11 @@ homepage: https://desktop.enreach.com/
 description: Desktop client for Enreach business telephony, with calling, click-to-dial, voicemail and call queues, plus an AI assistant for calls.
 category: communication
 install:
-  format: pkg
-  download: https://download.contact.enreach.com/EnreachContact-arm64.pkg
+  format: zip
+  app: Enreach Contact.app
   version_from:
-    type: extract
+    type: electron
+    feed: https://download.contact.enreach.com/EnreachContact-arm64-mac.yml
   blocking:
     - com.enreach.contact
 uninstall:
