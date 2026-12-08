@@ -49,6 +49,9 @@ const MAX_INPUT = 2 * 1024 * 1024;
 export const MAX_VERSIONS_BYTES = 2 * 1024 * 1024;
 /** A vendor's page is read up to this size, and no further. */
 const MAX_PAGE = 2 * 1024 * 1024;
+/** How often a HEAD or a page read is tried again after a network-level failure, and how long it waits first. */
+const NET_RETRIES = 2;
+const NET_RETRY_DELAY = 3_000;
 
 const ENTRY_KEYS = ["id", "version", "download", "size", "last_modified", "sha256"] as const;
 const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
@@ -177,6 +180,57 @@ export function validEntries(list: unknown, recipes: Recipe[], warn: Warn, from:
   return [...out.values()];
 }
 
+/**
+ * A failure below HTTP: no connection, a reset, DNS, TLS, a timeout or a body cut off halfway. Another try may not hit
+ * it, for instance because a mirror redirector hands out another mirror. Everything else that head and page throw (an
+ * HTTP status, a non-https hop, a missing header) is a fact about the answer and is never tried again.
+ */
+class NetworkError extends Error {}
+
+function netError(e: unknown, url: string): Error {
+  const err = e as Error & { cause?: { code?: unknown; message?: unknown } };
+  let host = "?";
+  try {
+    host = new URL(url).host;
+  } catch {}
+  if (err?.name === "TimeoutError") return new NetworkError(`no answer in time from ${host}`);
+  if (err instanceof TypeError && (err.message === "fetch failed" || err.message === "terminated")) {
+    const c = err.cause;
+    const why = typeof c?.code === "string" ? c.code : typeof c?.message === "string" ? c.message : "";
+    return new NetworkError(`${err.message} (${why ? `${why.slice(0, 80)} at ` : ""}${host})`);
+  }
+  return err instanceof Error ? err : new Error(String(e));
+}
+
+/** fetchFn, with a network-level failure turned into a NetworkError that names the cause and the host. */
+async function send(fetchFn: typeof fetch, url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetchFn(url, init);
+  } catch (e) {
+    throw netError(e, url);
+  }
+}
+
+export interface RetryOptions {
+  retries?: number;
+  /** Waits before the next try; injected so the tests do not sleep. */
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/** Runs `f` again from the start after a NetworkError, at most `retries` times, waiting a little longer each time. */
+async function retrying<T>(f: () => Promise<T>, o: RetryOptions): Promise<T> {
+  const retries = o.retries ?? NET_RETRIES;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await f();
+    } catch (e) {
+      if (!(e instanceof NetworkError) || attempt >= retries) throw e;
+      await sleep(NET_RETRY_DELAY * (attempt + 1));
+    }
+  }
+}
+
 export interface Head {
   /** Where the URL ends up after its redirects. */
   finalUrl: string;
@@ -192,12 +246,16 @@ export interface Head {
  * otherwise answer with the size of a compressed copy, which is not the size of the file and differs per client. A Mac
  * that compares with an entry has to ask the same way. `fetch` is injected so the tests need no network.
  */
-export async function head(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number } = {}): Promise<Head> {
+export async function head(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number } & RetryOptions = {}): Promise<Head> {
+  return retrying(() => headOnce(url, o), o);
+}
+
+async function headOnce(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number }): Promise<Head> {
   const fetchFn = o.fetch ?? fetch;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
     if (!cur.startsWith("https://")) throw new Error(hop ? "HEAD redirected to a non-https URL" : "HEAD: not an https URL");
-    const res = await fetchFn(cur, { method: "HEAD", redirect: "manual", headers: { "User-Agent": o.userAgent ?? USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+    const res = await send(fetchFn, cur, { method: "HEAD", redirect: "manual", headers: { "User-Agent": o.userAgent ?? USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
     if (res.status >= 300 && res.status < 400) {
       const to = res.headers.get("location");
       if (!to) throw new Error(`HEAD: HTTP ${res.status} without a Location`);
@@ -270,12 +328,16 @@ export type LinkFn = (r: Recipe) => Promise<string>;
  * reading at MAX_PAGE. With `stopAt`, a redirect to a URL it accepts ends there, without fetching that URL: then
  * finalUrl is that URL and the body is empty. `fetch` is injected so the tests need no network.
  */
-export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean } = {}): Promise<{ finalUrl: string; body: string }> {
+export async function page(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean } & RetryOptions = {}): Promise<{ finalUrl: string; body: string }> {
+  return retrying(() => pageOnce(url, o), o);
+}
+
+async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number; stopAt?: (url: string) => boolean }): Promise<{ finalUrl: string; body: string }> {
   const fetchFn = o.fetch ?? fetch;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
     if (!cur.startsWith("https://")) throw new Error(hop ? "page: redirected to a non-https URL" : "page: not an https URL");
-    const res = await fetchFn(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+    const res = await send(fetchFn, cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
     if (res.status >= 300 && res.status < 400) {
       const to = res.headers.get("location");
       await res.body?.cancel();
@@ -287,10 +349,14 @@ export async function page(url: string, o: { fetch?: typeof fetch; timeout?: num
     if (!res.ok) throw new Error(`page: HTTP ${res.status}`);
     const chunks: Uint8Array[] = [];
     let size = 0;
-    for await (const chunk of res.body ?? []) {
-      size += chunk.length;
-      if (size > MAX_PAGE) throw new Error(`page: larger than ${MAX_PAGE / (1024 * 1024)} MB`);
-      chunks.push(chunk);
+    try {
+      for await (const chunk of res.body ?? []) {
+        size += chunk.length;
+        if (size > MAX_PAGE) throw new Error(`page: larger than ${MAX_PAGE / (1024 * 1024)} MB`);
+        chunks.push(chunk);
+      }
+    } catch (e) {
+      throw netError(e, cur);
     }
     return { finalUrl: cur, body: Buffer.concat(chunks).toString("utf8") };
   }

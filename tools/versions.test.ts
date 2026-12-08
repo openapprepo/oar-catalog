@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, plan, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -301,6 +301,74 @@ test("the commands run to the end: no ids give no entries, broken inputs give a 
   // Without a build there is nothing to assemble for, and a wrong command says how it is used.
   assert.throws(() => cli("assemble", "--dist", join(tmp, "nowhere")), /ENOENT/);
   assert.throws(() => cli("publish"), /usage: node tools\/versions\.ts plan/);
+});
+
+test("a HEAD or a page read is tried again after a network failure, and says what failed", async () => {
+  const reset = () => new TypeError("fetch failed", { cause: Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }) });
+  const ok = () => new Response(null, { status: 200, headers: { "content-length": "10", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } });
+  const waits: number[] = [];
+  const sleep = async (ms: number) => void waits.push(ms);
+
+  // Fails once at the mirror, then the redirector is asked again from the start and the HEAD works.
+  let calls: string[] = [];
+  let failed = false;
+  const flaky = (async (url: string) => {
+    calls.push(url);
+    if (url === "https://dl.x.example/latest") return new Response(null, { status: 302, headers: { location: "https://mirror.x.example/X.dmg" } });
+    if (!failed) {
+      failed = true;
+      throw reset();
+    }
+    return ok();
+  }) as typeof fetch;
+  assert.deepEqual(await head("https://dl.x.example/latest", { fetch: flaky, sleep }), { finalUrl: "https://mirror.x.example/X.dmg", size: 10, lastModified: "2026-12-02T16:26:06Z" });
+  assert.deepEqual(calls, ["https://dl.x.example/latest", "https://mirror.x.example/X.dmg", "https://dl.x.example/latest", "https://mirror.x.example/X.dmg"]);
+  assert.deepEqual(waits, [3000]);
+
+  // A failure that stays: three tries in all, and the message names the cause and the host.
+  calls = [];
+  waits.length = 0;
+  const down = (async (url: string) => {
+    calls.push(url);
+    throw reset();
+  }) as typeof fetch;
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: down, sleep }), /^Error: fetch failed \(ECONNRESET at dl\.x\.example\)$/);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(waits, [3000, 6000]);
+  calls = [];
+  await assert.rejects(page("https://www.x.example/download", { fetch: down, sleep, retries: 0 }), /fetch failed \(ECONNRESET at www\.x\.example\)/);
+  assert.equal(calls.length, 1);
+
+  // A timeout is a network failure too; a cause without a code still says where.
+  const slow = (async () => {
+    throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  }) as typeof fetch;
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: slow, sleep, retries: 0 }), /no answer in time from dl\.x\.example/);
+  const tls = (async () => {
+    throw new TypeError("fetch failed", { cause: new Error("certificate has expired") });
+  }) as typeof fetch;
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: tls, sleep, retries: 0 }), /fetch failed \(certificate has expired at dl\.x\.example\)/);
+
+  // A page whose body is cut off halfway is read again.
+  let cut = true;
+  const halfway = (async () => {
+    if (!cut) return new Response("<a href=\"x\">x</a>", { status: 200 });
+    cut = false;
+    const body = new ReadableStream({ pull: (c) => c.error(new TypeError("terminated", { cause: { code: "UND_ERR_SOCKET" } })) });
+    return new Response(body, { status: 200 });
+  }) as typeof fetch;
+  assert.equal((await page("https://www.x.example/download", { fetch: halfway, sleep })).body, "<a href=\"x\">x</a>");
+
+  // An answer is never tried again: an HTTP error and a check that fails are facts, not luck.
+  calls = [];
+  const gone = (async (url: string) => {
+    calls.push(url);
+    return new Response(null, { status: 404 });
+  }) as typeof fetch;
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: gone, sleep }), /HTTP 404/);
+  await assert.rejects(page("https://www.x.example/download", { fetch: gone, sleep }), /HTTP 404/);
+  assert.equal(calls.length, 2);
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: (async () => new Response(null, { status: 200 })) as typeof fetch, sleep }), /no Content-Length/);
 });
 
 test("a HEAD follows redirects itself, only over https, and needs a size and a Last-Modified", async () => {
