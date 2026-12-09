@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
+import { extractBlocker, fixedLatest } from "./draft.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -333,4 +334,22 @@ test("a GitHub release is read from where releases/latest redirects to, by the s
     "https://github.com/o/r/releases/tag/v", "https://github.com/o/r/releases/tag/v1.0?x=1"]) {
     assert.throws(() => githubRelease(location, "o/r", "App-*.dmg"), /GitHub/, location);
   }
+});
+
+test("a draft from a fixed latest link takes its version from CI (extract), so a Mac knows the version without downloading", () => {
+  const { recipe, review } = draftRecipe({ id: "z-app", name: "Z", vendor: "Z Inc.", bundleId: "com.z.app", team: "ABCDE12345", label: { names: ["zapp"], type: "dmg", downloadURL: "https://z.example/latest.dmg", pkgName: null, versionKey: null }, labelName: "zapp", cask: null });
+  const install = recipe.install as Record<string, unknown>;
+  assert.deepEqual(install.version_from, { type: "extract" });
+  assert.equal(install.download, "https://z.example/latest.dmg");
+  assert.ok(review.some((l) => l.startsWith("version_from: extract assumes")));
+  assert.ok(fixedLatest({ type: "extract" }) && fixedLatest("download") && !fixedLatest({ type: "redirect" }));
+});
+
+test("a fixed link stays download when its server gives no size or Last-Modified; a network error does not decide", async () => {
+  const failing = (m: string) => async () => { throw new Error(m); };
+  assert.equal(await extractBlocker("https://x.example/a.dmg", async () => ({})), null);
+  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: no Last-Modified")))!, /^the server's HEAD gives no Last-Modified$/);
+  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: no Content-Length")))!, /no Content-Length/);
+  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: the size is of a gzip copy, not of the file")))!, /gzip copy/);
+  assert.equal(await extractBlocker("https://x.example/a.dmg", failing("HEAD: HTTP 403")), null);
 });

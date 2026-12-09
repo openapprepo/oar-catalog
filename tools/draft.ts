@@ -17,6 +17,7 @@ import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubRelease, type Recipe } from "./recipe.ts";
+import { head } from "./versions.ts";
 import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -213,6 +214,30 @@ export function sparkleFeed(feed: string | null, download: string, homepage: str
   return { feed, note: null };
 }
 
+/**
+ * A fixed "latest" link without a feed: a draft makes it extract, so CI publishes the version it reads from the file in
+ * versions.json and a Mac knows the version without downloading. "download" (watch the file, no version) is only for a
+ * recipe someone writes by hand, and still counts here.
+ */
+export function fixedLatest(vf: unknown): boolean {
+  return vf === "download" || (typeof vf === "object" && vf !== null && (vf as Record<string, unknown>).type === "extract");
+}
+
+/**
+ * Why a fixed link cannot be extract, or null when it can: the HEAD the publish workflow does (tools/versions.ts) must
+ * give a size and a Last-Modified. Only a missing header counts; a network or HTTP error may be passing, and the first
+ * publish run shows it.
+ */
+export async function extractBlocker(url: string, headFn: (url: string) => Promise<unknown> = (u) => head(u)): Promise<string | null> {
+  try {
+    await headFn(url);
+    return null;
+  } catch (e) {
+    const m = (e as Error).message;
+    return /no Content-Length|no Last-Modified|copy, not of the file/.test(m) ? m.replace(/^HEAD: /, "the server's HEAD gives ") : null;
+  }
+}
+
 /** Where new versions will be found (through version_from), in words for the pull request. */
 export function versionSource(vf: unknown, download: string | undefined, origin: string): string {
   if (vf === "download") return `the download URL ${download}, which must always serve the latest version (${origin})`;
@@ -336,7 +361,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // What the download showed beats what the sources guessed.
     const install = recipe.install as Json;
     d.requestedVersion = version;
-    let origin = install.version_from === REVIEW ? "" : label?.downloadURL && install.version_from === "download" ? `from the Installomator label ${d.label}` : `from the Homebrew cask ${d.cask}`;
+    let origin = install.version_from === REVIEW ? "" : label?.downloadURL && fixedLatest(install.version_from) ? `from the Installomator label ${d.label}` : `from the Homebrew cask ${d.cask}`;
     install.format = f.format;
     delete install.app;
     delete install.pkg;
@@ -348,7 +373,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // Settled to REVIEW on purpose below: then no "download" is assumed for it.
     let keepReview = false;
     const requestedIsLatest = !(version && req.download.includes(version));
-    if (sparkle.feed && (install.version_from === REVIEW || install.version_from === "download")) {
+    if (sparkle.feed && (install.version_from === REVIEW || fixedLatest(install.version_from))) {
       install.version_from = { type: "sparkle", feed: sparkle.feed };
       delete install.download;
       origin = "named by the app itself (SUFeedURL in its Info.plist)";
@@ -404,13 +429,23 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       if (version && req.download.includes(version)) {
         d.review.push(`version_from: the download URL contains the version (${version}), so it is not a latest link; find the vendor's feed`);
       } else {
-        install.version_from = "download";
+        install.version_from = { type: "extract" };
         install.download = req.download;
         origin = "the link from the request";
-        d.review.push("version_from: download assumes the requested URL always serves the latest version and gives no version; check it, and prefer a source that says the version (see the README)");
+        d.review.push("version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)");
       }
-    } else if (install.version_from === "download" && install.download !== req.download) {
+    } else if (fixedLatest(install.version_from) && install.download !== req.download) {
       d.review.push(`install.download: the Installomator label's URL (${install.download}) differs from the requested one (${req.download})`);
+    }
+    // extract needs a server that binds a version to one file (a size and a Last-Modified on HEAD). Without them CI can
+    // never publish a version, and a Mac would only wait a day before offering a new file: then download is better.
+    const vf = install.version_from as { type?: string } | string;
+    if (typeof vf === "object" && vf?.type === "extract" && typeof install.download === "string") {
+      const why = await extractBlocker(install.download);
+      if (why) {
+        install.version_from = "download";
+        d.review.push(`version_from: download, not extract: ${why}, so CI cannot publish a version for this file and a Mac only watches it for change`);
+      }
     }
     if (recipe.homepage === REVIEW) recipe.homepage = req.homepage;
     const uninstall = recipe.uninstall as Json;

@@ -184,8 +184,8 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     if (t === "pkgInDmg") install.pkg = o.label.pkgName ?? caskPkg ?? REVIEW;
     else if (t !== "pkg") install.app = app ?? `${o.name}.app`;
     install.download = o.label.downloadURL;
-    install.version_from = "download";
-    review.push("version_from: download assumes the URL always serves the latest version and gives no version; check it, and prefer a source that says the version (see the README)");
+    install.version_from = { type: "extract" };
+    review.push("version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)");
   } else {
     const ext = /\.(dmg|zip|pkg)(\?|$)/.exec(caskUrl)?.[1];
     install.format = ext ?? REVIEW;
