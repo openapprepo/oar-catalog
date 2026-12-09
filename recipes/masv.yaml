@@ -9,11 +9,12 @@ category: media
 install:
   format: dmg
   version_from:
-    type: extract
+    type: electron
+    feed: https://dl.massive.io/latest-mac.yml
+    asset: "masv-*-universal.dmg"
   blocking:
     - io.masv.desktop
   app: MASV.app
-  download: https://dl.massive.io/MASV.dmg
 uninstall:
   quit:
     - io.masv.desktop

@@ -9,11 +9,12 @@ category: communication
 install:
   format: dmg
   version_from:
-    type: extract
+    type: electron
+    feed: https://cdn.rela.tel/www/public/junotron/latest-mac.yml
+    asset: "Relatel-*-universal.dmg"
   blocking:
     - dk.firmafon.Junotron
   app: Relatel.app
-  download: https://cdn.rela.tel/www/public/junotron/Relatel.dmg
 uninstall:
   quit:
     - dk.firmafon.Junotron

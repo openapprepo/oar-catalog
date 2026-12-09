@@ -10,7 +10,9 @@ install:
   format: dmg
   download: https://recordist.app/get/mac/latest?from=mdm
   version_from:
-    type: extract
+    type: json
+    url: https://recordist.app/get/mac/info
+    version: version
   blocking:
     - app.recordist.desktop
   app: Recordist.app

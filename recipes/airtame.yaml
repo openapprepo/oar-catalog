@@ -8,9 +8,10 @@ description: "Sends a Mac's screen to an Airtame device or room display over the
 category: communication
 install:
   format: dmg
-  download: https://downloads-website.airtame.com/get.php?platform=mac
   version_from:
-    type: extract
+    type: electron
+    feed: https://airtame-app.b-cdn.net/app/latest/mac/latest-mac.yml
+    asset: "Airtame-*.dmg"
   blocking:
     - com.airtame.airtame-application
   self_updates: true

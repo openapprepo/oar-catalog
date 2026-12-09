@@ -10,7 +10,9 @@ install:
   format: dmg
   download: https://dl.google.com/chrome/mac/universal/canary/googlechromecanary.dmg
   version_from:
-    type: extract
+    type: json
+    url: https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/canary/versions/all/releases?filter=endtime=none&order_by=version%20desc
+    version: releases[0].version
   blocking:
     - com.google.Chrome.canary
   self_updates: true

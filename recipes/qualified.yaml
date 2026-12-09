@@ -8,9 +8,10 @@ description: "Desktop client for Qualified, the website chat and meeting platfor
 category: communication
 install:
   format: dmg
-  download: https://app.qualified.com/download/mac
   version_from:
-    type: extract
+    type: electron
+    feed: https://qf-prod-desktop.s3.amazonaws.com/releases/latest-mac.yml
+    asset: "Qualified-*-universal.dmg"
   blocking:
     - com.qualified.desktop
   app: Qualified.app

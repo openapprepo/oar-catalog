@@ -10,7 +10,9 @@ install:
   format: zip
   download: https://desktopapp.trint.com/latest/darwin/arm64/Trint.zip
   version_from:
-    type: extract
+    type: json
+    url: https://desktopapp.trint.com/updates/darwin/arm64/RELEASES.json
+    version: currentRelease
   blocking:
     - com.electron.trint
   app: Trint.app

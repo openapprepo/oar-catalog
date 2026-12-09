@@ -8,9 +8,10 @@ description: "Desktop companion for Ledger hardware devices to view crypto balan
 category: other
 install:
   format: dmg
-  download: https://download.live.ledger.com/latest/mac?c=1
   version_from:
-    type: extract
+    type: electron
+    feed: https://download.live.ledger.com/latest-mac.yml
+    asset: "ledger-live-desktop-*-mac.dmg"
   blocking:
     - com.ledger.live
     - com.ledger.live.helper
