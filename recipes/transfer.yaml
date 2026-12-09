@@ -1,0 +1,34 @@
+id: transfer
+name: Transfer
+vendor: Intuitibits LLC
+bundle_id: com.adriangranados.Transfer
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/transfer/
+description: "Runs a TFTP, SFTP, FTP or HTTP server on a Mac so network admins can move firmware, configs and logs to and from devices."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/transfercast.xml
+  blocking:
+    - com.adriangranados.Transfer
+  self_updates: true
+  app: Transfer.app
+uninstall:
+  quit:
+    - com.adriangranados.Transfer
+  remove:
+    - /Applications/Transfer.app
+  remove_user_data:
+    - ~/Library/Application Support/Transfer
+    - ~/Library/Caches/com.adriangranados.Transfer
+    - ~/Library/HTTPStorages/com.adriangranados.Transfer
+    - ~/Library/HTTPStorages/com.adriangranados.Transfer.binarycookies
+    - ~/Library/Preferences/com.adriangranados.Transfer.plist
+    - ~/Library/Saved Application State/com.adriangranados.Transfer.savedState
+    - ~/Library/WebKit/com.adriangranados.Transfer
+aliases: []
+sources:
+  installomator: transfer
+  homebrew: transfer

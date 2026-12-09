@@ -1,0 +1,32 @@
+id: synology-drive-client
+name: Synology Drive Client
+vendor: Synology Inc.
+bundle_id: com.synology.CloudStation
+team_id: X85BAK35Y4
+homepage: https://www.synology.com/
+description: "Syncs and backs up files between a computer and a Synology NAS, with on-demand files and restore of earlier versions."
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.synology.CloudStation
+  pkg: Install Synology Drive Client.pkg
+  download: https://global.download.synology.com/download/Utility/SynologyDriveClient/4.2.1-20062/Mac/Installer/synology-drive-client-20062.dmg
+uninstall:
+  quit:
+    - com.synology.CloudStation
+  remove:
+    - /Applications/Synology Drive Client.app
+  pkgutil:
+    - com.synology.CloudStation
+  remove_user_data:
+    - ~/Library/Caches/com.synology.CloudStation
+    - ~/Library/HTTPStorages/com.synology.CloudStation
+    - ~/Library/Preferences/com.synology.CloudStation.plist
+    - ~/Library/Saved Application State/com.synology.CloudStation.savedState
+aliases: []
+sources:
+  installomator: synologydriveclient

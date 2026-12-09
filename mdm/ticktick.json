@@ -1,0 +1,42 @@
+{
+  "id": "ticktick",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.2.70",
+    "at": "2026-12-09T09:22:43Z",
+    "source_sha256": "b7f2328f3755b6a19feab249fff1d26da0bf97306850ea1c524e98004ed7ecde",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.TickTick.task.mac",
+    "team_id": "75TY9UT8AY",
+    "designated_requirement": "anchor apple generic and identifier \"com.TickTick.task.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.TickTick.task.mac-LaunchAtLoginHelper",
+      "team_id": "75TY9UT8AY",
+      "designated_requirement": "identifier \"com.TickTick.task.mac-LaunchAtLoginHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\""
+    }
+  ],
+  "declared_privacy": [
+    "Calendar"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.TickTick.task.mac-LaunchAtLoginHelper",
+      "bundle_id": "com.TickTick.task.mac-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "75TY9UT8AY",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

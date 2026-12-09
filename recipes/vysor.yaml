@@ -1,0 +1,34 @@
+id: vysor
+name: Vysor
+vendor: Vysor, Inc.
+bundle_id: com.electron.vysor
+team_id: XT4C9EJNUG
+homepage: https://www.vysor.io/
+description: "Shows the screen of an Android phone or iPhone on your Mac and lets you control it with mouse and keyboard, also over Wi-Fi."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: koush/vysor.io
+    asset: Vysor-darwin-arm64-*.zip
+  blocking:
+    - com.electron.vysor
+  app: Vysor.app
+uninstall:
+  quit:
+    - com.electron.vysor
+  remove:
+    - /Applications/Vysor.app
+  remove_user_data:
+    - ~/Library/Application Support/Vysor
+    - ~/Library/Caches/com.electron.vysor
+    - ~/Library/Caches/com.electron.vysor.ShipIt
+    - ~/Library/HTTPStorages/com.electron.vysor
+    - ~/Library/Preferences/com.electron.vysor.helper.plist
+    - ~/Library/Preferences/com.electron.vysor.plist
+    - ~/Library/Saved Application State/com.electron.vysor.savedState
+aliases: []
+sources:
+  installomator: vysor
+  homebrew: vysor

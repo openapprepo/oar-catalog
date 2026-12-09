@@ -1,0 +1,31 @@
+id: waves-central
+name: Waves Central
+vendor: Waves Inc
+bundle_id: com.WavesAudio.central
+team_id: GT6E3XD798
+homepage: https://www.waves.com/
+description: "Installs, updates and activates Waves audio plug-ins and manages their licences on the Mac."
+category: media
+install:
+  format: dmg
+  download: https://cf-installers.waves.com/WavesCentral/Install_Waves_Central.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.WavesAudio.central
+  self_updates: true
+  app: Waves Central.app
+uninstall:
+  quit:
+    - com.WavesAudio.central
+  remove:
+    - /Applications/Waves Central.app
+  remove_user_data:
+    - ~/Library/Application Support/Waves Audio
+    - ~/Library/Application Support/Waves Central
+    - ~/Library/Preferences/com.WavesAudio.central.plist
+    - ~/Library/Saved Application State/com.WavesAudio.central.savedState
+aliases: []
+sources:
+  installomator: wavescentral
+  homebrew: waves-central

@@ -1,0 +1,37 @@
+id: tabby
+name: Tabby
+vendor: Syslink GmbH
+bundle_id: org.tabby
+team_id: V4JSMC46SY
+homepage: https://eugeny.github.io/tabby/
+description: "Terminal emulator with tabs and split panes that doubles as an SSH, Telnet and serial client with a saved-connection manager."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Eugeny/tabby
+    asset: tabby-*-macos-arm64.zip
+  blocking:
+    - org.tabby
+  self_updates: true
+  app: Tabby.app
+uninstall:
+  quit:
+    - org.tabby
+  remove:
+    - /Applications/Tabby.app
+  remove_user_data:
+    - ~/Library/Application Support/tabby
+    - ~/Library/Caches/org.tabby
+    - ~/Library/Caches/org.tabby.ShipIt
+    - ~/Library/HTTPStorages/org.tabby
+    - ~/Library/Preferences/org.tabby.helper.plist
+    - ~/Library/Preferences/org.tabby.plist
+    - ~/Library/Saved Application State/org.tabby.savedState
+    - ~/Library/Services/Open Tabby here.workflow
+    - ~/Library/Services/Paste path into Tabby.workflow
+aliases: []
+sources:
+  installomator: tabby
+  homebrew: tabby

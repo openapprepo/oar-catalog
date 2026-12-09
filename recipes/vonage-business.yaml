@@ -1,0 +1,28 @@
+id: vonage-business
+name: Vonage Business
+vendor: Vonage Holdings Corp.
+bundle_id: com.vonage.vbc
+team_id: E37FZSUGQP
+homepage: https://vonage.com/
+description: "Desktop app for Vonage Business Communications subscribers, combining business phone calls, SMS, team messaging and video meetings on one number."
+category: communication
+install:
+  format: dmg
+  download: https://vbc-downloads.vonage.com/mac/VonageBusinessSetup.dmg
+  version_from: download
+  blocking:
+    - com.vonage.vbc
+  app: Vonage Business.app
+uninstall:
+  quit:
+    - com.vonage.vbc
+  remove:
+    - /Applications/Vonage Business.app
+  remove_user_data:
+    - ~/Library/Caches/com.vonage.vbc
+    - ~/Library/HTTPStorages/com.vonage.vbc
+    - ~/Library/Preferences/com.vonage.vbc.plist
+    - ~/Library/Saved Application State/com.vonage.vbc.savedState
+aliases: []
+sources:
+  installomator: vonagebusiness

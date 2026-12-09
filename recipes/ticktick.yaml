@@ -1,0 +1,37 @@
+id: ticktick
+name: TickTick
+vendor: Appest Limited
+bundle_id: com.TickTick.task.mac
+team_id: 75TY9UT8AY
+homepage: https://www.ticktick.com/
+description: "Task manager combining to-do lists, a calendar view, a Pomodoro timer and habit tracking, synced across devices and shareable."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://pull.ticktick.com/mac/release_note/mac_appcast.xml
+  blocking:
+    - com.TickTick.task.mac
+  self_updates: true
+  app: TickTick.app
+  download: https://ticktick.com/down/getApp/download?type=mac
+uninstall:
+  quit:
+    - com.TickTick.task.mac
+  remove:
+    - /Applications/TickTick.app
+  remove_user_data:
+    - ~/Library/Application Scripts/75TY9UT8AY.com.TickTick.task.mac
+    - ~/Library/Application Support/bugsnag-shared-com.TickTick.task.mac
+    - ~/Library/Application Support/com.TickTick.task.mac
+    - ~/Library/Caches/bugsnag-shared-com.TickTick.task.mac
+    - ~/Library/Caches/com.TickTick.task.mac
+    - ~/Library/Caches/TickTick
+    - ~/Library/Group Containers/75TY9UT8AY.com.TickTick.task.mac
+    - ~/Library/Preferences/com.TickTick.task.mac.plist
+    - ~/Library/Saved Application State/com.TickTick.task.mac.savedState
+aliases: []
+sources:
+  installomator: ticktick
+  homebrew: ticktick

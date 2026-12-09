@@ -1,0 +1,29 @@
+id: teamwire
+name: Teamwire
+vendor: Teamwire GmbH
+bundle_id: eu.teamwire.app
+team_id: 2JCSJ44B3U
+homepage: https://teamwire.eu/
+description: "Messaging app for organisations such as emergency services, hospitals and public authorities, with chats, calls, file sharing and alerting hosted in Germany."
+category: communication
+install:
+  format: dmg
+  download: https://desktop.teamwire.eu/download.php?platform=darwinArm64
+  version_from:
+    type: extract
+  blocking:
+    - eu.teamwire.app
+  app: Teamwire.app
+uninstall:
+  quit:
+    - eu.teamwire.app
+  remove:
+    - /Applications/Teamwire.app
+  remove_user_data:
+    - ~/Library/Caches/eu.teamwire.app
+    - ~/Library/HTTPStorages/eu.teamwire.app
+    - ~/Library/Preferences/eu.teamwire.app.plist
+    - ~/Library/Saved Application State/eu.teamwire.app.savedState
+aliases: []
+sources:
+  installomator: teamwire

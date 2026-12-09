@@ -1,0 +1,29 @@
+id: trint
+name: Trint
+vendor: Trint Ltd
+bundle_id: com.electron.trint
+team_id: 4SN3PJXHG2
+homepage: https://trint.com/
+description: "Desktop app for the Trint service, which transcribes audio and video in many languages and helps newsrooms and media teams edit, translate and quote transcripts."
+category: productivity
+install:
+  format: zip
+  download: https://desktopapp.trint.com/latest/darwin/arm64/Trint.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.trint
+  app: Trint.app
+uninstall:
+  quit:
+    - com.electron.trint
+  remove:
+    - /Applications/Trint.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.trint
+    - ~/Library/HTTPStorages/com.electron.trint
+    - ~/Library/Preferences/com.electron.trint.plist
+    - ~/Library/Saved Application State/com.electron.trint.savedState
+aliases: []
+sources:
+  installomator: trint

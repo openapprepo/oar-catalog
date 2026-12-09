@@ -1,0 +1,35 @@
+id: typora
+name: Typora
+vendor: Abner Lee
+bundle_id: abnerworks.Typora
+team_id: 9HWK5273G4
+homepage: https://typora.io/
+description: "Markdown editor that renders formatting as you type, with tables, math, diagrams and export to PDF, Word and other formats."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://typora.io/releases/macos.xml
+  blocking:
+    - abnerworks.Typora
+  self_updates: true
+  app: Typora.app
+uninstall:
+  quit:
+    - abnerworks.Typora
+  remove:
+    - /Applications/Typora.app
+  remove_user_data:
+    - ~/Library/Application Support/abnerworks.Typora
+    - ~/Library/Application Support/Typora
+    - ~/Library/Caches/abnerworks.Typora
+    - ~/Library/Cookies/abnerworks.Typora.binarycookies
+    - ~/Library/HTTPStorages/abnerworks.Typora
+    - ~/Library/Preferences/abnerworks.Typora.plist
+    - ~/Library/Saved Application State/abnerworks.Typora.savedState
+    - ~/Library/WebKit/abnerworks.Typora
+aliases: []
+sources:
+  installomator: typora
+  homebrew: typora

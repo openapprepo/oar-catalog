@@ -1,0 +1,32 @@
+id: sync
+name: Sync
+vendor: Sync.com Inc.
+bundle_id: com.sync.desktop
+team_id: 7QR39CMJ3W
+homepage: https://www.sync.com/
+description: "Desktop client for Sync.com, an end-to-end encrypted cloud storage service, giving Finder access to stored and shared files."
+category: productivity
+install:
+  format: dmg
+  download: https://www.sync.com/download/apple/Sync.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.sync.desktop
+  self_updates: true
+  app: Sync.app
+uninstall:
+  quit:
+    - com.sync.desktop
+  remove:
+    - /Applications/Sync.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sync.desktop
+    - ~/Library/Application Scripts/com.sync.desktop.findersync
+    - ~/Library/Containers/com.sync.desktop.findersync
+    - ~/Library/Group Containers/com.sync.desktop
+    - ~/Library/Preferences/com.sync.desktop.plist
+aliases: []
+sources:
+  installomator: sync
+  homebrew: sync

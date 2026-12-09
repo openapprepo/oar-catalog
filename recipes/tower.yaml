@@ -1,0 +1,31 @@
+id: tower
+name: Tower
+vendor: fournova Software GmbH
+bundle_id: com.fournova.Tower3
+team_id: UN97WY764J
+homepage: https://www.git-tower.com/
+description: "Graphical Git client with drag and drop, undo, a conflict resolution helper, pull request handling and stacked branches."
+category: development
+install:
+  format: zip
+  download: https://www.git-tower.com/updates/tower3-mac/stable/releases/latest/download
+  version_from:
+    type: extract
+  blocking:
+    - com.fournova.Tower3
+  self_updates: true
+  app: Tower.app
+uninstall:
+  quit:
+    - com.fournova.Tower3
+  remove:
+    - /Applications/Tower.app
+  remove_user_data:
+    - ~/Library/Caches/com.fournova.Tower3
+    - ~/Library/HTTPStorages/com.fournova.Tower3
+    - ~/Library/Preferences/com.fournova.Tower3.plist
+    - ~/Library/Saved Application State/com.fournova.Tower3.savedState
+aliases: []
+sources:
+  installomator: tower
+  homebrew: tower

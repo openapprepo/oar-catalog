@@ -1,0 +1,30 @@
+id: vuescan
+name: VueScan
+vendor: Edward Hamrick
+bundle_id: com.hamrick.vuescan
+team_id: 5D5BXT9KP5
+homepage: https://www.hamrick.com/
+description: "Scanning software with its own drivers for thousands of flatbed, document and film scanners, including models no longer supported by their makers."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.hamrick.vuescan
+  app: VueScan.app
+  download: https://www.hamrick.com/files/vuea6498.dmg
+uninstall:
+  quit:
+    - com.hamrick.vuescan
+  remove:
+    - /Applications/VueScan.app
+  remove_user_data:
+    - ~/Library/Preferences/com.hamrick.vuescan.plist
+    - ~/Library/Preferences/vuescan.log
+    - ~/Library/Preferences/vuescan_trouble.vid
+    - ~/Library/Saved Application State/com.hamrick.vuescan.savedState
+aliases: []
+sources:
+  installomator: vuescan
+  homebrew: vuescan

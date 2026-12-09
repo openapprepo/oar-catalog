@@ -1,0 +1,29 @@
+id: ultracompare
+name: UltraCompare
+vendor: IDM Computer Solutions, Inc.
+bundle_id: com.idmcomp.UltraCompare
+team_id: 2T4C9Y59FF
+homepage: https://ultraedit.com/
+description: "File and folder comparison tool that shows differences side by side, supports two- and three-way merges and folder sync, for developers and administrators."
+category: development
+install:
+  format: dmg
+  download: https://downloads.ultraedit.com/main/uc/mac/UltraCompare.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.idmcomp.UltraCompare
+  app: UltraCompare.app
+uninstall:
+  quit:
+    - com.idmcomp.UltraCompare
+  remove:
+    - /Applications/UltraCompare.app
+  remove_user_data:
+    - ~/Library/Caches/com.idmcomp.UltraCompare
+    - ~/Library/HTTPStorages/com.idmcomp.UltraCompare
+    - ~/Library/Preferences/com.idmcomp.UltraCompare.plist
+    - ~/Library/Saved Application State/com.idmcomp.UltraCompare.savedState
+aliases: []
+sources:
+  installomator: ultracompare

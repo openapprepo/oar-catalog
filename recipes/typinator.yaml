@@ -1,0 +1,30 @@
+id: typinator
+name: Typinator
+vendor: Ergonis Software GmbH
+bundle_id: com.macility.typinator2
+team_id: TU7D9Y7GTQ
+homepage: https://ergonis.com/en/typinator/
+description: "Replaces typed abbreviations with stored text such as addresses, email templates or code, in nearly every Mac app."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.macility.typinator2
+  app: Typinator.app
+  download: https://storage.ergonis.com/apps/production/typinator/archive/Typinator_103.dmg
+uninstall:
+  quit:
+    - com.macility.typinator2
+  remove:
+    - /Applications/Typinator.app
+  remove_user_data:
+    - ~/Library/Application Support/Typinator
+    - ~/Library/Caches/com.macility.typinator2
+    - ~/Library/HTTPStorages/com.macility.typinator2
+    - ~/Library/Preferences/com.macility.typinator2.plist
+aliases: []
+sources:
+  installomator: typinator
+  homebrew: typinator
