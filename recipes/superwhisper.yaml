@@ -1,0 +1,33 @@
+id: superwhisper
+name: superwhisper
+vendor: SuperUltra, Inc.
+bundle_id: com.superduper.superwhisper
+team_id: XDP69BYUP9
+homepage: https://superwhisper.com/
+description: "Dictation tool that transcribes speech with local or cloud AI models and pastes formatted text into the active app."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://builds.superwhisper.com/appcast-v2.xml
+  blocking:
+    - com.superduper.superwhisper
+  self_updates: true
+  app: superwhisper.app
+uninstall:
+  quit:
+    - com.superduper.superwhisper
+  remove:
+    - /Applications/superwhisper.app
+  remove_user_data:
+    - ~/Library/Application Support/superwhisper
+    - ~/Library/Caches/com.superduper.superwhisper
+    - ~/Library/HTTPStorages/com.superduper.superwhisper
+    - ~/Library/Preferences/com.superduper.superwhisper.plist
+    - ~/Library/Saved Application State/com.superduper.superwhisper.savedState
+    - ~/Library/WebKit/com.superduper.superwhisper
+aliases: []
+sources:
+  installomator: superwhisper
+  homebrew: superwhisper

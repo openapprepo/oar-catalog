@@ -1,0 +1,31 @@
+id: textream
+name: Textream
+vendor: Fatih AKIN
+bundle_id: dev.fka.textream
+team_id: RJA7656U34
+homepage: https://github.com/f/textream
+description: "Teleprompter for the Mac that shows a script near the notch, in a floating window or fullscreen, and can scroll along as you speak."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: f/textream
+    asset: Textream.dmg
+  blocking:
+    - dev.fka.textream
+  app: Textream.app
+uninstall:
+  quit:
+    - dev.fka.textream
+  remove:
+    - /Applications/Textream.app
+  remove_user_data:
+    - ~/Library/Caches/dev.fka.textream
+    - ~/Library/HTTPStorages/dev.fka.textream
+    - ~/Library/Preferences/dev.fka.textream.plist
+    - ~/Library/Saved Application State/dev.fka.textream.savedState
+aliases: []
+sources:
+  installomator: textream
+  homebrew: textream

@@ -1,0 +1,29 @@
+id: tag-editor-2
+name: Tag Editor 2
+vendor: Amvidia Limited
+bundle_id: com.amvidia.Tag-Editor-FS
+team_id: F2TH9XX9CJ
+homepage: https://amvidia.com/tag-editor
+description: "Edits the metadata of MP3, FLAC, M4A and other audio files in a spreadsheet grid, with batch changes, cover art and online lookups."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.amvidia.Tag-Editor-FS
+  app: Tag Editor 2.app
+  download: https://amvidia.com/downloads/tag-editor-mac.dmg
+uninstall:
+  quit:
+    - com.amvidia.Tag-Editor-FS
+  remove:
+    - /Applications/Tag Editor 2.app
+  remove_user_data:
+    - ~/Library/Containers/com.amvidia.Tag-Editor-FS
+    - ~/Library/Caches/com.amvidia.Tag-Editor-FS
+    - ~/Library/HTTPStorages/com.amvidia.Tag-Editor-FS
+    - ~/Library/Preferences/com.amvidia.Tag-Editor-FS.plist
+    - ~/Library/Saved Application State/com.amvidia.Tag-Editor-FS.savedState
+aliases: []
+sources: {}

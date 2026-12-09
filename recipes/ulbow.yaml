@@ -1,0 +1,30 @@
+id: ulbow
+name: Ulbow
+vendor: Howard Oakley
+bundle_id: co.eclecticlight.Ulbow
+team_id: QWY4LRW926
+homepage: https://eclecticlight.co/consolation-t2m2-and-log-utilities/
+description: "Free viewer for the macOS unified log that filters entries with predicates and regular expressions and exports extracts, for troubleshooting."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - co.eclecticlight.Ulbow
+  app: ulbow111/Ulbow.app
+  download: https://eclecticlight.co/wp-content/uploads/2025/06/ulbow111.zip
+uninstall:
+  quit:
+    - co.eclecticlight.Ulbow
+  remove:
+    - /Applications/ulbow111/Ulbow.app
+  remove_user_data:
+    - ~/Library/Caches/co.eclecticlight.Ulbow
+    - ~/Library/HTTPStorages/co.eclecticlight.Ulbow
+    - ~/Library/Preferences/co.eclecticlight.Ulbow.plist
+    - ~/Library/Saved Application State/co.eclecticlight.Ulbow.savedState
+aliases: []
+sources:
+  installomator: ulbow
+  homebrew: ulbow

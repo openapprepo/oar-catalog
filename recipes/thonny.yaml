@@ -1,0 +1,30 @@
+id: thonny
+name: Thonny
+vendor: Aivar Annamaa
+bundle_id: org.thonny.Thonny
+team_id: 2SA9D4CVU8
+homepage: https://thonny.org/
+description: "Python IDE for beginners that ships with its own Python, a simple interface, a step-through debugger and a variables view."
+category: development
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: thonny/thonny
+    asset: thonny-*-arm64.pkg
+  blocking:
+    - org.thonny.Thonny
+uninstall:
+  quit:
+    - org.thonny.Thonny
+  remove:
+    - /Applications/Thonny.app
+  pkgutil:
+    - org.thonny.Thonny.component
+  remove_user_data:
+    - ~/Library/Saved Application State/org.thonny.Thonny.savedState
+    - ~/Library/Thonny
+aliases: []
+sources:
+  installomator: thonny
+  homebrew: thonny

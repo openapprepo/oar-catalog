@@ -1,0 +1,30 @@
+id: voltage-module-designer
+name: Voltage Module Designer
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.ModuleDesigner
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Java-based development environment from Cherry Audio for designing, coding, debugging and publishing custom modules for the Voltage Modular synthesizer."
+category: development
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/module-designer-mac/download?file=Voltage-Module-Designer-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.ModuleDesigner
+uninstall:
+  quit:
+    - com.cherryaudio.ModuleDesigner
+  remove:
+    - /Applications/Voltage Module Designer.app
+  pkgutil:
+    - com.cherryaudio.pkg.VoltageModuleDesigner
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.ModuleDesigner
+    - ~/Library/HTTPStorages/com.cherryaudio.ModuleDesigner
+    - ~/Library/Preferences/com.cherryaudio.ModuleDesigner.plist
+    - ~/Library/Saved Application State/com.cherryaudio.ModuleDesigner.savedState
+aliases: []
+sources:
+  installomator: cherryaudiomoduledesigner

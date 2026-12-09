@@ -1,0 +1,31 @@
+id: trex
+name: TRex
+vendor: Ameba Labs, LLC
+bundle_id: com.ameba.TRex
+team_id: X93LWC49WV
+homepage: https://github.com/amebalabs/TRex/
+description: "Menu bar tool that reads text from any selected screen area with offline OCR and copies it to the clipboard, also decoding QR codes and barcodes."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: amebalabs/TRex
+    asset: TRex-*.zip
+  blocking:
+    - com.ameba.TRex
+  app: TRex.app
+uninstall:
+  quit:
+    - com.ameba.TRex
+  remove:
+    - /Applications/TRex.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ameba.TRex-LaunchAtLoginHelper
+    - ~/Library/Caches/com.ameba.TRex
+    - ~/Library/Containers/com.ameba.TRex-LaunchAtLoginHelper
+    - ~/Library/Preferences/com.ameba.TRex.plist
+aliases: []
+sources:
+  installomator: trex
+  homebrew: trex

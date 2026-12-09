@@ -1,0 +1,34 @@
+id: tex-live-utility
+name: TeX Live Utility
+vendor: Adam Maxwell
+bundle_id: com.googlecode.mactlmgr.tlu
+team_id: 966Z24PX4J
+homepage: https://github.com/amaxwell/tlutility
+description: "Native Mac front end for TeX Live's tlmgr, used to update, install and remove TeX packages without the command line."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: amaxwell/tlutility
+    asset: TeX.Live.Utility.app-*.zip
+  blocking:
+    - com.googlecode.mactlmgr.tlu
+  self_updates: true
+  app: TeX Live Utility.app
+uninstall:
+  quit:
+    - com.googlecode.mactlmgr.tlu
+  remove:
+    - /Applications/TeX Live Utility.app
+  remove_user_data:
+    - ~/Library/Application Support/TeX Live Utility
+    - ~/Library/Caches/com.googlecode.mactlmgr.tlu
+    - ~/Library/HTTPStorages/com.googlecode.mactlmgr.tlu
+    - ~/Library/HTTPStorages/com.googlecode.mactlmgr.tlu.binarycookies
+    - ~/Library/Preferences/com.googlecode.mactlmgr.tlu.plist
+    - ~/Library/Saved Application State/com.googlecode.mactlmgr.tlu.savedState
+aliases: []
+sources:
+  installomator: texliveutility
+  homebrew: tex-live-utility

@@ -1,0 +1,30 @@
+id: unnaturalscrollwheels
+name: UnnaturalScrollWheels
+vendor: Dan Oak
+bundle_id: com.theron.UnnaturalScrollWheels
+team_id: VH8UL6UKQL
+homepage: https://github.com/ther0n/UnnaturalScrollWheels
+description: "Flips the scroll direction of a regular mouse wheel while keeping natural scrolling on the trackpad."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ther0n/UnnaturalScrollWheels
+    asset: UnnaturalScrollWheels-*.dmg
+  blocking:
+    - com.theron.UnnaturalScrollWheels
+  app: UnnaturalScrollWheels.app
+uninstall:
+  quit:
+    - com.theron.UnnaturalScrollWheels
+  remove:
+    - /Applications/UnnaturalScrollWheels.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.theron.UnnaturalScrollWheels
+    - ~/Library/Containers/com.theron.UnnaturalScrollWheels
+    - ~/Library/Preferences/com.theron.UnnaturalScrollWheels.plist
+aliases: []
+sources:
+  installomator: unnaturalscrollwheels
+  homebrew: unnaturalscrollwheels

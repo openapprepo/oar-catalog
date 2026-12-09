@@ -1,0 +1,33 @@
+id: texshop
+name: TeXShop
+vendor: Richard Koch
+bundle_id: TeXShop
+team_id: RBGCY5RJWM
+homepage: https://pages.uoregon.edu/koch/texshop/
+description: "Free TeX editor and previewer for writing LaTeX documents and typesetting them to PDF, distributed with the MacTeX package."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://pages.uoregon.edu/koch/texshop/texshop-64/texshopappcast.xml
+  blocking:
+    - TeXShop
+  self_updates: true
+  app: TeXShop.app
+uninstall:
+  quit:
+    - TeXShop
+  remove:
+    - /Applications/TeXShop.app
+  remove_user_data:
+    - ~/Library/Application Support/TeXShop
+    - ~/Library/Caches/TeXShop
+    - ~/Library/HTTPStorages/TeXShop
+    - ~/Library/Preferences/TeXShop.plist
+    - ~/Library/TeXShop
+    - ~/Library/WebKit/TeXShop
+aliases: []
+sources:
+  installomator: texshop
+  homebrew: texshop

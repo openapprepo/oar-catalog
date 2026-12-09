@@ -1,0 +1,29 @@
+id: to-m4a-converter-2
+name: To M4A Converter 2
+vendor: Amvidia Limited
+bundle_id: com.amvidia.To-M4A-Converter-FS
+team_id: F2TH9XX9CJ
+homepage: https://amvidia.com/
+description: "Batch converter that turns audio and video files in many formats into M4A using AAC or ALAC, keeping tags and folder structure, with volume and trim options."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.amvidia.To-M4A-Converter-FS
+  app: To M4A Converter 2.app
+  download: https://amvidia.com/downloads/to-m4a-converter-mac.dmg
+uninstall:
+  quit:
+    - com.amvidia.To-M4A-Converter-FS
+  remove:
+    - /Applications/To M4A Converter 2.app
+  remove_user_data:
+    - ~/Library/Containers/com.amvidia.To-M4A-Converter-FS
+    - ~/Library/Caches/com.amvidia.To-M4A-Converter-FS
+    - ~/Library/HTTPStorages/com.amvidia.To-M4A-Converter-FS
+    - ~/Library/Preferences/com.amvidia.To-M4A-Converter-FS.plist
+    - ~/Library/Saved Application State/com.amvidia.To-M4A-Converter-FS.savedState
+aliases: []
+sources: {}

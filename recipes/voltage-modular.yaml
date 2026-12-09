@@ -1,0 +1,35 @@
+id: voltage-modular
+name: Voltage Modular
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.VoltageModularApp
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio's software modular synthesizer where users patch virtual modules with cables to build sounds, usable standalone or as a plug-in in a DAW."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/voltage-mac/download?file=Voltage-Modular-Installer-macOS-Universal.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.VoltageModularApp
+uninstall:
+  quit:
+    - com.cherryaudio.VoltageModularApp
+  remove:
+    - /Applications/Voltage Modular.app
+  pkgutil:
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-AU
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-Common
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-VST
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-AAX
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-VST3
+    - com.cherryaudio.pkg.VoltageModularPackageUniversal-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.VoltageModularApp
+    - ~/Library/HTTPStorages/com.cherryaudio.VoltageModularApp
+    - ~/Library/Preferences/com.cherryaudio.VoltageModularApp.plist
+    - ~/Library/Saved Application State/com.cherryaudio.VoltageModularApp.savedState
+aliases: []
+sources:
+  installomator: cherryaudiovoltagemodular

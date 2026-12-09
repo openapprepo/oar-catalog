@@ -1,0 +1,31 @@
+id: uvi-portal
+name: UVI Portal
+vendor: UVI
+bundle_id: net.uvi.UVIPortal
+team_id: BB6L4C84AT
+homepage: https://uvi.net/
+description: "UVI's download manager that signs in to a UVI account to install, update and manage the company's software instruments and sound libraries."
+category: media
+install:
+  format: dmg
+  download: https://www.uvi.net/dl-portal.php?p=mac
+  version_from:
+    type: extract
+  blocking:
+    - net.uvi.UVIPortal
+  pkg: UVI Portal.pkg
+uninstall:
+  quit:
+    - net.uvi.UVIPortal
+  remove:
+    - /Applications/UVI Portal.app
+  pkgutil:
+    - net.uvi.pkg.uviportal
+  remove_user_data:
+    - ~/Library/Caches/net.uvi.UVIPortal
+    - ~/Library/HTTPStorages/net.uvi.UVIPortal
+    - ~/Library/Preferences/net.uvi.UVIPortal.plist
+    - ~/Library/Saved Application State/net.uvi.UVIPortal.savedState
+aliases: []
+sources:
+  installomator: uviportal

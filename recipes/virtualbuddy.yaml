@@ -1,0 +1,33 @@
+id: virtualbuddy
+name: VirtualBuddy
+vendor: Buddy Software LTDA
+bundle_id: codes.rambo.VirtualBuddy
+team_id: 8C7439RJLG
+homepage: https://github.com/insidegui/VirtualBuddy
+description: "Runs macOS and ARM64 Linux virtual machines on Apple silicon Macs, handy for testing software on several macOS versions including betas."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: insidegui/VirtualBuddy
+    asset: VirtualBuddy_v*-430.dmg
+  blocking:
+    - codes.rambo.VirtualBuddy
+  self_updates: true
+  app: VirtualBuddy.app
+uninstall:
+  quit:
+    - codes.rambo.VirtualBuddy
+  remove:
+    - /Applications/VirtualBuddy.app
+  remove_user_data:
+    - ~/Library/Application Support/VirtualBuddy
+    - ~/Library/Caches/codes.rambo.VirtualBuddy
+    - ~/Library/Caches/VirtualBuddy
+    - ~/Library/HTTPStorages/codes.rambo.VirtualBuddy
+    - ~/Library/Preferences/codes.rambo.VirtualBuddy.plist
+aliases: []
+sources:
+  installomator: virtualbuddy
+  homebrew: virtualbuddy

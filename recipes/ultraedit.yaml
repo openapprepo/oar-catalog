@@ -1,0 +1,29 @@
+id: ultraedit
+name: UltraEdit
+vendor: IDM Computer Solutions, Inc.
+bundle_id: com.idmcomp.uex
+team_id: 2T4C9Y59FF
+homepage: https://ultraedit.com/
+description: "Text and code editor built to open very large files, with multi-caret editing, syntax highlighting and advanced search, aimed at programmers and data workers."
+category: development
+install:
+  format: dmg
+  download: https://downloads.ultraedit.com/main/ue/mac/UltraEdit.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.idmcomp.uex
+  app: UltraEdit.app
+uninstall:
+  quit:
+    - com.idmcomp.uex
+  remove:
+    - /Applications/UltraEdit.app
+  remove_user_data:
+    - ~/Library/Caches/com.idmcomp.uex
+    - ~/Library/HTTPStorages/com.idmcomp.uex
+    - ~/Library/Preferences/com.idmcomp.uex.plist
+    - ~/Library/Saved Application State/com.idmcomp.uex.savedState
+aliases: []
+sources:
+  installomator: ultraedit

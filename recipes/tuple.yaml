@@ -1,0 +1,46 @@
+id: tuple
+name: Tuple
+vendor: Tuple, LLC (MA)
+bundle_id: app.tuple.app
+team_id: DQYU7DR9Q7
+homepage: https://tuple.app/
+description: "Remote pair-programming tool for developers that shares your screen in high resolution and lets the other person take mouse and keyboard control."
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://d32ifkf9k9ezcg.cloudfront.net/production/sparkle/appcast.xml
+  blocking:
+    - app.tuple.app
+  self_updates: true
+  app: Tuple.app
+uninstall:
+  quit:
+    - app.tuple.app
+  remove:
+    - /Applications/Tuple.app
+  launchd:
+    - app.tuple.app-LaunchAtLoginHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/app.tuple.app-LaunchAtLoginHelper
+    - ~/Library/Application Scripts/app.tuple.log
+    - ~/Library/Application Scripts/app.tuple.webcam-capturer
+    - ~/Library/Application Scripts/DQYU7DR9Q7.app.tuple.app
+    - ~/Library/Application Support/app.tuple.app
+    - ~/Library/Application Support/Tuple
+    - ~/Library/Caches/app.tuple.app
+    - ~/Library/Caches/com.crashlytics.data/app.tuple.app
+    - ~/Library/Caches/io.fabric.sdk.mac.data/app.tuple.app
+    - ~/Library/Containers/app.tuple.app-LaunchAtLoginHelper
+    - ~/Library/Containers/app.tuple.log
+    - ~/Library/Containers/app.tuple.webcam-capturer
+    - ~/Library/Group Containers/DQYU7DR9Q7.app.tuple.app
+    - ~/Library/HTTPStorages/app.tuple.app
+    - ~/Library/Preferences/app.tuple.app.plist
+    - ~/Library/Preferences/app.tuple.app.web.plist
+    - ~/Library/WebKit/app.tuple.app
+aliases: []
+sources:
+  installomator: tuple
+  homebrew: tuple

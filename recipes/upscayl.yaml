@@ -1,0 +1,31 @@
+id: upscayl
+name: Upscayl
+vendor: Mayank Sharma
+bundle_id: org.upscayl.Upscayl
+team_id: W2T4W74X87
+homepage: https://upscayl.org/
+description: "Free, open-source desktop tool that enlarges and sharpens images with local AI models, one at a time or in batches."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: upscayl/upscayl
+    asset: upscayl-*-mac.dmg
+  blocking:
+    - org.upscayl.Upscayl
+  self_updates: true
+  app: Upscayl.app
+uninstall:
+  quit:
+    - org.upscayl.Upscayl
+  remove:
+    - /Applications/Upscayl.app
+  remove_user_data:
+    - ~/Library/Application Support/Upscayl
+    - ~/Library/Preferences/org.upscayl.app.plist
+    - ~/Library/Saved Application State/org.upscayl.app.savedState
+aliases: []
+sources:
+  installomator: upscayl
+  homebrew: upscayl

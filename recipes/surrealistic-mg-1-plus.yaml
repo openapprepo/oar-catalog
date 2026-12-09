@@ -1,0 +1,34 @@
+id: surrealistic-mg-1-plus
+name: Surrealistic MG-1 Plus
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.mg1
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio synthesizer plug-in and standalone app recreating the 1980s Realistic MG-1 sold by Radio Shack, extended with a 24 dB filter and tempo-synced LFO."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/surrealistic-mg-1-plus-macos-installer?file=Surrealistic-MG-1-Plus-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.mg1
+uninstall:
+  quit:
+    - com.cherryaudio.mg1
+  remove:
+    - /Applications/Surrealistic MG-1 Plus.app
+  pkgutil:
+    - com.cherryaudio.pkg.MG-1PlusPackage-VST3
+    - com.cherryaudio.pkg.MG-1PlusPackage-AU
+    - com.cherryaudio.pkg.MG-1PlusPackage-VST
+    - com.cherryaudio.pkg.MG-1PlusPackage-AAX
+    - com.cherryaudio.pkg.MG-1PlusPackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.mg1
+    - ~/Library/HTTPStorages/com.cherryaudio.mg1
+    - ~/Library/Preferences/com.cherryaudio.mg1.plist
+    - ~/Library/Saved Application State/com.cherryaudio.mg1.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosurrealisticmg1plus

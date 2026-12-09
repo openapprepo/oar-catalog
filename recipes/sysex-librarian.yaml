@@ -1,0 +1,31 @@
+id: sysex-librarian
+name: SysEx Librarian
+vendor: Kurt Revis
+bundle_id: com.snoize.SysExLibrarian
+team_id: YDJAW5GX9U
+homepage: https://www.snoize.com/SysExLibrarian/
+description: "Sends and receives MIDI System Exclusive messages so synth owners can back up patches, restore them and load firmware updates."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.snoize.com/SysExLibrarian/SysExLibrarian.xml
+  blocking:
+    - com.snoize.SnoizeMIDI
+    - com.snoize.SysExLibrarian
+  app: SysEx Librarian.app
+uninstall:
+  quit:
+    - com.snoize.SnoizeMIDI
+    - com.snoize.SysExLibrarian
+  remove:
+    - /Applications/SysEx Librarian.app
+  remove_user_data:
+    - ~/Library/Caches/com.snoize.SysExLibrarian
+    - ~/Library/Preferences/com.snoize.SysExLibrarian.plist
+    - ~/Library/Saved Application State/com.snoize.SysExLibrarian.savedState
+aliases: []
+sources:
+  installomator: sysexlibrarian
+  homebrew: sysex-librarian

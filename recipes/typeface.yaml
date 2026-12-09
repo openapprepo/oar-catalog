@@ -1,0 +1,32 @@
+id: typeface
+name: Typeface
+vendor: Floor Steeg
+bundle_id: com.criminalbird.typeface.standalone
+team_id: X55SP58WS6
+homepage: https://typefaceapp.com/
+description: "Browses, tags, compares and activates the fonts on a Mac, with previews, glyph inspection and access to Google Fonts."
+category: design
+install:
+  format: dmg
+  download: https://dcdn.typefaceapp.com/latest
+  version_from:
+    type: extract
+  blocking:
+    - com.criminalbird.typeface.standalone
+  self_updates: true
+  app: Typeface.app
+uninstall:
+  quit:
+    - com.criminalbird.typeface.standalone
+  remove:
+    - /Applications/Typeface.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.criminalbird.typeface.standalone
+    - ~/Library/Application Scripts/group.com.criminalbird.typeface
+    - ~/Library/Containers/com.criminalbird.typeface.standalone
+    - ~/Library/Group Containers/group.com.criminalbird.typeface
+    - ~/Library/Preferences/com.criminalbird.typeface.standalone.plist
+aliases: []
+sources:
+  installomator: typeface
+  homebrew: typeface

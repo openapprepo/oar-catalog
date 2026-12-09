@@ -1,0 +1,31 @@
+id: superhuman
+name: Superhuman
+vendor: SUPERHUMAN LABS INC.
+bundle_id: com.superhuman.electron
+team_id: 6XHFYUTQGX
+homepage: https://superhuman.com/
+description: "Email client focused on processing mail quickly, with AI reply drafts, a split inbox and calendar availability sharing."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.superhuman.electron
+  self_updates: true
+  app: Superhuman.app
+  download: https://download.superhuman.com/Superhuman-arm64.dmg
+uninstall:
+  quit:
+    - com.superhuman.electron
+  remove:
+    - /Applications/Superhuman.app
+  remove_user_data:
+    - ~/Library/Application Support/Superhuman
+    - ~/Library/Caches/Superhuman
+    - ~/Library/Logs/Superhuman
+    - ~/Library/Preferences/com.superhuman.mail.plist
+    - ~/Library/Saved Application State/com.superhuman.electron.savedState
+aliases: []
+sources:
+  homebrew: superhuman

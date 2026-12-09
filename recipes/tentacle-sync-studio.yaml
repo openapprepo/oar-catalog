@@ -1,0 +1,28 @@
+id: tentacle-sync-studio
+name: Tentacle Sync Studio
+vendor: Tentacle Sync GmbH
+bundle_id: com.tentaclesync.Tentacle-Sync-Studio
+team_id: N3J7Y6A64Z
+homepage: https://tentaclesync.com/
+description: "Lines up video and separately recorded audio clips by timecode, then exports multicam projects for Final Cut Pro or Premiere, for film and video crews."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.tentaclesync.Tentacle-Sync-Studio
+  app: Tentacle Sync Studio.app
+  download: https://cms.tentaclesync.com/assets/downloads/download-files/ttsyncstudio-v1_37.dmg
+uninstall:
+  quit:
+    - com.tentaclesync.Tentacle-Sync-Studio
+  remove:
+    - /Applications/Tentacle Sync Studio.app
+  remove_user_data:
+    - ~/Library/Caches/com.tentaclesync.Tentacle-Sync-Studio
+    - ~/Library/Preferences/com.tentaclesync.Tentacle-Sync-Studio.plist
+aliases: []
+sources:
+  installomator: tentaclesyncstudio
+  homebrew: tentacle-sync-studio

@@ -1,0 +1,31 @@
+id: vernier-spectral-analysis
+name: Vernier Spectral Analysis
+vendor: Vernier Software & Technology
+bundle_id: Vernier.SpectralAnalysis
+team_id: 75WN2B2WR8
+homepage: https://www.vernier.com/product/spectral-analysis/
+description: "Collects and analyses absorbance and transmission spectra from Vernier spectrometers, for chemistry and biology labs in schools and colleges."
+category: other
+install:
+  format: dmg
+  download: https://software-releases.graphicalanalysis.com/sa/mac/release/latest/Vernier-Spectral-Analysis.dmg
+  version_from:
+    type: extract
+  blocking:
+    - Vernier.SpectralAnalysis
+  self_updates: true
+  app: Vernier Spectral Analysis.app
+uninstall:
+  quit:
+    - Vernier.SpectralAnalysis
+  remove:
+    - /Applications/Vernier Spectral Analysis.app
+  remove_user_data:
+    - ~/Library/Application Support/Vernier Spectral Analysis
+    - ~/Library/Logs/Vernier Spectral Analysis
+    - ~/Library/Preferences/Vernier.SpectralAnalysis.plist
+    - ~/Library/Saved Application State/Vernier.SpectralAnalysis.savedState
+aliases: []
+sources:
+  installomator: vernierspectralanalysis
+  homebrew: vernier-spectral-analysis

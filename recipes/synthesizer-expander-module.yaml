@@ -1,0 +1,34 @@
+id: synthesizer-expander-module
+name: Synthesizer Expander Module
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.synthesizerexpandermodule
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio plug-in emulating the 1974 Oberheim Synthesizer Expander Module, a keyboardless monophonic synth known for its multimode state-variable filter."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/synthesizer-expander-module-macos-installer?file=Synthesizer-Expander-Module-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.synthesizerexpandermodule
+uninstall:
+  quit:
+    - com.cherryaudio.synthesizerexpandermodule
+  remove:
+    - /Applications/Synthesizer Expander Module.app
+  pkgutil:
+    - com.cherryaudio.pkg.SynthesizerExpanderModulePackage-VST
+    - com.cherryaudio.pkg.SynthesizerExpanderModulePackage-VST3
+    - com.cherryaudio.pkg.SynthesizerExpanderModulePackage-StandAlone
+    - com.cherryaudio.pkg.SynthesizerExpanderModulePackage-AU
+    - com.cherryaudio.pkg.SynthesizerExpanderModulePackage-AAX
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.synthesizerexpandermodule
+    - ~/Library/HTTPStorages/com.cherryaudio.synthesizerexpandermodule
+    - ~/Library/Preferences/com.cherryaudio.synthesizerexpandermodule.plist
+    - ~/Library/Saved Application State/com.cherryaudio.synthesizerexpandermodule.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosynthesizerexpander
