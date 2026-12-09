@@ -1,0 +1,31 @@
+id: rapidapi
+name: RapidAPI
+vendor: Paw Inc.
+bundle_id: com.luckymarmot.Paw
+team_id: 84599RL58A
+homepage: https://paw.cloud/
+description: "Native Mac HTTP client for composing API requests, inspecting responses, generating client code and exporting API definitions."
+category: development
+install:
+  format: zip
+  download: https://paw.cloud/download
+  version_from:
+    type: extract
+  blocking:
+    - com.luckymarmot.Paw
+  self_updates: true
+  app: RapidAPI.app
+uninstall:
+  quit:
+    - com.luckymarmot.Paw
+  remove:
+    - /Applications/RapidAPI.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.luckymarmot.Paw
+    - ~/Library/Containers/com.luckymarmot.Paw
+    - ~/Library/Preferences/com.luckymarmot.Paw.plist
+    - ~/Library/Saved Application State/com.luckymarmot.Paw.savedState
+aliases: []
+sources:
+  installomator: rapidapi
+  homebrew: rapidapi

@@ -1,0 +1,29 @@
+id: pique
+name: Pique
+vendor: Mac Admins Open Source
+bundle_id: io.macadmins.pique
+team_id: T4SK8ZXCXG
+homepage: https://github.com/macadmins/pique
+description: "Adds Finder previews for configuration and script files such as JSON, YAML, property lists and shell scripts, with coloured syntax, aimed at Mac admins."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: macadmins/pique
+    asset: Pique-*.pkg
+  blocking:
+    - io.macadmins.pique
+uninstall:
+  quit:
+    - io.macadmins.pique
+  remove:
+    - /Applications/Pique.app
+  pkgutil:
+    - io.macadmins.Pique
+  remove_user_data:
+    - ~/Library/Preferences/io.macadmins.pique.plist
+aliases: []
+sources:
+  installomator: pique
+  homebrew: pique

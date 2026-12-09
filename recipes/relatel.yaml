@@ -1,0 +1,28 @@
+id: relatel
+name: Relatel
+vendor: Nuuday AS
+bundle_id: dk.firmafon.Junotron
+team_id: C2CY8G2Z53
+homepage: https://rela.tel/
+description: "Desktop app for Relatel, a Danish business telephony provider, used by small companies to handle calls and customer inquiries from the computer."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - dk.firmafon.Junotron
+  app: Relatel.app
+  download: https://cdn.rela.tel/www/public/junotron/Relatel.dmg
+uninstall:
+  quit:
+    - dk.firmafon.Junotron
+  remove:
+    - /Applications/Relatel.app
+  remove_user_data:
+    - ~/Library/Caches/dk.firmafon.Junotron
+    - ~/Library/HTTPStorages/dk.firmafon.Junotron
+    - ~/Library/Preferences/dk.firmafon.Junotron.plist
+    - ~/Library/Saved Application State/dk.firmafon.Junotron.savedState
+aliases: []
+sources: {}

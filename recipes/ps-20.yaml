@@ -1,0 +1,33 @@
+id: ps-20
+name: PS-20
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.PS20
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Polyphonic software take on the Korg MS-20 semi-modular synthesizer with its characteristic high-pass and low-pass filters, as plug-in or standalone app."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/ps-20-macos-installer?file=PS-20-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.PS20
+uninstall:
+  quit:
+    - com.cherryaudio.PS20
+  remove:
+    - /Applications/PS-20.app
+  pkgutil:
+    - com.cherryaudio.pkg.PS-20Package-AAX
+    - com.cherryaudio.pkg.PS-20Package-StandAlone
+    - com.cherryaudio.pkg.PS-20Package-VST
+    - com.cherryaudio.pkg.PS-20Package-AU
+    - com.cherryaudio.pkg.PS-20Package-VST3
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.PS20
+    - ~/Library/HTTPStorages/com.cherryaudio.PS20
+    - ~/Library/Preferences/com.cherryaudio.PS20.plist
+    - ~/Library/Saved Application State/com.cherryaudio.PS20.savedState
+aliases: []
+sources:
+  installomator: cherryaudiops20

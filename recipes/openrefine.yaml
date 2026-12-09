@@ -1,0 +1,29 @@
+id: openrefine
+name: OpenRefine
+vendor: Code for Science and Society, Inc.
+bundle_id: com.google.refine.Refine
+team_id: P7W52F7J7L
+homepage: https://openrefine.org/
+description: "Open-source tool, running locally, for cleaning up messy datasets, converting formats and matching records against external sources such as Wikidata."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: OpenRefine/OpenRefine
+    asset: openrefine-mac-*.dmg
+  blocking:
+    - com.google.refine.Refine
+  app: OpenRefine.app
+uninstall:
+  quit:
+    - com.google.refine.Refine
+  remove:
+    - /Applications/OpenRefine.app
+  remove_user_data:
+    - ~/Library/Application Support/OpenRefine
+    - ~/Library/Saved Application State/com.google.refine.Refine.savedState
+aliases: []
+sources:
+  installomator: openrefine
+  homebrew: openrefine

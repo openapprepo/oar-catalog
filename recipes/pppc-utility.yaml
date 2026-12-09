@@ -1,0 +1,28 @@
+id: pppc-utility
+name: PPPC Utility
+vendor: JAMF Software
+bundle_id: com.jamf.opensource.pppcutility
+team_id: 483DWKW443
+homepage: https://github.com/jamf/PPPC-Utility
+description: "Builds configuration profiles with Privacy Preferences Policy Control settings for Mac apps, and can sign them or upload them to an MDM server, for Mac admins."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: jamf/PPPC-Utility
+    asset: PPPC-Utility.zip
+  blocking:
+    - com.jamf.opensource.pppcutility
+  app: PPPC Utility.app
+uninstall:
+  quit:
+    - com.jamf.opensource.pppcutility
+  remove:
+    - /Applications/PPPC Utility.app
+  remove_user_data:
+    - ~/Library/Containers/com.jamf.opensource.pppcutility
+aliases: []
+sources:
+  installomator: pppcutility
+  homebrew: pppc-utility

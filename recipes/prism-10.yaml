@@ -1,0 +1,29 @@
+id: prism-10
+name: Prism 10
+vendor: GraphPad Software, Inc.
+bundle_id: com.GraphPad.Prism
+team_id: YQ2D36NS9M
+homepage: https://graphpad.com/
+description: "Version 10 of GraphPad Prism, statistics and graphing software in which scientists enter lab data, run tests such as ANOVA or nonlinear regression and make figures."
+category: productivity
+install:
+  format: dmg
+  download: https://cdn.graphpad.com/downloads/prism/10/InstallPrism10.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.GraphPad.Prism
+  app: Prism 10.app
+uninstall:
+  quit:
+    - com.GraphPad.Prism
+  remove:
+    - /Applications/Prism 10.app
+  remove_user_data:
+    - ~/Library/Caches/com.GraphPad.Prism
+    - ~/Library/HTTPStorages/com.GraphPad.Prism
+    - ~/Library/Preferences/com.GraphPad.Prism.plist
+    - ~/Library/Saved Application State/com.GraphPad.Prism.savedState
+aliases: []
+sources:
+  installomator: prism10

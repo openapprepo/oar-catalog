@@ -1,0 +1,40 @@
+{
+  "id": "pika",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.1",
+    "at": "2026-12-09T08:08:04Z",
+    "source_sha256": "5f43ae9e2c80ad75d1247f50b68c443cb647df791642c457d3f448ce424699ed",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.superhighfives.Pika",
+    "team_id": "TGHU37N6EX",
+    "designated_requirement": "anchor apple generic and identifier \"com.superhighfives.Pika\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TGHU37N6EX)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.superhighfives.Pika-LaunchAtLoginHelper",
+      "team_id": "TGHU37N6EX",
+      "designated_requirement": "anchor apple generic and identifier \"com.superhighfives.Pika-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TGHU37N6EX)"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.superhighfives.Pika-LaunchAtLoginHelper",
+      "bundle_id": "com.superhighfives.Pika-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "TGHU37N6EX",
+      "found_in": "app"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

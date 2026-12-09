@@ -1,0 +1,32 @@
+id: rackmode-frequency-shifter
+name: Rackmode Frequency Shifter
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.frequencyshifter
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Effect plug-in modelled on the vintage Bode frequency shifter, which moves every frequency of a signal by a fixed number of hertz for metallic and phasing sounds."
+category: media
+install:
+  format: pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.frequencyshifter
+  download: https://store.cherryaudio.com/downloads/rackmode-macos-installer?file=Rackmode-Installer-macOS.pkg
+uninstall:
+  quit:
+    - com.cherryaudio.frequencyshifter
+  remove:
+    - /Applications/Rackmode Frequency Shifter.app
+  pkgutil:
+    - com.cherryaudio.pkg.RackmodePackage-VST3
+    - com.cherryaudio.pkg.RackmodePackage-AU
+    - com.cherryaudio.pkg.RackmodePackage-VST
+    - com.cherryaudio.pkg.RackmodePackage-StandAlone
+    - com.cherryaudio.pkg.RackmodePackage-AAX
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.frequencyshifter
+    - ~/Library/HTTPStorages/com.cherryaudio.frequencyshifter
+    - ~/Library/Preferences/com.cherryaudio.frequencyshifter.plist
+    - ~/Library/Saved Application State/com.cherryaudio.frequencyshifter.savedState
+aliases: []
+sources: {}

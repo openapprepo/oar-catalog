@@ -1,0 +1,30 @@
+id: praat
+name: Praat
+vendor: Paul Boersma
+bundle_id: org.praat.Praat
+team_id: J9C6R9XA5W
+homepage: https://praat.org/
+description: "Speech analysis program for phoneticians and linguists: spectrograms, pitch and formant measurement, labelling, synthesis and scripting."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: praat/praat.github.io
+    asset: praat7003_mac.dmg
+  blocking:
+    - org.praat.Praat
+  app: Praat.app
+uninstall:
+  quit:
+    - org.praat.Praat
+  remove:
+    - /Applications/Praat.app
+  remove_user_data:
+    - ~/Library/Application Support/Praat
+    - ~/Library/Preferences/Praat Prefs
+    - ~/Library/Saved Application State/org.praat.Praat.savedState
+aliases: []
+sources:
+  installomator: praat
+  homebrew: praat

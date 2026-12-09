@@ -1,0 +1,33 @@
+id: ps-3300
+name: PS-3300
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.ps-3300
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Emulation of Korg's 1977 PS-3300 semi-modular polyphonic analog synthesizer, playable standalone or as an AU, VST3 or AAX plug-in."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/ps-3300-macos-installer?file=PS-3300-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.ps-3300
+uninstall:
+  quit:
+    - com.cherryaudio.ps-3300
+  remove:
+    - /Applications/PS-3300.app
+  pkgutil:
+    - com.cherryaudio.pkg.PS-3300Package-VST
+    - com.cherryaudio.pkg.PS-3300Package-AU
+    - com.cherryaudio.pkg.PS-3300Package-AAX
+    - com.cherryaudio.pkg.PS-3300Package-VST3
+    - com.cherryaudio.pkg.PS-3300Package-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.ps-3300
+    - ~/Library/HTTPStorages/com.cherryaudio.ps-3300
+    - ~/Library/Preferences/com.cherryaudio.ps-3300.plist
+    - ~/Library/Saved Application State/com.cherryaudio.ps-3300.savedState
+aliases: []
+sources:
+  installomator: cherryaudiops3300

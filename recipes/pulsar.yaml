@@ -1,0 +1,30 @@
+id: pulsar
+name: Pulsar
+vendor: Alexander Liu
+bundle_id: dev.pulsar-edit.pulsar
+team_id: D3KV2P2CZ8
+homepage: https://pulsar-edit.dev/
+description: "Community-maintained code editor continuing the Atom project, extensible with packages, with Git integration and language server support."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pulsar-edit/pulsar
+    asset: Silicon.Mac.Pulsar-*-arm64.dmg
+  blocking:
+    - dev.pulsar-edit.pulsar
+  app: Pulsar.app
+uninstall:
+  quit:
+    - dev.pulsar-edit.pulsar
+  remove:
+    - /Applications/Pulsar.app
+  remove_user_data:
+    - ~/Library/Application Support/Pulsar
+    - ~/Library/Preferences/dev.pulsar-edit.pulsar.plist
+    - ~/Library/Saved Application State/dev.pulsar-edit.pulsar.savedState
+aliases: []
+sources:
+  installomator: pulsar
+  homebrew: pulsar
