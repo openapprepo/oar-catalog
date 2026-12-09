@@ -16,8 +16,8 @@
 #
 # Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the few apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
-# it (tools/versions.ts). Each entry is bound to the file that was read (size, Last-Modified, SHA-256); a Mac ignores
-# an entry that does not match what it sees itself.
+# it (tools/versions.ts). Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
+# the server gives them). For extract it is only shown: a Mac installs from the recipe's own link after its own checks.
 #
 # catalog.json and recipes.json are built and signed on every run, but only published when they say something new.
 # Every Mac fetches the whole recipes.json again whenever the published file changes, so a file that differs only in

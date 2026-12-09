@@ -38,7 +38,13 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(with_({ script: "curl | sh" }), /nothing else/);
   refuse(with_({ url: "https://evil.example/x.dmg" }), /nothing else/);
   refuse(JSON.parse(JSON.stringify(file()).replace('"id":', '"__proto__":{},"id":')), /nothing else/);
-  for (const k of Object.keys(entry())) refuse(without(k), /nothing else/);
+  for (const k of ["id", "version", "download", "sha256"]) refuse(without(k), /nothing else/);
+  // What describes the file is optional, field by field: a server may give no size, no date or no ETag.
+  for (const k of ["size", "last_modified"]) assert.deepEqual(checkVersions(without(k), recipes).versions[0], Object.fromEntries(Object.entries(entry()).filter(([x]) => x !== k)));
+  const bare = { id: "a-drive", version: "1.0", download: "https://dl.example/a-drive.dmg", sha256: "ab".repeat(32) };
+  assert.deepEqual(checkVersions(file([bare]), recipes).versions, [bare]);
+  assert.deepEqual(Object.keys(checkVersions(file([{ etag: '"x1"', ...bare, size: 5 }]), recipes).versions[0]!), ["id", "version", "download", "size", "etag", "sha256"]);
+  for (const etag of ['W/"x1"', "", "a b", "x".repeat(201), 'é"', 7, null]) refuse(with_({ etag }), /etag/);
   refuse(file(["a-drive"]), /not an object/);
   refuse(file([null]), /not an object/);
   refuse(file([[entry()]]), /not an object/);
@@ -142,9 +148,9 @@ test("a plan keeps an entry whose Last-Modified moved when the bytes are the sam
   const heads: Record<string, Head> = { "https://dl.example/a-drive.dmg": moved, "https://dl.example/b-viewer.dmg": headOf(entry("b-viewer")) };
   const headFn = async (url: string) => heads[url]!;
   const hashed: string[] = [];
-  const hashOf = (body: string, lastModified = moved.lastModified) => async (url: string, size: number) => {
+  const hashOf = (body: string, lastModified = moved.lastModified) => async (url: string, size: number | undefined) => {
     hashed.push(`${url} ${size}`);
-    return { sha256: createHash("sha256").update(body).digest("hex"), lastModified };
+    return { sha256: createHash("sha256").update(body).digest("hex"), size: size ?? 0, lastModified };
   };
 
   // Same bytes: kept, with the Last-Modified the HEAD gives now, and only the moved file is downloaded.
@@ -176,6 +182,63 @@ test("a plan keeps an entry whose Last-Modified moved when the bytes are the sam
   assert.deepEqual(await plan(recipes, previous, headFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
 });
 
+test("a plan for a server without Last-Modified: an ETag keeps the entry, otherwise the bytes decide", async () => {
+  const { createHash } = await import("node:crypto");
+  const same = createHash("sha256").update("same").digest("hex");
+  // a-drive: only an ETag (and a size). b-viewer: only a size, as the store of December 2026 gives.
+  const previous = file([entry("a-drive", { last_modified: undefined, etag: '"t1"', sha256: same }), entry("b-viewer", { last_modified: undefined, sha256: same })].map((e) => JSON.parse(JSON.stringify(e))));
+  const heads: Record<string, Head> = {
+    "https://dl.example/a-drive.dmg": { finalUrl: "https://dl.example/a-drive.dmg", size: 139128902, etag: '"t1"' },
+    "https://dl.example/b-viewer.dmg": { finalUrl: "https://dl.example/b-viewer.dmg", size: 139128902 },
+  };
+  const headFn = async (url: string) => heads[url]!;
+  const hashed: string[] = [];
+  const hashOf = (body: string) => async (url: string, size: number | undefined) => {
+    hashed.push(`${url} ${size}`);
+    // The download comes with what the HEAD said: its bytes belong to that file.
+    const { etag } = heads[url]!;
+    return { sha256: createHash("sha256").update(body).digest("hex"), size: size ?? 4, ...(etag && { etag }) };
+  };
+
+  // The same ETag keeps a-drive without a download; b-viewer can only be shown the same by its bytes.
+  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, hashOf("same")), { keep: previous.versions, todo: [] });
+  assert.deepEqual(hashed, ["https://dl.example/b-viewer.dmg 139128902"]);
+  hashed.length = 0;
+  const { warnings, warn } = collect();
+  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashOf("other")), { keep: [previous.versions[0]], todo: ["b-viewer"] });
+  assert.match(warnings[0]!, /other bytes/);
+
+  // Another ETag: hashed, and kept with the new ETag when the bytes are the same.
+  heads["https://dl.example/a-drive.dmg"] = { ...heads["https://dl.example/a-drive.dmg"]!, etag: '"t2"' };
+  const kept = await plan(recipes, previous, headFn, undefined, undefined, hashOf("same"));
+  assert.deepEqual(kept.keep[0], { ...previous.versions[0], etag: '"t2"' });
+  // A download that does not come with the HEAD's ETag is not shown to be that file.
+  const untagged = async (url: string, size: number | undefined) => ({ sha256: same, size: size ?? 4 });
+  assert.deepEqual((await plan(recipes, previous, headFn, undefined, undefined, untagged)).todo, ["a-drive"]);
+
+  // The budget is spent: an entry a HEAD could recognise goes to macOS as before; one it never could stays as it was,
+  // with a notice, so the macOS step does not open dozens of files every run.
+  let clock = 0;
+  const spent = collect();
+  const out = await plan(recipes, previous, headFn, spent.warn, undefined, hashOf("same"), 1000, () => (clock += 1000));
+  assert.deepEqual(out, { keep: [previous.versions[1]], todo: ["a-drive"] });
+  assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
+});
+
+test("an entry describes the file only with what the HEAD gave", async () => {
+  const e = entry();
+  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  const sizeOnly = async (): Promise<Head> => ({ finalUrl: e.download, size: e.size });
+  assert.deepEqual(await extract(["a-drive"], recipes, sizeOnly, async () => ok), [{ id: "a-drive", version: e.version, download: e.download, size: e.size, sha256: e.sha256 }]);
+  const tagged = async (): Promise<Head> => ({ finalUrl: e.download, etag: '"t1"' });
+  assert.deepEqual(await extract(["a-drive"], recipes, tagged, async () => ({ ...ok, size: 5 })), [{ id: "a-drive", version: e.version, download: e.download, etag: '"t1"', sha256: e.sha256 }]);
+  // An ETag that moved while the file was checked: no entry.
+  let calls = 0;
+  const { warnings, warn } = collect();
+  assert.deepEqual(await extract(["a-drive"], recipes, async () => ({ finalUrl: e.download, etag: calls++ ? '"t2"' : '"t1"' }), async () => ok, warn), []);
+  assert.match(warnings[0]!, /changed while it was checked/);
+});
+
 test("sha256Of hashes exactly the size it is given, over https only", async () => {
   const { createHash } = await import("node:crypto");
   const responses: Record<string, () => Response> = {
@@ -185,8 +248,11 @@ test("sha256Of hashes exactly the size it is given, over https only", async () =
     "https://dl.example/plain.dmg": () => new Response(null, { status: 302, headers: { location: "http://cdn.example/x.dmg" } }),
   };
   const fetchFn = (async (url: string) => responses[url]?.() ?? new Response(null, { status: 404 })) as typeof fetch;
-  assert.deepEqual(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), { sha256: createHash("sha256").update("hello").digest("hex"), lastModified: "2026-12-07T08:00:00Z" });
-  await assert.rejects(sha256Of("https://dl.example/undated.dmg", 5, { fetch: fetchFn }), /no Last-Modified/);
+  const hello = createHash("sha256").update("hello").digest("hex");
+  assert.deepEqual(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), { sha256: hello, size: 5, lastModified: "2026-12-07T08:00:00Z" });
+  // A server without Last-Modified, or a size nobody knows: hashed all the same, and it says what it got.
+  assert.deepEqual(await sha256Of("https://dl.example/undated.dmg", 5, { fetch: fetchFn }), { sha256: hello, size: 5 });
+  assert.deepEqual(await sha256Of("https://dl.example/undated.dmg", undefined, { fetch: fetchFn }), { sha256: hello, size: 5 });
   await assert.rejects(sha256Of("https://dl.example/x.dmg", 4, { fetch: fetchFn }), /larger/);
   await assert.rejects(sha256Of("https://dl.example/x.dmg", 6, { fetch: fetchFn }), /smaller/);
   await assert.rejects(sha256Of("https://dl.example/plain.dmg", 5, { fetch: fetchFn }), /non-https/);
@@ -368,10 +434,10 @@ test("a HEAD or a page read is tried again after a network failure, and says wha
   await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: gone, sleep }), /HTTP 404/);
   await assert.rejects(page("https://www.x.example/download", { fetch: gone, sleep }), /HTTP 404/);
   assert.equal(calls.length, 2);
-  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: (async () => new Response(null, { status: 200 })) as typeof fetch, sleep }), /no Content-Length/);
+  assert.deepEqual(await head("https://dl.x.example/X.dmg", { fetch: (async () => new Response(null, { status: 200 })) as typeof fetch, sleep }), { finalUrl: "https://dl.x.example/X.dmg" });
 });
 
-test("a HEAD follows redirects itself, only over https, and needs a size and a Last-Modified", async () => {
+test("a HEAD follows redirects itself, only over https, and says what the server tells of the file", async () => {
   const pages: Record<string, { status: number; headers: Record<string, string> }> = {
     "https://x.example/latest": { status: 302, headers: { location: "https://dl.x.example/dl" } },
     "https://dl.x.example/dl": { status: 301, headers: { location: "/v15/X.dmg" } },
@@ -385,6 +451,8 @@ test("a HEAD follows redirects itself, only over https, and needs a size and a L
     "https://x.example/zipped": { status: 200, headers: { "content-length": "10", "content-encoding": "gzip", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } },
     "https://x.example/undated": { status: 200, headers: { "content-length": "10" } },
     "https://x.example/baddate": { status: 200, headers: { "content-length": "10", "last-modified": "yesterday" } },
+    "https://x.example/tagged": { status: 200, headers: { "content-length": "10", etag: '"d4380bb9"' } },
+    "https://x.example/weak": { status: 200, headers: { "content-length": "10", etag: 'W/"d4380bb9"' } },
   };
   const seen: { url: string; method?: string; redirect?: string; agent?: string; encoding?: string }[] = [];
   const fake = (async (url: string, init?: RequestInit) => {
@@ -398,14 +466,17 @@ test("a HEAD follows redirects itself, only over https, and needs a size and a L
   assert.ok(seen.every((s) => s.method === "HEAD" && s.redirect === "manual" && s.agent === "oar-catalog-versions"));
   // The size must be the file's own, not that of a compressed copy (which differs per client).
   assert.ok(seen.every((s) => s.encoding === "identity"));
-  await assert.rejects(head("https://x.example/zipped", { fetch: fake }), /gzip copy, not of the file/);
+  assert.deepEqual(await head("https://x.example/zipped", { fetch: fake }), { finalUrl: "https://x.example/zipped", lastModified: "2026-12-02T16:26:06Z" }, "no size of a compressed copy");
   await assert.rejects(head("http://x.example/latest", { fetch: fake }), /not an https URL/);
   await assert.rejects(head("https://x.example/insecure", { fetch: fake }), /non-https/);
   await assert.rejects(head("https://x.example/loop", { fetch: fake }), /more than 10 redirects/);
   await assert.rejects(head("https://x.example/nowhere", { fetch: fake }), /without a Location/);
   await assert.rejects(head("https://x.example/gone", { fetch: fake }), /HTTP 404/);
-  await assert.rejects(head("https://x.example/chunked", { fetch: fake }), /no Content-Length/);
-  await assert.rejects(head("https://x.example/empty", { fetch: fake }), /no Content-Length/);
-  await assert.rejects(head("https://x.example/undated", { fetch: fake }), /no Last-Modified/);
-  await assert.rejects(head("https://x.example/baddate", { fetch: fake }), /no Last-Modified/);
+  // Each field only when the server gives a usable one; none of them is required.
+  assert.deepEqual(await head("https://x.example/chunked", { fetch: fake }), { finalUrl: "https://x.example/chunked", lastModified: "2026-12-02T16:26:06Z" });
+  assert.deepEqual(await head("https://x.example/empty", { fetch: fake }), { finalUrl: "https://x.example/empty", lastModified: "2026-12-02T16:26:06Z" });
+  assert.deepEqual(await head("https://x.example/undated", { fetch: fake }), { finalUrl: "https://x.example/undated", size: 10 });
+  assert.deepEqual(await head("https://x.example/baddate", { fetch: fake }), { finalUrl: "https://x.example/baddate", size: 10 });
+  assert.deepEqual(await head("https://x.example/tagged", { fetch: fake }), { finalUrl: "https://x.example/tagged", size: 10, etag: '"d4380bb9"' });
+  assert.deepEqual(await head("https://x.example/weak", { fetch: fake }), { finalUrl: "https://x.example/weak", size: 10 }, "a weak ETag names no bytes");
 });
