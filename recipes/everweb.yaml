@@ -1,0 +1,29 @@
+id: everweb
+name: EverWeb
+vendor: Paul Levine
+bundle_id: com.ragesw.everweb
+team_id: A95T4TFRZ2
+homepage: https://ragesw.com/
+description: "Drag-and-drop website builder for Mac users who want to design and publish sites from templates without writing code, editing offline and uploading to any host."
+category: design
+install:
+  format: dmg
+  download: https://www.ragesw.com/downloads/everweb/everweb.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.ragesw.everweb
+  app: EverWeb.app
+uninstall:
+  quit:
+    - com.ragesw.everweb
+  remove:
+    - /Applications/EverWeb.app
+  remove_user_data:
+    - ~/Library/Caches/com.ragesw.everweb
+    - ~/Library/HTTPStorages/com.ragesw.everweb
+    - ~/Library/Preferences/com.ragesw.everweb.plist
+    - ~/Library/Saved Application State/com.ragesw.everweb.savedState
+aliases: []
+sources:
+  installomator: everweb

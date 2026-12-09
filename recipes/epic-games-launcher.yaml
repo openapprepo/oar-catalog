@@ -1,0 +1,34 @@
+id: epic-games-launcher
+name: Epic Games Launcher
+vendor: Epic Games International, S.a.r.l.
+bundle_id: com.epicgames.EpicGamesLauncher
+team_id: 96DBZ92D3Y
+homepage: https://www.epicgames.com/
+description: "Desktop client for Epic's game store that installs and launches your purchased games and manages Unreal Engine versions and projects."
+category: other
+install:
+  format: dmg
+  download: https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.epicgames.EpicGamesLauncher
+  self_updates: true
+  app: Epic Games Launcher.app
+uninstall:
+  quit:
+    - com.epicgames.EpicGamesLauncher
+  remove:
+    - /Applications/Epic Games Launcher.app
+  remove_user_data:
+    - ~/Library/Application Support/Epic
+    - ~/Library/Caches/com.epicgames.EpicGamesLauncher
+    - ~/Library/Cookies/com.epicgames.EpicGamesLauncher.binarycookies
+    - ~/Library/HTTPStorages/com.epicgames.CrashReportClient
+    - ~/Library/HTTPStorages/com.epicgames.EpicGamesLauncher
+    - ~/Library/Logs/Unreal Engine/EpicGamesLauncher
+    - ~/Library/Preferences/Unreal Engine/EpicGamesLauncher
+aliases: []
+sources:
+  installomator: epicgameslauncher
+  homebrew: epic-games

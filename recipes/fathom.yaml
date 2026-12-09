@@ -1,0 +1,31 @@
+id: fathom
+name: Fathom
+vendor: Fathom Video Inc.
+bundle_id: video.fathom.electron
+team_id: JH7GAYKCUH
+homepage: https://fathom.video/
+description: "Records and transcribes video meetings on Zoom, Meet and Teams, then writes summaries and action items you can search and send to your CRM."
+category: productivity
+install:
+  format: dmg
+  download: https://electron-update.fathom.video/download/dmg_arm64
+  version_from:
+    type: extract
+  blocking:
+    - video.fathom.electron
+  self_updates: true
+  app: Fathom.app
+uninstall:
+  quit:
+    - video.fathom.electron
+  remove:
+    - /Applications/Fathom.app
+  remove_user_data:
+    - ~/Library/Application Support/Fathom
+    - ~/Library/HTTPStorages/video.fathom.electron
+    - ~/Library/Logs/Fathom
+    - ~/Library/Preferences/video.fathom.electron.plist
+aliases: []
+sources:
+  installomator: fathom
+  homebrew: fathom

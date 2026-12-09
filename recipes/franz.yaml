@@ -1,0 +1,37 @@
+id: franz
+name: Franz
+vendor: Stefan Malzner
+bundle_id: com.meetfranz.franz
+team_id: TAC9P63ANZ
+homepage: https://meetfranz.com/
+description: "Puts WhatsApp, Slack, Signal, Discord and other messaging services side by side in one window, together with mail and calendars."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: meetfranz/franz-6
+    asset: Franz-arm64.dmg
+  blocking:
+    - com.meetfranz.franz
+  self_updates: true
+  app: Franz.app
+uninstall:
+  quit:
+    - com.meetfranz.franz
+  remove:
+    - /Applications/Franz.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/franz-updater
+    - ~/Library/Application Support/Franz
+    - ~/Library/Caches/com.meetfranz.franz
+    - ~/Library/Caches/com.meetfranz.franz.ShipIt
+    - ~/Library/Logs/Franz
+    - ~/Library/Preferences/com.electron.franz.helper.plist
+    - ~/Library/Preferences/com.electron.franz.plist
+    - ~/Library/Preferences/com.meetfranz.franz.plist
+    - ~/Library/Saved Application State/com.electron.franz.savedState
+aliases: []
+sources:
+  installomator: franz
+  homebrew: franz

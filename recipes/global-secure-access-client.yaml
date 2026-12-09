@@ -1,0 +1,33 @@
+id: global-secure-access-client
+name: Global Secure Access Client
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.globalsecureaccess
+team_id: UBF8T346G9
+homepage: https://aka.ms/
+description: "Microsoft Entra client for managed Macs that routes selected network traffic through Microsoft's Global Secure Access service for private app and internet access control."
+category: security
+install:
+  format: pkg
+  download: https://aka.ms/GlobalSecureAccess-macOS
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.globalsecureaccess
+uninstall:
+  quit:
+    - com.microsoft.globalsecureaccess
+  remove:
+    - /Applications/GlobalSecureAccessClient/Global Secure Access Client.app
+  launchd:
+    - com.microsoft.globalsecureaccess
+  pkgutil:
+    - com.microsoft.globalsecureaccess
+  remove_user_data:
+    - ~/Library/Containers/com.microsoft.globalsecureaccess
+    - ~/Library/Caches/com.microsoft.globalsecureaccess
+    - ~/Library/HTTPStorages/com.microsoft.globalsecureaccess
+    - ~/Library/Preferences/com.microsoft.globalsecureaccess.plist
+    - ~/Library/Saved Application State/com.microsoft.globalsecureaccess.savedState
+aliases: []
+sources:
+  installomator: microsoftglobalsecureaccessclient

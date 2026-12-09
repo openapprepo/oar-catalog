@@ -1,0 +1,33 @@
+id: gx-80
+name: GX-80
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.gx80
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Software synthesizer that recreates the Yamaha CS-80 and its larger GX-1 sibling, with two layers of 16-voice polyphony for producers after that classic sound."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/gx-80-macos-installer?file=GX-80-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.gx80
+uninstall:
+  quit:
+    - com.cherryaudio.gx80
+  remove:
+    - /Applications/GX-80.app
+  pkgutil:
+    - com.cherryaudio.pkg.GX-80Package-VST
+    - com.cherryaudio.pkg.GX-80Package-StandAlone
+    - com.cherryaudio.pkg.GX-80Package-AAX
+    - com.cherryaudio.pkg.GX-80Package-AU
+    - com.cherryaudio.pkg.GX-80Package-VST3
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.gx80
+    - ~/Library/HTTPStorages/com.cherryaudio.gx80
+    - ~/Library/Preferences/com.cherryaudio.gx80.plist
+    - ~/Library/Saved Application State/com.cherryaudio.gx80.savedState
+aliases: []
+sources:
+  installomator: cherryaudiogx80

@@ -1,0 +1,29 @@
+id: gosign-desktop
+name: GoSign-Desktop
+vendor: InfoCert S.p.A.
+bundle_id: it.infocert.desktop.gosign
+team_id: QC25859FX9
+homepage: https://infocert.it/
+description: "InfoCert desktop app for signing documents with a smart card, USB token or remote signature, verifying signatures and adding time stamps in PAdES and CAdES formats."
+category: productivity
+install:
+  format: dmg
+  download: https://rinnovofirma.infocert.it/gosign/download/darwin/latest/
+  version_from:
+    type: extract
+  blocking:
+    - it.infocert.desktop.gosign
+  app: GoSign-Desktop.app
+uninstall:
+  quit:
+    - it.infocert.desktop.gosign
+  remove:
+    - /Applications/GoSign-Desktop.app
+  remove_user_data:
+    - ~/Library/Caches/it.infocert.desktop.gosign
+    - ~/Library/HTTPStorages/it.infocert.desktop.gosign
+    - ~/Library/Preferences/it.infocert.desktop.gosign.plist
+    - ~/Library/Saved Application State/it.infocert.desktop.gosign.savedState
+aliases: []
+sources:
+  installomator: gosign

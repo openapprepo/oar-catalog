@@ -1,0 +1,38 @@
+id: github-copilot-for-xcode
+name: GitHub Copilot for Xcode
+vendor: GitHub
+bundle_id: com.github.CopilotForXcode
+team_id: VEKTX9H2N7
+homepage: https://github.com/github/CopilotForXcode
+description: "Adds GitHub Copilot code suggestions, chat and an editing agent to Xcode for Swift and Objective-C developers; needs a GitHub account."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://githubcopilotide.z13.web.core.windows.net/appcast.xml
+  blocking:
+    - com.github.CopilotForXcode
+  self_updates: true
+  app: GitHub Copilot for Xcode.app
+uninstall:
+  quit:
+    - com.github.CopilotForXcode
+  remove:
+    - /Applications/GitHub Copilot for Xcode.app
+  launchd:
+    - com.github.CopilotForXcode.CommunicationBridge
+  remove_user_data:
+    - ~/Library/Application Scripts/com.github.CopilotForXcode.EditorExtension
+    - ~/Library/Application Scripts/VEKTX9H2N7.group.com.github.CopilotForXcode
+    - ~/Library/Application Support/com.github.CopilotForXcode
+    - ~/Library/Containers/com.github.CopilotForXcode.EditorExtension
+    - ~/Library/Group Containers/VEKTX9H2N7.group.com.github.CopilotForXcode
+    - ~/Library/HTTPStorages/com.github.CopilotForXcode
+    - ~/Library/Logs/GitHubCopilot
+    - ~/Library/Preferences/com.github.CopilotForXcode.plist
+    - ~/Library/Preferences/VEKTX9H2N7.group.com.github.CopilotForXcode.prefs.plist
+aliases: []
+sources:
+  installomator: githubcopilotforxcode
+  homebrew: github-copilot-for-xcode

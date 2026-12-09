@@ -1,0 +1,33 @@
+id: harmonia
+name: Harmonia
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.harmonia
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Original synthesizer plug-in, not a hardware emulation, whose two oscillators each stack up to eight pitches of sampled waveforms to build rich chords and textures."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/harmonia-macos-installer?file=Harmonia-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.harmonia
+uninstall:
+  quit:
+    - com.cherryaudio.harmonia
+  remove:
+    - /Applications/Harmonia.app
+  pkgutil:
+    - com.cherryaudio.pkg.HarmoniaPackage-AU
+    - com.cherryaudio.pkg.HarmoniaPackage-VST3
+    - com.cherryaudio.pkg.HarmoniaPackage-StandAlone
+    - com.cherryaudio.pkg.HarmoniaPackage-AAX
+    - com.cherryaudio.pkg.HarmoniaPackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.harmonia
+    - ~/Library/HTTPStorages/com.cherryaudio.harmonia
+    - ~/Library/Preferences/com.cherryaudio.harmonia.plist
+    - ~/Library/Saved Application State/com.cherryaudio.harmonia.savedState
+aliases: []
+sources:
+  installomator: cherryaudioharmonia

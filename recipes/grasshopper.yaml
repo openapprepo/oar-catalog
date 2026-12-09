@@ -1,0 +1,29 @@
+id: grasshopper
+name: Grasshopper
+vendor: Grasshopper
+bundle_id: com.grasshopper.ghclient
+team_id: KD6L2PTK2Q
+homepage: https://grasshopper.com/
+description: "Desktop client for the Grasshopper virtual phone service that lets small businesses make and take calls, send texts and check voicemail on their business number over the internet."
+category: communication
+install:
+  format: dmg
+  download: https://dl.grasshopper.com/Grasshopper.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.grasshopper.ghclient
+  app: Grasshopper.app
+uninstall:
+  quit:
+    - com.grasshopper.ghclient
+  remove:
+    - /Applications/Grasshopper.app
+  remove_user_data:
+    - ~/Library/Caches/com.grasshopper.ghclient
+    - ~/Library/HTTPStorages/com.grasshopper.ghclient
+    - ~/Library/Preferences/com.grasshopper.ghclient.plist
+    - ~/Library/Saved Application State/com.grasshopper.ghclient.savedState
+aliases: []
+sources:
+  installomator: grasshopper

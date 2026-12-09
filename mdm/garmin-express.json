@@ -1,0 +1,40 @@
+{
+  "id": "garmin-express",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.0.0.0",
+    "at": "2026-12-09T12:19:03Z",
+    "source_sha256": "aea298ea6e245e1dcf8a997d856e4e86e3d3ee7d037aa8e7f04ed52a79827f84",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.garmin.renu.client",
+    "team_id": "72ES32VZUA",
+    "designated_requirement": "anchor apple generic and identifier \"com.garmin.renu.client\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"72ES32VZUA\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Garmin Express Service.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.garmin.renu.service",
+      "team_id": "72ES32VZUA",
+      "designated_requirement": "anchor apple generic and identifier \"com.garmin.renu.service\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"72ES32VZUA\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.garmin.renu.service",
+      "bundle_id": "com.garmin.renu.service",
+      "program": "Contents/Library/LoginItems/Garmin Express Service.app",
+      "team_id": "72ES32VZUA",
+      "found_in": "app"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

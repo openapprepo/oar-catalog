@@ -1,0 +1,29 @@
+id: fiddler-everywhere
+name: Fiddler Everywhere
+vendor: Telerik A D
+bundle_id: com.progress-telerik.fiddler
+team_id: CHSQ3M3P37
+homepage: https://getfiddler.com/
+description: "Web debugging proxy for developers and testers that captures, inspects, edits, replays and mocks HTTP(S), WebSocket and gRPC traffic from apps, browsers and devices."
+category: development
+install:
+  format: dmg
+  download: https://api.getfiddler.com/mac-arm64/latest-mac
+  version_from:
+    type: extract
+  blocking:
+    - com.progress-telerik.fiddler
+  app: Fiddler Everywhere.app
+uninstall:
+  quit:
+    - com.progress-telerik.fiddler
+  remove:
+    - /Applications/Fiddler Everywhere.app
+  remove_user_data:
+    - ~/Library/Caches/com.progress-telerik.fiddler
+    - ~/Library/HTTPStorages/com.progress-telerik.fiddler
+    - ~/Library/Preferences/com.progress-telerik.fiddler.plist
+    - ~/Library/Saved Application State/com.progress-telerik.fiddler.savedState
+aliases: []
+sources:
+  installomator: fiddlereverywhere

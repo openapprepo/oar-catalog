@@ -1,0 +1,29 @@
+id: glyphs-3
+name: Glyphs 3
+vendor: Georg Seifert
+bundle_id: com.GeorgSeifert.Glyphs3
+team_id: X2L8375ZQ7
+homepage: https://glyphsapp.com/
+description: "Font editor for type designers that draws glyphs, manages interpolating type families and exports OpenType and variable fonts; version 3 of the Glyphs app."
+category: design
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.glyphsapp.com/appcast3.xml
+  blocking:
+    - com.GeorgSeifert.Glyphs3
+  app: Glyphs 3.app
+uninstall:
+  quit:
+    - com.GeorgSeifert.Glyphs3
+  remove:
+    - /Applications/Glyphs 3.app
+  remove_user_data:
+    - ~/Library/Caches/com.GeorgSeifert.Glyphs3
+    - ~/Library/HTTPStorages/com.GeorgSeifert.Glyphs3
+    - ~/Library/Preferences/com.GeorgSeifert.Glyphs3.plist
+    - ~/Library/Saved Application State/com.GeorgSeifert.Glyphs3.savedState
+aliases: []
+sources:
+  installomator: glyphs3

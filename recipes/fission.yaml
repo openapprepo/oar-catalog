@@ -1,0 +1,32 @@
+id: fission
+name: Fission
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.Fission
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/fission/
+description: "Edits audio files without re-encoding: trim, crop, join and split recordings, apply fades and convert between MP3, AAC, FLAC and WAV."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.Fission
+  self_updates: true
+  app: Fission.app
+  download: https://cdn.rogueamoeba.com/fission/download/Fission.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.Fission
+  remove:
+    - /Applications/Fission.app
+  remove_user_data:
+    - ~/Library/Application Support/Fission
+    - ~/Library/Caches/com.rogueamoeba.Fission
+    - ~/Library/HTTPStorages/com.rogueamoeba.Fission
+    - ~/Library/Preferences/com.rogueamoeba.Fission.plist
+    - ~/Library/WebKit/com.rogueamoeba.Fission
+aliases: []
+sources:
+  installomator: rogueamoebafission2
+  homebrew: fission

@@ -1,0 +1,30 @@
+id: gotomeeting
+name: GoToMeeting
+vendor: LogMeIn, Inc.
+bundle_id: com.logmein.GoToMeeting
+team_id: GFNFVT632V
+homepage: https://www.goto.com/meeting
+description: "Hosts and joins online video meetings with screen sharing, built-in audio, recording and transcripts for up to 250 participants."
+category: communication
+install:
+  format: dmg
+  download: https://link.gotomeeting.com/latest-dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.logmein.GoToMeeting
+  app: GoToMeeting.app
+uninstall:
+  quit:
+    - com.logmein.GoToMeeting
+  remove:
+    - /Applications/GoToMeeting.app
+  remove_user_data:
+    - ~/Library/Application Support/LogMeInInc/GoToMeeting
+    - ~/Library/Application Support/LogMeInInc/GoToMeetingElectron
+    - ~/Library/LaunchAgents/com.logmein.GoToMeeting.G2MAIRUploader.plist
+    - ~/Library/LaunchAgents/com.logmein.GoToMeeting.G2MUpdate.plist
+aliases: []
+sources:
+  installomator: gotomeeting
+  homebrew: gotomeeting

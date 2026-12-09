@@ -1,0 +1,29 @@
+id: gephi
+name: Gephi
+vendor: Mathieu Bastian
+bundle_id: org.gephi
+team_id: 3D8H75J8UL
+homepage: https://gephi.org/
+description: "Open-source desktop tool for exploring and visualizing network graphs, with layout algorithms, community detection and centrality metrics."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: gephi/gephi
+    asset: gephi-*-macos-aarch64.dmg
+  blocking:
+    - org.gephi
+  app: Gephi.app
+uninstall:
+  quit:
+    - org.gephi
+  remove:
+    - /Applications/Gephi.app
+  remove_user_data:
+    - ~/Library/Application Support/gephi
+    - ~/Library/Caches/gephi
+aliases: []
+sources:
+  installomator: gephi
+  homebrew: gephi

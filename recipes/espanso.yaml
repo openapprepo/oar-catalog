@@ -1,0 +1,34 @@
+id: espanso
+name: Espanso
+vendor: Auca Coyan Maillot
+bundle_id: com.federicoterzi.espanso
+team_id: 6424323YUH
+homepage: https://espanso.org/
+description: "Open-source text expander that swaps short typed triggers for longer text, dates, forms or script output in any app."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: espanso/espanso
+    asset: Espanso-Mac-Universal.dmg
+  blocking:
+    - com.federicoterzi.espanso
+  app: Espanso.app
+uninstall:
+  quit:
+    - com.federicoterzi.espanso
+  remove:
+    - /Applications/Espanso.app
+  remove_user_data:
+    - ~/Library/Application Support/espanso
+    - ~/Library/Caches/espanso
+    - ~/Library/LaunchAgents/com.federicoterzi.espanso.plist
+    - ~/Library/Preferences/com.federicoterzi.espanso.plist
+    - ~/Library/Preferences/espanso
+    - ~/Library/Preferences/espanso.plist
+    - ~/Library/Saved Application State/com.federicoterzi.espanso.savedState
+aliases: []
+sources:
+  installomator: espanso
+  homebrew: espanso

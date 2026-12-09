@@ -1,0 +1,29 @@
+id: goto
+name: GoTo
+vendor: LogMeIn, Inc.
+bundle_id: com.logmein.goto
+team_id: GFNFVT632V
+homepage: https://goto.com/
+description: "Desktop app for GoTo Connect, GoTo Meeting and GoTo Webinar users that combines online meetings, webinars, business phone calls and team chat in one window."
+category: communication
+install:
+  format: dmg
+  download: https://goto-desktop.goto.com/GoTo-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.logmein.goto
+  app: GoTo.app
+uninstall:
+  quit:
+    - com.logmein.goto
+  remove:
+    - /Applications/GoTo.app
+  remove_user_data:
+    - ~/Library/Caches/com.logmein.goto
+    - ~/Library/HTTPStorages/com.logmein.goto
+    - ~/Library/Preferences/com.logmein.goto.plist
+    - ~/Library/Saved Application State/com.logmein.goto.savedState
+aliases: []
+sources:
+  installomator: gotowebinar

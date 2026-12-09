@@ -1,0 +1,29 @@
+id: gatherv2
+name: GatherV2
+vendor: Gather Presence, Inc.
+bundle_id: com.gather.GatherV2
+team_id: W28UKP642P
+homepage: https://gather.town/
+description: "Desktop client for Gather 2.0, a virtual office where remote teams move avatars around a shared map to see who is available, start conversations and hold meetings."
+category: communication
+install:
+  format: dmg
+  download: https://api.v2.gather.town/api/v2/releases/latest/macos/v2
+  version_from:
+    type: extract
+  blocking:
+    - com.gather.GatherV2
+  app: GatherV2.app
+uninstall:
+  quit:
+    - com.gather.GatherV2
+  remove:
+    - /Applications/GatherV2.app
+  remove_user_data:
+    - ~/Library/Caches/com.gather.GatherV2
+    - ~/Library/HTTPStorages/com.gather.GatherV2
+    - ~/Library/Preferences/com.gather.GatherV2.plist
+    - ~/Library/Saved Application State/com.gather.GatherV2.savedState
+aliases: []
+sources:
+  installomator: gather2

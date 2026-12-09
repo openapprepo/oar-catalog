@@ -1,0 +1,40 @@
+{
+  "id": "enpass",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.12.8",
+    "at": "2026-12-09T09:45:09Z",
+    "source_sha256": "b3f4f96a925bf874132135b517a160db6d2281ea53fb2f8af95a7aeb86597d92",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "in.sinew.Enpass-Desktop.App",
+    "team_id": "7ADB8CC6TF",
+    "designated_requirement": "anchor apple generic and identifier \"in.sinew.Enpass-Desktop.App\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7ADB8CC6TF\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/start_enpass.app",
+      "identifier_type": "bundleID",
+      "identifier": "in.sinew.Enpass-Launcher",
+      "team_id": "7ADB8CC6TF",
+      "designated_requirement": "anchor apple generic and identifier \"in.sinew.Enpass-Launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7ADB8CC6TF\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "in.sinew.Enpass-Launcher",
+      "bundle_id": "in.sinew.Enpass-Launcher",
+      "program": "Contents/Library/LoginItems/start_enpass.app",
+      "team_id": "7ADB8CC6TF",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

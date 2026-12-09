@@ -1,0 +1,35 @@
+id: front
+name: Front
+vendor: FrontApp. Inc.
+bundle_id: com.frontapp.Front
+team_id: X549L7572J
+homepage: https://front.com/
+description: "Shared inbox for customer-facing teams that brings email, chat, SMS and WhatsApp into one workspace with assignments, history and AI help."
+category: communication
+install:
+  format: dmg
+  download: https://dl.frontapp.com/macos/Front-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.frontapp.Front
+  self_updates: true
+  app: Front.app
+uninstall:
+  quit:
+    - com.frontapp.Front
+  remove:
+    - /Applications/Front.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.frontapp.Front.ShareExtension
+    - ~/Library/Application Support/Front
+    - ~/Library/Caches/Front
+    - ~/Library/Containers/com.frontapp.Front.ShareExtension
+    - ~/Library/FrontBoard
+    - ~/Library/Logs/Front
+    - ~/Library/Preferences/com.frontapp.Front.plist
+    - ~/Library/Saved Application State/com.frontapp.Front.savedState
+aliases: []
+sources:
+  installomator: front
+  homebrew: front

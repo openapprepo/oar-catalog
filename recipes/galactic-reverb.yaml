@@ -1,0 +1,33 @@
+id: galactic-reverb
+name: Galactic Reverb
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.galactic
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Reverb effect plug-in for music production that imitates the lush sound of vintage digital hardware reverbs, with very long decay times, modulation, EQ and ducking."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/galactic-reverb-macos-installer?file=Galactic-Reverb-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.galactic
+uninstall:
+  quit:
+    - com.cherryaudio.galactic
+  remove:
+    - /Applications/Galactic Reverb.app
+  pkgutil:
+    - com.cherryaudio.pkg.GalacticPackage-AU
+    - com.cherryaudio.pkg.GalacticPackage-AAX
+    - com.cherryaudio.pkg.GalacticPackage-VST
+    - com.cherryaudio.pkg.GalacticPackage-VST3
+    - com.cherryaudio.pkg.GalacticPackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.galactic
+    - ~/Library/HTTPStorages/com.cherryaudio.galactic
+    - ~/Library/Preferences/com.cherryaudio.galactic.plist
+    - ~/Library/Saved Application State/com.cherryaudio.galactic.savedState
+aliases: []
+sources:
+  installomator: cherryaudiogalacticreverb

@@ -1,0 +1,30 @@
+id: google-web-designer
+name: Google Web Designer
+vendor: Google LLC
+bundle_id: com.google.WebDesigner
+team_id: EQHXZ8M8AV
+homepage: https://www.google.com/webdesigner/
+description: "Builds animated and interactive HTML5 ads and other web content with a timeline, design and code views, and publishing to Google's ad tools."
+category: design
+install:
+  format: dmg
+  download: https://dl.google.com/webdesigner/mac/shell/googlewebdesigner_mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.google.WebDesigner
+  app: Google Web Designer.app
+uninstall:
+  quit:
+    - com.google.WebDesigner
+  remove:
+    - /Applications/Google Web Designer.app
+  remove_user_data:
+    - ~/Library/Application Support/Google/Web Designer
+    - ~/Library/Google/GoogleSoftwareUpdate/Actives/com.google.WebDesigner
+    - ~/Library/Preferences/com.google.WebDesigner.plist
+    - ~/Library/Saved Application State/com.google.WebDesigner.savedState
+aliases: []
+sources:
+  installomator: googlewebdesigner
+  homebrew: google-web-designer

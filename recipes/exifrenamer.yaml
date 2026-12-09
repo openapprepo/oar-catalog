@@ -1,0 +1,27 @@
+id: exifrenamer
+name: ExifRenamer
+vendor: Stefan Robl
+bundle_id: de.qdev.ExifRenamer
+team_id: MLF9FE35AM
+homepage: https://www.qdev.de/?location=mac/exifrenamer&forcelang=en
+description: "Renames photos, movies and audio clips after the date and time stored in their metadata so camera imports sort in chronological order."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - de.qdev.ExifRenamer
+  app: ExifRenamer.app
+  download: https://www.qdev.de/downloads/files/ExifRenamer.dmg
+uninstall:
+  quit:
+    - de.qdev.ExifRenamer
+  remove:
+    - /Applications/ExifRenamer.app
+  remove_user_data:
+    - ~/Library/Preferences/de.qdev.ExifRenamer.plist
+aliases: []
+sources:
+  installomator: exifrenamer
+  homebrew: exifrenamer

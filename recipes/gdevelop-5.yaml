@@ -1,0 +1,31 @@
+id: gdevelop-5
+name: GDevelop 5
+vendor: GDEVELOP FRANCE
+bundle_id: com.gdevelop-app.ide
+team_id: 5CG65LEVUK
+homepage: https://gdevelop.io/
+description: "Open-source game engine for making 2D and 3D games with drag and drop and a no-code event system, exporting to desktop, web and mobile."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: 4ian/GDevelop
+    asset: GDevelop-5-*-universal.dmg
+  blocking:
+    - com.gdevelop-app.ide
+  app: GDevelop 5.app
+uninstall:
+  quit:
+    - com.gdevelop-app.ide
+  remove:
+    - /Applications/GDevelop 5.app
+  remove_user_data:
+    - ~/Library/Application Support/GDevelop 5
+    - ~/Library/Logs/GDevelop 5
+    - ~/Library/Preferences/com.gdevelop-app.ide.plist
+    - ~/Library/Saved Application State/com.gdevelop-app.ide.savedState
+aliases: []
+sources:
+  installomator: gdevelop
+  homebrew: gdevelop

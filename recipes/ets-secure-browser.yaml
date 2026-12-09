@@ -1,0 +1,29 @@
+id: ets-secure-browser
+name: ETS Secure Browser
+vendor: Educational Testing Service
+bundle_id: org.ets.RP
+team_id: WGC236CZU9
+homepage: https://ets.org/
+description: "Locked-down test browser from ETS that at-home candidates install to run the equipment check and sit remotely proctored exams such as Praxis and the GRE."
+category: other
+install:
+  format: dmg
+  download: https://ibtprod-rp.ets.org/SoftwareDistribution/rp/PROD/mac/ETS-RP-PROD.dmg
+  version_from:
+    type: extract
+  blocking:
+    - org.ets.RP
+  app: ETS Secure Browser.app
+uninstall:
+  quit:
+    - org.ets.RP
+  remove:
+    - /Applications/ETS Secure Browser.app
+  remove_user_data:
+    - ~/Library/Caches/org.ets.RP
+    - ~/Library/HTTPStorages/org.ets.RP
+    - ~/Library/Preferences/org.ets.RP.plist
+    - ~/Library/Saved Application State/org.ets.RP.savedState
+aliases: []
+sources:
+  installomator: etssecurebrowser

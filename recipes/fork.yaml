@@ -1,0 +1,38 @@
+id: fork
+name: Fork
+vendor: Danil Pristupov
+bundle_id: com.DanPristupov.Fork
+team_id: Q6M7LEEA66
+homepage: https://fork.dev/
+description: "Graphical Git client for committing, branching, merging, interactive rebasing and reviewing diffs and history."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://fork.dev/update/feed.xml
+  blocking:
+    - com.DanPristupov.Fork
+  self_updates: true
+  app: Fork.app
+uninstall:
+  quit:
+    - com.DanPristupov.Fork
+  remove:
+    - /Applications/Fork.app
+  remove_user_data:
+    - ~/Library/Application Support/com.DanPristupov.Fork
+    - ~/Library/Application Support/Fork
+    - ~/Library/Caches/com.DanPristupov.Fork
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.DanPristupov.Fork
+    - ~/Library/Cookies/com.DanPristupov.Fork.binarycookies
+    - ~/Library/HTTPStorages/com.DanPristupov.Fork
+    - ~/Library/HTTPStorages/com.DanPristupov.Fork.binarycookies
+    - ~/Library/Logs/Fork.log
+    - ~/Library/Preferences/com.DanPristupov.Fork.plist
+    - ~/Library/Saved Application State/com.DanPristupov.Fork.savedState
+    - ~/Library/WebKit/com.DanPristupov.Fork
+aliases: []
+sources:
+  installomator: fork
+  homebrew: fork
