@@ -458,12 +458,15 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     detach = () => {};
 
     // Check the draft like any recipe. REVIEW fields that the check does not use get a placeholder here only.
-    const check = structuredClone(recipe) as unknown as Recipe;
-    if ((check.install.version_from as unknown) === REVIEW) {
-      check.install.version_from = "download";
-      check.install.download = req.download;
-    }
-    const result = await verifyRecipe(check, { base: null, install: o.install, mdm: true });
+    const checkable = (): Recipe => {
+      const check = structuredClone(recipe) as unknown as Recipe;
+      if ((check.install.version_from as unknown) === REVIEW) {
+        check.install.version_from = "download";
+        check.install.download = req.download;
+      }
+      return check;
+    };
+    let result = await verifyRecipe(checkable(), { base: null, install: o.install, mdm: true });
     // The MDM facts go with the draft as their own file. Only an analysed entry: anything else stays pending in
     // mdm.json until the next bulk run reads the app again.
     if (result.mdm?.status === "analysed") {
@@ -473,7 +476,15 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     delete result.mdm;
     // What the install really added goes into the draft, which is then written again with it.
     if (result.found) {
+      const removeBefore = JSON.stringify((recipe.uninstall as Json).remove);
       d.review.push(...adoptFound(recipe.uninstall as Json, result.found, result));
+      // The app landed elsewhere, so the check looked for it in the wrong place: check once more with the new place.
+      if (JSON.stringify((recipe.uninstall as Json).remove) !== removeBefore) {
+        const notes = result.notes;
+        result = await verifyRecipe(checkable(), { base: null, install: o.install });
+        if (result.found) adoptFound(recipe.uninstall as Json, result.found, result);
+        result.notes = [...notes, "checked again with the app's place from the install test", ...result.notes];
+      }
       writeFileSync(join(o.out, "recipes", `${id}.yaml`), [head[0], ...d.review.map((r) => `#   - ${r}`)].join("\n") + "\n" + stringify(recipe, { lineWidth: 0, aliasDuplicateObjects: false }));
     }
     delete result.found;
