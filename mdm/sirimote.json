@@ -1,0 +1,40 @@
+{
+  "id": "sirimote",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.7",
+    "at": "2026-12-09T11:26:40Z",
+    "source_sha256": "26f98a905f93134cf9c69277ce83590ecc81bc6d3f060163b62abae2e36144aa",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "at.EternalStorms.SiriMote-nonappstore",
+    "team_id": "G78RJ6NLJU",
+    "designated_requirement": "anchor apple generic and identifier \"at.EternalStorms.SiriMote-nonappstore\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G78RJ6NLJU)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/siriMoteLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "at.EternalStorms.siriMoteLauncher",
+      "team_id": "G78RJ6NLJU",
+      "designated_requirement": "anchor apple generic and identifier \"at.EternalStorms.siriMoteLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G78RJ6NLJU)"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "at.EternalStorms.siriMoteLauncher",
+      "bundle_id": "at.EternalStorms.siriMoteLauncher",
+      "program": "Contents/Library/LoginItems/siriMoteLauncher.app",
+      "team_id": "G78RJ6NLJU",
+      "found_in": "app"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

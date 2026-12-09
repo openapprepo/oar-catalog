@@ -1,0 +1,33 @@
+id: sines
+name: Sines
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.sines
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Polyphonic software synthesizer built on four waveshapeable sine-wave oscillators that can be routed for FM-style sounds, as plug-in or standalone."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/sines-macos-installer?file=Sines-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.sines
+uninstall:
+  quit:
+    - com.cherryaudio.sines
+  remove:
+    - /Applications/Sines.app
+  pkgutil:
+    - com.cherryaudio.pkg.SinesPackage-AU
+    - com.cherryaudio.pkg.SinesPackage-VST3
+    - com.cherryaudio.pkg.SinesPackage-StandAlone
+    - com.cherryaudio.pkg.SinesPackage-VST
+    - com.cherryaudio.pkg.SinesPackage-AAX
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.sines
+    - ~/Library/HTTPStorages/com.cherryaudio.sines
+    - ~/Library/Preferences/com.cherryaudio.sines.plist
+    - ~/Library/Saved Application State/com.cherryaudio.sines.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosines

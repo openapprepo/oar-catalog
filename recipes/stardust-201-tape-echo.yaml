@@ -1,0 +1,33 @@
+id: stardust-201-tape-echo
+name: Stardust 201 Tape Echo
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.stardust201
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Tape delay effect modelled on the Roland RE-201 Space Echo, with multiple head modes, spring reverb, chorus and wow and flutter, for use in a DAW."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/stardust-201-macos-installer?file=Stardust-201-Tape-Echo-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.stardust201
+uninstall:
+  quit:
+    - com.cherryaudio.stardust201
+  remove:
+    - /Applications/Stardust 201 Tape Echo.app
+  pkgutil:
+    - com.cherryaudio.pkg.Stardust201Package-VST3
+    - com.cherryaudio.pkg.Stardust201Package-StandAlone
+    - com.cherryaudio.pkg.Stardust201Package-VST
+    - com.cherryaudio.pkg.Stardust201Package-AAX
+    - com.cherryaudio.pkg.Stardust201Package-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.stardust201
+    - ~/Library/HTTPStorages/com.cherryaudio.stardust201
+    - ~/Library/Preferences/com.cherryaudio.stardust201.plist
+    - ~/Library/Saved Application State/com.cherryaudio.stardust201.savedState
+aliases: []
+sources:
+  installomator: cherryaudiostardust201

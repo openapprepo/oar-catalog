@@ -1,0 +1,28 @@
+id: sqlpro-for-postgres
+name: SQLPro for Postgres
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.SQLProPostgres
+team_id: LKJB72232C
+homepage: https://www.macpostgresclient.com/SQLProPostgres
+description: "Native PostgreSQL client for writing and running queries, browsing and editing table data and designing tables, with SSH and SSL connections."
+category: development
+install:
+  format: dmg
+  download: https://macpostgresclient.com/download.php
+  version_from:
+    type: extract
+  blocking:
+    - com.hankinsoft.osx.SQLProPostgres
+  app: SQLPro for Postgres.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.SQLProPostgres
+  remove:
+    - /Applications/SQLPro for Postgres.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.SQLProPostgres
+    - ~/Library/Containers/com.hankinsoft.osx.sqlpropostgres
+aliases: []
+sources:
+  installomator: sqlpropostgres
+  homebrew: sqlpro-for-postgres

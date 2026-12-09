@@ -1,0 +1,31 @@
+id: sunsama
+name: Sunsama
+vendor: Summay, INC
+bundle_id: com.sunsama.native-app
+team_id: SDWNXU94HZ
+homepage: https://www.sunsama.com/desktop
+description: "Daily planner that gathers tasks and meetings from mail, chat and project tools so you can plan each workday on your calendar."
+category: productivity
+install:
+  format: dmg
+  download: https://desktop.sunsama.com/mac/dmg/arm64
+  version_from:
+    type: extract
+  blocking:
+    - com.sunsama.native-app
+  self_updates: true
+  app: Sunsama.app
+uninstall:
+  quit:
+    - com.sunsama.native-app
+  remove:
+    - /Applications/Sunsama.app
+  remove_user_data:
+    - ~/Library/Application Support/Sunsama
+    - ~/Library/Logs/Sunsama
+    - ~/Library/Preferences/com.sunsama.native-app.plist
+    - ~/Library/Saved Application State/com.sunsama.native-app.savedState
+aliases: []
+sources:
+  installomator: sunsama
+  homebrew: sunsama

@@ -1,0 +1,29 @@
+id: sc-menu
+name: SC Menu
+vendor: Bob Gendler
+bundle_id: com.ttinc.sc-menu
+team_id: 2WUMX954UB
+homepage: https://github.com/boberito/sc_menu
+description: "Menu bar icon that shows whether a PIV smart card is inserted and lists its certificates, configurable by Mac admins through MDM profiles."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: boberito/sc_menu
+    asset: SC_Menu.dmg
+  blocking:
+    - com.ttinc.sc-menu
+  app: SC Menu.app
+uninstall:
+  quit:
+    - com.ttinc.sc-menu
+  remove:
+    - /Applications/SC Menu.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.bob.sc-menu
+    - ~/Library/Containers/com.bob.sc-menu
+aliases: []
+sources:
+  installomator: scmenu
+  homebrew: sc-menu

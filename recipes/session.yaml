@@ -1,0 +1,32 @@
+id: session
+name: Session
+vendor: Rangeproof PTY LTD
+bundle_id: com.loki-project.messenger-desktop
+team_id: SUQ8J2PCT7
+homepage: https://getsession.org/
+description: "Private messenger that needs no phone number or email, sending end-to-end encrypted messages over an onion-routed node network."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: session-foundation/session-desktop
+    asset: session-desktop-mac-arm64-*.dmg
+  blocking:
+    - com.loki-project.messenger-desktop
+  self_updates: true
+  app: Session.app
+uninstall:
+  quit:
+    - com.loki-project.messenger-desktop
+  remove:
+    - /Applications/Session.app
+  remove_user_data:
+    - ~/Library/Application Support/Session
+    - ~/Library/Caches/Session
+    - ~/Library/Preferences/com.loki-project.messenger-desktop.plist
+    - ~/Library/Saved Application State/com.loki-project.messenger-desktop.savedState
+aliases: []
+sources:
+  installomator: sessiondesktop
+  homebrew: session

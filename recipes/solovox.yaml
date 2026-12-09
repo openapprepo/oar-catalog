@@ -1,0 +1,33 @@
+id: solovox
+name: Solovox
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.solovox
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Emulation of the 1940 Hammond Solovox, a monophonic keyboard attachment for organ-style lead tones with combinable register switches, as plug-in or standalone."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/solovox-macos-installer?file=Solovox-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.solovox
+uninstall:
+  quit:
+    - com.cherryaudio.solovox
+  remove:
+    - /Applications/Solovox.app
+  pkgutil:
+    - com.cherryaudio.pkg.SolovoxPackage-AU
+    - com.cherryaudio.pkg.SolovoxPackage-VST3
+    - com.cherryaudio.pkg.SolovoxPackage-AAX
+    - com.cherryaudio.pkg.SolovoxPackage-VST
+    - com.cherryaudio.pkg.SolovoxPackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.solovox
+    - ~/Library/HTTPStorages/com.cherryaudio.solovox
+    - ~/Library/Preferences/com.cherryaudio.solovox.plist
+    - ~/Library/Saved Application State/com.cherryaudio.solovox.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosolovox

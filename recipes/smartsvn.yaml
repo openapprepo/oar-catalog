@@ -1,0 +1,29 @@
+id: smartsvn
+name: SmartSVN
+vendor: syntevo GmbH
+bundle_id: com.syntevo.smartsvn
+team_id: PHMY45PTNW
+homepage: https://www.smartsvn.com/
+description: "Graphical Subversion client for working with SVN repositories, reviewing changes and following a team's commits."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.syntevo.smartsvn
+  app: SmartSVN.app
+  download: https://download.syntevo.com/smartsvn/smartsvn-14_6_0-macos-arm64.dmg
+uninstall:
+  quit:
+    - com.syntevo.smartsvn
+  remove:
+    - /Applications/SmartSVN.app
+  remove_user_data:
+    - ~/Library/Preferences/com.syntevo.smartsvn.plist
+    - ~/Library/Preferences/SmartSVN
+    - ~/Library/Saved Application State/com.syntevo.smartsvn.savedState
+aliases: []
+sources:
+  installomator: smartsvn
+  homebrew: smartsvn

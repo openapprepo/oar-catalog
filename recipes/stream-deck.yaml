@@ -1,0 +1,29 @@
+id: stream-deck
+name: Stream Deck
+vendor: Corsair Memory, Inc.
+bundle_id: com.elgato.StreamDeck
+team_id: Y93VXCB8Q5
+homepage: https://www.elgato.com/ww/en/s/downloads
+description: "Configuration software for Elgato Stream Deck hardware that assigns actions, macros and plug-ins to its keys and dials."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.elgato.StreamDeck
+  download: https://gc-updates.elgato.com/mac/sd-update/final/download-website.php
+uninstall:
+  quit:
+    - com.elgato.StreamDeck
+  remove:
+    - /Applications/Elgato Stream Deck.app
+  pkgutil:
+    - com.elgato.StreamDeck
+  remove_user_data:
+    - ~/Library/Caches/com.elgato.StreamDeck
+    - ~/Library/HTTPStorages/com.elgato.StreamDeck
+    - ~/Library/Preferences/com.elgato.StreamDeck.plist
+    - ~/Library/Saved Application State/com.elgato.StreamDeck.savedState
+aliases: []
+sources: {}

@@ -1,0 +1,31 @@
+id: royal-tsx
+name: Royal TSX
+vendor: Royal Apps GmbH
+bundle_id: com.lemonmojo.RoyalTSX.App
+team_id: VXP8K9EDP6
+homepage: https://www.royalapps.com/ts/mac/features
+description: "Manages and opens remote connections such as RDP, SSH, VNC and SFTP from one organised document, with stored credentials."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://royaltsx-v6.royalapps.com/updates_stable
+  blocking:
+    - com.lemonmojo.RoyalTSX.App
+  self_updates: true
+  app: Royal TSX.app
+uninstall:
+  quit:
+    - com.lemonmojo.RoyalTSX.App
+  remove:
+    - /Applications/Royal TSX.app
+  remove_user_data:
+    - ~/Library/Application Support/com.lemonmojo.RoyalTSX.App
+    - ~/Library/Application Support/Royal TSX
+    - ~/Library/Caches/com.lemonmojo.RoyalTSX.App
+    - ~/Library/Preferences/com.lemonmojo.RoyalTSX.App.plist
+aliases: []
+sources:
+  installomator: royaltsx
+  homebrew: royal-tsx

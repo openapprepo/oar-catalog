@@ -1,0 +1,29 @@
+id: stackfield
+name: Stackfield
+vendor: Stackfield GmbH
+bundle_id: stackfield.app
+team_id: LLK9S59M62
+homepage: https://stackfield.com/
+description: "Collaboration app hosted in Germany that combines tasks, project chat, video calls, documents and whiteboards for teams in privacy-sensitive organisations."
+category: productivity
+install:
+  format: dmg
+  download: https://www.stackfield.com/desktopapp/stackfield-arm64-mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - stackfield.app
+  app: Stackfield.app
+uninstall:
+  quit:
+    - stackfield.app
+  remove:
+    - /Applications/Stackfield.app
+  remove_user_data:
+    - ~/Library/Caches/stackfield.app
+    - ~/Library/HTTPStorages/stackfield.app
+    - ~/Library/Preferences/stackfield.app.plist
+    - ~/Library/Saved Application State/stackfield.app.savedState
+aliases: []
+sources:
+  installomator: stackfield

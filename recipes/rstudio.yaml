@@ -1,0 +1,28 @@
+id: rstudio
+name: RStudio
+vendor: RStudio Inc.
+bundle_id: com.rstudio.desktop
+team_id: FYF2F5GFX4
+homepage: https://posit.co/products/open-source/rstudio/
+description: "Integrated development environment for R with a code editor, data viewer, debugger, Git tools and Quarto/R Markdown authoring."
+category: development
+install:
+  format: dmg
+  download: https://rstudio.org/download/latest/stable/desktop/mac/RStudio-latest.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.rstudio.desktop
+  app: RStudio.app
+uninstall:
+  quit:
+    - com.rstudio.desktop
+  remove:
+    - /Applications/RStudio.app
+  remove_user_data:
+    - ~/Library/Application Support/RStudio
+    - ~/Library/Preferences/com.rstudio.desktop.plist
+aliases: []
+sources:
+  installomator: rstudio
+  homebrew: rstudio

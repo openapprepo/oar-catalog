@@ -1,0 +1,29 @@
+id: screenflick
+name: Screenflick
+vendor: Seth Willits
+bundle_id: com.araeliumgroup.screenflick
+team_id: 28488A87JB
+homepage: https://www.araelium.com/screenflick-mac-screen-recorder
+description: "Records the Mac screen with system audio, microphone and webcam, shows keystrokes and clicks, and exports the result to video or GIF formats."
+category: media
+install:
+  format: zip
+  download: https://www.araelium.com/screenflick/downloads/Screenflick.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.araeliumgroup.screenflick
+  app: Screenflick.app
+uninstall:
+  quit:
+    - com.araeliumgroup.screenflick
+  remove:
+    - /Applications/Screenflick.app
+  remove_user_data:
+    - ~/Library/Caches/com.araeliumgroup.screenflick
+    - ~/Library/Preferences/com.araeliumgroup.screenflick.plist
+    - ~/Library/WebKit/com.araeliumgroup.screenflick
+aliases: []
+sources:
+  installomator: screenflick
+  homebrew: screenflick

@@ -1,0 +1,48 @@
+{
+  "id": "shield",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2",
+    "at": "2026-12-09T11:17:24Z",
+    "source_sha256": "fa0162763caaf7e9bd2bbeae5a43ccd8193fdf9885f183590d1612479b267487",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.csaba.fitzl.shield",
+    "team_id": "33YRLYRBYV",
+    "designated_requirement": "anchor apple generic and identifier \"com.csaba.fitzl.shield\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"33YRLYRBYV\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ShieldHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.csaba.fitzl.shield.ShieldHelper",
+      "team_id": "33YRLYRBYV",
+      "designated_requirement": "anchor apple generic and identifier \"com.csaba.fitzl.shield.ShieldHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"33YRLYRBYV\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.csaba.fitzl.shield.Extension",
+      "team_id": "33YRLYRBYV",
+      "types": [
+        "endpoint_security"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.csaba.fitzl.shield.ShieldHelper",
+      "bundle_id": "com.csaba.fitzl.shield.ShieldHelper",
+      "program": "Contents/Library/LoginItems/ShieldHelper.app",
+      "team_id": "33YRLYRBYV",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

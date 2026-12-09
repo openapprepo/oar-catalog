@@ -1,0 +1,29 @@
+id: smartgit
+name: SmartGit
+vendor: syntevo GmbH
+bundle_id: com.syntevo.smartgit
+team_id: PHMY45PTNW
+homepage: https://www.smartgit.dev/
+description: "Cross-platform graphical Git client with branch and conflict tools, a configurable history view and pull request support for common hosting services."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.syntevo.smartgit
+  app: SmartGit.app
+  download: https://download.smartgit.dev/smartgit/smartgit-26_2_027-macos-arm64.dmg
+uninstall:
+  quit:
+    - com.syntevo.smartgit
+  remove:
+    - /Applications/SmartGit.app
+  remove_user_data:
+    - ~/Library/Preferences/com.syntevo.smartgit.plist
+    - ~/Library/Preferences/SmartGit
+    - ~/Library/Saved Application State/com.syntevo.smartgit.savedState
+aliases: []
+sources:
+  installomator: smartgit
+  homebrew: smartgit

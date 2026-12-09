@@ -1,0 +1,31 @@
+id: safe-exam-browser
+name: Safe Exam Browser
+vendor: Daniel Schneider
+bundle_id: org.safeexambrowser.SafeExamBrowser
+team_id: 6F38DNSC7X
+homepage: https://safeexambrowser.org/
+description: "Locks a computer into a restricted browser during online exams so students cannot reach other sites, apps or system functions."
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: SafeExamBrowser/seb-mac
+    asset: SafeExamBrowser-*.dmg
+  blocking:
+    - org.safeexambrowser.SafeExamBrowser
+  app: Safe Exam Browser.app
+uninstall:
+  quit:
+    - org.safeexambrowser.SafeExamBrowser
+  remove:
+    - /Applications/Safe Exam Browser.app
+  remove_user_data:
+    - ~/Library/Caches/org.safeexambrowser.SafeExamBrowser
+    - ~/Library/Logs/Safe Exam Browser
+    - ~/Library/Preferences/org.safeexambrowser.SafeExamBrowser.plist
+    - ~/Library/WebKit/org.safeexambrowser.SafeExamBrowser
+aliases: []
+sources:
+  installomator: safeexambrowser
+  homebrew: safe-exam-browser

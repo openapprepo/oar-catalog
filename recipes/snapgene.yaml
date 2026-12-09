@@ -1,0 +1,29 @@
+id: snapgene
+name: SnapGene
+vendor: GSL Biotech LLC
+bundle_id: com.gslbiotech.snapgene
+team_id: WVCV9Q8Y78
+homepage: https://snapgene.com/
+description: "Molecular biology app for viewing DNA sequences and plasmid maps, designing primers and CRISPR guides, and simulating and documenting cloning steps."
+category: other
+install:
+  format: dmg
+  download: https://www.snapgene.com/local/targets/download.php?os=mac&majorRelease=latest&minorRelease=latest
+  version_from:
+    type: extract
+  blocking:
+    - com.gslbiotech.snapgene
+  app: SnapGene.app
+uninstall:
+  quit:
+    - com.gslbiotech.snapgene
+  remove:
+    - /Applications/SnapGene.app
+  remove_user_data:
+    - ~/Library/Caches/com.gslbiotech.snapgene
+    - ~/Library/HTTPStorages/com.gslbiotech.snapgene
+    - ~/Library/Preferences/com.gslbiotech.snapgene.plist
+    - ~/Library/Saved Application State/com.gslbiotech.snapgene.savedState
+aliases: []
+sources:
+  installomator: snapgene

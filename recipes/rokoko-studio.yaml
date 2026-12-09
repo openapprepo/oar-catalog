@@ -1,0 +1,30 @@
+id: rokoko-studio
+name: Rokoko Studio
+vendor: Rokoko Electronics ApS
+bundle_id: com.RokokoElectronics.RokokoStudio
+team_id: 5K4RZM8SUS
+homepage: https://rokoko.com/
+description: "Motion capture software that records body, hand and face data from Rokoko suits or video, cleans it up, retargets it to characters and streams it to 3D tools."
+category: design
+install:
+  format: pkg
+  download: https://downloads.rokoko.com/studio-mac
+  version_from:
+    type: extract
+  blocking:
+    - com.RokokoElectronics.RokokoStudio
+uninstall:
+  quit:
+    - com.RokokoElectronics.RokokoStudio
+  remove:
+    - /Applications/Rokoko Studio.app
+  pkgutil:
+    - com.rokoko.pkg.rokokostudio
+  remove_user_data:
+    - ~/Library/Caches/com.RokokoElectronics.RokokoStudio
+    - ~/Library/HTTPStorages/com.RokokoElectronics.RokokoStudio
+    - ~/Library/Preferences/com.RokokoElectronics.RokokoStudio.plist
+    - ~/Library/Saved Application State/com.RokokoElectronics.RokokoStudio.savedState
+aliases: []
+sources:
+  installomator: rokokostudio
