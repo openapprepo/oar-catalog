@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
-import { extractBlocker, fixedLatest, vendorSource } from "./draft.ts";
+import { fixedLatest, vendorSource } from "./draft.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -343,15 +343,6 @@ test("a draft from a fixed latest link takes its version from CI (extract), so a
   assert.equal(install.download, "https://z.example/latest.dmg");
   assert.ok(review.some((l) => l.startsWith("version_from: extract assumes")));
   assert.ok(fixedLatest({ type: "extract" }) && fixedLatest("download") && !fixedLatest({ type: "redirect" }));
-});
-
-test("a fixed link stays download when its server gives no size or Last-Modified; a network error does not decide", async () => {
-  const failing = (m: string) => async () => { throw new Error(m); };
-  assert.equal(await extractBlocker("https://x.example/a.dmg", async () => ({})), null);
-  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: no Last-Modified")))!, /^the server's HEAD gives no Last-Modified$/);
-  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: no Content-Length")))!, /no Content-Length/);
-  assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: the size is of a gzip copy, not of the file")))!, /gzip copy/);
-  assert.equal(await extractBlocker("https://x.example/a.dmg", failing("HEAD: HTTP 403")), null);
 });
 
 test("before extract a draft takes an update file or a redirect, but only when it says the downloaded app's version", async () => {

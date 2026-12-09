@@ -17,7 +17,6 @@ import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
-import { head } from "./versions.ts";
 import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -221,21 +220,6 @@ export function sparkleFeed(feed: string | null, download: string, homepage: str
  */
 export function fixedLatest(vf: unknown): boolean {
   return vf === "download" || (typeof vf === "object" && vf !== null && (vf as Record<string, unknown>).type === "extract");
-}
-
-/**
- * Why a fixed link cannot be extract, or null when it can: the HEAD the publish workflow does (tools/versions.ts) must
- * give a size and a Last-Modified. Only a missing header counts; a network or HTTP error may be passing, and the first
- * publish run shows it.
- */
-export async function extractBlocker(url: string, headFn: (url: string) => Promise<unknown> = (u) => head(u)): Promise<string | null> {
-  try {
-    await headFn(url);
-    return null;
-  } catch (e) {
-    const m = (e as Error).message;
-    return /no Content-Length|no Last-Modified|copy, not of the file/.test(m) ? m.replace(/^HEAD: /, "the server's HEAD gives ") : null;
-  }
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -499,14 +483,6 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
         if (!found.download) delete install.download;
         origin = "found next to the download link";
         d.review.push(found.note);
-      }
-    }
-    const vf = install.version_from as { type?: string } | string;
-    if (typeof vf === "object" && vf?.type === "extract" && typeof install.download === "string") {
-      const why = await extractBlocker(install.download);
-      if (why) {
-        install.version_from = "download";
-        d.review.push(`version_from: download, not extract: ${why}, so CI cannot publish a version for this file and a Mac only watches it for change`);
       }
     }
     if (recipe.homepage === REVIEW) recipe.homepage = req.homepage;
