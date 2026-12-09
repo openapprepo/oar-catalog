@@ -1,0 +1,28 @@
+id: yubico-authenticator
+name: Yubico Authenticator
+vendor: Yubico Limited
+bundle_id: com.yubico.yubioath
+team_id: LQA3CS5MM7
+homepage: https://developers.yubico.com/yubioath-flutter/
+description: "Manages a YubiKey from the desktop: one-time codes, FIDO PIN and passkeys, PIV certificates and the key's enabled features."
+category: security
+install:
+  format: dmg
+  download: https://developers.yubico.com/yubioath-flutter/Releases/yubico-authenticator-latest-mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.yubico.yubioath
+  app: Yubico Authenticator.app
+uninstall:
+  quit:
+    - com.yubico.yubioath
+  remove:
+    - /Applications/Yubico Authenticator.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.yubico.yubioath
+    - ~/Library/Containers/com.yubico.yubioath
+aliases: []
+sources:
+  installomator: yubicoauthenticator
+  homebrew: yubico-authenticator

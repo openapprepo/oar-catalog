@@ -1,0 +1,36 @@
+id: workbrew
+name: Workbrew
+vendor: Workbrew, Inc.
+bundle_id: com.workbrew.desktop
+team_id: 676JW3JDLF
+homepage: https://workbrew.com/
+description: "Agent and self-service app for company Macs that lets IT inventory, update and restrict Homebrew and other open-source packages while staff install approved tools."
+category: development
+install:
+  format: pkg
+  download: https://console.workbrew.com/downloads/macos
+  version_from:
+    type: extract
+  blocking:
+    - com.workbrew.desktop
+uninstall:
+  quit:
+    - com.workbrew.desktop
+  remove:
+    - /Applications/Workbrew.app
+  launchd:
+    - com.workbrew.workbrew-agent
+    - com.workbrew.workbrew-agent.privileged
+    - com.workbrew.notification-agent
+  pkgutil:
+    - com.workbrew.WorkbrewApp
+    - com.workbrew.NotificationAgent
+    - com.workbrew.Workbrew
+  remove_user_data:
+    - ~/Library/Caches/com.workbrew.desktop
+    - ~/Library/HTTPStorages/com.workbrew.desktop
+    - ~/Library/Preferences/com.workbrew.desktop.plist
+    - ~/Library/Saved Application State/com.workbrew.desktop.savedState
+aliases: []
+sources:
+  installomator: workbrew

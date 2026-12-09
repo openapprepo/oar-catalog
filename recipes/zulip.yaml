@@ -1,0 +1,33 @@
+id: zulip
+name: Zulip
+vendor: Kandra Labs, Inc.
+bundle_id: org.zulip.zulip-electron
+team_id: 66KHCWMEYB
+homepage: https://zulip.com/
+description: "Desktop client for Zulip, an open-source team chat that groups messages into topics so conversations can be followed asynchronously."
+category: communication
+install:
+  format: dmg
+  download: https://zulip.com/apps/download/mac
+  version_from:
+    type: extract
+  blocking:
+    - org.zulip.zulip-electron
+  self_updates: true
+  app: Zulip.app
+uninstall:
+  quit:
+    - org.zulip.zulip-electron
+  remove:
+    - /Applications/Zulip.app
+  remove_user_data:
+    - ~/Library/Application Support/Zulip
+    - ~/Library/Caches/org.zulip.zulip-electron.helper
+    - ~/Library/Logs/Zulip
+    - ~/Library/Preferences/org.zulip.zulip-electron.helper.plist
+    - ~/Library/Preferences/org.zulip.zulip-electron.plist
+    - ~/Library/Saved Application State/org.zulip.zulip-electron.savedState
+aliases: []
+sources:
+  installomator: zulip
+  homebrew: zulip

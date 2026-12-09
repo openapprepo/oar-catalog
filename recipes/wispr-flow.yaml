@@ -1,0 +1,35 @@
+id: wispr-flow
+name: Wispr Flow
+vendor: Wispr AI INC
+bundle_id: com.electron.wispr-flow
+team_id: C9VQZ78H85
+homepage: https://wisprflow.ai/
+description: "Voice dictation tool that turns speech into cleaned-up, punctuated text in whatever app the cursor is in, and can transcribe meetings."
+category: productivity
+install:
+  format: dmg
+  download: https://dl.wisprflow.ai/mac-apple/latest
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.wispr-flow
+  self_updates: true
+  app: Wispr Flow.app
+uninstall:
+  quit:
+    - com.electron.wispr-flow
+  remove:
+    - /Applications/Wispr Flow.app
+  remove_user_data:
+    - ~/Library/Application Support/Wispr Flow
+    - ~/Library/Caches/com.electron.wispr-flow
+    - ~/Library/Caches/com.electron.wispr-flow.accessibility-mac-app
+    - ~/Library/Caches/com.electron.wispr-flow.ShipIt
+    - ~/Library/Caches/SentryCrash/Wispr Flow
+    - ~/Library/HTTPStorages/com.electron.wispr-flow
+    - ~/Library/Logs/Wispr Flow
+    - ~/Library/Preferences/com.electron.wispr-flow.plist
+aliases: []
+sources:
+  installomator: wisprflow
+  homebrew: wispr-flow

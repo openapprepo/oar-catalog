@@ -1,0 +1,29 @@
+id: zoho-workdrive-genie
+name: Zoho WorkDrive Genie
+vendor: Zoho Corporation
+bundle_id: com.zoho.workdrive.genie
+team_id: TZ824L8Y37
+homepage: https://zoho.com/
+description: "Helper app that opens Zoho WorkDrive files in local desktop applications and syncs saved edits back to the WorkDrive account."
+category: productivity
+install:
+  format: dmg
+  download: https://www.zoho.com/workdrive/downloads/edit-tool/Zoho_WorkDrive_Genie.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.zoho.workdrive.genie
+  app: Zoho WorkDrive Genie.app
+uninstall:
+  quit:
+    - com.zoho.workdrive.genie
+  remove:
+    - /Applications/Zoho WorkDrive Genie.app
+  remove_user_data:
+    - ~/Library/Caches/com.zoho.workdrive.genie
+    - ~/Library/HTTPStorages/com.zoho.workdrive.genie
+    - ~/Library/Preferences/com.zoho.workdrive.genie.plist
+    - ~/Library/Saved Application State/com.zoho.workdrive.genie.savedState
+aliases: []
+sources:
+  installomator: zohoworkdrivegenie

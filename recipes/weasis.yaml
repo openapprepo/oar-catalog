@@ -1,0 +1,31 @@
+id: weasis
+name: Weasis
+vendor: Nicolas Roduit
+bundle_id: org.weasis.launcher
+team_id: T52M998N47
+homepage: https://weasis.org/en/index.html
+description: "Free open-source DICOM viewer for reading CT, MR, ultrasound and X-ray studies, with measurements, annotations, 3D views and PACS connections."
+category: other
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: nroduit/Weasis
+    asset: Weasis-*-aarch64.pkg
+  blocking:
+    - org.weasis.launcher
+  self_updates: true
+uninstall:
+  quit:
+    - org.weasis.launcher
+  remove:
+    - /Applications/Weasis.app
+  pkgutil:
+    - org.weasis.launcher
+    - org.weasis.viewer
+  remove_user_data:
+    - ~/Library/Saved Application State/org.weasis.launcher.savedState
+aliases: []
+sources:
+  installomator: weasis
+  homebrew: weasis

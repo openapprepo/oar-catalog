@@ -1,0 +1,31 @@
+id: xink
+name: Xink
+vendor: Xink ApS
+bundle_id: com.emailsignature.Xink
+team_id: F287823HVS
+homepage: https://xink.io/
+description: "Client app that downloads centrally managed company email signatures from the Xink service and installs them in Apple Mail."
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://downloads.xink.io/macos/appcast
+  blocking:
+    - com.emailsignature.Xink
+  download: https://downloads.xink.io/macos/pkg
+uninstall:
+  quit:
+    - com.emailsignature.Xink
+  remove:
+    - /Applications/Xink.app
+  pkgutil:
+    - com.emailsignature.Xink
+  remove_user_data:
+    - ~/Library/Caches/com.emailsignature.Xink
+    - ~/Library/HTTPStorages/com.emailsignature.Xink
+    - ~/Library/Preferences/com.emailsignature.Xink.plist
+    - ~/Library/Saved Application State/com.emailsignature.Xink.savedState
+aliases: []
+sources:
+  installomator: xink

@@ -1,0 +1,31 @@
+id: workspaces
+name: WorkSpaces
+vendor: AMZN Mobile LLC
+bundle_id: com.amazon.workspaces
+team_id: 94KV3E626L
+homepage: https://www.apptorium.com/workspaces
+description: "Groups the files, folders, websites and apps of a project so you can open them all at once and switch between projects."
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.apptorium.Workspaces2-paddle
+  self_updates: true
+  download: https://d2td7dqidlhjx7.cloudfront.net/prod/global/osx/WorkSpaces.pkg
+uninstall:
+  quit:
+    - com.apptorium.Workspaces2-paddle
+  remove:
+    - /Applications/WorkSpaces.app
+  launchd:
+    - com.amazon.workspaces.updater
+  pkgutil:
+    - com.amazon.workspaces
+  remove_user_data:
+    - ~/Library/Application Support/Workspaces
+    - ~/Library/Containers/com.apptorium.Workspaces-Helper
+aliases: []
+sources:
+  homebrew: workspaces
