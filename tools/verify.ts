@@ -53,6 +53,16 @@ export interface Result {
   failures: string[];
   flags: string[];
   notes: string[];
+  /** With the install test: what the install really added, so a draft can take it into its uninstall data. */
+  found?: InstallFound;
+}
+
+/** What one install added to the Mac: new package receipts, new launchd jobs (by label) and where the app landed. */
+export interface InstallFound {
+  pkgutil: string[];
+  launchd: string[];
+  /** New .app bundles in /Applications (or one folder down) with the recipe's bundle ID. */
+  apps: string[];
 }
 
 const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; ok?: boolean } = {}): string => {
@@ -538,10 +548,28 @@ export function ownPath(r: Recipe, path: string): boolean {
 const receipts = () => new Set(run("/usr/sbin/pkgutil", ["--pkgs"], { ok: true }).split("\n").filter(Boolean));
 const launchdFiles = () =>
   new Set(["/Library/LaunchDaemons", "/Library/LaunchAgents"].flatMap((d) => (existsSync(d) ? readdirSync(d).map((f) => join(d, f)) : [])));
+/** .app bundles in /Applications and one folder down: a package may put the app somewhere else than the recipe says. */
+const applications = () => {
+  const out = new Set<string>();
+  const list = (d: string) => {
+    try {
+      return readdirSync(d);
+    } catch {
+      return [];
+    }
+  };
+  for (const e of list("/Applications")) {
+    const p = join("/Applications", e);
+    if (e.endsWith(".app")) out.add(p);
+    else if (!e.startsWith(".")) for (const s of list(p)) if (s.endsWith(".app")) out.add(join(p, s));
+  }
+  return out;
+};
 
 function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Result): void {
   const beforePkgs = receipts();
   const beforeLaunchd = launchdFiles();
+  const beforeApps = applications();
   const target = installTarget(r);
   if (payload.app) run("/usr/bin/ditto", [payload.app, target], { sudo: true });
   else if (payload.pkg) run("/usr/sbin/installer", ["-pkg", payload.pkg, "-target", "/"], { sudo: true });
@@ -550,21 +578,33 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Re
   for (const p of r.uninstall?.remove ?? []) {
     if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);
   }
+  const found: InstallFound = { pkgutil: [], launchd: [], apps: [] };
   for (const p of [...receipts()].filter((p) => !beforePkgs.has(p))) {
+    found.pkgutil.push(p);
     if (!(r.uninstall?.pkgutil ?? []).includes(p)) res.flags.push(`the install added package receipt ${p}, which is not in uninstall.pkgutil`);
   }
   const added = [...launchdFiles()].filter((f) => !beforeLaunchd.has(f));
   if (res.mdm) addInstalled(res.mdm, installedItems(added));
   for (const f of added) {
     const label = plistValue(f, "Label") ?? basename(f, ".plist");
+    found.launchd.push(label);
     if (!(r.uninstall?.launchd ?? []).includes(label)) res.flags.push(`the install added launchd job ${label}, which is not in uninstall.launchd`);
   }
+  for (const a of [...applications()].filter((a) => !beforeApps.has(a))) {
+    if (plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier") === r.bundle_id) found.apps.push(a);
+  }
+  res.found = found;
   // Uninstall with exactly the recipe's data.
   for (const label of r.uninstall?.launchd ?? []) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
   for (const id of r.uninstall?.quit ?? []) run("/usr/bin/osascript", ["-e", `tell application id "${id}" to quit`], { ok: true });
   for (const p of r.uninstall?.remove ?? []) run("/bin/rm", ["-rf", p], { sudo: true });
   for (const id of r.uninstall?.pkgutil ?? []) run("/usr/sbin/pkgutil", ["--forget", id], { sudo: true, ok: true });
   for (const p of [target, ...(r.uninstall?.remove ?? [])]) if (existsSync(p)) res.failures.push(`uninstall: ${p} is still there`);
+  // Leave the runner as it was, also for what the recipe missed; the flags above already report it.
+  for (const label of found.launchd.filter((l) => !(r.uninstall?.launchd ?? []).includes(l))) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
+  for (const f of added) run("/bin/rm", ["-f", f], { sudo: true, ok: true });
+  for (const a of found.apps) run("/bin/rm", ["-rf", a], { sudo: true, ok: true });
+  for (const id of found.pkgutil.filter((p) => !(r.uninstall?.pkgutil ?? []).includes(p))) run("/usr/sbin/pkgutil", ["--forget", id], { sudo: true, ok: true });
   res.install = res.failures.length > failuresBefore ? "failed" : "passed";
   res.notes.push(`install test: installed to ${target} and removed again`);
 }

@@ -170,12 +170,14 @@ node tools/import-local.ts --labels <Installomator>/fragments/labels "/Applicati
 
 An app request or a bulk draft (`tools/draft.ts`, on a macOS runner) also reads the real download and a few things around it. When the app names its own Sparkle feed, the draft looks at the file the appcast's first item offers: a zip where the request has a dmg or pkg makes the recipe `format: zip` with the app found in that zip; a file that is no install format (`.tar.xz`, a delta, unknown) keeps the requested link as a fixed `install.download` with the appcast only for the version, when that link serves the latest version, and otherwise leaves `version_from` as `REVIEW`. A dmg with no app or package at its top is searched one folder down (`KiCad/KiCad.app`). For a GitHub source the report says when `releases/latest` redirects to another repository (it moved) and when the latest release has no file of the asset's name.
 
+The draft's uninstall data comes from what the install test sees. Package receipts and launchd jobs that the install added go into `uninstall.pkgutil` and `uninstall.launchd`, and when the app landed somewhere else in `/Applications` than the recipe said, `uninstall.remove` names that place. A draft without `remove_user_data` from the sources gets only the folders macOS names after the bundle ID (preferences, caches, HTTP storage, saved window state, and the sandbox container of a sandboxed app); folders the app names itself, such as one in Application Support, are left to a person. After the test the runner also removes what the recipe missed, so the next app starts from a clean Mac.
+
 Anything the sources do not settle is written as `REVIEW`, and the recipe check refuses `REVIEW` in any field, so a person has to decide it. At the top of each draft is a list of what to check. Always check these:
 
 - **`category`:** pick one from the fixed list.
 - **`description`:** rewrite it in our own words where needed.
 - **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`, `electron`). An Electron app often publishes `latest-mac.yml` (or `<name>-arm64-mac.yml`) next to its downloads; look for it before choosing `extract`. If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `extract`. If the link itself changes with every version and only a page names it, use `page` with a link pattern. `download` is a last resort.
-- **`remove_user_data`:** drop paths that other apps share, such as a vendor's updater. That is why Google's Keystone is not in the Chrome recipe.
+- **`remove_user_data`, `pkgutil` and `launchd`:** drop what other apps share, such as a vendor's updater. That is why Google's Keystone is not in the Chrome recipe. Add the app's own folders where the draft only has the ones macOS names.
 
 Run the commands from the root of this repository. Existing recipes are left alone unless you pass `--update`.
 

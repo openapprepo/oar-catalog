@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -173,4 +173,53 @@ test("rule F: install.app with one folder installs into that folder; everything 
   assert.equal(installTarget(r("X.app", ["/Applications/.hidden/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Outer.app/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Utilities/XQuartz.app"])), "/Applications/Utilities/XQuartz.app");
+});
+
+test("a draft takes the receipts, launchd jobs and app place the install test saw into its uninstall data", () => {
+  const uninstall: Record<string, unknown> = { quit: ["com.x.app"], remove: ["/Applications/X.app"], remove_user_data: ["~/Library/Preferences/com.x.app.plist"] };
+  const result = {
+    flags: [
+      "new recipe, drafted from an app request",
+      "uninstall.remove path does not exist after install: /Applications/X.app",
+      "the install added package receipt com.x.pkg, which is not in uninstall.pkgutil",
+      "the install added launchd job com.x.updater, which is not in uninstall.launchd",
+    ],
+    notes: [] as string[],
+  };
+  const review = adoptFound(uninstall, { pkgutil: ["com.x.pkg"], launchd: ["com.x.updater"], apps: ["/Applications/X Suite/X.app"] }, result);
+  assert.deepEqual(uninstall, {
+    quit: ["com.x.app"],
+    remove: ["/Applications/X Suite/X.app"],
+    launchd: ["com.x.updater"],
+    pkgutil: ["com.x.pkg"],
+    remove_user_data: ["~/Library/Preferences/com.x.app.plist"],
+  });
+  assert.deepEqual(Object.keys(uninstall), ["quit", "remove", "launchd", "pkgutil", "remove_user_data"]);
+  assert.deepEqual(result.flags, ["new recipe, drafted from an app request"]);
+  assert.equal(review.length, 3);
+});
+
+test("what the recipe already has stays, and nothing changes without findings", () => {
+  const uninstall: Record<string, unknown> = { quit: ["com.x.app"], remove: ["/Applications/X.app"], pkgutil: ["com.x.pkg"] };
+  const result = { flags: ["a flag"], notes: [] as string[] };
+  assert.deepEqual(adoptFound(uninstall, { pkgutil: ["com.x.pkg"], launchd: [], apps: [] }, result), []);
+  assert.deepEqual(uninstall, { quit: ["com.x.app"], remove: ["/Applications/X.app"], pkgutil: ["com.x.pkg"] });
+  assert.deepEqual(result.flags, ["a flag"]);
+});
+
+test("a remove path that does exist is kept, even when the install test found the app", () => {
+  const uninstall: Record<string, unknown> = { remove: ["/Applications/X.app"] };
+  const result = { flags: [] as string[], notes: [] as string[] };
+  adoptFound(uninstall, { pkgutil: [], launchd: [], apps: ["/Applications/X.app"] }, result);
+  assert.deepEqual(uninstall.remove, ["/Applications/X.app"]);
+});
+
+test("user data a draft proposes is only what macOS names after the bundle ID", () => {
+  assert.deepEqual(systemUserData("com.x.app", false), [
+    "~/Library/Caches/com.x.app",
+    "~/Library/HTTPStorages/com.x.app",
+    "~/Library/Preferences/com.x.app.plist",
+    "~/Library/Saved Application State/com.x.app.savedState",
+  ]);
+  assert.equal(systemUserData("com.x.app", true)[0], "~/Library/Containers/com.x.app");
 });

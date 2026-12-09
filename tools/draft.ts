@@ -17,7 +17,7 @@ import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubRelease, type Recipe } from "./recipe.ts";
-import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type Result } from "./verify.ts";
+import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -242,6 +242,55 @@ export interface Draft {
   requestedVersion: string | null;
 }
 
+/**
+ * Takes what the install test saw into the draft's uninstall data: package receipts and launchd jobs the install
+ * added, and the place the app really landed when the recipe's /Applications path was not it. The matching flags of
+ * the check go, since the draft now has the data; a review line asks a person to drop anything another app shares.
+ */
+export function adoptFound(uninstall: Json, found: InstallFound, result: Pick<Result, "flags" | "notes">): string[] {
+  const review: string[] = [];
+  const add = (key: "pkgutil" | "launchd", items: string[], what: string) => {
+    const have = (uninstall[key] as string[] | undefined) ?? [];
+    const extra = items.filter((i) => !have.includes(i));
+    if (!extra.length) return;
+    uninstall[key] = [...have, ...extra];
+    result.flags = result.flags.filter((f) => !extra.some((i) => f === `the install added ${what} ${i}, which is not in uninstall.${key}`));
+    result.notes.push(`uninstall.${key}: added ${extra.join(", ")}, seen in the install test`);
+    review.push(`uninstall.${key}: ${extra.join(", ")} came from the install test; drop any that another app of the vendor shares`);
+  };
+  add("pkgutil", found.pkgutil, "package receipt");
+  add("launchd", found.launchd, "launchd job");
+  const remove = (uninstall.remove as string[] | undefined) ?? [];
+  const missing = remove.filter((p) => p.endsWith(".app") && result.flags.includes(`uninstall.remove path does not exist after install: ${p}`));
+  if (missing.length && found.apps.length) {
+    uninstall.remove = [...new Set([...found.apps, ...remove.filter((p) => !missing.includes(p))])];
+    result.flags = result.flags.filter((f) => !missing.some((p) => f === `uninstall.remove path does not exist after install: ${p}`));
+    result.notes.push(`uninstall.remove: the app landed in ${found.apps.join(", ")}, not in ${missing.join(", ")}`);
+    review.push(`uninstall.remove: the install test found the app in ${found.apps.join(", ")}; check install.app and whether its folder holds more to remove`);
+  }
+  // Keep the keys in the catalog's order.
+  const copy = { ...uninstall };
+  for (const k of Object.keys(uninstall)) delete uninstall[k];
+  for (const k of ["quit", "remove", "launchd", "pkgutil", "remove_user_data"]) if (k in copy) uninstall[k] = copy[k];
+  for (const k of Object.keys(copy)) if (!(k in uninstall)) uninstall[k] = copy[k];
+  return review;
+}
+
+/**
+ * User data that macOS itself names after the bundle ID, for a draft without any: preferences, caches, HTTP storage,
+ * saved window state, and the sandbox container when the app is sandboxed. Other folders (Application Support and
+ * the like) carry names the app picks, so they are left to a person.
+ */
+export function systemUserData(bundleId: string, sandboxed: boolean): string[] {
+  return [
+    ...(sandboxed ? [`~/Library/Containers/${bundleId}`] : []),
+    `~/Library/Caches/${bundleId}`,
+    `~/Library/HTTPStorages/${bundleId}`,
+    `~/Library/Preferences/${bundleId}.plist`,
+    `~/Library/Saved Application State/${bundleId}.savedState`,
+  ];
+}
+
 async function draft(body: string, o: { labels: string; out: string; install: boolean; selfTest: boolean }): Promise<Draft> {
   const req = parseRequest(body);
   const work = mkdtempSync(join(tmpdir(), "draft-"));
@@ -367,6 +416,11 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const uninstall = recipe.uninstall as Json;
     const installedAt = `/Applications/${f.installed}`;
     uninstall.remove = [...new Set([installedAt, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === installedAt)])];
+    if (!((uninstall.remove_user_data as string[] | undefined) ?? []).length) {
+      const ent = both("/usr/bin/codesign", ["-d", "--entitlements", "-", "--xml", f.app]);
+      uninstall.remove_user_data = systemUserData(bundleId, /<key>com\.apple\.security\.app-sandbox<\/key>\s*<true\s*\/>/.test(ent));
+      d.review.push("uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand");
+    }
     d.review.push(...(f.review ?? []));
     if (f.installed.includes("/")) d.review.push(`install: the app is installed into a folder, ${installedAt}; check that the app alone is complete and whether the folder holds more to remove`);
 
@@ -417,6 +471,12 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       writeFileSync(join(o.out, "mdm", `${id}.json`), JSON.stringify(result.mdm, null, 2) + "\n");
     }
     delete result.mdm;
+    // What the install really added goes into the draft, which is then written again with it.
+    if (result.found) {
+      d.review.push(...adoptFound(recipe.uninstall as Json, result.found, result));
+      writeFileSync(join(o.out, "recipes", `${id}.yaml`), [head[0], ...d.review.map((r) => `#   - ${r}`)].join("\n") + "\n" + stringify(recipe, { lineWidth: 0, aliasDuplicateObjects: false }));
+    }
+    delete result.found;
     result.flags.unshift("new recipe, drafted from an app request");
     result.flags.push(...githubFlags);
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
