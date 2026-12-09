@@ -1,0 +1,28 @@
+id: sirimote
+name: SiriMote
+vendor: Matthias Gansrigler
+bundle_id: at.EternalStorms.SiriMote-nonappstore
+team_id: G78RJ6NLJU
+homepage: https://eternalstorms.at/sirimote
+description: "Small utility that lets an Apple TV Siri Remote control the Mac, such as media playback, presentations, volume and sleep."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://eternalstorms.at/sirimote/updatefeed.xml
+  blocking:
+    - at.EternalStorms.SiriMote-nonappstore
+  self_updates: true
+  app: SiriMote.app
+uninstall:
+  quit:
+    - at.EternalStorms.SiriMote-nonappstore
+  remove:
+    - /Applications/SiriMote.app
+  remove_user_data:
+    - ~/Library/Preferences/at.EternalStorms.SiriMote-nonappstore.plist
+aliases: []
+sources:
+  installomator: sirimote
+  homebrew: sirimote

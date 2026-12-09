@@ -1,0 +1,28 @@
+id: sawgrass-print-studio
+name: Sawgrass Print Studio
+vendor: Sawgrass Technologies, Inc.
+bundle_id: com.sawgrass.printmate
+team_id: 2DD4HMHX5K
+homepage: https://sawgrassink.com/
+description: "Print management software for Sawgrass sublimation printers that applies the matching colour profiles and settings when printing transfers from design files."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.sawgrass.printmate
+  app: Sawgrass Print Studio.app
+  download: https://print.sawgrassink.com/SawgrassPrintUtility.dmg
+uninstall:
+  quit:
+    - com.sawgrass.printmate
+  remove:
+    - /Applications/Sawgrass Print Studio.app
+  remove_user_data:
+    - ~/Library/Caches/com.sawgrass.printmate
+    - ~/Library/HTTPStorages/com.sawgrass.printmate
+    - ~/Library/Preferences/com.sawgrass.printmate.plist
+    - ~/Library/Saved Application State/com.sawgrass.printmate.savedState
+aliases: []
+sources: {}

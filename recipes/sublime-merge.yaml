@@ -1,0 +1,33 @@
+id: sublime-merge
+name: Sublime Merge
+vendor: Sublime HQ Pty Ltd
+bundle_id: com.sublimemerge
+team_id: Z6D26JE4Y4
+homepage: https://www.sublimemerge.com/
+description: "Git client for staging by line or hunk, reviewing diffs, resolving merge conflicts and searching repository history."
+category: development
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.sublimemerge
+  self_updates: true
+  app: Sublime Merge.app
+  download: https://download.sublimetext.com/sublime_merge_build_2136_mac.zip
+uninstall:
+  quit:
+    - com.sublimemerge
+  remove:
+    - /Applications/Sublime Merge.app
+  remove_user_data:
+    - ~/Library/Application Support/Sublime Merge
+    - ~/Library/Caches/com.sublimemerge
+    - ~/Library/Caches/Sublime Merge
+    - ~/Library/HTTPStorages/com.sublimemerge
+    - ~/Library/Preferences/com.sublimemerge.plist
+    - ~/Library/Saved Application State/com.sublimemerge.savedState
+aliases: []
+sources:
+  installomator: sublimemerge
+  homebrew: sublime-merge

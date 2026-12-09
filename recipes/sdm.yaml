@@ -1,0 +1,28 @@
+id: sdm
+name: SDM
+vendor: strongDM, Inc
+bundle_id: com.electron.sdm
+team_id: W5HSYBBJGA
+homepage: https://www.strongdm.com/
+description: "Desktop app and command-line client for StrongDM, giving staff audited, just-in-time access to company databases, servers and Kubernetes clusters."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.sdm
+  app: SDM.app
+  download: https://app.strongdm.com/downloads/client/darwin
+uninstall:
+  quit:
+    - com.electron.sdm
+  remove:
+    - /Applications/SDM.app
+  remove_user_data:
+    - ~/Library/Application Support/SDM
+    - ~/Library/Preferences/com.electron.sdm.plist
+    - ~/Library/Saved Application State/com.electron.sdm.savedState
+aliases: []
+sources:
+  homebrew: sdm

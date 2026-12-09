@@ -1,0 +1,30 @@
+id: sloth
+name: Sloth
+vendor: Sveinbjorn Thordarson
+bundle_id: org.sveinbjorn.Sloth
+team_id: 5WX26Y89JP
+homepage: https://sveinbjorn.org/sloth
+description: "Graphical front end to lsof that lists the files and network sockets each running process has open, with filtering and sorting."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://sveinbjorn.org/files/appcasts/SlothAppcast.xml
+  blocking:
+    - org.sveinbjorn.Sloth
+  self_updates: true
+  app: Sloth.app
+uninstall:
+  quit:
+    - org.sveinbjorn.Sloth
+  remove:
+    - /Applications/Sloth.app
+  remove_user_data:
+    - ~/Library/Caches/org.sveinbjorn.Sloth
+    - ~/Library/Preferences/org.sveinbjorn.Sloth.plist
+    - ~/Library/Saved Application State/org.sveinbjorn.Sloth.savedState
+aliases: []
+sources:
+  installomator: sloth
+  homebrew: sloth

@@ -1,0 +1,32 @@
+id: soundsource
+name: SoundSource
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.soundsource
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/soundsource/
+description: "Menu bar audio controller that sets per-app volume and output device, applies EQ and effects, and streams app audio over AirPlay."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.soundsource
+  self_updates: true
+  app: SoundSource.app
+  download: https://cdn.rogueamoeba.com/soundsource/download/SoundSource.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.soundsource
+  remove:
+    - /Applications/SoundSource.app
+  remove_user_data:
+    - ~/Library/Application Support/SoundSource
+    - ~/Library/Caches/com.rogueamoeba.soundsource
+    - ~/Library/HTTPStorages/com.rogueamoeba.soundsource
+    - ~/Library/Preferences/com.rogueamoeba.soundsource.plist
+    - ~/Library/WebKit/com.rogueamoeba.soundsource
+aliases: []
+sources:
+  installomator: rogueamoebasoundsource5
+  homebrew: soundsource

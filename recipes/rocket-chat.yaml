@@ -1,0 +1,36 @@
+id: rocket-chat
+name: Rocket.Chat
+vendor: Rocket.Chat Technologies Corp.
+bundle_id: chat.rocket
+team_id: S6UPZG7ZR3
+homepage: https://rocket.chat/
+description: "Desktop client for Rocket.Chat, a team communication platform for messages, voice and video calls and files that can run on your own servers."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: RocketChat/Rocket.Chat.Electron
+    asset: rocketchat-*-mac.dmg
+  blocking:
+    - chat.rocket
+  self_updates: true
+  app: Rocket.Chat.app
+uninstall:
+  quit:
+    - chat.rocket
+  remove:
+    - /Applications/Rocket.Chat.app
+  remove_user_data:
+    - ~/Library/Application Support/Rocket.Chat
+    - ~/Library/Caches/chat.rocket
+    - ~/Library/Caches/chat.rocket.electron.helper
+    - ~/Library/Caches/chat.rocket.ShipIt
+    - ~/Library/Logs/Rocket.Chat
+    - ~/Library/Preferences/chat.rocket.electron.helper.plist
+    - ~/Library/Preferences/chat.rocket.plist
+    - ~/Library/Saved Application State/chat.rocket.savedState
+aliases: []
+sources:
+  installomator: rocketchat
+  homebrew: rocket-chat

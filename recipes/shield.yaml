@@ -1,0 +1,31 @@
+id: shield
+name: Shield
+vendor: Csaba Fitzl
+bundle_id: com.csaba.fitzl.shield
+team_id: 33YRLYRBYV
+homepage: https://theevilbit.github.io/shield/
+description: "Menu bar app with a system extension that blocks process injection, dylib hijacking and suspicious hard and symbolic links, for security-minded users."
+category: security
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: theevilbit/Shield
+    asset: Shield.app_*.zip
+  blocking:
+    - com.csaba.fitzl.shield
+  app: Shield.app
+uninstall:
+  quit:
+    - com.csaba.fitzl.shield
+  remove:
+    - /Applications/Shield.app
+  remove_user_data:
+    - ~/Library/Caches/com.csaba.fitzl.shield
+    - ~/Library/HTTPStorages/com.csaba.fitzl.shield
+    - ~/Library/Preferences/com.csaba.fitzl.shield.plist
+    - ~/Library/Saved Application State/com.csaba.fitzl.shield.savedState
+aliases: []
+sources:
+  installomator: shield
+  homebrew: shield

@@ -1,0 +1,27 @@
+id: screaming-frog-seo-spider
+name: Screaming Frog SEO Spider
+vendor: Screaming Frog Ltd
+bundle_id: uk.co.screamingfrog.seo.spider
+team_id: CAHEVC3HZC
+homepage: https://www.screamingfrog.co.uk/seo-spider/
+description: "Desktop website crawler that audits a site for SEO problems such as broken links, redirects and missing metadata, and can generate XML sitemaps."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - uk.co.screamingfrog.seo.spider
+  app: Screaming Frog SEO Spider.app
+  download: https://download.screamingfrog.co.uk/products/seo-spider/ScreamingFrogSEOSpider-25.2-aarch64.dmg
+uninstall:
+  quit:
+    - uk.co.screamingfrog.seo.spider
+  remove:
+    - /Applications/Screaming Frog SEO Spider.app
+  remove_user_data:
+    - ~/Library/Application Support/uk.co.screamingfrog.seospider.ui.b
+aliases: []
+sources:
+  installomator: screamingfrogseospider
+  homebrew: screaming-frog-seo-spider

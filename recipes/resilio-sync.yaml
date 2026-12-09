@@ -1,0 +1,36 @@
+id: resilio-sync
+name: Resilio Sync
+vendor: Resilio, Inc.
+bundle_id: com.resilio.Sync
+team_id: 2953Z5SZSK
+homepage: https://www.resilio.com/
+description: "Keeps folders in sync between your own computers and phones over a direct peer-to-peer connection, without a cloud server in between."
+category: utilities
+install:
+  format: dmg
+  download: https://download-cdn.resilio.com/stable/mac/osx/0/Resilio-Sync.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.resilio.Sync
+  self_updates: true
+  app: Resilio Sync.app
+uninstall:
+  quit:
+    - com.resilio.Sync
+  remove:
+    - /Applications/Resilio Sync.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.resilio.Sync.FinderExtension
+    - ~/Library/Application Scripts/group.com.resilio.Sync
+    - ~/Library/Application Support/Resilio Sync
+    - ~/Library/Caches/com.resilio.Sync
+    - ~/Library/Containers/com.resilio.Sync.FinderExtension
+    - ~/Library/Group Containers/group.com.resilio.Sync
+    - ~/Library/HTTPStorages/com.resilio.Sync
+    - ~/Library/Preferences/com.resilio.Sync.plist
+    - ~/Library/WebKit/com.resilio.Sync
+aliases: []
+sources:
+  installomator: resiliosynchome
+  homebrew: resilio-sync

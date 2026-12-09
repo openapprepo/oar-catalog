@@ -1,0 +1,34 @@
+id: sipgate
+name: sipgate
+vendor: sipgate GmbH
+bundle_id: com.sipgate.desktop
+team_id: K4L4M6DD76
+homepage: https://www.sipgate.de/app
+description: "Desktop softphone for sipgate customers that places and takes phone calls on the computer, with call transfer, click-to-dial, call recording and CRM links."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.sipgate.desktop
+  self_updates: true
+  app: sipgate.app
+  download: https://desktop.download.sipgate.com/sipgate.dmg
+uninstall:
+  quit:
+    - com.sipgate.desktop
+  remove:
+    - /Applications/sipgate.app
+  remove_user_data:
+    - ~/Library/Application Support/sipgate-desktop
+    - ~/Library/Caches/com.sipgate.desktop
+    - ~/Library/Caches/com.sipgate.desktop.ShipIt
+    - ~/Library/Caches/sipgate-desktop-updater
+    - ~/Library/HTTPStorages/com.sipgate.desktop
+    - ~/Library/Logs/sipgate-desktop
+    - ~/Library/Preferences/com.sipgate.desktop.plist
+    - ~/Library/Saved Application State/com.sipgate.desktop.savedState
+aliases: []
+sources:
+  homebrew: sipgate

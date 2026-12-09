@@ -1,0 +1,30 @@
+id: ricoh-theta
+name: RICOH THETA
+vendor: Ricoh Co., Ltd.
+bundle_id: com.ricoh.thetasphericalviewer
+team_id: 5KACUT3YX8
+homepage: https://theta360.com/en/support/download/pcmac/
+description: "Desktop viewer from Ricoh for opening, playing and converting the 360-degree photos and videos made with RICOH THETA cameras."
+category: media
+install:
+  format: dmg
+  download: https://theta360.com/intl/support/download/pcapp/macosx
+  version_from:
+    type: extract
+  blocking:
+    - com.ricoh.thetasphericalviewer
+  app: RICOH THETA.app
+uninstall:
+  quit:
+    - com.ricoh.thetasphericalviewer
+  remove:
+    - /Applications/RICOH THETA.app
+  remove_user_data:
+    - ~/Library/Application Support/RicohTheta
+    - ~/Library/Logs/RicohTheta
+    - ~/Library/Preferences/com.ricoh.thetasphericalviewer.plist
+    - ~/Library/Saved Application State/com.ricoh.thetasphericalviewer.savedState
+aliases: []
+sources:
+  installomator: ricohtheta
+  homebrew: ricoh-theta

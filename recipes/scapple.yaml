@@ -1,0 +1,35 @@
+id: scapple
+name: Scapple
+vendor: Literature & Latte Ltd
+bundle_id: com.literatureandlatte.scapple
+team_id: W4QTL7X778
+homepage: https://www.literatureandlatte.com/scapple.php
+description: "Free-form canvas for jotting notes anywhere and connecting them with lines or arrows to sketch out ideas."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.literatureandlatte.com/updates/mac-scapple/scapple.xml
+  blocking:
+    - com.literatureandlatte.scapple
+  self_updates: true
+  app: Scapple.app
+uninstall:
+  quit:
+    - com.literatureandlatte.scapple
+  remove:
+    - /Applications/Scapple.app
+  remove_user_data:
+    - ~/Library/Application Support/CloudDocs/session/containers/iCloud.com.literatureandlatte.scapple
+    - ~/Library/Application Support/CloudDocs/session/containers/iCloud.com.literatureandlatte.scapple.plist
+    - ~/Library/Application Support/Scapple
+    - ~/Library/Autosave Information/com.literatureandlatte.scapple.plist
+    - ~/Library/Caches/com.literatureandlatte.scapple
+    - ~/Library/HTTPStorages/com.literatureandlatte.scapple
+    - ~/Library/HTTPStorages/com.literatureandlatte.scapple.binarycookies
+    - ~/Library/Preferences/com.literatureandlatte.scapple.plist
+aliases: []
+sources:
+  installomator: scapple
+  homebrew: scapple

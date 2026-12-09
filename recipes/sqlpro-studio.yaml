@@ -1,0 +1,28 @@
+id: sqlpro-studio
+name: SQLPro Studio
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.sqlprostudio
+team_id: LKJB72232C
+homepage: https://www.sqlprostudio.com/
+description: "Database client for querying and editing MySQL, PostgreSQL, SQL Server, Oracle, SQLite and other databases, with SSH tunnels and import and export."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.sqlprostudio.com/appcast?app=com.hankinsoft.osx.sqlprostudio
+  blocking:
+    - com.hankinsoft.osx.sqlprostudio
+  app: SQLPro Studio.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.sqlprostudio
+  remove:
+    - /Applications/SQLPro Studio.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.sqlprostudio
+    - ~/Library/Containers/com.hankinsoft.osx.sqlprostudio
+aliases: []
+sources:
+  installomator: sqlprostudio
+  homebrew: sqlpro-studio

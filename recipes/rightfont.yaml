@@ -1,0 +1,29 @@
+id: rightfont
+name: RightFont
+vendor: LIYI CHENG
+bundle_id: com.rightfontapp.RightFont5
+team_id: VABUY2Z595
+homepage: https://rightfontapp.com/
+description: "Organises, previews and activates fonts on a Mac, and turns on missing fonts automatically when design documents open."
+category: design
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://rightfontapp.com/update/appcast.xml
+  blocking:
+    - com.rightfontapp.RightFont5
+  self_updates: true
+  app: RightFont.app
+uninstall:
+  quit:
+    - com.rightfontapp.RightFont5
+  remove:
+    - /Applications/RightFont.app
+  remove_user_data:
+    - ~/Library/Application Support/RightFont
+    - ~/Library/HTTPStorages/com.rightfontapp.RightFont5
+aliases: []
+sources:
+  installomator: rightfont
+  homebrew: rightfont

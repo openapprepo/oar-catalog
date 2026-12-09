@@ -1,0 +1,32 @@
+id: sococo
+name: Sococo
+vendor: Social Communications Company
+bundle_id: com.electron.sococo
+team_id: MR43LR5EJ4
+homepage: https://app.sococo.com/a/download
+description: "Virtual office for remote teams with a shared floor map of rooms where colleagues appear as avatars and join audio, video, screen share and chat."
+category: communication
+install:
+  format: dmg
+  download: https://s.sococo.com/rs/client/mac/sococo-client-mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.sococo
+  app: Sococo.app
+uninstall:
+  quit:
+    - com.electron.sococo
+  remove:
+    - /Applications/Sococo.app
+  remove_user_data:
+    - ~/Library/Application Support/Sococo_RS
+    - ~/Library/Caches/com.electron.sococo.ShipIt
+    - ~/Library/Caches/Support/Sococo_R
+    - ~/Library/HTTPStorages/com.electron.sococo
+    - ~/Library/Preferences/com.electron.sococo.plist
+    - ~/Library/Saved Application State/com.electron.sococo.savedState
+aliases: []
+sources:
+  installomator: sococo
+  homebrew: sococo

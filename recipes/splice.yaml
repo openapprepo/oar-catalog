@@ -1,0 +1,28 @@
+id: splice
+name: Splice
+vendor: Distributed Creation Inc
+bundle_id: com.splice.Splice
+team_id: 9962T6AKMH
+homepage: https://splice.com/
+description: "Desktop client for the Splice service that lets music producers browse, preview and organize royalty-free samples and sync them into their projects."
+category: media
+install:
+  format: zip
+  download: https://desktop.splice.com/darwin/stable/arm64/Splice.app.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.splice.Splice
+  self_updates: true
+  app: Splice.app
+uninstall:
+  quit:
+    - com.splice.Splice
+  remove:
+    - /Applications/Splice.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.splice.Splice
+aliases: []
+sources:
+  installomator: splice
+  homebrew: splice

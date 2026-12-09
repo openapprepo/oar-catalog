@@ -1,0 +1,31 @@
+id: retrobatch
+name: Retrobatch
+vendor: Flying Meat Inc.
+bundle_id: com.flyingmeat.Retrobatch
+team_id: WZCN9HJ4VP
+homepage: https://flyingmeat.com/retrobatch/
+description: "Processes batches of images through a node-based workflow to resize, convert, watermark, rename and edit metadata, for photographers and designers."
+category: media
+install:
+  format: zip
+  download: https://flyingmeat.com/download/Retrobatch.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.flyingmeat.Retrobatch
+  self_updates: true
+  app: Retrobatch.app
+uninstall:
+  quit:
+    - com.flyingmeat.Retrobatch
+  remove:
+    - /Applications/Retrobatch.app
+  remove_user_data:
+    - ~/Library/Application Support/Retrobatch
+    - ~/Library/HTTPStorages/com.flyingmeat.Retrobatch
+    - ~/Library/Preferences/com.flyingmeat.Retrobatch.plist
+    - ~/Library/Saved Application State/com.flyingmeat.Retrobatch.savedState
+aliases: []
+sources:
+  installomator: retrobatch
+  homebrew: retrobatch

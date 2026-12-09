@@ -1,0 +1,28 @@
+id: scratch-3
+name: Scratch 3
+vendor: Scratch Foundation, Inc.
+bundle_id: edu.mit.scratch.scratch-desktop
+team_id: W7AR3WMP87
+homepage: https://scratch.mit.edu/download
+description: "Offline editor for the Scratch block-based programming language, letting children and teachers build animations, games and stories without a connection."
+category: development
+install:
+  format: dmg
+  download: https://downloads.scratch.mit.edu/desktop/Scratch.dmg
+  version_from:
+    type: extract
+  blocking:
+    - edu.mit.scratch.scratch-desktop
+  app: Scratch 3.app
+uninstall:
+  quit:
+    - edu.mit.scratch.scratch-desktop
+  remove:
+    - /Applications/Scratch 3.app
+  remove_user_data:
+    - ~/Library/Application Support/Scratch
+    - ~/Library/Preferences/edu.mit.scratch.scratch-desktop.plist
+aliases: []
+sources:
+  installomator: scratch
+  homebrew: scratch

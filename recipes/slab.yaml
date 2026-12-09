@@ -1,0 +1,35 @@
+id: slab
+name: Slab
+vendor: Fallacy Labs, Inc
+bundle_id: com.slab.slab
+team_id: Q67SW996Z5
+homepage: https://slab.com/
+description: "Desktop client for Slab, a team wiki where organisations write, organise and search shared internal documentation."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: slab/desktop-releases
+    asset: Slab-*-darwin-arm64.dmg
+  blocking:
+    - com.slab.slab
+  self_updates: true
+  app: Slab.app
+uninstall:
+  quit:
+    - com.slab.slab
+  remove:
+    - /Applications/Slab.app
+  remove_user_data:
+    - ~/Library/Application Support/Slab
+    - ~/Library/Caches/com.slab.slab
+    - ~/Library/Caches/com.slab.slab.ShipIt
+    - ~/Library/HTTPStorages/com.slab.slab
+    - ~/Library/Logs/Slab
+    - ~/Library/Preferences/com.slab.slab.plist
+    - ~/Library/Saved Application State/com.slab.slab.savedState
+aliases: []
+sources:
+  installomator: slab
+  homebrew: slab

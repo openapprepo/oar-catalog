@@ -1,0 +1,32 @@
+id: ringcentral
+name: RingCentral
+vendor: RingCentral, Inc.
+bundle_id: com.ringcentral.glip
+team_id: M932RC5J66
+homepage: https://www.ringcentral.com/download.html
+description: "RingCentral desktop app combining business phone calls, team messaging and video meetings for companies using the RingCentral cloud phone system."
+category: communication
+install:
+  format: pkg
+  download: https://app.ringcentral.com/download/RingCentral-arm64.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.ringcentral.glip
+  self_updates: true
+uninstall:
+  quit:
+    - com.ringcentral.glip
+  remove:
+    - /Applications/RingCentral.app
+  pkgutil:
+    - com.ringcentral.glip
+  remove_user_data:
+    - ~/Library/Application Support/RingCentral
+    - ~/Library/Logs/RingCentral
+    - ~/Library/Preferences/com.ringcentral.glip.plist
+    - ~/Library/Saved Application State/com.ringcentral.glip.savedState
+aliases: []
+sources:
+  installomator: ringcentralapp
+  homebrew: ringcentral
