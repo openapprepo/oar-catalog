@@ -101,10 +101,76 @@ function artifact(cask: Json, key: "app" | "pkg"): string | null {
   return null;
 }
 
+/** Second-level names that many unrelated vendors share, so the vendor is the third part (io.github.someone). */
+const SHARED_VENDOR_ROOTS = new Set(["github", "gitlab", "sourceforge", "googlecode", "bitbucket"]);
+/** Bundle IDs that are not the vendor's own: Apple's and Sparkle's, which many casks name next to their own. */
+const NOT_A_VENDOR = /^(com\.apple|org\.sparkle-project)(\.|$)/i;
+
+/** "com.jetbrains.air" -> "com.jetbrains"; "io.github.someone.app" -> "io.github.someone". */
+function vendorPrefix(id: string): string {
+  const parts = id.toLowerCase().split(".");
+  return parts.slice(0, SHARED_VENDOR_ROOTS.has(parts[1] ?? "") ? 3 : 2).join(".");
+}
+
+/** The vendor part without its top-level domain and hyphens, since vendors mix them: net.voicemod and com.voicemod, org.jasp-stats and org.jaspstats. */
+function vendorName(id: string): string {
+  return vendorPrefix(id).split(".").slice(1).join(".").replace(/-/g, "");
+}
+
+/** A path segment that is a reverse-DNS id, with its file extension and team or group prefix taken off; else null. */
+function idInSegment(segment: string): string | null {
+  if (/\.app$/i.test(segment)) return null;
+  const s = segment
+    .replace(/[*?]+$/, "")
+    .replace(/\.(plist|savedState|binarycookies|sfl\d?|db|log|lock)$/i, "")
+    .replace(/^group\./i, "")
+    .replace(/^[A-Z0-9]{10}\./, "");
+  const parts = s.split(".");
+  if (parts.length < 3 || !/^[a-z]{2,6}$/i.test(parts[0]!) || !parts.every((p) => /^[a-z0-9-]+$/i.test(p))) return null;
+  return s;
+}
+
+/** Every bundle, launchd or package id that a cask's uninstall and zap data names, Apple's and Sparkle's left out. */
+export function caskBundleIds(cask: Json): string[] {
+  const ids: string[] = [];
+  for (const key of ["quit", "launchctl", "pkgutil"]) ids.push(...stanza(cask, "uninstall", key));
+  for (const s of stanza(cask, "uninstall", "signal") as unknown[]) if (Array.isArray(s) && typeof s[1] === "string") ids.push(s[1]);
+  for (const kind of ["uninstall", "zap"] as const) {
+    for (const key of ["delete", "trash", "rmdir"]) {
+      for (const p of stanza(cask, kind, key)) for (const seg of p.split("/")) {
+        const id = idInSegment(seg);
+        if (id) ids.push(id);
+      }
+    }
+  }
+  return [...new Set(ids.filter((i) => typeof i === "string" && i.includes(".") && !NOT_A_VENDOR.test(i)))];
+}
+
+/**
+ * Why a cask evidently belongs to another app than the one with this bundle ID, or null when it may be this app's.
+ * Homebrew matches on the app file name only, and two vendors can ship the same name (AirLabs' Air and JetBrains Air both
+ * install Air.app). When the cask's uninstall or zap data names ids and none is the app's bundle ID or shares its vendor
+ * prefix, the cask is another vendor's. Without such ids there is no evidence either way, and the cask is kept.
+ */
+export function caskMismatch(cask: Json, bundleId: string): string | null {
+  const ids = caskBundleIds(cask);
+  if (ids.length === 0) return null;
+  const own = bundleId.toLowerCase();
+  const prefix = vendorPrefix(own);
+  const mine = (i: string) => {
+    const l = i.toLowerCase();
+    return l === own || l.startsWith(`${own}.`) || vendorName(l) === vendorName(own);
+  };
+  if (ids.some(mine)) return null;
+  return `the Homebrew cask ${String(cask.token)} names ${ids.slice(0, 3).join(", ")}${ids.length > 3 ? ", ..." : ""} and nothing of ${bundleId} or ${prefix}.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used`;
+}
+
 /** The recipe draft from the three sources. Exported for the tests. */
-export function draftRecipe(o: { id: string; name: string; vendor: string; bundleId: string; team: string; label: LabelInfo; labelName: string | null; cask: Json | null }): { recipe: Json; review: string[] } {
+export function draftRecipe(o: { id: string; name: string; vendor: string; bundleId: string; team: string; label: LabelInfo; labelName: string | null; cask: Json | null }): { recipe: Json; review: string[]; cask: Json | null } {
   const review: string[] = [];
-  const cask = o.cask;
+  const mismatch = o.cask ? caskMismatch(o.cask, o.bundleId) : null;
+  if (mismatch) review.push(`sources.homebrew: ${mismatch}`);
+  const cask = mismatch ? null : o.cask;
   const caskUrl = typeof cask?.url === "string" ? (cask.url as string) : "";
   const quit = cask ? stanza(cask, "uninstall", "quit") : [];
   const app = cask ? artifact(cask, "app") : null;
@@ -166,8 +232,8 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
     sources: { ...(o.labelName ? { installomator: o.labelName } : {}), ...(typeof cask?.token === "string" ? { homebrew: cask.token } : {}) },
   };
   review.push("category: pick one", "description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters");
-  if (!cask) review.push("no Homebrew cask found: homepage and uninstall need a person");
-  return { recipe, review };
+  if (!cask) review.push(`${mismatch ? "no usable" : "no"} Homebrew cask found: homepage and uninstall need a person`);
+  return { recipe, review, cask };
 }
 
 function plistValue(app: string, key: string): string | null {
@@ -234,8 +300,7 @@ async function main(): Promise<void> {
       report.push(`exists   ${id}`);
       continue;
     }
-    const cask = findCask(casks, id, `${name}.app`);
-    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label, labelName: label.names[0]!, cask });
+    const { recipe, review, cask } = draftRecipe({ id, name, vendor, bundleId, team, label, labelName: label.names[0]!, cask: findCask(casks, id, `${name}.app`) });
     const head = [`# Draft from the installed app, Installomator label ${label.names[0]}${cask ? ` and Homebrew cask ${cask.token}` : ""}. Check before merging:`, ...review.map((r) => `#   - ${r}`)];
     writeFileSync(file, head.join("\n") + "\n" + stringify(recipe, { lineWidth: 0, aliasDuplicateObjects: false }));
     execFileSync("/usr/bin/swift", [join(ROOT, "tools/icon.swift"), app, join(ROOT, "icons", id)], { stdio: "inherit" });

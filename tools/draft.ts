@@ -325,12 +325,12 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const label: LabelInfo | null = [...labels].sort((x, y) => Number(!!y.downloadURL) - Number(!!x.downloadURL) || x.names[0]!.length - y.names[0]!.length)[0] ?? null;
     const res = await fetch("https://formulae.brew.sh/api/cask.json", { signal: AbortSignal.timeout(60_000) }).catch(() => null);
     const casks = res?.ok ? ((await res.json()) as Json[]) : null;
-    const cask = findCask(casks, id, f.appFile);
     d.label = label?.names[0] ?? null;
-    d.cask = typeof cask?.token === "string" ? cask.token : null;
 
+    // draftRecipe drops a cask that names another vendor's bundle IDs (two apps with the same file name), with a review line.
     const none: LabelInfo = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
-    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask });
+    const { recipe, review, cask } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask: findCask(casks, id, f.appFile) });
+    d.cask = typeof cask?.token === "string" ? cask.token : null;
     d.review.push(...review);
 
     // What the download showed beats what the sources guessed.

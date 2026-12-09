@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
-import { draftRecipe, readLabels, recipeId } from "./import-local.ts";
+import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -255,6 +255,66 @@ test("rule G: a tag with a prefix gives the version without it and a download wi
   // Without a prefix nothing changed: "@" and "%" in a tag are refused as before.
   assert.throws(() => githubRelease(at("core@13.5.0"), "Kong/insomnia", "A-*.dmg"), /not a version/);
   assert.throws(() => githubRelease(at("core%4013.5.0"), "Kong/insomnia", "A-*.dmg"), /not a version/);
+});
+
+// Homebrew's cask jetbrains-air (formulae.brew.sh, December 2026): JetBrains' Air, which installs Air.app like AirLabs' Air.
+const jetbrainsAir = {
+  token: "jetbrains-air",
+  homepage: "https://air.dev/",
+  desc: "Agentic development environment",
+  url: "https://download.jetbrains.com/air/installers/macos_aarch64/Air-262.834.70-aarch64.dmg",
+  artifacts: [
+    { app: ["Air.app"], target: "/Applications/Air.app" },
+    { zap: [{ trash: ["~/Library/Application Support/JetBrains/Air", "~/Library/Caches/JetBrains/Air", "~/Library/Logs/JetBrains/Air", "~/Library/Preferences/com.jetbrains.air.plist"] }] },
+  ],
+};
+const airLabel = { names: ["airflow"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null };
+
+test("a draft refuses a cask that names another vendor's bundle IDs (two apps called Air.app)", () => {
+  assert.deepEqual(caskBundleIds(jetbrainsAir), ["com.jetbrains.air"]);
+  const { recipe, review, cask } = draftRecipe({ id: "air", name: "Air", vendor: "AirLabs", bundleId: "com.airlabs.air", team: "8RBYE8TY7T", label: airLabel, labelName: "airflow", cask: jetbrainsAir });
+  assert.equal(cask, null);
+  assert.equal(recipe.homepage, "REVIEW");
+  assert.equal(recipe.description, "REVIEW");
+  assert.deepEqual(recipe.sources, { installomator: "airflow" });
+  assert.deepEqual(recipe.uninstall, { quit: ["com.airlabs.air"], remove: ["/Applications/Air.app"] });
+  assert.ok(review.some((r) => r.startsWith("sources.homebrew:") && r.includes("jetbrains-air") && r.includes("com.jetbrains.air")), review.join("\n"));
+});
+
+test("a draft keeps a cask that names the app's own bundle ID or its vendor", () => {
+  for (const bundleId of ["com.jetbrains.air", "com.jetbrains.air-preview", "com.JetBrains.Air"]) {
+    const { recipe, cask } = draftRecipe({ id: "jetbrains-air", name: "Air", vendor: "JetBrains s.r.o.", bundleId, team: "2ZEFAR8TH3", label: airLabel, labelName: "air", cask: jetbrainsAir });
+    assert.equal(cask, jetbrainsAir, bundleId);
+    assert.equal(recipe.homepage, "https://air.dev/");
+    assert.deepEqual((recipe.sources as Record<string, string>).homebrew, "jetbrains-air");
+    assert.deepEqual((recipe.uninstall as Record<string, unknown>).remove_user_data, jetbrainsAir.artifacts[1]!.zap![0]!.trash);
+  }
+});
+
+test("a cask without bundle IDs in its data is kept: no evidence that it is another app", () => {
+  const plainCask = { token: "air", homepage: "https://air.example/", desc: "Air for creative teams and their files", artifacts: [{ app: ["Air.app"] }, { zap: [{ trash: ["~/Library/Application Support/Air", "~/Library/Preferences/com.apple.LSSharedFileList.plist"] }] }] };
+  assert.deepEqual(caskBundleIds(plainCask), [], "Apple's own IDs are no evidence");
+  const { recipe, cask } = draftRecipe({ id: "air", name: "Air", vendor: "AirLabs", bundleId: "com.airlabs.air", team: "8RBYE8TY7T", label: airLabel, labelName: "airflow", cask: plainCask });
+  assert.equal(cask, plainCask);
+  assert.equal(recipe.homepage, "https://air.example/");
+});
+
+test("bundle IDs are read from quit, launchctl, pkgutil, signal and reverse-DNS path names", () => {
+  const cask = {
+    token: "z",
+    artifacts: [
+      { uninstall: [{ quit: "com.z.app", launchctl: ["com.z.helper"], pkgutil: "com.z.pkg.*", signal: [["TERM", "com.z.agent"]], delete: ["/Library/PrivilegedHelperTools/com.z.daemon"] }] },
+      { zap: [{ trash: ["~/Library/Group Containers/ABCDE12345.com.z.shared", "~/Library/Saved Application State/com.z.app.savedState", "~/Library/Caches/Z.app", "~/Library/Application Support/Z.Tool.app", "~/Library/Logs/z-1.2.3"] }] },
+    ],
+  };
+  assert.deepEqual(caskBundleIds(cask), ["com.z.app", "com.z.helper", "com.z.pkg.*", "com.z.agent", "com.z.daemon", "com.z.shared"]);
+  assert.equal(caskMismatch(cask, "com.z.app"), null);
+  assert.equal(caskMismatch(cask, "net.z.app"), null, "the same vendor under another top-level domain");
+  assert.deepEqual(caskBundleIds({ token: "w", artifacts: [{ zap: [{ trash: ["~/Library/Preferences/com.w.app*"] }] }] }), ["com.w.app"], "a trailing wildcard still names the id");
+  assert.match(caskMismatch(cask, "io.github.other.z") ?? "", /another vendor/);
+  // A shared root like io.github is not one vendor: someone else's io.github app does not make the cask this app's.
+  assert.match(caskMismatch({ token: "g", artifacts: [{ uninstall: [{ quit: "io.github.alice.g" }] }] }, "io.github.bob.g") ?? "", /another vendor/);
+  assert.equal(caskMismatch({ token: "g", artifacts: [{ uninstall: [{ quit: "io.github.bob.g-helper" }] }] }, "io.github.bob.g"), null);
 });
 
 test("recipe ids from app names", () => {

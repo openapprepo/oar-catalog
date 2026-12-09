@@ -181,6 +181,12 @@ Anything the sources do not settle is written as `REVIEW`, and the recipe check 
 
 Run the commands from the root of this repository. Existing recipes are left alone unless you pass `--update`.
 
+**Two apps with the same name.** The recipe ID comes from the name (`Air` → `air`), and Homebrew finds a cask by the app's file name, so two vendors that both ship `Air.app` meet here. The rules:
+
+- **The first app keeps the plain name.** AirLabs' Air is `air`. Because the request precheck finds the Installomator label by name, the app that has a label keeps the label's name.
+- **A later app with the same name from another vendor takes the vendor-prefixed name Homebrew uses.** JetBrains' Air is `JetBrains Air`, id `jetbrains-air`, like its cask. The draft takes the name from the app file (`Air.app`), so for now a person sets that name and id by hand.
+- **The draft refuses a cask that is evidently another vendor's.** When a cask's `uninstall` or `zap` data names bundle IDs (`quit`, `launchctl`, `pkgutil`, or reverse-DNS names such as `com.jetbrains.air.plist`) and none is the app's bundle ID or shares its vendor prefix (`com.jetbrains`), the draft leaves the cask out and says so at the top. A cask that names no bundle IDs is kept, since there is no evidence either way.
+
 ### Many apps at once
 
 For a whole list of apps, a maintainer uses the bulk job instead of one request per app. The list is [`bulk/apps.yaml`](bulk/apps.yaml): per app the three fields of the request form (name, homepage, download). It is a file in this repository, so every URL in it is reviewed in a pull request before anything is downloaded.
