@@ -1,0 +1,32 @@
+id: capcut
+name: CapCut
+vendor: BYTEDANCE PTE. LTD.
+bundle_id: com.lemon.lvoverseas
+team_id: 22MMUN2RN5
+homepage: https://www.capcut.com/
+description: "Video and photo editor with timeline editing, templates, auto captions, background removal and AI-generated clips and voiceovers."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.lemon.lvoverseas
+  app: CapCut.app
+  download: https://sf16-web-tos-buz.capcutstatic.com/obj/capcut-web-buz-sg/packages/CapCut_9_9_0_4841_capcutpc_0_creatortool_nosandbox.dmg
+uninstall:
+  quit:
+    - com.lemon.lvoverseas
+  remove:
+    - /Applications/CapCut.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.lemon.lvoverseas
+    - ~/Library/Containers/com.lemon.lvoverseas
+    - ~/Library/Group Containers/22MMUN2RN5.lv
+    - ~/Library/HTTPStorages/com.lemon.lvoverseas
+    - ~/Library/Preferences/com.capcut.CapCut.plist
+    - ~/Library/Preferences/com.lemon.lvoverseas.plist
+aliases: []
+sources:
+  installomator: capcut
+  homebrew: capcut

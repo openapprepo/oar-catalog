@@ -1,0 +1,29 @@
+id: a-better-finder-rename-12
+name: A Better Finder Rename 12
+vendor: Frank Reiff
+bundle_id: net.publicspace.abfr12
+team_id: 7Y9KW4ND8W
+homepage: https://www.publicspace.net/ABetterFinderRename/
+description: "Batch file renamer with a live preview that renames by text rules, sequence numbers, regular expressions, photo EXIF dates, music tags or a spreadsheet list."
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://www.publicspace.net/download/ABFRX12.dmg
+  version_from:
+    type: extract
+  blocking:
+    - net.publicspace.abfr12
+  self_updates: true
+  app: A Better Finder Rename 12.app
+uninstall:
+  quit:
+    - net.publicspace.abfr12
+  remove:
+    - /Applications/A Better Finder Rename 12.app
+  remove_user_data:
+    - ~/Library/Application Support/A Better Finder Rename 12
+aliases: []
+sources:
+  installomator: abetterfinderrename12
+  homebrew: a-better-finder-rename

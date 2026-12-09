@@ -1,0 +1,28 @@
+id: archaeology
+name: Archaeology
+vendor: Randy Saldinger
+bundle_id: com.mothersruin.Archaeology
+team_id: 936EB786NH
+homepage: https://www.mothersruin.com/software/Archaeology/
+description: "Opens and decodes binary files such as property lists, certificates, configuration profiles, code signatures and bookmarks, for Mac developers and admins."
+category: development
+install:
+  format: dmg
+  download: https://www.mothersruin.com/software/downloads/Archaeology.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.mothersruin.Archaeology
+  app: Archaeology.app
+uninstall:
+  quit:
+    - com.mothersruin.Archaeology
+  remove:
+    - /Applications/Archaeology.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.mothersruin.Archaeology
+    - ~/Library/Containers/com.mothersruin.Archaeology
+aliases: []
+sources:
+  installomator: archaeology
+  homebrew: archaeology

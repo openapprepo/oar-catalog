@@ -1,0 +1,34 @@
+id: beekeeper-studio
+name: Beekeeper Studio
+vendor: Matthew Rathbone
+bundle_id: io.beekeeperstudio.desktop
+team_id: 7KK583U8H2
+homepage: https://www.beekeeperstudio.io/
+description: "Open-source database GUI for browsing, editing and querying PostgreSQL, MySQL, SQLite, SQL Server and other databases."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: beekeeper-studio/beekeeper-studio
+    asset: Beekeeper-Studio-*-arm64.dmg
+  blocking:
+    - io.beekeeperstudio.desktop
+  self_updates: true
+  app: Beekeeper Studio.app
+uninstall:
+  quit:
+    - io.beekeeperstudio.desktop
+  remove:
+    - /Applications/Beekeeper Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/beekeeper-studio
+    - ~/Library/Application Support/Caches/beekeeper-studio-updater
+    - ~/Library/Caches/io.beekeeperstudio.desktop
+    - ~/Library/Caches/io.beekeeperstudio.desktop.ShipIt
+    - ~/Library/Preferences/io.beekeeperstudio.desktop.plist
+    - ~/Library/Saved Application State/io.beekeeperstudio.desktop.savedState
+aliases: []
+sources:
+  installomator: beekeeperstudio
+  homebrew: beekeeper-studio

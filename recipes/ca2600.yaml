@@ -1,0 +1,33 @@
+id: ca2600
+name: CA2600
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.CA2600
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio duophonic synthesizer plug-in and standalone app modelled on the ARP 2600 semi-modular synth, including its patch-cable routing."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/ca2600-macos-installer?file=CA2600-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.CA2600
+uninstall:
+  quit:
+    - com.cherryaudio.CA2600
+  remove:
+    - /Applications/CA2600.app
+  pkgutil:
+    - com.cherryaudio.pkg.CA2600Package-VST3
+    - com.cherryaudio.pkg.CA2600Package-StandAlone
+    - com.cherryaudio.pkg.CA2600Package-VST
+    - com.cherryaudio.pkg.CA2600Package-AAX
+    - com.cherryaudio.pkg.CA2600Package-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.CA2600
+    - ~/Library/HTTPStorages/com.cherryaudio.CA2600
+    - ~/Library/Preferences/com.cherryaudio.CA2600.plist
+    - ~/Library/Saved Application State/com.cherryaudio.CA2600.savedState
+aliases: []
+sources:
+  installomator: cherryaudioca2600

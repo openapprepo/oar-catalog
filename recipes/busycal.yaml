@@ -1,0 +1,35 @@
+id: busycal
+name: BusyCal
+vendor: Busy Apps FZE
+bundle_id: com.busymac.busycal3
+team_id: N4RA379GBW
+homepage: https://busymac.com/busycal/index.html
+description: "Calendar for Mac that shows events and tasks together, with flexible views, calendar sets, natural-language entry and booking pages for others."
+category: productivity
+install:
+  format: dmg
+  download: https://www.busymac.com/download/BusyCal.dmg
+  version_from:
+    type: extract
+  blocking:
+    - N4RA379GBW.com.busymac.busycal3.alarm
+  self_updates: true
+  app: BusyCal.app
+uninstall:
+  quit:
+    - N4RA379GBW.com.busymac.busycal3.alarm
+  remove:
+    - /Applications/BusyCal.app
+  launchd:
+    - N4RA379GBW.com.busymac.busycal3.alarm
+  pkgutil:
+    - com.busymac.busycal3.pkg
+  remove_user_data:
+    - ~/Library/Application Scripts/N4RA379GBW.com.busymac.busycal3
+    - ~/Library/Containers/N4RA379GBW.com.busymac.busycal3.alarm
+    - ~/Library/Group Containers/com.busymac.busycal3
+    - ~/Library/Group Containers/N4RA379GBW.com.busymac.busycal3
+aliases: []
+sources:
+  installomator: busycal
+  homebrew: busycal

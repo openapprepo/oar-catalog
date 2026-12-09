@@ -1,0 +1,33 @@
+id: cameracontroller
+name: CameraController
+vendor: Itay Brenner
+bundle_id: com.itaysoft.CameraController
+team_id: PY9WJ3M9MW
+homepage: https://github.com/Itaybre/CameraController/
+description: "Changes the image and control settings of UVC-compatible USB webcams without the maker's software."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Itaybre/CameraController
+    asset: CameraController.zip
+  blocking:
+    - com.itaysoft.CameraController
+  self_updates: true
+  app: CameraController.app
+uninstall:
+  quit:
+    - com.itaysoft.CameraController
+  remove:
+    - /Applications/CameraController.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.itaysoft.CameraController
+    - ~/Library/Application Scripts/com.itaysoft.CameraController.Helper
+    - ~/Library/Application Support/CameraController
+    - ~/Library/Containers/CameraController
+    - ~/Library/Preferences/com.itaysoft.CameraController.plist
+aliases: []
+sources:
+  installomator: cameracontroller
+  homebrew: cameracontroller

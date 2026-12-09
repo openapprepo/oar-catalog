@@ -1,0 +1,32 @@
+id: audio-hijack
+name: Audio Hijack
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.audiohijack
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/audiohijack/
+description: "Records sound from individual apps, microphones or the whole system on a Mac, with effects, live streaming and local speech transcription."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.audiohijack
+  self_updates: true
+  app: Audio Hijack.app
+  download: https://cdn.rogueamoeba.com/audiohijack/download/AudioHijack.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.audiohijack
+  remove:
+    - /Applications/Audio Hijack.app
+  remove_user_data:
+    - ~/Library/Application Support/Audio Hijack 4
+    - ~/Library/Caches/com.rogueamoeba.audiohijack
+    - ~/Library/HTTPStorages/com.rogueamoeba.audiohijack
+    - ~/Library/Preferences/com.rogueamoeba.audiohijack.plist
+    - ~/Library/WebKit/com.rogueamoeba.audiohijack
+aliases: []
+sources:
+  installomator: rogueamoebaaudiohijack4
+  homebrew: audio-hijack

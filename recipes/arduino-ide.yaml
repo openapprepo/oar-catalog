@@ -1,0 +1,31 @@
+id: arduino-ide
+name: Arduino IDE
+vendor: ARDUINO SA
+bundle_id: cc.arduino.IDE2
+team_id: 7KT7ZWMCJT
+homepage: https://www.arduino.cc/en/software
+description: "Desktop editor for writing, uploading and debugging code for Arduino and compatible microcontroller boards."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: arduino/arduino-ide
+    asset: arduino-ide_*_macOS_ARM64.dmg
+  blocking:
+    - cc.arduino.IDE2
+  app: Arduino IDE.app
+uninstall:
+  quit:
+    - cc.arduino.IDE2
+  remove:
+    - /Applications/Arduino IDE.app
+  remove_user_data:
+    - ~/Library/Application Support/arduino-ide
+    - ~/Library/Arduino15
+    - ~/Library/Logs/Arduino IDE
+    - ~/Library/Saved Application State/cc.arduino.IDE2.savedState
+aliases: []
+sources:
+  installomator: arduinoide
+  homebrew: arduino-ide

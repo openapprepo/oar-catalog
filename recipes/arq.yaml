@@ -1,0 +1,33 @@
+id: arq
+name: Arq
+vendor: PhotoMinds LLC
+bundle_id: com.haystacksoftware.Arq
+team_id: 48ZCSDVL96
+homepage: https://www.arqbackup.com/
+description: "Backup app that makes encrypted, versioned backups of a Mac to cloud storage, an SFTP server, a NAS or an external drive and restores earlier file versions."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.haystacksoftware.Arq
+  self_updates: true
+  download: https://arqbackup.com/download/arqbackup/Arq7.pkg
+uninstall:
+  quit:
+    - com.haystacksoftware.Arq
+  remove:
+    - /Applications/Arq.app
+  launchd:
+    - com.haystacksoftware.arqagent
+    - com.haystacksoftware.ArqMonitor
+  pkgutil:
+    - com.haystacksoftware.Arq
+  remove_user_data:
+    - ~/Library/Arq
+    - ~/Library/Preferences/com.haystacksoftware.Arq.plist
+    - ~/Library/Preferences/com.haystacksoftware.ArqMonitor.plist
+aliases: []
+sources:
+  homebrew: arq

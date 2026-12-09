@@ -1,0 +1,35 @@
+id: bezel
+name: Bezel
+vendor: Nonstrict B.V.
+bundle_id: com.nonstrict.Bezel-direct
+team_id: WT5N9FK54M
+homepage: https://getbezel.app/
+description: "Shows a connected iPhone or iPad screen on the Mac over AirPlay or USB, framed in a device bezel, for demos, recordings and screenshots."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.nonstrict.eu/bezel/appcast.xml
+  blocking:
+    - com.nonstrict.Bezel-direct
+  self_updates: true
+  app: Bezel.app
+uninstall:
+  quit:
+    - com.nonstrict.Bezel-direct
+  remove:
+    - /Applications/Bezel.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.nonstrict.BezelAppleTVHelper
+    - ~/Library/Application Scripts/com.nonstrict.BezelDALService
+    - ~/Library/Application Support/com.nonstrict.Bezel-direct
+    - ~/Library/Caches/com.nonstrict.Bezel-direct
+    - ~/Library/Containers/com.nonstrict.BezelAppleTVHelper
+    - ~/Library/Containers/com.nonstrict.BezelDALService
+    - ~/Library/HTTPStorages/com.nonstrict.Bezel-direct
+    - ~/Library/Preferences/com.nonstrict.Bezel-direct.plist
+aliases: []
+sources:
+  installomator: bezel
+  homebrew: bezel

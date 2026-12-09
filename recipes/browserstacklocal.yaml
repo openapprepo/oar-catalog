@@ -1,0 +1,33 @@
+id: browserstacklocal
+name: BrowserStackLocal
+vendor: Browserstack Inc
+bundle_id: com.browserstack.local
+team_id: YQ5FZQ855D
+homepage: https://www.browserstack.com/
+description: "Menu bar app that opens a secure tunnel so BrowserStack's cloud browsers and devices can test sites and apps running on a local or internal network."
+category: development
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://www.browserstack.com/local-testing/downloads/native-app/mac/appcast.xml
+  blocking:
+    - com.browserstack.local
+  self_updates: true
+  download: https://www.browserstack.com/local-testing/downloads/native-app/BrowserStackLocal.pkg
+uninstall:
+  quit:
+    - com.browserstack.local
+  remove:
+    - /Applications/BrowserStackLocal.app
+  launchd:
+    - com.browserstack.local
+  remove_user_data:
+    - ~/Library/Caches/com.browserstack.Local
+    - ~/Library/HTTPStorages/com.browserstack.local
+    - ~/Library/HTTPStorages/com.browserstack.local.binarycookies
+    - ~/Library/Preferences/com.browserstack.local.plist
+aliases: []
+sources:
+  installomator: browserstacklocal
+  homebrew: browserstacklocal

@@ -1,0 +1,27 @@
+id: amadeus-pro-3
+name: Amadeus Pro 3
+vendor: Martin Hairer
+bundle_id: com.HairerSoft.AmadeusPro3
+team_id: FWDH9W45C2
+homepage: https://www.hairersoft.com/pro.html
+description: "Multitrack audio editor for recording, editing, batch converting and repairing sound files, including noise removal when digitising tapes or vinyl."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.HairerSoft.AmadeusPro3
+  app: Amadeus Pro 3.app
+  download: https://s3.amazonaws.com/HairerSoftPublic/AmadeusPro3/AmadeusPro.zip
+uninstall:
+  quit:
+    - com.HairerSoft.AmadeusPro3
+  remove:
+    - /Applications/Amadeus Pro 3.app
+  remove_user_data:
+    - ~/Library/Application Support/Amadeus Pro
+aliases: []
+sources:
+  installomator: amadeuspro3
+  homebrew: amadeus-pro

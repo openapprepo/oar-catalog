@@ -1,0 +1,29 @@
+id: a-better-finder-rename-11
+name: A Better Finder Rename 11
+vendor: Frank Reiff
+bundle_id: net.publicspace.abfr11
+team_id: 7Y9KW4ND8W
+homepage: https://publicspace.net/
+description: "Batch file renamer for Mac that changes many file names at once using numbering, regular expressions, photo dates or music tags, with a live preview."
+category: utilities
+install:
+  format: dmg
+  download: https://www.publicspace.net/download/ABFRX11.dmg
+  version_from:
+    type: extract
+  blocking:
+    - net.publicspace.abfr11
+  app: A Better Finder Rename 11.app
+uninstall:
+  quit:
+    - net.publicspace.abfr11
+  remove:
+    - /Applications/A Better Finder Rename 11.app
+  remove_user_data:
+    - ~/Library/Caches/net.publicspace.abfr11
+    - ~/Library/HTTPStorages/net.publicspace.abfr11
+    - ~/Library/Preferences/net.publicspace.abfr11.plist
+    - ~/Library/Saved Application State/net.publicspace.abfr11.savedState
+aliases: []
+sources:
+  installomator: abetterfinderrename11

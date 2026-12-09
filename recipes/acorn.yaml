@@ -1,0 +1,34 @@
+id: acorn
+name: Acorn
+vendor: Flying Meat Inc.
+bundle_id: com.flyingmeat.Acorn8
+team_id: WZCN9HJ4VP
+homepage: https://flyingmeat.com/acorn/
+description: "Layer-based image editor for Mac with colour grading, non-destructive filters, vector shapes and machine-learning object removal, sold without a subscription."
+category: design
+install:
+  format: zip
+  download: https://flyingmeat.com/download/Acorn.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.flyingmeat.Acorn8
+  self_updates: true
+  app: Acorn.app
+uninstall:
+  quit:
+    - com.flyingmeat.Acorn8
+  remove:
+    - /Applications/Acorn.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.flyingmeat.Acorn8.Acornappex
+    - ~/Library/Application Support/Acorn
+    - ~/Library/Caches/com.flyingmeat.Acorn8
+    - ~/Library/Containers/com.flyingmeat.Acorn8.Acornappex
+    - ~/Library/HTTPStorages/com.flyingmeat.Acorn8
+    - ~/Library/Preferences/com.flyingmeat.Acorn8.plist
+    - ~/Library/Saved Application State/com.flyingmeat.Acorn8.savedState
+aliases: []
+sources:
+  installomator: acorn
+  homebrew: acorn

@@ -1,0 +1,36 @@
+id: busycontacts
+name: BusyContacts
+vendor: Busy Apps FZE
+bundle_id: com.busymac.busycontacts
+team_id: N4RA379GBW
+homepage: https://www.busymac.com/busycontacts/index.html
+description: "Contact manager that syncs address books from iCloud, Google, Exchange and CardDAV, with tags, smart filters and linked activity history."
+category: productivity
+install:
+  format: dmg
+  download: https://www.busymac.com/download/BusyContacts.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.busymac.busycontacts
+  self_updates: true
+  app: BusyContacts.app
+uninstall:
+  quit:
+    - com.busymac.busycontacts
+  remove:
+    - /Applications/BusyContacts.app
+  pkgutil:
+    - com.busymac.busycontacts.pkg
+  remove_user_data:
+    - ~/Library/Application Scripts/com.busymac.busycontacts
+    - ~/Library/Application Scripts/N4RA379GBW.com.busymac.busycontacts
+    - ~/Library/Application Scripts/N4RA379GBW.com.busymac.contacts
+    - ~/Library/Application Support/Mail/BusyContacts
+    - ~/Library/Containers/com.busymac.busycontacts
+    - ~/Library/Group Containers/N4RA379GBW.com.busymac.busycontacts
+    - ~/Library/Group Containers/N4RA379GBW.com.busymac.contacts
+aliases: []
+sources:
+  installomator: busycontacts
+  homebrew: busycontacts

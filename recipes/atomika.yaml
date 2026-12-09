@@ -1,0 +1,33 @@
+id: atomika
+name: Atomika
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.atomika
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio synthesizer plug-in and standalone app modelled on the Polivoks, a Soviet-era analog synth from the 1980s, for music producers."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/atomika-synthesizer-macos-installer?file=Atomika-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.atomika
+uninstall:
+  quit:
+    - com.cherryaudio.atomika
+  remove:
+    - /Applications/Atomika.app
+  pkgutil:
+    - com.cherryaudio.pkg.AtomikaPackage-StandAlone
+    - com.cherryaudio.pkg.AtomikaPackage-VST
+    - com.cherryaudio.pkg.AtomikaPackage-AU
+    - com.cherryaudio.pkg.AtomikaPackage-AAX
+    - com.cherryaudio.pkg.AtomikaPackage-VST3
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.atomika
+    - ~/Library/HTTPStorages/com.cherryaudio.atomika
+    - ~/Library/Preferences/com.cherryaudio.atomika.plist
+    - ~/Library/Saved Application State/com.cherryaudio.atomika.savedState
+aliases: []
+sources:
+  installomator: cherryaudioatomika

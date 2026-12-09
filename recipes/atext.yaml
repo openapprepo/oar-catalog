@@ -1,0 +1,35 @@
+id: atext
+name: aText
+vendor: Tran Ky Nam
+bundle_id: com.trankynam.aText
+team_id: KHEMQ2FD9E
+homepage: https://www.trankynam.com/atext/
+description: "Expands short abbreviations you define into longer text, snippets or scripted content as you type in any application."
+category: productivity
+install:
+  format: dmg
+  download: https://trankynam.com/atext/downloads/aText.dmg
+  version_from: download
+  blocking:
+    - com.trankynam.aText
+  self_updates: true
+  app: aText.app
+uninstall:
+  quit:
+    - com.trankynam.aText
+  remove:
+    - /Applications/aText.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.trankynam.aText
+    - ~/Library/Application Support/com.trankynam.aText
+    - ~/Library/Caches/com.trankynam.aText
+    - ~/Library/Containers/com.trankynam.aText
+    - ~/Library/Cookies/com.trankynam.aText.binarycookies
+    - ~/Library/HTTPStorages/com.trankynam.aText
+    - ~/Library/Preferences/com.trankynam.aText.plist
+    - ~/Library/Saved Application State/com.trankynam.aText.savedState
+    - ~/Library/WebKit/com.trankynam.aText
+aliases: []
+sources:
+  installomator: atext
+  homebrew: atext
