@@ -16,9 +16,9 @@ import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
-import { githubRelease, type Recipe } from "./recipe.ts";
+import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 import { head } from "./versions.ts";
-import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
+import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -238,6 +238,58 @@ export async function extractBlocker(url: string, headFn: (url: string) => Promi
   }
 }
 
+type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * A source the Mac can read itself for a fixed "latest" link, tried before extract (README: feed, electron, redirect,
+ * then extract). `appVersion` is the version of the app in the downloaded file: a source counts only when it says that
+ * same version, so a Mac never sees an app as forever out of date.
+ * - electron: a latest-mac.yml in the folder the link ends in, with a file of the recipe's format named after the file
+ *   the link served (or the only such file), taken through `asset`. The recipe then holds no download.
+ * - redirect: the file name the link ends at names the version.
+ * Returns null when neither fits; only feeds and HEAD requests, never the app.
+ */
+export async function vendorSource(download: string, format: string, appVersion: string, fetchFn: FetchLike = fetch): Promise<{ vf: Record<string, string>; download: boolean; note: string } | null> {
+  let end: string;
+  try {
+    const res = await fetchFn(download, { method: "HEAD", headers: { "User-Agent": "oar-catalog-draft", "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(30_000) });
+    // As a Mac asks: a HEAD only, answered with 200 over https. A server that refuses HEAD gets no source a Mac reads.
+    if (res.status !== 200 || !res.url.startsWith("https://")) return null;
+    end = res.url.replace(/[?#].*$/, "");
+  } catch {
+    return null;
+  }
+  const endName = decodeURIComponent(end.slice(end.lastIndexOf("/") + 1));
+  const feed = end.slice(0, end.lastIndexOf("/") + 1) + "latest-mac.yml";
+  // A feed in a folder named after the version is that version's only: it never moves on.
+  if (!feed.includes(appVersion)) {
+    try {
+      const res = await fetchFn(feed, { headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+      if (res.ok) {
+        const text = await res.text();
+        const files = [...text.matchAll(/^\s+-\s*url:\s*['"]?([^'"\r\n]+?)['"]?\s*$/gm)].map((m) => m[1]!);
+        const fileVersion = text.match(/^version:\s*['"]?([^'"\s]+)/m)?.[1];
+        const ofFormat = files.filter((f) => f.toLowerCase().endsWith(`.${format}`) && fileVersion && f.includes(fileVersion));
+        const pick = ofFormat.find((f) => f === endName) ?? (ofFormat.length === 1 ? ofFormat[0] : undefined);
+        if (fileVersion && pick && sameVersion(fileVersion, appVersion)) {
+          const asset = pick.split(fileVersion).join("*");
+          const vf = { type: "electron", feed, asset };
+          parseElectron(text, feed, format, asset);
+          // The recipe's own rule for an asset (no spaces, one "*"): a name it refuses leaves the draft to the redirect.
+          if (githubAsset(asset)) return { vf, download: false, note: `version_from: electron, the update file ${feed} next to the download names ${fileVersion}, the version of the downloaded app; the dmg or zip comes from that file's list` };
+        }
+      }
+    } catch {
+      // No usable update file: try the redirect.
+    }
+  }
+  const named = versionInFileName(end);
+  if (end !== download && named && sameVersion(named, appVersion)) {
+    return { vf: { type: "redirect" }, download: true, note: `version_from: redirect, ${download} redirects to ${endName}, which names ${named}, the version of the downloaded app` };
+  }
+  return null;
+}
+
 /** Where new versions will be found (through version_from), in words for the pull request. */
 export function versionSource(vf: unknown, download: string | undefined, origin: string): string {
   if (vf === "download") return `the download URL ${download}, which must always serve the latest version (${origin})`;
@@ -439,6 +491,16 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     }
     // extract needs a server that binds a version to one file (a size and a Last-Modified on HEAD). Without them CI can
     // never publish a version, and a Mac would only wait a day before offering a new file: then download is better.
+    // Before extract: a source the Mac reads itself, when it says the version of the app just downloaded.
+    if (fixedLatest(install.version_from) && typeof install.download === "string" && version) {
+      const found = await vendorSource(install.download, install.format as string, version);
+      if (found) {
+        install.version_from = found.vf;
+        if (!found.download) delete install.download;
+        origin = "found next to the download link";
+        d.review.push(found.note);
+      }
+    }
     const vf = install.version_from as { type?: string } | string;
     if (typeof vf === "object" && vf?.type === "extract" && typeof install.download === "string") {
       const why = await extractBlocker(install.download);

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
-import { extractBlocker, fixedLatest } from "./draft.ts";
+import { extractBlocker, fixedLatest, vendorSource } from "./draft.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -352,4 +352,34 @@ test("a fixed link stays download when its server gives no size or Last-Modified
   assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: no Content-Length")))!, /no Content-Length/);
   assert.match((await extractBlocker("https://x.example/a.dmg", failing("HEAD: the size is of a gzip copy, not of the file")))!, /gzip copy/);
   assert.equal(await extractBlocker("https://x.example/a.dmg", failing("HEAD: HTTP 403")), null);
+});
+
+test("before extract a draft takes an update file or a redirect, but only when it says the downloaded app's version", async () => {
+  const sha = Buffer.alloc(64, 1).toString("base64");
+  const yml = (v: string) => `version: ${v}\nfiles:\n  - url: App-${v}-universal-mac.zip\n    sha512: ${sha}\n  - url: App-${v}-universal.dmg\n    sha512: ${sha}\npath: App-${v}-universal-mac.zip\nsha512: ${sha}\n`;
+  const site = (pages: Record<string, { url?: string; body?: string; status?: number }>) =>
+    (async (u: string) => {
+      const p = pages[u] ?? { status: 404 };
+      return { ok: (p.status ?? 200) < 400, status: p.status ?? 200, url: p.url ?? u, text: async () => p.body ?? "" };
+    }) as unknown as typeof fetch;
+  // An update file next to the file the link ends at, with a dmg: electron, without the link.
+  const electron = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.1.0") } });
+  assert.deepEqual(await vendorSource("https://x.example/mac", "dmg", "2.1.0", electron), { vf: { type: "electron", feed: "https://cdn.x.example/rel/latest-mac.yml", asset: "App-*-universal.dmg" }, download: false, note: "version_from: electron, the update file https://cdn.x.example/rel/latest-mac.yml next to the download names 2.1.0, the version of the downloaded app; the dmg or zip comes from that file's list" });
+  // The update file says another version than the app: not taken; the file name still names the app's version: redirect.
+  const stale = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.0.9") } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", stale))?.vf, { type: "redirect" });
+  // 2_1_0 in a file name is 2.1.0 to a reader.
+  const underscores = site({ "https://x.example/mac": { url: "https://cdn.x.example/App_2_1_0.dmg" } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", underscores))?.vf, { type: "redirect" });
+  // No redirect, or a file name with another version: nothing, so the draft stays extract.
+  assert.equal(await vendorSource("https://x.example/App.dmg", "dmg", "2.1.0", site({ "https://x.example/App.dmg": {} })), null);
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", site({ "https://x.example/mac": { url: "https://cdn.x.example/App-2.0.9.dmg" } })), null);
+  // A file name with a space cannot be an asset: the redirect decides.
+  const spaced = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/My%20App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.1.0").replaceAll("App-", "My App-") } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", spaced))?.vf, { type: "redirect" });
+  // A server that refuses HEAD gives a Mac nothing to read.
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", site({ "https://x.example/mac": { status: 405 } })), null);
+  // An update file in a folder named after the version never moves on.
+  const pinned = site({ "https://x.example/mac": { url: "https://cdn.x.example/2.1.0/App.dmg" }, "https://cdn.x.example/2.1.0/latest-mac.yml": { body: yml("2.1.0") } });
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", pinned), null);
 });
