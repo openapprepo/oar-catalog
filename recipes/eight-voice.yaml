@@ -1,0 +1,33 @@
+id: eight-voice
+name: Eight Voice
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.eightvoice
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Software synthesizer plug-in and standalone app that models the Oberheim Eight Voice polysynth, with eight separate voice modules, a step sequencer and built-in effects."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/eight-voice-macos-installer?file=Eight-Voice-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.eightvoice
+uninstall:
+  quit:
+    - com.cherryaudio.eightvoice
+  remove:
+    - /Applications/Eight Voice.app
+  pkgutil:
+    - com.cherryaudio.pkg.EightVoicePackage-AAX
+    - com.cherryaudio.pkg.EightVoicePackage-AU
+    - com.cherryaudio.pkg.EightVoicePackage-VST
+    - com.cherryaudio.pkg.EightVoicePackage-VST3
+    - com.cherryaudio.pkg.EightVoicePackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.eightvoice
+    - ~/Library/HTTPStorages/com.cherryaudio.eightvoice
+    - ~/Library/Preferences/com.cherryaudio.eightvoice.plist
+    - ~/Library/Saved Application State/com.cherryaudio.eightvoice.savedState
+aliases: []
+sources:
+  installomator: cherryaudioeightvoice

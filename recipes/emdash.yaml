@@ -1,0 +1,31 @@
+id: emdash
+name: Emdash
+vendor: Arne Strickmann
+bundle_id: com.emdash.stable
+team_id: 2AZ6648627
+homepage: https://www.emdash.sh/
+description: "Lets engineering teams start and manage AI coding agents such as Claude Code or Codex on their projects, locally or in the cloud."
+category: development
+install:
+  format: dmg
+  download: https://github.com/generalaction/emdash/releases/latest/download/emdash-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.emdash.stable
+  app: Emdash.app
+uninstall:
+  quit:
+    - com.emdash.stable
+  remove:
+    - /Applications/Emdash.app
+  remove_user_data:
+    - ~/Library/Application Support/Emdash
+    - ~/Library/Logs/emdash
+    - ~/Library/Preferences/com.emdash.plist
+    - ~/Library/Preferences/com.emdash.stable.plist
+    - ~/Library/Saved Application State/com.emdash.savedState
+aliases: []
+sources:
+  installomator: emdash
+  homebrew: emdash

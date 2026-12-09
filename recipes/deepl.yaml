@@ -1,0 +1,42 @@
+id: deepl
+name: DeepL
+vendor: DeepL GmbH
+bundle_id: com.linguee.DeepLCopyTranslator
+team_id: 4N8BGCG336
+homepage: https://www.deepl.com/
+description: "Translates text and documents between many languages and polishes writing, with shortcuts that translate a selection in any app."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.linguee.DeepLCopyTranslator
+    - com.linguee.DeepLLauncher
+    - com.linguee.DeepLStatusBar
+  self_updates: true
+  app: DeepL.app
+  download: https://www.deepl.com/macos/download/26.11/23117384962/DeepL.dmg
+uninstall:
+  quit:
+    - com.linguee.DeepLCopyTranslator
+    - com.linguee.DeepLLauncher
+    - com.linguee.DeepLStatusBar
+  remove:
+    - /Applications/DeepL.app
+  launchd:
+    - com.linguee.DeepLLauncher
+    - com.linguee.DeepLUninstall
+  remove_user_data:
+    - ~/Library/Application Scripts/com.linguee.DeepLCopyTranslator.DeepLTranslatorFinderExt
+    - ~/Library/Application Scripts/group.com.linguee.DeepL
+    - ~/Library/Application Support/DeepL
+    - ~/Library/Caches/com.linguee.DeepLUninstall
+    - ~/Library/Containers/com.linguee.DeepLCopyTranslator.DeepLTranslatorFinderExt
+    - ~/Library/Preferences/com.linguee.DeepLCopyTranslator.plist
+    - ~/Library/Preferences/com.linguee.DeepLUninstall.plist
+    - ~/Library/WebKit/com.linguee.DeepLCopyTranslator
+aliases: []
+sources:
+  installomator: deepl
+  homebrew: deepl

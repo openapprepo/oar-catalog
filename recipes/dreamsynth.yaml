@@ -1,0 +1,33 @@
+id: dreamsynth
+name: Dreamsynth
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.dreamsynth
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio synthesizer plug-in and standalone app inspired by mid-1980s hybrid digital/analog synths such as the Ensoniq ESQ-1 and Prophet VS."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/dreamsynth-macos-installer?file=Dreamsynth-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.dreamsynth
+uninstall:
+  quit:
+    - com.cherryaudio.dreamsynth
+  remove:
+    - /Applications/Dreamsynth.app
+  pkgutil:
+    - com.cherryaudio.pkg.DreamsynthPackage-AAX
+    - com.cherryaudio.pkg.DreamsynthPackage-VST
+    - com.cherryaudio.pkg.DreamsynthPackage-VST3
+    - com.cherryaudio.pkg.DreamsynthPackage-StandAlone
+    - com.cherryaudio.pkg.DreamsynthPackage-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.dreamsynth
+    - ~/Library/HTTPStorages/com.cherryaudio.dreamsynth
+    - ~/Library/Preferences/com.cherryaudio.dreamsynth.plist
+    - ~/Library/Saved Application State/com.cherryaudio.dreamsynth.savedState
+aliases: []
+sources:
+  installomator: cherryaudiodreamsynth

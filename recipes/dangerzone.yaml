@@ -1,0 +1,30 @@
+id: dangerzone
+name: Dangerzone
+vendor: Freedom of the Press Foundation
+bundle_id: press.freedom.dangerzone
+team_id: 94ZZGGGJ3W
+homepage: https://dangerzone.rocks/
+description: "Turns untrusted PDFs, office files and images into clean PDFs by rendering them to pixels in an offline sandbox, for journalists and others."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: freedomofpress/dangerzone
+    asset: Dangerzone-*-arm64.dmg
+  blocking:
+    - press.freedom.dangerzone
+  app: Dangerzone.app
+uninstall:
+  quit:
+    - press.freedom.dangerzone
+  remove:
+    - /Applications/Dangerzone.app
+  remove_user_data:
+    - ~/Library/Application Support/dangerzone
+    - ~/Library/Caches/dangerzone
+    - ~/Library/Saved Application State/press.freedom.dangerzone.savedState
+aliases: []
+sources:
+  installomator: dangerzone
+  homebrew: dangerzone

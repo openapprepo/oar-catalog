@@ -1,0 +1,32 @@
+id: dialpad
+name: Dialpad
+vendor: Dialpad, Inc.
+bundle_id: com.electron.dialpad
+team_id: 9V29MQSZ9M
+homepage: https://dialpad.com/download
+description: "Desktop client for the Dialpad business phone service, with calls, text messages and video meetings for teams in one window."
+category: communication
+install:
+  format: dmg
+  download: https://download.dialpad.com/osx/arm64/Dialpad.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.dialpad
+  app: Dialpad.app
+uninstall:
+  quit:
+    - com.electron.dialpad
+  remove:
+    - /Applications/Dialpad.app
+  pkgutil:
+    - com.dialpad.Dialpad.pkg
+  remove_user_data:
+    - ~/Library/Application Support/Dialpad
+    - ~/Library/HTTPStorages/com.electron.dialpad
+    - ~/Library/Preferences/com.electron.dialpad.plist
+    - ~/Library/Saved Application State/com.electron.dialpad.savedState
+aliases: []
+sources:
+  installomator: dialpad
+  homebrew: dialpad

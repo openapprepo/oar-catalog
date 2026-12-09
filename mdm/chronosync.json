@@ -1,0 +1,40 @@
+{
+  "id": "chronosync",
+  "status": "analysed",
+  "analysed": {
+    "version": "12.0.4",
+    "at": "2026-12-09T09:47:45Z",
+    "source_sha256": "686c6452debc28da75b49b25268d6d9d50e876d80714c045c679453852f3b7bc",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.econtechnologies.chronosync",
+    "team_id": "9U697UM7YX",
+    "designated_requirement": "anchor apple generic and identifier \"com.econtechnologies.chronosync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9U697UM7YX\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ChronoSync Scheduler.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.econtechnologies.backgrounder.chronosync",
+      "team_id": "9U697UM7YX",
+      "designated_requirement": "anchor apple generic and identifier \"com.econtechnologies.backgrounder.chronosync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9U697UM7YX\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.econtechnologies.backgrounder.chronosync",
+      "bundle_id": "com.econtechnologies.backgrounder.chronosync",
+      "program": "Contents/Library/LoginItems/ChronoSync Scheduler.app",
+      "team_id": "9U697UM7YX",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

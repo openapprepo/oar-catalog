@@ -1,0 +1,28 @@
+id: dedoose
+name: Dedoose
+vendor: SocioCultural Research Consultants, LLC
+bundle_id: DedooseDesktopOSX.dedoose.com
+team_id: 9U74Q6K62X
+homepage: https://dedoose.com/
+description: "Desktop app for Dedoose, a cloud service where researchers code and analyse qualitative and mixed-methods data such as interviews, documents and media."
+category: productivity
+install:
+  format: dmg
+  download: https://downloads.dedoose.com/dedoose-app-releases/Dedoose-Mac.dmg
+  version_from: download
+  blocking:
+    - DedooseDesktopOSX.dedoose.com
+  app: Dedoose.app
+uninstall:
+  quit:
+    - DedooseDesktopOSX.dedoose.com
+  remove:
+    - /Applications/Dedoose.app
+  remove_user_data:
+    - ~/Library/Caches/DedooseDesktopOSX.dedoose.com
+    - ~/Library/HTTPStorages/DedooseDesktopOSX.dedoose.com
+    - ~/Library/Preferences/DedooseDesktopOSX.dedoose.com.plist
+    - ~/Library/Saved Application State/DedooseDesktopOSX.dedoose.com.savedState
+aliases: []
+sources:
+  installomator: dedoose

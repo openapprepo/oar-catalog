@@ -1,0 +1,35 @@
+id: coderunner
+name: CodeRunner
+vendor: Nikolai Krill
+bundle_id: com.krill.CodeRunner
+team_id: R4GD98AJF9
+homepage: https://coderunnerapp.com/
+description: "Lightweight code editor that runs and debugs programs in dozens of languages, with completion, linting and syntax highlighting."
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://coderunnerapp.com/appcast.xml
+  blocking:
+    - com.krill.CodeRunner
+  self_updates: true
+  app: CodeRunner.app
+uninstall:
+  quit:
+    - com.krill.CodeRunner
+  remove:
+    - /Applications/CodeRunner.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.krill.CodeRunner.CodeRunnerThumbs
+    - ~/Library/Application Support/CodeRunner
+    - ~/Library/Autosave Information/com.krill.CodeRunner.plist
+    - ~/Library/Caches/com.krill.CodeRunner
+    - ~/Library/Containers/com.krill.CodeRunner.CodeRunnerThumbs
+    - ~/Library/HTTPStorages/com.krill.CodeRunner
+    - ~/Library/Preferences/com.krill.CodeRunner.plist
+    - ~/Library/Saved Application State/com.krill.CodeRunner.savedState
+aliases: []
+sources:
+  installomator: coderunner
+  homebrew: coderunner

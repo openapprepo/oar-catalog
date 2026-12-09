@@ -1,0 +1,36 @@
+id: clipy
+name: Clipy
+vendor: Shunsuke Furubayashi
+bundle_id: com.clipy-app.Clipy
+team_id: BBCHAJ584H
+homepage: https://clipy-app.com/
+description: "Free, open-source menu bar clipboard manager that keeps a history of copied items and stores reusable text snippets."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Clipy/Clipy
+    asset: Clipy_*.dmg
+  blocking:
+    - com.clipy-app.Clipy
+  self_updates: true
+  app: Clipy.app
+uninstall:
+  quit:
+    - com.clipy-app.Clipy
+  remove:
+    - /Applications/Clipy.app
+  remove_user_data:
+    - ~/Library/Application Support/Clipy
+    - ~/Library/Application Support/com.clipy-app.Clipy
+    - ~/Library/Caches/com.clipy-app.Clipy
+    - ~/Library/Caches/com.crashlytics.data/com.clipy-app.Clipy
+    - ~/Library/Caches/io.fabric.sdk.mac.data/com.clipy-app.Clipy
+    - ~/Library/Cookies/com.clipy-app.Clipy.binarycookies
+    - ~/Library/HTTPStorages/com.clipy-app.Clipy
+    - ~/Library/Preferences/com.clipy-app.Clipy.plist
+aliases: []
+sources:
+  installomator: clipy
+  homebrew: clipy

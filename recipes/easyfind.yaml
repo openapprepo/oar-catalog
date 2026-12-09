@@ -1,0 +1,31 @@
+id: easyfind
+name: EasyFind
+vendor: DEVONtechnologies, LLC
+bundle_id: org.grunenberg.EasyFind
+team_id: 679S2QUWR8
+homepage: https://www.devontechnologies.com/apps/freeware
+description: "Free search tool that finds files and folders by name, content, tags or comments, with Boolean operators, wildcards and regular expressions."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.devontechnologies.com/Sparkle/EasyFind.xml
+  blocking:
+    - org.grunenberg.EasyFind
+  app: EasyFind.app
+uninstall:
+  quit:
+    - org.grunenberg.EasyFind
+  remove:
+    - /Applications/EasyFind.app
+  remove_user_data:
+    - ~/Library/Application Support/EasyFind
+    - ~/Library/Caches/org.grunenberg.EasyFind
+    - ~/Library/HTTPStorages/org.grunenberg.EasyFind
+    - ~/Library/Preferences/org.grunenberg.EasyFind.plist
+    - ~/Library/Saved Application State/org.grunenberg.EasyFind.savedState
+aliases: []
+sources:
+  installomator: easyfind
+  homebrew: easyfind

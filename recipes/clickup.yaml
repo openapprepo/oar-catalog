@@ -1,0 +1,34 @@
+id: clickup
+name: ClickUp
+vendor: Mango Technologies, Inc.
+bundle_id: com.clickup.desktop-app
+team_id: 5RJWFAUGXQ
+homepage: https://clickup.com/
+description: "Desktop client for ClickUp, which brings tasks, documents, chat and time tracking for teams together in one workspace with AI assistance."
+category: productivity
+install:
+  format: dmg
+  download: https://desktop.clickup.com/mac/dmg/arm64
+  version_from:
+    type: extract
+  blocking:
+    - com.clickup.desktop-app
+  self_updates: true
+  app: ClickUp.app
+uninstall:
+  quit:
+    - com.clickup.desktop-app
+  remove:
+    - /Applications/ClickUp.app
+  remove_user_data:
+    - ~/Library/Application Support/ClickUp Desktop
+    - ~/Library/Application Support/ClickUp
+    - ~/Library/Caches/com.clickup.desktop-app
+    - ~/Library/Caches/com.clickup.desktop-app.ShipIt
+    - ~/Library/Logs/ClickUp
+    - ~/Library/Preferences/com.clickup.desktop-app.plist
+    - ~/Library/Saved Application State/com.clickup.desktop-app.savedState
+aliases: []
+sources:
+  installomator: clickup
+  homebrew: clickup

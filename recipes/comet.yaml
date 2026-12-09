@@ -1,0 +1,39 @@
+id: comet
+name: Comet
+vendor: Perplexity AI Inc.
+bundle_id: ai.perplexity.comet
+team_id: 7S8W4W365S
+homepage: https://www.perplexity.ai/comet
+description: "Chromium-based web browser from Perplexity with a built-in AI assistant that summarises pages and can carry out tasks on websites."
+category: browsers
+install:
+  format: dmg
+  version_from: download
+  blocking:
+    - ai.perplexity.comet
+  self_updates: true
+  app: Comet.app
+  download: https://www.perplexity.ai/rest/browser/download?channel=stable&platform=mac_arm64
+uninstall:
+  quit:
+    - ai.perplexity.comet
+  remove:
+    - /Applications/Comet.app
+  launchd:
+    - ai.perplexity.CometUpdater.wake
+  remove_user_data:
+    - ~/Library/Application Support/ai.perplexity.comet
+    - ~/Library/Application Support/Comet
+    - ~/Library/Application Support/Perplexity/CometUpdater
+    - ~/Library/Caches/ai.perplexity.comet
+    - ~/Library/Caches/ai.perplexity.CometUpdater
+    - ~/Library/Caches/Comet
+    - ~/Library/HTTPStorages/ai.perplexity.CometUpdater
+    - ~/Library/HTTPStorages/ai.perplexity.CometUpdater.binarycookies
+    - ~/Library/Preferences/ai.perplexity.comet.plist
+    - ~/Library/Saved Application State/ai.perplexity.comet.savedState
+    - ~/Library/WebKit/ai.perplexity.comet
+aliases: []
+sources:
+  installomator: comet
+  homebrew: comet

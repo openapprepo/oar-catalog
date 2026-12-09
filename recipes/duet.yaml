@@ -1,0 +1,28 @@
+id: duet
+name: duet
+vendor: Duet, Inc.
+bundle_id: com.kairos.duetMac
+team_id: J6L96W8A86
+homepage: https://www.duetdisplay.com/
+description: "Uses an iPad, iPhone or Android device as an extra screen or drawing tablet for a Mac, and also provides remote desktop access."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updater.duetdownload.com/dd/sparkle.xml
+  blocking:
+    - com.kairos.duetMac
+  self_updates: true
+  app: duet.app
+uninstall:
+  quit:
+    - com.kairos.duetMac
+  remove:
+    - /Applications/duet.app
+  remove_user_data:
+    - ~/Library/Caches/SentryCrash/duet
+aliases: []
+sources:
+  installomator: duet
+  homebrew: duet

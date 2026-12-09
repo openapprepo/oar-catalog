@@ -1,0 +1,48 @@
+{
+  "id": "duet",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.20.3.0",
+    "at": "2026-12-09T13:33:19Z",
+    "source_sha256": "2edcc20b4238f1490579595956c1e18dfd441d0e6abbb69c9cba788640e80ab9",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.kairos.duetMac",
+    "team_id": "J6L96W8A86",
+    "designated_requirement": "identifier \"com.kairos.duetMac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6L96W8A86",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.kairos.awdltool.xpc",
+      "identifier_type": "path",
+      "identifier": "com.kairos.awdltool.xpc",
+      "team_id": "J6L96W8A86",
+      "designated_requirement": "anchor apple generic and identifier \"com.kairos.awdltool.xpc\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6L96W8A86)"
+    },
+    {
+      "path": "Contents/Resources/com.kairos.awdltool.xpc",
+      "identifier_type": "path",
+      "identifier": "com.kairos.awdltool.xpc",
+      "team_id": "J6L96W8A86",
+      "designated_requirement": "anchor apple generic and identifier \"com.kairos.awdltool.xpc\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6L96W8A86)"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.kairos.awdltool.xpc",
+      "program": "Contents/Resources/com.kairos.awdltool.xpc",
+      "team_id": "J6L96W8A86"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

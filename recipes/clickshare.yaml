@@ -1,0 +1,38 @@
+id: clickshare
+name: ClickShare
+vendor: Barco NV
+bundle_id: com.barco.clickshare.updater
+team_id: P6CDJZR997
+homepage: https://www.barco.com/en/product/clickshare-app
+description: "Sends a laptop screen or a single window wirelessly to a Barco ClickShare meeting room display, also from within video calls."
+category: communication
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.barco.clickshare
+    - com.barco.clickshare.updater
+  self_updates: true
+  app: ClickShare.app
+  download: https://assets.cloud.barco.com/clickshare/release/ClickShare-4.52.0-b11_mac.zip
+uninstall:
+  quit:
+    - com.barco.clickshare
+    - com.barco.clickshare.updater
+  remove:
+    - /Applications/ClickShare.app
+  launchd:
+    - com.barco.clickshare.agent
+    - com.barco.clickshare.autorun
+    - com.barco.clickshare.user.agent
+    - com.barco.clickshare.user.autorun
+  remove_user_data:
+    - ~/Library/Application Support/ClickShare
+    - ~/Library/HTTPStorages/com.barco.clickshare.updater
+    - ~/Library/LaunchAgents/com.barco.clickshare.agent.plist
+    - ~/Library/LaunchAgents/com.barco.clickshare.autorun.plist
+aliases: []
+sources:
+  installomator: clickshare
+  homebrew: clickshare
