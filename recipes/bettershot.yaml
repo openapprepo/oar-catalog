@@ -1,0 +1,32 @@
+id: bettershot
+name: BetterShot
+vendor: Kartik Labhshetwar
+bundle_id: com.bettershot.app
+team_id: 8JL39GK2DC
+homepage: https://bettershot.site/
+description: "Free open-source screenshot and screen recording tool for macOS with annotation, background styling and basic video editing."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: KartikLabhshetwar/better-shot
+    asset: BetterShot-*_arm64.dmg
+  blocking:
+    - com.bettershot.app
+  self_updates: true
+  app: BetterShot.app
+uninstall:
+  quit:
+    - com.bettershot.app
+  remove:
+    - /Applications/BetterShot.app
+  remove_user_data:
+    - ~/Library/Application Support/com.kartiklabhshetwar.bettershot
+    - ~/Library/Caches/com.kartiklabhshetwar.bettershot
+    - ~/Library/Preferences/com.kartiklabhshetwar.bettershot.plist
+    - ~/Library/Saved Application State/com.kartiklabhshetwar.bettershot.savedState
+aliases: []
+sources:
+  installomator: bettershot
+  homebrew: bettershot

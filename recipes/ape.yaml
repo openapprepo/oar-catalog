@@ -1,0 +1,27 @@
+id: ape
+name: ApE
+vendor: Mikel Davis
+bundle_id: com.tcltk.ape
+team_id: F5459JB4SG
+homepage: https://jorgensen.biology.utah.edu/wayned/ape/
+description: "Free plasmid editor for viewing and annotating DNA sequences, drawing circular maps and finding restriction sites, for molecular biology labs and students."
+category: other
+install:
+  format: dmg
+  download: https://jorgensen.biology.utah.edu/wayned/ape/Download/Mac/ApE_OSX_modern_current.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.tcltk.ape
+  app: ApE.app
+uninstall:
+  quit:
+    - com.tcltk.ape
+  remove:
+    - /Applications/ApE.app
+  remove_user_data:
+    - ~/Library/Application Support/ApE
+aliases: []
+sources:
+  installomator: ape
+  homebrew: ape

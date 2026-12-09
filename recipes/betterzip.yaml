@@ -1,0 +1,42 @@
+id: betterzip
+name: BetterZip
+vendor: Robert Rezabek
+bundle_id: com.macitbetter.betterzip
+team_id: 79RR9LPM2N
+homepage: https://macitbetter.com/
+description: "Archive utility that previews, extracts and creates ZIP, 7-Zip, TAR, disk images and dozens of other compressed formats."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macitbetter.com/BetterZip6.rss
+  blocking:
+    - com.macitbetter.betterzip
+  self_updates: true
+  app: BetterZip.app
+uninstall:
+  quit:
+    - com.macitbetter.betterzip
+  remove:
+    - /Applications/BetterZip.app
+  remove_user_data:
+    - ~/Library/Application Scripts/79RR9LPM2N.group.com.macitbetter.betterzip
+    - ~/Library/Application Scripts/79RR9LPM2N.group.com.macitbetter.betterzip-setapp
+    - ~/Library/Application Scripts/com.macitbetter.betterzip.Compress-with-BetterZip
+    - ~/Library/Application Scripts/com.macitbetter.betterzip.findersyncextension
+    - ~/Library/Application Scripts/com.macitbetter.betterzip.Quick-Look-Extension
+    - ~/Library/Application Support/com.macitbetter.betterzip
+    - ~/Library/Caches/com.macitbetter.betterzip
+    - ~/Library/Containers/com.macitbetter.betterzip.Compress-with-BetterZip
+    - ~/Library/Containers/com.macitbetter.betterzip.findersyncextension
+    - ~/Library/Containers/com.macitbetter.betterzip.Quick-Look-Extension
+    - ~/Library/Group Containers/79RR9LPM2N.group.com.macitbetter.betterzip
+    - ~/Library/Group Containers/79RR9LPM2N.group.com.macitbetter.betterzip-setapp
+    - ~/Library/HTTPStorages/com.macitbetter.betterzip
+    - ~/Library/Preferences/com.macitbetter.betterzip.plist
+    - ~/Library/Saved Application State/com.macitbetter.betterzip.savedState
+aliases: []
+sources:
+  installomator: betterzip
+  homebrew: betterzip

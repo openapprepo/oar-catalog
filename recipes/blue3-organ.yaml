@@ -1,0 +1,34 @@
+id: blue3-organ
+name: Blue3 Organ
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.blue3
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio tonewheel organ plug-in and standalone app that models B-3, C-3 and similar organs with drawbars and a rotary speaker cabinet section."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/blue3-tonewheel-organ-macos-installer?file=Blue3-Organ-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.blue3
+uninstall:
+  quit:
+    - com.cherryaudio.blue3
+  remove:
+    - /Applications/Blue3 Organ.app
+  pkgutil:
+    - com.cherryaudio.pkg.Blue3Package-VST3
+    - com.cherryaudio.pkg.Blue3Package-StandAlone
+    - com.cherryaudio.pkg.Blue3Package-AAX
+    - com.cherryaudio.pkg.Blue3Package-AU
+    - com.cherryaudio.pkg.Blue3Package-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.blue3
+    - ~/Library/HTTPStorages/com.cherryaudio.blue3
+    - ~/Library/Preferences/com.cherryaudio.blue3.plist
+    - ~/Library/Saved Application State/com.cherryaudio.blue3.savedState
+aliases: []
+sources:
+  installomator: cherryaudioblue3

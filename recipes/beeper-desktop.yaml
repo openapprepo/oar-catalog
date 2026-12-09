@@ -1,0 +1,32 @@
+id: beeper-desktop
+name: Beeper Desktop
+vendor: Automattic, Inc.
+bundle_id: com.automattic.beeper.desktop
+team_id: PZYM8XX95Q
+homepage: https://www.beeper.com/
+description: "Combines chats from WhatsApp, Signal, Telegram, Instagram and other networks into one inbox you can read and answer from."
+category: communication
+install:
+  format: dmg
+  download: https://api.beeper.com/desktop/download/macos/arm64/stable/com.automattic.beeper.desktop
+  version_from:
+    type: extract
+  blocking:
+    - com.automattic.beeper.desktop
+  self_updates: true
+  app: Beeper Desktop.app
+uninstall:
+  quit:
+    - com.automattic.beeper.desktop
+  remove:
+    - /Applications/Beeper Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/BeeperTexts
+    - ~/Library/Caches/com.automattic.beeper.desktop
+    - ~/Library/Caches/com.automattic.beeper.desktop.ShipIt
+    - ~/Library/Preferences/com.automattic.beeper.desktop.plist
+    - ~/Library/Saved Application State/com.automattic.beeper.desktop.savedState
+aliases: []
+sources:
+  installomator: beeperdesktop
+  homebrew: beeper

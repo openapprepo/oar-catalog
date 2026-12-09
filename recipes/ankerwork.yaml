@@ -1,0 +1,30 @@
+id: ankerwork
+name: AnkerWork
+vendor: Power Mobile Life LLC
+bundle_id: com.anker.pcankerwork
+team_id: BVL93LPC7F
+homepage: https://us.ankerwork.com/pages/download-software
+description: "Adjusts video and audio settings of AnkerWork webcams, speakerphones and headsets and installs their firmware updates."
+category: utilities
+install:
+  format: dmg
+  download: https://ankerwork.s3.us-west-2.amazonaws.com/electron/AnkerWork-Setup-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.anker.pcankerwork
+  app: AnkerWork.app
+uninstall:
+  quit:
+    - com.anker.pcankerwork
+  remove:
+    - /Applications/AnkerWork.app
+  remove_user_data:
+    - ~/Library/Application Support/AnkerWork
+    - ~/Library/Logs/AnkerWork
+    - ~/Library/Preferences/com.anker.pcankerwork.plist
+    - ~/Library/Saved Application State/com.anker.pcankerwork.savedState
+aliases: []
+sources:
+  installomator: ankerwork
+  homebrew: ankerwork

@@ -1,0 +1,55 @@
+{
+  "id": "arq",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.53",
+    "at": "2026-12-09T11:58:00Z",
+    "source_sha256": "6a463fe1d43f2b0020256274a326374c549508e00321d9295574c870d2737dc6",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.haystacksoftware.Arq",
+    "team_id": "48ZCSDVL96",
+    "designated_requirement": "identifier \"com.haystacksoftware.Arq\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"48ZCSDVL96\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Arq.app/Contents/Resources/ArqAgent.app/Contents/MacOS/ArqAgent",
+      "identifier_type": "path",
+      "identifier": "com.haystacksoftware.ArqAgent",
+      "team_id": "48ZCSDVL96",
+      "designated_requirement": "anchor apple generic and identifier \"com.haystacksoftware.ArqAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"48ZCSDVL96\")"
+    },
+    {
+      "path": "/Applications/Arq.app/Contents/Resources/ArqMonitor.app/Contents/MacOS/ArqMonitor",
+      "identifier_type": "path",
+      "identifier": "com.haystacksoftware.ArqMonitor",
+      "team_id": "48ZCSDVL96",
+      "designated_requirement": "identifier \"com.haystacksoftware.ArqMonitor\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"48ZCSDVL96\""
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.haystacksoftware.ArqMonitor",
+      "program": "/Applications/Arq.app/Contents/Resources/ArqMonitor.app/Contents/MacOS/ArqMonitor",
+      "team_id": "48ZCSDVL96"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.haystacksoftware.arqagent",
+      "program": "/Applications/Arq.app/Contents/Resources/ArqAgent.app/Contents/MacOS/ArqAgent",
+      "team_id": "48ZCSDVL96"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

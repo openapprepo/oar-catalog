@@ -1,0 +1,31 @@
+id: airtame
+name: Airtame
+vendor: AIRTAME APS
+bundle_id: com.airtame.airtame-application
+team_id: 4TPSP88HN2
+homepage: https://airtame.com/
+description: "Sends a Mac's screen to an Airtame device or room display over the network, for presenting in meeting rooms and classrooms."
+category: communication
+install:
+  format: dmg
+  download: https://downloads-website.airtame.com/get.php?platform=mac
+  version_from:
+    type: extract
+  blocking:
+    - com.airtame.airtame-application
+  self_updates: true
+  app: Airtame.app
+uninstall:
+  quit:
+    - com.airtame.airtame-application
+  remove:
+    - /Applications/Airtame.app
+  remove_user_data:
+    - ~/Library/Application Support/airtame-application
+    - ~/Library/Logs/Airtame
+    - ~/Library/Preferences/com.airtame.airtame-application.plist
+    - ~/Library/Saved Application State/com.airtame.airtame-application.savedState
+aliases: []
+sources:
+  installomator: airtame
+  homebrew: airtame

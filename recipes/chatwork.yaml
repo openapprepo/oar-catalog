@@ -1,0 +1,32 @@
+id: chatwork
+name: Chatwork
+vendor: kubell Co., Ltd.
+bundle_id: com.electron.chatwork
+team_id: H34A3H2Y54
+homepage: https://www.chatwork.com/
+description: "Business chat service where teams message in groups, hold video calls and keep shared files sorted per project."
+category: communication
+install:
+  format: dmg
+  download: https://desktop-app.chatwork.com/installer/Chatwork.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.chatwork
+  self_updates: true
+  app: Chatwork.app
+uninstall:
+  quit:
+    - com.electron.chatwork
+  remove:
+    - /Applications/Chatwork.app
+  remove_user_data:
+    - ~/Library/Application Support/Chatwork
+    - ~/Library/Caches/com.electron.chatwork
+    - ~/Library/Caches/com.electron.chatwork.ShipIt
+    - ~/Library/HTTPStorages/com.electron.chatwork
+    - ~/Library/Preferences/com.electron.chatwork.plist
+aliases: []
+sources:
+  installomator: chatwork
+  homebrew: chatwork

@@ -1,0 +1,30 @@
+id: aegisub
+name: Aegisub
+vendor: Ryan Lucia
+bundle_id: com.aegisub.aegisub
+team_id: 7NZK26BU3C
+homepage: https://github.com/TypesettingTools/Aegisub/
+description: "Open-source subtitle editor with waveform-based timing, styling controls and a live video preview for creating and correcting subtitle files."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: TypesettingTools/Aegisub
+    asset: Aegisub-*-arm64.dmg
+  blocking:
+    - com.aegisub.aegisub
+  app: Aegisub.app
+uninstall:
+  quit:
+    - com.aegisub.aegisub
+  remove:
+    - /Applications/Aegisub.app
+  remove_user_data:
+    - ~/Library/Application Support/Aegisub
+    - ~/Library/Preferences/com.aegisub.aegisub.plist
+    - ~/Library/Saved Application State/com.aegisub.aegisub.savedState
+aliases: []
+sources:
+  installomator: aegisub
+  homebrew: aegisub

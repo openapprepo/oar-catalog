@@ -1,0 +1,34 @@
+id: arctic
+name: Arctic
+vendor: The Sync Factory
+bundle_id: video.hedge.Arctic.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/arctic
+description: "Cleaner for Final Cut Pro editors that finds libraries on connected drives and deletes render files, caches and optimised media to recover disk space."
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/arctic/macos/appcast/arctic-prod.xml
+  blocking:
+    - video.hedge.Arctic.Mac
+  self_updates: true
+  app: Arctic.app
+uninstall:
+  quit:
+    - video.hedge.Arctic.Mac
+  remove:
+    - /Applications/Arctic.app
+  remove_user_data:
+    - ~/Library/Application Support/Arctic
+    - ~/Library/Caches/video.hedge.Arctic.Mac
+    - ~/Library/HTTPStorages/video.hedge.Arctic.Mac
+    - ~/Library/HTTPStorages/video.hedge.Arctic.Mac.binarycookies
+    - ~/Library/Logs/Arctic
+    - ~/Library/Preferences/video.hedge.Arctic.Mac.plist
+    - ~/Library/Saved Application State/video.hedge.Arctic.Mac.savedState
+aliases: []
+sources:
+  installomator: arctic
+  homebrew: arctic

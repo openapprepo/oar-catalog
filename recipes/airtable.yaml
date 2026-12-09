@@ -1,0 +1,31 @@
+id: airtable
+name: Airtable
+vendor: Formagrid Inc.
+bundle_id: com.FormaGrid.Airtable
+team_id: E22RZMX62E
+homepage: https://airtable.com/
+description: "No-code platform where teams build databases, apps, automations and AI agents on shared records, from a desktop window."
+category: productivity
+install:
+  format: dmg
+  download: https://static.airtable.com/download/AirtableInstaller.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.FormaGrid.Airtable
+  self_updates: true
+  app: Airtable.app
+uninstall:
+  quit:
+    - com.FormaGrid.Airtable
+  remove:
+    - /Applications/Airtable.app
+  remove_user_data:
+    - ~/Library/Application Support/Airtable
+    - ~/Library/Cookies/com.FormaGrid.Airtable.binarycookies
+    - ~/Library/Logs/Airtable
+    - ~/Library/Saved Application State/com.FormaGrid.Airtable.savedState
+aliases: []
+sources:
+  installomator: airtable
+  homebrew: airtable

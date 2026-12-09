@@ -1,0 +1,29 @@
+id: bugdom
+name: Bugdom
+vendor: Iliyas Jorio
+bundle_id: io.jor.bugdom
+team_id: RVNL7XC27G
+homepage: https://jorio.itch.io/bugdom
+description: "Modern port of the 1999 Pangea Software 3D game in which Rollie the pill bug rescues ladybugs from King Thorax, updated for current screens."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jorio/Bugdom
+    asset: Bugdom-*-mac.dmg
+  blocking:
+    - io.jor.bugdom
+  app: Bugdom.app
+uninstall:
+  quit:
+    - io.jor.bugdom
+  remove:
+    - /Applications/Bugdom.app
+  remove_user_data:
+    - ~/Library/Preferences/Bugdom
+    - ~/Library/Saved Application State/io.jor.bugdom.savedState
+aliases: []
+sources:
+  installomator: bugdom
+  homebrew: bugdom

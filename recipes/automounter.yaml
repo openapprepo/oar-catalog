@@ -1,0 +1,29 @@
+id: automounter
+name: AutoMounter
+vendor: Pixeleyes Ltd
+bundle_id: nz.co.pixeleyes.AutoMounter
+team_id: UKWABN4MGL
+homepage: https://pixeleyes.co.nz/
+description: "Menu bar tool that keeps SMB, NFS, WebDAV and AFP network shares mounted on a Mac and remounts them after network changes, based on rules you set."
+category: utilities
+install:
+  format: dmg
+  download: https://www.pixeleyes.co.nz/automounter/AutoMounter.dmg
+  version_from:
+    type: extract
+  blocking:
+    - nz.co.pixeleyes.AutoMounter
+  app: AutoMounter.app
+uninstall:
+  quit:
+    - nz.co.pixeleyes.AutoMounter
+  remove:
+    - /Applications/AutoMounter.app
+  remove_user_data:
+    - ~/Library/Caches/nz.co.pixeleyes.AutoMounter
+    - ~/Library/HTTPStorages/nz.co.pixeleyes.AutoMounter
+    - ~/Library/Preferences/nz.co.pixeleyes.AutoMounter.plist
+    - ~/Library/Saved Application State/nz.co.pixeleyes.AutoMounter.savedState
+aliases: []
+sources:
+  installomator: automounter

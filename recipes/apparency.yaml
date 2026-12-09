@@ -1,0 +1,30 @@
+id: apparency
+name: Apparency
+vendor: Randy Saldinger
+bundle_id: com.mothersruin.Apparency
+team_id: 936EB786NH
+homepage: https://www.mothersruin.com/software/Apparency/
+description: "Inspects a Mac app bundle to show its code signature, notarization, Gatekeeper result, sandbox status and entitlements in one window."
+category: development
+install:
+  format: dmg
+  download: https://www.mothersruin.com/software/downloads/Apparency.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.mothersruin.Apparency
+  app: Apparency.app
+uninstall:
+  quit:
+    - com.mothersruin.Apparency
+  remove:
+    - /Applications/Apparency.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.mothersruin.Apparency
+    - ~/Library/Application Scripts/com.mothersruin.Apparency.QLPreviewExtension
+    - ~/Library/Containers/com.mothersruin.Apparency
+    - ~/Library/Containers/com.mothersruin.Apparency.QLPreviewExtension
+aliases: []
+sources:
+  installomator: apparency
+  homebrew: apparency

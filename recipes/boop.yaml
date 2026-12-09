@@ -1,0 +1,29 @@
+id: boop
+name: Boop
+vendor: Ivan Mathy
+bundle_id: com.okatbest.boop
+team_id: RLZ8XBTX7G
+homepage: https://boop.okat.best/
+description: "Developer scratchpad where you paste text and run scripts on it, such as Base64 or URL encoding, JSON formatting or hashing."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: IvanMathy/Boop
+    asset: Boop.zip
+  blocking:
+    - com.okatbest.boop
+  app: Boop.app
+uninstall:
+  quit:
+    - com.okatbest.boop
+  remove:
+    - /Applications/Boop.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.okatbest.boop
+    - ~/Library/Containers/com.okatbest.boop
+aliases: []
+sources:
+  installomator: boop
+  homebrew: boop

@@ -1,0 +1,29 @@
+id: another-redis-desktop-manager
+name: Another Redis Desktop Manager
+vendor: shibo qi
+bundle_id: me.qii404.another-redis-desktop-manager
+team_id: 68JN8DV835
+homepage: https://github.com/qishibo/AnotherRedisDesktopManager/
+description: "Open-source Redis GUI for connecting to standalone, cluster or sentinel servers and browsing, editing and analysing keys."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: qishibo/AnotherRedisDesktopManager
+    asset: Another-Redis-Desktop-Manager-mac-*-arm64.dmg
+  blocking:
+    - me.qii404.another-redis-desktop-manager
+  app: Another Redis Desktop Manager.app
+uninstall:
+  quit:
+    - me.qii404.another-redis-desktop-manager
+  remove:
+    - /Applications/Another Redis Desktop Manager.app
+  remove_user_data:
+    - ~/Library/Application Support/another-redis-desktop-manager
+    - ~/Library/Preferences/me.qii404.another-redis-desktop-manager.plist
+aliases: []
+sources:
+  installomator: anotherredisdesktopmanager
+  homebrew: another-redis-desktop-manager

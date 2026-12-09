@@ -1,0 +1,30 @@
+id: acronis-cyber-protect-connect
+name: Acronis Cyber Protect Connect
+vendor: Acronis International GmbH
+bundle_id: com.nulana.remotixmacwild
+team_id: ZU2TV78AA6
+homepage: https://acronis.com/
+description: "Remote desktop client that IT staff and service providers use to reach and support computers running the Acronis Cyber Protect Connect agent."
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://go.acronis.com/AcronisCyberProtectConnect_ForMac
+  version_from:
+    type: extract
+  blocking:
+    - com.nulana.remotixmacwild
+  app: Acronis Cyber Protect Connect.app
+uninstall:
+  quit:
+    - com.nulana.remotixmacwild
+  remove:
+    - /Applications/Acronis Cyber Protect Connect.app
+  remove_user_data:
+    - ~/Library/Caches/com.nulana.remotixmacwild
+    - ~/Library/HTTPStorages/com.nulana.remotixmacwild
+    - ~/Library/Preferences/com.nulana.remotixmacwild.plist
+    - ~/Library/Saved Application State/com.nulana.remotixmacwild.savedState
+aliases: []
+sources:
+  installomator: acroniscyberprotectconnect

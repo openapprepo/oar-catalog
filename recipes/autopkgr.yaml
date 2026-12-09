@@ -1,0 +1,33 @@
+id: autopkgr
+name: AutoPkgr
+vendor: The Linde Group Computer Support Inc
+bundle_id: com.lindegroup.AutoPkgr
+team_id: JVY2ZR6SEF
+homepage: https://www.lindegroup.com/autopkgr
+description: "Graphical front end for AutoPkg that lets Mac admins schedule recipe runs and push new packages into Munki and other management tools."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lindegroup/autopkgr
+    asset: AutoPkgr-*.dmg
+  blocking:
+    - com.lindegroup.AutoPkgr
+  self_updates: true
+  app: AutoPkgr.app
+uninstall:
+  quit:
+    - com.lindegroup.AutoPkgr
+  remove:
+    - /Applications/AutoPkgr.app
+  remove_user_data:
+    - ~/Library/Application Support/AutoPkgr
+    - ~/Library/Caches/com.lindegroup.AutoPkgr
+    - ~/Library/HTTPStorages/com.lindegroup.AutoPkgr
+    - ~/Library/HTTPStorages/com.lindegroup.AutoPkgr.binarycookies
+    - ~/Library/Preferences/com.lindegroup.AutoPkgr.plist
+aliases: []
+sources:
+  installomator: autopkgr
+  homebrew: autopkgr
