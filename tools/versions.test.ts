@@ -225,6 +225,17 @@ test("a plan for a server without Last-Modified: an ETag keeps the entry, otherw
   assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
 });
 
+test("where a size and a Last-Modified are given, they decide and an ETag is ignored", async () => {
+  // A CDN whose nodes give different ETags for the same file (seen on several vendors): the entry stays as it always was.
+  const previous = file([entry()]);
+  let n = 0;
+  const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: `"node-${n++}"` });
+  assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: previous.versions, todo: [] });
+  const e = entry();
+  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [e], "no etag in the entry, and a flip is no change");
+});
+
 test("an entry describes the file only with what the HEAD gave", async () => {
   const e = entry();
   const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };

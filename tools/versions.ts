@@ -118,7 +118,10 @@ const isPage = (r: Recipe) => typeof r.install.version_from === "object" && r.in
 /** The recipes versions.json speaks for: version_from extract and page. */
 const isExtract = (r: Recipe) => isPage(r) || (typeof r.install.version_from === "object" && r.install.version_from.type === "extract");
 
-/** Whether an entry says enough to recognise its file again from a HEAD: a size and a Last-Modified, or a strong ETag. */
+/**
+ * Whether an entry says enough to recognise its file again from a HEAD: a size and a Last-Modified (which then decide),
+ * or else a strong ETag.
+ */
 export const isBound = (e: { size?: number; last_modified?: string; etag?: string }) => (e.size !== undefined && e.last_modified !== undefined) || e.etag !== undefined;
 
 /**
@@ -316,11 +319,18 @@ function described(h: Headers): Omit<Head, "finalUrl"> {
   return out;
 }
 
-/** The fields of an entry that describe the file, from a HEAD: only what the server gave. */
+/** Whether a HEAD gives both a size and a Last-Modified: then those two describe the file, and an ETag is not used. */
+const dated = (h: Omit<Head, "finalUrl">) => h.size !== undefined && h.lastModified !== undefined;
+
+/**
+ * The fields of an entry that describe the file, from a HEAD: only what the server gave. The ETag only when the HEAD
+ * has no size and Last-Modified: a server with both gets the entry it always got, and an ETag that differs per node of
+ * a CDN cannot make such an entry look like another file.
+ */
 const fileFields = (h: Omit<Head, "finalUrl">) => ({
   ...(h.size !== undefined && { size: h.size }),
   ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
-  ...(h.etag !== undefined && { etag: h.etag }),
+  ...(h.etag !== undefined && !dated(h) && { etag: h.etag }),
 });
 
 type HeadFn = (url: string) => Promise<Head>;
@@ -457,7 +467,7 @@ export interface Plan {
  * Which entries of `previous` (the published versions.json, untrusted and possibly missing or broken) still describe
  * the file behind the download, and which recipes need the macOS step. A HEAD that fails gives neither. An entry is
  * kept as it is when the HEAD shows the same file: the same size and Last-Modified, or (for an entry without both) the
- * same strong ETag. Otherwise, with `hashFn`, the file is hashed here when that can still show it is the same file (its
+ * same strong ETag. Where size and Last-Modified are there, they decide and an ETag is ignored. Otherwise, with `hashFn`, the file is hashed here when that can still show it is the same file (its
  * size, when both know it, is unchanged): the entry's SHA-256, with a response that agrees with the HEAD, keeps it with
  * what the HEAD says now. A failed or different hash puts the recipe on the todo list. Once `hashBudget` milliseconds
  * of hashing are spent, an entry the HEAD could have recognised goes on the todo list as before; one it never could
@@ -507,9 +517,7 @@ const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined
 
 /** Whether the HEAD shows the very file the entry describes, without downloading it. */
 function sameFile(entry: VersionEntry, h: Head): boolean {
-  if (entry.size !== undefined && entry.last_modified !== undefined) {
-    return entry.size === h.size && entry.last_modified === h.lastModified && (entry.etag === undefined || entry.etag === h.etag);
-  }
+  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && entry.last_modified === h.lastModified;
   return entry.etag !== undefined && entry.etag === h.etag && (entry.size === undefined || entry.size === h.size);
 }
 
@@ -521,7 +529,7 @@ async function sameBytes(id: string, entry: VersionEntry, h: Head, hashFn: HashF
   try {
     const got = await hashFn(entry.download, entry.size ?? h.size);
     // The bytes hashed must be the file the HEAD described, or the entry would describe another file than its hash.
-    const described = (h.size === undefined || got.size === h.size) && (h.lastModified === undefined || got.lastModified === h.lastModified) && (h.etag === undefined || got.etag === h.etag);
+    const described = (h.size === undefined || got.size === h.size) && (h.lastModified === undefined || got.lastModified === h.lastModified) && (dated(h) || h.etag === undefined || got.etag === h.etag);
     if (got.sha256 === entry.sha256 && described) return true;
     warn(`${id}: ${got.sha256 === entry.sha256 ? "the download and the HEAD disagree about the file" : "other bytes than the published entry"}; the macOS step opens it again`);
   } catch (e) {
@@ -559,7 +567,7 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       const after = await headFn(link);
       if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
       if (!res.appVersion || !res.sha256) throw new Error("the check gave no version or no SHA-256");
-      if (before.size !== after.size || before.lastModified !== after.lastModified || before.etag !== after.etag) throw new Error("the download changed while it was checked; the next run takes it");
+      if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
       entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), sha256: res.sha256 }, recipes));
     } catch (e) {
