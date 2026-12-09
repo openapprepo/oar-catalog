@@ -24,7 +24,7 @@
 //       Nothing is parsed on Linux, only hashed. Writes {keep, todo}, and todo=<ids> to $GITHUB_OUTPUT.
 //   node tools/versions.ts extract --out <extracted.json> <recipe id>...
 //       macOS. Downloads and checks each app (tools/verify.ts, never installs) and writes {entries}.
-//   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json>] [--dist dist]
+//   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--dist dist]
 //       Next to the key. Merges both, keeps only what passes checkVersions and always writes dist/versions.json,
 //       with the sequence of the recipes.json of the same build.
 //
@@ -515,6 +515,28 @@ function readUntrusted(file: string | null, warn: (m: string) => void): unknown 
   }
 }
 
+/**
+ * What the extract jobs made: one file, or a directory with one file per group (publish.yml runs extract in groups and
+ * downloads each group's artifact into a folder of its own). Every file is read as untrusted on its own; a group that
+ * failed simply has no file. The entries of all files together, as one document for assemble.
+ */
+export function readExtracted(path: string | null, warn: (m: string) => void): unknown {
+  if (!path || !existsSync(path)) return undefined;
+  if (!statSync(path).isDirectory()) return readUntrusted(path, warn);
+  const files = readdirSync(path, { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => join(path, f))
+    .filter((f) => statSync(f).isFile());
+  const entries: unknown[] = [];
+  for (const f of files) {
+    const doc = readUntrusted(f, warn);
+    if (isObj(doc) && Array.isArray(doc.entries)) entries.push(...doc.entries);
+    else if (doc !== undefined) warn(`${f}: ignored (no list of entries)`);
+  }
+  return { entries };
+}
+
 function loadRecipes(): Recipe[] {
   return readdirSync(join(ROOT, "recipes"))
     .filter((f) => f.endsWith(".yaml"))
@@ -569,14 +591,14 @@ async function main(): Promise<void> {
     const dist = resolve(opts.dist ?? join(ROOT, "dist"));
     // recipes.json is this build's own output, not an input from elsewhere: without it there is nothing to assemble for.
     const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as Parameters<typeof assemble>[0];
-    const doc = assemble(recipes, readUntrusted(opts.plan ?? null, warn), readUntrusted(opts.extracted ?? null, warn), warn);
+    const doc = assemble(recipes, readUntrusted(opts.plan ?? null, warn), readExtracted(opts.extracted ?? null, warn), warn);
     // A file the app would refuse is not written: better no versions than a signed file no Mac reads.
     const bytes = Buffer.byteLength(JSON.stringify(doc, null, 2) + "\n");
     if (bytes > MAX_VERSIONS_BYTES) throw new VersionsError(`${VERSIONS_FILE} would be ${bytes} bytes; the app reads at most ${MAX_VERSIONS_BYTES}`);
     write(join(dist, VERSIONS_FILE), doc);
     console.log(`dist/${VERSIONS_FILE}: ${doc.versions.length} versions (${doc.versions.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}), sequence ${doc.sequence}`);
   } else {
-    console.error("usage: node tools/versions.ts plan --previous <versions.json> [--previous-sig <versions.json.sig>] --out <plan.json>\n       node tools/versions.ts extract --out <extracted.json> <recipe id>...\n       node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json>] [--dist dist]");
+    console.error("usage: node tools/versions.ts plan --previous <versions.json> [--previous-sig <versions.json.sig>] --out <plan.json>\n       node tools/versions.ts extract --out <extracted.json> <recipe id>...\n       node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--dist dist]");
     process.exit(2);
   }
 }
