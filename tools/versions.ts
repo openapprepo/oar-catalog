@@ -3,10 +3,11 @@
 // A client Mac never downloads an app only to learn its version. Most recipes name a small source the Mac reads itself
 // (version_from github, sparkle, json, redirect). For the rest (version_from extract) this repository's CI downloads
 // the app, checks it like any recipe check (bundle ID, Team ID, notarisation) and publishes the version the app itself
-// says, in a file of its own that is signed like recipes.json. Each entry is bound to the exact file CI saw: the
-// recipe's download URL, the size and Last-Modified a HEAD request gives, and the SHA-256. A Mac only uses an entry
-// when its own HEAD shows the same size and Last-Modified, so an entry that is out of date simply stops matching and
-// the Mac falls back to watching the download for change.
+// says, in a file of its own that is signed like recipes.json. For extract an entry is something to show: the latest
+// version CI saw. A reader never installs because of it; an install downloads the recipe's own link, checks it and
+// reads the version from the app. Each entry names the SHA-256 of the file CI checked and, when the vendor's server
+// gives them, the size, Last-Modified and strong ETag of a HEAD request, so a reader can tell whether the server still
+// serves that file. A server that gives none of them still gets an entry.
 //
 // For some apps the download link itself changes with every version and only a page of the vendor names it
 // (version_from page). The recipe then holds a link pattern and the page; CI finds the link on the page (findLink) and
@@ -18,10 +19,11 @@
 //
 //   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
 //       Linux. One HEAD per extract recipe. An entry of the published versions.json that still matches is kept; the
-//       other recipes go on the todo list. When only the Last-Modified differs (vendors and CDNs touch it without
-//       changing the file), plan downloads the file here and compares its SHA-256 with the entry: the same bytes were
-//       already checked on macOS, so the entry is kept with the new Last-Modified and the file is not opened again.
-//       Nothing is parsed on Linux, only hashed. Writes {keep, todo}, and todo=<ids> to $GITHUB_OUTPUT.
+//       other recipes go on the todo list. When the HEAD cannot show that (only the Last-Modified moved, as vendors and
+//       CDNs do without changing the file, or the server gives neither a Last-Modified nor an ETag), plan downloads
+//       the file here and compares its SHA-256 with the entry: the same bytes were already checked on macOS, so the
+//       entry is kept with what the HEAD says now and the file is not opened again. Nothing is parsed on Linux, only
+//       hashed. Writes {keep, todo}, and todo=<ids> to $GITHUB_OUTPUT.
 //   node tools/versions.ts extract --out <extracted.json> <recipe id>...
 //       macOS. Downloads and checks each app (tools/verify.ts, never installs) and writes {entries}.
 //   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--dist dist]
@@ -31,8 +33,8 @@
 // A vendor problem (HEAD fails, download does not verify) is a warning and never fails the run: the entry is left out.
 // An entry of the published file that no longer fits its recipe (the recipe changed since) is only a notice: the
 // recipe is planned again as if it had no entry, and nothing needs fixing.
-// checkVersions() is the one place that decides what may be in the file: a version number of limited length bound to
-// one file of one extract recipe, and nothing else.
+// checkVersions() is the one place that decides what may be in the file: a version number of limited length and a
+// description of one file of one extract or page recipe, and nothing else.
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -61,12 +63,18 @@ const MAX_PAGE = 2 * 1024 * 1024;
 const NET_RETRIES = 2;
 const NET_RETRY_DELAY = 3_000;
 
-const ENTRY_KEYS = ["id", "version", "download", "size", "last_modified", "sha256"] as const;
+/** Every entry has these; `size`, `last_modified` and `etag` only when the vendor's server gave them. */
+const ENTRY_KEYS = ["id", "version", "download", "sha256"] as const;
+const OPTIONAL_KEYS = ["size", "last_modified", "etag"] as const;
 const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const CATALOG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+/** A strong ETag: printable ASCII without spaces, at most 200 characters. A weak one (W/) names no exact bytes. */
+const ETAG_RE = /^(?!W\/)[\x21-\x7e]{1,200}$/;
+/** The largest file plan hashes when no size is known: as large as a reader downloads. */
+const MAX_HASH_BYTES = 4 * 1024 * 1024 * 1024;
 
 export interface VersionEntry {
   id: string;
@@ -74,8 +82,10 @@ export interface VersionEntry {
   version: string;
   /** The recipe's install.download; with version_from page the link CI found, which fits that pattern. */
   download: string;
-  size: number;
-  last_modified: string;
+  /** What a HEAD request said about the file CI checked, when the server said it. */
+  size?: number;
+  last_modified?: string;
+  etag?: string;
   sha256: string;
 }
 
@@ -99,7 +109,8 @@ export class RecipeChangedError extends VersionsError {}
 export type Warn = (m: string, level?: "notice") => void;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const exactKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
+const exactKeys = (o: Record<string, unknown>, keys: readonly string[], optional: readonly string[] = []) =>
+  keys.every((k) => Object.hasOwn(o, k)) && Object.keys(o).every((k) => keys.includes(k) || optional.includes(k));
 const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
 /** A real moment in exactly this form: 2026-02-30 and 2026-13-01 are refused too. */
 const utcTime = (v: unknown): v is string => typeof v === "string" && TIME_RE.test(v) && !Number.isNaN(Date.parse(v)) && iso(new Date(v)) === v;
@@ -108,23 +119,38 @@ const isPage = (r: Recipe) => typeof r.install.version_from === "object" && r.in
 const isExtract = (r: Recipe) => isPage(r) || (typeof r.install.version_from === "object" && r.install.version_from.type === "extract");
 
 /**
- * One entry, or a VersionsError that says what is wrong with it. Returns a new object with exactly the six fields in a
+ * Whether an entry says enough to recognise its file again from a HEAD: a size and a Last-Modified (which then decide),
+ * or else a strong ETag.
+ */
+export const isBound = (e: { size?: number; last_modified?: string; etag?: string }) => (e.size !== undefined && e.last_modified !== undefined) || e.etag !== undefined;
+
+/**
+ * One entry, or a VersionsError that says what is wrong with it. Returns a new object with only the known fields, in a
  * fixed order: nothing of the input object itself ever reaches the file.
  */
 export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   if (!isObj(e)) throw new VersionsError("an entry is not an object");
   const id = typeof e.id === "string" ? e.id.slice(0, 40) : "?";
   const bad = (why: string) => new VersionsError(`${JSON.stringify(id)}: ${why}`);
-  if (!exactKeys(e, ENTRY_KEYS)) throw bad(`must have ${ENTRY_KEYS.join(", ")} and nothing else`);
+  if (!exactKeys(e, ENTRY_KEYS, OPTIONAL_KEYS)) throw bad(`must have ${ENTRY_KEYS.join(", ")}, may have ${OPTIONAL_KEYS.join(", ")}, and nothing else`);
   const r = recipes.find((x) => x.id === e.id);
   const changed = (why: string) => new RecipeChangedError(`${JSON.stringify(id)}: ${why}`);
   if (!r || !isExtract(r)) throw changed("not a recipe with version_from extract or page");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
   if (isPage(r) ? !fitsPattern(r.install.download!, e.download) : e.download !== r.install.download) throw changed(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : "download is not the recipe's install.download");
-  if (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0) throw bad("size is not a positive whole number");
-  if (!utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
+  if (Object.hasOwn(e, "size") && (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0)) throw bad("size is not a positive whole number");
+  if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
+  if (Object.hasOwn(e, "etag") && (typeof e.etag !== "string" || !ETAG_RE.test(e.etag))) throw bad("etag is not a strong ETag of at most 200 characters");
   if (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256)) throw bad("sha256 is not 64 lowercase hex characters");
-  return { id: r.id, version: e.version, download: e.download as string, size: e.size, last_modified: e.last_modified, sha256: e.sha256 };
+  return {
+    id: r.id,
+    version: e.version,
+    download: e.download as string,
+    ...(Object.hasOwn(e, "size") && { size: e.size as number }),
+    ...(Object.hasOwn(e, "last_modified") && { last_modified: e.last_modified as string }),
+    ...(Object.hasOwn(e, "etag") && { etag: e.etag as string }),
+    sha256: e.sha256,
+  };
 }
 
 /** Throws a VersionsError when `doc` is not exactly a versions file for these recipes; returns it, rebuilt, otherwise. */
@@ -242,17 +268,21 @@ async function retrying<T>(f: () => Promise<T>, o: RetryOptions): Promise<T> {
 export interface Head {
   /** Where the URL ends up after its redirects. */
   finalUrl: string;
-  size: number;
-  /** Last-Modified as YYYY-MM-DDTHH:MM:SSZ. */
-  lastModified: string;
+  /** Content-Length of the file itself; undefined when the server gives none, or only that of a compressed copy. */
+  size?: number;
+  /** Last-Modified as YYYY-MM-DDTHH:MM:SSZ, when the server gives one. */
+  lastModified?: string;
+  /** A strong ETag, when the server gives one. */
+  etag?: string;
 }
 
 /**
- * A HEAD request that follows redirects itself, so every hop is checked to be https. What it returns identifies the
- * file behind a "latest" URL without downloading it; a response without a usable Content-Length or Last-Modified is an
- * error, because nothing can be bound to it. It asks for the file as it is (Accept-Encoding: identity): some vendors
- * otherwise answer with the size of a compressed copy, which is not the size of the file and differs per client. A Mac
- * that compares with an entry has to ask the same way. `fetch` is injected so the tests need no network.
+ * A HEAD request that follows redirects itself, so every hop is checked to be https. What it returns describes the
+ * file behind a "latest" URL without downloading it, as far as the server tells: a Content-Length, a Last-Modified and
+ * a strong ETag are each optional. It asks for the file as it is (Accept-Encoding: identity): some vendors otherwise
+ * answer with the size of a compressed copy, which is not the size of the file and differs per client, so such a size
+ * is left out. A reader that compares with an entry has to ask the same way. `fetch` is injected so the tests need no
+ * network.
  */
 export async function head(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number } & RetryOptions = {}): Promise<Head> {
   return retrying(() => headOnce(url, o), o);
@@ -271,31 +301,62 @@ async function headOnce(url: string, o: { userAgent?: string; fetch?: typeof fet
       continue;
     }
     if (!res.ok) throw new Error(`HEAD: HTTP ${res.status}`);
-    const encoding = res.headers.get("content-encoding") ?? "identity";
-    if (encoding !== "identity") throw new Error(`HEAD: the size is of a ${encoding.slice(0, 20)} copy, not of the file`);
-    const length = res.headers.get("content-length") ?? "";
-    const modified = new Date(res.headers.get("last-modified") ?? "");
-    if (!/^[1-9][0-9]{0,15}$/.test(length)) throw new Error("HEAD: no Content-Length");
-    if (Number.isNaN(modified.getTime())) throw new Error("HEAD: no Last-Modified");
-    return { finalUrl: cur, size: Number(length), lastModified: iso(modified) };
+    return { finalUrl: cur, ...described(res.headers) };
   }
   throw new Error("HEAD: more than 10 redirects");
 }
 
+/** Size, Last-Modified and strong ETag of a response, each only when it is usable. */
+function described(h: Headers): Omit<Head, "finalUrl"> {
+  const out: Omit<Head, "finalUrl"> = {};
+  const length = h.get("content-length") ?? "";
+  // The size of a compressed copy is not the size of the file.
+  if ((h.get("content-encoding") ?? "identity") === "identity" && /^[1-9][0-9]{0,15}$/.test(length)) out.size = Number(length);
+  const modified = new Date(h.get("last-modified") ?? "");
+  if (!Number.isNaN(modified.getTime())) out.lastModified = iso(modified);
+  const etag = h.get("etag") ?? "";
+  if (ETAG_RE.test(etag)) out.etag = etag;
+  return out;
+}
+
+/** Whether a HEAD gives both a size and a Last-Modified: then those two describe the file, and an ETag is not used. */
+const dated = (h: Omit<Head, "finalUrl">) => h.size !== undefined && h.lastModified !== undefined;
+
+/**
+ * The fields of an entry that describe the file, from a HEAD: only what the server gave. The ETag only when the HEAD
+ * has no size and Last-Modified: a server with both gets the entry it always got, and an ETag that differs per node of
+ * a CDN cannot make such an entry look like another file.
+ */
+const fileFields = (h: Omit<Head, "finalUrl">) => ({
+  ...(h.size !== undefined && { size: h.size }),
+  ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
+  ...(h.etag !== undefined && !dated(h) && { etag: h.etag }),
+});
+
 type HeadFn = (url: string) => Promise<Head>;
-/** The SHA-256 of the file behind `url`, read up to `size` bytes and no further, and the Last-Modified it came with. */
-export type HashFn = (url: string, size: number) => Promise<{ sha256: string; lastModified: string }>;
+/**
+ * The SHA-256 of the file behind `url`, read up to `size` bytes (exactly that many when it is known) and no further,
+ * with the size, Last-Modified and ETag it came with.
+ */
+export type HashFn = (url: string, size: number | undefined) => Promise<Hashed>;
+export interface Hashed extends Omit<Head, "finalUrl"> {
+  sha256: string;
+  /** The number of bytes hashed. */
+  size: number;
+}
 /** How long plan may spend hashing in all; what is left after that goes to the macOS step as before. */
 const HASH_BUDGET = 15 * 60_000;
 
 /**
  * Downloads `url` only to hash it: nothing is written to disk or parsed. Follows redirects itself so every hop is
- * https, asks for the file as it is (like head), and stops as soon as the body is larger than `size`. A body of another
- * length is an error, so a hash is only ever returned for a file of exactly the size the entry names. The Last-Modified
- * returned is the one of this response, so it belongs to the bytes that were hashed.
+ * https, asks for the file as it is (like head), and stops as soon as the body is larger than `size`, or than
+ * MAX_HASH_BYTES when no size is known. With a size, a body of another length is an error, so a hash is only ever
+ * returned for a file of exactly the size the entry names. The Last-Modified and ETag returned are those of this
+ * response, so they belong to the bytes that were hashed.
  */
-export async function sha256Of(url: string, size: number, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<{ sha256: string; lastModified: string }> {
+export async function sha256Of(url: string, size: number | undefined, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<Hashed> {
   const fetchFn = o.fetch ?? fetch;
+  const limit = size ?? MAX_HASH_BYTES;
   let cur = url;
   for (let hop = 0; hop < 10; hop++) {
     if (!cur.startsWith("https://")) throw new Error(hop ? "hash: redirected to a non-https URL" : "hash: not an https URL");
@@ -308,23 +369,19 @@ export async function sha256Of(url: string, size: number, o: { fetch?: typeof fe
       continue;
     }
     if (!res.ok) throw new Error(`hash: HTTP ${res.status}`);
-    const modified = new Date(res.headers.get("last-modified") ?? "");
-    if (Number.isNaN(modified.getTime())) {
-      await res.body?.cancel();
-      throw new Error("hash: no Last-Modified");
-    }
+    const { lastModified, etag } = described(res.headers);
     const hash = createHash("sha256");
     let got = 0;
     for await (const chunk of res.body ?? []) {
       got += chunk.length;
-      if (got > size) {
+      if (got > limit) {
         await res.body?.cancel().catch(() => {});
-        throw new Error("hash: the file is larger than the entry says");
+        throw new Error(size === undefined ? "hash: the file is larger than a reader downloads" : "hash: the file is larger than the entry says");
       }
       hash.update(chunk);
     }
-    if (got !== size) throw new Error("hash: the file is smaller than the entry says");
-    return { sha256: hash.digest("hex"), lastModified: iso(modified) };
+    if (size !== undefined && got !== size) throw new Error("hash: the file is smaller than the entry says");
+    return { sha256: hash.digest("hex"), size: got, ...(lastModified !== undefined && { lastModified }), ...(etag !== undefined && { etag }) };
   }
   throw new Error("hash: more than 10 redirects");
 }
@@ -400,7 +457,7 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
 }
 
 export interface Plan {
-  /** Entries of the previous file whose download still has the same size and Last-Modified. */
+  /** Entries of the previous file whose download is still the file they describe. */
   keep: VersionEntry[];
   /** Recipes whose download has to be opened (again). */
   todo: string[];
@@ -408,17 +465,21 @@ export interface Plan {
 
 /**
  * Which entries of `previous` (the published versions.json, untrusted and possibly missing or broken) still describe
- * the file behind the download, and which recipes need the macOS step. A HEAD that fails gives neither: without a size
- * and a Last-Modified no entry could ever match on a Mac. With `hashFn`, an entry whose link and size still match but
- * whose Last-Modified changed is kept with the new Last-Modified when the file hashes to the entry's SHA-256 and the
- * download itself came with that same Last-Modified: those are the bytes the macOS step already checked. A failed or
- * different hash puts the recipe on the todo list, and so does everything once `hashBudget` milliseconds of hashing
- * are spent, so a slow vendor never costs the whole plan.
+ * the file behind the download, and which recipes need the macOS step. A HEAD that fails gives neither. An entry is
+ * kept as it is when the HEAD shows the same file: the same size and Last-Modified, or (for an entry without both) the
+ * same strong ETag. Where size and Last-Modified are there, they decide and an ETag is ignored. Otherwise, with `hashFn`, the file is hashed here when that can still show it is the same file (its
+ * size, when both know it, is unchanged): the entry's SHA-256, with a response that agrees with the HEAD, keeps it with
+ * what the HEAD says now. A failed or different hash puts the recipe on the todo list. Once `hashBudget` milliseconds
+ * of hashing are spent, an entry the HEAD could have recognised goes on the todo list as before; one it never could
+ * (the server gives neither a Last-Modified nor an ETag) is kept as it was, with a notice, because for extract an entry
+ * is only something to show and the macOS step must not open dozens of files every run. The hashing starts at another
+ * recipe every run, so none waits for ever.
  */
 export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: Warn = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn, hashBudget = HASH_BUDGET, now: () => number = Date.now): Promise<Plan> {
   const hashUntil = now() + hashBudget;
   const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json", { recipesChanged: true });
   const out: Plan = { keep: [], todo: [] };
+  const toHash: { r: Recipe; entry: VersionEntry; h: Head }[] = [];
   for (const r of recipes.filter(isExtract).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     let h: Head;
     let link: string;
@@ -430,22 +491,47 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
       continue;
     }
     const entry = old.find((e) => e.id === r.id);
-    if (entry && entry.download === link && entry.size === h.size && entry.last_modified === h.lastModified) out.keep.push(entry);
-    else if (entry && hashFn && entry.download === link && entry.size === h.size && (await sameBytes(r.id, entry, h, hashFn, hashUntil, now, warn))) out.keep.push({ ...entry, last_modified: h.lastModified });
+    if (!entry || entry.download !== link) out.todo.push(r.id);
+    else if (sameFile(entry, h)) out.keep.push(entry);
+    else if (hashFn && (entry.size === undefined || h.size === undefined || entry.size === h.size)) toHash.push({ r, entry, h });
     else out.todo.push(r.id);
   }
+  // Every run starts hashing at another recipe (by the run's six-hour slot), so a budget that runs out never leaves the
+  // same recipes unconfirmed for ever.
+  const start = toHash.length ? Math.floor(now() / (6 * 3600_000)) % toHash.length : 0;
+  for (const { r, entry, h } of [...toHash.slice(start), ...toHash.slice(0, start)]) {
+    const same = await sameBytes(r.id, entry, h, hashFn!, hashUntil, now, warn);
+    if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), sha256: entry.sha256 });
+    else if (same === "no time" && !recognisable(h)) {
+      warn(`${r.id}: no time left to hash it on Linux; the published entry (${entry.version}) stays until a later run confirms it`, "notice");
+      out.keep.push(entry);
+    } else out.todo.push(r.id);
+  }
+  out.keep.sort((a, b) => (a.id < b.id ? -1 : 1));
+  out.todo.sort();
   return out;
 }
 
-async function sameBytes(id: string, entry: VersionEntry, h: Head, hashFn: HashFn, until: number, now: () => number, warn: (m: string) => void): Promise<boolean> {
+/** Whether a HEAD can tell this file from the next: a Last-Modified or a strong ETag. */
+const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined || h.etag !== undefined;
+
+/** Whether the HEAD shows the very file the entry describes, without downloading it. */
+function sameFile(entry: VersionEntry, h: Head): boolean {
+  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && entry.last_modified === h.lastModified;
+  return entry.etag !== undefined && entry.etag === h.etag && (entry.size === undefined || entry.size === h.size);
+}
+
+async function sameBytes(id: string, entry: VersionEntry, h: Head, hashFn: HashFn, until: number, now: () => number, warn: Warn): Promise<boolean | "no time"> {
   if (now() >= until) {
-    warn(`${id}: no time left to hash it on Linux; the macOS step opens it again`);
-    return false;
+    if (recognisable(h)) warn(`${id}: no time left to hash it on Linux; the macOS step opens it again`);
+    return "no time";
   }
   try {
-    const got = await hashFn(entry.download, entry.size);
-    if (got.sha256 === entry.sha256 && got.lastModified === h.lastModified) return true;
-    warn(`${id}: ${got.sha256 === entry.sha256 ? "the download and the HEAD disagree on Last-Modified" : "same size but other bytes than the published entry"}; the macOS step opens it again`);
+    const got = await hashFn(entry.download, entry.size ?? h.size);
+    // The bytes hashed must be the file the HEAD described, or the entry would describe another file than its hash.
+    const described = (h.size === undefined || got.size === h.size) && (h.lastModified === undefined || got.lastModified === h.lastModified) && (dated(h) || h.etag === undefined || got.etag === h.etag);
+    if (got.sha256 === entry.sha256 && described) return true;
+    warn(`${id}: ${got.sha256 === entry.sha256 ? "the download and the HEAD disagree about the file" : "other bytes than the published entry"}; the macOS step opens it again`);
   } catch (e) {
     warn(`${id}: ${(e as Error).message}; the macOS step opens it again`);
   }
@@ -462,7 +548,8 @@ interface Checked {
 
 /**
  * Entries for `ids`, from the real downloads. An entry is only made when the check has no failures and the file did
- * not change underneath us: a HEAD before and after the download agree, and the download had exactly that size.
+ * not change underneath us, as far as the server tells: a HEAD before and after the download agree, and the download
+ * had exactly the size it gives. The entry describes the file with what that HEAD gave, and nothing it did not.
  */
 export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, check: (r: Recipe, link: string) => Promise<Checked>, warn: (m: string) => void = () => {}, linkFn: LinkFn = async (r) => r.install.download!): Promise<VersionEntry[]> {
   const entries: VersionEntry[] = [];
@@ -480,9 +567,9 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       const after = await headFn(link);
       if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
       if (!res.appVersion || !res.sha256) throw new Error("the check gave no version or no SHA-256");
-      if (before.size !== after.size || before.lastModified !== after.lastModified) throw new Error("the download changed while it was checked; the next run takes it");
-      if (res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
-      entries.push(checkEntry({ id, version: res.appVersion, download: link, size: before.size, last_modified: before.lastModified, sha256: res.sha256 }, recipes));
+      if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
+      if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
+      entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), sha256: res.sha256 }, recipes));
     } catch (e) {
       warn(`${id}: ${(e as Error).message}; no version is published for it`);
     }
@@ -585,7 +672,7 @@ async function main(): Promise<void> {
     const { verifyRecipe } = await import("./verify.ts");
     const entries = await extract(rest, loadRecipes(), (url) => head(url), (r, link) => verifyRecipe(r, { base: null, install: false, link }), warn, (r) => currentLink(r));
     write(opts.out, { entries });
-    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size} bytes, ${e.last_modified}, sha256 ${e.sha256.slice(0, 12)})`);
+    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, sha256 ${e.sha256.slice(0, 12)})`);
     console.log(`${entries.length} of ${new Set(rest).size} extracted`);
   } else if (cmd === "assemble") {
     const dist = resolve(opts.dist ?? join(ROOT, "dist"));
