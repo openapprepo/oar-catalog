@@ -1,0 +1,41 @@
+{
+  "id": "foxit-pdf-reader",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.2.0.72029",
+    "at": "2026-12-09T09:10:35Z",
+    "source_sha256": "9f90e263bc45255dbe7fdfa4fdbbf92d692e95a5a263bbd9c16c0f6e212e08ef",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.foxit-software.Foxit.PDF.Reader",
+    "team_id": "8GN47HTP75",
+    "designated_requirement": "identifier \"com.foxit-software.Foxit.PDF.Reader\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8GN47HTP75\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Foxit PDF Reader.app/Contents/MacOS/FoxitPDFReaderUpdateService.app/Contents/MacOS/FoxitPDFReaderUpdateService",
+      "identifier_type": "path",
+      "identifier": "sss.FoxitPDFReaderUpdateService",
+      "team_id": "8GN47HTP75",
+      "designated_requirement": "identifier \"sss.FoxitPDFReaderUpdateService\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8GN47HTP75\""
+    }
+  ],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.foxit.PDFReaderUpdateService",
+      "program": "/Applications/Foxit PDF Reader.app/Contents/MacOS/FoxitPDFReaderUpdateService.app/Contents/MacOS/FoxitPDFReaderUpdateService",
+      "team_id": "8GN47HTP75"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

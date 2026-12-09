@@ -1,0 +1,77 @@
+{
+  "id": "microsoft-powerpoint",
+  "status": "analysed",
+  "analysed": {
+    "version": "16.115.26112915",
+    "at": "2026-12-09T08:31:01Z",
+    "source_sha256": "2a2fd7390ce68d3c03b767f4371da97dccdc9060cfc36e0342e669f1bdd76e2b",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.microsoft.Powerpoint",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.Powerpoint\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/WindowDocumentResolverBroker.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.microsoft.Powerpoint.WindowDocumentResolverBroker",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.Powerpoint.WindowDocumentResolverBroker\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
+    {
+      "path": "Contents/Library/LoginItems/WindowDocumentResolverBroker.app/Contents/MacOS/WindowDocumentResolverBroker",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.Powerpoint.WindowDocumentResolverBroker",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.Powerpoint.WindowDocumentResolverBroker\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Camera",
+    "Microphone",
+    "Photos",
+    "SpeechRecognition"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.microsoft.Powerpoint.WindowDocumentResolverBroker",
+      "program": "Contents/Library/LoginItems/WindowDocumentResolverBroker.app/Contents/MacOS/WindowDocumentResolverBroker",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.microsoft.office.licensingV2.helper",
+      "found_in": "recipe"
+    },
+    {
+      "kind": "daemon",
+      "label": "com.microsoft.office.licensingV3.helper",
+      "found_in": "install",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.office.licensingV3.helper",
+      "team_id": "UBF8T346G9"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

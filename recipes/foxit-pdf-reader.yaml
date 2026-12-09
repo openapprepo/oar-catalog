@@ -1,0 +1,32 @@
+id: foxit-pdf-reader
+name: Foxit PDF Reader
+vendor: Foxit Corporation
+bundle_id: com.foxit-software.Foxit.PDF.Reader
+team_id: 8GN47HTP75
+homepage: https://www.foxit.com/pdf-reader/
+description: "Free PDF viewer for reading, searching and printing documents, adding comments and highlights, filling forms and signing."
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.foxit-software.Foxit.PDF.Reader
+  download: https://cdn01.foxitsoftware.com/pub/foxit/reader/desktop/mac/2026.2.0/FoxitPDFReader20262.L10N.Setup.pkg
+uninstall:
+  quit:
+    - com.foxit-software.Foxit.PDF.Reader
+  remove:
+    - /Applications/Foxit PDF Reader.app
+  launchd:
+    - com.foxit.PDFReaderUpdateService
+  pkgutil:
+    - com.foxit.pkg.pdfreader
+  remove_user_data:
+    - ~/Library/Caches/com.foxit-software.Foxit.PDF.Reader
+    - ~/Library/HTTPStorages/com.foxit-software.Foxit.PDF.Reader
+    - ~/Library/Preferences/com.foxit-software.Foxit.PDF.Reader.plist
+    - ~/Library/Saved Application State/com.foxit-software.Foxit.PDF.Reader.savedState
+aliases: []
+sources:
+  installomator: foxitpdfreader
