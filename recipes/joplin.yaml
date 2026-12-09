@@ -1,0 +1,31 @@
+id: joplin
+name: Joplin
+vendor: Laurent Cozic
+bundle_id: net.cozic.joplin-desktop
+team_id: A9BXAFS6CT
+homepage: https://joplinapp.org/
+description: "Open-source note app with Markdown or rich-text editing, plugins, web clipping and end-to-end encrypted sync across devices."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: laurent22/joplin
+    asset: Joplin-*-arm64.DMG
+  blocking:
+    - net.cozic.joplin-desktop
+  app: Joplin.app
+uninstall:
+  quit:
+    - net.cozic.joplin-desktop
+  remove:
+    - /Applications/Joplin.app
+  remove_user_data:
+    - ~/Library/Application Support/Joplin
+    - ~/Library/Preferences/net.cozic.joplin-desktop.helper.plist
+    - ~/Library/Preferences/net.cozic.joplin-desktop.plist
+    - ~/Library/Saved Application State/net.cozic.joplin-desktop.savedState
+aliases: []
+sources:
+  installomator: joplin
+  homebrew: joplin

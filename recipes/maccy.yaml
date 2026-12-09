@@ -1,0 +1,31 @@
+id: maccy
+name: Maccy
+vendor: Alexey Rodionov
+bundle_id: org.p0deje.Maccy
+team_id: MN3X4648SC
+homepage: https://maccy.app/
+description: "Lightweight, open-source clipboard history for macOS that lets you search and paste earlier copies from the keyboard."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: p0deje/Maccy
+    asset: Maccy.app.zip
+  blocking:
+    - org.p0deje.Maccy
+  self_updates: true
+  app: Maccy.app
+uninstall:
+  quit:
+    - org.p0deje.Maccy
+  remove:
+    - /Applications/Maccy.app
+  remove_user_data:
+    - ~/Library/Application Scripts/org.p0deje.Maccy
+    - ~/Library/Containers/org.p0deje.Maccy
+    - ~/Library/Preferences/org.p0deje.Maccy.plist
+aliases: []
+sources:
+  installomator: maccyapp
+  homebrew: maccy

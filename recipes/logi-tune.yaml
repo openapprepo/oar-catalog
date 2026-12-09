@@ -1,0 +1,36 @@
+id: logi-tune
+name: Logi Tune
+vendor: Logitech Inc.
+bundle_id: com.logitech.logitune
+team_id: QED4VVPZWA
+homepage: https://www.logitech.com/en-us/video-collaboration/software/logi-tune-software.html
+description: "Lets you adjust Logitech headsets, webcams, keyboards and mice used for video calls, with central oversight for IT through Logitech Sync."
+category: utilities
+install:
+  format: pkg
+  download: https://software.vc.logitech.com/downloads/tune/LogiTuneInstaller.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.logitech.logitune
+uninstall:
+  quit:
+    - com.logitech.logitune
+  remove:
+    - /Applications/Logi Tune.app
+  launchd:
+    - com.logitech.LogiRightSight
+    - com.logitech.logitune.crashpad
+    - com.logitech.logitune.updater
+    - com.logitech.logitune.agent
+    - com.logitech.logitune.launcher
+  pkgutil:
+    - com.logitech.pkg.logitune
+  remove_user_data:
+    - ~/Library/Caches/com.logitech.logitune
+    - ~/Library/HTTPStorages/com.logitech.logitune
+    - ~/Library/Preferences/com.logitech.logitune.plist
+    - ~/Library/Saved Application State/com.logitech.logitune.savedState
+aliases: []
+sources:
+  installomator: logitune

@@ -1,0 +1,30 @@
+id: knockknock
+name: KnockKnock
+vendor: Objective-See, LLC
+bundle_id: com.objective-see.KnockKnock
+team_id: VBG97UB4TA
+homepage: https://objective-see.org/products/knockknock.html
+description: "Lists everything set to launch automatically on a Mac, with signing details and VirusTotal lookups, to help spot persistent malware."
+category: security
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: objective-see/KnockKnock
+    asset: KnockKnock_*.zip
+  blocking:
+    - com.objective-see.KnockKnock
+  app: KnockKnock.app
+uninstall:
+  quit:
+    - com.objective-see.KnockKnock
+  remove:
+    - /Applications/KnockKnock.app
+  remove_user_data:
+    - ~/Library/Caches/com.objective-see.KnockKnock
+    - ~/Library/Preferences/com.objective-see.KnockKnock.plist
+    - ~/Library/Saved Application State/com.objective-see.KnockKnock.savedState
+aliases: []
+sources:
+  installomator: knockknock
+  homebrew: knockknock

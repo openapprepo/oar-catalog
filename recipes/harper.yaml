@@ -1,0 +1,30 @@
+id: harper
+name: Harper
+vendor: Automattic, Inc.
+bundle_id: com.elijahpotter.harper-desktop
+team_id: PZYM8XX95Q
+homepage: https://writewithharper.com/
+description: "Open-source grammar and spelling checker that runs entirely on the Mac and works in text fields across apps, keeping writing private."
+category: productivity
+install:
+  format: dmg
+  download: https://writewithharper.com/desktop/download
+  version_from:
+    type: extract
+  blocking:
+    - com.elijahpotter.harper-desktop
+  app: Harper.app
+uninstall:
+  quit:
+    - com.elijahpotter.harper-desktop
+  remove:
+    - /Applications/Harper.app
+  remove_user_data:
+    - ~/Library/Application Support/harper-desktop
+    - ~/Library/Caches/com.elijahpotter.harper-desktop
+    - ~/Library/LaunchAgents/Harper.plist
+    - ~/Library/WebKit/com.elijahpotter.harper-desktop
+aliases: []
+sources:
+  installomator: harper
+  homebrew: harper-desktop

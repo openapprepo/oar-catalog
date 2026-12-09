@@ -1,0 +1,29 @@
+id: installomatormate
+name: InstallomatorMate
+vendor: Olof Hennig
+bundle_id: nu.hennig.InstallomatorMate
+team_id: AGXG97HK25
+homepage: https://hennig.nu/
+description: "Helper for Mac admins that builds ready-to-use Installomator scripts by picking app labels, showing each label's details and exporting the script."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://hennig.nu/repo/installomatormate/appcast.xml
+  blocking:
+    - nu.hennig.InstallomatorMate
+  app: InstallomatorMate.app
+uninstall:
+  quit:
+    - nu.hennig.InstallomatorMate
+  remove:
+    - /Applications/InstallomatorMate.app
+  remove_user_data:
+    - ~/Library/Caches/nu.hennig.InstallomatorMate
+    - ~/Library/HTTPStorages/nu.hennig.InstallomatorMate
+    - ~/Library/Preferences/nu.hennig.InstallomatorMate.plist
+    - ~/Library/Saved Application State/nu.hennig.InstallomatorMate.savedState
+aliases: []
+sources:
+  installomator: installomatormate

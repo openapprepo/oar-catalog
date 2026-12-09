@@ -1,0 +1,28 @@
+id: huddly
+name: Huddly
+vendor: Huddly AS
+bundle_id: com.electron.huddly
+team_id: J659R47HZT
+homepage: https://huddly.com/
+description: "Companion app for Huddly conference room cameras that adjusts framing, colour and PTZ settings, shows connection diagnostics and installs camera firmware updates."
+category: utilities
+install:
+  format: dmg
+  download: https://app.huddly.com/download/latest/osx
+  version_from: download
+  blocking:
+    - com.electron.huddly
+  app: Huddly.app
+uninstall:
+  quit:
+    - com.electron.huddly
+  remove:
+    - /Applications/Huddly.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.huddly
+    - ~/Library/HTTPStorages/com.electron.huddly
+    - ~/Library/Preferences/com.electron.huddly.plist
+    - ~/Library/Saved Application State/com.electron.huddly.savedState
+aliases: []
+sources:
+  installomator: huddly

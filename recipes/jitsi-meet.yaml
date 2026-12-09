@@ -1,0 +1,31 @@
+id: jitsi-meet
+name: Jitsi Meet
+vendor: 8x8, Inc.
+bundle_id: org.jitsi.jitsi-meet
+team_id: FC967L3QRG
+homepage: https://github.com/jitsi/jitsi-meet-electron/
+description: "Desktop client for joining Jitsi Meet video calls on any Jitsi server, with screen sharing, remote control and an always-on-top window."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jitsi/jitsi-meet-electron
+    asset: jitsi-meet.dmg
+  blocking:
+    - org.jitsi.jitsi-meet
+  self_updates: true
+  app: Jitsi Meet.app
+uninstall:
+  quit:
+    - org.jitsi.jitsi-meet
+  remove:
+    - /Applications/Jitsi Meet.app
+  remove_user_data:
+    - ~/Library/Application Support/Jitsi Meet
+    - ~/Library/Logs/Jitsi Meet
+    - ~/Library/Preferences/org.jitsi.jitsi-meet.plist
+aliases: []
+sources:
+  installomator: jitsimeet
+  homebrew: jitsi-meet

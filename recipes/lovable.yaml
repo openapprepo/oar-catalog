@@ -1,0 +1,28 @@
+id: lovable
+name: Lovable
+vendor: Lovable Labs Incorporated
+bundle_id: dev.lovable.build
+team_id: SWJU3R2URD
+homepage: https://lovable.dev/
+description: "Desktop app for Lovable, an AI service that builds web apps from chat prompts, adding project tabs and access to local MCP servers on the Mac."
+category: development
+install:
+  format: dmg
+  download: https://downloads.lovable.dev/desktop/latest/mac
+  version_from: download
+  blocking:
+    - dev.lovable.build
+  app: Lovable.app
+uninstall:
+  quit:
+    - dev.lovable.build
+  remove:
+    - /Applications/Lovable.app
+  remove_user_data:
+    - ~/Library/Caches/dev.lovable.build
+    - ~/Library/HTTPStorages/dev.lovable.build
+    - ~/Library/Preferences/dev.lovable.build.plist
+    - ~/Library/Saved Application State/dev.lovable.build.savedState
+aliases: []
+sources:
+  installomator: lovable

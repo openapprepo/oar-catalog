@@ -1,0 +1,33 @@
+id: hex-fiend
+name: Hex Fiend
+vendor: Kevin Wojniak
+bundle_id: com.ridiculousfish.HexFiend
+team_id: QK92QP33YN
+homepage: https://hexfiend.com/
+description: "Open-source hex editor that opens very large binary files without loading them fully, with insert, delete and file comparison."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: hexfiend/HexFiend
+    asset: Hex_Fiend_*.dmg
+  blocking:
+    - com.ridiculousfish.HexFiend
+  self_updates: true
+  app: Hex Fiend.app
+uninstall:
+  quit:
+    - com.ridiculousfish.HexFiend
+  remove:
+    - /Applications/Hex Fiend.app
+  remove_user_data:
+    - ~/Library/Application Support/com.ridiculousfish.HexFiend
+    - ~/Library/Caches/com.ridiculousfish.HexFiend
+    - ~/Library/Cookies/com.ridiculousfish.HexFiend.binarycookies
+    - ~/Library/Preferences/com.ridiculousfish.HexFiend.plist
+    - ~/Library/Saved Application State/com.ridiculousfish.HexFiend.savedState
+aliases: []
+sources:
+  installomator: hexfiend
+  homebrew: hex-fiend

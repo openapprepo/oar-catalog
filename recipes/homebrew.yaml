@@ -1,0 +1,31 @@
+id: homebrew
+name: Homebrew
+vendor: Patrick Linnane
+bundle_id: sh.brew.app
+team_id: 927JGANW46
+homepage: https://github.com/Homebrew/BrewUI
+description: "Official graphical front end for the Homebrew package manager, letting Mac users browse, install and update packages without Terminal."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Homebrew/BrewUI
+    asset: Homebrew-*.zip
+  blocking:
+    - sh.brew.app
+  app: Homebrew.app
+uninstall:
+  quit:
+    - sh.brew.app
+  remove:
+    - /Applications/Homebrew.app
+  remove_user_data:
+    - ~/Library/Application Support/sh.brew.app
+    - ~/Library/Caches/sh.brew.app
+    - ~/Library/HTTPStorages/sh.brew.app
+    - ~/Library/Preferences/sh.brew.app.plist
+aliases: []
+sources:
+  installomator: homebrew
+  homebrew: homebrew-app

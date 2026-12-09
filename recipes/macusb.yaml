@@ -1,0 +1,32 @@
+id: macusb
+name: macUSB
+vendor: Krystian Pierz
+bundle_id: com.kruszoneq.macUSB
+team_id: 27NC66L8P2
+homepage: https://www.macusb.app/
+description: "Creates bootable USB drives from macOS, Windows and Linux images and can download official macOS installers from Apple."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Kruszoneq/macUSB
+    asset: macUSB.*.dmg
+  blocking:
+    - com.kruszoneq.macUSB
+  app: macUSB.app
+uninstall:
+  quit:
+    - com.kruszoneq.macUSB
+  remove:
+    - /Applications/macUSB.app
+  remove_user_data:
+    - ~/Library/Application Support/com.kruszoneq.macUSB
+    - ~/Library/Application Support/macUSB
+    - ~/Library/Caches/com.kruszoneq.macUSB
+    - ~/Library/Preferences/com.kruszoneq.macUSB.plist
+    - ~/Library/Saved Application State/com.kruszoneq.macusb.savedState
+aliases: []
+sources:
+  installomator: macusb
+  homebrew: macusb

@@ -1,0 +1,30 @@
+id: itsycal
+name: Itsycal
+vendor: Sanjay Madan
+bundle_id: com.mowglii.ItsycalApp
+team_id: HFT3T55WND
+homepage: https://www.mowglii.com/itsycal/
+description: "Small menu bar calendar that shows and creates Calendar events and Reminders, with optional week numbers and a custom clock."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://s3.amazonaws.com/itsycal/itsycal.xml
+  blocking:
+    - com.mowglii.ItsycalApp
+  self_updates: true
+  app: Itsycal.app
+uninstall:
+  quit:
+    - com.mowglii.ItsycalApp
+  remove:
+    - /Applications/Itsycal.app
+  remove_user_data:
+    - ~/Library/Application Support/com.mowglii.ItsycalApp
+    - ~/Library/HTTPStorages/com.mowglii.ItsycalApp
+    - ~/Library/Preferences/com.mowglii.ItsycalApp.plist
+aliases: []
+sources:
+  installomator: itsycal
+  homebrew: itsycal

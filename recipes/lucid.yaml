@@ -1,0 +1,32 @@
+id: lucid
+name: Lucid
+vendor: LucidLink Corp.
+bundle_id: com.lucidlink
+team_id: Y4KMJPU2B4
+homepage: https://lucidlink.com/
+description: "LucidLink client that mounts a shared cloud filespace as a local drive and streams large media or design files on demand instead of syncing them."
+category: productivity
+install:
+  format: pkg
+  download: https://www.lucidlink.com/download/latest/osx/stable
+  version_from:
+    type: extract
+  blocking:
+    - com.lucidlink
+uninstall:
+  quit:
+    - com.lucidlink
+  remove:
+    - /Applications/Lucid.app
+  launchd:
+    - com.lucidlink.lucidfs.Mounter.Helper
+  pkgutil:
+    - com.lucidlink
+  remove_user_data:
+    - ~/Library/Caches/com.lucidlink
+    - ~/Library/HTTPStorages/com.lucidlink
+    - ~/Library/Preferences/com.lucidlink.plist
+    - ~/Library/Saved Application State/com.lucidlink.savedState
+aliases: []
+sources:
+  installomator: lucidlink

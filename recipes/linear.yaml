@@ -1,0 +1,32 @@
+id: linear
+name: Linear
+vendor: Linear Orbit, Inc.
+bundle_id: com.linear
+team_id: 7VZ2S3V9RV
+homepage: https://linear.app/
+description: "Desktop client for Linear, an issue tracker where product teams plan roadmaps, track issues and follow work through to release."
+category: productivity
+install:
+  format: dmg
+  download: https://releases.linear.app/mac
+  version_from:
+    type: extract
+  blocking:
+    - com.linear
+  self_updates: true
+  app: Linear.app
+uninstall:
+  quit:
+    - com.linear
+  remove:
+    - /Applications/Linear.app
+  remove_user_data:
+    - ~/Library/Application Support/Linear
+    - ~/Library/Caches/com.linear
+    - ~/Library/Caches/com.linear.ShipIt
+    - ~/Library/Preferences/com.linear.plist
+    - ~/Library/Saved Application State/com.linear.savedState
+aliases: []
+sources:
+  installomator: linear
+  homebrew: linear

@@ -1,0 +1,37 @@
+id: keepingyouawake
+name: KeepingYouAwake
+vendor: Marcel Dierkes
+bundle_id: info.marcel-dierkes.KeepingYouAwake
+team_id: 5KESHV9W85
+homepage: https://keepingyouawake.app/
+description: "Menu bar toggle that keeps a Mac from sleeping, indefinitely or for a chosen time, and can stop when the battery runs low."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: newmarcel/KeepingYouAwake
+    asset: KeepingYouAwake-*.zip
+  blocking:
+    - info.marcel-dierkes.KeepingYouAwake
+  self_updates: true
+  app: KeepingYouAwake.app
+uninstall:
+  quit:
+    - info.marcel-dierkes.KeepingYouAwake
+  remove:
+    - /Applications/KeepingYouAwake.app
+  remove_user_data:
+    - ~/Library/Application Scripts/info.marcel-dierkes.KeepingYouAwake
+    - ~/Library/Application Scripts/info.marcel-dierkes.KeepingYouAwake.Launcher
+    - ~/Library/Application Support/info.marcel-dierkes.KeepingYouAwake
+    - ~/Library/Caches/info.marcel-dierkes.KeepingYouAwake
+    - ~/Library/Containers/info.marcel-dierkes.KeepingYouAwake
+    - ~/Library/Containers/info.marcel-dierkes.KeepingYouAwake.Launcher
+    - ~/Library/Cookies/info.marcel-dierkes.KeepingYouAwake.binarycookies
+    - ~/Library/Preferences/info.marcel-dierkes.KeepingYouAwake.plist
+    - ~/Library/Saved Application State/info.marcel-dierkes.KeepingYouAwake.savedState
+aliases: []
+sources:
+  installomator: keepingyouawake
+  homebrew: keepingyouawake

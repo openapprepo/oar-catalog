@@ -1,0 +1,68 @@
+{
+  "id": "logi-tune",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.15.96",
+    "at": "2026-12-09T09:39:28Z",
+    "source_sha256": "f0eb6e414ef589d09e6685501494c6b8ea259fbeb2999bc851f1c3e97dab45b1",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.logitech.logitune",
+    "team_id": "QED4VVPZWA",
+    "designated_requirement": "identifier \"com.logitech.logitune\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QED4VVPZWA",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.logitech.LogiRightSight",
+      "bundle_id": "com.logitech.logitune",
+      "program": "/Applications/Logi Tune.app/Contents/Frameworks/LogiRightSight.app/Contents/MacOS/LogiRightSight",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.logitech.logitune.crashpad",
+      "bundle_id": "com.logitech.logitune",
+      "program": "/Applications/Logi Tune.app/Contents/MacOS/LogiTuneCrashpadHandler",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.logitech.logitune.updater",
+      "bundle_id": "com.logitech.logitune",
+      "program": "/Applications/Logi Tune.app/Contents/MacOS/LogiTuneUpdater",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.logitech.logitune.agent",
+      "bundle_id": "com.logitech.logitune",
+      "program": "/Applications/Logi Tune.app/Contents/MacOS/LogiTuneAgent",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.logitech.logitune.launcher",
+      "bundle_id": "com.logitech.logitune",
+      "program": "/Applications/Logi Tune.app/Contents/MacOS/LogiTune",
+      "team_id": "QED4VVPZWA"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
