@@ -1,0 +1,32 @@
+id: airstats
+name: AirStats
+vendor: Byren Cheema
+bundle_id: com.airstat.AirStats
+team_id: L77LA4GLFN
+homepage: https://airstats.app/
+description: "Open-source menu bar monitor showing CPU, memory, GPU, network, disk, battery and temperature readings, with per-core detail and threshold alerts."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: byrencheema/airstats
+    asset: AirStats.dmg
+  blocking:
+    - com.airstat.AirStats
+  self_updates: true
+  app: AirStats.app
+uninstall:
+  quit:
+    - com.airstat.AirStats
+  remove:
+    - /Applications/AirStats.app
+  remove_user_data:
+    - ~/Library/Application Support/AirStats
+    - ~/Library/Caches/com.airstat.AirStats
+    - ~/Library/HTTPStorages/com.airstat.AirStats
+    - ~/Library/Preferences/com.airstat.AirStats.plist
+aliases: []
+sources:
+  installomator: airstats
+  homebrew: airstats

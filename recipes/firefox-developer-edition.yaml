@@ -1,0 +1,28 @@
+id: firefox-developer-edition
+name: Firefox Developer Edition
+vendor: Mozilla Corporation
+bundle_id: org.mozilla.firefoxdeveloperedition
+team_id: 43AQ936H96
+homepage: https://www.mozilla.org/firefox/developer/
+description: "Separate Firefox build for web developers with newer developer tools, its own profile, remote debugging switched on and tools for CSS grid, fonts and JavaScript debugging."
+category: browsers
+install:
+  format: dmg
+  download: https://download.mozilla.org/?product=firefox-devedition-latest-ssl&os=osx&lang=en-US
+  version_from:
+    type: extract
+  blocking:
+    - org.mozilla.firefoxdeveloperedition
+  self_updates: true
+  app: Firefox Developer Edition.app
+uninstall:
+  quit:
+    - org.mozilla.firefoxdeveloperedition
+  remove:
+    - /Applications/Firefox Developer Edition.app
+  remove_user_data:
+    - ~/Library/Preferences/org.mozilla.firefoxdeveloperedition.plist
+aliases: []
+sources:
+  installomator: firefoxdeveloperedition
+  homebrew: firefox@developer-edition

@@ -1,0 +1,34 @@
+id: altserver
+name: AltServer
+vendor: Yvette Testut
+bundle_id: com.rileytestut.AltServer
+team_id: 6XVY5G3U44
+homepage: https://altstore.io/
+description: "Mac companion that installs and refreshes the AltStore sideloading store on an iPhone or iPad."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://altstore.io/altserver/sparkle-macos.xml
+  blocking:
+    - com.rileytestut.AltServer
+  self_updates: true
+  app: AltServer.app
+uninstall:
+  quit:
+    - com.rileytestut.AltServer
+  remove:
+    - /Applications/AltServer.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.rileytestut.AltServer-LaunchAtLoginHelper
+    - ~/Library/Application Support/com.rileytestut.AltServer
+    - ~/Library/Caches/com.rileytestut.AltServer
+    - ~/Library/Containers/com.rileytestut.AltServer-LaunchAtLoginHelper
+    - ~/Library/Cookies/com.rileytestut.AltServer.binarycookies
+    - ~/Library/HTTPStorages/com.rileytestut.AltServer
+    - ~/Library/Preferences/com.rileytestut.AltServer.plist
+aliases: []
+sources:
+  installomator: altserver
+  homebrew: altserver

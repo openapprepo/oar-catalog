@@ -1,0 +1,35 @@
+id: catoclient
+name: CatoClient
+vendor: Cato Networks Ltd
+bundle_id: com.catonetworks.mac.CatoClient
+team_id: CKGSB8CH43
+homepage: https://catonetworks.com/
+description: "Cato Networks endpoint app that connects a Mac to the Cato SASE cloud for zero-trust access to company resources, with device posture checks."
+category: security
+install:
+  format: pkg
+  download: https://clientdownload.catonetworks.com/public/clients/CatoClient.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.catonetworks.mac.CatoClient
+uninstall:
+  quit:
+    - com.catonetworks.mac.CatoClient
+  remove:
+    - /Applications/CatoClient.app
+  launchd:
+    - com.catonetworks.mac.CatoClient.helper
+    - com.catonetworks.mac.CoreService
+    - com.catonetworks.mac.dem-app
+    - com.catonetworks.mac.UserAgent
+  pkgutil:
+    - com.catonetworks.pkg.CatoClient
+  remove_user_data:
+    - ~/Library/Caches/com.catonetworks.mac.CatoClient
+    - ~/Library/HTTPStorages/com.catonetworks.mac.CatoClient
+    - ~/Library/Preferences/com.catonetworks.mac.CatoClient.plist
+    - ~/Library/Saved Application State/com.catonetworks.mac.CatoClient.savedState
+aliases: []
+sources:
+  installomator: catoclient

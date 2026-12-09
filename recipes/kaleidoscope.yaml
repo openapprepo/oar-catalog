@@ -1,0 +1,35 @@
+id: kaleidoscope
+name: Kaleidoscope
+vendor: Leitmotif GmbH
+bundle_id: app.kaleidoscope.v4
+team_id: 4G35KLFD64
+homepage: https://kaleidoscope.app/
+description: "Compares and merges text, images and folders side by side, with Git integration, file history and three-way conflict resolution."
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.kaleidoscope.app/v7/prod/appcast
+  blocking:
+    - app.kaleidoscope.v4
+  self_updates: true
+  app: Kaleidoscope.app
+uninstall:
+  quit:
+    - app.kaleidoscope.v4
+  remove:
+    - /Applications/Kaleidoscope.app
+  pkgutil:
+    - app.kaleidoscope.uninstall_ksdiff
+  remove_user_data:
+    - ~/Library/Application Support/com.blackpixel.kaleidoscope
+    - ~/Library/Application Support/Kaleidoscope
+    - ~/Library/Caches/com.blackpixel.kaleidoscope
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.blackpixel.kaleidoscope
+    - ~/Library/Preferences/com.blackpixel.kaleidoscope.plist
+    - ~/Library/Saved Application State/com.blackpixel.kaleidoscope.savedState
+aliases: []
+sources:
+  installomator: kaleidoscope
+  homebrew: kaleidoscope

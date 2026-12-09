@@ -1,0 +1,74 @@
+{
+  "id": "catoclient",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.3.1",
+    "at": "2026-12-09T12:03:12Z",
+    "source_sha256": "14db2d1e825d7e68df5aaf0c8899b840bc694130fc5549ba6000f8ca0c329116",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.catonetworks.mac.CatoClient",
+    "team_id": "CKGSB8CH43",
+    "designated_requirement": "anchor apple generic and identifier \"com.catonetworks.mac.CatoClient\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKGSB8CH43)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.catonetworks.mac.CatoClient.CatoClientSysExtension",
+      "team_id": "CKGSB8CH43",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.catonetworks.mac.CatoClient.CatoDNSRelaySysExtension",
+      "team_id": "CKGSB8CH43",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.catonetworks.mac.CatoClient.ProtectionSysExtension",
+      "team_id": "CKGSB8CH43",
+      "types": [
+        "endpoint_security"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.catonetworks.mac.CatoClient.helper",
+      "program": "/Library/Application Support/CatoNetworks/com.catonetworks.mac.CatoClient.helper.app/Contents/MacOS/com.catonetworks.mac.CatoClient.helper",
+      "team_id": "CKGSB8CH43"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.catonetworks.mac.CoreService",
+      "program": "/Library/Application Support/CatoNetworks/com.catonetworks.mac.CoreService.app/Contents/MacOS/com.catonetworks.mac.CoreService",
+      "team_id": "CKGSB8CH43"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.catonetworks.mac.dem-app",
+      "program": "/Library/Application Support/CatoNetworks/DemService.app/Contents/MacOS/DemService",
+      "team_id": "CKGSB8CH43"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.catonetworks.mac.UserAgent",
+      "program": "/Library/Application Support/CatoNetworks/CatoNetworksUserAgent.app/Contents/MacOS/CatoNetworksUserAgent",
+      "team_id": "CKGSB8CH43"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

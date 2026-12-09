@@ -1,0 +1,31 @@
+id: microsoft-powerpoint
+name: Microsoft PowerPoint
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.Powerpoint
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-US/microsoft-365/powerpoint
+description: "Presentation software for building slide decks with text, images, charts, video and animations, and presenting them with speaker notes."
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.autoupdate2
+  self_updates: true
+  download: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_PowerPoint_16.115.26112915_Installer.pkg
+uninstall:
+  quit:
+    - com.microsoft.Powerpoint
+  remove:
+    - /Applications/Microsoft PowerPoint.app
+  pkgutil:
+    - com.microsoft.package.Microsoft_PowerPoint.app
+  remove_user_data:
+    - ~/Library/Preferences/com.microsoft.Powerpoint.plist
+    - ~/Library/Saved Application State/com.microsoft.Powerpoint.savedState
+aliases: []
+sources:
+  installomator: microsoftpowerpoint
+  homebrew: microsoft-powerpoint
