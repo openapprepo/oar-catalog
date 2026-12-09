@@ -1,6 +1,6 @@
 # Catalog keys
 
-`catalog-keys.json` holds the **public** keys that the published catalog is signed with (`oar.catalog-keys.v1`: one ECDSA P-256 key and one ML-DSA-65 key, both required). A reader trusts `catalog.json`, `recipes.json` and `versions.json` only when both signatures in the `.sig` file next to them are valid for these keys. `npm run check-signature` does that check on `dist/`, and CI runs it before anything is published.
+`catalog-keys.json` holds the **public** keys that the published catalog is signed with (`oar.catalog-keys.v1`: one ECDSA P-256 key and one ML-DSA-65 key, both required). A reader trusts `catalog.json`, `recipes.json` and `versions.json` only when both signatures in the `.sig` file next to them are valid for these keys. `npm run check-signature` does that check on `dist/`, and CI runs it before anything is published. How any other program checks the published files, step by step and with OpenSSL, is in [Checking a published file yourself](../README.md#checking-a-published-file-yourself).
 
 ## This is a temporary development key (beta)
 

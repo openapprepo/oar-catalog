@@ -295,6 +295,89 @@ Apart from that page, Pages serves only these files. An icon carries no signatur
 
 **Readers.** Always fetch a file together with its `.sig` and check the signature against public keys you already have: the `catalog-keys.json` in a release is there for convenience and proves nothing by itself. A reader that refuses a sequence lower than the last one it accepted can switch from the branch to the release without losing anything: the first release carries a sequence at least as high as the last commit on the branch.
 
+### Checking a published file yourself
+
+Any program may read the published files. This is how to check them, in any language. Do it on every fetch, before the file is parsed or used; when a check fails, keep the last file that passed.
+
+**What is signed.** Each of these files has a detached signature at the same URL plus `.sig`:
+
+| File | Where | Signed with |
+| --- | --- | --- |
+| `catalog.json` | the latest catalog release | the catalog key |
+| `recipes.json` | the latest catalog release | the catalog key |
+| `versions.json` | `cdn.openapprepo.com` | the catalog key, for now (see [below](#when-the-keys-change)) |
+| `icons-manifest.json` | each `icons-YYYYMMDD` release | the catalog key |
+
+Icons and `changes.json` are not signed: an icon is checked against the size and SHA-256 that the signed `catalog.json` names, and `changes.json` is for people only.
+
+**The keys you trust.** Take the public keys from [`keys/catalog-keys.json`](keys/catalog-keys.json) in this repository and build them into your program, or keep them where only an administrator can change them. Never trust a key because it was fetched next to the files: the `catalog-keys.json` in a release proves nothing by itself. The keys file is `oar.catalog-keys.v1`: per key a `kid`, an `alg` and a `public_key_pem` (SubjectPublicKeyInfo, PEM).
+
+**The signature file** is `oar.signature.v1`:
+
+```json
+{
+  "schema": "oar.signature.v1",
+  "signatures": [
+    { "alg": "ecdsa-p256-sha256", "kid": "catalog-oar-dev-ec-20261207", "sig": "<base64>" },
+    { "alg": "ml-dsa-65", "kid": "catalog-oar-dev-mldsa-20261207", "sig": "<base64>" }
+  ]
+}
+```
+
+Accept it only when all of this holds:
+
+1. It is JSON with exactly the fields `schema` and `signatures`, and `schema` is `oar.signature.v1`.
+2. `signatures` has exactly two entries, one `ecdsa-p256-sha256` and one `ml-dsa-65`, each with exactly `alg`, `kid` and `sig`.
+3. Each `kid` is a key you trust, with the same `alg`.
+4. **Both** signatures are valid over the exact bytes of the file as fetched. Do not parse and re-serialise the JSON first, and do not strip whitespace or a trailing newline:
+   - `ecdsa-p256-sha256`: ECDSA on P-256 over the SHA-256 of the bytes; `sig` is the base64 of the DER (ASN.1) signature.
+   - `ml-dsa-65`: ML-DSA-65 (FIPS 204), the pure variant (not HashML-DSA) with an empty context, over the bytes themselves; `sig` is the base64 of the 3309-byte signature.
+
+One valid signature is not enough: the pair is what keeps a file trustworthy when one of the two algorithms is broken, ECDSA by a quantum computer or ML-DSA by a flaw found later.
+
+**Then the content.** A valid signature says the file is one this project published, not that it is the newest one or the kind you expect:
+
+- `schema` is the one you expect (`oar.catalog.v1`, `oar.recipes.v1`, `oar.versions.v1` or `oar.icons-manifest.v1`), so a validly signed file of one kind is never taken for another.
+- `catalog` is `oar`.
+- `catalog.json`, `recipes.json` and `versions.json`: `sequence` is not lower than that of the last file of the same kind you accepted. `catalog.json` and `recipes.json` share a sequence; `versions.json` has its own, which is the same or higher.
+- `catalog.json` and `recipes.json`: `expires_at` has not passed.
+- `versions.json` has no expiry. Use an entry only for an `id` and a link that the `recipes.json` you trust allows, and only when your own HEAD request of its `download` shows the same size and Last-Modified.
+- Refuse a `recipes.json` above 10 MB and a `versions.json` above 2 MB before you check anything else.
+
+**Try it with OpenSSL.** OpenSSL 3.5 or later knows ML-DSA (the LibreSSL that comes with macOS does not). In an empty directory, fetch the files and the public keys:
+
+```bash
+curl -fsSL -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json.sig -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json.sig -O https://cdn.openapprepo.com/versions.json -O https://cdn.openapprepo.com/versions.json.sig -O https://raw.githubusercontent.com/openapprepo/oar-catalog/main/keys/catalog-keys.json
+```
+
+```bash
+jq -r '.keys[] | select(.alg == "ecdsa-p256-sha256") | .public_key_pem' catalog-keys.json > ec.pem && jq -r '.keys[] | select(.alg == "ml-dsa-65") | .public_key_pem' catalog-keys.json > mldsa.pem
+```
+
+```bash
+for f in catalog.json recipes.json versions.json; do
+  jq -r '.signatures[] | select(.alg == "ecdsa-p256-sha256") | .sig' "$f.sig" | base64 -d > "$f.ec.sig"
+  jq -r '.signatures[] | select(.alg == "ml-dsa-65") | .sig' "$f.sig" | base64 -d > "$f.mldsa.sig"
+  openssl dgst -sha256 -verify ec.pem -signature "$f.ec.sig" "$f" &&
+    openssl pkeyutl -verify -pubin -inkey mldsa.pem -rawin -in "$f" -sigfile "$f.mldsa.sig" ||
+    echo "$f: NOT VALID"
+done
+```
+
+Each file should give `Verified OK` and `Signature Verified Successfully`. This only checks the two signatures, not the key IDs, the envelope or the content as above. A keys file fetched from `main` is fine for a try, not for a program.
+
+**Or with this repository's own check.** Put `catalog.json`, `recipes.json`, `versions.json` and their `.sig` files in one directory and run, in a clone after `npm ci`:
+
+```bash
+node tools/check-signature.ts <that-directory> keys/catalog-keys.json
+```
+
+It does the full signature check of each file, as CI does before publishing, and checks the content of `versions.json` against the `recipes.json` next to it. It does not check the sequence or the expiry, because it does not know what you accepted before. `node tools/icon-release.ts verify <dir>` does the same for a downloaded icon release.
+
+#### When the keys change
+
+The key is a development key now and will move to Google Cloud KMS (see [`keys/README.md`](keys/README.md)). Then `keys/catalog-keys.json` gets new public keys, and `versions.json` gets a key of its own, so its signature will name another `kid` than that of `catalog.json` and `recipes.json`. A program with the keys built in needs the new ones before files signed with them are published; one that meets a `kid` it does not know must refuse the file and keep its last good copy. Watch this repository for that change.
+
 ### Signing by hand
 
 To try signing on your own machine, make a throw-away key. Keep the key directory outside this repository:
