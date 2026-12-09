@@ -1,0 +1,34 @@
+id: elka-x
+name: Elka-X
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.elkax
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Virtual instrument for music producers that recreates the early-1980s Italian ELKA Synthex analog synthesizer, adding more voices, an arpeggiator, a sequencer and effects."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/elka-x-macos-installer?file=Elka-X-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.elkax
+uninstall:
+  quit:
+    - com.cherryaudio.elkax
+  remove:
+    - /Applications/Elka-X.app
+  pkgutil:
+    - com.cherryaudio.pkg.Elka-XPackage-AAX
+    - com.cherryaudio.pkg.Elka-XPackage-VST
+    - com.cherryaudio.pkg.Elka-XPackage-StandAlone
+    - com.cherryaudio.pkg.Elka-XPackage-VST3
+    - com.cherryaudio.pkg.Elka-XPackage-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.elkax
+    - ~/Library/HTTPStorages/com.cherryaudio.elkax
+    - ~/Library/Preferences/com.cherryaudio.elkax.plist
+    - ~/Library/Saved Application State/com.cherryaudio.elkax.savedState
+aliases: []
+sources:
+  installomator: cherryaudioelkax

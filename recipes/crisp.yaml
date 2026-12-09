@@ -1,0 +1,33 @@
+id: crisp
+name: Crisp
+vendor: Didrik Salve Galteland
+bundle_id: com.crisp.app
+team_id: HQHWD6JXX7
+homepage: https://crispmac.app/
+description: "Free, open-source menu bar tool for external monitors that enables sharp HiDPI scaling and hardware brightness control over DDC."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: didriksg/Crisp
+    asset: Crisp.dmg
+  blocking:
+    - com.crisp.app
+  self_updates: true
+  app: Crisp.app
+uninstall:
+  quit:
+    - com.crisp.app
+  remove:
+    - /Applications/Crisp.app
+  remove_user_data:
+    - ~/Library/Application Support/Crisp
+    - ~/Library/Caches/com.crisp.app
+    - ~/Library/Caches/com.crisp.app.sparkle
+    - ~/Library/HTTPStorages/com.crisp.app
+    - ~/Library/Preferences/com.crisp.app.plist
+aliases: []
+sources:
+  installomator: crisp
+  homebrew: crisp

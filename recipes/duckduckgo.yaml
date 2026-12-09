@@ -1,0 +1,35 @@
+id: duckduckgo
+name: DuckDuckGo
+vendor: Duck Duck Go, Inc.
+bundle_id: com.duckduckgo.macos.browser
+team_id: HKE973VLUW
+homepage: https://duckduckgo.com/
+description: "Privacy-focused web browser that blocks trackers, ads and cookie pop-ups and can wipe tabs and history in one click."
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://staticcdn.duckduckgo.com/macos-desktop-browser/appcast2.xml
+  blocking:
+    - com.duckduckgo.macos.browser
+  self_updates: true
+  app: DuckDuckGo.app
+uninstall:
+  quit:
+    - com.duckduckgo.macos.browser
+  remove:
+    - /Applications/DuckDuckGo.app
+  remove_user_data:
+    - ~/Library/Application Support/com.duckduckgo.macos.browser
+    - ~/Library/Application Support/DuckDuckGo
+    - ~/Library/Caches/com.duckduckgo.macos.browser
+    - ~/Library/Containers/com.duckduckgo.macos.browser
+    - ~/Library/HTTPStorages/com.duckduckgo.macos.browser
+    - ~/Library/Preferences/com.duckduckgo.macos.browser.plist
+    - ~/Library/Saved Application State/com.duckduckgo.macos.browser.savedState
+    - ~/Library/WebKit/com.duckduckgo.macos.browser
+aliases: []
+sources:
+  installomator: duckduckgo
+  homebrew: duckduckgo

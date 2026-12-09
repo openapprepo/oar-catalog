@@ -1,0 +1,29 @@
+id: cortex-code
+name: Cortex Code
+vendor: Snowflake Computing INC.
+bundle_id: com.snowflake.coco
+team_id: W4NT6CRQ7U
+homepage: https://snowflakecomputing.com/
+description: "Snowflake desktop app, also called CoCo Desktop, with an AI agent, file editor, terminal and notebooks for building data work on Snowflake."
+category: development
+install:
+  format: dmg
+  download: https://sfc-repo.snowflakecomputing.com/coco-desktop/downloads/latest/Cortex-Code-darwin-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.snowflake.coco
+  app: Cortex Code.app
+uninstall:
+  quit:
+    - com.snowflake.coco
+  remove:
+    - /Applications/Cortex Code.app
+  remove_user_data:
+    - ~/Library/Caches/com.snowflake.coco
+    - ~/Library/HTTPStorages/com.snowflake.coco
+    - ~/Library/Preferences/com.snowflake.coco.plist
+    - ~/Library/Saved Application State/com.snowflake.coco.savedState
+aliases: []
+sources:
+  installomator: cortexcode

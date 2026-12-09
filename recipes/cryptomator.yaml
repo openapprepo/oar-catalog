@@ -1,0 +1,30 @@
+id: cryptomator
+name: Cryptomator
+vendor: Skymatic GmbH
+bundle_id: org.cryptomator
+team_id: YZQJQUHA3L
+homepage: https://cryptomator.org/
+description: "Open-source tool that encrypts files and file names in a password-protected vault before they sync to cloud storage."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: cryptomator/cryptomator
+    asset: Cryptomator-*-arm64.dmg
+  blocking:
+    - org.cryptomator
+  app: Cryptomator.app
+uninstall:
+  quit:
+    - org.cryptomator
+  remove:
+    - /Applications/Cryptomator.app
+  remove_user_data:
+    - ~/Library/Application Support/Cryptomator
+    - ~/Library/Logs/Cryptomator
+    - ~/Library/Preferences/org.cryptomator.plist
+aliases: []
+sources:
+  installomator: cryptomator
+  homebrew: cryptomator

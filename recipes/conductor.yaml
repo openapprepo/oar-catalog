@@ -1,0 +1,32 @@
+id: conductor
+name: Conductor
+vendor: Charlie Holtz
+bundle_id: com.conductor.app
+team_id: 27XN666UJ7
+homepage: https://conductor.build/
+description: "Mac app for running several coding agents side by side, each in its own isolated workspace, and reviewing and merging their changes."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.conductor.app
+  self_updates: true
+  app: Conductor.app
+  download: https://cdn.crabnebula.app/download/melty/conductor/latest/platform/dmg-aarch64
+uninstall:
+  quit:
+    - com.conductor.app
+  remove:
+    - /Applications/Conductor.app
+  remove_user_data:
+    - ~/Library/Application Support/com.conductor.app
+    - ~/Library/Caches/com.conductor.app
+    - ~/Library/Logs/com.conductor.app
+    - ~/Library/Preferences/com.conductor.app.plist
+    - ~/Library/WebKit/com.conductor.app
+aliases: []
+sources:
+  installomator: conductor
+  homebrew: conductor

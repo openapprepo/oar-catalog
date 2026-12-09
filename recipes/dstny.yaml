@@ -1,0 +1,30 @@
+id: dstny
+name: Dstny
+vendor: Mitel Communications AB
+bundle_id: com.telepo.softphone
+team_id: 5RLWBLKGL2
+homepage: https://dstny.se/
+description: "Dstny softphone for Mac that lets employees of Dstny business telephony customers make calls, send texts and join video meetings from their computer."
+category: communication
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://soft.dstny.se/dstny_mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.telepo.softphone
+  app: Dstny.app
+uninstall:
+  quit:
+    - com.telepo.softphone
+  remove:
+    - /Applications/Dstny.app
+  remove_user_data:
+    - ~/Library/Caches/com.telepo.softphone
+    - ~/Library/HTTPStorages/com.telepo.softphone
+    - ~/Library/Preferences/com.telepo.softphone.plist
+    - ~/Library/Saved Application State/com.telepo.softphone.savedState
+aliases: []
+sources:
+  installomator: dstny

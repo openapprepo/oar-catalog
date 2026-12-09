@@ -1,0 +1,60 @@
+{
+  "id": "daylite",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.48.0",
+    "at": "2026-12-09T12:07:50Z",
+    "source_sha256": "02a31dda5c5958737bbec2b91133b26238535a86e796e5f6e532507cfce90722",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.marketcircle.daylite",
+    "team_id": "GR26KTJYTV",
+    "designated_requirement": "anchor apple generic and identifier \"com.marketcircle.daylite\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GR26KTJYTV)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Daylite Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.marketcircle.Daylite-Helper",
+      "team_id": "GR26KTJYTV",
+      "designated_requirement": "anchor apple generic and identifier \"com.marketcircle.Daylite-Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GR26KTJYTV)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/Daylite Mail Assistant Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.marketcircle.Daylite-Mail-Assistant-Helper",
+      "team_id": "GR26KTJYTV",
+      "designated_requirement": "anchor apple generic and identifier \"com.marketcircle.Daylite-Mail-Assistant-Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GR26KTJYTV)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.marketcircle.Daylite-Helper",
+      "bundle_id": "com.marketcircle.Daylite-Helper",
+      "program": "Contents/Library/LoginItems/Daylite Helper.app",
+      "team_id": "GR26KTJYTV",
+      "found_in": "app"
+    },
+    {
+      "kind": "login_item",
+      "label": "com.marketcircle.Daylite-Mail-Assistant-Helper",
+      "bundle_id": "com.marketcircle.Daylite-Mail-Assistant-Helper",
+      "program": "Contents/Library/LoginItems/Daylite Mail Assistant Helper.app",
+      "team_id": "GR26KTJYTV",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

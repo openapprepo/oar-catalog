@@ -1,0 +1,36 @@
+id: clop
+name: Clop
+vendor: THE LOW-TECH GUYS SRL
+bundle_id: com.lowtechguys.Clop
+team_id: RDDXV84A73
+homepage: https://lowtechguys.com/clop/
+description: "Shrinks and converts images, videos, PDFs and audio on the Mac, automatically for copied images and new recordings or via drag and drop."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://files.lowtechguys.com/clop/appcast.xml
+  blocking:
+    - com.lowtechguys.Clop
+  self_updates: true
+  app: Clop.app
+uninstall:
+  quit:
+    - com.lowtechguys.Clop
+  remove:
+    - /Applications/Clop.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.lowtechguys.Clop
+    - ~/Library/Application Scripts/com.lowtechguys.Clop.FinderOptimiser
+    - ~/Library/Application Support/Clop
+    - ~/Library/Caches/Clop
+    - ~/Library/Caches/com.lowtechguys.Clop
+    - ~/Library/Containers/com.lowtechguys.Clop.FinderOptimiser
+    - ~/Library/HTTPStorages/com.lowtechguys.Clop
+    - ~/Library/HTTPStorages/com.lowtechguys.Clop.binarycookies
+    - ~/Library/Preferences/com.lowtechguys.Clop.plist
+aliases: []
+sources:
+  installomator: clop
+  homebrew: clop

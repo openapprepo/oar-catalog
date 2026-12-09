@@ -1,0 +1,29 @@
+id: deskpad
+name: DeskPad
+vendor: Bastian Andelefski
+bundle_id: com.stengo.DeskPad
+team_id: TYPC962S4N
+homepage: https://github.com/Stengo/DeskPad
+description: "Open-source virtual display shown in a window, so you can share one tidy screen during calls instead of your real monitor."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Stengo/DeskPad
+    asset: DeskPad.app.zip
+  blocking:
+    - com.stengo.DeskPad
+  app: DeskPad.app
+uninstall:
+  quit:
+    - com.stengo.DeskPad
+  remove:
+    - /Applications/DeskPad.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.stengo.DeskPad
+    - ~/Library/Containers/com.stengo.DeskPad
+aliases: []
+sources:
+  installomator: deskpad
+  homebrew: deskpad

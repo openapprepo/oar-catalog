@@ -1,0 +1,29 @@
+id: daylite
+name: Daylite
+vendor: Marketcircle Inc
+bundle_id: com.marketcircle.daylite
+team_id: GR26KTJYTV
+homepage: https://marketcircle.com/
+description: "Mac-only CRM for small businesses that keeps contacts, sales pipelines, projects, tasks, email and calendar together, with offline editing."
+category: productivity
+install:
+  format: zip
+  download: https://www.marketcircle.com/downloads/latest-daylite
+  version_from:
+    type: extract
+  blocking:
+    - com.marketcircle.daylite
+  app: Daylite.app
+uninstall:
+  quit:
+    - com.marketcircle.daylite
+  remove:
+    - /Applications/Daylite.app
+  remove_user_data:
+    - ~/Library/Caches/com.marketcircle.daylite
+    - ~/Library/HTTPStorages/com.marketcircle.daylite
+    - ~/Library/Preferences/com.marketcircle.daylite.plist
+    - ~/Library/Saved Application State/com.marketcircle.daylite.savedState
+aliases: []
+sources:
+  installomator: daylite

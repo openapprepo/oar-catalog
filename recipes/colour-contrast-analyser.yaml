@@ -1,0 +1,29 @@
+id: colour-contrast-analyser
+name: Colour Contrast Analyser
+vendor: The Paciello Group, LLC
+bundle_id: com.electron.cca
+team_id: 34RS4UC3M6
+homepage: https://www.tpgi.com/color-contrast-checker/
+description: "Checks the contrast between text and background colors against WCAG rules, with an eyedropper that samples any color on screen, for accessibility work."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ThePacielloGroup/CCAe
+    asset: CCA-*.dmg
+  blocking:
+    - com.electron.cca
+  app: Colour Contrast Analyser.app
+uninstall:
+  quit:
+    - com.electron.cca
+  remove:
+    - /Applications/Colour Contrast Analyser.app
+  remove_user_data:
+    - ~/Library/Preferences/com.electron.cca.plist
+    - ~/Library/Saved Application State/com.electron.cca.savedState
+aliases: []
+sources:
+  installomator: colourcontrastanalyser
+  homebrew: colour-contrast-analyser

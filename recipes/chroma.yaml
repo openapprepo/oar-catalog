@@ -1,0 +1,34 @@
+id: chroma
+name: Chroma
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.chroma
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio plug-in and standalone app, made with Rhodes, that recreates the 1982 Rhodes Chroma polyphonic analog synthesizer and its Expander."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/chroma-macos-installer?file=Chroma-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.chroma
+uninstall:
+  quit:
+    - com.cherryaudio.chroma
+  remove:
+    - /Applications/Chroma.app
+  pkgutil:
+    - com.cherryaudio.pkg.ChromaPackage-AAX
+    - com.cherryaudio.pkg.ChromaPackage-VST
+    - com.cherryaudio.pkg.ChromaPackage-StandAlone
+    - com.cherryaudio.pkg.ChromaPackage-VST3
+    - com.cherryaudio.pkg.ChromaPackage-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.chroma
+    - ~/Library/HTTPStorages/com.cherryaudio.chroma
+    - ~/Library/Preferences/com.cherryaudio.chroma.plist
+    - ~/Library/Saved Application State/com.cherryaudio.chroma.savedState
+aliases: []
+sources:
+  installomator: cherryaudiochroma

@@ -1,0 +1,30 @@
+id: depnotify
+name: DEPNotify
+vendor: Orchard & Grove Inc.
+bundle_id: menu.nomad.DEPNotify
+team_id: VRPY9KHGX6
+homepage: https://jamfconnect.com/
+description: "Admin tool that shows users a full-screen progress window with status messages while a newly enrolled Mac is being set up by scripts or MDM."
+category: utilities
+install:
+  format: pkg
+  download: https://files.jamfconnect.com/DEPNotify.pkg
+  version_from:
+    type: extract
+  blocking:
+    - menu.nomad.DEPNotify
+uninstall:
+  quit:
+    - menu.nomad.DEPNotify
+  remove:
+    - /Applications/Utilities/DEPNotify.app
+  pkgutil:
+    - menu.nomad.depnotify
+  remove_user_data:
+    - ~/Library/Caches/menu.nomad.DEPNotify
+    - ~/Library/HTTPStorages/menu.nomad.DEPNotify
+    - ~/Library/Preferences/menu.nomad.DEPNotify.plist
+    - ~/Library/Saved Application State/menu.nomad.DEPNotify.savedState
+aliases: []
+sources:
+  installomator: depnotify

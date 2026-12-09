@@ -1,0 +1,34 @@
+id: deezer
+name: Deezer
+vendor: DEEZER SA
+bundle_id: com.deezer.deezer-desktop
+team_id: 7QLUP2K45C
+homepage: https://www.deezer.com/download
+description: "Desktop client for the Deezer music streaming service, with keyboard media controls and offline tracks for paid subscribers."
+category: media
+install:
+  format: dmg
+  download: https://www.deezer.com/desktop/download?platform=darwin&architecture=x64&platformVersion=9999
+  version_from:
+    type: extract
+  blocking:
+    - com.deezer.deezer-desktop
+  self_updates: true
+  app: Deezer.app
+uninstall:
+  quit:
+    - com.deezer.deezer-desktop
+  remove:
+    - /Applications/Deezer.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/deezer-desktop-updater
+    - ~/Library/Application Support/Deezer
+    - ~/Library/Application Support/deezer-desktop
+    - ~/Library/Logs/Deezer
+    - ~/Library/Logs/deezer-desktop
+    - ~/Library/Preferences/com.deezer.deezer-desktop.plist
+    - ~/Library/Saved Application State/com.deezer.deezer-desktop.savedState
+aliases: []
+sources:
+  installomator: deezer
+  homebrew: deezer

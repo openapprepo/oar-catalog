@@ -1,0 +1,34 @@
+id: cr-78
+name: CR-78
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.cr-78
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio drum machine plug-in and standalone app that models the sounds and patterns of the 1978 CompuRhythm CR-78 using synthesis rather than samples."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/cr-78-macos-installer?file=CR-78-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.cr-78
+uninstall:
+  quit:
+    - com.cherryaudio.cr-78
+  remove:
+    - /Applications/CR-78.app
+  pkgutil:
+    - com.cherryaudio.pkg.CR-78Package-AU
+    - com.cherryaudio.pkg.CR-78Package-StandAlone
+    - com.cherryaudio.pkg.CR-78Package-VST
+    - com.cherryaudio.pkg.CR-78Package-VST3
+    - com.cherryaudio.pkg.CR-78Package-AAX
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.cr-78
+    - ~/Library/HTTPStorages/com.cherryaudio.cr-78
+    - ~/Library/Preferences/com.cherryaudio.cr-78.plist
+    - ~/Library/Saved Application State/com.cherryaudio.cr-78.savedState
+aliases: []
+sources:
+  installomator: cherryaudiocr78

@@ -1,0 +1,32 @@
+id: detectx-swift
+name: DetectX Swift
+vendor: Philip Stokes
+bundle_id: com.sqwarq.DetectX-Swift
+team_id: MAJ5XBJSG3
+homepage: https://sqwarq.com/detectx/
+description: "On-demand scanner that searches a Mac for malware, adware, keyloggers and unwanted apps, and helps troubleshoot system problems."
+category: security
+install:
+  format: zip
+  download: https://s3.amazonaws.com/sqwarq.com/PublicZips/DetectX_Swift.app.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.sqwarq.DetectX-Swift
+  self_updates: true
+  app: DetectX Swift.app
+uninstall:
+  quit:
+    - com.sqwarq.DetectX-Swift
+  remove:
+    - /Applications/DetectX Swift.app
+  remove_user_data:
+    - ~/Library/Application Support/com.sqwarq.DetectX-Swift
+    - ~/Library/Application Support/DetectX Swift
+    - ~/Library/Caches/com.sqwarq.DetectX-Swift
+    - ~/Library/LaunchAgents/com.sqwarq.DetectX-Swift.observer.plist
+    - ~/Library/Preferences/com.sqwarq.DetectX-Swift.plist
+aliases: []
+sources:
+  installomator: detectxswift
+  homebrew: detectx-swift

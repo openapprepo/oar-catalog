@@ -1,0 +1,29 @@
+id: cloudtalk-phone
+name: CloudTalk Phone
+vendor: CloudTalk s.r.o.
+bundle_id: com.cloudtalk-phone.app
+team_id: 7SQQD5UJAM
+homepage: https://cloudtalk.io/
+description: "Desktop softphone for CloudTalk, a cloud call-center service, letting sales and support agents make and take business calls from a Mac."
+category: communication
+install:
+  format: dmg
+  download: https://www.cloudtalk.io/download/mac
+  version_from:
+    type: extract
+  blocking:
+    - com.cloudtalk-phone.app
+  app: CloudTalk Phone.app
+uninstall:
+  quit:
+    - com.cloudtalk-phone.app
+  remove:
+    - /Applications/CloudTalk Phone.app
+  remove_user_data:
+    - ~/Library/Caches/com.cloudtalk-phone.app
+    - ~/Library/HTTPStorages/com.cloudtalk-phone.app
+    - ~/Library/Preferences/com.cloudtalk-phone.app.plist
+    - ~/Library/Saved Application State/com.cloudtalk-phone.app.savedState
+aliases: []
+sources:
+  installomator: cloudtalk

@@ -1,0 +1,31 @@
+id: dbgate
+name: DbGate
+vendor: Jan Prochazka
+bundle_id: org.dbgate
+team_id: 79WVL87KXQ
+homepage: https://dbgate.org/
+description: "Database client for querying, editing data and exploring schemas across SQL and NoSQL engines such as PostgreSQL, MySQL and MongoDB."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: dbgate/dbgate
+    asset: dbgate-*-mac_universal.dmg
+  blocking:
+    - org.dbgate
+  app: DbGate.app
+uninstall:
+  quit:
+    - org.dbgate
+  remove:
+    - /Applications/DbGate.app
+  remove_user_data:
+    - ~/Library/Application Support/dbgate
+    - ~/Library/Logs/dbgate
+    - ~/Library/Preferences/org.dbgate.plist
+    - ~/Library/Saved Application State/org.dbgate.savedState
+aliases: []
+sources:
+  installomator: dbgate
+  homebrew: dbgate

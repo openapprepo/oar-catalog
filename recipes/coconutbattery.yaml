@@ -1,0 +1,35 @@
+id: coconutbattery
+name: coconutBattery
+vendor: Christoph Sinai
+bundle_id: com.coconut-flavour.coconutBattery
+team_id: R5SC3K86L5
+homepage: https://www.coconut-flavour.com/coconutbattery/
+description: "Shows the health, charge cycles and capacity of the battery in your Mac, iPhone or iPad, with history in the paid edition."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://coconut-flavour.com/updates/coconutBattery_4.xml
+  blocking:
+    - com.coconut-flavour.coconutBattery-Menu
+  self_updates: true
+  app: coconutBattery.app
+uninstall:
+  quit:
+    - com.coconut-flavour.coconutBattery-Menu
+  remove:
+    - /Applications/coconutBattery.app
+  launchd:
+    - com.coconut-flavour.coconutBattery-Menu
+  remove_user_data:
+    - ~/Library/Application Scripts/R5SC3K86L5.com.coconut-flavour.coconutBattery
+    - ~/Library/Application Support/coconutBattery
+    - ~/Library/Preferences/com.coconut-flavour.coconutBattery-Menu.plist
+    - ~/Library/Preferences/com.coconut-flavour.coconutBattery.plist
+    - ~/Library/Saved Application State/com.coconut-flavour.coconutBattery.savedState
+    - ~/Library/WebKit/com.coconut-flavour.coconutBattery
+aliases: []
+sources:
+  installomator: coconutbattery
+  homebrew: coconutbattery

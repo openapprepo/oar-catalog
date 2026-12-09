@@ -1,0 +1,34 @@
+id: dco-106
+name: DCO-106
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.dco106
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio polyphonic synthesizer plug-in and standalone app modelled on the Roland Juno-106, with added delay, reverb and MPE support."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/dco-106-macos-installer?file=DCO-106-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.dco106
+uninstall:
+  quit:
+    - com.cherryaudio.dco106
+  remove:
+    - /Applications/DCO-106.app
+  pkgutil:
+    - com.cherryaudio.pkg.DCO106Package-VST3
+    - com.cherryaudio.pkg.DCO106Package-StandAlone
+    - com.cherryaudio.pkg.DCO106Package-VST
+    - com.cherryaudio.pkg.DCO106Package-AAX
+    - com.cherryaudio.pkg.DCO106Package-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.dco106
+    - ~/Library/HTTPStorages/com.cherryaudio.dco106
+    - ~/Library/Preferences/com.cherryaudio.dco106.plist
+    - ~/Library/Saved Application State/com.cherryaudio.dco106.savedState
+aliases: []
+sources:
+  installomator: cherryaudiodco106

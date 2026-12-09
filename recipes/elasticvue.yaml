@@ -1,0 +1,35 @@
+id: elasticvue
+name: elasticvue
+vendor: Carsten König
+bundle_id: com.elasticvue.app
+team_id: 9L4YGY6JVY
+homepage: https://elasticvue.com/
+description: "Graphical client for Elasticsearch clusters to manage indices and aliases, view nodes and shards, browse and edit documents and run queries."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: cars10/elasticvue
+    asset: elasticvue_*_aarch64.dmg
+  blocking:
+    - com.elasticvue.app
+  self_updates: true
+  app: elasticvue.app
+uninstall:
+  quit:
+    - com.elasticvue.app
+  remove:
+    - /Applications/elasticvue.app
+  remove_user_data:
+    - ~/Library/Application Support/com.elasticvue.app
+    - ~/Library/Caches/com.elasticvue.app
+    - ~/Library/Caches/elasticvue
+    - ~/Library/Preferences/elasticvue.plist
+    - ~/Library/Saved Application State/com.elasticvue.app.savedState
+    - ~/Library/WebKit/com.elasticvue.app
+    - ~/Library/WebKit/elasticvue
+aliases: []
+sources:
+  installomator: elasticvue
+  homebrew: elasticvue

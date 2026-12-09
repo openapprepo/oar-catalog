@@ -1,0 +1,29 @@
+id: crystalfetch
+name: CrystalFetch
+vendor: Turing Software, LLC
+bundle_id: llc.turing.CrystalFetch
+team_id: WDNLXAD4W8
+homepage: https://github.com/TuringSoftware/CrystalFetch
+description: "Builds a Windows 11 installer ISO on the Mac from UUP Dump data, for use in UTM or other virtual machines."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: TuringSoftware/CrystalFetch
+    asset: CrystalFetch.dmg
+  blocking:
+    - llc.turing.CrystalFetch
+  app: CrystalFetch.app
+uninstall:
+  quit:
+    - llc.turing.CrystalFetch
+  remove:
+    - /Applications/CrystalFetch.app
+  remove_user_data:
+    - ~/Library/Application Scripts/llc.turing.CrystalFetch
+    - ~/Library/Containers/llc.turing.CrystalFetch
+aliases: []
+sources:
+  installomator: crystalfetch
+  homebrew: crystalfetch

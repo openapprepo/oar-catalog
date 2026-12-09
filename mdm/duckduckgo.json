@@ -1,0 +1,63 @@
+{
+  "id": "duckduckgo",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.220.0",
+    "at": "2026-12-09T08:26:26Z",
+    "source_sha256": "d8191dd5e3afdf3af4ffc752c2e42da332a0a1bbc10104878764de1f1d544c46",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.duckduckgo.macos.browser",
+    "team_id": "HKE973VLUW",
+    "designated_requirement": "anchor apple generic and identifier \"com.duckduckgo.macos.browser\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HKE973VLUW)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/DuckDuckGo Personal Information Removal.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.duckduckgo.macos.DBP.backgroundAgent",
+      "team_id": "HKE973VLUW",
+      "designated_requirement": "anchor apple generic and identifier \"com.duckduckgo.macos.DBP.backgroundAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HKE973VLUW)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/DuckDuckGo VPN.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.duckduckgo.macos.vpn",
+      "team_id": "HKE973VLUW",
+      "designated_requirement": "anchor apple generic and identifier \"com.duckduckgo.macos.vpn\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HKE973VLUW)"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.duckduckgo.macos.DBP.backgroundAgent",
+      "bundle_id": "com.duckduckgo.macos.DBP.backgroundAgent",
+      "program": "Contents/Library/LoginItems/DuckDuckGo Personal Information Removal.app",
+      "team_id": "HKE973VLUW",
+      "found_in": "app"
+    },
+    {
+      "kind": "login_item",
+      "label": "com.duckduckgo.macos.vpn",
+      "bundle_id": "com.duckduckgo.macos.vpn",
+      "program": "Contents/Library/LoginItems/DuckDuckGo VPN.app",
+      "team_id": "HKE973VLUW",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

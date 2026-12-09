@@ -1,0 +1,33 @@
+id: dockside
+name: Dockside
+vendor: Prajwal Deviprasad Shetty
+bundle_id: com.hachipoo.Dockside
+team_id: 8T2DC9NRXS
+homepage: https://hachipoo.com/dockside-app
+description: "Keeps files, folders, links and text on a shelf next to the Dock, with drop zones that run shortcuts or scripts on dropped items."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: PrajwalSD/Dockside
+    asset: Dockside.dmg
+  blocking:
+    - com.hachipoo.Dockside
+  self_updates: true
+  app: Dockside.app
+uninstall:
+  quit:
+    - com.hachipoo.Dockside
+  remove:
+    - /Applications/Dockside.app
+  remove_user_data:
+    - ~/Library/Application Scripts/8T2DC9NRXS.group.com.hachipoo.Dockside
+    - ~/Library/Caches/com.hachipoo.Dockside
+    - ~/Library/Group Containers/8T2DC9NRXS.group.com.hachipoo.Dockside
+    - ~/Library/HTTPStorages/com.hachipoo.Dockside
+    - ~/Library/Preferences/com.hachipoo.Dockside.plist
+aliases: []
+sources:
+  installomator: dockside
+  homebrew: dockside

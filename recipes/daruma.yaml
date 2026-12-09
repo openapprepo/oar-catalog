@@ -1,0 +1,32 @@
+id: daruma
+name: Daruma
+vendor: Johannes Jakob
+bundle_id: app.kadomaru.daruma
+team_id: TRLMQKJQ97
+homepage: https://kadomaru.app/daruma/
+description: "Goal tracker based on the Japanese Daruma doll: fill in one eye when you start a goal, the other when it is done, then burn finished goals."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://delivery.kadomaru.app/daruma/appcast.xml
+  blocking:
+    - app.kadomaru.daruma
+  self_updates: true
+  app: Daruma.app
+uninstall:
+  quit:
+    - app.kadomaru.daruma
+  remove:
+    - /Applications/Daruma.app
+  remove_user_data:
+    - ~/Library/Application Support/Daruma
+    - ~/Library/Caches/app.kadomaru.daruma
+    - ~/Library/HTTPStorages/app.kadomaru.daruma
+    - ~/Library/Preferences/app.kadomaru.daruma.plist
+    - ~/Library/WebKit/app.kadomaru.daruma
+aliases: []
+sources:
+  installomator: daruma
+  homebrew: daruma
