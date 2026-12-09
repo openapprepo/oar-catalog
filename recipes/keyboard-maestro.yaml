@@ -1,0 +1,35 @@
+id: keyboard-maestro
+name: Keyboard Maestro
+vendor: Stairways Software Pty Ltd
+bundle_id: com.stairways.keyboardmaestro.editor
+team_id: QMHRBA4LGH
+homepage: https://www.keyboardmaestro.com/main/
+description: "Automates Mac tasks with macros that control apps, edit text and fill in forms, started by hotkeys, schedules or other triggers."
+category: productivity
+install:
+  format: zip
+  download: https://download.keyboardmaestro.com/
+  version_from:
+    type: extract
+  blocking:
+    - com.stairways.keyboardmaestro.editor
+  self_updates: true
+  app: Keyboard Maestro.app
+uninstall:
+  quit:
+    - com.stairways.keyboardmaestro.editor
+  remove:
+    - /Applications/Keyboard Maestro.app
+  remove_user_data:
+    - ~/Library/Application Support/Keyboard Maestro
+    - ~/Library/Caches/com.stairways.keyboardmaestro.editor
+    - ~/Library/Caches/com.stairways.keyboardmaestro.engine
+    - ~/Library/Logs/Keyboard Maestro
+    - ~/Library/Preferences/com.stairways.keyboardmaestro.editor.plist
+    - ~/Library/Preferences/com.stairways.keyboardmaestro.engine.plist
+    - ~/Library/Preferences/com.stairways.keyboardmaestro.plist
+    - ~/Library/Saved Application State/com.stairways.keyboardmaestro.editor.savedState
+aliases: []
+sources:
+  installomator: keyboardmaestro
+  homebrew: keyboard-maestro

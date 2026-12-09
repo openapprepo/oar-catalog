@@ -1,0 +1,30 @@
+id: hot
+name: Hot
+vendor: Jean-David Gadina
+bundle_id: com.xs-labs.Hot
+team_id: 326Y53CJMD
+homepage: https://github.com/macmade/Hot
+description: "Menu bar utility that displays CPU temperature and thermal throttling or thermal pressure on Intel and Apple silicon Macs."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: macmade/Hot
+    asset: Hot.zip
+  blocking:
+    - com.xs-labs.Hot
+  self_updates: true
+  app: Hot.app
+uninstall:
+  quit:
+    - com.xs-labs.Hot
+  remove:
+    - /Applications/Hot.app
+  remove_user_data:
+    - ~/Library/Caches/com.xs-labs.Hot
+    - ~/Library/Preferences/com.xs-labs.Hot.plist
+aliases: []
+sources:
+  installomator: hot
+  homebrew: hot

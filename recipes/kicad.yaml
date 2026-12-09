@@ -1,0 +1,30 @@
+id: kicad
+name: KiCad
+vendor: KiCad Services Corporation
+bundle_id: org.kicad.kicad
+team_id: 9FQDHNY6U2
+homepage: https://kicad.org/
+description: "Free, open-source electronics design suite for drawing schematics, simulating circuits and laying out printed circuit boards, with a 3D board viewer."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: KiCad/kicad-source-mirror
+    asset: kicad-unified-universal-*.dmg
+  blocking:
+    - org.kicad.kicad
+  app: KiCad/KiCad.app
+uninstall:
+  quit:
+    - org.kicad.kicad
+  remove:
+    - /Applications/KiCad/KiCad.app
+  remove_user_data:
+    - ~/Library/Application Support/kicad
+    - ~/Library/Caches/KiCad
+    - ~/Library/Preferences/kicad
+aliases: []
+sources:
+  installomator: kicad
+  homebrew: kicad

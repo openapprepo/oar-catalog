@@ -1,0 +1,35 @@
+id: lastpass
+name: LastPass
+vendor: Marvasol, Inc DBA LastPass
+bundle_id: com.lastpass.lastpassmacdesktop
+team_id: N24REP3BMN
+homepage: https://www.lastpass.com/
+description: "Password manager that stores logins in an encrypted vault, fills them in, generates new passwords and shares them with others."
+category: security
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.cloud.lastpass.com/mac/AppCast.xml
+  blocking:
+    - com.lastpass.lastpassmacdesktop
+  self_updates: true
+  app: LastPass.app
+uninstall:
+  quit:
+    - com.lastpass.lastpassmacdesktop
+  remove:
+    - /Applications/LastPass.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.lastpass.lastpassmacdesktop.safariext
+    - ~/Library/Application Support/com.lastpass.lastpassmacdesktop
+    - ~/Library/Caches/com.lastpass.lastpassmacdesktop
+    - ~/Library/Containers/com.lastpass.LastPass
+    - ~/Library/Containers/com.lastpass.lastpassmacdesktop.safariext
+    - ~/Library/Cookies/com.lastpass.lastpassmacdesktop.binarycookies
+    - ~/Library/Preferences/com.lastpass.lastpassmacdesktop.plist
+    - ~/Library/WebKit/com.lastpass.lastpassmacdesktop
+aliases: []
+sources:
+  installomator: lastpass
+  homebrew: lastpass

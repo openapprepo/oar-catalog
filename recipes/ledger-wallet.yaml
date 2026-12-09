@@ -1,0 +1,32 @@
+id: ledger-wallet
+name: Ledger Wallet
+vendor: Ledger SAS
+bundle_id: com.ledger.live
+team_id: X6LFS5BQKN
+homepage: https://shop.ledger.com/pages/ledger-wallet
+description: "Desktop companion for Ledger hardware devices to view crypto balances across blockchains and send or receive assets, approving each transaction on the device."
+category: other
+install:
+  format: dmg
+  download: https://download.live.ledger.com/latest/mac?c=1
+  version_from:
+    type: extract
+  blocking:
+    - com.ledger.live
+    - com.ledger.live.helper
+  self_updates: true
+  app: Ledger Wallet.app
+uninstall:
+  quit:
+    - com.ledger.live
+    - com.ledger.live.helper
+  remove:
+    - /Applications/Ledger Wallet.app
+  remove_user_data:
+    - ~/Library/Application Support/Ledger Wallet
+    - ~/Library/Preferences/com.ledger.live.plist
+    - ~/Library/Saved Application State/com.ledger.live.savedState
+aliases: []
+sources:
+  installomator: ledgerwallet
+  homebrew: ledger-wallet

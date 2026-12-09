@@ -1,0 +1,40 @@
+{
+  "id": "macusb",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6",
+    "at": "2026-12-09T08:01:17Z",
+    "source_sha256": "2e48bc5d316d859aa74429f471501726e7dccb4ffcb4e3ab1e36d6fa7defe254",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.kruszoneq.macUSB",
+    "team_id": "27NC66L8P2",
+    "designated_requirement": "anchor apple generic and identifier \"com.kruszoneq.macUSB\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"27NC66L8P2\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/Helpers/macUSBHelper",
+      "identifier_type": "path",
+      "identifier": "com.kruszoneq.macusb.helper",
+      "team_id": "27NC66L8P2",
+      "designated_requirement": "anchor apple generic and identifier \"com.kruszoneq.macusb.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"27NC66L8P2\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.kruszoneq.macusb.helper",
+      "bundle_id": "com.kruszoneq.macUSB",
+      "program": "Contents/Library/Helpers/macUSBHelper",
+      "team_id": "27NC66L8P2"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

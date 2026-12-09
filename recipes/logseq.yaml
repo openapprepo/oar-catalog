@@ -1,0 +1,31 @@
+id: logseq
+name: Logseq
+vendor: Logseq Inc.
+bundle_id: com.logseq.logseq
+team_id: K378MFWK59
+homepage: https://github.com/logseq/logseq
+description: "Open-source, local-first outliner for notes and knowledge in Markdown or Org-mode, with linked pages, tasks and PDF annotation."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: logseq/logseq
+    asset: Logseq-darwin-arm64-*.dmg
+  blocking:
+    - com.logseq.logseq
+  self_updates: true
+  app: Logseq.app
+uninstall:
+  quit:
+    - com.logseq.logseq
+  remove:
+    - /Applications/Logseq.app
+  remove_user_data:
+    - ~/Library/Application Support/Logseq
+    - ~/Library/Logs/Logseq
+    - ~/Library/Saved Application State/com.electron.logseq.savedState
+aliases: []
+sources:
+  installomator: logseq
+  homebrew: logseq

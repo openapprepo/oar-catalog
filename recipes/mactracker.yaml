@@ -1,0 +1,31 @@
+id: mactracker
+name: Mactracker
+vendor: Ian Page
+bundle_id: com.mactrackerapp.Mactracker
+team_id: 63TP32R3AB
+homepage: https://mactracker.ca/
+description: "Reference guide to Apple hardware listing specs, prices, supported OS versions and benchmark scores for Macs, iPhones, iPads and other devices."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://update.mactracker.ca/appcast-b.xml
+  blocking:
+    - com.mactrackerapp.Mactracker
+  self_updates: true
+  app: Mactracker.app
+uninstall:
+  quit:
+    - com.mactrackerapp.Mactracker
+  remove:
+    - /Applications/Mactracker.app
+  remove_user_data:
+    - ~/Library/Application Support/com.mactrackerapp.Mactracker
+    - ~/Library/Caches/com.mactrackerapp.Mactracker
+    - ~/Library/Preferences/com.mactrackerapp.Mactracker.plist
+    - ~/Library/Saved Application State/com.mactrackerapp.Mactracker.savedState
+aliases: []
+sources:
+  installomator: mactracker
+  homebrew: mactracker

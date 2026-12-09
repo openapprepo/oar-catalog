@@ -1,0 +1,54 @@
+{
+  "id": "mace",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2.4",
+    "at": "2026-12-09T11:20:02Z",
+    "source_sha256": "63f46c841d5134bad4b44adbf249048db09acec78ffb18c71700eb790e30a15a",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.mace.app",
+    "team_id": "7U624389H9",
+    "designated_requirement": "anchor apple generic and identifier \"com.mace.app\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7U624389H9\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.mace.helper",
+      "identifier_type": "path",
+      "identifier": "com.mace",
+      "team_id": "7U624389H9",
+      "designated_requirement": "anchor apple generic and identifier \"com.mace\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7U624389H9\")"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.mace.updater",
+      "identifier_type": "path",
+      "identifier": "com.mace",
+      "team_id": "7U624389H9",
+      "designated_requirement": "anchor apple generic and identifier \"com.mace\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7U624389H9\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.mace.helper",
+      "bundle_id": "com.mace.app",
+      "program": "Contents/Library/LaunchServices/com.mace.helper",
+      "team_id": "7U624389H9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.mace.updater",
+      "bundle_id": "com.mace.app",
+      "program": "/Library/PrivilegedHelperTools/com.mace.updater"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

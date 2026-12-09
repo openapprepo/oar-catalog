@@ -1,0 +1,30 @@
+id: ibarcoder
+name: iBarcoder
+vendor: Dmitry Kozlov
+bundle_id: com.cristallight.ibar
+team_id: JAXVB9AH9M
+homepage: https://cristallight.com/
+description: "Barcode generator and label designer that creates single or sequential codes in over 60 types, including EAN, UPC and QR, and prints them or exports them as images and vectors."
+category: productivity
+install:
+  format: dmg
+  download: https://cristallight.com/Downloads/mac/ibarcoder.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.cristallight.ibar
+  app: iBarcoder.app
+uninstall:
+  quit:
+    - com.cristallight.ibar
+  remove:
+    - /Applications/iBarcoder.app
+  remove_user_data:
+    - ~/Library/Containers/com.cristallight.ibar
+    - ~/Library/Caches/com.cristallight.ibar
+    - ~/Library/HTTPStorages/com.cristallight.ibar
+    - ~/Library/Preferences/com.cristallight.ibar.plist
+    - ~/Library/Saved Application State/com.cristallight.ibar.savedState
+aliases: []
+sources:
+  installomator: ibarcoder

@@ -1,0 +1,32 @@
+id: mace
+name: MACE
+vendor: Cody Keats
+bundle_id: com.mace.app
+team_id: 7U624389H9
+homepage: https://github.com/MACE-App/MACE
+description: "Graphical editor for the macOS Security Compliance Project that lets admins tailor baselines and build audit scripts, profiles and documentation."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MACE-App/MACE
+    asset: M.A.C.E.V*.dmg
+  blocking:
+    - com.mace.app
+  app: MACE.app
+uninstall:
+  quit:
+    - com.mace.app
+  remove:
+    - /Applications/MACE.app
+  remove_user_data:
+    - ~/Library/Application Support/MACE
+    - ~/Library/Caches/com.mace.app
+    - ~/Library/HTTPStorages/com.mace.app
+    - ~/Library/Logs/MACE
+    - ~/Library/Preferences/com.mace.app.plist
+aliases: []
+sources:
+  installomator: mace
+  homebrew: mace

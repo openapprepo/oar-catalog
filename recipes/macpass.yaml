@@ -1,0 +1,34 @@
+id: macpass
+name: MacPass
+vendor: Michael Starke
+bundle_id: com.hicknhacksoftware.MacPass
+team_id: 55SM4L4Z97
+homepage: https://macpass.github.io/
+description: "Open-source password manager for KeePass KDB and KDBX databases, with auto-type, a password generator and database merging."
+category: security
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: MacPass/MacPass
+    asset: MacPass-*.zip
+  blocking:
+    - com.hicknhacksoftware.MacPass
+  self_updates: true
+  app: MacPass.app
+uninstall:
+  quit:
+    - com.hicknhacksoftware.MacPass
+  remove:
+    - /Applications/MacPass.app
+  remove_user_data:
+    - ~/Library/Application Support/MacPass
+    - ~/Library/Caches/com.hicknhacksoftware.MacPass
+    - ~/Library/Cookies/com.hicknhacksoftware.MacPass.binarycookies
+    - ~/Library/HTTPStorages/com.hicknhacksoftware.MacPass
+    - ~/Library/Preferences/com.hicknhacksoftware.MacPass.plist
+    - ~/Library/Saved Application State/com.hicknhacksoftware.MacPass.savedState
+aliases: []
+sources:
+  installomator: macpass
+  homebrew: macpass

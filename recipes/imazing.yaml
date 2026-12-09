@@ -1,0 +1,40 @@
+id: imazing
+name: iMazing
+vendor: DigiDNA SARL
+bundle_id: com.DigiDNA.iMazing3Mac
+team_id: J5PR93692Y
+homepage: https://imazing.com/
+description: "Backs up, browses and transfers data between iPhone or iPad and a Mac, including photos, messages, music and app files."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.imazing.com/com.DigiDNA.iMazing3Mac.xml
+  blocking:
+    - com.DigiDNA.iMazing3.6.7.24421Mac
+    - com.DigiDNA.iMazing3.6.7.24421Mac.Mini
+    - com.DigiDNA.iMazing3Mac
+  self_updates: true
+  app: iMazing.app
+uninstall:
+  quit:
+    - com.DigiDNA.iMazing3.6.7.24421Mac
+    - com.DigiDNA.iMazing3.6.7.24421Mac.Mini
+    - com.DigiDNA.iMazing3Mac
+  remove:
+    - /Applications/iMazing.app
+  remove_user_data:
+    - ~/Library/Application Support/iMazing Mini
+    - ~/Library/Application Support/iMazing
+    - ~/Library/Application Support/MobileSync/Backup/iMazing.Versions
+    - ~/Library/Caches/com.DigiDNA.iMazing3Mac
+    - ~/Library/Caches/com.DigiDNA.iMazing3Mac.Mini
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.DigiDNA.iMazing3Mac.Mini
+    - ~/Library/Caches/iMazing
+    - ~/Library/Preferences/com.DigiDNA.iMazing3Mac.Mini.plist
+    - ~/Library/Preferences/com.DigiDNA.iMazing3Mac.plist
+aliases: []
+sources:
+  installomator: imazing3
+  homebrew: imazing

@@ -1,0 +1,30 @@
+id: losslesscut
+name: LosslessCut
+vendor: Mikael Finstad
+bundle_id: no.mifi.losslesscut-mac
+team_id: 46F6T3M669
+homepage: https://losslesscut.app/
+description: "Trims, splits and merges video and audio files without re-encoding, and can remux, swap tracks and edit metadata quickly."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mifi/lossless-cut
+    asset: LosslessCut-mac-arm64.dmg
+  blocking:
+    - no.mifi.losslesscut-mac
+  app: LosslessCut.app
+uninstall:
+  quit:
+    - no.mifi.losslesscut-mac
+  remove:
+    - /Applications/LosslessCut.app
+  remove_user_data:
+    - ~/Library/Application Support/LosslessCut
+    - ~/Library/Logs/LosslessCut
+    - ~/Library/Preferences/no.mifi.losslesscut-mac.plist
+aliases: []
+sources:
+  installomator: losslesscut
+  homebrew: losslesscut

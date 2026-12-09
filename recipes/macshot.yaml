@@ -1,0 +1,30 @@
+id: macshot
+name: macshot
+vendor: PAOLO ARNOLFO
+bundle_id: com.sw33tlie.macshot.macshot
+team_id: J4XGH8RFS8
+homepage: https://github.com/sw33tLie/macshot
+description: "Open-source menu bar tool for screenshots and screen recordings, with annotation, automatic redaction, OCR and a capture history."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: sw33tLie/macshot
+    asset: MacShot.dmg
+  blocking:
+    - com.sw33tlie.macshot.macshot
+  self_updates: true
+  app: macshot.app
+uninstall:
+  quit:
+    - com.sw33tlie.macshot.macshot
+  remove:
+    - /Applications/macshot.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sw33tlie.macshot.macshot
+    - ~/Library/Containers/com.sw33tlie.macshot.macshot
+aliases: []
+sources:
+  installomator: macshot
+  homebrew: macshot

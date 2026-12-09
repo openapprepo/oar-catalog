@@ -1,0 +1,29 @@
+id: hype4
+name: Hype4
+vendor: Tumult Inc.
+bundle_id: com.tumult.Hype4
+team_id: 8J356DM772
+homepage: https://tumult.com/hype/
+description: "Tumult Hype 4, an app for designing animated, interactive HTML5 content such as banners and presentations with timelines and keyframes."
+category: design
+install:
+  format: dmg
+  download: https://static.tumult.com/hype/download/Hype.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.tumult.Hype4
+  self_updates: true
+  app: Hype4.app
+uninstall:
+  quit:
+    - com.tumult.Hype4
+  remove:
+    - /Applications/Hype4.app
+  remove_user_data:
+    - ~/Library/Containers/com.tumult.Hype4
+    - ~/Library/Preferences/com.tumult.Hype4.plist
+aliases: []
+sources:
+  installomator: hype
+  homebrew: hype

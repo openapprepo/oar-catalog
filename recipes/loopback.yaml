@@ -1,0 +1,33 @@
+id: loopback
+name: Loopback
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.Loopback
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/loopback/
+description: "Creates virtual audio devices that combine sound from apps and hardware inputs, so it can be routed into other software such as streaming tools."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.Loopback
+    - com.rogueamoeba.loopbackd
+  self_updates: true
+  app: Loopback.app
+  download: https://cdn.rogueamoeba.com/loopback/download/Loopback.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.Loopback
+    - com.rogueamoeba.loopbackd
+  remove:
+    - /Applications/Loopback.app
+  remove_user_data:
+    - ~/Library/Application Support/Loopback
+    - ~/Library/Caches/com.rogueamoeba.Loopback
+    - ~/Library/Saved Application State/com.rogueamoeba.Loopback.savedState
+    - ~/Library/WebKit/com.rogueamoeba.Loopback
+aliases: []
+sources:
+  installomator: rogueamoebaloopback2
+  homebrew: loopback

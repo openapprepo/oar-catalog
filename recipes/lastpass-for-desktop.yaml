@@ -1,0 +1,29 @@
+id: lastpass-for-desktop
+name: LastPass for Desktop
+vendor: LastPass US LP
+bundle_id: com.lastpass.lastpass-electron
+team_id: RNDLY9ZML8
+homepage: https://lastpass.com/
+description: "Desktop client for the LastPass password vault that stores logins, notes and cards, syncs them across devices and installs the browser extensions."
+category: security
+install:
+  format: dmg
+  download: https://download.cloud.lastpass.com/lastpass-for-desktop-macos/universal/LastPassForDesktopMac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.lastpass.lastpass-electron
+  app: LastPass for Desktop.app
+uninstall:
+  quit:
+    - com.lastpass.lastpass-electron
+  remove:
+    - /Applications/LastPass for Desktop.app
+  remove_user_data:
+    - ~/Library/Caches/com.lastpass.lastpass-electron
+    - ~/Library/HTTPStorages/com.lastpass.lastpass-electron
+    - ~/Library/Preferences/com.lastpass.lastpass-electron.plist
+    - ~/Library/Saved Application State/com.lastpass.lastpass-electron.savedState
+aliases: []
+sources:
+  installomator: lastpassdesktop

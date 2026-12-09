@@ -1,0 +1,30 @@
+id: korg-software-pass
+name: KORG Software Pass
+vendor: KORG INC.
+bundle_id: jp.co.korg.klchub
+team_id: 9H3HFX7NG2
+homepage: https://korg.com/
+description: "KORG's manager app for downloading, installing, registering and updating KORG Collection synths and other KORG software via a KORG ID."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - jp.co.korg.klchub
+  pkg: KORG_Software_Pass Installer.pkg
+  download: https://id.korg.com/redirect/korg-software-pass/mac
+uninstall:
+  quit:
+    - jp.co.korg.klchub
+  remove:
+    - /Applications/KORG/KORG Software Pass.app
+  pkgutil:
+    - jp.co.korg.pkg.korgsoftwarepass
+  remove_user_data:
+    - ~/Library/Caches/jp.co.korg.klchub
+    - ~/Library/HTTPStorages/jp.co.korg.klchub
+    - ~/Library/Preferences/jp.co.korg.klchub.plist
+    - ~/Library/Saved Application State/jp.co.korg.klchub.savedState
+aliases: []
+sources: {}

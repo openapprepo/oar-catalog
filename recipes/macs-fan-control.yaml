@@ -1,0 +1,29 @@
+id: macs-fan-control
+name: Macs Fan Control
+vendor: Ilya Parniuk
+bundle_id: com.crystalidea.macsfancontrol
+team_id: ACC5R6RH47
+homepage: https://crystalidea.com/macs-fan-control
+description: "Monitors Mac temperature sensors and fan speeds and lets you set fixed or sensor-based fan speeds."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: crystalidea/macs-fan-control
+    asset: macsfancontrol.zip
+  blocking:
+    - com.crystalidea.macsfancontrol
+  self_updates: true
+  app: Macs Fan Control.app
+uninstall:
+  quit:
+    - com.crystalidea.macsfancontrol
+  remove:
+    - /Applications/Macs Fan Control.app
+  remove_user_data:
+    - ~/Library/Preferences/com.crystalidea.macsfancontrol.plist
+aliases: []
+sources:
+  installomator: macsfancontrol
+  homebrew: macs-fan-control

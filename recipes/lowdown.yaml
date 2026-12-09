@@ -1,0 +1,34 @@
+id: lowdown
+name: Lowdown
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.lowdown
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio software instrument modelled on a 1970s two-oscillator bass pedal synthesizer, usable as a plug-in or standalone app."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/lowdown-macos-installer?file=Lowdown-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.lowdown
+uninstall:
+  quit:
+    - com.cherryaudio.lowdown
+  remove:
+    - /Applications/Lowdown.app
+  pkgutil:
+    - com.cherryaudio.pkg.LowdownPackage-AU
+    - com.cherryaudio.pkg.LowdownPackage-VST
+    - com.cherryaudio.pkg.LowdownPackage-AAX
+    - com.cherryaudio.pkg.LowdownPackage-StandAlone
+    - com.cherryaudio.pkg.LowdownPackage-VST3
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.lowdown
+    - ~/Library/HTTPStorages/com.cherryaudio.lowdown
+    - ~/Library/Preferences/com.cherryaudio.lowdown.plist
+    - ~/Library/Saved Application State/com.cherryaudio.lowdown.savedState
+aliases: []
+sources:
+  installomator: cherryaudiolowdown

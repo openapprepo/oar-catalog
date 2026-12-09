@@ -1,0 +1,33 @@
+id: homerow
+name: Homerow
+vendor: SuperUltra, Inc.
+bundle_id: com.superultra.Homerow
+team_id: XDP69BYUP9
+homepage: https://www.homerow.app/
+description: "Clicks buttons, links and other on-screen controls from the keyboard by typing short labels shown over each element."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.homerow.app/appcast.xml
+  blocking:
+    - com.superultra.Homerow
+  self_updates: true
+  app: Homerow.app
+uninstall:
+  quit:
+    - com.superultra.Homerow
+  remove:
+    - /Applications/Homerow.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.superultra.HomerowLauncher
+    - ~/Library/Application Support/com.superultra.Homerow
+    - ~/Library/Caches/com.superultra.Homerow
+    - ~/Library/HTTPStorages/com.superultra.Homerow
+    - ~/Library/Preferences/com.superultra.Homerow.plist
+    - ~/Library/Saved Application State/com.superultra.Homerow.savedState
+aliases: []
+sources:
+  installomator: homerow
+  homebrew: homerow
