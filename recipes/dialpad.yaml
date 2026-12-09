@@ -10,7 +10,9 @@ install:
   format: dmg
   download: https://download.dialpad.com/osx/arm64/Dialpad.dmg
   version_from:
-    type: extract
+    type: json
+    url: https://dialpad.com/native/minsupportedversion/darwin/arm64/?channel=stable
+    version: latest_version
   blocking:
     - com.electron.dialpad
   app: Dialpad.app

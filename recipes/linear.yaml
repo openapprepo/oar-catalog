@@ -8,9 +8,10 @@ description: "Desktop client for Linear, an issue tracker where product teams pl
 category: productivity
 install:
   format: dmg
-  download: https://releases.linear.app/mac
   version_from:
-    type: extract
+    type: electron
+    feed: https://releases.linear.app/latest-mac.yml
+    asset: "Linear-*-universal.dmg"
   blocking:
     - com.linear
   self_updates: true

@@ -8,9 +8,10 @@ description: "Desktop softphone for CloudTalk, a cloud call-center service, lett
 category: communication
 install:
   format: dmg
-  download: https://www.cloudtalk.io/download/mac
   version_from:
-    type: extract
+    type: electron
+    feed: https://cloudtalk-phone-distribution.s3.amazonaws.com/latest-mac.yml
+    asset: "CloudTalk-Phone-*-mac.dmg"
   blocking:
     - com.cloudtalk-phone.app
   app: CloudTalk Phone.app

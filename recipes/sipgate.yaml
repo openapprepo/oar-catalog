@@ -9,12 +9,13 @@ category: communication
 install:
   format: dmg
   version_from:
-    type: extract
+    type: electron
+    feed: https://desktop.download.sipgate.com/latest-mac.yml
+    asset: "sipgate-*.dmg"
   blocking:
     - com.sipgate.desktop
   self_updates: true
   app: sipgate.app
-  download: https://desktop.download.sipgate.com/sipgate.dmg
 uninstall:
   quit:
     - com.sipgate.desktop

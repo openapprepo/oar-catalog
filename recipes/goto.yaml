@@ -8,9 +8,10 @@ description: "Desktop app for GoTo Connect, GoTo Meeting and GoTo Webinar users 
 category: communication
 install:
   format: dmg
-  download: https://goto-desktop.goto.com/GoTo-arm64.dmg
   version_from:
-    type: extract
+    type: electron
+    feed: https://goto-desktop.goto.com/latest-mac.yml
+    asset: "GoTo-*-arm64.dmg"
   blocking:
     - com.logmein.goto
   app: GoTo.app
