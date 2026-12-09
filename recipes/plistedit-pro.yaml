@@ -1,0 +1,31 @@
+id: plistedit-pro
+name: PlistEdit Pro
+vendor: Fat Cat Software
+bundle_id: com.fatcatsoftware.pledpro
+team_id: 8NQ43ND65V
+homepage: https://www.fatcatsoftware.com/plisteditpro/
+description: "Editor for property list and JSON files with structured views, find and replace, a preferences browser and command-line scripting."
+category: development
+install:
+  format: zip
+  download: https://www.fatcatsoftware.com/plisteditpro/PlistEditPro.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.fatcatsoftware.pledpro
+  self_updates: true
+  app: PlistEdit Pro.app
+uninstall:
+  quit:
+    - com.fatcatsoftware.pledpro
+  remove:
+    - /Applications/PlistEdit Pro.app
+  remove_user_data:
+    - ~/Library/Application Support/com.fatcatsoftware.pledpro
+    - ~/Library/Application Support/PlistEdit Pro
+    - ~/Library/Caches/com.fatcatsoftware.pledpro
+    - ~/Library/Preferences/com.fatcatsoftware.pledpro.plist
+aliases: []
+sources:
+  installomator: plisteditpro
+  homebrew: plistedit-pro

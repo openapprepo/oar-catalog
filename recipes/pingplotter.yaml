@@ -1,0 +1,30 @@
+id: pingplotter
+name: PingPlotter
+vendor: Pingman Tools LLC
+bundle_id: com.pingman.pingplotter.mac
+team_id: JXB6F3JSYT
+homepage: https://www.pingplotter.com/
+description: "Traces the route to a host over time and graphs latency, jitter and packet loss per hop to pinpoint where a connection fails."
+category: utilities
+install:
+  format: zip
+  download: https://www.pingplotter.com/downloads/pingplotter_osx.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.pingman.pingplotter.mac
+  app: PingPlotter.app
+uninstall:
+  quit:
+    - com.pingman.pingplotter.mac
+  remove:
+    - /Applications/PingPlotter.app
+  remove_user_data:
+    - ~/Library/Application Support/PingPlotter
+    - ~/Library/Logs/PingPlotter
+    - ~/Library/Preferences/com.pingman.pingplotter.mac.plist
+    - ~/Library/Saved Application State/com.pingman.pingplotter.mac.savedState
+aliases: []
+sources:
+  installomator: pingplotter
+  homebrew: pingplotter

@@ -1,0 +1,31 @@
+id: onlyoffice
+name: ONLYOFFICE
+vendor: Ascensio System SIA
+bundle_id: asc.onlyoffice.ONLYOFFICE
+team_id: 2WH24U26GJ
+homepage: https://www.onlyoffice.com/
+description: "Free office suite for editing Word, Excel and PowerPoint files and PDFs offline or with cloud co-editing."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.onlyoffice.com/install/desktop/editors/mac/arm/onlyoffice.xml
+  blocking:
+    - asc.onlyoffice.ONLYOFFICE
+  self_updates: true
+  app: ONLYOFFICE.app
+uninstall:
+  quit:
+    - asc.onlyoffice.ONLYOFFICE
+  remove:
+    - /Applications/ONLYOFFICE.app
+  remove_user_data:
+    - ~/Library/Application Support/asc.onlyoffice.ONLYOFFICE
+    - ~/Library/HTTPStorages/asc.onlyoffice.ONLYOFFICE
+    - ~/Library/Preferences/asc.onlyoffice.editors-helper-renderer.plist
+    - ~/Library/Preferences/asc.onlyoffice.ONLYOFFICE.plist
+aliases: []
+sources:
+  installomator: onlyofficedesktop
+  homebrew: onlyoffice

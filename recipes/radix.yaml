@@ -1,0 +1,32 @@
+id: radix
+name: Radix
+vendor: BONNIE MAURENE WONGTRAKOOL
+bundle_id: com.colinkim.Radix
+team_id: 42MBX5D86L
+homepage: https://tryradix.app/
+description: "Scans disks and folders and shows space usage as an interactive sunburst or treemap, with scan comparison and a review-first cleanup list."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: colinvkim/Radix
+    asset: Radix.zip
+  blocking:
+    - com.colinkim.Radix
+  self_updates: true
+  app: Radix.app
+uninstall:
+  quit:
+    - com.colinkim.Radix
+  remove:
+    - /Applications/Radix.app
+  remove_user_data:
+    - ~/Library/Caches/com.colinkim.Radix
+    - ~/Library/HTTPStorages/com.colinkim.Radix
+    - ~/Library/Preferences/com.colinkim.Radix.plist
+    - ~/Library/Saved Application State/com.colinkim.Radix.savedState
+aliases: []
+sources:
+  installomator: radix
+  homebrew: radix

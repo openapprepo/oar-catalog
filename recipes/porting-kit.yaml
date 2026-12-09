@@ -1,0 +1,30 @@
+id: porting-kit
+name: Porting Kit
+vendor: Vitor Marques de Miranda
+bundle_id: com.paulthetall.portingkit
+team_id: 45WEPZ3433
+homepage: https://portingkit.com/
+description: "Installs Windows games and programs on a Mac inside self-contained Wine-based wrappers, using ready-made install recipes."
+category: utilities
+install:
+  format: dmg
+  download: https://www.portingkit.com/pub/portingkit/download_latest.php?format=dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.paulthetall.portingkit
+  self_updates: true
+  app: Porting Kit.app
+uninstall:
+  quit:
+    - com.paulthetall.portingkit
+  remove:
+    - /Applications/Porting Kit.app
+  remove_user_data:
+    - ~/Library/Application Support/portingkit
+    - ~/Library/Preferences/com.paulthetall.portingkit.plist
+    - ~/Library/Saved Application State/com.paulthetall.portingkit.savedState
+aliases: []
+sources:
+  installomator: portingkit
+  homebrew: porting-kit

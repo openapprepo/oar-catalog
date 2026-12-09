@@ -1,0 +1,30 @@
+id: popsql
+name: PopSQL
+vendor: Rahil Sondhi
+bundle_id: org.electron.popsql
+team_id: 4TFVQY839W
+homepage: https://popsql.com/
+description: "Shared SQL editor where data teams write queries against databases such as PostgreSQL, BigQuery or Snowflake, then chart and discuss the results."
+category: development
+install:
+  format: dmg
+  download: https://get.popsql.com/download/dmg_arm64
+  version_from:
+    type: extract
+  blocking:
+    - org.electron.popsql
+  self_updates: true
+  app: PopSQL.app
+uninstall:
+  quit:
+    - org.electron.popsql
+  remove:
+    - /Applications/PopSQL.app
+  remove_user_data:
+    - ~/Library/Application Support/PopSQL
+    - ~/Library/Preferences/org.electron.popsql.plist
+    - ~/Library/Saved Application State/org.electron.popsql.savedState
+aliases: []
+sources:
+  installomator: popsql
+  homebrew: popsql

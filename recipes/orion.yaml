@@ -1,0 +1,34 @@
+id: orion
+name: Orion
+vendor: Kagi Inc.
+bundle_id: com.kagi.kagimacOS
+team_id: TFVG979488
+homepage: https://browser.kagi.com/
+description: "WebKit-based browser from Kagi with built-in ad and tracker blocking, no telemetry, and support for Chrome and Firefox extensions."
+category: browsers
+install:
+  format: dmg
+  download: https://cdn.kagi.com/downloads/OrionInstaller.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.kagi.kagimacOS
+  self_updates: true
+  app: Orion.app
+uninstall:
+  quit:
+    - com.kagi.kagimacOS
+  remove:
+    - /Applications/Orion.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.kagi.kagimacOS.ShareExtension
+    - ~/Library/Application Support/Orion
+    - ~/Library/Caches/com.kagi.kagimacOS
+    - ~/Library/Caches/com.kagi.kagimacOS.IconService
+    - ~/Library/Containers/com.kagi.kagimacOS.ShareExtension
+    - ~/Library/Preferences/com.kagi.kagimacOS.plist
+    - ~/Library/WebKit/com.kagi.kagimacOS
+aliases: []
+sources:
+  installomator: orion
+  homebrew: orion

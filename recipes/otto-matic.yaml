@@ -1,0 +1,29 @@
+id: otto-matic
+name: Otto Matic
+vendor: Iliyas Jorio
+bundle_id: io.jor.ottomatic
+team_id: RVNL7XC27G
+homepage: https://jorio.itch.io/ottomatic
+description: "Modern port of the 2001 Pangea Software action game in which a robot rescues humans abducted by brain aliens, playable on current Macs."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jorio/OttoMatic
+    asset: OttoMatic-*-mac.dmg
+  blocking:
+    - io.jor.ottomatic
+  app: Otto Matic.app
+uninstall:
+  quit:
+    - io.jor.ottomatic
+  remove:
+    - /Applications/Otto Matic.app
+  remove_user_data:
+    - ~/Library/Preferences/OttoMatic
+    - ~/Library/Saved Application State/io.jor.ottomatic.savedState
+aliases: []
+sources:
+  installomator: ottomatic
+  homebrew: otto-matic

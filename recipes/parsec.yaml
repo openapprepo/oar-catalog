@@ -1,0 +1,31 @@
+id: parsec
+name: Parsec
+vendor: Parsec Cloud, Inc.
+bundle_id: tv.parsec.www
+team_id: Y9MY52XZDB
+homepage: https://parsec.app/
+description: "Connects to a remote computer with low-latency video streaming, for playing games together or working on a distant machine."
+category: utilities
+install:
+  format: pkg
+  download: https://builds.parsec.app/package/parsec-macos.pkg
+  version_from:
+    type: extract
+  blocking:
+    - tv.parsec.www
+  self_updates: true
+uninstall:
+  quit:
+    - tv.parsec.www
+  remove:
+    - /Applications/Parsec.app
+  pkgutil:
+    - tv.parsec.www
+  remove_user_data:
+    - ~/Library/Caches/tv.parsec.www
+    - ~/Library/HTTPStorages/tv.parsec.www
+    - ~/Library/Preferences/tv.parsec.www.plist
+aliases: []
+sources:
+  installomator: parsec
+  homebrew: parsec

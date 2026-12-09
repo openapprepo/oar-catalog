@@ -1,0 +1,29 @@
+id: quickbooks-online
+name: QuickBooks Online
+vendor: Intuit Inc.
+bundle_id: com.electron.quickbooks-online
+team_id: G4SSPX3CBL
+homepage: https://intuit.com/
+description: "Mac app for QuickBooks Online that gives small businesses and accountants their cloud bookkeeping, invoicing and reports in a separate window with multiple tabs."
+category: productivity
+install:
+  format: dmg
+  download: https://http-download.intuit.com/http.intuit/CMO/tango/static/latest/QuickBooks%20Online.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.quickbooks-online
+  app: QuickBooks Online.app
+uninstall:
+  quit:
+    - com.electron.quickbooks-online
+  remove:
+    - /Applications/QuickBooks Online.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.quickbooks-online
+    - ~/Library/HTTPStorages/com.electron.quickbooks-online
+    - ~/Library/Preferences/com.electron.quickbooks-online.plist
+    - ~/Library/Saved Application State/com.electron.quickbooks-online.savedState
+aliases: []
+sources:
+  installomator: quickbooksonline

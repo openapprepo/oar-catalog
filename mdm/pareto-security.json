@@ -1,0 +1,56 @@
+{
+  "id": "pareto-security",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.52.0",
+    "at": "2026-12-09T09:58:34Z",
+    "source_sha256": "b494328fcb8f8feb6c20251add31eadda3e6736cf82617e59a5ac392f550ad4d",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "niteo.co.Pareto",
+    "team_id": "PM784W7B8X",
+    "designated_requirement": "anchor apple generic and identifier \"niteo.co.Pareto\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PM784W7B8X)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.sindresorhus.LaunchAtLoginHelper",
+      "team_id": "PM784W7B8X",
+      "designated_requirement": "anchor apple generic and identifier \"com.sindresorhus.LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PM784W7B8X)"
+    },
+    {
+      "path": "Contents/MacOS/ParetoSecurityHelper",
+      "identifier_type": "path",
+      "identifier": "ParetoSecurityHelper",
+      "team_id": "PM784W7B8X",
+      "designated_requirement": "anchor apple generic and identifier ParetoSecurityHelper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PM784W7B8X)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "co.niteo.ParetoSecurityHelper",
+      "program": "Contents/MacOS/ParetoSecurityHelper",
+      "team_id": "PM784W7B8X"
+    },
+    {
+      "kind": "login_item",
+      "label": "niteo.co.Pareto-LaunchAtLoginHelper",
+      "bundle_id": "niteo.co.Pareto-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "PM784W7B8X",
+      "found_in": "app"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

@@ -1,0 +1,27 @@
+id: reflector-4
+name: Reflector 4
+vendor: Squirrels LLC
+bundle_id: com.squirrels.Reflector-4
+team_id: 67X2M9MT5G
+homepage: https://www.airsquirrels.com/reflector/
+description: "Receives screen mirroring from phones, tablets and computers over AirPlay, Google Cast and Miracast, and can record them."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates-prod.airsquirrels.com/Reflector4/Mac/updateCheck/
+  blocking:
+    - com.squirrels.Reflector-4
+  app: Reflector 4.app
+uninstall:
+  quit:
+    - com.squirrels.Reflector-4
+  remove:
+    - /Applications/Reflector 4.app
+  remove_user_data:
+    - ~/Library/Application Support/Reflector 4
+aliases: []
+sources:
+  installomator: reflector4
+  homebrew: reflector

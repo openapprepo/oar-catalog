@@ -1,0 +1,33 @@
+id: onyx
+name: OnyX
+vendor: Joel BARRIERE
+bundle_id: com.titanium.OnyX
+team_id: T49MRBL8UL
+homepage: https://www.titanium-software.fr/en/onyx.html
+description: "Maintenance utility for macOS that verifies system files, clears caches, rebuilds indexes and exposes hidden settings without Terminal."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.titanium.OnyX
+  app: OnyX.app
+  download: https://www.titanium-software.fr/download/27/OnyX.dmg
+uninstall:
+  quit:
+    - com.titanium.OnyX
+  remove:
+    - /Applications/OnyX.app
+  remove_user_data:
+    - ~/Library/Caches/com.titanium.OnyX
+    - ~/Library/HTTPStorages/com.titanium.OnyX
+    - ~/Library/Logs/OnyX.log
+    - ~/Library/Preferences/com.titanium.OnyX.plist
+    - ~/Library/Preferences/com.titanium.OnyX.update.plist
+    - ~/Library/Preferences/OnyX.plist
+    - ~/Library/Saved Application State/com.titanium.OnyX.savedState
+aliases: []
+sources:
+  installomator: onyx
+  homebrew: onyx

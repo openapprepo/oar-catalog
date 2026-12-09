@@ -1,0 +1,29 @@
+id: qualified
+name: Qualified
+vendor: Qualified.com, Inc.
+bundle_id: com.qualified.desktop
+team_id: X4K33UUA44
+homepage: https://qualified.com/
+description: "Desktop client for Qualified, the website chat and meeting platform for Salesforce teams, so sales reps stay available for live visitor conversations without a browser tab."
+category: communication
+install:
+  format: dmg
+  download: https://app.qualified.com/download/mac
+  version_from:
+    type: extract
+  blocking:
+    - com.qualified.desktop
+  app: Qualified.app
+uninstall:
+  quit:
+    - com.qualified.desktop
+  remove:
+    - /Applications/Qualified.app
+  remove_user_data:
+    - ~/Library/Caches/com.qualified.desktop
+    - ~/Library/HTTPStorages/com.qualified.desktop
+    - ~/Library/Preferences/com.qualified.desktop.plist
+    - ~/Library/Saved Application State/com.qualified.desktop.savedState
+aliases: []
+sources:
+  installomator: qualified

@@ -1,0 +1,28 @@
+id: projectplace
+name: ProjectPlace
+vendor: Planview International AB
+bundle_id: com.projectplace.watson
+team_id: 8333HW99E8
+homepage: https://projectplace.com/
+description: "Planview ProjectPlace document app that lets team members open, edit and save files stored in ProjectPlace projects as if they were on the Mac."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.projectplace.watson
+  app: ProjectPlace.app
+  download: https://service.projectplace.com/client_apps/desktop/Projectplace-for-mac.dmg
+uninstall:
+  quit:
+    - com.projectplace.watson
+  remove:
+    - /Applications/ProjectPlace.app
+  remove_user_data:
+    - ~/Library/Caches/com.projectplace.watson
+    - ~/Library/HTTPStorages/com.projectplace.watson
+    - ~/Library/Preferences/com.projectplace.watson.plist
+    - ~/Library/Saved Application State/com.projectplace.watson.savedState
+aliases: []
+sources: {}

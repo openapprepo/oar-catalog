@@ -1,0 +1,35 @@
+id: particulars
+name: Particulars
+vendor: Fraser Hess
+bundle_id: net.glencode.Particulars
+team_id: 2Z25XDNP2X
+homepage: https://particulars.app/
+description: "Shows a Mac's model, serial number, processor, memory, disk space, uptime and network details in a window, the menu bar, Shortcuts or the command line."
+category: utilities
+install:
+  format: pkg
+  download: https://particulars.app/_downloads/Particulars-latest.pkg
+  version_from:
+    type: extract
+  blocking:
+    - net.glencode.Particulars
+uninstall:
+  quit:
+    - net.glencode.Particulars
+  remove:
+    - /Applications/Particulars.app
+  launchd:
+    - net.glencode.Particulars
+  pkgutil:
+    - net.glencode.Particulars
+    - net.glencode.ParticularsCLI
+    - net.glencode.Particulars.LaunchAgent
+  remove_user_data:
+    - ~/Library/Containers/net.glencode.Particulars
+    - ~/Library/Caches/net.glencode.Particulars
+    - ~/Library/HTTPStorages/net.glencode.Particulars
+    - ~/Library/Preferences/net.glencode.Particulars.plist
+    - ~/Library/Saved Application State/net.glencode.Particulars.savedState
+aliases: []
+sources:
+  installomator: particulars

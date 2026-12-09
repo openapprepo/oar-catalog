@@ -1,0 +1,34 @@
+id: quadra
+name: Quadra
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.quadra
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Software recreation of the 1978 ARP Quadra, a multi-section synthesizer combining bass, strings, polyphonic and lead voices, for use in a DAW or standalone."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/quadra-macos-installer?file=Quadra-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.quadra
+uninstall:
+  quit:
+    - com.cherryaudio.quadra
+  remove:
+    - /Applications/Quadra.app
+  pkgutil:
+    - com.cherryaudio.pkg.QuadraPackage-AU
+    - com.cherryaudio.pkg.QuadraPackage-StandAlone
+    - com.cherryaudio.pkg.QuadraPackage-VST3
+    - com.cherryaudio.pkg.QuadraPackage-AAX
+    - com.cherryaudio.pkg.QuadraPackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.quadra
+    - ~/Library/HTTPStorages/com.cherryaudio.quadra
+    - ~/Library/Preferences/com.cherryaudio.quadra.plist
+    - ~/Library/Saved Application State/com.cherryaudio.quadra.savedState
+aliases: []
+sources:
+  installomator: cherryaudioquadra

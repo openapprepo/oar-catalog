@@ -1,0 +1,31 @@
+id: pareto-security
+name: Pareto Security
+vendor: Niteo GmbH
+bundle_id: niteo.co.Pareto
+team_id: PM784W7B8X
+homepage: https://paretosecurity.com/
+description: "Open-source menu bar checker that verifies settings like disk encryption, firewall, screen lock and updates are switched on."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ParetoSecurity/pareto-mac
+    asset: ParetoSecurity.dmg
+  blocking:
+    - niteo.co.Pareto
+  self_updates: true
+  app: Pareto Security.app
+uninstall:
+  quit:
+    - niteo.co.Pareto
+  remove:
+    - /Applications/Pareto Security.app
+  remove_user_data:
+    - ~/Library/Caches/niteo.co.Pareto
+    - ~/Library/HTTPStorages/niteo.co.Pareto
+    - ~/Library/Preferences/niteo.co.Pareto.plist
+aliases: []
+sources:
+  installomator: paretosecurity
+  homebrew: pareto-security

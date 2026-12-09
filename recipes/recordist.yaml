@@ -1,0 +1,29 @@
+id: recordist
+name: Recordist
+vendor: Havihi Digital Inc.
+bundle_id: app.recordist.desktop
+team_id: JNC57WQK69
+homepage: https://recordist.app/
+description: "Records meetings on the Mac without a bot joining the call and turns them into transcripts and AI notes stored on the user's own devices."
+category: productivity
+install:
+  format: dmg
+  download: https://recordist.app/get/mac/latest?from=mdm
+  version_from:
+    type: extract
+  blocking:
+    - app.recordist.desktop
+  app: Recordist.app
+uninstall:
+  quit:
+    - app.recordist.desktop
+  remove:
+    - /Applications/Recordist.app
+  remove_user_data:
+    - ~/Library/Caches/app.recordist.desktop
+    - ~/Library/HTTPStorages/app.recordist.desktop
+    - ~/Library/Preferences/app.recordist.desktop.plist
+    - ~/Library/Saved Application State/app.recordist.desktop.savedState
+aliases: []
+sources:
+  installomator: recordist

@@ -1,0 +1,35 @@
+id: privileges
+name: Privileges
+vendor: SAP SE
+bundle_id: corp.sap.privileges
+team_id: 7R5ZEU67FQ
+homepage: https://github.com/SAP/macOS-enterprise-privileges
+description: "Lets standard Mac users take administrator rights for a limited time when needed, with MDM settings, a command-line tool and logging hooks."
+category: security
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: SAP/macOS-enterprise-privileges
+    asset: Privileges_*.pkg
+  blocking:
+    - corp.sap.privileges
+uninstall:
+  quit:
+    - corp.sap.privileges
+  remove:
+    - /Applications/Privileges.app
+  launchd:
+    - corp.sap.privileges.agent
+    - corp.sap.privileges.daemon
+    - corp.sap.privileges.helper
+    - corp.sap.privileges.watcher
+  pkgutil:
+    - corp.sap.privileges.pkg
+  remove_user_data:
+    - ~/Library/Application Scripts/corp.sap.privileges
+    - ~/Library/Containers/corp.sap.privileges
+aliases: []
+sources:
+  installomator: privileges
+  homebrew: privileges

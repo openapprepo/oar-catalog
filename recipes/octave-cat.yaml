@@ -1,0 +1,34 @@
+id: octave-cat
+name: Octave Cat
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.octavecat
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Software recreation of the 1976 Octave CAT duophonic analog synthesizer, usable standalone or as an AU, VST3 or AAX plug-in in a DAW."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/octave-cat-macos-installer?file=Octave-Cat-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.octavecat
+uninstall:
+  quit:
+    - com.cherryaudio.octavecat
+  remove:
+    - /Applications/Octave Cat.app
+  pkgutil:
+    - com.cherryaudio.pkg.OctaveCatPackage-VST3
+    - com.cherryaudio.pkg.OctaveCatPackage-AU
+    - com.cherryaudio.pkg.OctaveCatPackage-AAX
+    - com.cherryaudio.pkg.OctaveCatPackage-StandAlone
+    - com.cherryaudio.pkg.OctaveCatPackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.octavecat
+    - ~/Library/HTTPStorages/com.cherryaudio.octavecat
+    - ~/Library/Preferences/com.cherryaudio.octavecat.plist
+    - ~/Library/Saved Application State/com.cherryaudio.octavecat.savedState
+aliases: []
+sources:
+  installomator: cherryaudiooctavecat

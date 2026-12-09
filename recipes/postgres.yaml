@@ -1,0 +1,31 @@
+id: postgres
+name: Postgres
+vendor: Jakob Egger
+bundle_id: com.postgresapp.Postgres2
+team_id: ZF84SJ5A3G
+homepage: https://postgresapp.com/
+description: "Runs a local PostgreSQL server, including PostGIS, as a normal Mac app with a menu bar item and bundled command-line tools."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: PostgresApp/PostgresApp
+    asset: Postgres-*-14-15-16-17-18-19.dmg
+  blocking:
+    - com.postgresapp.Postgres2
+  self_updates: true
+  app: Postgres.app
+uninstall:
+  quit:
+    - com.postgresapp.Postgres2
+  remove:
+    - /Applications/Postgres.app
+  launchd:
+    - com.postgresapp.Postgres2LoginHelper
+  remove_user_data:
+    - ~/Library/Application Support/Postgres
+aliases: []
+sources:
+  installomator: postgresapp
+  homebrew: postgres-app

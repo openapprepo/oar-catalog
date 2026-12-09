@@ -1,0 +1,85 @@
+{
+  "id": "privileges",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6.0",
+    "at": "2026-12-09T09:06:12Z",
+    "source_sha256": "9677eb4c035368bea3fcc26a10fe7e5044920c9fcba750760ae20ec8f2c49009",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "corp.sap.privileges",
+    "team_id": "7R5ZEU67FQ",
+    "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/PrivilegesAgent.app/Contents/MacOS/PrivilegesAgent",
+      "identifier_type": "path",
+      "identifier": "corp.sap.privileges.agent",
+      "team_id": "7R5ZEU67FQ",
+      "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")"
+    },
+    {
+      "path": "Contents/MacOS/PrivilegesDaemon",
+      "identifier_type": "path",
+      "identifier": "corp.sap.privileges.daemon",
+      "team_id": "7R5ZEU67FQ",
+      "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges.daemon\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")"
+    },
+    {
+      "path": "Contents/MacOS/PrivilegesHelper.app/Contents/MacOS/PrivilegesHelper",
+      "identifier_type": "path",
+      "identifier": "corp.sap.privileges.helper",
+      "team_id": "7R5ZEU67FQ",
+      "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")"
+    },
+    {
+      "path": "Contents/MacOS/PrivilegesWatcher",
+      "identifier_type": "path",
+      "identifier": "corp.sap.privileges.watcher",
+      "team_id": "7R5ZEU67FQ",
+      "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges.watcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "corp.sap.privileges.agent",
+      "bundle_id": "corp.sap.privileges",
+      "program": "/Applications/Privileges.app/Contents/MacOS/PrivilegesAgent.app/Contents/MacOS/PrivilegesAgent",
+      "team_id": "7R5ZEU67FQ"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "corp.sap.privileges.daemon",
+      "bundle_id": "corp.sap.privileges",
+      "program": "/Applications/Privileges.app/Contents/MacOS/PrivilegesDaemon",
+      "team_id": "7R5ZEU67FQ"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "corp.sap.privileges.helper",
+      "bundle_id": "corp.sap.privileges",
+      "program": "/Applications/Privileges.app/Contents/MacOS/PrivilegesHelper.app/Contents/MacOS/PrivilegesHelper",
+      "team_id": "7R5ZEU67FQ"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "corp.sap.privileges.watcher",
+      "bundle_id": "corp.sap.privileges",
+      "program": "/Applications/Privileges.app/Contents/MacOS/PrivilegesWatcher",
+      "team_id": "7R5ZEU67FQ"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

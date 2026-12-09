@@ -1,0 +1,34 @@
+id: polymode-synthesizer
+name: Polymode Synthesizer
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.polymode
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Virtual synthesizer modelled on the Moog Polymoog and its paraphonic voice design, for music producers working standalone or in a DAW."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/polymode-synthesizer-macos-installer?file=Polymode-Synthesizer-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.polymode
+uninstall:
+  quit:
+    - com.cherryaudio.polymode
+  remove:
+    - /Applications/Polymode Synthesizer.app
+  pkgutil:
+    - com.cherryaudio.pkg.PolymodePackage-VST3
+    - com.cherryaudio.pkg.PolymodePackage-StandAlone
+    - com.cherryaudio.pkg.PolymodePackage-AU
+    - com.cherryaudio.pkg.PolymodePackage-AAX
+    - com.cherryaudio.pkg.PolymodePackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.polymode
+    - ~/Library/HTTPStorages/com.cherryaudio.polymode
+    - ~/Library/Preferences/com.cherryaudio.polymode.plist
+    - ~/Library/Saved Application State/com.cherryaudio.polymode.savedState
+aliases: []
+sources:
+  installomator: cherryaudiopolymode

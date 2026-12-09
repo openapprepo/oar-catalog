@@ -1,0 +1,29 @@
+id: nvivo-14
+name: NVivo 14
+vendor: Lumivero, LLC
+bundle_id: com.qsrinternational.NVivo-20
+team_id: 8F4S7H8S59
+homepage: https://qsrinternational.com/
+description: "NVivo 14 for Mac, Lumivero's qualitative research software for coding and analysing interviews, documents, surveys and media in academic projects."
+category: productivity
+install:
+  format: dmg
+  download: https://download.qsrinternational.com/Software/NVivo14forMac/NVivo.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.qsrinternational.NVivo-20
+  app: NVivo 14.app
+uninstall:
+  quit:
+    - com.qsrinternational.NVivo-20
+  remove:
+    - /Applications/NVivo 14.app
+  remove_user_data:
+    - ~/Library/Caches/com.qsrinternational.NVivo-20
+    - ~/Library/HTTPStorages/com.qsrinternational.NVivo-20
+    - ~/Library/Preferences/com.qsrinternational.NVivo-20.plist
+    - ~/Library/Saved Application State/com.qsrinternational.NVivo-20.savedState
+aliases: []
+sources:
+  installomator: nvivo14
