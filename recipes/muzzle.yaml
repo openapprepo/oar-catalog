@@ -1,0 +1,30 @@
+id: muzzle
+name: Muzzle
+vendor: Bryan Jones
+bundle_id: com.incident57.Muzzle
+team_id: 49EYHPJ4Q3
+homepage: https://muzzleapp.com/
+description: "Turns on Do Not Disturb automatically while you share your screen so notifications stay hidden during video calls and presentations."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://muzzleapp.com/api/1/appcast.xml
+  blocking:
+    - com.incident57.Muzzle
+  self_updates: true
+  app: Muzzle.app
+uninstall:
+  quit:
+    - com.incident57.Muzzle
+  remove:
+    - /Applications/Muzzle.app
+  remove_user_data:
+    - ~/Library/Caches/com.incident57.Muzzle
+    - ~/Library/Cookies/com.incident57.Muzzle.binarycookies
+    - ~/Library/Preferences/com.incident57.Muzzle.plist
+aliases: []
+sources:
+  installomator: muzzle
+  homebrew: muzzle

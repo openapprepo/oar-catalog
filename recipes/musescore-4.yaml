@@ -1,0 +1,32 @@
+id: musescore-4
+name: MuseScore 4
+vendor: MuseScore
+bundle_id: org.musescore.MuseScore
+team_id: 6EPAF2X3PR
+homepage: https://musescore.org/
+description: "Free, open-source music notation program for writing and playing back scores, with MIDI keyboard input and MusicXML import and export."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: musescore/MuseScore
+    asset: MuseScore-Studio-*.261202124.dmg
+  blocking:
+    - org.musescore.MuseScore
+  self_updates: true
+  app: MuseScore 4.app
+uninstall:
+  quit:
+    - org.musescore.MuseScore
+  remove:
+    - /Applications/MuseScore 4.app
+  remove_user_data:
+    - ~/Library/Application Support/MuseScore
+    - ~/Library/Caches/MuseScore
+    - ~/Library/Caches/org.musescore.MuseScore
+    - ~/Library/Saved Application State/org.musescore.MuseScore.savedState
+aliases: []
+sources:
+  installomator: musescore
+  homebrew: musescore

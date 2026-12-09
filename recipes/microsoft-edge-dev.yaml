@@ -1,0 +1,38 @@
+id: microsoft-edge-dev
+name: Microsoft Edge Dev
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.edgemac.Dev
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/edge/download/insider?form=
+description: "Dev channel of the Microsoft Edge browser, refreshed roughly weekly with recent changes for developers and testers who want early builds."
+category: browsers
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2099619
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.edgemac.Dev
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.edgemac.Dev
+  remove:
+    - /Applications/Microsoft Edge Dev.app
+  pkgutil:
+    - com.microsoft.edgemac.Dev
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.edgemac.wdgExtension.Dev
+    - ~/Library/Application Support/Microsoft Edge Dev
+    - ~/Library/Caches/com.microsoft.edgemac.Dev
+    - ~/Library/Caches/Microsoft Edge Dev
+    - ~/Library/Containers/com.microsoft.edgemac.wdgExtension.Dev
+    - ~/Library/HTTPStorages/com.microsoft.edgemac.Dev
+    - ~/Library/Microsoft/MicrosoftSoftwareUpdate/Actives/com.microsoft.edgemac.Dev
+    - ~/Library/Preferences/com.microsoft.edgemac.Dev.plist
+    - ~/Library/Saved Application State/com.microsoft.edgemac.Dev.savedState
+    - ~/Library/WebKit/com.microsoft.edgemac.Dev
+aliases: []
+sources:
+  installomator: microsoftedgedev
+  homebrew: microsoft-edge@dev

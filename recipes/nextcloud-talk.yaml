@@ -1,0 +1,28 @@
+id: nextcloud-talk
+name: Nextcloud Talk
+vendor: Nextcloud GmbH
+bundle_id: com.nextcloud.talk.mac
+team_id: NKUJUXUJ3B
+homepage: https://nextcloud.com/talk/
+description: "Desktop client for the self-hosted Nextcloud chat service, with group conversations, audio and video calls and federation across servers."
+category: communication
+install:
+  format: dmg
+  download: https://github.com/nextcloud-releases/talk-desktop/releases/latest/download/Nextcloud.Talk-macos-universal.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.nextcloud.talk.mac
+  app: Nextcloud Talk.app
+uninstall:
+  quit:
+    - com.nextcloud.talk.mac
+  remove:
+    - /Applications/Nextcloud Talk.app
+  remove_user_data:
+    - ~/Library/Application Support/Nextcloud Talk
+    - ~/Library/Preferences/com.nextcloud.talk.mac.plist
+aliases: []
+sources:
+  installomator: nextcloudtalk
+  homebrew: nextcloud-talk

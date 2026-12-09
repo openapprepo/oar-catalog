@@ -1,0 +1,34 @@
+id: microsoft-onenote
+name: Microsoft OneNote
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.onenote.mac
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/microsoft-365/onenote/digital-note-taking-app
+description: "Microsoft's digital notebook for typed, handwritten and clipped notes organized in sections and pages, synced through OneDrive."
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.onenote.mac
+  self_updates: true
+  download: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_OneNote_16.115.26112915_Updater.pkg
+uninstall:
+  quit:
+    - com.microsoft.onenote.mac
+  remove:
+    - /Applications/Microsoft OneNote.app
+  pkgutil:
+    - com.microsoft.package.Microsoft_OneNote.app
+  remove_user_data:
+    - ~/Library/Containers/com.microsoft.onenote.mac
+    - ~/Library/Caches/com.microsoft.onenote.mac
+    - ~/Library/HTTPStorages/com.microsoft.onenote.mac
+    - ~/Library/Preferences/com.microsoft.onenote.mac.plist
+    - ~/Library/Saved Application State/com.microsoft.onenote.mac.savedState
+aliases: []
+sources:
+  installomator: microsoftonenote
+  homebrew: microsoft-onenote

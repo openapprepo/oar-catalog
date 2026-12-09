@@ -1,0 +1,34 @@
+id: memorymode
+name: Memorymode
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.memorymode
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio software instrument modelled on the Moog Memorymoog six-voice polyphonic analog synthesizer from the early 1980s."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/memorymode-macos-installer?file=Memorymode-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.memorymode
+uninstall:
+  quit:
+    - com.cherryaudio.memorymode
+  remove:
+    - /Applications/Memorymode.app
+  pkgutil:
+    - com.cherryaudio.pkg.MemorymodePackage-VST3
+    - com.cherryaudio.pkg.MemorymodePackage-AU
+    - com.cherryaudio.pkg.MemorymodePackage-StandAlone
+    - com.cherryaudio.pkg.MemorymodePackage-AAX
+    - com.cherryaudio.pkg.MemorymodePackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.memorymode
+    - ~/Library/HTTPStorages/com.cherryaudio.memorymode
+    - ~/Library/Preferences/com.cherryaudio.memorymode.plist
+    - ~/Library/Saved Application State/com.cherryaudio.memorymode.savedState
+aliases: []
+sources:
+  installomator: cherryaudiomemorymode

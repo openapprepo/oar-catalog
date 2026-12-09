@@ -1,0 +1,29 @@
+id: netiquette
+name: Netiquette
+vendor: Objective-See, LLC
+bundle_id: com.objective-see.Netiquette
+team_id: VBG97UB4TA
+homepage: https://objective-see.org/products/netiquette.html
+description: "Lists every open network connection and socket on the Mac, grouped by process, with addresses, ports and traffic counts."
+category: security
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: objective-see/Netiquette
+    asset: Netiquette_*.zip
+  blocking:
+    - com.objective-see.Netiquette
+  app: Netiquette.app
+uninstall:
+  quit:
+    - com.objective-see.Netiquette
+  remove:
+    - /Applications/Netiquette.app
+  remove_user_data:
+    - ~/Library/Caches/com.objective-see.Netiquette
+    - ~/Library/Preferences/com.objective-see.Netiquette.plist
+aliases: []
+sources:
+  installomator: netiquette
+  homebrew: netiquette

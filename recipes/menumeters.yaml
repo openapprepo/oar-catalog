@@ -1,0 +1,33 @@
+id: menumeters
+name: MenuMeters
+vendor: Yuji Tachikawa
+bundle_id: com.yujitach.MenuMeters
+team_id: 95AQ7YKR5A
+homepage: https://member.ipmu.jp/yuji.tachikawa/MenuMetersElCapitan/
+description: "Shows CPU, memory, disk and network activity as small graphs and figures in the menu bar."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: yujitach/MenuMeters
+    asset: MenuMeters_*.zip
+  blocking:
+    - com.yujitach.MenuMeters
+  self_updates: true
+  app: MenuMeters.app
+uninstall:
+  quit:
+    - com.yujitach.MenuMeters
+  remove:
+    - /Applications/MenuMeters.app
+  remove_user_data:
+    - ~/Library/Caches/com.yujitach.MenuMeters
+    - ~/Library/HTTPStorages/com.yujitach.MenuMeters
+    - ~/Library/PreferencePanes/MenuMeters.prefPane
+    - ~/Library/Preferences/com.ragingmenace.MenuMeters.plist
+    - ~/Library/Preferences/com.yujitach.MenuMeters.plist
+aliases: []
+sources:
+  installomator: menumeters
+  homebrew: menumeters

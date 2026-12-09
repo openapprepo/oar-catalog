@@ -1,0 +1,40 @@
+{
+  "id": "microsoft-365-copilot",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2610.2101",
+    "at": "2026-12-09T11:36:55Z",
+    "source_sha256": "d9e1771b14684aac31d6090de6b8d153f22fb31e35fab07b9c39cafa2647fe35",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.microsoft.m365copilot",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.m365copilot\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Location",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

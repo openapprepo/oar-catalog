@@ -1,0 +1,29 @@
+id: namirial-sign
+name: Namirial Sign
+vendor: Namirial Spa
+bundle_id: com.namirial.namirialsign
+team_id: V7PV54FASQ
+homepage: https://namirial.app/
+description: "Namirial desktop app for signing PDF and other documents with qualified digital certificates, smart cards or remote signatures, and verifying them."
+category: productivity
+install:
+  format: dmg
+  download: https://sign-be.namirial.app/download/macos
+  version_from:
+    type: extract
+  blocking:
+    - com.namirial.namirialsign
+  app: Namirial Sign.app
+uninstall:
+  quit:
+    - com.namirial.namirialsign
+  remove:
+    - /Applications/Namirial Sign.app
+  remove_user_data:
+    - ~/Library/Caches/com.namirial.namirialsign
+    - ~/Library/HTTPStorages/com.namirial.namirialsign
+    - ~/Library/Preferences/com.namirial.namirialsign.plist
+    - ~/Library/Saved Application State/com.namirial.namirialsign.savedState
+aliases: []
+sources:
+  installomator: namiral

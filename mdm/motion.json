@@ -1,0 +1,44 @@
+{
+  "id": "motion",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.117.0",
+    "at": "2026-12-09T09:55:33Z",
+    "source_sha256": "6a74ed0749a5089f1303d99fa257cc28e05be1a82c26d7b9fcf37a13902fe199",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.electron.motion",
+    "team_id": "6J5V225MV6",
+    "designated_requirement": "identifier \"com.electron.motion\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6J5V225MV6\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Electron Login Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.github.Electron.loginhelper",
+      "team_id": "6J5V225MV6",
+      "designated_requirement": "identifier \"com.github.Electron.loginhelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6J5V225MV6\""
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.github.Electron.loginhelper",
+      "bundle_id": "com.github.Electron.loginhelper",
+      "program": "Contents/Library/LoginItems/Electron Login Helper.app",
+      "team_id": "6J5V225MV6",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

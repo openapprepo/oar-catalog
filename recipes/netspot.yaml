@@ -1,0 +1,30 @@
+id: netspot
+name: NetSpot
+vendor: Etwok Inc
+bundle_id: com.etwok.netspotwifi
+team_id: 5QLDY8TU83
+homepage: https://www.netspotapp.com/
+description: "Surveys Wi-Fi coverage by scanning nearby networks and drawing signal heatmaps over a floor plan, for planning and troubleshooting."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://cdn.netspotapp.com/download/Mac/netspot6-appcast.xml
+  blocking:
+    - com.etwok.netspotwifi
+  self_updates: true
+  app: NetSpot.app
+uninstall:
+  quit:
+    - com.etwok.netspotwifi
+  remove:
+    - /Applications/NetSpot.app
+  remove_user_data:
+    - ~/Library/Application Support/NetSpot
+    - ~/Library/Caches/com.etwok.netspotwifi
+    - ~/Library/Preferences/com.etwok.netspotwifi.plist
+aliases: []
+sources:
+  installomator: netspot
+  homebrew: netspot

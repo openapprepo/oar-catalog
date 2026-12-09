@@ -1,0 +1,34 @@
+id: novachord
+name: Novachord
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.novachord
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio modelled recreation of the 1939 Hammond Novachord, an early polyphonic electronic instrument, bundled with the Solovox monosynth."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/novachord-macos-installer?file=Novachord-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.novachord
+uninstall:
+  quit:
+    - com.cherryaudio.novachord
+  remove:
+    - /Applications/Novachord.app
+  pkgutil:
+    - com.cherryaudio.pkg.NovachordPackage-StandAlone
+    - com.cherryaudio.pkg.NovachordPackage-VST3
+    - com.cherryaudio.pkg.NovachordPackage-AAX
+    - com.cherryaudio.pkg.NovachordPackage-AU
+    - com.cherryaudio.pkg.NovachordPackage-VST
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.novachord
+    - ~/Library/HTTPStorages/com.cherryaudio.novachord
+    - ~/Library/Preferences/com.cherryaudio.novachord.plist
+    - ~/Library/Saved Application State/com.cherryaudio.novachord.savedState
+aliases: []
+sources:
+  installomator: cherryaudionovachord

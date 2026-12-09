@@ -1,0 +1,34 @@
+id: mercury-4
+name: Mercury-4
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.mercury4
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio software instrument modelled on the Roland Jupiter-4, a four-voice 1978 polysynth, with extra voices, tape echo and MPE support."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/mercury-4-macos-installer?file=Mercury-4-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.cherryaudio.mercury4
+uninstall:
+  quit:
+    - com.cherryaudio.mercury4
+  remove:
+    - /Applications/Mercury-4.app
+  pkgutil:
+    - com.cherryaudio.pkg.Mercury-4Package-AU
+    - com.cherryaudio.pkg.Mercury-4Package-VST
+    - com.cherryaudio.pkg.Mercury-4Package-VST3
+    - com.cherryaudio.pkg.Mercury-4Package-AAX
+    - com.cherryaudio.pkg.Mercury-4Package-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.mercury4
+    - ~/Library/HTTPStorages/com.cherryaudio.mercury4
+    - ~/Library/Preferences/com.cherryaudio.mercury4.plist
+    - ~/Library/Saved Application State/com.cherryaudio.mercury4.savedState
+aliases: []
+sources:
+  installomator: cherryaudiomercury4

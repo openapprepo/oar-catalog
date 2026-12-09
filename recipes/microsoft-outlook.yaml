@@ -1,0 +1,30 @@
+id: microsoft-outlook
+name: Microsoft Outlook
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.Outlook
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/microsoft-365/outlook/outlook-for-business
+description: "Native Mac app for email, calendar and contacts that works with Microsoft 365, Exchange and Outlook.com as well as Gmail, iCloud, Yahoo and IMAP accounts."
+category: communication
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2228510
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.autoupdate2
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.Outlook
+  remove:
+    - /Applications/Microsoft Outlook.app
+  pkgutil:
+    - com.microsoft.package.Microsoft_Outlook.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.Outlook
+    - ~/Library/Containers/com.microsoft.Outlook
+aliases: []
+sources:
+  installomator: microsoftoutlook-monthly
+  homebrew: microsoft-outlook

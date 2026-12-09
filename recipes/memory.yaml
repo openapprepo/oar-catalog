@@ -1,0 +1,31 @@
+id: memory
+name: Memory
+vendor: Memory AS
+bundle_id: com.timeapp.devlpmp.Timely-Mac-Tracker
+team_id: NGR7G7F269
+homepage: https://memory.ai/timely/
+description: "Timely's background tracker that records time spent in apps, files, websites and meetings to a private timeline for filling in timesheets."
+category: productivity
+install:
+  format: zip
+  download: https://memory.timelyapp.com/download/mac
+  version_from:
+    type: extract
+  blocking:
+    - com.timeapp.devlpmp.Timely-Mac-Tracker
+  self_updates: true
+  app: Memory.app
+uninstall:
+  quit:
+    - com.timeapp.devlpmp.Timely-Mac-Tracker
+  remove:
+    - /Applications/Memory.app
+  remove_user_data:
+    - ~/Library/Application Support/Memory
+    - ~/Library/Caches/com.timeapp.devlpmp.Timely-Mac-Tracker
+    - ~/Library/Logs/Memory
+    - ~/Library/Preferences/com.timeapp.devlpmp.Timely-Mac-Tracker.plist
+aliases: []
+sources:
+  installomator: timelymemory
+  homebrew: memory

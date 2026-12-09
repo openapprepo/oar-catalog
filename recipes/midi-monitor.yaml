@@ -1,0 +1,37 @@
+id: midi-monitor
+name: MIDI Monitor
+vendor: Kurt Revis
+bundle_id: com.snoize.MIDIMonitor
+team_id: YDJAW5GX9U
+homepage: https://www.snoize.com/MIDIMonitor/
+description: "Free open-source tool that logs MIDI messages entering and leaving the Mac, used by musicians to debug setups and developers to test MIDI drivers."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.snoize.com/MIDIMonitor/MIDIMonitor.xml
+  blocking:
+    - com.snoize.MIDIMonitor
+    - com.snoize.MIDIMonitorDriver
+    - com.snoize.MIDISpyFramework
+    - com.snoize.SnoizeMIDI
+  self_updates: true
+  app: MIDI Monitor.app
+uninstall:
+  quit:
+    - com.snoize.MIDIMonitor
+    - com.snoize.MIDIMonitorDriver
+    - com.snoize.MIDISpyFramework
+    - com.snoize.SnoizeMIDI
+  remove:
+    - /Applications/MIDI Monitor.app
+  remove_user_data:
+    - ~/Library/Caches/com.snoize.MIDIMonitor
+    - ~/Library/HTTPStorages/com.snoize.MIDIMonitor
+    - ~/Library/Preferences/com.snoize.MIDIMonitor.plist
+    - ~/Library/Saved Application State/com.snoize.MIDIMonitor.savedState
+aliases: []
+sources:
+  installomator: midimonitor
+  homebrew: midi-monitor

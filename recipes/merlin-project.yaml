@@ -1,0 +1,28 @@
+id: merlin-project
+name: Merlin Project
+vendor: ProjectWizards GmbH
+bundle_id: net.projectwizards.merlinproject
+team_id: 9R6P9VZV27
+homepage: https://www.projectwizards.net/en/products/merlin-project/what-is
+description: "Project management app with Gantt charts, Kanban boards, mind maps and resource workload views, storing plans locally or in the user's own cloud."
+category: productivity
+install:
+  format: zip
+  download: https://www.projectwizards.net/downloads/MerlinProject.zip
+  version_from:
+    type: extract
+  blocking:
+    - net.projectwizards.merlinproject
+  app: Merlin Project.app
+uninstall:
+  quit:
+    - net.projectwizards.merlinproject
+  remove:
+    - /Applications/Merlin Project.app
+  remove_user_data:
+    - ~/Library/Application Scripts/net.projectwizards.merlinproject
+    - ~/Library/Containers/net.projectwizards.merlinproject
+aliases: []
+sources:
+  installomator: merlinproject
+  homebrew: merlin-project

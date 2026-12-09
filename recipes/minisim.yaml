@@ -1,0 +1,28 @@
+id: minisim
+name: MiniSim
+vendor: Oskar Kwasniewski
+bundle_id: com.oskarkwasniewski.MiniSim
+team_id: Z3M9P6G4WY
+homepage: https://www.minisim.app/
+description: "Menu bar tool for starting iOS simulators and Android emulators without opening Xcode or Android Studio, plus quick device helpers."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: okwasniewski/MiniSim
+    asset: MiniSim.app.zip
+  blocking:
+    - com.oskarkwasniewski.MiniSim
+  app: MiniSim.app
+uninstall:
+  quit:
+    - com.oskarkwasniewski.MiniSim
+  remove:
+    - /Applications/MiniSim.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.oskarkwasniewski.MiniSim
+    - ~/Library/Preferences/com.oskarkwasniewski.MiniSim.plist
+aliases: []
+sources:
+  homebrew: minisim

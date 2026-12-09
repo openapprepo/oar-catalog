@@ -1,0 +1,32 @@
+id: mockoon
+name: Mockoon
+vendor: 1kB SARL-S
+bundle_id: com.mockoon.app
+team_id: 8443RQQKK6
+homepage: https://mockoon.com/
+description: "Runs local mock REST APIs with configurable routes, rules and dynamic responses, so developers can test without the real backend."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mockoon/mockoon
+    asset: mockoon.setup.*.arm64.dmg
+  blocking:
+    - com.mockoon.app
+  self_updates: true
+  app: Mockoon.app
+uninstall:
+  quit:
+    - com.mockoon.app
+  remove:
+    - /Applications/Mockoon.app
+  remove_user_data:
+    - ~/Library/Application Support/mockoon
+    - ~/Library/Logs/Mockoon
+    - ~/Library/Preferences/com.mockoon.app.plist
+    - ~/Library/Saved Application State/com.mockoon.app.savedState
+aliases: []
+sources:
+  installomator: mockoon
+  homebrew: mockoon

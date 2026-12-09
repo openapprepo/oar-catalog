@@ -1,0 +1,86 @@
+{
+  "id": "nordlayer",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.14.0",
+    "at": "2026-12-09T10:15:48Z",
+    "source_sha256": "61d7d8dfb22f729e35acd64eb3121af925ad050fab344d0d83ca05278d966ecd",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.nordvpn.macos.teams",
+    "team_id": "W5W395V82Y",
+    "designated_requirement": "identifier \"com.nordvpn.macos.teams\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.nordvpn.macos.teams.assistant",
+      "identifier_type": "path",
+      "identifier": "com.nordvpn.macos.teams.assistant",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.teams.assistant\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.nordvpn.macos.teams.helper",
+      "identifier_type": "path",
+      "identifier": "com.nordvpn.macos.teams.helper",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.teams.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/NordLayerLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.nordvpn.macos.teams.NordVPNTeamsLauncher",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.teams.NordVPNTeamsLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.nordlayer.macos.sideload.nordLynxTunnelProvider",
+      "team_id": "W5W395V82Y",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.nordvpn.macos.teams.nordguardian",
+      "team_id": "W5W395V82Y",
+      "types": [
+        "endpoint_security"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.nordvpn.macos.teams.NordVPNTeamsLauncher",
+      "bundle_id": "com.nordvpn.macos.teams.NordVPNTeamsLauncher",
+      "program": "Contents/Library/LoginItems/NordLayerLauncher.app",
+      "team_id": "W5W395V82Y",
+      "found_in": "app"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.nordvpn.macos.teams",
+      "found_in": "recipe"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.nordvpn.macos.teams.assistant",
+      "found_in": "recipe"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.nordvpn.macos.teams.helper",
+      "found_in": "recipe"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
