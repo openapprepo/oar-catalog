@@ -191,7 +191,7 @@ Start the workflow [`bulk drafts`](.github/workflows/bulk.yml) by hand from `mai
 | `draft` | macOS, read-only token | Drafts every app of the shard from its real download, like an app request: bundle ID, Team ID and vendor from the signature, the icon, and the recipe check with the install and uninstall test. One failed draft does not stop the others |
 | `open-pr` | Linux, the only job with write access | One branch (`recipes/bulk-<shard>`) and one pull request per shard, with per app the points a person has to settle and a list of what could not be drafted. The drafts are treated as data: only a recipe and two icons per app are accepted |
 
-A shard is one pull request because the recipe check installs every recipe that a pull request changes. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
+A shard is one pull request. The recipe check installs every recipe that a pull request changes, in groups of 8, each group in its own macOS job within that job's time limit, and writes one comment for all groups; a group that does not finish counts as a point for a person. A pull request with more recipes, or a change to the check itself (`tools/recipe.ts`, `tools/verify.ts` or the workflow), which checks every recipe, just gets more groups. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
 
 ## Build and sign
 
@@ -230,8 +230,8 @@ Every app has two icons, `icons/<id>-512.avif` and `icons/<id>-128.avif`. AVIF k
 | Step | Runs on | What it does |
 | --- | --- | --- |
 | `plan --previous <versions.json> --out <plan.json>` | Linux | Per `page` recipe the vendor's page, to find the link; then one HEAD request per `extract` or `page` recipe. Entries of the published `versions.json` whose HEAD still shows the same file (size and date, or ETag) are kept. When the HEAD cannot show that (only the date or the ETag moved, or the server gives neither), the file is downloaded and hashed here (never opened): the same SHA-256 keeps the entry with what the HEAD says now, so macOS is only needed for files it has not checked before. Hashing has a budget of 15 minutes per run; an entry that only hashing can confirm and that the budget did not reach stays as it was until a later run (each run starts at another recipe). The other recipes go on the todo list |
-| `extract --out <extracted.json> <id>...` | macOS | Downloads and checks each app on the todo list and reads its version. Never installs |
-| `assemble [--plan <plan.json>] [--extracted <extracted.json>]` | Linux, before signing | Merges both, drops every entry that does not pass `checkVersions` and always writes a valid `dist/versions.json`. Without inputs the list is empty |
+| `extract --out <extracted.json> <id>...` | macOS | Downloads and checks each app on the todo list and reads its version. Never installs. `publish.yml` runs it in groups of 8 recipes, one macOS job each |
+| `assemble [--plan <plan.json>] [--extracted <extracted.json or a folder of them>]` | Linux, before signing | Merges both, drops every entry that does not pass `checkVersions` and always writes a valid `dist/versions.json`. Without inputs the list is empty |
 
 A problem at a vendor (a download that cannot be reached or does not verify) is a warning, never a failed run: that app gets no entry, and a Mac falls back to watching its download.
 
