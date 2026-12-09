@@ -1,0 +1,31 @@
+id: white-rabbit
+name: White Rabbit
+vendor: Johannes Jakob
+bundle_id: app.kadomaru.white-rabbit
+team_id: TRLMQKJQ97
+homepage: https://kadomaru.app/white-rabbit/
+description: "Shrinks SVG files in batches and turns them into code ready to paste into HTML, for web developers and designers who work with vector graphics."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://delivery.kadomaru.app/white-rabbit/appcast.xml
+  blocking:
+    - app.kadomaru.white-rabbit
+  self_updates: true
+  app: White Rabbit.app
+uninstall:
+  quit:
+    - app.kadomaru.white-rabbit
+  remove:
+    - /Applications/White Rabbit.app
+  remove_user_data:
+    - ~/Library/Caches/app.kadomaru.white-rabbit
+    - ~/Library/HTTPStorages/app.kadomaru.white-rabbit
+    - ~/Library/Preferences/app.kadomaru.white-rabbit.plist
+    - ~/Library/WebKit/app.kadomaru.white-rabbit
+aliases: []
+sources:
+  installomator: whiterabbit
+  homebrew: white-rabbit

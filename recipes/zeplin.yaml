@@ -1,0 +1,33 @@
+id: zeplin
+name: Zeplin
+vendor: Zeplin, Inc.
+bundle_id: io.zeplin.osx
+team_id: 8U3Y4X5WDQ
+homepage: https://zeplin.io/
+description: "Hands finished design screens over to developers, with specs, version history, user flows and shared design system components for product teams."
+category: design
+install:
+  format: zip
+  download: https://zpl.io/download-mac
+  version_from:
+    type: extract
+  blocking:
+    - io.zeplin.osx
+  self_updates: true
+  app: Zeplin.app
+uninstall:
+  quit:
+    - io.zeplin.osx
+  remove:
+    - /Applications/Zeplin.app
+  remove_user_data:
+    - ~/Library/Application Support/Zeplin
+    - ~/Library/Caches/io.zeplin.osx
+    - ~/Library/Caches/io.zeplin.osx.ShipIt
+    - ~/Library/HTTPStorages/io.zeplin.osx
+    - ~/Library/Logs/Zeplin
+    - ~/Library/Preferences/io.zeplin.osx.plist
+aliases: []
+sources:
+  installomator: zeplin
+  homebrew: zeplin

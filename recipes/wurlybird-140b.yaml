@@ -1,0 +1,34 @@
+id: wurlybird-140b
+name: Wurlybird 140B
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.wb140b
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio electric piano plug-in and standalone app sampled from a restored 1964 Wurlitzer 140B, with built-in stompbox-style effects."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/wurlybird140b-macos-installer?file=Wurlybird140B.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.wb140b
+uninstall:
+  quit:
+    - com.cherryaudio.wb140b
+  remove:
+    - /Applications/Wurlybird 140B.app
+  pkgutil:
+    - com.cherryaudio.pkg.Wurlybird140bPackage-VST3
+    - com.cherryaudio.pkg.Wurlybird140bPackage-StandAlone
+    - com.cherryaudio.pkg.Wurlybird140bPackage-AAX
+    - com.cherryaudio.pkg.Wurlybird140bPackage-Samples
+    - com.cherryaudio.pkg.Wurlybird140bPackage-VST
+    - com.cherryaudio.pkg.Wurlybird140bPackage-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.wb140b
+    - ~/Library/HTTPStorages/com.cherryaudio.wb140b
+    - ~/Library/Preferences/com.cherryaudio.wb140b.plist
+    - ~/Library/Saved Application State/com.cherryaudio.wb140b.savedState
+aliases: []
+sources:
+  installomator: cherryaudiowurlybird140b

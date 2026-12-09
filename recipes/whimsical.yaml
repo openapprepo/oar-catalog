@@ -1,0 +1,33 @@
+id: whimsical
+name: Whimsical
+vendor: Whimsical Incorporated
+bundle_id: com.whimsical.desktop
+team_id: 2N6497CB83
+homepage: https://whimsical.com/
+description: "Shared online canvas where teams sketch flowcharts, wireframes, mind maps and written docs together in real time."
+category: productivity
+install:
+  format: dmg
+  download: https://desktop.whimsical.com/mac/dmg/arm64
+  version_from:
+    type: extract
+  blocking:
+    - com.whimsical.desktop
+  self_updates: true
+  app: Whimsical.app
+uninstall:
+  quit:
+    - com.whimsical.desktop
+  remove:
+    - /Applications/Whimsical.app
+  remove_user_data:
+    - ~/Library/Application Support/Whimsical
+    - ~/Library/Caches/com.whimsical.desktop
+    - ~/Library/Caches/com.whimsical.desktop.ShipIt
+    - ~/Library/Logs/Whimsical
+    - ~/Library/Preferences/com.whimsical.desktop.plist
+    - ~/Library/Saved Application State/com.whimsical.desktop.savedState
+aliases: []
+sources:
+  installomator: whimsical
+  homebrew: whimsical

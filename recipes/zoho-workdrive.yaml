@@ -1,0 +1,29 @@
+id: zoho-workdrive
+name: Zoho WorkDrive
+vendor: Zoho Corporation
+bundle_id: org.zoho.ZohoWorkDrive
+team_id: TZ824L8Y37
+homepage: https://www.zoho.com/workdrive/desktop-sync.html
+description: "Shows Zoho WorkDrive team and personal folders as a virtual drive in Finder, fetching files on demand and syncing edits made offline once back online."
+category: productivity
+install:
+  format: dmg
+  version_from: download
+  blocking:
+    - org.zoho.ZohoWorkDrive
+  app: Zoho WorkDrive.app
+  download: https://files-accl.zohopublic.com/public/wdbin/download/46f971e4fc4a32b68ad5d7dade38a7d2
+uninstall:
+  quit:
+    - org.zoho.ZohoWorkDrive
+  remove:
+    - /Applications/Zoho WorkDrive.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.zohosync.workdrive
+    - ~/Library/Application Support/Zoho WorkDrive
+    - ~/Library/Containers/com.zohosync.workdrive
+    - ~/Library/Preferences/org.zoho.ZohoWorkDrive.plist
+aliases: []
+sources:
+  installomator: zohoworkdrive
+  homebrew: zoho-workdrive

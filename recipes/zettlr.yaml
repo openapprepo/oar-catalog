@@ -1,0 +1,31 @@
+id: zettlr
+name: Zettlr
+vendor: Hendrik Erz
+bundle_id: com.zettlr.app
+team_id: QS52BN8W68
+homepage: https://www.zettlr.com/
+description: "Open-source Markdown editor for researchers and writers, with linked notes, citations from reference managers and Pandoc export."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Zettlr/Zettlr
+    asset: Zettlr-*-arm64.dmg
+  blocking:
+    - com.zettlr.app
+  app: Zettlr.app
+uninstall:
+  quit:
+    - com.zettlr.app
+  remove:
+    - /Applications/Zettlr.app
+  remove_user_data:
+    - ~/Library/Application Support/zettlr
+    - ~/Library/Logs/Zettlr
+    - ~/Library/Preferences/com.zettlr.app.plist
+    - ~/Library/Saved Application State/com.zettlr.app.savedState
+aliases: []
+sources:
+  installomator: zettlr
+  homebrew: zettlr

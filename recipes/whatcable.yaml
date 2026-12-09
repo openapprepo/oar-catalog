@@ -1,0 +1,39 @@
+id: whatcable
+name: WhatCable
+vendor: Darryl Morley
+bundle_id: uk.whatcable.whatcable
+team_id: M4RUJ7W6MP
+homepage: https://github.com/darrylmorley/whatcable
+description: "Menu bar tool for Apple Silicon Macs that explains what each USB-C cable and port supports and why charging may be slow."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: darrylmorley/whatcable
+    asset: WhatCable.zip
+  blocking:
+    - uk.whatcable.whatcable
+  self_updates: true
+  app: WhatCable.app
+uninstall:
+  quit:
+    - uk.whatcable.whatcable
+  remove:
+    - /Applications/WhatCable.app
+  remove_user_data:
+    - ~/Library/Application Scripts/M4RUJ7W6MP.uk.whatcable.whatcable
+    - ~/Library/Application Scripts/uk.whatcable.whatcable.widget
+    - ~/Library/Application Support/WhatCable
+    - ~/Library/Caches/com.bitmoor.whatcable
+    - ~/Library/Caches/uk.whatcable.whatcable
+    - ~/Library/Containers/uk.whatcable.whatcable.widget
+    - ~/Library/Group Containers/M4RUJ7W6MP.uk.whatcable.whatcable
+    - ~/Library/HTTPStorages/com.bitmoor.whatcable
+    - ~/Library/HTTPStorages/uk.whatcable.whatcable
+    - ~/Library/Preferences/com.bitmoor.whatcable.plist
+    - ~/Library/Preferences/uk.whatcable.whatcable.plist
+aliases: []
+sources:
+  installomator: whatcable
+  homebrew: whatcable

@@ -1,0 +1,30 @@
+id: xmind
+name: Xmind
+vendor: XMind Ltd.
+bundle_id: net.xmind.vana.app
+team_id: 4WV38P2X5K
+homepage: https://www.xmind.net/
+description: "Mind-mapping tool for brainstorming and structuring ideas, with outline and Gantt views, team collaboration and presentation mode."
+category: productivity
+install:
+  format: dmg
+  download: https://xmind.app/zen/download/mac/
+  version_from:
+    type: extract
+  blocking:
+    - net.xmind.vana.app
+  app: Xmind.app
+uninstall:
+  quit:
+    - net.xmind.vana.app
+  remove:
+    - /Applications/Xmind.app
+  remove_user_data:
+    - ~/Library/Application Support/Xmind
+    - ~/Library/Preferences/net.xmind.vana.app.plist
+    - ~/Library/Saved Application State/org.xmind.cathy.application.savedState
+    - ~/Library/XMind
+aliases: []
+sources:
+  installomator: xmind
+  homebrew: xmind

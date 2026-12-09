@@ -1,0 +1,28 @@
+id: zoapi
+name: Zoapi
+vendor: ZOAPI INNOVATIONS PRIVATE LIMITED
+bundle_id: com.zoapi.zoapiclient
+team_id: WFY2HJH6B3
+homepage: https://zoapi.com/
+description: "Client app for Zoapi meeting-room systems that lets people share their Mac screen wirelessly to a room display without cables."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.zoapi.zoapiclient
+  app: Zoapi.app
+  download: https://share.zoapi.com/zoapi/client/ZoapiClient-Setup.dmg
+uninstall:
+  quit:
+    - com.zoapi.zoapiclient
+  remove:
+    - /Applications/Zoapi.app
+  remove_user_data:
+    - ~/Library/Caches/com.zoapi.zoapiclient
+    - ~/Library/HTTPStorages/com.zoapi.zoapiclient
+    - ~/Library/Preferences/com.zoapi.zoapiclient.plist
+    - ~/Library/Saved Application State/com.zoapi.zoapiclient.savedState
+aliases: []
+sources: {}

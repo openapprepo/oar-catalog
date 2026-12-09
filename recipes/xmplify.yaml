@@ -1,0 +1,28 @@
+id: xmplify
+name: Xmplify
+vendor: MOSO Corporation
+bundle_id: au.com.moso.Xmplify
+team_id: KK854LLJJ7
+homepage: https://xmplifyapp.com/
+description: "XML editor that validates documents against DTDs or XML Schemas as you type, with schema-aware completion, XPath and XSLT support."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://xmplifyapp.com/appcast.xml
+  blocking:
+    - au.com.moso.Xmplify
+  app: Xmplify.app
+uninstall:
+  quit:
+    - au.com.moso.Xmplify
+  remove:
+    - /Applications/Xmplify.app
+  remove_user_data:
+    - ~/Library/Caches/au.com.moso.Xmplify
+    - ~/Library/Saved Application State/au.com.moso.Xmplify.savedState
+aliases: []
+sources:
+  installomator: xmplify
+  homebrew: xmplify

@@ -1,0 +1,30 @@
+id: xattred
+name: xattred
+vendor: Howard Oakley
+bundle_id: co.eclecticlight.xattred
+team_id: QWY4LRW926
+homepage: https://eclecticlight.co/xattred-sandstrip-xattr-tools/
+description: "Shows and edits the extended attributes of files and folders, can copy them between items and add a quarantine flag for Gatekeeper."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - co.eclecticlight.xattred
+  app: xattred17/xattred.app
+  download: https://eclecticlight.co/wp-content/uploads/2025/12/xattred17.zip
+uninstall:
+  quit:
+    - co.eclecticlight.xattred
+  remove:
+    - /Applications/xattred17/xattred.app
+  remove_user_data:
+    - ~/Library/Caches/co.eclecticlight.xattred
+    - ~/Library/HTTPStorages/co.eclecticlight.xattred
+    - ~/Library/Preferences/co.eclecticlight.xattred.plist
+    - ~/Library/Saved Application State/co.eclecticlight.xattred.savedState
+aliases: []
+sources:
+  installomator: xattred
+  homebrew: xattred

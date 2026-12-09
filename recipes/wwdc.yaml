@@ -1,0 +1,32 @@
+id: wwdc
+name: WWDC
+vendor: GUILHERME RAMBO
+bundle_id: io.wwdc.app
+team_id: 8C7439RJLG
+homepage: https://wwdc.io/
+description: "Unofficial open-source app for watching Apple's WWDC keynotes and session videos, with searchable transcripts, bookmarks and progress sync."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: insidegui/WWDC
+    asset: WWDC_v*-1044.dmg
+  blocking:
+    - io.wwdc.app
+  self_updates: true
+  app: WWDC.app
+uninstall:
+  quit:
+    - io.wwdc.app
+  remove:
+    - /Applications/WWDC.app
+  remove_user_data:
+    - ~/Library/Application Support/io.wwdc.app
+    - ~/Library/Application Support/io.wwdc.app.TranscriptIndexingService
+    - ~/Library/Application Support/WWDC
+    - ~/Library/Preferences/io.wwdc.app.plist
+aliases: []
+sources:
+  installomator: wwdc
+  homebrew: wwdc
