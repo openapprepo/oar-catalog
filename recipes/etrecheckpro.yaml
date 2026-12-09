@@ -1,0 +1,30 @@
+id: etrecheckpro
+name: EtreCheckPro
+vendor: Etresoft, Inc.
+bundle_id: com.etresoft.EtreCheck4
+team_id: U87NE528LC
+homepage: https://etrecheck.com/
+description: "Scans a Mac for hardware, software, security and storage problems and builds a shareable report to help troubleshoot it."
+category: utilities
+install:
+  format: zip
+  download: https://cdn.etrecheck.com/EtreCheckPro.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.etresoft.EtreCheck4
+  app: EtreCheckPro.app
+uninstall:
+  quit:
+    - com.etresoft.EtreCheck4
+  remove:
+    - /Applications/EtreCheckPro.app
+  remove_user_data:
+    - ~/Library/Caches/com.etresoft.EtreCheck4
+    - ~/Library/HTTPStorages/com.etresoft.EtreCheck4
+    - ~/Library/Preferences/com.etresoft.EtreCheck4.plist
+    - ~/Library/Saved Application State/com.etresoft.EtreCheck4.savedState
+aliases: []
+sources:
+  installomator: etrecheck
+  homebrew: etrecheckpro

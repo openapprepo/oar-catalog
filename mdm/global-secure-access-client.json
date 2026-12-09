@@ -1,0 +1,51 @@
+{
+  "id": "global-secure-access-client",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.26060207",
+    "at": "2026-12-09T12:20:36Z",
+    "source_sha256": "8206b99ceed917d41ffe8450bf3d5e137d52e039a2a7b90519313044136aef28",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.microsoft.globalsecureaccess",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.globalsecureaccess\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.microsoft.globalsecureaccess.tunnel",
+      "team_id": "UBF8T346G9",
+      "types": [
+        "network"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.microsoft.globalsecureaccess",
+      "program": "/Applications/GlobalSecureAccessClient/Global Secure Access Client.app/Contents/MacOS/Global Secure Access Client",
+      "team_id": "UBF8T346G9"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

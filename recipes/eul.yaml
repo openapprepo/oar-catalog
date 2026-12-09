@@ -1,0 +1,40 @@
+id: eul
+name: eul
+vendor: Gao Sun
+bundle_id: com.gaosun.eul
+team_id: M8G2RFZVFV
+homepage: https://github.com/gao-sun/eul
+description: "Menu bar system monitor written in SwiftUI that shows resource usage, Bluetooth device battery levels and offers widgets."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: gao-sun/eul
+    asset: eul.app.zip
+  blocking:
+    - com.gaosun.eul
+  app: eul.app
+uninstall:
+  quit:
+    - com.gaosun.eul
+  remove:
+    - /Applications/eul.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.gaosun.eul.BatteryWidget
+    - ~/Library/Application Scripts/com.gaosun.eul.CpuWidget
+    - ~/Library/Application Scripts/com.gaosun.eul.MemoryWidget
+    - ~/Library/Application Scripts/com.gaosun.eul.NetworkWidget
+    - ~/Library/Application Scripts/com.gaosun.eul.shared
+    - ~/Library/Caches/com.gaosun.eul
+    - ~/Library/Containers/com.gaosun.eul.BatteryWidget
+    - ~/Library/Containers/com.gaosun.eul.CpuWidget
+    - ~/Library/Containers/com.gaosun.eul.MemoryWidget
+    - ~/Library/Containers/com.gaosun.eul.NetworkWidget
+    - ~/Library/Group Containers/com.gaosun.eul.shared
+    - ~/Library/HTTPStorages/com.gaosun.eul
+    - ~/Library/Preferences/com.gaosun.eul.plist
+aliases: []
+sources:
+  installomator: eul
+  homebrew: eul

@@ -1,0 +1,28 @@
+id: grandperspective
+name: GrandPerspective
+vendor: Erwin Bonsma
+bundle_id: net.sourceforge.grandperspectiv
+team_id: 3Z75QZGN66
+homepage: https://grandperspectiv.sourceforge.net/
+description: "Shows disk usage as a tree map of proportionally sized blocks so you can spot and remove large files and folders."
+category: utilities
+install:
+  format: dmg
+  download: https://sourceforge.net/projects/grandperspectiv/files/latest/download
+  version_from:
+    type: extract
+  blocking:
+    - net.sourceforge.grandperspectiv
+  app: GrandPerspective.app
+uninstall:
+  quit:
+    - net.sourceforge.grandperspectiv
+  remove:
+    - /Applications/GrandPerspective.app
+  remove_user_data:
+    - ~/Library/Containers/net.sourceforge.grandperspectiv
+    - ~/Library/Preferences/net.sourceforge.grandperspectiv.plist
+aliases: []
+sources:
+  installomator: grandperspective
+  homebrew: grandperspective

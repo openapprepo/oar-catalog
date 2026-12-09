@@ -1,0 +1,32 @@
+id: flux
+name: Flux
+vendor: Michael Herf
+bundle_id: org.herf.Flux
+team_id: VZKSA7H9J9
+homepage: https://justgetflux.com/
+description: "Shifts the screen colour temperature through the day, warming it after sunset based on your location to ease late-night viewing."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://justgetflux.com/mac/macflux.xml
+  blocking:
+    - org.herf.Flux
+  self_updates: true
+  app: Flux.app
+uninstall:
+  quit:
+    - org.herf.Flux
+  remove:
+    - /Applications/Flux.app
+  remove_user_data:
+    - ~/Library/Application Support/Flux
+    - ~/Library/Caches/org.herf.Flux
+    - ~/Library/Containers/com.justgetflux.flux
+    - ~/Library/Cookies/org.herf.Flux.binarycookies
+    - ~/Library/Preferences/org.herf.Flux.plist
+aliases: []
+sources:
+  installomator: flux
+  homebrew: flux-app

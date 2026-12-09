@@ -1,0 +1,29 @@
+id: extensionmanager
+name: ExtensionManager
+vendor: Crispy Driven Pixels, Inc
+bundle_id: anastasiy.safari.installer
+team_id: D3SBBNFWTC
+homepage: https://backblazeb2.com/
+description: "Installs, updates and removes extensions and plug-ins (ZXP, CCX and UXP) for Adobe Creative Cloud apps such as Photoshop and Illustrator, without the Adobe command line tools."
+category: design
+install:
+  format: zip
+  download: https://f000.backblazeb2.com/file/anastasiy-downloads/EM/ExtensionManager.zip
+  version_from:
+    type: extract
+  blocking:
+    - anastasiy.safari.installer
+  app: ExtensionManager.app
+uninstall:
+  quit:
+    - anastasiy.safari.installer
+  remove:
+    - /Applications/ExtensionManager.app
+  remove_user_data:
+    - ~/Library/Caches/anastasiy.safari.installer
+    - ~/Library/HTTPStorages/anastasiy.safari.installer
+    - ~/Library/Preferences/anastasiy.safari.installer.plist
+    - ~/Library/Saved Application State/anastasiy.safari.installer.savedState
+aliases: []
+sources:
+  installomator: anastasiysextensionmanager

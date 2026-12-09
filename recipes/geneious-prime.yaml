@@ -1,0 +1,29 @@
+id: geneious-prime
+name: Geneious Prime
+vendor: Biomatters Ltd.
+bundle_id: com.biomatters.Geneious
+team_id: 3BTDDQD3L6
+homepage: https://www.geneious.com/
+description: "Desktop software for molecular biologists to assemble, align and annotate DNA and protein sequences, design primers and plan cloning."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.biomatters.Geneious
+  app: Geneious Prime.app
+  download: https://assets.geneious.com/installers/geneious/release/Geneious_Prime_mac64_2027_0_2_with_jre.dmg
+uninstall:
+  quit:
+    - com.biomatters.Geneious
+  remove:
+    - /Applications/Geneious Prime.app
+  remove_user_data:
+    - ~/Library/Application Support/Geneious
+    - ~/Library/Preferences/Geneious.in.use.vmoptions
+    - ~/Library/Saved Application State/com.biomatters.Geneious.savedState
+aliases: []
+sources:
+  installomator: geneiousprime
+  homebrew: geneious-prime

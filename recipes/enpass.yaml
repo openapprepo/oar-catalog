@@ -1,0 +1,31 @@
+id: enpass
+name: Enpass
+vendor: Enpass Technologies Private Limited
+bundle_id: in.sinew.Enpass-Desktop.App
+team_id: 7ADB8CC6TF
+homepage: https://www.enpass.io/
+description: "Password and passkey manager that keeps its encrypted vault in your own cloud storage account rather than on vendor servers, for personal and business use."
+category: security
+install:
+  format: pkg
+  download: https://www.enpass.io/download/macos/website/stable
+  version_from:
+    type: extract
+  blocking:
+    - in.sinew.Enpass-Desktop.App
+uninstall:
+  quit:
+    - in.sinew.Enpass-Desktop.App
+  remove:
+    - /Applications/Enpass.app
+  pkgutil:
+    - in.sinew.Enpass-Desktop.App
+  remove_user_data:
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/in.sinew.Enpass-Desktop
+    - ~/Library/Caches/in.sinew.Enpass-Desktop
+    - ~/Library/Preferences/in.sinew.Enpass-Desktop.plist
+    - ~/Library/Saved Application State/in.sinew.Enpass-Desktop.savedState
+aliases: []
+sources:
+  installomator: enpass
+  homebrew: enpass

@@ -1,0 +1,33 @@
+id: forel
+name: Forel
+vendor: Lionel Guichard
+bundle_id: com.lab421.forel
+team_id: W8P3Z5M86T
+homepage: https://forel-app.github.io/
+description: "Watches chosen folders and moves, renames or tags new files automatically according to rules you set, all processed locally."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lab421/forel
+    asset: Forel-v*.dmg
+  blocking:
+    - com.lab421.forel
+  self_updates: true
+  app: Forel.app
+uninstall:
+  quit:
+    - com.lab421.forel
+  remove:
+    - /Applications/Forel.app
+  remove_user_data:
+    - ~/Library/Application Support/com.lab421.forel
+    - ~/Library/Caches/com.lab421.forel
+    - ~/Library/HTTPStorages/com.lab421.forel
+    - ~/Library/Preferences/com.lab421.forel.licensing.plist
+    - ~/Library/Preferences/com.lab421.forel.plist
+aliases: []
+sources:
+  installomator: forel
+  homebrew: forel

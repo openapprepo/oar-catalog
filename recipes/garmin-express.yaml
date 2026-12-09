@@ -1,0 +1,35 @@
+id: garmin-express
+name: Garmin Express
+vendor: Garmin International
+bundle_id: com.garmin.renu.client
+team_id: 72ES32VZUA
+homepage: https://www.garmin.com/en-US/software/express
+description: "Garmin's desktop companion for its GPS devices, wearables and car navigators that installs map and software updates over USB, registers devices and syncs with Garmin Connect."
+category: utilities
+install:
+  format: dmg
+  download: https://download.garmin.com/omt/express/GarminExpress.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.garmin.renu.client
+    - com.garmin.renu.service
+  self_updates: true
+  pkg: Install Garmin Express.pkg
+uninstall:
+  quit:
+    - com.garmin.renu.client
+    - com.garmin.renu.service
+  remove:
+    - /Applications/Garmin Express.app
+  pkgutil:
+    - com.garmin.renu.client
+  remove_user_data:
+    - ~/Library/Application Support/Garmin/Express
+    - ~/Library/Caches/com.garmin.renu.client
+    - ~/Library/Caches/com.garmin.renu.service
+    - ~/Library/Caches/com.garmin.renu.service.crashreporter
+aliases: []
+sources:
+  installomator: garminexpress
+  homebrew: garmin-express

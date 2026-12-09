@@ -1,0 +1,31 @@
+id: gather
+name: Gather
+vendor: Gather Presence, Inc.
+bundle_id: com.gather.Gather
+team_id: W28UKP642P
+homepage: https://gather.town/
+description: "Desktop client for Gather's virtual office, where remote teammates see who is available and start talking without sending meeting links."
+category: communication
+install:
+  format: dmg
+  download: https://api.v2.gather.town/api/v2/releases/latest/macos/v1
+  version_from:
+    type: extract
+  blocking:
+    - com.gather.Gather
+  self_updates: true
+  app: Gather.app
+uninstall:
+  quit:
+    - com.gather.Gather
+  remove:
+    - /Applications/Gather.app
+  remove_user_data:
+    - ~/Library/Application Support/Gather
+    - ~/Library/Logs/Gather
+    - ~/Library/Preferences/com.gather.Gather.plist
+    - ~/Library/Saved Application State/com.gather.Gather.savedState
+aliases: []
+sources:
+  installomator: gather
+  homebrew: gather

@@ -1,0 +1,30 @@
+id: fantastical
+name: Fantastical
+vendor: Flexibits Inc.
+bundle_id: com.flexibits.fantastical2.mac
+team_id: 85C27NK92C
+homepage: https://flexibits.com/fantastical
+description: "Calendar and task app that creates events from typed sentences and combines Google, Exchange, iCloud and other accounts."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://flexibits.com/fantastical/appcast2.php
+  blocking:
+    - 85C27NK92C.com.flexibits.fantastical2.mac.helper
+    - com.flexibits.fantastical2.mac
+  self_updates: true
+  app: Fantastical.app
+uninstall:
+  quit:
+    - 85C27NK92C.com.flexibits.fantastical2.mac.helper
+    - com.flexibits.fantastical2.mac
+  remove:
+    - /Applications/Fantastical.app
+  remove_user_data:
+    - ~/Library/Preferences/com.flexibits.fantastical.plist
+aliases: []
+sources:
+  installomator: fantastical
+  homebrew: fantastical

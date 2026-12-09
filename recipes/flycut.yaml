@@ -1,0 +1,28 @@
+id: flycut
+name: Flycut
+vendor: General Arcade (Pte. Ltd.)
+bundle_id: com.generalarcade.flycut
+team_id: S8JLSG5ES7
+homepage: https://github.com/TermiT/Flycut
+description: "Open-source clipboard history for developers, letting you paste earlier copied snippets through a keyboard shortcut."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: TermiT/Flycut
+    asset: Flycut.*.zip
+  blocking:
+    - com.generalarcade.flycut
+  app: Flycut.app
+uninstall:
+  quit:
+    - com.generalarcade.flycut
+  remove:
+    - /Applications/Flycut.app
+  remove_user_data:
+    - ~/Library/Preferences/com.generalarcade.flycut.plist
+aliases: []
+sources:
+  installomator: flycut
+  homebrew: flycut
