@@ -41,7 +41,8 @@
 #            or a download that is gone is a warning, and so an issue.
 #   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
 #            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
-#            that opens vendor files, which is why it has nothing worth stealing.
+#            that opens vendor files, which is why it has nothing worth stealing. Runs in groups of 8 recipes, one
+#            macOS job each, so a first run with hundreds of downloads fits.
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
 #            untrusted input: only entries that pass checkVersions (a version number of limited length for a catalog
 #            recipe's own download, or for a page recipe a link that fits its pattern; nothing else) reach versions.json. It runs whatever happened to plan and extract:
@@ -80,6 +81,7 @@ jobs:
       contents: read
     outputs:
       todo: ${{ steps.plan.outputs.todo }}
+      groups: ${{ steps.groups.outputs.groups }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,6 +112,17 @@ jobs:
           # to the extract job, which opens vendor files and keeps no secret and no token in its environment.
           OAR_GITHUB_API_TOKEN: ${{ github.token }}
         run: node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
+      # The todo list in groups of 8 recipes, one macOS job each: a first run (or a change to many recipes at once) can
+      # have hundreds of downloads, more than one job gets done in its 45 minutes. Usually it is a handful, one group.
+      - name: Groups
+        id: groups
+        env:
+          TODO: ${{ steps.plan.outputs.todo }}
+        run: |
+          set -euo pipefail
+          groups=$(printf '%s\n' $TODO | jq -Rn '[inputs | select(length > 0)] | [range(0; length; 8) as $i | {group: ($i / 8 + 1), ids: (.[$i:$i + 8] | join(" "))}]' -c)
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          echo "$(echo "$groups" | jq length) group(s) of at most 8"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: versions-plan
@@ -125,6 +138,8 @@ jobs:
         run: node tools/sources.ts
 
   # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
+  # One job per group of the plan: a group that fails or times out costs only its own recipes, which stay out of
+  # versions.json until the next run (their Macs watch the download meanwhile).
   extract:
     needs: plan
     if: needs.plan.outputs.todo != ''
@@ -132,6 +147,10 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,7 +161,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Extract
         env:
-          TODO: ${{ needs.plan.outputs.todo }}
+          TODO: ${{ matrix.ids }}
         run: |
           set -euo pipefail
           for id in $TODO; do
@@ -152,7 +171,7 @@ jobs:
           node tools/versions.ts extract --out "$RUNNER_TEMP/extracted.json" $TODO
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: versions-extracted
+          name: versions-extracted-${{ matrix.group }}
           path: ${{ runner.temp }}/extracted.json
           if-no-files-found: error
           retention-days: 3
@@ -188,17 +207,19 @@ jobs:
         with:
           name: versions-plan
           path: ${{ runner.temp }}/versions-plan
+      # One artifact per extract group, each in a folder of its own. A group that failed uploaded nothing; the groups
+      # that succeeded still count, so this only waits for extract to have run at all.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.extract.result == 'success'
+        if: needs.extract.result == 'success' || needs.extract.result == 'failure'
         continue-on-error: true
         with:
-          name: versions-extracted
+          pattern: versions-extracted-*
           path: ${{ runner.temp }}/versions-extracted
       - run: npm run build
       # Both inputs are untrusted (one was made next to vendor files): assemble keeps only entries that pass
       # checkVersions and always writes a valid dist/versions.json, if need be with an empty list. The key is not here yet.
       - name: Assemble versions.json
-        run: node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted/extracted.json"
+        run: node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted"
       # The list of recent changes for the page on Pages (tools/changes.ts): not signed and not read by any reader, so it
       # never stops the catalog. Moved on from the changes.json on Pages; a 404 there is the first run. When that file
       # cannot be read, nothing is made here and the publish job keeps the one on Pages, so the history never restarts.

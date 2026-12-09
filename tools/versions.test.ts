@@ -3,13 +3,13 @@
 // valid file whatever its inputs hold. No network and no downloads: HEAD and the recipe check are stand-ins.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan, readExtracted, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -408,4 +408,20 @@ test("a HEAD follows redirects itself, only over https, and needs a size and a L
   await assert.rejects(head("https://x.example/empty", { fetch: fake }), /no Content-Length/);
   await assert.rejects(head("https://x.example/undated", { fetch: fake }), /no Last-Modified/);
   await assert.rejects(head("https://x.example/baddate", { fetch: fake }), /no Last-Modified/);
+});
+
+test("assemble reads the extract groups from one folder: every group's file on its own, a broken one only warns", () => {
+  const dir = mkdtempSync(join(tmpdir(), "extracted-"));
+  for (const [g, doc] of [["1", { entries: [entry("a-drive")] }], ["2", { entries: [entry("b-viewer")] }], ["3", "not json"], ["4", { other: 1 }]] as const) {
+    mkdirSync(join(dir, `versions-extracted-${g}`));
+    writeFileSync(join(dir, `versions-extracted-${g}`, "extracted.json"), typeof doc === "string" ? doc : JSON.stringify(doc));
+  }
+  const warnings: string[] = [];
+  const doc = readExtracted(dir, (m) => warnings.push(m)) as { entries: VersionEntry[] };
+  assert.deepEqual(doc.entries.map((e) => e.id), ["a-drive", "b-viewer"]);
+  assert.equal(warnings.length, 2);
+  // One file still works, and a folder that is not there (no group ran) is no input at all.
+  const one = join(dir, "versions-extracted-1", "extracted.json");
+  assert.deepEqual(readExtracted(one, () => {}), { entries: [entry("a-drive")] });
+  assert.equal(readExtracted(join(dir, "none"), () => {}), undefined);
 });
