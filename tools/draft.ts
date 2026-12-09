@@ -16,8 +16,8 @@ import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { parseRequest } from "./precheck.ts";
-import { githubRelease, type Recipe } from "./recipe.ts";
-import { adoptPayload, download, parseAppcast, payloadBundles, report, siteOf, verifyRecipe, type Result } from "./verify.ts";
+import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -213,6 +213,67 @@ export function sparkleFeed(feed: string | null, download: string, homepage: str
   return { feed, note: null };
 }
 
+/**
+ * A fixed "latest" link without a feed: a draft makes it extract, so CI publishes the version it reads from the file in
+ * versions.json and a Mac knows the version without downloading. "download" (watch the file, no version) is only for a
+ * recipe someone writes by hand, and still counts here.
+ */
+export function fixedLatest(vf: unknown): boolean {
+  return vf === "download" || (typeof vf === "object" && vf !== null && (vf as Record<string, unknown>).type === "extract");
+}
+
+type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * A source the Mac can read itself for a fixed "latest" link, tried before extract (README: feed, electron, redirect,
+ * then extract). `appVersion` is the version of the app in the downloaded file: a source counts only when it says that
+ * same version, so a Mac never sees an app as forever out of date.
+ * - electron: a latest-mac.yml in the folder the link ends in, with a file of the recipe's format named after the file
+ *   the link served (or the only such file), taken through `asset`. The recipe then holds no download.
+ * - redirect: the file name the link ends at names the version.
+ * Returns null when neither fits; only feeds and HEAD requests, never the app.
+ */
+export async function vendorSource(download: string, format: string, appVersion: string, fetchFn: FetchLike = fetch): Promise<{ vf: Record<string, string>; download: boolean; note: string } | null> {
+  let end: string;
+  try {
+    const res = await fetchFn(download, { method: "HEAD", headers: { "User-Agent": "oar-catalog-draft", "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(30_000) });
+    // As a Mac asks: a HEAD only, answered with 200 over https. A server that refuses HEAD gets no source a Mac reads.
+    if (res.status !== 200 || !res.url.startsWith("https://")) return null;
+    end = res.url.replace(/[?#].*$/, "");
+  } catch {
+    return null;
+  }
+  const endName = decodeURIComponent(end.slice(end.lastIndexOf("/") + 1));
+  const feed = end.slice(0, end.lastIndexOf("/") + 1) + "latest-mac.yml";
+  // A feed in a folder named after the version is that version's only: it never moves on.
+  if (!feed.includes(appVersion)) {
+    try {
+      const res = await fetchFn(feed, { headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+      if (res.ok) {
+        const text = await res.text();
+        const files = [...text.matchAll(/^\s+-\s*url:\s*['"]?([^'"\r\n]+?)['"]?\s*$/gm)].map((m) => m[1]!);
+        const fileVersion = text.match(/^version:\s*['"]?([^'"\s]+)/m)?.[1];
+        const ofFormat = files.filter((f) => f.toLowerCase().endsWith(`.${format}`) && fileVersion && f.includes(fileVersion));
+        const pick = ofFormat.find((f) => f === endName) ?? (ofFormat.length === 1 ? ofFormat[0] : undefined);
+        if (fileVersion && pick && sameVersion(fileVersion, appVersion)) {
+          const asset = pick.split(fileVersion).join("*");
+          const vf = { type: "electron", feed, asset };
+          parseElectron(text, feed, format, asset);
+          // The recipe's own rule for an asset (no spaces, one "*"): a name it refuses leaves the draft to the redirect.
+          if (githubAsset(asset)) return { vf, download: false, note: `version_from: electron, the update file ${feed} next to the download names ${fileVersion}, the version of the downloaded app; the dmg or zip comes from that file's list` };
+        }
+      }
+    } catch {
+      // No usable update file: try the redirect.
+    }
+  }
+  const named = versionInFileName(end);
+  if (end !== download && named && sameVersion(named, appVersion)) {
+    return { vf: { type: "redirect" }, download: true, note: `version_from: redirect, ${download} redirects to ${endName}, which names ${named}, the version of the downloaded app` };
+  }
+  return null;
+}
+
 /** Where new versions will be found (through version_from), in words for the pull request. */
 export function versionSource(vf: unknown, download: string | undefined, origin: string): string {
   if (vf === "download") return `the download URL ${download}, which must always serve the latest version (${origin})`;
@@ -240,6 +301,55 @@ export interface Draft {
   versionSource: string | null;
   /** The version of the app behind the requested link. */
   requestedVersion: string | null;
+}
+
+/**
+ * Takes what the install test saw into the draft's uninstall data: package receipts and launchd jobs the install
+ * added, and the place the app really landed when the recipe's /Applications path was not it. The matching flags of
+ * the check go, since the draft now has the data; a review line asks a person to drop anything another app shares.
+ */
+export function adoptFound(uninstall: Json, found: InstallFound, result: Pick<Result, "flags" | "notes">): string[] {
+  const review: string[] = [];
+  const add = (key: "pkgutil" | "launchd", items: string[], what: string) => {
+    const have = (uninstall[key] as string[] | undefined) ?? [];
+    const extra = items.filter((i) => !have.includes(i));
+    if (!extra.length) return;
+    uninstall[key] = [...have, ...extra];
+    result.flags = result.flags.filter((f) => !extra.some((i) => f === `the install added ${what} ${i}, which is not in uninstall.${key}`));
+    result.notes.push(`uninstall.${key}: added ${extra.join(", ")}, seen in the install test`);
+    review.push(`uninstall.${key}: ${extra.join(", ")} came from the install test; drop any that another app of the vendor shares`);
+  };
+  add("pkgutil", found.pkgutil, "package receipt");
+  add("launchd", found.launchd, "launchd job");
+  const remove = (uninstall.remove as string[] | undefined) ?? [];
+  const missing = remove.filter((p) => p.endsWith(".app") && result.flags.includes(`uninstall.remove path does not exist after install: ${p}`));
+  if (missing.length && found.apps.length) {
+    uninstall.remove = [...new Set([...found.apps, ...remove.filter((p) => !missing.includes(p))])];
+    result.flags = result.flags.filter((f) => !missing.some((p) => f === `uninstall.remove path does not exist after install: ${p}`));
+    result.notes.push(`uninstall.remove: the app landed in ${found.apps.join(", ")}, not in ${missing.join(", ")}`);
+    review.push(`uninstall.remove: the install test found the app in ${found.apps.join(", ")}; check install.app and whether its folder holds more to remove`);
+  }
+  // Keep the keys in the catalog's order.
+  const copy = { ...uninstall };
+  for (const k of Object.keys(uninstall)) delete uninstall[k];
+  for (const k of ["quit", "remove", "launchd", "pkgutil", "remove_user_data"]) if (k in copy) uninstall[k] = copy[k];
+  for (const k of Object.keys(copy)) if (!(k in uninstall)) uninstall[k] = copy[k];
+  return review;
+}
+
+/**
+ * User data that macOS itself names after the bundle ID, for a draft without any: preferences, caches, HTTP storage,
+ * saved window state, and the sandbox container when the app is sandboxed. Other folders (Application Support and
+ * the like) carry names the app picks, so they are left to a person.
+ */
+export function systemUserData(bundleId: string, sandboxed: boolean): string[] {
+  return [
+    ...(sandboxed ? [`~/Library/Containers/${bundleId}`] : []),
+    `~/Library/Caches/${bundleId}`,
+    `~/Library/HTTPStorages/${bundleId}`,
+    `~/Library/Preferences/${bundleId}.plist`,
+    `~/Library/Saved Application State/${bundleId}.savedState`,
+  ];
 }
 
 async function draft(body: string, o: { labels: string; out: string; install: boolean; selfTest: boolean }): Promise<Draft> {
@@ -276,18 +386,18 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const label: LabelInfo | null = [...labels].sort((x, y) => Number(!!y.downloadURL) - Number(!!x.downloadURL) || x.names[0]!.length - y.names[0]!.length)[0] ?? null;
     const res = await fetch("https://formulae.brew.sh/api/cask.json", { signal: AbortSignal.timeout(60_000) }).catch(() => null);
     const casks = res?.ok ? ((await res.json()) as Json[]) : null;
-    const cask = findCask(casks, id, f.appFile);
     d.label = label?.names[0] ?? null;
-    d.cask = typeof cask?.token === "string" ? cask.token : null;
 
+    // draftRecipe drops a cask that names another vendor's bundle IDs (two apps with the same file name), with a review line.
     const none: LabelInfo = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
-    const { recipe, review } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask });
+    const { recipe, review, cask } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask: findCask(casks, id, f.appFile) });
+    d.cask = typeof cask?.token === "string" ? cask.token : null;
     d.review.push(...review);
 
     // What the download showed beats what the sources guessed.
     const install = recipe.install as Json;
     d.requestedVersion = version;
-    let origin = install.version_from === REVIEW ? "" : label?.downloadURL && install.version_from === "download" ? `from the Installomator label ${d.label}` : `from the Homebrew cask ${d.cask}`;
+    let origin = install.version_from === REVIEW ? "" : label?.downloadURL && fixedLatest(install.version_from) ? `from the Installomator label ${d.label}` : `from the Homebrew cask ${d.cask}`;
     install.format = f.format;
     delete install.app;
     delete install.pkg;
@@ -299,7 +409,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // Settled to REVIEW on purpose below: then no "download" is assumed for it.
     let keepReview = false;
     const requestedIsLatest = !(version && req.download.includes(version));
-    if (sparkle.feed && (install.version_from === REVIEW || install.version_from === "download")) {
+    if (sparkle.feed && (install.version_from === REVIEW || fixedLatest(install.version_from))) {
       install.version_from = { type: "sparkle", feed: sparkle.feed };
       delete install.download;
       origin = "named by the app itself (SUFeedURL in its Info.plist)";
@@ -355,18 +465,35 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       if (version && req.download.includes(version)) {
         d.review.push(`version_from: the download URL contains the version (${version}), so it is not a latest link; find the vendor's feed`);
       } else {
-        install.version_from = "download";
+        install.version_from = { type: "extract" };
         install.download = req.download;
         origin = "the link from the request";
-        d.review.push("version_from: download assumes the requested URL always serves the latest version and gives no version; check it, and prefer a source that says the version (see the README)");
+        d.review.push("version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)");
       }
-    } else if (install.version_from === "download" && install.download !== req.download) {
+    } else if (fixedLatest(install.version_from) && install.download !== req.download) {
       d.review.push(`install.download: the Installomator label's URL (${install.download}) differs from the requested one (${req.download})`);
+    }
+    // extract needs a server that binds a version to one file (a size and a Last-Modified on HEAD). Without them CI can
+    // never publish a version, and a Mac would only wait a day before offering a new file: then download is better.
+    // Before extract: a source the Mac reads itself, when it says the version of the app just downloaded.
+    if (fixedLatest(install.version_from) && typeof install.download === "string" && version) {
+      const found = await vendorSource(install.download, install.format as string, version);
+      if (found) {
+        install.version_from = found.vf;
+        if (!found.download) delete install.download;
+        origin = "found next to the download link";
+        d.review.push(found.note);
+      }
     }
     if (recipe.homepage === REVIEW) recipe.homepage = req.homepage;
     const uninstall = recipe.uninstall as Json;
     const installedAt = `/Applications/${f.installed}`;
     uninstall.remove = [...new Set([installedAt, ...((uninstall.remove as string[]) ?? []).filter((p) => !p.endsWith(".app") || p === installedAt)])];
+    if (!((uninstall.remove_user_data as string[] | undefined) ?? []).length) {
+      const ent = both("/usr/bin/codesign", ["-d", "--entitlements", "-", "--xml", f.app]);
+      uninstall.remove_user_data = systemUserData(bundleId, /<key>com\.apple\.security\.app-sandbox<\/key>\s*<true\s*\/>/.test(ent));
+      d.review.push("uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand");
+    }
     d.review.push(...(f.review ?? []));
     if (f.installed.includes("/")) d.review.push(`install: the app is installed into a folder, ${installedAt}; check that the app alone is complete and whether the folder holds more to remove`);
 
@@ -404,12 +531,15 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     detach = () => {};
 
     // Check the draft like any recipe. REVIEW fields that the check does not use get a placeholder here only.
-    const check = structuredClone(recipe) as unknown as Recipe;
-    if ((check.install.version_from as unknown) === REVIEW) {
-      check.install.version_from = "download";
-      check.install.download = req.download;
-    }
-    const result = await verifyRecipe(check, { base: null, install: o.install, mdm: true });
+    const checkable = (): Recipe => {
+      const check = structuredClone(recipe) as unknown as Recipe;
+      if ((check.install.version_from as unknown) === REVIEW) {
+        check.install.version_from = "download";
+        check.install.download = req.download;
+      }
+      return check;
+    };
+    let result = await verifyRecipe(checkable(), { base: null, install: o.install, mdm: true });
     // The MDM facts go with the draft as their own file. Only an analysed entry: anything else stays pending in
     // mdm.json until the next bulk run reads the app again.
     if (result.mdm?.status === "analysed") {
@@ -417,6 +547,20 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       writeFileSync(join(o.out, "mdm", `${id}.json`), JSON.stringify(result.mdm, null, 2) + "\n");
     }
     delete result.mdm;
+    // What the install really added goes into the draft, which is then written again with it.
+    if (result.found) {
+      const removeBefore = JSON.stringify((recipe.uninstall as Json).remove);
+      d.review.push(...adoptFound(recipe.uninstall as Json, result.found, result));
+      // The app landed elsewhere, so the check looked for it in the wrong place: check once more with the new place.
+      if (JSON.stringify((recipe.uninstall as Json).remove) !== removeBefore) {
+        const notes = result.notes;
+        result = await verifyRecipe(checkable(), { base: null, install: o.install });
+        if (result.found) adoptFound(recipe.uninstall as Json, result.found, result);
+        result.notes = [...notes, "checked again with the app's place from the install test", ...result.notes];
+      }
+      writeFileSync(join(o.out, "recipes", `${id}.yaml`), [head[0], ...d.review.map((r) => `#   - ${r}`)].join("\n") + "\n" + stringify(recipe, { lineWidth: 0, aliasDuplicateObjects: false }));
+    }
+    delete result.found;
     result.flags.unshift("new recipe, drafted from an app request");
     result.flags.push(...githubFlags);
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the

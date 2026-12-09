@@ -7,7 +7,8 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
-import { draftRecipe, readLabels, recipeId } from "./import-local.ts";
+import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
+import { fixedLatest, vendorSource } from "./draft.ts";
 import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -257,6 +258,66 @@ test("rule G: a tag with a prefix gives the version without it and a download wi
   assert.throws(() => githubRelease(at("core%4013.5.0"), "Kong/insomnia", "A-*.dmg"), /not a version/);
 });
 
+// Homebrew's cask jetbrains-air (formulae.brew.sh, December 2026): JetBrains' Air, which installs Air.app like AirLabs' Air.
+const jetbrainsAir = {
+  token: "jetbrains-air",
+  homepage: "https://air.dev/",
+  desc: "Agentic development environment",
+  url: "https://download.jetbrains.com/air/installers/macos_aarch64/Air-262.834.70-aarch64.dmg",
+  artifacts: [
+    { app: ["Air.app"], target: "/Applications/Air.app" },
+    { zap: [{ trash: ["~/Library/Application Support/JetBrains/Air", "~/Library/Caches/JetBrains/Air", "~/Library/Logs/JetBrains/Air", "~/Library/Preferences/com.jetbrains.air.plist"] }] },
+  ],
+};
+const airLabel = { names: ["airflow"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null };
+
+test("a draft refuses a cask that names another vendor's bundle IDs (two apps called Air.app)", () => {
+  assert.deepEqual(caskBundleIds(jetbrainsAir), ["com.jetbrains.air"]);
+  const { recipe, review, cask } = draftRecipe({ id: "air", name: "Air", vendor: "AirLabs", bundleId: "com.airlabs.air", team: "8RBYE8TY7T", label: airLabel, labelName: "airflow", cask: jetbrainsAir });
+  assert.equal(cask, null);
+  assert.equal(recipe.homepage, "REVIEW");
+  assert.equal(recipe.description, "REVIEW");
+  assert.deepEqual(recipe.sources, { installomator: "airflow" });
+  assert.deepEqual(recipe.uninstall, { quit: ["com.airlabs.air"], remove: ["/Applications/Air.app"] });
+  assert.ok(review.some((r) => r.startsWith("sources.homebrew:") && r.includes("jetbrains-air") && r.includes("com.jetbrains.air")), review.join("\n"));
+});
+
+test("a draft keeps a cask that names the app's own bundle ID or its vendor", () => {
+  for (const bundleId of ["com.jetbrains.air", "com.jetbrains.air-preview", "com.JetBrains.Air"]) {
+    const { recipe, cask } = draftRecipe({ id: "jetbrains-air", name: "Air", vendor: "JetBrains s.r.o.", bundleId, team: "2ZEFAR8TH3", label: airLabel, labelName: "air", cask: jetbrainsAir });
+    assert.equal(cask, jetbrainsAir, bundleId);
+    assert.equal(recipe.homepage, "https://air.dev/");
+    assert.deepEqual((recipe.sources as Record<string, string>).homebrew, "jetbrains-air");
+    assert.deepEqual((recipe.uninstall as Record<string, unknown>).remove_user_data, jetbrainsAir.artifacts[1]!.zap![0]!.trash);
+  }
+});
+
+test("a cask without bundle IDs in its data is kept: no evidence that it is another app", () => {
+  const plainCask = { token: "air", homepage: "https://air.example/", desc: "Air for creative teams and their files", artifacts: [{ app: ["Air.app"] }, { zap: [{ trash: ["~/Library/Application Support/Air", "~/Library/Preferences/com.apple.LSSharedFileList.plist"] }] }] };
+  assert.deepEqual(caskBundleIds(plainCask), [], "Apple's own IDs are no evidence");
+  const { recipe, cask } = draftRecipe({ id: "air", name: "Air", vendor: "AirLabs", bundleId: "com.airlabs.air", team: "8RBYE8TY7T", label: airLabel, labelName: "airflow", cask: plainCask });
+  assert.equal(cask, plainCask);
+  assert.equal(recipe.homepage, "https://air.example/");
+});
+
+test("bundle IDs are read from quit, launchctl, pkgutil, signal and reverse-DNS path names", () => {
+  const cask = {
+    token: "z",
+    artifacts: [
+      { uninstall: [{ quit: "com.z.app", launchctl: ["com.z.helper"], pkgutil: "com.z.pkg.*", signal: [["TERM", "com.z.agent"]], delete: ["/Library/PrivilegedHelperTools/com.z.daemon"] }] },
+      { zap: [{ trash: ["~/Library/Group Containers/ABCDE12345.com.z.shared", "~/Library/Saved Application State/com.z.app.savedState", "~/Library/Caches/Z.app", "~/Library/Application Support/Z.Tool.app", "~/Library/Logs/z-1.2.3"] }] },
+    ],
+  };
+  assert.deepEqual(caskBundleIds(cask), ["com.z.app", "com.z.helper", "com.z.pkg.*", "com.z.agent", "com.z.daemon", "com.z.shared"]);
+  assert.equal(caskMismatch(cask, "com.z.app"), null);
+  assert.equal(caskMismatch(cask, "net.z.app"), null, "the same vendor under another top-level domain");
+  assert.deepEqual(caskBundleIds({ token: "w", artifacts: [{ zap: [{ trash: ["~/Library/Preferences/com.w.app*"] }] }] }), ["com.w.app"], "a trailing wildcard still names the id");
+  assert.match(caskMismatch(cask, "io.github.other.z") ?? "", /another vendor/);
+  // A shared root like io.github is not one vendor: someone else's io.github app does not make the cask this app's.
+  assert.match(caskMismatch({ token: "g", artifacts: [{ uninstall: [{ quit: "io.github.alice.g" }] }] }, "io.github.bob.g") ?? "", /another vendor/);
+  assert.equal(caskMismatch({ token: "g", artifacts: [{ uninstall: [{ quit: "io.github.bob.g-helper" }] }] }, "io.github.bob.g"), null);
+});
+
 test("recipe ids from app names", () => {
   assert.equal(recipeId("Google Chrome"), "google-chrome");
   assert.equal(recipeId("iMazing Profile Editor"), "imazing-profile-editor");
@@ -273,4 +334,43 @@ test("a GitHub release is read from where releases/latest redirects to, by the s
     "https://github.com/o/r/releases/tag/v", "https://github.com/o/r/releases/tag/v1.0?x=1"]) {
     assert.throws(() => githubRelease(location, "o/r", "App-*.dmg"), /GitHub/, location);
   }
+});
+
+test("a draft from a fixed latest link takes its version from CI (extract), so a Mac knows the version without downloading", () => {
+  const { recipe, review } = draftRecipe({ id: "z-app", name: "Z", vendor: "Z Inc.", bundleId: "com.z.app", team: "ABCDE12345", label: { names: ["zapp"], type: "dmg", downloadURL: "https://z.example/latest.dmg", pkgName: null, versionKey: null }, labelName: "zapp", cask: null });
+  const install = recipe.install as Record<string, unknown>;
+  assert.deepEqual(install.version_from, { type: "extract" });
+  assert.equal(install.download, "https://z.example/latest.dmg");
+  assert.ok(review.some((l) => l.startsWith("version_from: extract assumes")));
+  assert.ok(fixedLatest({ type: "extract" }) && fixedLatest("download") && !fixedLatest({ type: "redirect" }));
+});
+
+test("before extract a draft takes an update file or a redirect, but only when it says the downloaded app's version", async () => {
+  const sha = Buffer.alloc(64, 1).toString("base64");
+  const yml = (v: string) => `version: ${v}\nfiles:\n  - url: App-${v}-universal-mac.zip\n    sha512: ${sha}\n  - url: App-${v}-universal.dmg\n    sha512: ${sha}\npath: App-${v}-universal-mac.zip\nsha512: ${sha}\n`;
+  const site = (pages: Record<string, { url?: string; body?: string; status?: number }>) =>
+    (async (u: string) => {
+      const p = pages[u] ?? { status: 404 };
+      return { ok: (p.status ?? 200) < 400, status: p.status ?? 200, url: p.url ?? u, text: async () => p.body ?? "" };
+    }) as unknown as typeof fetch;
+  // An update file next to the file the link ends at, with a dmg: electron, without the link.
+  const electron = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.1.0") } });
+  assert.deepEqual(await vendorSource("https://x.example/mac", "dmg", "2.1.0", electron), { vf: { type: "electron", feed: "https://cdn.x.example/rel/latest-mac.yml", asset: "App-*-universal.dmg" }, download: false, note: "version_from: electron, the update file https://cdn.x.example/rel/latest-mac.yml next to the download names 2.1.0, the version of the downloaded app; the dmg or zip comes from that file's list" });
+  // The update file says another version than the app: not taken; the file name still names the app's version: redirect.
+  const stale = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.0.9") } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", stale))?.vf, { type: "redirect" });
+  // 2_1_0 in a file name is 2.1.0 to a reader.
+  const underscores = site({ "https://x.example/mac": { url: "https://cdn.x.example/App_2_1_0.dmg" } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", underscores))?.vf, { type: "redirect" });
+  // No redirect, or a file name with another version: nothing, so the draft stays extract.
+  assert.equal(await vendorSource("https://x.example/App.dmg", "dmg", "2.1.0", site({ "https://x.example/App.dmg": {} })), null);
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", site({ "https://x.example/mac": { url: "https://cdn.x.example/App-2.0.9.dmg" } })), null);
+  // A file name with a space cannot be an asset: the redirect decides.
+  const spaced = site({ "https://x.example/mac": { url: "https://cdn.x.example/rel/My%20App-2.1.0-universal.dmg" }, "https://cdn.x.example/rel/latest-mac.yml": { body: yml("2.1.0").replaceAll("App-", "My App-") } });
+  assert.deepEqual((await vendorSource("https://x.example/mac", "dmg", "2.1.0", spaced))?.vf, { type: "redirect" });
+  // A server that refuses HEAD gives a Mac nothing to read.
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", site({ "https://x.example/mac": { status: 405 } })), null);
+  // An update file in a folder named after the version never moves on.
+  const pinned = site({ "https://x.example/mac": { url: "https://cdn.x.example/2.1.0/App.dmg" }, "https://cdn.x.example/2.1.0/latest-mac.yml": { body: yml("2.1.0") } });
+  assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", pinned), null);
 });
