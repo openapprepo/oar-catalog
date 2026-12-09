@@ -1,0 +1,32 @@
+id: motion
+name: Motion
+vendor: NexusBird, Inc
+bundle_id: com.electron.motion
+team_id: 6J5V225MV6
+homepage: https://www.usemotion.com/
+description: "Plans projects and tasks and slots them into your calendar automatically, re-prioritising as the schedule changes."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: usemotion/desktopapp
+    asset: motion-*-mac-aarch64.zip
+  blocking:
+    - com.electron.motion
+  self_updates: true
+  app: Motion.app
+uninstall:
+  quit:
+    - com.electron.motion
+  remove:
+    - /Applications/Motion.app
+  remove_user_data:
+    - ~/Library/Application Support/Motion
+    - ~/Library/Logs/Motion
+    - ~/Library/Preferences/com.electron.motion.plist
+    - ~/Library/Saved Application State/com.electron.motion.savedState
+aliases: []
+sources:
+  installomator: motion
+  homebrew: motion

@@ -1,0 +1,29 @@
+id: maxqda
+name: MAXQDA
+vendor: VERBI Software Consult Sozialforschung GmbH
+bundle_id: de.verbi.MAXQDA
+team_id: 7ME932KUT6
+homepage: https://maxqda.de/
+description: "Qualitative and mixed-methods analysis software for coding interviews, focus groups, literature and survey data, aimed at researchers and students."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.maxqda.de/MAXQDA/MaxCastMac.xml
+  blocking:
+    - de.verbi.MAXQDA
+  app: MAXQDA.app
+uninstall:
+  quit:
+    - de.verbi.MAXQDA
+  remove:
+    - /Applications/MAXQDA.app
+  remove_user_data:
+    - ~/Library/Caches/de.verbi.MAXQDA
+    - ~/Library/HTTPStorages/de.verbi.MAXQDA
+    - ~/Library/Preferences/de.verbi.MAXQDA.plist
+    - ~/Library/Saved Application State/de.verbi.MAXQDA.savedState
+aliases: []
+sources:
+  installomator: maxqda26

@@ -1,0 +1,29 @@
+id: mighty-mike
+name: Mighty Mike
+vendor: Iliyas Jorio
+bundle_id: io.jor.mightymike
+team_id: RVNL7XC27G
+homepage: https://jorio.itch.io/mightymike
+description: "Modern port of the 1995 Pangea Software top-down action game set in a toy store, with widescreen support and gamepad controls for current Macs."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jorio/MightyMike
+    asset: MightyMike-*-mac.dmg
+  blocking:
+    - io.jor.mightymike
+  app: Mighty Mike.app
+uninstall:
+  quit:
+    - io.jor.mightymike
+  remove:
+    - /Applications/Mighty Mike.app
+  remove_user_data:
+    - ~/Library/Preferences/MightyMike
+    - ~/Library/Saved Application State/io.jor.mightymike.savedState
+aliases: []
+sources:
+  installomator: mightymike
+  homebrew: mighty-mike

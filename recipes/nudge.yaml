@@ -1,0 +1,28 @@
+id: nudge
+name: Nudge
+vendor: Mac Admins Open Source
+bundle_id: com.github.macadmins.Nudge
+team_id: T4SK8ZXCXG
+homepage: https://github.com/macadmins/nudge
+description: "Open-source tool for Mac admins that repeatedly reminds users to install required macOS updates before an organisation's deadline, with configurable deferrals."
+category: security
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: macadmins/nudge
+    asset: Nudge-*.pkg
+  blocking:
+    - com.github.macadmins.Nudge
+uninstall:
+  quit:
+    - com.github.macadmins.Nudge
+  remove:
+    - /Applications/Utilities/Nudge.app
+  pkgutil:
+    - com.github.macadmins.Nudge
+  remove_user_data:
+    - ~/Library/Preferences/com.github.macadmins.Nudge.plist
+aliases: []
+sources:
+  homebrew: nudge

@@ -1,0 +1,30 @@
+id: microsoft-azure-storage-explorer
+name: Microsoft Azure Storage Explorer
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.StorageExplorer
+team_id: UBF8T346G9
+homepage: https://azure.microsoft.com/en-us/features/storage-explorer/
+description: "Desktop client for browsing and managing Azure blobs, files, queues, tables and disks across subscriptions, including local emulators."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: microsoft/AzureStorageExplorer
+    asset: StorageExplorer-darwin-arm64.zip
+  blocking:
+    - com.microsoft.StorageExplorer
+  app: Microsoft Azure Storage Explorer.app
+uninstall:
+  quit:
+    - com.microsoft.StorageExplorer
+  remove:
+    - /Applications/Microsoft Azure Storage Explorer.app
+  remove_user_data:
+    - ~/Library/Application Support/StorageExplorer
+    - ~/Library/Logs/StorageExplorer
+    - ~/Library/Preferences/com.microsoft.StorageExplorer.plist
+aliases: []
+sources:
+  installomator: microsoftazurestorageexplorer
+  homebrew: microsoft-azure-storage-explorer

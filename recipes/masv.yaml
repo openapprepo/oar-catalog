@@ -1,0 +1,28 @@
+id: masv
+name: MASV
+vendor: MASV Inc.
+bundle_id: io.masv.desktop
+team_id: 2GPV5727MT
+homepage: https://massive.io/
+description: "Desktop client for MASV that uploads and downloads very large files such as video footage, with pause and resume and watch-folder automation."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - io.masv.desktop
+  app: MASV.app
+  download: https://dl.massive.io/MASV.dmg
+uninstall:
+  quit:
+    - io.masv.desktop
+  remove:
+    - /Applications/MASV.app
+  remove_user_data:
+    - ~/Library/Caches/io.masv.desktop
+    - ~/Library/HTTPStorages/io.masv.desktop
+    - ~/Library/Preferences/io.masv.desktop.plist
+    - ~/Library/Saved Application State/io.masv.desktop.savedState
+aliases: []
+sources: {}

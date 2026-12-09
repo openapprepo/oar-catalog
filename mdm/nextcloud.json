@@ -1,0 +1,47 @@
+{
+  "id": "nextcloud",
+  "status": "analysed",
+  "analysed": {
+    "version": "35.0.5",
+    "at": "2026-12-09T08:41:50Z",
+    "source_sha256": "d4ac56294b8ff1a47cd3e3a35ccef22e37da58da9d1a994bf3297206ce83bff3",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.nextcloud.desktopclient",
+    "team_id": "NKUJUXUJ3B",
+    "designated_requirement": "identifier \"com.nextcloud.desktopclient\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NKUJUXUJ3B",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker.app",
+      "identifier_type": "bundleID",
+      "identifier": "NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker",
+      "team_id": "NKUJUXUJ3B",
+      "designated_requirement": "identifier \"NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NKUJUXUJ3B"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker",
+      "bundle_id": "NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker",
+      "program": "Contents/Library/LoginItems/NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker.app",
+      "team_id": "NKUJUXUJ3B",
+      "found_in": "app"
+    },
+    {
+      "kind": "unknown",
+      "label": "com.nextcloud.desktopclient",
+      "found_in": "recipe"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

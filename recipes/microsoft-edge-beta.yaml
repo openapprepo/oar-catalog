@@ -1,0 +1,38 @@
+id: microsoft-edge-beta
+name: Microsoft Edge Beta
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.edgemac.Beta
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/edge/download/insider?form=
+description: "Beta channel of the Chromium-based Microsoft Edge browser, updated about twice a month to preview upcoming features before the stable release."
+category: browsers
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2099618
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.edgemac.Beta
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.edgemac.Beta
+  remove:
+    - /Applications/Microsoft Edge Beta.app
+  pkgutil:
+    - com.microsoft.edgemac.Beta
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.edgemac.wdgExtension.Beta
+    - ~/Library/Application Support/Microsoft Edge Beta
+    - ~/Library/Caches/com.microsoft.edgemac.Beta
+    - ~/Library/Caches/Microsoft Edge Beta
+    - ~/Library/Containers/com.microsoft.edgemac.wdgExtension.Beta
+    - ~/Library/HTTPStorages/com.microsoft.edgemac.Beta
+    - ~/Library/Microsoft/MicrosoftSoftwareUpdate/Actives/com.microsoft.edgemac.Beta
+    - ~/Library/Preferences/com.microsoft.edgemac.Beta.plist
+    - ~/Library/Saved Application State/com.microsoft.edgemac.Beta.savedState
+    - ~/Library/WebKit/com.microsoft.edgemac.Beta
+aliases: []
+sources:
+  installomator: microsoftedgebeta
+  homebrew: microsoft-edge@beta

@@ -1,0 +1,29 @@
+id: nanosaur
+name: Nanosaur
+vendor: Iliyas Jorio
+bundle_id: io.jor.nanosaur
+team_id: RVNL7XC27G
+homepage: https://jorio.itch.io/nanosaur
+description: "Modern port of the 1998 Pangea Software action game where a time-travelling dinosaur gathers eggs before an asteroid hits, with widescreen and bug fixes."
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jorio/Nanosaur
+    asset: Nanosaur-*-mac.dmg
+  blocking:
+    - io.jor.nanosaur
+  app: Nanosaur.app
+uninstall:
+  quit:
+    - io.jor.nanosaur
+  remove:
+    - /Applications/Nanosaur.app
+  remove_user_data:
+    - ~/Library/Preferences/Nanosaur
+    - ~/Library/Saved Application State/io.jor.nanosaur.savedState
+aliases: []
+sources:
+  installomator: nanosaur
+  homebrew: nanosaur

@@ -1,0 +1,40 @@
+id: nordlayer
+name: NordLayer
+vendor: Nordvpn S.A.
+bundle_id: com.nordvpn.macos.teams
+team_id: W5W395V82Y
+homepage: https://nordlayer.com/
+description: "Client for a business VPN service: connects staff to company networks and cloud resources with access controlled per team."
+category: security
+install:
+  format: pkg
+  download: https://downloads.nordlayer.com/mac/latest/NordLayer.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.nordvpn.macos.teams
+  self_updates: true
+uninstall:
+  quit:
+    - com.nordvpn.macos.teams
+  remove:
+    - /Applications/NordLayer.app
+  launchd:
+    - com.nordvpn.macos.teams
+    - com.nordvpn.macos.teams.assistant
+    - com.nordvpn.macos.teams.helper
+  pkgutil:
+    - com.nordvpn.macos.teams
+  remove_user_data:
+    - ~/Library/Application Scripts/com.nordvpn.macos.teams
+    - ~/Library/Application Scripts/group.com.nordlayer.macos
+    - ~/Library/Application Support/com.nordvpn.macos.teams
+    - ~/Library/Caches/com.nordvpn.macos.teams
+    - ~/Library/Containers/com.nordvpn.macos.teams
+    - ~/Library/Group Containers/group.com.nordlayer.macos
+    - ~/Library/HTTPStorages/com.nordvpn.macos.teams
+    - ~/Library/Preferences/com.nordvpn.macos.teams.plist
+aliases: []
+sources:
+  installomator: nordlayer
+  homebrew: nordlayer

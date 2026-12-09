@@ -1,0 +1,40 @@
+{
+  "id": "minisim",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.10.0",
+    "at": "2026-12-09T08:55:31Z",
+    "source_sha256": "b6af5775f0afb1b3c12a438fc35c1f4207a87341fbd39e256e6d3fbfa5aca64d",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.oskarkwasniewski.MiniSim",
+    "team_id": "Z3M9P6G4WY",
+    "designated_requirement": "anchor apple generic and identifier \"com.oskarkwasniewski.MiniSim\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z3M9P6G4WY)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.sindresorhus.LaunchAtLoginHelper",
+      "team_id": "Z3M9P6G4WY",
+      "designated_requirement": "anchor apple generic and identifier \"com.sindresorhus.LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z3M9P6G4WY)"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "label": "com.oskarkwasniewski.MiniSim-LaunchAtLoginHelper",
+      "bundle_id": "com.oskarkwasniewski.MiniSim-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "Z3M9P6G4WY",
+      "found_in": "app"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

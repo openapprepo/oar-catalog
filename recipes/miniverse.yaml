@@ -1,0 +1,33 @@
+id: miniverse
+name: Miniverse
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.minimode
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio software instrument modelled on the Minimoog Model D three-oscillator monosynth, with an optional polyphonic mode and MPE."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/miniverse-macos-installer?file=Miniverse-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.minimode
+uninstall:
+  quit:
+    - com.cherryaudio.minimode
+  remove:
+    - /Applications/Miniverse.app
+  pkgutil:
+    - com.cherryaudio.pkg.MiniversePackage-AAX
+    - com.cherryaudio.pkg.MiniversePackage-StandAlone
+    - com.cherryaudio.pkg.MiniversePackage-VST3
+    - com.cherryaudio.pkg.MiniversePackage-VST
+    - com.cherryaudio.pkg.MiniversePackage-AU
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.minimode
+    - ~/Library/HTTPStorages/com.cherryaudio.minimode
+    - ~/Library/Preferences/com.cherryaudio.minimode.plist
+    - ~/Library/Saved Application State/com.cherryaudio.minimode.savedState
+aliases: []
+sources:
+  installomator: cherryaudiominiverse

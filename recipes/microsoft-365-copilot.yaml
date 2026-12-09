@@ -1,0 +1,32 @@
+id: microsoft-365-copilot
+name: Microsoft 365 Copilot
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.m365copilot
+team_id: UBF8T346G9
+homepage: https://microsoft.com/
+description: "Microsoft's AI assistant app for work, school or Microsoft 365 accounts that chats, searches and drafts content over Microsoft 365 files and mail."
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=2325438
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.m365copilot
+uninstall:
+  quit:
+    - com.microsoft.m365copilot
+  remove:
+    - /Applications/Microsoft 365 Copilot.app
+  pkgutil:
+    - com.microsoft.m365copilot
+  remove_user_data:
+    - ~/Library/Containers/com.microsoft.m365copilot
+    - ~/Library/Caches/com.microsoft.m365copilot
+    - ~/Library/HTTPStorages/com.microsoft.m365copilot
+    - ~/Library/Preferences/com.microsoft.m365copilot.plist
+    - ~/Library/Saved Application State/com.microsoft.m365copilot.savedState
+aliases: []
+sources:
+  installomator: microsoft365copilot

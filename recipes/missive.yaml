@@ -1,0 +1,31 @@
+id: missive
+name: Missive
+vendor: Heliom Inc.
+bundle_id: com.missiveapp.osx
+team_id: PXGQRRXCJN
+homepage: https://missiveapp.com/
+description: "Team email client with shared inboxes, internal comments on threads, assignments and tasks, for small businesses that work through email together."
+category: communication
+install:
+  format: dmg
+  download: https://mail.missiveapp.com/download/mac
+  version_from:
+    type: extract
+  blocking:
+    - com.missiveapp.osx
+  self_updates: true
+  app: Missive.app
+uninstall:
+  quit:
+    - com.missiveapp.osx
+  remove:
+    - /Applications/Missive.app
+  remove_user_data:
+    - ~/Library/Application Support/Missive
+    - ~/Library/Logs/Missive
+    - ~/Library/Preferences/com.missiveapp.osx.plist
+    - ~/Library/Saved Application State/com.missiveapp.osx.savedState
+aliases: []
+sources:
+  installomator: missive
+  homebrew: missive

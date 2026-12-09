@@ -1,0 +1,33 @@
+id: mmhmm
+name: mmhmm
+vendor: mmhmm inc.
+bundle_id: app.mmhmm.hybrid
+team_id: M3KUT44L48
+homepage: https://www.mmhmm.app/product
+description: "Virtual camera app from mmhmm, now Airtime, that adds presenter effects, backgrounds and slides to your video in Zoom, Teams, Meet and others."
+category: communication
+install:
+  format: pkg
+  download: https://updates.mmhmm.app/mac/hybrid/mmhmm.pkg
+  version_from:
+    type: extract
+  blocking:
+    - app.mmhmm.hybrid
+  self_updates: true
+uninstall:
+  quit:
+    - app.mmhmm.hybrid
+  remove:
+    - /Applications/mmhmm.app
+  pkgutil:
+    - app.mmhmm.hybrid
+  remove_user_data:
+    - ~/Library/Application Support/mmhmm
+    - ~/Library/Caches/app.mmhmm.hybrid
+    - ~/Library/Caches/mmhmm
+    - ~/Library/Preferences/app.mmhmm.hybrid.plist
+    - ~/Library/Saved Application State/app.mmhmm.hybrid.savedState
+aliases: []
+sources:
+  installomator: mmhmm
+  homebrew: mmhmm

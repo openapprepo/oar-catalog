@@ -1,0 +1,42 @@
+id: nextcloud
+name: Nextcloud
+vendor: Nextcloud GmbH
+bundle_id: com.nextcloud.desktopclient
+team_id: NKUJUXUJ3B
+homepage: https://nextcloud.com/
+description: "Desktop sync client that keeps chosen folders on your Mac in step with files on a Nextcloud server."
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: nextcloud-releases/desktop
+    asset: Nextcloud-*.pkg
+  blocking:
+    - com.nextcloud.desktopclient
+  self_updates: true
+uninstall:
+  quit:
+    - com.nextcloud.desktopclient
+  remove:
+    - /Applications/Nextcloud.app
+  launchd:
+    - com.nextcloud.desktopclient
+  pkgutil:
+    - com.nextcloud.desktopclient
+  remove_user_data:
+    - ~/Library/Application Scripts/com.nextcloud.desktopclient.FileProviderExt
+    - ~/Library/Application Scripts/com.nextcloud.desktopclient.FinderSyncExt
+    - ~/Library/Application Scripts/NKUJUXUJ3B.com.nextcloud.desktopclient
+    - ~/Library/Application Support/Nextcloud
+    - ~/Library/Caches/Nextcloud
+    - ~/Library/Containers/com.nextcloud.desktopclient.FileProviderExt
+    - ~/Library/Containers/com.nextcloud.desktopclient.FinderSyncExt
+    - ~/Library/Group Containers/com.nextcloud.desktopclient
+    - ~/Library/Group Containers/NKUJUXUJ3B.com.nextcloud.desktopclient
+    - ~/Library/Preferences/com.nextcloud.desktopclient.plist
+    - ~/Library/Preferences/Nextcloud
+aliases: []
+sources:
+  installomator: nextcloud
+  homebrew: nextcloud

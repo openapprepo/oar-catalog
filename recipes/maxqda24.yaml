@@ -1,0 +1,29 @@
+id: maxqda24
+name: MAXQDA24
+vendor: VERBI Software Consult Sozialforschung GmbH
+bundle_id: de.verbi.MAXQDA24
+team_id: 7ME932KUT6
+homepage: https://maxqda.com/
+description: "MAXQDA 24 release of the qualitative data analysis program for coding and analysing interviews, texts, media and surveys in research projects."
+category: productivity
+install:
+  format: dmg
+  download: https://www.maxqda.com/updates/24/MAXQDA24.dmg
+  version_from:
+    type: extract
+  blocking:
+    - de.verbi.MAXQDA24
+  app: MAXQDA24.app
+uninstall:
+  quit:
+    - de.verbi.MAXQDA24
+  remove:
+    - /Applications/MAXQDA24.app
+  remove_user_data:
+    - ~/Library/Caches/de.verbi.MAXQDA24
+    - ~/Library/HTTPStorages/de.verbi.MAXQDA24
+    - ~/Library/Preferences/de.verbi.MAXQDA24.plist
+    - ~/Library/Saved Application State/de.verbi.MAXQDA24.savedState
+aliases: []
+sources:
+  installomator: maxqda24

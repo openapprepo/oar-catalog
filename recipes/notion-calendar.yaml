@@ -1,0 +1,30 @@
+id: notion-calendar
+name: Notion Calendar
+vendor: Notion Labs, Incorporated
+bundle_id: com.cron.electron
+team_id: LBQJ96FQ8D
+homepage: https://www.notion.com/product/calendar
+description: "Calendar app that combines Google, Outlook and iCloud calendars in one view, with booking links and Notion deadlines alongside events."
+category: productivity
+install:
+  format: dmg
+  download: https://www.notion.so/calendar/desktop/mac-apple-silicon/download
+  version_from:
+    type: extract
+  blocking:
+    - com.cron.electron
+  self_updates: true
+  app: Notion Calendar.app
+uninstall:
+  quit:
+    - com.cron.electron
+  remove:
+    - /Applications/Notion Calendar.app
+  remove_user_data:
+    - ~/Library/Application Support/Notion Calendar
+    - ~/Library/Preferences/com.cron.electron.plist
+    - ~/Library/Saved Application State/com.cron.electron.savedState
+aliases: []
+sources:
+  installomator: notioncalendar
+  homebrew: notion-calendar

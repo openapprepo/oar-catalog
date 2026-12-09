@@ -1,0 +1,29 @@
+id: mobirise
+name: Mobirise
+vendor: Mobirise Ltd
+bundle_id: com.mobirise.Mobirise
+team_id: UD4494E573
+homepage: https://mobirise.com/
+description: "Offline website builder in which you assemble pages from ready-made blocks and edit them in place, then publish to your own hosting or export plain HTML."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.mobirise.Mobirise
+  app: Mobirise.app
+  download: https://download.mobirise.com/MobiriseSetup.dmg
+uninstall:
+  quit:
+    - com.mobirise.Mobirise
+  remove:
+    - /Applications/Mobirise.app
+  remove_user_data:
+    - ~/Library/Application Support/Mobirise
+    - ~/Library/Application Support/Mobirise.com
+    - ~/Library/Preferences/com.mobirise.Mobirise.plist
+    - ~/Library/Saved Application State/com.mobirise.Mobirise.savedState
+aliases: []
+sources:
+  homebrew: mobirise

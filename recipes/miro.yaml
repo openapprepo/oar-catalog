@@ -1,0 +1,31 @@
+id: miro
+name: Miro
+vendor: Realtimeboard Inc.
+bundle_id: com.electron.realtimeboard
+team_id: M3GM7MFY7U
+homepage: https://miro.com/
+description: "Online whiteboard where teams brainstorm, map processes, run workshops and plan products together on an infinite canvas."
+category: productivity
+install:
+  format: dmg
+  download: https://desktop.miro.com/platforms/darwin-arm64/Install-Miro.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.realtimeboard
+  self_updates: true
+  app: Miro.app
+uninstall:
+  quit:
+    - com.electron.realtimeboard
+  remove:
+    - /Applications/Miro.app
+  remove_user_data:
+    - ~/Library/Application Support/RealtimeBoard
+    - ~/Library/Logs/RealtimeBoard
+    - ~/Library/Preferences/com.electron.realtimeboard.plist
+    - ~/Library/Saved Application State/com.electron.realtimeboard.savedState
+aliases: []
+sources:
+  installomator: miro
+  homebrew: miro

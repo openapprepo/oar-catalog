@@ -1,0 +1,33 @@
+id: mercury-6
+name: Mercury-6
+vendor: Cherry Audio LLC
+bundle_id: com.cherryaudio.mercury6
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/
+description: "Cherry Audio software instrument modelled on the Roland Jupiter-6 six-voice analog polysynth of 1983, with layers, arpeggiator and effects."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/mercury-6-macos-installer?file=Mercury-6-Installer-macOS.pkg
+  version_from: download
+  blocking:
+    - com.cherryaudio.mercury6
+uninstall:
+  quit:
+    - com.cherryaudio.mercury6
+  remove:
+    - /Applications/Mercury-6.app
+  pkgutil:
+    - com.cherryaudio.pkg.Mercury-6Package-AAX
+    - com.cherryaudio.pkg.Mercury-6Package-VST
+    - com.cherryaudio.pkg.Mercury-6Package-StandAlone
+    - com.cherryaudio.pkg.Mercury-6Package-AU
+    - com.cherryaudio.pkg.Mercury-6Package-VST3
+  remove_user_data:
+    - ~/Library/Caches/com.cherryaudio.mercury6
+    - ~/Library/HTTPStorages/com.cherryaudio.mercury6
+    - ~/Library/Preferences/com.cherryaudio.mercury6.plist
+    - ~/Library/Saved Application State/com.cherryaudio.mercury6.savedState
+aliases: []
+sources:
+  installomator: cherryaudiomercury6

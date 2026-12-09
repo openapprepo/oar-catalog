@@ -1,0 +1,36 @@
+id: numi
+name: Numi
+vendor: DMITRY NIKOLAEV
+bundle_id: com.dmitrynikolaev.numi
+team_id: 4BT8G3UCSZ
+homepage: https://numi.app/
+description: "Text-based calculator that evaluates each typed line, with unit, currency and time zone conversion, variables and running totals."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://s1.numi.app/update
+  blocking:
+    - com.dmitrynikolaev.numi
+  self_updates: true
+  app: Numi.app
+uninstall:
+  quit:
+    - com.dmitrynikolaev.numi
+  remove:
+    - /Applications/Numi.app
+  launchd:
+    - com.dmitrynikolaev.numi3helper
+  remove_user_data:
+    - ~/Library/Application Support/com.dmitrynikolaev.numi
+    - ~/Library/Application Support/Numi
+    - ~/Library/Caches/com.crashlytics.data/com.dmitrynikolaev.numi
+    - ~/Library/Caches/com.dmitrynikolaev.numi
+    - ~/Library/Caches/io.fabric.sdk.mac.data/com.dmitrynikolaev.numi
+    - ~/Library/Containers/com.dmitrynikolaev.numi.NumiExtension
+    - ~/Library/Preferences/com.dmitrynikolaev.numi.plist
+aliases: []
+sources:
+  installomator: numi
+  homebrew: numi
