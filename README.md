@@ -190,7 +190,7 @@ Start the workflow [`bulk drafts`](.github/workflows/bulk.yml) by hand from `mai
 | `draft` | macOS, read-only token | Drafts every app of the shard from its real download, like an app request: bundle ID, Team ID and vendor from the signature, the icon, and the recipe check with the install and uninstall test. One failed draft does not stop the others |
 | `open-pr` | Linux, the only job with write access | One branch (`recipes/bulk-<shard>`) and one pull request per shard, with per app the points a person has to settle and a list of what could not be drafted. The drafts are treated as data: only a recipe and two icons per app are accepted |
 
-A shard is one pull request because the recipe check installs every recipe that a pull request changes. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
+A shard is one pull request. The recipe check installs every recipe that a pull request changes, in groups of 8, each group in its own macOS job within that job's time limit, and writes one comment for all groups; a group that does not finish counts as a point for a person. A pull request with more recipes, or a change to the check itself (`tools/recipe.ts`, `tools/verify.ts` or the workflow), which checks every recipe, just gets more groups. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
 
 ## Build and sign
 

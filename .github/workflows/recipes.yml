@@ -1,4 +1,4 @@
-# Step 2: check changed recipes against the real downloads on a throwaway macOS runner (Apple Silicon).
+# Step 2: check changed recipes against the real downloads on throwaway macOS runners (Apple Silicon), in groups of 8.
 # Downloads from the vendor, checks bundle ID, version, Developer ID Team ID and notarisation, installs and uninstalls
 # with exactly the recipe's data, and reports on the pull request. Points a person must look at get the label
 # "needs review". Uses pull_request (never pull_request_target). The job that runs the pull request's code and the
@@ -40,23 +40,22 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
 
-  verify:
+  # Which recipes, on Linux: the changed ones, or all when the check itself changed. They are split into groups of 8
+  # so one group fits a macOS job's time limit; each group is its own job and they run side by side.
+  plan:
     needs: format
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       ids: ${{ steps.pick.outputs.ids }}
+      groups: ${{ steps.pick.outputs.groups }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26"
-      - run: npm ci --ignore-scripts
       - name: Which recipes
         id: pick
         env:
@@ -75,31 +74,57 @@ jobs:
           for id in $ids; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
           done
-          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          # shellcheck disable=SC2086
+          groups=$(printf '%s\n' $ids | jq -Rn '[inputs | select(length > 0)] | [range(0; length; 8) as $i | {group: ($i / 8 + 1), ids: (.[$i:$i + 8] | join(" "))}]' -c)
+          echo "ids=$(echo $ids)" >> "$GITHUB_OUTPUT"
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
           echo "Recipes: $ids"
+
+  verify:
+    needs: plan
+    if: needs.plan.outputs.ids != ''
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
       - name: Verify
-        if: steps.pick.outputs.ids != ''
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
-          IDS: ${{ steps.pick.outputs.ids }}
+          IDS: ${{ matrix.ids }}
         run: |
+          for id in $IDS; do
+            echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
+          done
           args=(--install --report report.md --json report.json)
           [ -n "$BASE" ] && args+=(--base "$BASE")
           # shellcheck disable=SC2086
           node tools/verify.ts "${args[@]}" $IDS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && steps.pick.outputs.ids != ''
+        if: always()
         with:
-          name: recipe-check
+          name: recipe-check-${{ matrix.group }}
           path: |
             report.md
             report.json
           if-no-files-found: ignore
 
   report:
-    needs: verify
-    if: always() && github.event_name == 'pull_request' && needs.verify.outputs.ids != '' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [plan, verify]
+    if: always() && github.event_name == 'pull_request' && needs.plan.outputs.ids != '' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -109,19 +134,44 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: recipe-check
+          pattern: recipe-check-*
+          path: groups
+      # One comment for all groups. A group without a report (cancelled, timed out) counts as a point for a person.
       - name: Comment and label
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           RESULT: ${{ needs.verify.result }}
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ -f report.md ] || printf '## Recipe check\n\nThe check did not finish (%s); see the run log.\n' "$RESULT" > report.md
+          n=$(jq length <<< "$GROUPS_JSON")
+          flagged=false
+          : > report.md
+          for g in $(seq 1 "$n"); do
+            dir="groups/recipe-check-$g"
+            if [ -f "$dir/report.md" ] && [ -f "$dir/report.json" ]; then
+              if [ "$n" -gt 1 ]; then
+                sed "1s/^## Recipe check\$/## Recipe check, group $g of $n/" "$dir/report.md" >> report.md
+              else
+                cat "$dir/report.md" >> report.md
+              fi
+              [ "$(jq -r .flagged "$dir/report.json")" = "false" ] || flagged=true
+            else
+              flagged=true
+              printf '## Recipe check, group %s of %s\n\nThis group did not finish (%s): %s. See the run log.\n' "$g" "$n" "$RESULT" "$(jq -r ".[$((g - 1))].ids" <<< "$GROUPS_JSON")" >> report.md
+            fi
+            printf '\n' >> report.md
+          done
+          if [ "$(wc -c < report.md)" -gt 60000 ]; then
+            head -c 60000 report.md > short.md
+            printf '\n\n…cut short; the full reports are in the run artifacts.\n' >> short.md
+            mv short.md report.md
+          fi
           printf '\n[Run log](%s)\n' "$RUN_URL" >> report.md
           gh pr comment "$PR" --repo "$REPO" --body-file report.md --edit-last --create-if-none
-          if [ -f report.json ] && [ "$(jq -r .flagged report.json)" = "false" ]; then
+          if [ "$flagged" = "false" ]; then
             gh pr edit "$PR" --repo "$REPO" --remove-label "needs review" 2>/dev/null || true
           else
             gh label create "needs review" --repo "$REPO" --color d93f0b --description "A person must look at the recipe check" 2>/dev/null || true
