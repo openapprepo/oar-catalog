@@ -275,6 +275,38 @@ const innerPath = (v: unknown, ext: string): v is string =>
 const removable = (v: unknown, roots: string[]): v is string =>
   typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
 
+/** The roots a user-data pattern may sit under, one folder deep. There is none under Preferences. */
+export const USER_DATA_PATTERN_ROOTS = ["Application Support", "Caches", "Logs"];
+/** A folder or file name in a user-data pattern: not empty, not hidden (so never "." or ".."), no "/", "*", control or format character. */
+const literalName = (s: string) => s.length > 0 && !s.startsWith(".") && !s.includes("/") && !s.includes("*") && !/[\p{Cc}\p{Cf}]/u.test(s);
+
+/**
+ * The one wildcard a `remove_user_data` entry may have, for apps that keep their data in a folder per version
+ * (`~/Library/Application Support/JetBrains/PhpStorm2026.3`):
+ *
+ *     ~/Library/<Application Support | Caches | Logs>/<folder>/<prefix>*
+ *
+ * Exactly one "*", as the last character; no "?", "[", "]" or "\"; exactly one literal folder between the root and the
+ * name; a prefix of at least three characters that ends in a digit (`PhpStorm20*`), so it reaches the version folders of
+ * one app and not a sibling edition with a longer name (`PyCharm*` would also reach `PyCharmCE2024.3`). On the Mac only
+ * that one folder is listed, links are skipped, and more than 20 matches removes none of them.
+ * Returns the folder and the prefix, or null when the path is not exactly that shape.
+ */
+export function userDataPattern(v: unknown): { folder: string; prefix: string } | null {
+  if (typeof v !== "string" || v.length > 300 || /[?[\]\\\n\r\0]/.test(v)) return null;
+  if (v.split("*").length !== 2 || !v.endsWith("*")) return null;
+  // Empty components kept, so "~/Library/Caches//Foo1*" does not pass as the right depth.
+  const parts = v.split("/");
+  if (parts.length !== 5 || parts[0] !== "~" || parts[1] !== "Library" || !USER_DATA_PATTERN_ROOTS.includes(parts[2]!)) return null;
+  const folder = parts[3]!;
+  const prefix = parts[4]!.slice(0, -1);
+  if (!literalName(folder) || !literalName(prefix) || prefix.length < 3 || !/[0-9]$/.test(prefix)) return null;
+  return { folder: parts.slice(0, 4).join("/"), prefix };
+}
+
+/** A `remove_user_data` entry: a plain path under ~/Library/, or the one bounded wildcard of userDataPattern(). */
+const userDataPath = (v: unknown): v is string => (typeof v === "string" && v.includes("*") ? userDataPattern(v) !== null : removable(v, ["~/Library/"]));
+
 /**
  * The version in the file name of a download URL, for version_from redirect: the last path component of the URL, and
  * in it the first run of numbers joined by ".", "_" or "-" ("…/Sonos_90.0-82050.dmg" -> "90.0-82050"). One fixed rule
@@ -425,7 +457,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
     list(u.launchd, "uninstall.launchd", (x) => str(x, LAUNCHD_RE), "launchd labels");
     list(u.pkgutil, "uninstall.pkgutil", (x) => str(x, PKG_ID_RE), "package IDs, no wildcards");
-    list(u.remove_user_data, "uninstall.remove_user_data", (x) => removable(x, ["~/Library/"]), "paths under ~/Library/, no wildcards");
+    list(u.remove_user_data, "uninstall.remove_user_data", userDataPath, "paths under ~/Library/, with one * only as ~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>* (a prefix of 3 or more characters that ends in a digit)");
   }
 
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
