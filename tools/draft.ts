@@ -541,7 +541,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     };
     let result = await verifyRecipe(checkable(), { base: null, install: o.install, mdm: true });
     // The MDM facts go with the draft as their own file. Only an analysed entry: anything else stays pending in
-    // mdm.json until the next bulk run reads the app again.
+    // mdm.json until the weekly MDM job (tools/mdm-refresh.ts) reads the app again.
     if (result.mdm?.status === "analysed") {
       mkdirSync(join(o.out, "mdm"), { recursive: true });
       writeFileSync(join(o.out, "mdm", `${id}.json`), JSON.stringify(result.mdm, null, 2) + "\n");
