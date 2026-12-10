@@ -257,7 +257,11 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
   );
 
   const until = now() + (o.hashBudget ?? HASH_BUDGET);
-  for (const { r, last, url, version, why } of toHash.sort((a, b) => (a.r.id < b.r.id ? -1 : 1))) {
+  // Every run starts hashing at another app (by its six-hour slot), so a budget spent on slow servers never leaves the
+  // same apps unchecked for ever.
+  toHash.sort((a, b) => (a.r.id < b.r.id ? -1 : 1));
+  const start = toHash.length ? Math.floor(now() / (6 * 3600_000)) % toHash.length : 0;
+  for (const { r, last, url, version, why } of [...toHash.slice(start), ...toHash.slice(0, start)]) {
     try {
       // A HEAD is only a shortcut: a server that refuses it (403, 405) still gets its file hashed.
       const h = await o.head(url).catch((): HeadInfo => ({}));
@@ -388,7 +392,9 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
       failed("the install test did not finish, and the facts it found before would be lost");
       continue;
     }
-    const checked: Checked = { version: entry.analysed!.version, sha256: entry.analysed!.source_sha256, at, result: "analysed" };
+    // What plan compared with is what is recorded: the source's version where it gave one (a feed may number otherwise
+    // than the app, and must then not look new every run), else the app's; the same for the file.
+    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed" };
     if (old) {
       const changed = changedFacts(old, entry);
       if (!changed.length) {
@@ -479,14 +485,16 @@ function readJson(file: string): unknown {
 /**
  * The newest check state this workflow left: an artifact of a run of mdm.yml itself (by workflow id), started by the
  * schedule or by hand, on the default branch of this repository (not a fork's branch of the same name). Prints its id,
- * or nothing.
+ * or nothing when there is none. Any error of the API throws, so the workflow stops instead of starting from no state
+ * and handing that on.
  */
 async function mainFindState(a: string[]): Promise<void> {
   const { api } = repoAndToken(a);
   const repoInfo = await api("GET", "");
   const workflow = await api("GET", `/actions/workflows/${WORKFLOW_FILE}`);
   const list = await api("GET", `/actions/artifacts?name=${STATE_ARTIFACT}&per_page=30`);
-  for (const art of Array.isArray(list?.artifacts) ? list.artifacts : []) {
+  const arts = (Array.isArray(list?.artifacts) ? list.artifacts : []).sort((x: { created_at?: string }, y: { created_at?: string }) => String(y.created_at ?? "").localeCompare(String(x.created_at ?? "")));
+  for (const art of arts) {
     if (art.expired || String(art.workflow_run?.id) === process.env.GITHUB_RUN_ID) continue;
     const run = await api("GET", `/actions/runs/${Number(art.workflow_run?.id)}`, undefined, [404]);
     if (!run || run.workflow_id !== workflow.id || !["schedule", "workflow_dispatch"].includes(run.event) || run.head_branch !== repoInfo.default_branch || run.head_repository?.id !== repoInfo.id) continue;

@@ -65,17 +65,20 @@ jobs:
           curl -fsS "https://cdn.openapprepo.com/versions.json?$q" -o "$RUNNER_TEMP/versions.json"
           curl -fsS "https://cdn.openapprepo.com/versions.json.sig?$q" -o "$RUNNER_TEMP/versions.json.sig"
       # The check state the last run of this workflow on the default branch left (find-state checks whose run made it).
-      # Read as untrusted by plan; without it the analysed block of each mdm file says what was last checked.
+      # Read as untrusted by plan; when there is none, the analysed block of each mdm file says what was last checked.
+      # Any other problem (the API, the download, the zip) stops the run: starting from no state would hand on an empty
+      # one and replace the last good state.
       - name: Fetch the check state
         if: github.event_name != 'pull_request'
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          id=$(node tools/mdm-refresh.ts find-state --repo "$REPO" | grep -E '^[0-9]+$' || true)
+          out=$(node tools/mdm-refresh.ts find-state --repo "$REPO")
+          printf '%s\n' "$out" | grep -vE '^[0-9]+$' || true
+          id=$(printf '%s\n' "$out" | grep -E '^[0-9]+$' || true)
           [ -n "$id" ] || exit 0
           gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/state.zip"
           unzip -p "$RUNNER_TEMP/state.zip" mdm-checked.json > "$RUNNER_TEMP/mdm-checked.json"

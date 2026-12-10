@@ -92,6 +92,14 @@ test("without a version a HEAD comes first, then a hash within the budget; a has
   // Another file.
   const fork2 = files({ fork: { ...E.fork, analysed: { ...E.fork.analysed!, source_sha256: SHA("1") } } });
   assert.deepEqual(ids((await planRefresh([R.fork], fork2, opts())).todo), ["fork"]);
+  // The hashing starts at another app every six-hour slot.
+  const two = [R.fork, { ...R.fork, id: "fork-2" }];
+  const order = async (now: number) => {
+    const seen: string[] = [];
+    await planRefresh(two, files({ fork: E.fork, "fork-2": { ...E.fork, id: "fork-2" } }), opts({ now: () => now, hash: async (url) => (seen.push(url), SHA("0")) }));
+    return seen;
+  };
+  assert.notDeepEqual(await order(0), await order(6 * 3600_000));
   let t = 0;
   const late = await planRefresh([R.fork], fork2, opts({ hashBudget: 10, now: () => NOW + (t += 20) }));
   assert.deepEqual([late.todo, ids(late.waiting)], [[], ["fork"]]);
@@ -156,7 +164,7 @@ test("a new version with the same facts writes nothing, also when lists come in 
   const shuffled = fresh(E.cot, { background_items: [...E.cot.background_items!].reverse(), helpers: [...E.cot.helpers!].reverse() });
   const c = collect(outDir({ "coteditor.json": shuffled }), todo("coteditor"), recipes, read, NOW);
   assert.deepEqual(c.writes, []);
-  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "7.2.1", sha256: SHA("a"), at: "2026-12-14T06:00:00Z", result: "analysed" } }]);
+  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed" } }]);
   const items = [{ kind: "agent" as const, label: "b.x", found_in: "app" as const }, { kind: "daemon" as const, label: "a.x", found_in: "install" as const }];
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: [...items].reverse() }), []);
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: items.slice(1) }), ["background_items"]);
@@ -170,7 +178,10 @@ test("changed facts are written as the checked entry, with what changed and the 
   assert.equal(c.writes.length, 1);
   assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy"], first: false });
   assert.deepEqual(JSON.parse(c.writes[0]!.data.toString()), { ...added, advice });
-  assert.equal(c.writes[0]!.checked.version, "7.2.1");
+  // What plan compared with is recorded: here the source said 9.9 (todo), whatever the app calls itself.
+  assert.deepEqual(c.writes[0]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed" });
+  const byHand = collect(outDir({ "coteditor.json": added }), [{ id: "coteditor", why: "", version: null, sha256: null }], recipes, read, NOW);
+  assert.deepEqual([byHand.writes[0]!.checked.version, byHand.writes[0]!.checked.sha256], ["7.2.1", SHA("a")]);
   // Against the file on an open pull request that already has these facts: nothing more to write.
   const onPr = collect(outDir({ "coteditor.json": added }), todo("coteditor"), recipes, files({ coteditor: added }), NOW);
   assert.deepEqual([onPr.writes, onPr.settled[0]!.why], [[], "facts unchanged at 7.2.1"]);
