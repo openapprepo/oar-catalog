@@ -28,6 +28,8 @@ From the recipes CI builds signed files with the icons next to them:
 - `versions.json`: the version list described above.
 - `mdm.json`: per app what an administrator needs to allow it through MDM profiles (see [MDM facts](#mdm-facts)).
 
+**Every field, in one place.** [`docs/reference.md`](docs/reference.md) lists every field of these four files: its type, its values, what it means and what a reader does with it. The same is in [`schemas/`](schemas) as JSON Schema, one per file, for a program that wants the format as data (see [Schemas](#schemas)). Start there when you write a tool, or point a language model at it.
+
 ## What a recipe looks like
 
 ```yaml
@@ -71,11 +73,11 @@ A recipe is **data, never code**: there is no shell in it and every field has a 
 
 ### Informative data: `info`
 
-Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. Every other field is part of the format and is described here. A reader should read a recipe whole or not at all: a recipe with a field or a `version_from` type it does not know is best left out, never half applied.
+Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. Every other field is part of the format; all of them are in the [field reference](docs/reference.md#the-recipe). A reader should read a recipe whole or not at all: a recipe with a field or a `version_from` type it does not know is best left out, never half applied.
 
 ### How the latest version is found
 
-`version_from` is one of eight types. Each type is a small piece of code, reviewed once, never per recipe: a recipe only fills in the fields. The principle behind them: **a client Mac never downloads an app only to learn its version.** So a recipe names the smallest source that says the version. The recipe check here uses it to test the recipe and a client on a Mac uses it to see whether there is something new.
+`version_from` is one of seven types. Each type is a small piece of code, reviewed once, never per recipe: a recipe only fills in the fields. The principle behind them: **a client Mac never downloads an app only to learn its version.** So a recipe names the smallest source that says the version. The recipe check here uses it to test the recipe and a client on a Mac uses it to see whether there is something new.
 
 | Type | Fields | Where the version comes from | Read | Used by |
 | --- | --- | --- | --- | --- |
@@ -86,7 +88,8 @@ Data that is only informative, which no reader acts on, goes under a top-level `
 | `redirect` | none; `install.download` is a fixed URL | The file name that the download URL redirects to, read with one HEAD request. One built-in rule, no pattern in the recipe: the first run of numbers joined by `.`, `_` or `-` in the last part of the final URL (`Sonos_90.0-82050.dmg` gives `90.0-82050`) | On the Mac | Sonos |
 | `extract` | none; `install.download` is a fixed URL | `versions.json`: the vendor publishes the version nowhere, so the CI of this repository reads it from the app itself and publishes it (see below) | Centrally, by this repository | Google Drive |
 | `page` | `url`: the vendor's page that names the current download, optionally `version`: where that page names the version; `install.download` is a **link pattern** | `versions.json`: the download link itself changes with every version and only a page of the vendor names it. The CI of this repository finds the link on that page and publishes the link and the version (see below) | Centrally, by this repository | (none yet) |
-| `download` | `install.download`: a fixed URL | Nowhere. The Mac can only watch the download for change (a HEAD request) | On the Mac | (none; a last resort) |
+
+**No source at all is not a type.** The bare word `version_from: download` (nothing names the version; a Mac only watches the link for change) was an eighth way once. No recipe used it any more, so the recipe check refuses it now: an app with only a fixed "latest" link is `extract`, which gives it a version in `versions.json`.
 
 **`tag_prefix`, exactly.** For a repository whose tags carry a fixed prefix (`core@13.5.0`, `macfuse-5.5.0`). The prefix is literal: a letter or digit, then letters, digits, `.`, `_`, `@`, `+` or `-`, at most 40 characters, never `..`. A reader on the Mac applies the same steps: in the tag from the redirect only `%40` is decoded to `@`, and any other `%` is refused; the tag must then match `^[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}$` without `..`, start with the prefix (case counts), and have something after it with no `@` in it; that rest without a leading `v` or `V` must be a valid version. Without `tag_prefix` nothing changes: a tag with `@` or `%` is refused as before.
 
@@ -175,7 +178,7 @@ The importer drafts recipes from apps installed on a Mac. It only reads: nothing
 node tools/import-local.ts --labels <Installomator>/fragments/labels "/Applications/Some App.app"
 ```
 
-An app request or a bulk draft (`tools/draft.ts`, on a macOS runner) also reads the real download and a few things around it. When the app names its own Sparkle feed, the draft looks at the file the appcast's first item offers: a zip where the request has a dmg or pkg makes the recipe `format: zip` with the app found in that zip; a file that is no install format (`.tar.xz`, a delta, unknown) keeps the requested link as a fixed `install.download` with the appcast only for the version, when that link serves the latest version, and otherwise leaves `version_from` as `REVIEW`. A requested link that always serves the latest version, with no feed in the app, first gets a source a Mac reads itself: a `latest-mac.yml` in the folder the link ends in (`electron`, with the dmg or zip from its list), else the file name the link redirects to (`redirect`), each only when it says the version of the app just downloaded. Only without either does it become `extract`, never `download`, so the version is published in `versions.json` and a Mac knows it without downloading. A dmg with no app or package at its top is searched one folder down (`KiCad/KiCad.app`). For a GitHub source the report says when `releases/latest` redirects to another repository (it moved) and when the latest release has no file of the asset's name.
+An app request or a bulk draft (`tools/draft.ts`, on a macOS runner) also reads the real download and a few things around it. When the app names its own Sparkle feed, the draft looks at the file the appcast's first item offers: a zip where the request has a dmg or pkg makes the recipe `format: zip` with the app found in that zip; a file that is no install format (`.tar.xz`, a delta, unknown) keeps the requested link as a fixed `install.download` with the appcast only for the version, when that link serves the latest version, and otherwise leaves `version_from` as `REVIEW`. A requested link that always serves the latest version, with no feed in the app, first gets a source a Mac reads itself: a `latest-mac.yml` in the folder the link ends in (`electron`, with the dmg or zip from its list), else the file name the link redirects to (`redirect`), each only when it says the version of the app just downloaded. Only without either does it become `extract`, so the version is published in `versions.json` and a Mac knows it without downloading. A dmg with no app or package at its top is searched one folder down (`KiCad/KiCad.app`). For a GitHub source the report says when `releases/latest` redirects to another repository (it moved) and when the latest release has no file of the asset's name.
 
 The draft's uninstall data comes from what the install test sees. Package receipts and launchd jobs that the install added go into `uninstall.pkgutil` and `uninstall.launchd`, and when the app landed somewhere else in `/Applications` than the recipe said, `uninstall.remove` names that place. A draft without `remove_user_data` from the sources gets only the folders macOS names after the bundle ID (preferences, caches, HTTP storage, saved window state, and the sandbox container of a sandboxed app); folders the app names itself, such as one in Application Support, are left to a person. After the test the runner also removes what the recipe missed, so the next app starts from a clean Mac.
 
@@ -183,7 +186,7 @@ Anything the sources do not settle is written as `REVIEW`, and the recipe check 
 
 - **`category`:** pick one from the fixed list.
 - **`description`:** rewrite it in our own words where needed.
-- **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`, `electron`). An Electron app often publishes `latest-mac.yml` (or `<name>-arm64-mac.yml`) next to its downloads; look for it before choosing `extract`. If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `extract`. If the link itself changes with every version and only a page names it, use `page` with a link pattern. `download` is a last resort.
+- **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`, `electron`). An Electron app often publishes `latest-mac.yml` (or `<name>-arm64-mac.yml`) next to its downloads; look for it before choosing `extract`. If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `extract`. If the link itself changes with every version and only a page names it, use `page` with a link pattern.
 - **`remove_user_data`, `pkgutil` and `launchd`:** drop what other apps share, such as a vendor's updater. That is why Google's Keystone is not in the Chrome recipe. Add the app's own folders where the draft only has the ones macOS names.
 
 Run the commands from the root of this repository. Existing recipes are left alone unless you pass `--update`.
@@ -226,6 +229,16 @@ npm ci && npm test && npm run build
 The three files carry the same `catalog` name, `sequence` (never goes down), `generated_at` and `expires_at` (14 days after the build). `versions.json` has the sequence of its own build, which is the same or higher: it is renewed more often than the others. `recipes.json` and `mdm.json` are separate files, each signed on its own, because a reader of `oar.catalog.v1` refuses unknown fields and a reader that only installs apps does not need the MDM facts.
 
 **Size.** Every Mac fetches the whole `recipes.json` again after each change, so it is kept small on purpose: the build fails when `recipes.json` or `mdm.json` would be above 10 MB, and `versions.json` is not written above 2 MB. Readers can rely on these limits and refuse anything larger.
+
+### Schemas
+
+[`schemas/`](schemas) holds a JSON Schema (draft 2020-12) for each of the four files, named after the file's `schema`: `oar.catalog.v1.schema.json`, `oar.recipes.v1.schema.json`, `oar.mdm.v1.schema.json` and `oar.versions.v1.schema.json`. Every field in them has a description, so a program, an editor or a language model can learn the format from the schema alone. `npm run build` copies them to `dist/schemas/`, and they are served at `https://cdn.openapprepo.com/schemas/<name>`, which is also their `$id`.
+
+A schema describes the shape of a file; it is not the check and it is not signed. The checks are `checkRecipe`, `checkMdm` and `checkVersions`, which also enforce what a schema cannot say, such as which `version_from` types take an `install.download`. A reader should never fetch a schema to decide what to accept. `tools/schema.test.ts` keeps both in step: every file a build writes must fit its schema, and a field or fixed value that the checks know and the schema does not (or the other way round) fails the tests. So a change to the format changes the schema and [`docs/reference.md`](docs/reference.md) in the same pull request. To check a file by hand:
+
+```bash
+node tools/schema.ts schemas/oar.recipes.v1.schema.json dist/recipes.json
+```
 
 ### Icons
 
@@ -305,10 +318,11 @@ These URLs redirect twice: first to the same file under the release's own tag (`
 | Their signature | `https://cdn.openapprepo.com/versions.json.sig` |
 | Icons | `https://cdn.openapprepo.com/icons/<id>-512.avif` and `-128.avif`, the paths `catalog.json` names |
 | Recent changes, for people | `https://cdn.openapprepo.com/`, a page with the last 100 changes, from `changes.json` |
+| JSON Schemas of the four files | `https://cdn.openapprepo.com/schemas/oar.recipes.v1.schema.json` and the same for `catalog`, `mdm` and `versions` (see [Schemas](#schemas)); not signed |
 
 The page at the root lists the last 100 changes, newest first: apps added to the catalog, apps removed, and new versions of the apps in `versions.json` (the others are read from the vendor by each reader, so the catalog does not see them). `tools/changes.ts` makes `changes.json` on every run from the one on Pages and the new `catalog.json` and `versions.json`; an app whose version could not be read this time keeps its last known version and is not listed. `changes.json` and the page are not signed and no reader should act on them. Under the links the page also shows the last successful run of the publish workflow on `main`, which is when the versions were last read; the browser asks the GitHub API for it (`connect-src https://api.github.com`), because Pages is only deployed when `versions.json` changes and a time written into the page would go stale.
 
-Apart from that page, Pages serves only these files. An icon carries no signature of its own: its SHA-256 and size are in the signed `catalog.json`, so a reader checks the icon against that before it decodes it (see [Icons](#icons)). The site is replaced as a whole on every run; right after an icon changed, a reader can briefly hold a `catalog.json` that does not match the icon on Pages yet (or the other way round), refuses the icon and tries again later.
+Apart from that page and the schemas, Pages serves only these files. An icon carries no signature of its own: its SHA-256 and size are in the signed `catalog.json`, so a reader checks the icon against that before it decodes it (see [Icons](#icons)). The site is replaced as a whole on every run; right after an icon changed, a reader can briefly hold a `catalog.json` that does not match the icon on Pages yet (or the other way round), refuses the icon and tries again later.
 
 **What stays the same.** Everything is built and signed in the job that has the key, from `main` only, in the environment `catalog-signing`; the job that opens vendor files has no secrets; `npm run check-signature` runs before anything is published; and the job that publishes has no key and runs no code from this repository. The sequence never goes down: before it makes a release the workflow compares with the latest release, and before it deploys Pages with the `versions.json` on Pages, and it publishes nothing when either is newer than its own build. When it cannot read what is published (as opposed to: nothing is published yet), it publishes nothing.
 

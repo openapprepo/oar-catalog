@@ -33,7 +33,7 @@ const good = (): Recipe => ({
   homepage: "https://x.example/",
   description: "An app for testing recipes.",
   category: "utilities",
-  install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: "download", blocking: ["com.x.app"], self_updates: true },
+  install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true },
   uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], remove_user_data: ["~/Library/Application Support/X"] },
   aliases: [],
   sources: { installomator: "xapp", homebrew: "x-app" },
@@ -71,7 +71,10 @@ test("install.download is required or refused, depending on version_from", () =>
     if (!download) delete r.install.download;
     assert.throws(() => checkRecipe("x-app.yaml", r), (e: unknown) => e instanceof RecipeError && why.test((e as Error).message), JSON.stringify(vf));
   };
-  refuse("download", false, /install\.download.*always serves the latest/);
+  // The bare word was a way to find the version once; it is gone, with or without a link.
+  refuse("download", false, /version_from.*no longer/);
+  refuse("download", true, /version_from.*no longer/);
+  refuse({ type: "download" }, true, /version_from\.type/);
   refuse({ type: "redirect" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "extract" }, false, /install\.download.*always serves the latest/);
   refuse({ type: "json", url: "https://x.example/j", version: "version" }, false, /install\.download.*always serves the latest/);
@@ -400,7 +403,7 @@ test("a draft from a fixed latest link takes its version from CI (extract), so a
   assert.deepEqual(install.version_from, { type: "extract" });
   assert.equal(install.download, "https://z.example/latest.dmg");
   assert.ok(review.some((l) => l.startsWith("version_from: extract assumes")));
-  assert.ok(fixedLatest({ type: "extract" }) && fixedLatest("download") && !fixedLatest({ type: "redirect" }));
+  assert.ok(fixedLatest({ type: "extract" }) && !fixedLatest("download") && !fixedLatest({ type: "redirect" }));
 });
 
 test("before extract a draft takes an update file or a redirect, but only when it says the downloaded app's version", async () => {

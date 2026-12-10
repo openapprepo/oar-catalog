@@ -23,7 +23,6 @@ const fake = (table: Record<string, () => Response>) => {
 test("only the recipes a Mac reads itself are checked", () => {
   assert.equal(readOnMac(recipe("a", { type: "github", repo: "o/r", asset: "A-*.dmg" })), true);
   assert.equal(readOnMac(recipe("b", { type: "redirect" })), true);
-  assert.equal(readOnMac(recipe("c", "download")), true);
   assert.equal(readOnMac(recipe("d", { type: "extract" })), false);
   assert.equal(readOnMac(recipe("e", { type: "page", url: "https://x.example/" })), false);
 });
@@ -61,9 +60,9 @@ test("every problem is one warning that starts with the recipe id, and nothing e
   assert.deepEqual(warnings.sort(), ["etcher: download: HTTP 404; a Mac cannot update it", "feed: version feed: HTTP 500; a Mac cannot update it"]);
 });
 
-test("a source that gives no version is a problem, except for version_from download", async () => {
+test("a source that gives no version is a problem", async () => {
   const warnings: string[] = [];
-  await checkSources([recipe("nover", { type: "redirect" }), recipe("plain", "download")], async () => ({ url: "https://dl.example/x.dmg", version: null }), async () => {}, (m) => warnings.push(m));
+  await checkSources([recipe("nover", { type: "redirect" })], async () => ({ url: "https://dl.example/x.dmg", version: null }), async () => {}, (m) => warnings.push(m));
   assert.deepEqual(warnings, ["nover: the source gives no version; a Mac cannot update it"]);
 });
 

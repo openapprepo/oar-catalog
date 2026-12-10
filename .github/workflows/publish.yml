@@ -5,6 +5,7 @@
 #                                                                                         .sig and catalog-keys.json)
 #   https://cdn.openapprepo.com/versions.json                                                (and versions.json.sig, icons/)
 #   https://cdn.openapprepo.com/                            a page with the last 100 changes (changes.json, not signed)
+#   https://cdn.openapprepo.com/schemas/                    the JSON Schemas of the published files (not signed)
 #
 # The catalog is a GitHub Release, tagged catalog-<sequence>, made only when a new catalog is published (see below).
 # Releases in this repository are immutable: a release is created as a draft, gets its assets and is then published.
@@ -554,6 +555,13 @@ jobs:
           mkdir -p "$site"
           cp "$RUNNER_TEMP/out/versions.json" "$RUNNER_TEMP/out/versions.json.sig" "$site/"
           cp -R "$RUNNER_TEMP/out/icons" "$site/icons"
+          # The JSON Schemas that describe the published files (schemas/, copied into dist/ by the build): documentation
+          # for other tools, not signed and read by no reader. Without them Pages is still deployed.
+          schemas="$GITHUB_WORKSPACE/catalog/schemas"
+          if [ -d "$schemas" ] && mkdir "$site/schemas" && cp "$schemas"/*.schema.json "$site/schemas/"; then :; else
+            echo "::warning::No schemas this time; Pages is deployed without them."
+            rm -rf "$site/schemas"
+          fi
           # The page with the recent changes: from "sign", or else the one on Pages now, so it is never lost. It is
           # only for people; a problem with it is a warning, never a reason not to deploy versions.json.
           page="index.html changes.js site.css changes.json"

@@ -13,7 +13,7 @@ import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, pa
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
-const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
+const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", { type: "redirect" })];
 const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
 /** An entry as a build at the time of `file()` publishes it when it confirmed it. */

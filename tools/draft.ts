@@ -215,11 +215,10 @@ export function sparkleFeed(feed: string | null, download: string, homepage: str
 
 /**
  * A fixed "latest" link without a feed: a draft makes it extract, so CI publishes the version it reads from the file in
- * versions.json and a Mac knows the version without downloading. "download" (watch the file, no version) is only for a
- * recipe someone writes by hand, and still counts here.
+ * versions.json and a Mac knows the version without downloading.
  */
 export function fixedLatest(vf: unknown): boolean {
-  return vf === "download" || (typeof vf === "object" && vf !== null && (vf as Record<string, unknown>).type === "extract");
+  return typeof vf === "object" && vf !== null && (vf as Record<string, unknown>).type === "extract";
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -276,7 +275,6 @@ export async function vendorSource(download: string, format: string, appVersion:
 
 /** Where new versions will be found (through version_from), in words for the pull request. */
 export function versionSource(vf: unknown, download: string | undefined, origin: string): string {
-  if (vf === "download") return `the download URL ${download}, which must always serve the latest version (${origin})`;
   if (vf && typeof vf === "object") {
     const v = vf as Record<string, string>;
     if (v.type === "github") return `the latest GitHub release of ${v.repo}, file \`${v.asset}\` (${origin})`;
@@ -406,7 +404,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // The vendor's own Sparkle feed, named by the app itself, beats a moving "latest" link and a guess.
     const sparkle = sparkleFeed(plist(f.app, "SUFeedURL"), req.download, req.homepage);
     if (sparkle.note) d.review.push(`version_from: ${sparkle.note}`);
-    // Settled to REVIEW on purpose below: then no "download" is assumed for it.
+    // Settled to REVIEW on purpose below: then no fixed "latest" link is assumed for it.
     let keepReview = false;
     const requestedIsLatest = !(version && req.download.includes(version));
     if (sparkle.feed && (install.version_from === REVIEW || fixedLatest(install.version_from))) {
@@ -534,7 +532,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const checkable = (): Recipe => {
       const check = structuredClone(recipe) as unknown as Recipe;
       if ((check.install.version_from as unknown) === REVIEW) {
-        check.install.version_from = "download";
+        check.install.version_from = { type: "extract" };
         check.install.download = req.download;
       }
       return check;

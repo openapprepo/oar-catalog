@@ -277,7 +277,7 @@ const PATH_RE = /^[^\0\n]{1,1000}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const SHA_RE = /^[0-9a-f]{64}$/;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
-const ANALYSED_KEYS = ["id", "status", "analysed", "code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"] as const;
+export const ANALYSED_KEYS = ["id", "status", "analysed", "code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"] as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 function keysOnly(o: Record<string, unknown>, allowed: readonly string[], where: string): void {

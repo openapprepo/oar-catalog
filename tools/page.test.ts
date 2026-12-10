@@ -99,7 +99,7 @@ test("a recipe with version_from page needs a page and a pattern, and nothing el
   refuse((r) => (r.install.version_from.regex = "href=\"(.*)\""), /version_from\.regex.*unknown field/);
   refuse((r) => (r.install.version_from.script = "curl | sh"), /version_from\.script.*unknown field/);
   // A pattern belongs to page alone: the other types keep a fixed link.
-  for (const vf of ["download", { type: "extract" }, { type: "redirect" }]) refuse((r) => (r.install.version_from = vf), /install\.download.*only version_from page/);
+  for (const vf of [{ type: "extract" }, { type: "redirect" }]) refuse((r) => (r.install.version_from = vf), /install\.download.*only version_from page/);
 });
 
 test("an entry for a page recipe may only name a link that fits the recipe's pattern", () => {

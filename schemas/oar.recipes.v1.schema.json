@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.openapprepo.com/schemas/oar.recipes.v1.schema.json",
+  "title": "recipes.json (oar.recipes.v1)",
+  "description": "The full recipes of the OpenAppRepo catalog: per app what it is, where its vendor publishes it, how to find its latest version and how to install and uninstall it. This schema describes the shape of the file, for tools that want to understand it. It is not a security check and it is not signed: check the detached signature first (README, 'Checking a published file yourself') and never fetch this schema at run time to decide what to accept. The authoritative check is checkRecipe in tools/recipe.ts, which also enforces rules a schema cannot express; they are named in the descriptions below. Field by field: docs/reference.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "catalog", "sequence", "generated_at", "expires_at", "recipes"],
+  "properties": {
+    "schema": { "const": "oar.recipes.v1", "description": "The kind of file. Refuse a file whose schema is not the one you expect." },
+    "catalog": { "$ref": "#/$defs/catalogName" },
+    "sequence": { "$ref": "#/$defs/sequence" },
+    "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC)." },
+    "expires_at": { "$ref": "#/$defs/time", "description": "After this moment (UTC) the file must no longer be used; 14 days after generated_at." },
+    "recipes": {
+      "type": "array",
+      "description": "One recipe per app, in the order of the recipe file names (<id>.yaml), which is not always the order of the ids. Find a recipe by its id, not by its place.",
+      "items": { "$ref": "#/$defs/recipe" }
+    }
+  },
+  "$defs": {
+    "catalogName": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The name of the catalog: \"oar\". Refuse any other." },
+    "sequence": { "type": "integer", "minimum": 1, "description": "The build's number (the Unix time of the build, in seconds). It never goes down: refuse a file with a lower sequence than the last file of the same kind you accepted. catalog.json, recipes.json and mdm.json of one release share it." },
+    "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ." },
+    "recipeId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "A recipe ID: lowercase letters, digits and hyphens, at most 40 characters." },
+    "bundleId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,254}$", "description": "A macOS bundle identifier, such as com.google.Chrome." },
+    "teamId": { "type": "string", "pattern": "^[A-Z0-9]{10}$", "description": "An Apple Developer Team ID: 10 capitals or digits." },
+    "httpsUrl": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "An https URL without a user name or password." },
+    "jsonPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?)*$", "description": "Where a value is in a JSON document: field names joined by dots, each optionally followed by one list index, such as releases[0].version. Nothing else: no wildcards, no expressions." },
+    "githubAsset": { "type": "string", "pattern": "^(?=.{1,100}$)[A-Za-z0-9._-]*\\*?[A-Za-z0-9._-]*$", "description": "A file name with at most one \"*\", which is where the version goes (Rectangle*.dmg), or a fixed name (Stats.dmg). Filled in, never matched." },
+    "recipe": {
+      "type": "object",
+      "description": "One app. A reader should read a recipe whole or not at all: a recipe with a field or a version_from type it does not know is best left out, never half applied.",
+      "additionalProperties": false,
+      "required": ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "install", "sources"],
+      "properties": {
+        "id": { "$ref": "#/$defs/recipeId", "description": "The recipe's ID, the same as its file name (recipes/<id>.yaml). It never changes, and it is the key that catalog.json, mdm.json, versions.json and the icon paths use for this app." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The app's name, for showing." },
+        "vendor": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The vendor, as in the app's Developer ID signature. For showing; the Team ID is what identifies the developer." },
+        "bundle_id": { "$ref": "#/$defs/bundleId", "description": "The bundle ID of the app: how a Mac recognises the installed app, and what a download must have. Normally unique in the catalog; see shares_bundle_id_with." },
+        "team_id": { "$ref": "#/$defs/teamId", "description": "The Team ID of the only developer whose signature counts. A download signed by any other team must be refused." },
+        "homepage": { "$ref": "#/$defs/httpsUrl", "description": "The vendor's page about the app. For showing." },
+        "description": { "type": "string", "minLength": 20, "maxLength": 200, "description": "One or two sentences on what the app is, 20 to 200 characters. For showing." },
+        "category": { "enum": ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"], "description": "One of the fixed categories, for grouping a list of apps." },
+        "version_key": { "enum": ["CFBundleShortVersionString", "CFBundleVersion"], "description": "Which Info.plist key holds the version that counts for this app. Default CFBundleShortVersionString. Compare the installed app's value under this key with what the source says." },
+        "min_macos": { "type": "string", "pattern": "^\\d{2}(\\.\\d+){0,2}$", "description": "The lowest macOS version the app runs on, such as 15 or 15.4. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it the app has no known lower limit. A reader should not install or update the app on an older macOS, and should say why. No recipe sets it yet." },
+        "info": { "type": "object", "description": "Informative data only, free contents, at most 2000 characters as JSON. No reader acts on it; a reader must accept any contents here." },
+        "updates": {
+          "type": "object",
+          "description": "Updates of this app are left to the vendor, for an app with its own managed update channel (such as Microsoft AutoUpdate or Adobe's updater). A reader may still install the app where it is missing, but never replaces a copy that is already installed and offers no update for it; it shows the reason instead. Stronger than install.self_updates, where a reader still updates the app itself. Without this field the reader updates the app. No recipe sets it yet.",
+          "additionalProperties": false,
+          "required": ["by", "reason"],
+          "properties": {
+            "by": { "const": "vendor" },
+            "reason": { "type": "string", "minLength": 1, "description": "Why, in a short sentence that can be shown to a user or an administrator." }
+          }
+        },
+        "install": {
+          "type": "object",
+          "description": "Where the app comes from and how it is installed. Rules a schema does not express: format pkg takes neither app nor pkg; format zip needs app; format dmg needs exactly one of app and pkg; and whether download is required, refused or a link pattern depends on version_from (see download).",
+          "additionalProperties": false,
+          "required": ["format", "version_from"],
+          "properties": {
+            "format": { "enum": ["dmg", "pkg", "zip"], "description": "What the download is: a disk image, an installer package (installed whole by macOS's installer) or a zip archive." },
+            "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "For dmg and zip: the app to copy out, as a path relative to the root of the image or archive, without \"..\" or wildcards. Without a folder (Google Chrome.app) it goes to /Applications/<App>.app; with exactly one folder (KiCad/KiCad.app) into that folder of /Applications." },
+            "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app." },
+            "download": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "With version_from redirect, extract, and json without a download path: required, a fixed https URL that always serves the latest version. With sparkle: optional (without it the appcast gives the download). With github, electron, and json with a download path: not allowed, the feed gives the download. With page: required, and a link pattern, not a link: an https URL with one to eight \"*\" in its path, where each \"*\" stands for 1 to 100 letters, digits, \".\", \"_\", \"+\" or \"-\" inside one path segment; the real link is in versions.json and must fit this pattern." },
+            "version_from": { "$ref": "#/$defs/versionFrom" },
+            "blocking": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/bundleId" }, "description": "Bundle IDs of apps that must not be running during an install or update: ask the user to quit these first." },
+            "self_updates": { "type": "boolean", "description": "True when the app has its own updater. The reader still updates the app, but the installed copy may already be newer than what the reader last saw, so it never installs an older version over it, and it may give a running app some time to update itself before quitting it for an update. Compare updates, which leaves updating to the vendor altogether." }
+          }
+        },
+        "uninstall": {
+          "type": "object",
+          "description": "How the app is removed. Every list has at most 50 entries, without repeats. Paths have no wildcards (one bounded exception in remove_user_data) and no \"..\".",
+          "additionalProperties": false,
+          "properties": {
+            "quit": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/bundleId" }, "description": "Bundle IDs of the processes to quit before removing." },
+            "remove": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "pattern": "^(/Applications/|/Library/).", "maxLength": 300 }, "description": "Absolute paths to remove, only under /Applications/ or /Library/. The first /Applications/*.app here (or install.app) is where the app is." },
+            "launchd": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$" }, "description": "Labels of the launchd jobs (agents and daemons) the install added; stop and unload them." },
+            "pkgutil": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$" }, "description": "Package receipt IDs the install added; forget them (pkgutil --forget) after removing." },
+            "remove_user_data": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "pattern": "^~/Library/.", "maxLength": 300 }, "description": "The user's own data of this app, under ~/Library/. Remove these only when someone explicitly asks, never by default. One wildcard shape is allowed, for data in a folder per version: ~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>*, with exactly one \"*\" at the end and a prefix of at least three characters that ends in a digit. A reader lists only that one folder, compares names as a literal prefix, skips links, and removes nothing when more than 20 entries match." }
+          }
+        },
+        "aliases": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/recipeId" }, "description": "IDs this recipe had before. An id never changes; should an app ever have to get a new recipe ID, the old one is listed here, so that a configuration or a report that still names the old ID keeps working. A reader that looks up an ID it cannot find among the ids should look for it here. Empty in every recipe so far." },
+        "shares_bundle_id_with": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/recipeId" }, "description": "IDs of other recipes that have the same bundle_id on purpose: two products of one vendor that share a bundle ID, such as a regular and an extended-support edition. A reader cannot tell such recipes apart by bundle ID alone and must not treat an installed copy as either without another sign, such as its version. The build refuses a recipe whose bundle_id an earlier recipe already has, unless that later recipe sets this field; the earlier recipe need not set it, and the IDs named here are not checked against the other recipes. No recipe sets it yet." },
+        "sources": {
+          "type": "object",
+          "description": "Where the recipe's data came from, to find the app quickly in those projects. Informative: nothing depends on it.",
+          "additionalProperties": false,
+          "properties": {
+            "installomator": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "The matching Installomator label." },
+            "homebrew": { "type": "string", "pattern": "^[a-z0-9][a-z0-9@._+-]{0,63}$", "description": "The matching Homebrew cask." }
+          }
+        }
+      }
+    },
+    "versionFrom": {
+      "description": "How the latest version is found without downloading the app: a mapping whose type is one of seven. github, sparkle, json, electron and redirect are read on the Mac itself; extract and page are read by this repository's CI, which publishes the result in versions.json. The bare word \"download\" (no source at all) was allowed once and is refused now; extract replaces it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "The latest GitHub release, from where https://github.com/<repo>/releases/latest redirects to (one HEAD request, not the API). The version is the tag without a leading v; the download is https://github.com/<repo>/releases/download/<tag>/<asset> with the version in the asset's \"*\".",
+          "additionalProperties": false,
+          "required": ["type", "repo", "asset"],
+          "properties": {
+            "type": { "const": "github" },
+            "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$", "description": "owner/name." },
+            "asset": { "$ref": "#/$defs/githubAsset" },
+            "tag_prefix": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@+-]{0,39}$", "description": "The fixed, literal text before the version in every tag (core@, macfuse-). The tag must start with exactly this; the version is the rest, without a leading v." }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The first item of the vendor's Sparkle appcast. Without install.download it also gives the download; with it, only the version.",
+          "additionalProperties": false,
+          "required": ["type", "feed"],
+          "properties": {
+            "type": { "const": "sparkle" },
+            "feed": { "$ref": "#/$defs/httpsUrl", "description": "The appcast URL." },
+            "version": { "enum": ["shortVersionString", "version"], "description": "Which attribute of the item holds the version: sparkle:shortVersionString (the default) or sparkle:version, which is usually the build number (such a recipe normally sets version_key: CFBundleVersion)." }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The vendor's own JSON feed. With a download path the feed also gives the download; without it install.download is a fixed URL.",
+          "additionalProperties": false,
+          "required": ["type", "url", "version"],
+          "properties": {
+            "type": { "const": "json" },
+            "url": { "$ref": "#/$defs/httpsUrl", "description": "The URL of the JSON document." },
+            "version": { "$ref": "#/$defs/jsonPath", "description": "Where the version is in that document." },
+            "download": { "$ref": "#/$defs/jsonPath", "description": "Where the download URL is in that document." }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The app's electron-builder update file. Its top-level version, path and sha512 lines give the version, the file to download (a bare file name in the update file's own folder) and the SHA-512 that download must have.",
+          "additionalProperties": false,
+          "required": ["type", "feed"],
+          "properties": {
+            "type": { "const": "electron" },
+            "feed": { "type": "string", "pattern": "^https://[^?#]*\\.yml$", "maxLength": 500, "description": "The https URL of the update file (latest-mac.yml or a renamed one), ending in .yml, without a query or fragment." },
+            "asset": { "$ref": "#/$defs/githubAsset", "description": "For an update file that lists several architectures: the name, with a \"*\" where the version goes, of the one entry of its files list to download (with that entry's sha512). It has the recipe's format as its extension." }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The file name that install.download redirects to, read with one HEAD request. One built-in rule: the first run of numbers joined by \".\", \"_\" or \"-\" in the last part of the final URL.",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "const": "redirect" } }
+        },
+        {
+          "type": "object",
+          "description": "The vendor publishes the version nowhere but inside the app. This repository's CI reads it from the app and publishes it in versions.json. Such an entry is something to show, never a reason to install.",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "const": "extract" } }
+        },
+        {
+          "type": "object",
+          "description": "The download link changes with every version and only a page of the vendor names it. This repository's CI finds the link and publishes link, version and SHA-256 in versions.json; install.download is a link pattern the link must fit. Without an entry in versions.json the app cannot be installed yet.",
+          "additionalProperties": false,
+          "required": ["type", "url"],
+          "properties": {
+            "type": { "const": "page" },
+            "url": { "$ref": "#/$defs/httpsUrl", "description": "The vendor's page that names the current download, or a fixed link that redirects to it. Only CI reads it." },
+            "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*)." }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,250 @@
+# Field reference
+
+Every field of the published files, what it means and what a reader does with it. Written for a program (or a language model) that has to understand the catalog quickly. The [README](../README.md) explains why things are the way they are; this page is the lookup table.
+
+The same information is available as JSON Schema, one per file, in [`schemas/`](../schemas) and at `https://cdn.openapprepo.com/schemas/<name>`:
+
+| File | Schema id | JSON Schema |
+| --- | --- | --- |
+| `catalog.json` | `oar.catalog.v1` | [`oar.catalog.v1.schema.json`](../schemas/oar.catalog.v1.schema.json) |
+| `recipes.json` | `oar.recipes.v1` | [`oar.recipes.v1.schema.json`](../schemas/oar.recipes.v1.schema.json) |
+| `mdm.json` | `oar.mdm.v1` | [`oar.mdm.v1.schema.json`](../schemas/oar.mdm.v1.schema.json) |
+| `versions.json` | `oar.versions.v1` | [`oar.versions.v1.schema.json`](../schemas/oar.versions.v1.schema.json) |
+
+**What the schemas are, and are not.** They describe the shape of a file: which fields exist, which are required and which values they take. They are documentation a machine can read. They are not signed and they are not the check: never fetch a schema at run time to decide what to accept. The checks are `checkRecipe` ([`tools/recipe.ts`](../tools/recipe.ts)), `checkMdm` ([`tools/mdm.ts`](../tools/mdm.ts)) and `checkVersions` ([`tools/versions.ts`](../tools/versions.ts)), which also enforce rules a schema cannot say (they are named below). `tools/schema.test.ts` keeps schemas and checks in step: a field or fixed value added to one and not the other fails the tests. To check a file against a schema: `node tools/schema.ts schemas/oar.recipes.v1.schema.json recipes.json`. Lengths in the checks count UTF-16 code units, in a schema characters; for text in the usual alphabets that is the same.
+
+## In one minute
+
+- **One app is one recipe, and its `id` is the key everywhere.** `id` is lowercase with hyphens (`google-chrome`), never changes, and names the same app in all four files and in the icon paths.
+- **Four files, four questions.**
+
+| You want to | Read | Where |
+| --- | --- | --- |
+| Show a list of apps with icons | `catalog.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json` |
+| Install, update or remove an app | `recipes.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json` |
+| Know what to allow through MDM profiles | `mdm.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json` |
+| Know the version of an app whose vendor names it nowhere | `versions.json` | `https://cdn.openapprepo.com/versions.json` |
+
+- **Versions are mostly not in the catalog.** A recipe says where the latest version can be read (`install.version_from`), and a reader asks that source itself. Only for `extract` and `page` recipes is the version in `versions.json`.
+- **Every file has a detached signature** at the same URL plus `.sig`. Check it before parsing, then check the head (below). How: [README, "Checking a published file yourself"](../README.md#checking-a-published-file-yourself).
+- **Unknown means stop.** The files have no optional extras: a reader that meets a field, a `version_from` type or a `schema` it does not know leaves that recipe or file out, and never applies half of it. The one place for free data is a recipe's `info`, which no reader acts on.
+- **Identity is the bundle ID plus the Team ID.** A download counts only when it is the recipe's `bundle_id`, signed by the recipe's `team_id` with a Developer ID signature, and notarised by Apple.
+
+## The head of every file
+
+| Field | Type | In | Meaning | What a reader does |
+| --- | --- | --- | --- | --- |
+| `schema` | text | all | The kind of file: `oar.catalog.v1`, `oar.recipes.v1`, `oar.mdm.v1` or `oar.versions.v1` | Refuse a file whose `schema` is not the one expected, so a validly signed file of one kind is never taken for another |
+| `catalog` | text | all | The catalog's name: `oar` | Refuse any other |
+| `sequence` | whole number | all | The build's number (the Unix time of the build). Never goes down. `catalog.json`, `recipes.json` and `mdm.json` of one release share it; `versions.json` has its own, the same or higher | Refuse a file with a lower `sequence` than the last file of the same kind that was accepted |
+| `generated_at` | time | all | When the build was made | For showing |
+| `expires_at` | time | all but `versions.json` | 14 days after `generated_at` | Refuse the file once this has passed, and keep the last good one |
+
+Times are always UTC in the form `2026-12-05T10:46:47Z`. A SHA-256 is always 64 lowercase hex characters. Size limits a reader may rely on: `recipes.json` and `mdm.json` at most 10 MB, `versions.json` at most 2 MB.
+
+## `catalog.json`
+
+The display data, for showing a list of apps. Nothing in it says how to install anything. Top level: the head, and `apps`, one entry per recipe, in order of the recipe file names (`<id>.yaml`), which is not always the order of the ids: `1password-7` comes before `1password`. Find an app by its `id`, not by its place.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | recipe ID | yes | The key for this app in the other files |
+| `name` | text, 1 to 100 | yes | The app's name |
+| `vendor` | text, 1 to 100 | yes | The vendor, as in the app's Developer ID signature |
+| `bundle_id` | bundle ID | yes | How a Mac recognises the installed app |
+| `team_id` | 10 capitals or digits | yes | The only developer whose signature counts |
+| `category` | one of the [categories](#categories) | yes | For grouping |
+| `labels` | mapping | yes | Names of this app in other projects; `{}` when there are none |
+| `labels.installomator` | text | no | The matching Installomator label |
+| `icon` | mapping | yes | The icon in two sizes, see below |
+
+`icon` has six fields, all required: `avif_512` and `avif_128` (the path, such as `icons/google-chrome-512.avif`, relative to `https://cdn.openapprepo.com/`), `sha256_512` and `sha256_128`, and `bytes_512` (at most 65536) and `bytes_128` (at most 16384). An icon has no signature of its own. Before decoding one, check its size and SHA-256 against these values, and tell the decoder to accept AVIF only.
+
+```json
+{
+  "id": "google-chrome",
+  "name": "Google Chrome",
+  "vendor": "Google LLC",
+  "bundle_id": "com.google.Chrome",
+  "team_id": "EQHXZ8M8AV",
+  "category": "browsers",
+  "labels": { "installomator": "googlechromepkg" },
+  "icon": {
+    "avif_512": "icons/google-chrome-512.avif",
+    "sha256_512": "<64 hex>",
+    "bytes_512": 11402,
+    "avif_128": "icons/google-chrome-128.avif",
+    "sha256_128": "<64 hex>",
+    "bytes_128": 3105
+  }
+}
+```
+
+### Categories
+
+`browsers`, `communication`, `development`, `design`, `productivity`, `security`, `utilities`, `media`, `other`.
+
+## `recipes.json`
+
+Top level: the head, and `recipes`, one recipe per app, in the same order as `apps` in `catalog.json`. A recipe in `recipes.json` is the YAML file `recipes/<id>.yaml` as JSON, exactly as checked. An annotated example is in the [README](../README.md#what-a-recipe-looks-like).
+
+### The recipe
+
+| Field | Type | Required | Meaning | What a reader does |
+| --- | --- | --- | --- | --- |
+| `id` | lowercase letters, digits, hyphens; at most 40 | yes | The recipe's ID, the same as its file name | Use it as the key; it never changes |
+| `name` | text, 1 to 100 | yes | The app's name | Show it |
+| `vendor` | text, 1 to 100 | yes | The vendor, as in the Developer ID signature | Show it; identity is `team_id` |
+| `bundle_id` | bundle ID | yes | The bundle ID of the app | Find the installed app by it; refuse a download with another bundle ID |
+| `team_id` | 10 capitals or digits | yes | The only developer whose signature counts | Refuse a download signed by another team |
+| `homepage` | https URL | yes | The vendor's page about the app | Show it |
+| `description` | text, 20 to 200 | yes | What the app is | Show it |
+| `category` | one of the [categories](#categories) | yes | For grouping | Show it |
+| `version_key` | `CFBundleShortVersionString` or `CFBundleVersion` | no | Which Info.plist key holds the version that counts. Default `CFBundleShortVersionString` | Read the installed app's version under this key and compare that with what the source says |
+| `min_macos` | `15`, `15.4` or `15.4.1` | no | The lowest macOS the app runs on. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it there is no known lower limit. No recipe sets it yet | Do not install or update the app on an older macOS, and say why |
+| `info` | mapping, at most 2000 characters as JSON | no | Informative data, free contents | Never act on it; accept any contents |
+| `updates` | `{ by: "vendor", reason: <text> }` | no | Updates of this app are left to the vendor, for an app with its own managed update channel (such as Microsoft AutoUpdate or Adobe's updater). `reason` is a short sentence to show. Without the field the reader updates the app. No recipe sets it yet | Install the app where it is missing, but never replace a copy that is installed and offer no update for it; show the reason instead |
+| `install` | mapping | yes | Where the app comes from and how it is installed | See [`install`](#install) |
+| `uninstall` | mapping | no | How the app is removed | See [`uninstall`](#uninstall) |
+| `aliases` | list of recipe IDs | no | IDs this recipe had before. An `id` never changes; should an app ever have to get a new one, the old ID is listed here. Empty in every recipe so far | When an ID from a configuration or a report is not among the ids, look for it here, so the old name keeps working |
+| `shares_bundle_id_with` | list of recipe IDs | no | Other recipes that have the same `bundle_id` on purpose: two products of one vendor that share a bundle ID, such as a regular and an extended-support edition. The build refuses a recipe whose `bundle_id` an earlier recipe already has, unless that later recipe sets this field; the earlier one need not set it, and the IDs are not checked against the other recipes | Such recipes cannot be told apart by bundle ID alone: do not treat an installed copy as either without another sign, such as its version. No recipe sets it yet, so today a bundle ID names one recipe |
+| `sources` | mapping | yes | Where the data came from | Informative; nothing depends on it |
+| `sources.installomator` | text | no | The matching Installomator label | |
+| `sources.homebrew` | text | no | The matching Homebrew cask | |
+
+### `install`
+
+| Field | Type | Required | Meaning | What a reader does |
+| --- | --- | --- | --- | --- |
+| `format` | `dmg`, `pkg` or `zip` | yes | What the download is | A `pkg` is installed whole by macOS's installer; from a `dmg` or `zip` the app is copied out |
+| `app` | relative path ending in `.app` | `zip`: yes; `dmg`: this or `pkg`; `pkg`: never | The app to copy out of the image or archive | Without a folder (`Google Chrome.app`) install to `/Applications/<App>.app`; with exactly one folder (`KiCad/KiCad.app`) into that folder of `/Applications` |
+| `pkg` | relative path ending in `.pkg` | `dmg` only, instead of `app` | An installer package inside the disk image | Install that package whole |
+| `download` | https URL, or a link pattern | depends on `version_from`, see below | Where the file is | See below |
+| `version_from` | a mapping with a `type` | yes | How the latest version is found without downloading the app | See [`version_from`](#version_from) |
+| `blocking` | list of bundle IDs | no | Apps that must not be running during an install | Ask the user to quit these first |
+| `self_updates` | true or false | no | The app has its own updater. The reader still updates it (compare `updates`, which leaves updating to the vendor altogether) | Expect that the installed copy may be newer than what was last seen and never install an older version over it; a reader may give a running app some time to update itself before quitting it for an update |
+
+`download` depends on `version_from`:
+
+| `version_from` | `download` |
+| --- | --- |
+| `redirect`, `extract`, `json` without a `download` path | Required: a fixed URL that always serves the latest version |
+| `sparkle` | Optional. Without it the appcast gives the download; with it the appcast only gives the version |
+| `github`, `electron`, `json` with a `download` path | Not allowed: the feed gives the download |
+| `page` | Required, and a **link pattern**, not a link: an https URL with one to eight `*` in its path. Each `*` stands for 1 to 100 letters, digits, `.`, `_`, `+` or `-` inside one path segment. The real link is in `versions.json` and must fit this pattern |
+
+### `version_from`
+
+Seven ways, and no other, each a mapping with a `type`. All but `extract` and `page` are read on the Mac itself; those two are read by this repository's CI, and the result is in `versions.json`. The bare word `download` (no source at all, only watching the link for change) was an eighth way once. It is refused now: `extract` gives such an app a version.
+
+| `type` | Other fields | Where the version comes from | Where the download comes from |
+| --- | --- | --- | --- |
+| `github` | `repo` (`owner/name`), `asset` (file name with at most one `*` where the version goes), optional `tag_prefix` | The tag that `https://github.com/<repo>/releases/latest` redirects to, without `tag_prefix` and without a leading `v` | `https://github.com/<repo>/releases/download/<tag>/<asset>`, with the version in the `*` |
+| `sparkle` | `feed` (the appcast URL), optional `version`: `shortVersionString` (default) or `version` | The first item of the appcast: `sparkle:shortVersionString`, or with `version: version` the `sparkle:version` (usually the build number) | That item, or `install.download` when the recipe has one |
+| `json` | `url`, `version` (a path such as `releases[0].version`), optional `download` (a path) | The value at the `version` path of the JSON at `url` | The value at the `download` path, or `install.download` |
+| `electron` | `feed` (URL of the update file, ends in `.yml`), optional `asset` (file name with a `*`) | The update file's top-level `version` line | The file its `path` line names, or with `asset` the entry of its `files` list with that name; in the update file's own folder, and it must have the `sha512` the file names |
+| `redirect` | none | The file name `install.download` redirects to (one HEAD request): the first run of numbers joined by `.`, `_` or `-` | `install.download` |
+| `extract` | none | `versions.json` | `install.download` |
+| `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
+
+A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. It is not JSONPath and has no wildcards. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
+
+### `uninstall`
+
+Every list has at most 50 entries, without repeats. Paths never hold `..` or wildcards, with the one exception below.
+
+| Field | Type | Meaning | What a reader does |
+| --- | --- | --- | --- |
+| `quit` | list of bundle IDs | The processes of this app | Quit them before removing |
+| `remove` | list of paths under `/Applications/` or `/Library/` | What the install put on the Mac | Remove them. The first `/Applications/*.app` here (or `install.app`) is where the app is |
+| `launchd` | list of launchd labels | The agents and daemons the install added | Stop and unload them (`launchctl bootout`) |
+| `pkgutil` | list of package IDs | The package receipts the install added | Forget them (`pkgutil --forget`) |
+| `remove_user_data` | list of paths under `~/Library/` | The user's own data of this app | Remove **only when someone explicitly asks**, never by default |
+
+One wildcard shape is allowed in `remove_user_data`, for apps that keep data in a folder per version: `~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>*`, with exactly one `*` at the end and a prefix of at least three characters that ends in a digit (`~/Library/Caches/JetBrains/GoLand20*`). A reader lists only that one folder, compares names as a literal prefix, skips links, removes nothing when a folder on the way is a link, and removes nothing when more than 20 entries match.
+
+## `versions.json`
+
+Only for recipes with `version_from` `extract` or `page`. Top level: the head (without `expires_at`), `versions`, and sometimes `seen`. An example is in the [README](../README.md#versions-are-not-in-the-catalog-with-one-small-exception).
+
+| Field | Type | Required | Meaning | What a reader does |
+| --- | --- | --- | --- | --- |
+| `id` | recipe ID | yes | The recipe this entry is for | Use the entry only when the trusted `recipes.json` has this `id` with `version_from` `extract` or `page` |
+| `version` | text, at most 60 | yes | The version the app itself says, under the recipe's `version_key` | `extract`: show it. `page`: the version that is installed from `download` |
+| `download` | https URL | yes | `extract`: the recipe's own `install.download`. `page`: the link CI found | `page`: refuse it unless it fits the pattern in the recipe's `install.download`, then download it |
+| `sha256` | SHA-256 | yes | Of the file CI checked | `page`: the download must have it. `extract`: at most a hint |
+| `size` | whole number, bytes | no | The server's `Content-Length` of that file | With `last_modified`: a HEAD request that shows the same two means the server still serves this file |
+| `last_modified` | time | no | The server's `Last-Modified` of that file | See `size` |
+| `etag` | text, a strong ETag | no | The server's `ETag` of that file | Recognises the file when `size` and `last_modified` are not both there |
+| `app_signed_at` | time | no | When the vendor signed the app (Apple's timestamp in its signature) | Show it; the nearest thing to a release date |
+| `first_seen` | time | no | The `generated_at` of the build that first published this version | Show it |
+| `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since |
+
+- **An `extract` entry is something to show, never a reason to install.** An install downloads the recipe's own `install.download`, checks the app, reads the version from the app itself and installs only when that is newer than what is there.
+- **A `page` entry decides which file is installed**, so its link must fit the recipe's pattern and the download must have its `sha256`. A `page` recipe without an entry has no version and cannot be installed yet.
+- **No entry for an `extract` recipe** means the version is unknown: fall back to watching the download with a HEAD request.
+- **The three dates decide nothing.** They are for showing.
+- **`seen`** (lines of `id`, `version` and optionally `first_seen`) is the build's own memory of versions whose entry is gone for now. A reader has no use for it and must not read a line as a version.
+
+## `mdm.json`
+
+What an administrator needs to allow an app through MDM configuration profiles. The facts say what an app may need **at most**, never what an organisation should grant, and the file never holds a profile. Top level: the head, and `apps`, exactly one entry per recipe in order of `id`. Use an entry only for an `id` the trusted `recipes.json` lists, and only when its `code` names that recipe's bundle ID and Team ID.
+
+Every entry has `id` and `status`, and `status` decides the rest:
+
+| `status` | Other fields | Meaning |
+| --- | --- | --- |
+| `pending` | none | Not looked at yet. Says nothing about what the app needs |
+| `failed` | `reason` | The analysis did not succeed. Says nothing about what the app needs |
+| `analysed` | all of the fields below, always | The facts. An empty list means nothing of that kind was found |
+
+`reason` is one of: `download-failed` (the check stopped before a file was downloaded), `not-verified` (the download did not pass every check of the recipe check, so it was not read), `requirement-refused` (reading the app stopped on a designated requirement that is not accepted), `inspect-failed` (reading the app stopped on anything else), `invalid-data` (the stored facts in `mdm/<id>.json` could not be read or did not pass the check).
+
+### An analysed entry
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `analysed.version` | text or null | The app version the facts were read from when they were last written. Not the last version checked: a later version with the same facts leaves the entry as it is |
+| `analysed.at` | time | When that was |
+| `analysed.source_sha256` | SHA-256 or null | The downloaded file that was read |
+| `analysed.method` | `static` or `install` | `static`: read from the download without installing. `install`: also installed on a throwaway Mac, so the launchd jobs the install added are included |
+| `code.identifier` | bundle ID | The app's bundle ID, always the recipe's |
+| `code.team_id` | Team ID | Always the recipe's |
+| `code.designated_requirement` | text | The designated requirement, as `codesign -d -r-` prints it |
+| `code.requirement_from` | `app` or `catalog`, optional | `app`: the app's own requirement. `catalog`: the app's own is weaker (for example no Team ID), so this is the standard Developer ID requirement, published only after the app was checked to satisfy it |
+| `helpers[]` | list | Code that may need a permission of its own: privileged helpers, login item apps, programs of launchd jobs. May carry another Team ID than the app |
+| `helpers[].path` | path | Relative to the app bundle, or for a pkg recipe an absolute path where the package puts it |
+| `helpers[].identifier_type` | `bundleID` or `path` | `bundleID`: the helper is a bundle. `path`: it is a bare executable, which has no bundle ID of its own |
+| `helpers[].identifier` | text | The helper's signing identifier |
+| `helpers[].team_id`, `helpers[].designated_requirement` | Team ID, text | The helper's own, as for `code` |
+| `declared_privacy[]` | list of [services](#privacy-services) | The permissions the app declares through usage descriptions in its Info.plist: what it may ask for |
+| `system_extensions[]` | list of `{ bundle_id, team_id, types }` | System extensions the app brings; `types` holds one or more of `network`, `endpoint_security`, `driver`, `other` |
+| `kernel_extensions[]` | list of `{ bundle_id, team_id }` | Kernel extensions the app brings |
+| `background_items[]` | list | Everything found that runs in the background |
+| `background_items[].kind` | `agent`, `daemon`, `login_item` or `unknown` | `unknown`: a launchd label only the recipe names, made by a package script or by the app at run time |
+| `background_items[].label` | text, optional | The launchd label; for a login item its bundle ID. Every item has a `label` or a `bundle_id` |
+| `background_items[].bundle_id` | bundle ID, optional | The item's bundle ID, when it has one |
+| `background_items[].program` | path, optional | The program the item runs, as its property list names it |
+| `background_items[].team_id` | Team ID, optional | Who signed that program, when it could be read |
+| `background_items[].found_in` | `app`, `package`, `install` or `recipe` | In the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's `uninstall.launchd` |
+| `notifications` | true or false | Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true |
+| `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app, such as Accessibility. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
+
+The file holds facts, never a profile: which of them go into a privacy, system extension, background item or notification profile, and how broad a rule is, stays the administrator's choice.
+
+### Privacy services
+
+`declared_privacy` holds only these, each the service name of the privacy profile (`com.apple.TCC.configuration-profile-policy`):
+
+`AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
+
+Full Disk Access, Accessibility and Screen Recording have no usage description in an app, so they never show up in `declared_privacy`; a person can name them in `advice`.
+
+## The other files
+
+| File | Schema id | What it is | Described in |
+| --- | --- | --- | --- |
+| `<file>.sig` | `oar.signature.v1` | The detached signature of a file: one ECDSA P-256 and one ML-DSA-65 signature, both required | [README](../README.md#checking-a-published-file-yourself) |
+| `catalog-keys.json` | `oar.catalog-keys.v1` | The public keys: per key `kid`, `alg` and `public_key_pem` | [README](../README.md#checking-a-published-file-yourself) |
+| `icons-manifest.json` | `oar.icons-manifest.v1` | Per icon of an icon release its `id`, `size`, `sha256`, `offset` and `length` in the zip | [README](../README.md#icons) |
+| `changes.json` | `oar.changes.v1` | The last 100 changes, for people. Not signed; no reader should act on it | [README](../README.md#where-the-catalog-is-published) |

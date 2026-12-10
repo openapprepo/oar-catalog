@@ -123,7 +123,6 @@ async function finalUrl(url: string): Promise<string> {
 /** The latest version (when the source says it) and download URL, from version_from. */
 export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null; sha512?: string }> {
   const vf = r.install.version_from;
-  if (vf === "download") return { url: r.install.download!, version: null };
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
   if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r)), version: null };
   // The version comes from versions.json, which tools/versions.ts makes from this very check: nothing to compare with.
