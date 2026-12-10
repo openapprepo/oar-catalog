@@ -9,14 +9,22 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan, readExtracted, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan as planAll, readExtracted, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
 const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
 const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
+/** An entry as a build at the time of `file()` publishes it when it confirmed it. */
+const NOW = "2026-12-05T10:00:00Z";
+const now = (e: VersionEntry): VersionEntry => ({ ...e, last_seen: NOW });
 const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size, lastModified: e.last_modified });
+/** The plan without `seen`, which has tests of its own. */
+const plan = async (...a: Parameters<typeof planAll>) => {
+  const { keep, todo } = await planAll(...a);
+  return { keep, todo };
+};
 const collect = () => {
   const warnings: string[] = [];
   return { warnings, warn: (m: string) => void warnings.push(m) };
@@ -115,7 +123,7 @@ test("a plan keeps what still matches the download and puts the rest on the todo
   delete heads["https://dl.example/b-viewer.dmg"];
   const { warnings, warn } = collect();
   assert.deepEqual(await plan(recipes, previous, headFn, warn), { keep: [previous.versions[0]], todo: [] });
-  assert.deepEqual(warnings, ["b-viewer: HEAD: HTTP 503; no version is published for it"]);
+  assert.deepEqual(warnings, ["b-viewer: HEAD: HTTP 503; the published version (15.71.4, last confirmed 2026-12-05T10:00:00Z) stays"]);
 });
 
 test("an entry of the published file that a recipe change left behind is a notice, not a warning", async () => {
@@ -220,8 +228,10 @@ test("a plan for a server without Last-Modified: an ETag keeps the entry, otherw
   // with a notice, so the macOS step does not open dozens of files every run.
   let clock = 0;
   const spent = collect();
-  const out = await plan(recipes, previous, headFn, spent.warn, undefined, hashOf("same"), 1000, () => (clock += 1000));
-  assert.deepEqual(out, { keep: [previous.versions[1]], todo: ["a-drive"] });
+  // It was not confirmed, so it is handed on as a stale entry: it stays, with the last_seen it had.
+  const out = await planAll(recipes, previous, headFn, spent.warn, undefined, hashOf("same"), 1000, () => (clock += 1000));
+  assert.deepEqual({ keep: out.keep, todo: out.todo }, { keep: [], todo: ["a-drive"] });
+  assert.deepEqual(out.stale.find((e) => e.id === "b-viewer"), now(previous.versions[1] as VersionEntry));
   assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
 });
 
@@ -305,8 +315,171 @@ test("assembling merges kept and extracted entries, and the extracted one wins",
   const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes };
   const kept = [entry("b-viewer", { version: "15.71.4" }), entry("a-drive", { version: "133.0.0" })];
   const doc = assemble(head, { keep: kept, todo: [] }, { entries: [entry("a-drive")] });
-  assert.deepEqual(doc, file([entry("a-drive"), kept[0]]));
+  // What was opened this build and not named before is seen for the first time now.
+  assert.deepEqual(doc, file([now(entry("a-drive", { first_seen: head.generated_at })), now(kept[0]!)]));
   assert.deepEqual(checkVersions(doc, recipes), doc);
+});
+
+test("the dates of an app are optional, have one form and never lie after the build", () => {
+  const dated = entry("a-drive", { app_signed_at: "2026-12-02T05:23:52Z", first_seen: "2026-12-03T18:00:00Z", last_seen: "2026-12-05T04:00:00Z" });
+  const doc = checkVersions(file([dated]), recipes);
+  assert.deepEqual(doc.versions[0], dated);
+  assert.deepEqual(Object.keys(doc.versions[0]!), ["id", "version", "download", "size", "last_modified", "sha256", "app_signed_at", "first_seen", "last_seen"]);
+  for (const k of ["app_signed_at", "first_seen", "last_seen"] as const) {
+    for (const bad of ["2026-12-03T15:39:51.000Z", "2026-12-03", "2 Dec 2026 at 05:23:52", "2026-02-30T15:39:51Z", 1796465192, null]) {
+      assert.throws(() => checkEntry({ ...entry(), [k]: bad }, recipes), new RegExp(k), `${k} ${bad}`);
+    }
+    assert.throws(() => checkVersions(file([entry("a-drive", { [k]: "2026-12-05T10:00:01Z" })]), recipes), new RegExp(`${k} is later than generated_at`));
+    assert.doesNotThrow(() => checkVersions(file([entry("a-drive", { [k]: "2026-12-05T10:00:00Z" })]), recipes));
+  }
+});
+
+test("a plan passes on what the published file said of the recipes it opens again, and a kept entry keeps its dates", async () => {
+  const dates = { app_signed_at: "2026-12-02T05:23:52Z", first_seen: "2026-12-03T18:00:00Z" };
+  const previous = file([entry("a-drive", dates), entry("b-viewer", dates)]);
+  const moved = async (url: string): Promise<Head> => ({ ...headOf(entry()), finalUrl: url, ...(url.includes("a-drive") && { size: 5 }) });
+  assert.deepEqual(await planAll(recipes, previous, moved), { keep: [previous.versions[1]], todo: ["a-drive"], seen: [{ id: "a-drive", version: "134.0.1", first_seen: dates.first_seen }], stale: [now(entry("a-drive", dates))] });
+  // An entry from before the catalog kept the date is passed on without one; a recipe without an entry is not named.
+  assert.deepEqual((await planAll(recipes, file([entry()]), moved)).seen, [{ id: "a-drive", version: "134.0.1" }]);
+  assert.deepEqual(await planAll(recipes, file([]), moved), { keep: [], todo: ["a-drive", "b-viewer"], seen: [], stale: [] });
+  // A recipe that got another download: its entry no longer fits and is not kept, but what it said of the version is.
+  const elsewhere = file([entry("a-drive", { ...dates, download: "https://old.example/a-drive.dmg" })]);
+  assert.deepEqual(await planAll(recipes.slice(0, 1), elsewhere, moved), { keep: [], todo: ["a-drive"], seen: [{ id: "a-drive", version: "134.0.1", first_seen: dates.first_seen }], stale: [] });
+  // Only the Last-Modified moved and the bytes are the same: the entry is rebuilt from the HEAD, with its dates.
+  const touched = async (url: string): Promise<Head> => ({ ...headOf(entry()), finalUrl: url, lastModified: "2026-12-07T08:00:00Z" });
+  const same = async () => ({ sha256: "ab".repeat(32), size: 139128902, lastModified: "2026-12-07T08:00:00Z" });
+  const kept = await planAll(recipes.slice(0, 1), file([entry("a-drive", dates)]), touched, undefined, undefined, same);
+  assert.deepEqual(kept, { keep: [entry("a-drive", { last_modified: "2026-12-07T08:00:00Z", ...dates })], todo: [], seen: [], stale: [] });
+});
+
+test("the macOS step gives the signing time and never a first_seen", async () => {
+  const e = entry();
+  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size! };
+  const run = (signedAt: unknown) => extract(["a-drive"], recipes, async () => headOf(e), async () => ({ ...ok, signedAt: signedAt as string }));
+  assert.deepEqual(await run("2026-12-02T05:23:52Z"), [entry("a-drive", { app_signed_at: "2026-12-02T05:23:52Z" })]);
+  // No time, or one in a form the file does not hold, costs the date and never the entry.
+  for (const none of [null, undefined, "", "2 Dec 2026 at 05:23:52", 5]) assert.deepEqual(await run(none), [e], String(none));
+});
+
+test("only assembling says when a version was first seen", () => {
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes };
+  const first = "2026-12-03T18:00:00Z";
+  const one = (planDoc: unknown, extracted: Partial<VersionEntry> = {}, warn?: (m: string) => void) => assemble(head, planDoc, { entries: [entry("a-drive", extracted)] }, warn).versions[0]!;
+  // The same version as the published file named: its first_seen, also when the file itself changed.
+  assert.equal(one({ seen: [{ id: "a-drive", version: "134.0.1", first_seen: first }] }, { sha256: "cd".repeat(32) }).first_seen, first);
+  // The same version, from before the date was kept: when it was first seen is not known, so nothing is said.
+  assert.equal(Object.hasOwn(one({ seen: [{ id: "a-drive", version: "134.0.1" }] }), "first_seen"), false);
+  // Another version, or a recipe the published file did not name: seen now.
+  assert.equal(one({ seen: [{ id: "a-drive", version: "133.0.0", first_seen: first }] }).first_seen, head.generated_at);
+  assert.equal(one({ seen: [{ id: "b-viewer", version: "134.0.1", first_seen: first }] }).first_seen, head.generated_at);
+  assert.equal(one(undefined).first_seen, head.generated_at);
+  // What the macOS step says about it counts for nothing.
+  assert.equal(one(undefined, { first_seen: "2020-01-01T00:00:00Z" }).first_seen, head.generated_at);
+  assert.equal(one({ seen: [{ id: "a-drive", version: "134.0.1", first_seen: first }] }, { first_seen: "2020-01-01T00:00:00Z" }).first_seen, first);
+  // A broken `seen` is no `seen`: the version then counts as new, and the file is valid as always.
+  for (const seen of [7, "x", {}, [null, 7, "a-drive"], [{ id: "a-drive" }], [{ id: "a-drive", version: "1\n2", first_seen: first }], [{ id: "a-drive", version: "134.0.1", first_seen: "yesterday" }]]) {
+    assert.equal(one({ seen }).first_seen, head.generated_at, JSON.stringify(seen));
+  }
+  // A date after the build is left out with a warning, whichever input it came from; the entry stays.
+  const { warnings, warn } = collect();
+  const late = "2026-12-05T10:00:01Z";
+  assert.deepEqual(one({ seen: [{ id: "a-drive", version: "134.0.1", first_seen: late }] }, { app_signed_at: late }, warn), now(entry()));
+  const kept = assemble(head, { keep: [entry("b-viewer", { app_signed_at: late, first_seen: late })] }, undefined, warn);
+  assert.deepEqual(kept.versions, [now(entry("b-viewer"))]);
+  assert.equal(warnings.length, 4, warnings.join("\n"));
+  // A kept entry keeps the dates of its app; only when it was last confirmed moves on.
+  const dated = entry("b-viewer", { app_signed_at: "2026-12-02T05:23:52Z", first_seen: first, last_seen: "2026-12-04T10:00:00Z" });
+  assert.deepEqual(assemble(head, { keep: [dated] }, undefined).versions, [now(dated)]);
+});
+
+test("an entry stays, with when it was last confirmed, while its download cannot be reached or checked", async () => {
+  const first = "2026-12-03T18:00:00Z";
+  const at = (generated_at: string) => ({ catalog: "oar", sequence: 1796465192, generated_at, recipes });
+  const down = async (): Promise<Head> => { throw new Error("HEAD: HTTP 503"); };
+  const up = async (url: string): Promise<Head> => ({ ...headOf(entry()), finalUrl: url });
+  // a-drive from a build that already kept last_seen, b-viewer from before: the build that published it confirmed it.
+  const a = entry("a-drive", { first_seen: first, last_seen: "2026-12-05T04:00:00Z" });
+  const published = file([a, entry("b-viewer")]);
+  const stale = [a, now(entry("b-viewer"))];
+
+  // Build 1: nothing is reached. Both entries stay as the last build that confirmed them left them.
+  const plan1 = await planAll(recipes, published, down);
+  assert.deepEqual(plan1, { keep: [], todo: [], seen: [{ id: "a-drive", version: "134.0.1", first_seen: first }, { id: "b-viewer", version: "134.0.1" }], stale });
+  const file1 = assemble(at("2026-12-05T16:00:00Z"), plan1, undefined);
+  assert.deepEqual(file1.versions, stale);
+  assert.equal(Object.hasOwn(file1, "seen"), false);
+  // Build 2: still away. Nothing moves, however many builds pass.
+  const plan2 = await planAll(recipes, file1, down);
+  assert.deepEqual(plan2.stale, stale);
+  const file2 = assemble(at("2026-12-05T22:00:00Z"), plan2, undefined);
+  assert.deepEqual(file2.versions, stale);
+  // Build 3: reached again and the same file: kept, and confirmed now.
+  const t3 = "2026-12-06T04:00:00Z";
+  const plan3 = await planAll(recipes, file2, up);
+  assert.deepEqual(plan3, { keep: stale, todo: [], seen: [], stale: [] });
+  assert.deepEqual(assemble(at(t3), plan3, undefined).versions, [{ ...a, last_seen: t3 }, entry("b-viewer", { last_seen: t3 })]);
+
+  // Reached, but another file that does not pass the check (no extracted entry): the published entry stays too.
+  const moved = async (url: string): Promise<Head> => ({ ...headOf(entry()), finalUrl: url, size: 5 });
+  const planMoved = await planAll(recipes, published, moved);
+  assert.deepEqual(planMoved.todo, ["a-drive", "b-viewer"]);
+  assert.deepEqual(assemble(at(t3), planMoved, { entries: [] }).versions, stale);
+  // Read again: the same version keeps its first_seen, a new one is new, and both are confirmed now.
+  const again = assemble(at(t3), planMoved, { entries: [entry("a-drive", { size: 5 }), entry("b-viewer", { version: "135.0.0" })] });
+  assert.deepEqual(again.versions, [entry("a-drive", { size: 5, first_seen: first, last_seen: t3 }), entry("b-viewer", { version: "135.0.0", first_seen: t3, last_seen: t3 })]);
+
+  // What the macOS step says of last_seen counts for nothing, and a stale entry never wins from one that was confirmed.
+  assert.equal(assemble(at(t3), undefined, { entries: [entry("a-drive", { last_seen: "2020-01-01T00:00:00Z" })] }).versions[0]!.last_seen, t3);
+  assert.deepEqual(assemble(at(t3), { keep: [entry("a-drive")], stale: [entry("a-drive", { version: "1.0", last_seen: first })] }, undefined).versions, [entry("a-drive", { last_seen: t3 })]);
+  // A last_seen after the build is left out with a warning; a recipe that is gone or changed has no entry.
+  const { warnings, warn } = collect();
+  assert.deepEqual(assemble(at("2026-12-01T00:00:00Z"), { stale: [entry("b-viewer", { last_seen: NOW })] }, undefined, warn).versions, [entry("b-viewer")]);
+  assert.equal(warnings.length, 1, warnings.join("\n"));
+  assert.deepEqual(assemble({ ...at(t3), recipes: recipes.slice(1) }, plan1, undefined).versions, [stale[1]]);
+});
+
+test("without a plan the published file itself is what stays", () => {
+  const first = "2026-12-03T18:00:00Z";
+  const t = "2026-12-05T16:00:00Z";
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: t, recipes };
+  const a = entry("a-drive", { first_seen: first, last_seen: "2026-12-05T04:00:00Z" });
+  const published = { ...file([a, entry("b-viewer")]), seen: undefined };
+  // The plan job failed: every extract entry stays as it was published, an older one with the time of its build.
+  for (const noPlan of [undefined, null, "x", {}]) assert.deepEqual(assemble(head, noPlan, undefined, undefined, published).versions, [a, now(entry("b-viewer"))], JSON.stringify(noPlan));
+  // No plan, but the macOS step read a-drive: the same version keeps its first_seen, by the published file alone.
+  const read = assemble(head, undefined, { entries: [entry("a-drive", { size: 5 })] }, undefined, published);
+  assert.deepEqual(read.versions, [entry("a-drive", { size: 5, first_seen: first, last_seen: t }), now(entry("b-viewer"))]);
+  // The published file comes before a plan that says otherwise, and an entry this build confirmed before both.
+  const lying = { seen: [{ id: "a-drive", version: "134.0.1", first_seen: "2020-01-01T00:00:00Z" }], stale: [entry("a-drive", { version: "1.0" })] };
+  assert.deepEqual(assemble(head, lying, undefined, undefined, published).versions[0], a);
+  assert.equal(assemble(head, lying, { entries: [entry("a-drive")] }, undefined, published).versions[0]!.first_seen, first);
+  assert.deepEqual(assemble(head, { keep: [entry("a-drive", { version: "135.0.0" })] }, undefined, undefined, published).versions[0], entry("a-drive", { version: "135.0.0", last_seen: t }));
+  // What the published file remembered of a recipe without an entry is carried on.
+  const line = { id: "b-viewer", version: "134.0.1", first_seen: first };
+  const remembered = assemble(head, undefined, undefined, undefined, { ...file([a]), seen: [line] });
+  assert.deepEqual(remembered.versions, [a]);
+  assert.deepEqual(remembered.seen, [line]);
+  // An entry that no longer fits its recipe is not carried on, and a broken file is no file.
+  assert.deepEqual(assemble(head, undefined, undefined, undefined, file([entry("a-drive", { download: "https://old.example/a.dmg" }), entry("c-chrome")])).versions, []);
+  for (const broken of [null, 7, "x", [], { versions: "x", seen: 7 }]) assert.deepEqual(assemble(head, undefined, undefined, undefined, broken), { ...file([]), generated_at: t }, JSON.stringify(broken));
+});
+
+test("the check holds what the file remembers to the same rules as an entry", () => {
+  const line = { id: "b-viewer", version: "134.0.1", first_seen: "2026-12-03T18:00:00Z" };
+  const withSeen = (seen: unknown) => ({ ...file(), seen });
+  const refuse = (doc: unknown, why: RegExp) => assert.throws(() => checkVersions(doc, recipes), (e: unknown) => e instanceof VersionsError && why.test(e.message), JSON.stringify(doc).slice(0, 200));
+  assert.deepEqual(checkVersions(withSeen([line]), recipes).seen, [line]);
+  assert.deepEqual(checkVersions(withSeen([{ id: "b-viewer", version: "134.0.1" }]), recipes).seen, [{ id: "b-viewer", version: "134.0.1" }]);
+  for (const seen of [7, "x", {}, [], null]) refuse(withSeen(seen), /seen is not a list/);
+  for (const bad of [null, 7, {}, { version: "1" }]) refuse(withSeen([bad]), /seen: a line without an id/);
+  refuse(withSeen([{ ...line, download: "https://evil.example/a.dmg" }]), /nothing else/);
+  refuse(withSeen([{ id: "b-viewer" }]), /must have id and version/);
+  refuse(withSeen([{ ...line, id: "a-drive" }]), /has an entry/);
+  refuse(withSeen([line, line]), /more than one line/);
+  refuse(withSeen([{ ...line, id: "c-chrome" }]), /not a recipe with version_from extract/);
+  refuse(withSeen([{ ...line, id: "nope" }]), /not a recipe with version_from extract/);
+  refuse(withSeen([{ ...line, version: "1.0\nevil" }]), /version is not a version number/);
+  for (const first_seen of ["yesterday", null, 5, "2026-12-05T10:00:01Z"]) refuse(withSeen([{ ...line, first_seen }]), /first_seen is not a time before generated_at/);
 });
 
 test("assembling always gives a valid file, whatever the inputs hold", () => {
@@ -319,7 +492,7 @@ test("assembling always gives a valid file, whatever the inputs hold", () => {
   const planDoc = { keep: [entry("b-viewer"), { ...entry(), version: "1.0\nevil" }, entry("b-viewer", { version: "9" }), { ...entry("c-chrome") }], todo: ["x"], more: "ignored" };
   const extracted = { entries: [{ ...entry(), note: "x" }, { ...entry(), download: "https://evil.example/a.dmg" }, { ...entry(), sha256: "x" }] };
   const doc = assemble(head, planDoc, extracted, warn);
-  assert.deepEqual(doc, file([entry("b-viewer")]));
+  assert.deepEqual(doc, file([now(entry("b-viewer"))]));
   assert.equal(warnings.length, 6, warnings.join("\n"));
   assert.ok(warnings.every((w) => /^(plan|extracted): /.test(w) && !w.includes("\n")), warnings.join("\n"));
   // An input can never make more entries than the file may hold, and no list is too long to handle.

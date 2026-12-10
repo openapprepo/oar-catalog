@@ -9,6 +9,12 @@
 // gives them, the size, Last-Modified and strong ETag of a HEAD request, so a reader can tell whether the server still
 // serves that file. A server that gives none of them still gets an entry.
 //
+// Two dates say how old a version is, each only when it is known. `app_signed_at` is when the vendor signed the app, by
+// Apple's timestamp in the app's signature: the nearest thing to a release date that the file itself proves. `first_seen`
+// is the time of the build in which this catalog first published this version of the app. Only assemble sets it, never
+// the step that opens vendor files, and it stays with the entry for as long as the version does. `last_seen` is the
+// time of the last build that confirmed the entry: this build, unless the download could not be reached or checked.
+//
 // For some apps the download link itself changes with every version and only a page of the vendor names it
 // (version_from page). The recipe then holds a link pattern and the page; CI finds the link on the page (findLink) and
 // the entry carries it. That is the one thing an entry says beyond a version: which file on the recipe's own server,
@@ -23,14 +29,22 @@
 //       CDNs do without changing the file, or the server gives neither a Last-Modified nor an ETag), plan downloads
 //       the file here and compares its SHA-256 with the entry: the same bytes were already checked on macOS, so the
 //       entry is kept with what the HEAD says now and the file is not opened again. Nothing is parsed on Linux, only
-//       hashed. Writes {keep, todo}, and todo=<ids> to $GITHUB_OUTPUT.
+//       hashed. Writes {keep, todo, seen}, and todo=<ids> to $GITHUB_OUTPUT. `seen` is what the published file said of
+//       every recipe that is not kept (version and first_seen), so that the same version keeps its first_seen, also
+//       when its download is away for a build or more: assemble writes the lines that got no entry into the file.
+//       `stale` holds the published entries of the extract recipes that are not kept, for assemble to fall back on.
 //   node tools/versions.ts extract --out <extracted.json> <recipe id>...
 //       macOS. Downloads and checks each app (tools/verify.ts, never installs) and writes {entries}.
-//   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--dist dist]
+//   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>]
+//                                   [--previous <versions.json> [--previous-sig <sig>]] [--dist dist]
 //       Next to the key. Merges both, keeps only what passes checkVersions and always writes dist/versions.json,
 //       with the sequence of the recipes.json of the same build.
 //
-// A vendor problem (HEAD fails, download does not verify) is a warning and never fails the run: the entry is left out.
+// A vendor problem (HEAD fails, the page gives no link, the download does not verify) is a warning and never fails the
+// run. The published entry stays as the last build that confirmed it left it, and its last_seen says how old that is
+// (the plan's `stale`). For version_from page that keeps the app installable: the entry names the link and the SHA-256
+// of a file this catalog checked, and a Mac installs nothing else by it. Only an entry that no longer fits its recipe
+// goes; what the file said of its version stays in the file's `seen`, which only the next plan reads.
 // An entry of the published file that no longer fits its recipe (the recipe changed since) is only a notice: the
 // recipe is planned again as if it had no entry, and nothing needs fixing.
 // checkVersions() is the one place that decides what may be in the file: a version number of limited length and a
@@ -63,9 +77,13 @@ const MAX_PAGE = 2 * 1024 * 1024;
 const NET_RETRIES = 2;
 const NET_RETRY_DELAY = 3_000;
 
-/** Every entry has these; `size`, `last_modified` and `etag` only when the vendor's server gave them. */
+/**
+ * Every entry has these; `size`, `last_modified` and `etag` only when the vendor's server gave them, `app_signed_at` only
+ * when the app's signature names it, and `first_seen` only when this catalog saw the version arrive.
+ */
 const ENTRY_KEYS = ["id", "version", "download", "sha256"] as const;
-const OPTIONAL_KEYS = ["size", "last_modified", "etag"] as const;
+const OPTIONAL_KEYS = ["size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
+const DATE_KEYS = ["app_signed_at", "first_seen", "last_seen"] as const;
 const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -87,6 +105,16 @@ export interface VersionEntry {
   last_modified?: string;
   etag?: string;
   sha256: string;
+  /** When the vendor signed the app, by Apple's timestamp in its signature. */
+  app_signed_at?: string;
+  /** The generated_at of the build in which this catalog first published this version of the app. */
+  first_seen?: string;
+  /**
+   * The generated_at of the last build that confirmed this entry: its download was reached and is still this file.
+   * The same as the file's generated_at, unless the download could not be reached or checked since: then the entry is
+   * the last one that was confirmed, and this says how old that is.
+   */
+  last_seen?: string;
 }
 
 export interface VersionsFile {
@@ -95,6 +123,12 @@ export interface VersionsFile {
   sequence: number;
   generated_at: string;
   versions: VersionEntry[];
+  /**
+   * Only when there is something to remember: the version this catalog last published for a recipe that has no entry
+   * now (its download could not be reached or checked), and since when. It is the file's memory for `first_seen`, so
+   * that the same version does not count as new when its entry comes back. A reader has no use for it.
+   */
+  seen?: Seen[];
 }
 
 export class VersionsError extends Error {}
@@ -142,6 +176,7 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
   if (Object.hasOwn(e, "etag") && (typeof e.etag !== "string" || !ETAG_RE.test(e.etag))) throw bad("etag is not a strong ETag of at most 200 characters");
   if (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256)) throw bad("sha256 is not 64 lowercase hex characters");
+  for (const k of DATE_KEYS) if (Object.hasOwn(e, k) && !utcTime(e[k])) throw bad(`${k} is not YYYY-MM-DDTHH:MM:SSZ`);
   return {
     id: r.id,
     version: e.version,
@@ -150,13 +185,16 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
     ...(Object.hasOwn(e, "last_modified") && { last_modified: e.last_modified as string }),
     ...(Object.hasOwn(e, "etag") && { etag: e.etag as string }),
     sha256: e.sha256,
+    ...(Object.hasOwn(e, "app_signed_at") && { app_signed_at: e.app_signed_at as string }),
+    ...(Object.hasOwn(e, "first_seen") && { first_seen: e.first_seen as string }),
+    ...(Object.hasOwn(e, "last_seen") && { last_seen: e.last_seen as string }),
   };
 }
 
 /** Throws a VersionsError when `doc` is not exactly a versions file for these recipes; returns it, rebuilt, otherwise. */
 export function checkVersions(doc: unknown, recipes: Recipe[]): VersionsFile {
   if (!isObj(doc) || doc.schema !== "oar.versions.v1") throw new VersionsError("not an oar.versions.v1 file");
-  if (!exactKeys(doc, FILE_KEYS)) throw new VersionsError(`must have ${FILE_KEYS.join(", ")} and nothing else`);
+  if (!exactKeys(doc, FILE_KEYS, ["seen"])) throw new VersionsError(`must have ${FILE_KEYS.join(", ")}, may have seen, and nothing else`);
   if (typeof doc.catalog !== "string" || !CATALOG_RE.test(doc.catalog)) throw new VersionsError("catalog is not a catalog name");
   if (typeof doc.sequence !== "number" || !Number.isSafeInteger(doc.sequence) || doc.sequence <= 0) throw new VersionsError("sequence is not a positive whole number");
   if (!utcTime(doc.generated_at)) throw new VersionsError("generated_at is not YYYY-MM-DDTHH:MM:SSZ");
@@ -164,11 +202,31 @@ export function checkVersions(doc: unknown, recipes: Recipe[]): VersionsFile {
   const seen = new Set<string>();
   const versions = doc.versions.map((e) => {
     const entry = checkEntry(e, recipes);
+    // Nothing is signed or seen after the build that says so. (The form is fixed, so the texts compare as times.)
+    for (const k of DATE_KEYS) if (entry[k] !== undefined && entry[k] > (doc.generated_at as string)) throw new VersionsError(`"${entry.id}": ${k} is later than generated_at`);
     if (seen.has(entry.id)) throw new VersionsError(`"${entry.id}": more than one entry`);
     seen.add(entry.id);
     return entry;
   });
-  return { schema: "oar.versions.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: doc.generated_at, versions };
+  const file: VersionsFile = { schema: "oar.versions.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: doc.generated_at, versions };
+  if (Object.hasOwn(doc, "seen")) {
+    // What is remembered is as strict as an entry: a line per recipe that could have an entry and has none.
+    if (!Array.isArray(doc.seen) || doc.seen.length === 0 || doc.seen.length > MAX_ENTRIES) throw new VersionsError(`seen is not a list of 1 to ${MAX_ENTRIES} lines`);
+    const lines = doc.seen.map((s) => {
+      if (!isObj(s) || typeof s.id !== "string") throw new VersionsError("seen: a line without an id");
+      const bad = (why: string) => new VersionsError(`seen "${s.id.slice(0, 40)}": ${why}`);
+      if (!exactKeys(s, ["id", "version"], ["first_seen"])) throw bad("must have id and version, may have first_seen, and nothing else");
+      const r = recipes.find((x) => x.id === s.id);
+      if (!r || !isExtract(r)) throw bad("not a recipe with version_from extract or page");
+      if (seen.has(s.id)) throw bad("has an entry, or more than one line");
+      seen.add(s.id);
+      if (typeof s.version !== "string" || !VERSION_RE.test(s.version)) throw bad("version is not a version number of at most 60 characters");
+      if (Object.hasOwn(s, "first_seen") && (!utcTime(s.first_seen) || s.first_seen > (doc.generated_at as string))) throw bad("first_seen is not a time before generated_at");
+      return { id: s.id, version: s.version, ...(utcTime(s.first_seen) && { first_seen: s.first_seen }) };
+    });
+    file.seen = lines;
+  }
+  return file;
 }
 
 /**
@@ -461,6 +519,23 @@ export interface Plan {
   keep: VersionEntry[];
   /** Recipes whose download has to be opened (again). */
   todo: string[];
+  /** What the previous file said (as an entry or as a remembered line) of every recipe that is not in `keep`. */
+  seen: Seen[];
+  /**
+   * The published entries of the recipes that are not in `keep`: what the file goes on saying of a recipe when this
+   * run gives it no new entry, each with the last build that confirmed it.
+   */
+  stale: VersionEntry[];
+}
+
+/**
+ * The version the published file named for a recipe, and since when (nothing when that file did not say). When the
+ * file that is opened again turns out to hold the same version, assemble gives the new entry this first_seen.
+ */
+export interface Seen {
+  id: string;
+  version: string;
+  first_seen?: string;
 }
 
 /**
@@ -478,7 +553,17 @@ export interface Plan {
 export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn, warn: Warn = () => {}, linkFn: LinkFn = async (r) => r.install.download!, hashFn?: HashFn, hashBudget = HASH_BUDGET, now: () => number = Date.now): Promise<Plan> {
   const hashUntil = now() + hashBudget;
   const old = validEntries(isObj(previous) ? previous.versions : undefined, recipes, warn, "previous versions.json", { recipesChanged: true });
-  const out: Plan = { keep: [], todo: [] };
+  const out: Plan = { keep: [], todo: [], seen: [], stale: [] };
+  const unreached: string[] = [];
+  // An entry from before the file kept last_seen was confirmed by the build that published it.
+  const confirmed = isObj(previous) && utcTime(previous.generated_at) ? previous.generated_at : undefined;
+  const lastOf = (id: string) => {
+    const e = old.find((x) => x.id === id);
+    const r = recipes.find((x) => x.id === id);
+    if (!e || !r) return undefined;
+    const last = e.last_seen ?? confirmed;
+    return { ...e, ...(last !== undefined && { last_seen: last }) };
+  };
   const toHash: { r: Recipe; entry: VersionEntry; h: Head }[] = [];
   for (const r of recipes.filter(isExtract).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     let h: Head;
@@ -487,7 +572,9 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
       link = await linkFn(r);
       h = await headFn(link);
     } catch (e) {
-      warn(`${r.id}: ${(e as Error).message}; no version is published for it`);
+      const was = lastOf(r.id);
+      warn(`${r.id}: ${(e as Error).message}; ${was ? `the published version (${was.version}${was.last_seen ? `, last confirmed ${was.last_seen}` : ""}) stays` : "no version is published for it"}`);
+      unreached.push(r.id);
       continue;
     }
     const entry = old.find((e) => e.id === r.id);
@@ -501,16 +588,37 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const start = toHash.length ? Math.floor(now() / (6 * 3600_000)) % toHash.length : 0;
   for (const { r, entry, h } of [...toHash.slice(start), ...toHash.slice(0, start)]) {
     const same = await sameBytes(r.id, entry, h, hashFn!, hashUntil, now, warn);
-    if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), sha256: entry.sha256 });
+    // The same bytes: only what the server says of the file moves on, the dates of the app stay.
+    if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), sha256: entry.sha256, ...appDates(entry) });
     else if (same === "no time" && !recognisable(h)) {
       warn(`${r.id}: no time left to hash it on Linux; the published entry (${entry.version}) stays until a later run confirms it`, "notice");
-      out.keep.push(entry);
+      // Not confirmed, so not kept: it stays as a stale entry, with the last_seen it had.
+      unreached.push(r.id);
     } else out.todo.push(r.id);
   }
   out.keep.sort((a, b) => (a.id < b.id ? -1 : 1));
   out.todo.sort();
+  // From the published file as it is, not from `old`: an entry that no longer fits its recipe (the recipe got another
+  // download, say) still says which version was published and since when, and that is all that is taken from it.
+  // And for a recipe that is not reached at all this run, or was not when that file was made (its remembered lines), so
+  // that a version does not count as new only because its download was away for a build or two.
+  const said = seenOf(isObj(previous) ? [...list(previous.versions), ...list(previous.seen)] : undefined);
+  for (const id of [...out.todo, ...unreached].sort()) {
+    if (said.has(id)) out.seen.push(said.get(id)!);
+    const was = lastOf(id);
+    if (was) out.stale.push(was);
+  }
   return out;
 }
+
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v.slice(0, MAX_ENTRIES) : []);
+
+/** The fields of an entry that say something of the app and not of the file on the server. */
+const appDates = (e: VersionEntry) => ({
+  ...(e.app_signed_at !== undefined && { app_signed_at: e.app_signed_at }),
+  ...(e.first_seen !== undefined && { first_seen: e.first_seen }),
+  ...(e.last_seen !== undefined && { last_seen: e.last_seen }),
+});
 
 /** Whether a HEAD can tell this file from the next: a Last-Modified or a strong ETag. */
 const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined || h.etag !== undefined;
@@ -544,6 +652,7 @@ interface Checked {
   appVersion: string | null;
   sha256: string | null;
   size: number | null;
+  signedAt?: string | null;
 }
 
 /**
@@ -569,9 +678,10 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       if (!res.appVersion || !res.sha256) throw new Error("the check gave no version or no SHA-256");
       if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
-      entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), sha256: res.sha256 }, recipes));
+      // first_seen is not for this step to say: assemble sets it.
+      entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), sha256: res.sha256, ...(utcTime(res.signedAt) && { app_signed_at: res.signedAt }) }, recipes));
     } catch (e) {
-      warn(`${id}: ${(e as Error).message}; no version is published for it`);
+      warn(`${id}: ${(e as Error).message}; no new version is published for it`);
     }
   }
   return entries;
@@ -581,13 +691,77 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
  * The versions file of a build: the kept entries of the plan and the extracted ones (which win), both untrusted, cut
  * down to what passes the check and sorted by ID. `build` is the recipes.json of the same build, which gives the
  * recipes and the catalog name, sequence and time, so a reader can tell the two files belong together.
+ *
+ * first_seen and last_seen are decided here and nowhere else. An entry this build confirmed (kept by the plan, or read
+ * by the macOS step) gets the build's time as last_seen; an entry of the plan's `stale` that nothing replaced keeps the
+ * last_seen it had. `published` is the versions.json that is published now, when the caller has it and its signature
+ * checks out: the same fallback and the same memory for first_seen, also when there is no plan at all. A kept entry keeps what the published file said. An extracted entry
+ * never brings its own: when the published file named the same version (the plan's `seen`), it gets that first_seen,
+ * or none when that file had none (the version was there before the catalog kept this date; when is not known).
+ * Any other extracted entry is a version this build sees for the first time and gets the build's time. A date that
+ * lies after the build (a clock that is off, or an input that is not what it should be) is left out, never published.
  */
-export function assemble(build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] }, planDoc: unknown, extractedDoc: unknown, warn: (m: string) => void = () => {}): VersionsFile {
+export function assemble(build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] }, planDoc: unknown, extractedDoc: unknown, warn: (m: string) => void = () => {}, published?: unknown): VersionsFile {
   const merged = new Map<string, VersionEntry>();
-  for (const e of validEntries(isObj(planDoc) ? planDoc.keep : undefined, build.recipes, warn, "plan")) merged.set(e.id, e);
-  for (const e of validEntries(isObj(extractedDoc) ? extractedDoc.entries : undefined, build.recipes, warn, "extracted")) merged.set(e.id, e);
+  const now = build.generated_at;
+  const past = (e: VersionEntry): VersionEntry => {
+    for (const k of DATE_KEYS) {
+      if (e[k] !== undefined && e[k] > now) {
+        warn(`${e.id}: ${k} ${e[k]} is later than this build; left out`);
+        delete e[k];
+      }
+    }
+    return e;
+  };
+  // Confirmed by this build: the plan saw the same file, or the macOS step read it.
+  for (const e of validEntries(isObj(planDoc) ? planDoc.keep : undefined, build.recipes, warn, "plan")) merged.set(e.id, { ...past(e), last_seen: now });
+  // What the published file itself says comes before what the plan says of it: the caller checked its signature, and
+  // it is there also when the plan is not (its job failed), so a run without a plan forgets nothing.
+  const before = isObj(published) ? published : undefined;
+  const seen = seenOf([...list(before?.versions), ...list(before?.seen), ...list(isObj(planDoc) ? planDoc.seen : undefined)]);
+  for (const e of validEntries(isObj(extractedDoc) ? extractedDoc.entries : undefined, build.recipes, warn, "extracted")) {
+    const was = seen.get(e.id);
+    delete e.first_seen;
+    if (was?.version !== e.version) e.first_seen = now;
+    else if (was.first_seen !== undefined) e.first_seen = was.first_seen;
+    merged.set(e.id, { ...past(e), last_seen: now });
+  }
+  // Not confirmed by this build (the download was not reached, or did not pass the check): what the published file
+  // said stays, with the last_seen it had, so a reader sees how old it is. For a page recipe too: its entry is bound
+  // to one checked file by its SHA-256, and without an entry the app could not be installed at all.
+  // An entry from before the file kept last_seen was confirmed by the build that published it. What does not fit the
+  // recipes of this build (a recipe changed) is not an entry any more; the plan already says so, so not again here.
+  const confirmed = before && utcTime(before.generated_at) ? before.generated_at : undefined;
+  const last = validEntries(before?.versions, build.recipes, () => {}, "published").map((e) => ({ ...e, ...((e.last_seen ?? confirmed) !== undefined && { last_seen: e.last_seen ?? confirmed }) }));
+  for (const e of [...last, ...validEntries(isObj(planDoc) ? planDoc.stale : undefined, build.recipes, warn, "plan")]) {
+    if (!merged.has(e.id)) merged.set(e.id, past(e));
+  }
   const versions = [...merged.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
-  return checkVersions({ schema: "oar.versions.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, versions }, build.recipes);
+  // What the published file said of a recipe that gets no entry this time (not reached, or its download did not pass
+  // the check) is remembered, so the same version keeps its first_seen when the entry comes back.
+  const remembered: Seen[] = [];
+  for (const s of [...seen.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const r = build.recipes.find((x) => x.id === s.id);
+    if (merged.has(s.id) || !r || !isExtract(r)) continue;
+    remembered.push({ id: s.id, version: s.version, ...(s.first_seen !== undefined && s.first_seen <= now && { first_seen: s.first_seen }) });
+  }
+  return checkVersions({ schema: "oar.versions.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, versions, ...(remembered.length && { seen: remembered }) }, build.recipes);
+}
+
+/**
+ * Which version a list names per recipe ID and since when (the first line of an ID wins): of a plan's `seen`, which is
+ * an input like any other, or of the entries of the published file. A line whose version or date is not in the right
+ * form says nothing.
+ */
+function seenOf(list: unknown): Map<string, Seen> {
+  const out = new Map<string, Seen>();
+  if (!Array.isArray(list)) return out;
+  for (const s of list.slice(0, MAX_ENTRIES)) {
+    if (!isObj(s) || typeof s.id !== "string" || out.has(s.id) || typeof s.version !== "string" || !VERSION_RE.test(s.version)) continue;
+    if (Object.hasOwn(s, "first_seen") && !utcTime(s.first_seen)) continue;
+    out.set(s.id, { id: s.id, version: s.version, ...(utcTime(s.first_seen) && { first_seen: s.first_seen }) });
+  }
+  return out;
 }
 
 /** A JSON file that may be missing, too large or broken: then undefined, with a warning unless it is just not there. */
@@ -645,23 +819,26 @@ async function main(): Promise<void> {
   const warn: Warn = (m, level) => console.log(`${process.env.GITHUB_ACTIONS ? (level === "notice" ? "::notice::" : "::warning::") : level === "notice" ? "notice: " : "warning: "}${m.replace(/[\r\n]+/g, " ")}`);
   const write = (file: string, doc: unknown) => writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
 
+  /** The published file, or null when there is none or its signature does not check out with this repository's keys. */
+  const published = async (): Promise<unknown> => {
+    const previous = readUntrusted(opts.previous ?? null, warn);
+    if (previous === null) return previous;
+    const { loadKeys, signatureFailures } = await import("./signature.ts");
+    let why: string[];
+    try {
+      why = signatureFailures(readFileSync(opts.previous!), readFileSync(opts["previous-sig"] ?? `${opts.previous}.sig`, "utf8"), loadKeys());
+    } catch (e) {
+      why = [(e as Error).message];
+    }
+    if (!why.length) return previous;
+    warn(`the published ${VERSIONS_FILE} is not used: ${why.join("; ")}`);
+    return null;
+  };
+
   if (cmd === "plan" && opts.out) {
     // The published file is only reused when its signature checks out with the public catalog keys in this
     // repository: the "published" branch is not where trust comes from. Without that, every download is looked at again.
-    let previous = readUntrusted(opts.previous ?? null, warn);
-    if (previous !== null) {
-      const { loadKeys, signatureFailures } = await import("./signature.ts");
-      let why: string[];
-      try {
-        why = signatureFailures(readFileSync(opts.previous!), readFileSync(opts["previous-sig"] ?? `${opts.previous}.sig`, "utf8"), loadKeys());
-      } catch (e) {
-        why = [(e as Error).message];
-      }
-      if (why.length) {
-        warn(`the published ${VERSIONS_FILE} is not used: ${why.join("; ")}`);
-        previous = null;
-      }
-    }
+    const previous = await published();
     const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => currentLink(r), (url, size) => sha256Of(url, size));
     write(opts.out, out);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);
@@ -672,20 +849,21 @@ async function main(): Promise<void> {
     const { verifyRecipe } = await import("./verify.ts");
     const entries = await extract(rest, loadRecipes(), (url) => head(url), (r, link) => verifyRecipe(r, { base: null, install: false, link }), warn, (r) => currentLink(r));
     write(opts.out, { entries });
-    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, sha256 ${e.sha256.slice(0, 12)})`);
+    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, sha256 ${e.sha256.slice(0, 12)}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
     console.log(`${entries.length} of ${new Set(rest).size} extracted`);
   } else if (cmd === "assemble") {
     const dist = resolve(opts.dist ?? join(ROOT, "dist"));
     // recipes.json is this build's own output, not an input from elsewhere: without it there is nothing to assemble for.
     const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as Parameters<typeof assemble>[0];
-    const doc = assemble(recipes, readUntrusted(opts.plan ?? null, warn), readExtracted(opts.extracted ?? null, warn), warn);
+    // With --previous: the published file, used only when its signature checks out, as for plan.
+    const doc = assemble(recipes, readUntrusted(opts.plan ?? null, warn), readExtracted(opts.extracted ?? null, warn), warn, opts.previous ? await published() : undefined);
     // A file the app would refuse is not written: better no versions than a signed file no Mac reads.
     const bytes = Buffer.byteLength(JSON.stringify(doc, null, 2) + "\n");
     if (bytes > MAX_VERSIONS_BYTES) throw new VersionsError(`${VERSIONS_FILE} would be ${bytes} bytes; the app reads at most ${MAX_VERSIONS_BYTES}`);
     write(join(dist, VERSIONS_FILE), doc);
     console.log(`dist/${VERSIONS_FILE}: ${doc.versions.length} versions (${doc.versions.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}), sequence ${doc.sequence}`);
   } else {
-    console.error("usage: node tools/versions.ts plan --previous <versions.json> [--previous-sig <versions.json.sig>] --out <plan.json>\n       node tools/versions.ts extract --out <extracted.json> <recipe id>...\n       node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--dist dist]");
+    console.error("usage: node tools/versions.ts plan --previous <versions.json> [--previous-sig <versions.json.sig>] --out <plan.json>\n       node tools/versions.ts extract --out <extracted.json> <recipe id>...\n       node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>] [--previous <versions.json> [--previous-sig <versions.json.sig>]] [--dist dist]");
     process.exit(2);
   }
 }

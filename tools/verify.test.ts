@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
-import { jsonPath, ownPath, report, siteOf } from "./verify.ts";
+import { jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -11,6 +11,32 @@ test("JSON paths read vendor feeds", () => {
   assert.equal(jsonPath(doc, "releases[0].updateTo.url"), "https://x.example/1.2.zip");
   assert.equal(jsonPath(doc, "releases[3].updateTo.url"), undefined);
   assert.equal(jsonPath(doc, "currentRelease.x"), undefined);
+});
+
+test("the signing time is read from codesign in whatever date format the Mac uses", () => {
+  const out = (line: string) => `Identifier=com.google.Chrome\nAuthority=Apple Root CA\n${line}\nInfo.plist entries=44\nTeamIdentifier=EQHXZ8M8AV\n`;
+  // The first is what codesign printed on the Macs it was tried on; the rest are other ways a region may write the same.
+  for (const line of [
+    "Timestamp=2 Dec 2026 at 05:23:52",
+    "Timestamp=Dec 2, 2026 at 5:23:52 AM",
+    "Timestamp=Dec 2, 2026 at 5:23:52\u202fAM",
+    "Timestamp=Dec 2, 2026 at 05:23:52",
+    "Timestamp=2 Dec 2026 at 5:23:52 am",
+    "Timestamp=2 Dec 2026, 05:23:52",
+    "Timestamp=2 Dec 2026 05.23.52",
+    "Timestamp=2 December 2026 at 05:23:52",
+  ]) {
+    assert.equal(signingTime(out(line)), "2026-12-02T05:23:52Z", line);
+  }
+  assert.equal(signingTime(out("Timestamp=Dec 2, 2026 at 5:23:52 PM")), "2026-12-02T17:23:52Z");
+  assert.equal(signingTime(out("Timestamp=Dec 2, 2026 at 12:00:01 AM")), "2026-12-02T00:00:01Z");
+  assert.equal(signingTime(out("Timestamp=Dec 2, 2026 at 12:00:01 PM")), "2026-12-02T12:00:01Z");
+  assert.equal(signingTime(out("Timestamp=29 Feb 2028 at 23:59:59")), "2028-02-29T23:59:59Z");
+  // No timestamp of Apple's service (ad hoc: only the signer's own clock), or a form that is not known: no date.
+  for (const line of ["Signed Time=6 Nov 2026 at 06:30:16", "Timestamp=none", "Timestamp=", "Timestamp=2 dec. 2026 om 05:23:52", "Timestamp=2026-12-02 05:23:52 +0000", "Timestamp=31 Feb 2026 at 05:23:52", "Timestamp=2 Dec 2026 at 25:23:52", "Timestamp=Dec 2, 2026 at 13:23:52 PM", "Timestamp=2 Foo 2026 at 05:23:52", `Timestamp=${"2 Dec 2026 at 05:23:52".padEnd(80, " ")}x`]) {
+    assert.equal(signingTime(out(line)), null, line);
+  }
+  assert.equal(signingTime(""), null);
 });
 
 test("download hosts are compared by site", () => {
@@ -27,7 +53,7 @@ test("uninstall paths are recognised as the app's own", () => {
 });
 
 test("the report fails, flags and passes", () => {
-  const base = { version: "1", url: "https://x.example/x.dmg", sha256: "ab".repeat(32), size: 1000, appVersion: "1", install: "passed" as const, notes: [] };
+  const base = { version: "1", url: "https://x.example/x.dmg", sha256: "ab".repeat(32), size: 1000, appVersion: "1", signedAt: null, install: "passed" as const, notes: [] };
   const md = report(
     [
       { ...base, id: "ok", failures: [], flags: [] },

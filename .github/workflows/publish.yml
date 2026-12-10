@@ -17,7 +17,8 @@
 # Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the few apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
 # it (tools/versions.ts). Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
-# the server gives them). For extract it is only shown: a Mac installs from the recipe's own link after its own checks.
+# the server gives them), and says when the vendor signed the app and when the catalog first saw the version. For
+# extract it is only shown: a Mac installs from the recipe's own link after its own checks.
 #
 # catalog.json, recipes.json and mdm.json (the MDM facts, one entry per recipe: tools/mdm.ts) are built and signed on
 # every run with one sequence and expiry, but only published when one of them says something new. Every Mac fetches the
@@ -47,7 +48,8 @@
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
 #            untrusted input: only entries that pass checkVersions (a version number of limited length for a catalog
 #            recipe's own download, or for a page recipe a link that fits its pattern; nothing else) reach versions.json. It runs whatever happened to plan and extract:
-#            without them versions.json is an empty list and recipes.json is published as always.
+#            without them the entries of the published versions.json stay as they were (it reads that file itself and
+#            checks its signature), and recipes.json is published as always.
 #   publish  has the token that may write, but no key, no npm and no code from the repository: it only publishes the
 #            files "sign" made, with plain git, curl, jq and gh (the branch, the release and the Pages artifact).
 #   pages    only deploys the Pages artifact of "publish" (pages: write, id-token: write); no checkout, no token that
@@ -140,7 +142,7 @@ jobs:
         run: node tools/sources.ts
 
   # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
-  # One job per group of the plan: a group that fails or times out costs only its own recipes, which stay out of
+  # One job per group of the plan: a group that fails or times out costs only its own recipes, which get no new entry in
   # versions.json until the next run (their Macs watch the download meanwhile).
   extract:
     needs: plan
@@ -218,10 +220,33 @@ jobs:
           pattern: versions-extracted-*
           path: ${{ runner.temp }}/versions-extracted
       - run: npm run build
-      # Both inputs are untrusted (one was made next to vendor files): assemble keeps only entries that pass
-      # checkVersions and always writes a valid dist/versions.json, if need be with an empty list. The key is not here yet.
+      # The versions.json that is published now, fetched as the plan job does. assemble uses it only when its signature
+      # checks out with keys/catalog-keys.json, for what this run could not confirm: an entry stays as it was
+      # published, and a version keeps the date it was first seen. So a plan job that failed forgets nothing. Without
+      # this file (the first run, or Pages cannot be read) assemble has only the plan to go by, as before.
+      - name: Fetch the published versions.json
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_URL: https://cdn.openapprepo.com
+        run: |
+          # A query string the CDN has not seen, so it does not answer with a copy from before the last deploy.
+          q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if ! { curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" && curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig"; }; then
+            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json?ref=published" -o "$RUNNER_TEMP/previous.json" || true
+            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json.sig?ref=published" -o "$RUNNER_TEMP/previous.json.sig" || true
+          fi
+      # The plan and what the macOS jobs made are untrusted (one was made next to vendor files): assemble keeps only
+      # entries that pass checkVersions and always writes a valid dist/versions.json, if need be with an empty list.
+      # The key is not here yet.
       - name: Assemble versions.json
-        run: node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted"
+        run: |
+          previous=()
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then previous=(--previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig"); fi
+          node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted" "${previous[@]}"
       # The list of recent changes for the page on Pages (tools/changes.ts): not signed and not read by any reader, so it
       # never stops the catalog. Moved on from the changes.json on Pages; a 404 there is the first run. When that file
       # cannot be read, nothing is made here and the publish job keeps the one on Pages, so the history never restarts.

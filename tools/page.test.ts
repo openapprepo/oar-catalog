@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, linkPattern, RecipeError, versionMark, type Recipe } from "./recipe.ts";
-import { checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const PATTERN = "https://cdn.example.com/releases/*/App-*.dmg";
 const PAGE = "https://example.com/download";
@@ -115,14 +115,40 @@ test("the plan looks the link up and keeps an entry only while link, size and da
     return headOf(entry());
   };
   const previous = { versions: [entry()] };
-  assert.deepEqual(await plan([recipe], previous, head, () => {}, async () => LINK), { keep: [entry()], todo: [] });
+  assert.deepEqual(await plan([recipe], previous, head, () => {}, async () => LINK), { keep: [entry()], todo: [], seen: [], stale: [] });
   // The page names a new link: the old entry describes another file, however alike.
   const next = "https://cdn.example.com/releases/4.3/App-4.3.0.dmg";
-  assert.deepEqual(await plan([recipe], previous, async () => headOf(entry()), () => {}, async () => next), { keep: [], todo: ["x-app"] });
-  // No link on the page: nothing to keep and nothing to do, with a warning.
+  assert.deepEqual(await plan([recipe], previous, async () => headOf(entry()), () => {}, async () => next), { keep: [], todo: ["x-app"], seen: [{ id: "x-app", version: "4.2.1" }], stale: [entry()] });
+  // No link on the page: nothing to keep and nothing to do, with a warning. What was published stays.
   const warnings: string[] = [];
-  assert.deepEqual(await plan([recipe], previous, head, (m) => void warnings.push(m), async () => { throw new Error("page: no link fits"); }), { keep: [], todo: [] });
-  assert.deepEqual(warnings, ["x-app: page: no link fits; no version is published for it"]);
+  assert.deepEqual(await plan([recipe], previous, head, (m) => void warnings.push(m), async () => { throw new Error("page: no link fits"); }), { keep: [], todo: [], seen: [{ id: "x-app", version: "4.2.1" }], stale: [entry()] });
+  assert.deepEqual(warnings, ["x-app: page: no link fits; the published version (4.2.1) stays"]);
+});
+
+test("a page recipe keeps its last confirmed entry while the page gives no link, so the app stays installable", async () => {
+  const first = "2026-12-03T18:00:00Z";
+  const last = "2026-12-05T04:00:00Z";
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes: [recipe] };
+  const was = entry({ first_seen: first, last_seen: last });
+  const published = { ...head, generated_at: last, versions: [was] };
+  const noLink = async (): Promise<string> => { throw new Error("page: no link fits"); };
+  const warnings: string[] = [];
+  const planDoc = await plan([recipe], published, async () => headOf(entry()), (m) => void warnings.push(m), noLink);
+  assert.deepEqual(planDoc, { keep: [], todo: [], seen: [{ id: "x-app", version: "4.2.1", first_seen: first }], stale: [was] });
+  assert.deepEqual(warnings, [`x-app: page: no link fits; the published version (4.2.1, last confirmed ${last}) stays`]);
+  // The same link and SHA-256 as were checked, with the date of the last build that confirmed them.
+  const doc = assemble(head, planDoc, undefined);
+  assert.deepEqual(doc.versions, [was]);
+  assert.equal(Object.hasOwn(doc, "seen"), false);
+  // Also without a plan, from the published file alone; and the link back means confirmed now.
+  assert.deepEqual(assemble(head, undefined, undefined, undefined, published).versions, [was]);
+  const back = await plan([recipe], doc, async () => headOf(entry()), () => {}, async () => LINK);
+  assert.deepEqual(assemble({ ...head, generated_at: "2026-12-05T16:00:00Z" }, back, undefined).versions, [entry({ first_seen: first, last_seen: "2026-12-05T16:00:00Z" })]);
+  // The page names another link whose file does not pass the check: the old entry stays, never one for the new link.
+  const next = "https://cdn.example.com/releases/4.3/App-4.3.0.dmg";
+  const moved = await plan([recipe], doc, async () => headOf(entry()), () => {}, async () => next);
+  assert.deepEqual(moved.todo, ["x-app"]);
+  assert.deepEqual(assemble(head, moved, { entries: [] }).versions, [was]);
 });
 
 test("the macOS step checks the link it found and puts that link in the entry", async () => {
