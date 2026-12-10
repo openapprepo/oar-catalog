@@ -67,8 +67,8 @@ export function draftFiles(dir: string, d: Draft): Map<string, Buffer> {
 
 /**
  * The draft's MDM facts, or null. Never a reason to refuse the draft: a file that is missing, too large, not an
- * analysed entry for this recipe's app or not valid is left out, and mdm.json lists the app as pending until the next
- * bulk run. What is committed is the checked entry written again, so only known fields get through.
+ * analysed entry for this recipe's app or not valid is left out, and mdm.json lists the app as pending until the MDM
+ * job (tools/mdm-refresh.ts) reads it. What is committed is the checked entry written again, so only known fields get through.
  */
 export function mdmFile(path: string, recipe: Record<string, unknown>): Buffer | null {
   try {

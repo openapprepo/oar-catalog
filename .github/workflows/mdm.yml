@@ -1,0 +1,200 @@
+# MDM facts on every app update (tools/mdm-refresh.ts): every 6 hours, each app with a new version or file since it was
+# last checked is read again, and only when its facts change does mdm/<id>.json get a pull request of its own (branch
+# mdm/<id>). A new version with the same facts changes nothing in mdm/, so it makes no new catalog release.
+#
+#   plan     Linux, read-only token: which apps have something new since their last check (the check state, an artifact
+#            this workflow hands from run to run), from the signed versions.json (extract, page) and the sources a Mac
+#            reads itself (every other recipe); a download is only HEAD-requested or hashed, never opened. At most 24
+#            apps per run, in groups of 8.
+#   analyse  macOS, a read-only token for the checkout only, none in the environment of the step that opens vendor
+#            files, and no secrets: downloads, checks and installs each app with tools/verify.ts --install --mdm, as for
+#            a new recipe. This is the only job that opens vendor files.
+#   open-pr  Linux, the only job that may write: the files from analyse are data; each goes through checkMdmEntry against
+#            the recipe on the default branch and is compared with the facts it would replace. Then the check state for
+#            the next run, also when nothing was analysed.
+#
+# Every 6 hours, and by hand with recipe ids to analyse those whatever their sources say. On a pull request that changes
+# this job, the chain runs for one small app as a self-test, without a pull request or a check state of its own.
+name: mdm facts
+run-name: "${{ github.event_name == 'pull_request' && format('mdm facts self-test #{0}', github.event.pull_request.number) || 'mdm facts' }}"
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      recipes:
+        description: "Recipe IDs separated by spaces to analyse again whatever their sources say, or empty for every app with a new version"
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "tools/mdm-refresh.ts"
+      - ".github/workflows/mdm.yml"
+permissions: {}
+# One run at a time, in order, never cancelled: each run starts from the check state the last one left.
+concurrency:
+  group: mdm-${{ github.event.pull_request.number || 'refresh' }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
+    # run always is; a run by hand is held to it here.
+    if: github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    # Room for the sources (one request each, 8 at a time) and 15 minutes of hashing.
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      # Only used when its signature checks out with keys/catalog-keys.json; without it the extract and page apps wait.
+      # A query string the CDN has not seen, so both files come from the same deploy and not from an older copy.
+      - name: Fetch the published versions.json
+        continue-on-error: true
+        run: |
+          q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          curl -fsS "https://cdn.openapprepo.com/versions.json?$q" -o "$RUNNER_TEMP/versions.json"
+          curl -fsS "https://cdn.openapprepo.com/versions.json.sig?$q" -o "$RUNNER_TEMP/versions.json.sig"
+      # The check state the last run of this workflow on the default branch left (find-state checks whose run made it).
+      # Read as untrusted by plan; when there is none, the analysed block of each mdm file says what was last checked.
+      # Any other problem (the API, the download, the zip) stops the run: starting from no state would hand on an empty
+      # one and replace the last good state.
+      - name: Fetch the check state
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          out=$(node tools/mdm-refresh.ts find-state --repo "$REPO")
+          printf '%s\n' "$out" | grep -vE '^[0-9]+$' || true
+          id=$(printf '%s\n' "$out" | grep -E '^[0-9]+$' || true)
+          [ -n "$id" ] || exit 0
+          gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/state.zip"
+          unzip -p "$RUNNER_TEMP/state.zip" mdm-checked.json > "$RUNNER_TEMP/mdm-checked.json"
+      - name: Plan
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IDS: ${{ inputs.recipes }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            node tools/mdm-refresh.ts plan --ids alttab --versions "$RUNNER_TEMP/versions.json" --out plan.json
+          else
+            node tools/mdm-refresh.ts plan --ids "$IDS" --state "$RUNNER_TEMP/mdm-checked.json" --versions "$RUNNER_TEMP/versions.json" --out plan.json
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdm-plan
+          path: plan.json
+          retention-days: 3
+
+  analyse:
+    needs: plan
+    if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != ''
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      # No token and no secret in this step's environment: it installs vendor packages as root.
+      - name: Download, check, install and read
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -uo pipefail
+          for id in $IDS; do
+            echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/mdm"
+          # A recipe that fails its check gets a "failed" entry, which open-pr never commits over analysed facts.
+          # shellcheck disable=SC2086 # one argument per recipe ID
+          node tools/verify.ts --install --mdm "$RUNNER_TEMP/mdm" $IDS || echo "::warning::Not every app passed the check; their MDM facts stay as they were."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: mdm-plan
+          path: ${{ runner.temp }}/plan
+      # The self-test: an app read again at the same version must come out with the same facts ("facts unchanged"),
+      # or every update of it would open a pull request.
+      - name: What would be written (nothing is)
+        if: github.event_name == 'pull_request'
+        run: node tools/mdm-refresh.ts open-pr --dry-run --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/mdm"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mdm-facts-${{ matrix.group }}
+          path: ${{ runner.temp }}/mdm/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  open-pr:
+    needs: [plan, analyse]
+    # Also when nothing was analysed: the check state is handed on in every run.
+    if: always() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.analyse.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mdm-plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.analyse.result != 'skipped'
+        continue-on-error: true
+        with:
+          pattern: mdm-facts-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/facts
+      - name: Pull requests for changed facts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/facts" "$RUNNER_TEMP/state"
+          node tools/mdm-refresh.ts open-pr --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/facts" \
+            --state-out "$RUNNER_TEMP/state/mdm-checked.json" --repo "$REPO" --base "$BASE"
+      - name: Hand the check state to the next run
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdm-checked
+          path: ${{ runner.temp }}/state/mdm-checked.json
+          if-no-files-found: ignore
+          retention-days: 30

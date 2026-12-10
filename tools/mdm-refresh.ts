@@ -1,0 +1,660 @@
+// Re-analysis of the MDM facts on every app update (.github/workflows/mdm.yml, every 6 hours): an app with a new
+// version is read again, and mdm/<id>.json is only rewritten, through a pull request of its own, when its facts change.
+//
+// Why only then: mdm.json shares its sequence with recipes.json, so every change in mdm/ makes a new catalog release and
+// every Mac fetches recipes.json again. A new version whose facts are the same changes nothing in mdm/. `analysed` in an
+// entry therefore says at which version and file the facts were last read with this result, not when they were last
+// checked. What was last checked is kept in the check state (CheckState below), an artifact this workflow hands from
+// one run to the next; without it (the first run, or it was lost) `analysed` stands in.
+//
+// Whether an app has something new is decided on Linux, without opening a vendor file, against the check state:
+//   version_from extract, page   the signed versions.json names the SHA-256 of the file CI last checked; another one is
+//                                a new file. versions.json is only used when its signature checks out with
+//                                keys/catalog-keys.json; otherwise these apps wait for the next run.
+//   every other source           the version the source gives, read as a Mac reads it (resolveDownload), when it is
+//                                newer (compareVersions, so 25.2 is 25.2.0 and 1+204 is 1-204). An older one (a feed
+//                                that lags behind) is not new.
+//   no version to compare        a source that gives none, or an extract or page app versions.json does not list: a HEAD
+//                                first (the same size and Last-Modified, or the same strong ETag, as last time is the
+//                                same file), otherwise the download is hashed here (never opened or parsed), within a
+//                                time budget.
+// A source that does not answer waits for the next run. Recipes without analysed facts (no file, "pending", "failed")
+// are always taken, first. An analysis that failed is tried again after a week, or at once for a newer version.
+//
+// Three steps, each its own job:
+//   plan     Linux, read-only token: the list above, at most MAX_APPS apps (the ones checked longest ago first), in
+//            groups of 8, and the check state brought up to date for what it confirmed.
+//   analyse  macOS, a read-only token for the checkout only and none in the step that opens vendor files, no secrets:
+//            node tools/verify.ts --install --mdm per group, the same check and install test as for a new recipe.
+//   open-pr  Linux, the only step that may write: every file from analyse goes through checkMdmEntry against the recipe
+//            on the default branch. Facts equal to the current ones (order of lists ignored) only count as checked.
+//            Other facts go to the branch mdm/<id> and its pull request, written again from the checked entry. Then the
+//            check state for the next run.
+//
+// Usage: node tools/mdm-refresh.ts find-state --repo <owner/name>          (prints the artifact id of the check state)
+//        node tools/mdm-refresh.ts plan --out plan.json [--state <mdm-checked.json>] [--versions <versions.json>] [--ids "a b"]
+//        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--repo <owner/name> --base main | --dry-run]
+import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { parse } from "yaml";
+import { checkMdmEntry, readEntry, type MdmEntry } from "./mdm.ts";
+import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+/** At most this many apps per run, 3 macOS jobs of 8: the rest waits for the next run, the longest waiting first. */
+export const MAX_APPS = 24;
+export const GROUP_SIZE = 8;
+/** A failed analysis of the same version is tried again after this long. */
+export const RETRY_FAILED = 7 * 86400_000;
+export const STATE_ARTIFACT = "mdm-checked";
+export const WORKFLOW_FILE = "mdm.yml";
+export const branchOf = (id: string) => `mdm/${id}`;
+/** How long plan may spend hashing downloads in all. */
+const HASH_BUDGET = 15 * 60_000;
+const PARALLEL = 8;
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
+const SHA_RE = /^[0-9a-f]{64}$/;
+const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const ETAG_RE = /^(?!W\/)[\x21-\x7e]{1,200}$/;
+const MAX_FILE = 200_000;
+const MAX_STATE = 2 * 1024 * 1024;
+const PR_BODY_MAX = 60_000;
+
+// ---------------------------------------------------------------------------------------------------------------
+// The check state: per app what was last checked, and with what result.
+
+export interface Checked {
+  /** The version that was checked: the app's own after an analysis, the source's after a failed one. */
+  version: string | null;
+  sha256: string | null;
+  at: string;
+  result: "analysed" | "failed";
+  /** What a HEAD said about that file, for an app without a version to compare. */
+  size?: number;
+  last_modified?: string;
+  etag?: string;
+}
+export type CheckState = Map<string, Checked>;
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+
+/** One entry of the state, rebuilt from known fields only; null when anything does not fit. */
+export function checkChecked(v: unknown): Checked | null {
+  if (!isObj(v)) return null;
+  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag"].includes(k))) return null;
+  if (!(v.version === null || (typeof v.version === "string" && VERSION_RE.test(v.version)))) return null;
+  if (!(v.sha256 === null || (typeof v.sha256 === "string" && SHA_RE.test(v.sha256)))) return null;
+  if (typeof v.at !== "string" || !TIME_RE.test(v.at) || Number.isNaN(Date.parse(v.at))) return null;
+  if (v.result !== "analysed" && v.result !== "failed") return null;
+  const c: Checked = { version: v.version, sha256: v.sha256, at: v.at, result: v.result };
+  if (v.size !== undefined) {
+    if (!Number.isSafeInteger(v.size) || (v.size as number) < 1) return null;
+    c.size = v.size as number;
+  }
+  if (v.last_modified !== undefined) {
+    if (typeof v.last_modified !== "string" || !TIME_RE.test(v.last_modified)) return null;
+    c.last_modified = v.last_modified;
+  }
+  if (v.etag !== undefined) {
+    if (typeof v.etag !== "string" || !ETAG_RE.test(v.etag)) return null;
+    c.etag = v.etag;
+  }
+  return c;
+}
+
+/** The state from an artifact (untrusted): entries that do not fit, or of no recipe, are dropped one by one. */
+export function readState(raw: unknown, recipes: Map<string, Recipe>): CheckState {
+  const out: CheckState = new Map();
+  if (!isObj(raw)) return out;
+  for (const [id, v] of Object.entries(raw)) {
+    const c = ID_RE.test(id) && recipes.has(id) ? checkChecked(v) : null;
+    if (c) out.set(id, c);
+  }
+  return out;
+}
+
+export const stateJson = (s: CheckState): string => JSON.stringify(Object.fromEntries([...s].sort(([a], [b]) => (a < b ? -1 : 1))), null, 2) + "\n";
+
+// ---------------------------------------------------------------------------------------------------------------
+// plan
+
+export type Resolve = (r: Recipe) => Promise<{ url: string; version: string | null }>;
+export interface HeadInfo {
+  size?: number;
+  lastModified?: string;
+  etag?: string;
+}
+export type HeadFn = (url: string) => Promise<HeadInfo>;
+export type Hash = (url: string) => Promise<string>;
+
+export interface Todo {
+  id: string;
+  /** Why it is analysed again, for the run summary: from checked values and fixed text only. */
+  why: string;
+  /** What the sources say will be analysed; recorded as checked when the analysis fails. */
+  version: string | null;
+  sha256: string | null;
+}
+export interface RefreshPlan {
+  todo: Todo[];
+  waiting: { id: string; why: string }[];
+  /** How many apps were found unchanged since their last check. */
+  current: number;
+  /** The check state brought up to date with what plan confirmed. */
+  state: Record<string, Checked>;
+}
+
+export interface PlanOptions {
+  resolve: Resolve;
+  head: HeadFn;
+  hash: Hash;
+  /** The signed versions.json by id (sha256 and version), or null when it could not be used. */
+  versions: Map<string, { sha256: string; version: string }> | null;
+  state?: CheckState;
+  /** Only these recipes, each analysed again whatever its sources say. */
+  ids?: string[];
+  max?: number;
+  hashBudget?: number;
+  now?: () => number;
+  warn?: (m: string) => void;
+}
+
+const isExtractOrPage = (r: Recipe) => typeof r.install.version_from === "object" && (r.install.version_from.type === "extract" || r.install.version_from.type === "page");
+const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 300);
+
+/** The checked entry of a recipe from a reader, or why there is none that counts as analysed. */
+function analysedEntry(r: Recipe, read: (id: string) => unknown): { entry: MdmEntry } | { why: string } {
+  let raw: unknown;
+  try {
+    raw = read(r.id);
+  } catch {
+    return { why: "its mdm file cannot be read" };
+  }
+  if (raw === undefined) return { why: "it has no MDM facts yet" };
+  try {
+    const entry = checkMdmEntry(raw, r);
+    if (entry.status === "pending") return { why: "its MDM facts are pending" };
+    if (entry.status === "failed") return { why: `its last analysis failed (${entry.reason})` };
+    return { entry };
+  } catch {
+    return { why: "its mdm file does not pass the check" };
+  }
+}
+
+/** Whether a HEAD shows the very file that was checked: the same size and Last-Modified, or else the same strong ETag. */
+function sameHead(c: Checked, h: HeadInfo): boolean {
+  if (c.size !== undefined && c.last_modified !== undefined) return c.size === h.size && c.last_modified === h.lastModified;
+  return c.etag !== undefined && c.etag === h.etag;
+}
+const headFields = (h: HeadInfo) => ({
+  ...(h.size !== undefined && { size: h.size }),
+  ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
+  ...(h.etag !== undefined && !(h.size !== undefined && h.lastModified !== undefined) && { etag: h.etag }),
+});
+
+/**
+ * Which apps to analyse again. Never throws over one app: a source that fails is a warning and the app waits for the
+ * next run. Each source is asked once; downloads are only hashed, one at a time, until the budget is spent.
+ */
+export async function planRefresh(recipes: Recipe[], read: (id: string) => unknown, o: PlanOptions): Promise<RefreshPlan> {
+  const now = o.now ?? Date.now;
+  const warn = o.warn ?? (() => {});
+  const max = o.max ?? MAX_APPS;
+  const state: CheckState = new Map(o.state ?? []);
+  const out: RefreshPlan = { todo: [], waiting: [], current: 0, state: {} };
+  const due: (Todo & { at: string })[] = [];
+  const toHash: { r: Recipe; last: Checked | null; url: string; version: string | null; why: string }[] = [];
+
+  const wanted = o.ids ? new Set(o.ids) : null;
+  if (wanted) for (const id of wanted) if (!recipes.some((r) => r.id === id)) warn(`${id}: no such recipe`);
+  const list = [...recipes].filter((r) => !wanted || wanted.has(r.id)).sort((a, b) => (a.id < b.id ? -1 : 1));
+
+  /** Something new (or never checked) goes on the list; nothing new after a failure only once a week. */
+  const decide = (r: Recipe, last: Checked | null, isNew: boolean, why: string, version: string | null, sha256: string | null) => {
+    if (isNew || last === null) return void due.push({ id: r.id, why, version, sha256, at: last?.at ?? "" });
+    if (last.result === "failed") {
+      if (now() - Date.parse(last.at) >= RETRY_FAILED) due.push({ id: r.id, why: `its analysis of ${last.version ?? "this file"} failed a week ago or longer`, version, sha256, at: last.at });
+      else out.waiting.push({ id: r.id, why: "its last analysis failed less than a week ago" });
+      return;
+    }
+    out.current++;
+  };
+
+  const checkOne = async (r: Recipe) => {
+    const a = analysedEntry(r, read);
+    if (wanted) return void due.push({ id: r.id, why: "asked for by hand", version: null, sha256: null, at: "" });
+    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed" } : null;
+    const last = state.get(r.id) ?? fromFile;
+    // Never analysed and never tried: first in line.
+    if (!last) return void due.push({ id: r.id, why: "why" in a ? a.why : "never checked", version: null, sha256: null, at: "" });
+    if (isExtractOrPage(r)) {
+      if (o.versions === null) return void out.waiting.push({ id: r.id, why: "versions.json could not be used" });
+      const v = o.versions.get(r.id);
+      if (v) return decide(r, last, v.sha256 !== last.sha256, `versions.json names another file (${v.version}) than the one checked for ${last.version ?? "?"}`, v.version, v.sha256);
+    }
+    let found: { url: string; version: string | null };
+    try {
+      found = await Promise.race([o.resolve(r), new Promise<never>((_, no) => setTimeout(() => no(new Error("the source did not answer in 60 seconds")), 60_000).unref())]);
+    } catch (e) {
+      warn(`${r.id}: ${oneLine((e as Error).message)}; its MDM facts are checked again in the next run`);
+      return void out.waiting.push({ id: r.id, why: "its source did not answer" });
+    }
+    if (found.version !== null && !isExtractOrPage(r)) {
+      if (!VERSION_RE.test(found.version)) return void out.waiting.push({ id: r.id, why: "its source gives a version that is not valid" });
+      if (last.version !== null) return decide(r, last, compareVersions(found.version, last.version) > 0, `version ${found.version}, checked was ${last.version}`, found.version, null);
+    }
+    toHash.push({ r, last, url: found.url, version: found.version, why: isExtractOrPage(r) ? "versions.json does not list it" : "its source gives no version to compare" });
+  };
+
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(PARALLEL, list.length) }, async () => {
+      while (next < list.length) await checkOne(list[next++]!);
+    }),
+  );
+
+  const until = now() + (o.hashBudget ?? HASH_BUDGET);
+  // Every run starts hashing at another app (by its six-hour slot), so a budget spent on slow servers never leaves the
+  // same apps unchecked for ever.
+  toHash.sort((a, b) => (a.r.id < b.r.id ? -1 : 1));
+  const start = toHash.length ? Math.floor(now() / (6 * 3600_000)) % toHash.length : 0;
+  for (const { r, last, url, version, why } of [...toHash.slice(start), ...toHash.slice(0, start)]) {
+    try {
+      // A HEAD is only a shortcut: a server that refuses it (403, 405) still gets its file hashed.
+      const h = await o.head(url).catch((): HeadInfo => ({}));
+      if (last && sameHead(last, h)) {
+        decide(r, last, false, "", version, last.sha256);
+        continue;
+      }
+      if (now() >= until) {
+        out.waiting.push({ id: r.id, why: `${why}, and there was no time left to hash its download` });
+        continue;
+      }
+      const sha = await o.hash(url);
+      if (!SHA_RE.test(sha)) throw new Error("not a SHA-256");
+      if (last && sha === last.sha256) {
+        // The same file: remember what the HEAD says now, so next time no hash is needed.
+        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h) });
+        decide(r, last, false, "", version, sha);
+      } else decide(r, last, true, `${why}; the download is another file than the one checked for ${last?.version ?? "?"}`, version, sha);
+    } catch (e) {
+      warn(`${r.id}: ${oneLine((e as Error).message)}; its MDM facts are checked again in the next run`);
+      out.waiting.push({ id: r.id, why: "its download could not be hashed" });
+    }
+  }
+
+  // Never checked first (at ""), then the ones checked longest ago; ties by id, so the order is the same every run.
+  due.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
+  for (const { at: _at, ...d } of due) {
+    if (out.todo.length < max) out.todo.push(d);
+    else out.waiting.push({ id: d.id, why: `${d.why}; more than ${max} apps in this run` });
+  }
+  out.waiting.sort((a, b) => (a.id < b.id ? -1 : 1));
+  out.state = Object.fromEntries([...state].sort(([a], [b]) => (a < b ? -1 : 1)));
+  return out;
+}
+
+/** The todo list in groups of GROUP_SIZE, as the workflow's matrix: [{group: 1, ids: "a b c"}, ...]. */
+export function groups(todo: { id: string }[], size = GROUP_SIZE): { group: number; ids: string }[] {
+  const out: { group: number; ids: string }[] = [];
+  for (let i = 0; i < todo.length; i += size) out.push({ group: i / size + 1, ids: todo.slice(i, i + size).map((t) => t.id).join(" ") });
+  return out;
+}
+
+/** The todo of a plan that crossed a job boundary: only existing recipes, each once, with checked values. */
+export function planTodo(raw: unknown, recipes: Map<string, Recipe>): Todo[] {
+  const todo = isObj(raw) && Array.isArray(raw.todo) ? raw.todo : [];
+  const out: Todo[] = [];
+  for (const t of todo) {
+    if (!isObj(t) || typeof t.id !== "string" || !ID_RE.test(t.id) || !recipes.has(t.id) || out.some((x) => x.id === t.id)) continue;
+    const version = typeof t.version === "string" && VERSION_RE.test(t.version) ? t.version : null;
+    const sha256 = typeof t.sha256 === "string" && SHA_RE.test(t.sha256) ? t.sha256 : null;
+    out.push({ id: t.id, why: "", version, sha256 });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// open-pr
+
+/** The fields that say what an app needs, in the order a reviewer reads them. */
+const FACTS = ["code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications"] as const;
+
+/**
+ * A fact in a form where order does not count: lists sorted by their JSON. An app read twice may list its background
+ * items or helpers in another order (the install part comes from a directory listing); that is not a change.
+ */
+function canonical(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonical).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+  if (isObj(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
+  return v;
+}
+/** The facts that differ between two analysed entries, order of lists ignored. */
+export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(a[k]), canonical(b[k])));
+
+export interface Change {
+  id: string;
+  from: string | null;
+  to: string | null;
+  /** The facts that differ; empty for a first analysis. */
+  changed: string[];
+  first: boolean;
+}
+export interface Collected {
+  /** mdm/<id>.json to write, per app, with what changed. Their check is recorded once the pull request is there. */
+  writes: { id: string; data: Buffer; change: Change; checked: Checked }[];
+  /** Apps whose facts stay as they are: checked now (equal facts, or a failed analysis), with why. */
+  settled: { id: string; why: string; checked: Checked | null }[];
+  unexpected: string[];
+}
+
+/**
+ * Reads the analyse output (one <id>.json per app, from any number of groups in one folder) for the planned apps.
+ * Every file is untrusted: a regular file of limited size whose entry passes checkMdmEntry as "analysed" for the recipe
+ * on the default branch. Compared with `base` (the entry the facts would replace: on the default branch, or on the app's
+ * open pull request), order of lists ignored: equal facts only count as checked. Analysed facts are never replaced by a
+ * failed analysis or by one whose install test did not finish. Advice a person added to the base entry is kept.
+ */
+export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>, base: (id: string) => unknown, now: number): Collected {
+  const out: Collected = { writes: [], settled: [], unexpected: [] };
+  const at = iso(now);
+  const names = existsSync(dir) ? readdirSync(dir) : [];
+  out.unexpected = names.filter((n) => !todo.some((t) => n === `${t.id}.json`)).sort();
+  for (const t of todo) {
+    const r = recipes.get(t.id)!;
+    const failed = (why: string) => void out.settled.push({ id: t.id, why, checked: { version: t.version, sha256: t.sha256, at, result: "failed" } });
+    const file = join(dir, `${t.id}.json`);
+    try {
+      const st = lstatSync(file);
+      if (!st.isFile() || st.size > MAX_FILE) throw new Error();
+    } catch {
+      // The runner stopped before this app: not a result, so it is planned again in the next run.
+      out.settled.push({ id: t.id, why: "the macOS run wrote no facts for it", checked: null });
+      continue;
+    }
+    let entry: MdmEntry;
+    try {
+      entry = checkMdmEntry(JSON.parse(readFileSync(file, "utf8")), r);
+    } catch {
+      failed("the facts from the macOS run do not pass the check");
+      continue;
+    }
+    if (entry.status !== "analysed") {
+      failed(entry.status === "failed" ? `the analysis failed (${entry.reason})` : "the macOS run did not analyse it");
+      continue;
+    }
+    const a = analysedEntry(r, base);
+    const old = "entry" in a ? a.entry : null;
+    if (old?.analysed!.method === "install" && entry.analysed!.method !== "install") {
+      failed("the install test did not finish, and the facts it found before would be lost");
+      continue;
+    }
+    // What plan compared with is what is recorded: the source's version where it gave one (a feed may number otherwise
+    // than the app, and must then not look new every run), else the app's; the same for the file.
+    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed" };
+    if (old) {
+      const changed = changedFacts(old, entry);
+      if (!changed.length) {
+        out.settled.push({ id: t.id, why: `facts unchanged at ${entry.analysed!.version ?? "?"}`, checked });
+        continue;
+      }
+      // Advice is written by a person, never by inspect(): it stays.
+      entry.advice = old.advice;
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false }, checked });
+    } else {
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked });
+    }
+  }
+  return out;
+}
+
+const LABELS: Record<(typeof FACTS)[number], string> = {
+  code: "designated requirement",
+  helpers: "helpers",
+  declared_privacy: "privacy permissions",
+  system_extensions: "system extensions",
+  kernel_extensions: "kernel extensions",
+  background_items: "background items",
+  notifications: "notifications",
+};
+
+/** The pull request text of one app. Everything in it comes from a checked entry (id, versions) and fixed text. */
+export function prBody(c: Change, runUrl: string): string {
+  const v = (s: string | null) => (s === null ? "?" : `\`${s}\``);
+  const lines = [
+    c.first
+      ? `First MDM facts for \`${c.id}\`, read at version ${v(c.to)}.`
+      : `The MDM facts of \`${c.id}\` changed with version ${v(c.to)} (they were read at ${v(c.from)}): **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. An administrator may have to change a profile for this app.`,
+    "",
+    `Read on a throwaway macOS runner after the app was downloaded, checked and installed (\`tools/verify.ts --install --mdm\`)${runUrl ? `, [run log](${runUrl})` : ""}. The file passed \`checkMdmEntry\` against the recipe and was written again from the checked entry.`,
+    "",
+    "Merging this makes a new catalog release: `mdm.json` shares its sequence with `recipes.json`. A pull request opened by a workflow does not start the other workflows; close and reopen it to run the checks. A later run that finds other facts for this app adds a commit to this branch.",
+  ];
+  const body = lines.join("\n") + "\n";
+  return body.length > PR_BODY_MAX ? body.slice(0, PR_BODY_MAX) : body;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+function loadRecipes(): Recipe[] {
+  return readdirSync(join(ROOT, "recipes"))
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8"))));
+}
+const arg = (a: string[], k: string): string => {
+  const i = a.indexOf(k);
+  return i >= 0 ? (a[i + 1] ?? "") : "";
+};
+const summary = (text: string) => {
+  console.log(text);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
+};
+const warnLine = (m: string) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "warning: "}${oneLine(m)}`);
+const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+const github = (repo: string, token: string) => async (method: string, path: string, body?: unknown, okStatus: number[] = []) => {
+  const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok && !okStatus.includes(res.status)) throw new Error(`${method} ${path}: HTTP ${res.status} ${await res.text()}`);
+  return res.status === 204 || res.status === 404 ? null : ((await res.json().catch(() => null)) as any);
+};
+type Api = ReturnType<typeof github>;
+const repoAndToken = (a: string[]) => {
+  const repo = arg(a, "--repo");
+  const token = process.env.GITHUB_TOKEN;
+  if (!token || !REPO_RE.test(repo)) throw new Error("--repo needs owner/name and GITHUB_TOKEN");
+  return { repo, api: github(repo, token) };
+};
+
+/** A JSON file of an artifact or another job, or undefined when it is missing, too large or not JSON. */
+function readJson(file: string): unknown {
+  try {
+    if (!file || !lstatSync(file).isFile() || lstatSync(file).size > MAX_STATE) return undefined;
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The newest check state this workflow left: an artifact of a run of mdm.yml itself (by workflow id), started by the
+ * schedule or by hand, on the default branch of this repository (not a fork's branch of the same name). Prints its id,
+ * or nothing when there is none. Any error of the API throws, so the workflow stops instead of starting from no state
+ * and handing that on.
+ */
+async function mainFindState(a: string[]): Promise<void> {
+  const { api } = repoAndToken(a);
+  const repoInfo = await api("GET", "");
+  const workflow = await api("GET", `/actions/workflows/${WORKFLOW_FILE}`);
+  const list = await api("GET", `/actions/artifacts?name=${STATE_ARTIFACT}&per_page=30`);
+  const arts = (Array.isArray(list?.artifacts) ? list.artifacts : []).sort((x: { created_at?: string }, y: { created_at?: string }) => String(y.created_at ?? "").localeCompare(String(x.created_at ?? "")));
+  for (const art of arts) {
+    if (art.expired || String(art.workflow_run?.id) === process.env.GITHUB_RUN_ID) continue;
+    const run = await api("GET", `/actions/runs/${Number(art.workflow_run?.id)}`, undefined, [404]);
+    if (!run || run.workflow_id !== workflow.id || !["schedule", "workflow_dispatch"].includes(run.event) || run.head_branch !== repoInfo.default_branch || run.head_repository?.id !== repoInfo.id) continue;
+    const id = Number(art.id);
+    if (!Number.isSafeInteger(id)) continue;
+    console.log(id);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `artifact=${id}\n`);
+    return;
+  }
+  warnLine("no check state from an earlier run: what was last checked is taken from the analysed block of each mdm file");
+}
+
+/** The signed versions.json by id, or null when it is missing or its signature does not check out. */
+async function signedVersions(file: string): Promise<Map<string, { sha256: string; version: string }> | null> {
+  if (!file || !existsSync(file) || !existsSync(`${file}.sig`)) return null;
+  const { loadKeys, signatureFailures } = await import("./signature.ts");
+  const data = readFileSync(file);
+  const why = signatureFailures(data, readFileSync(`${file}.sig`, "utf8"), loadKeys());
+  if (why.length) {
+    warnLine(`versions.json is not used: ${why.join("; ")}`);
+    return null;
+  }
+  const doc = JSON.parse(data.toString("utf8")) as { versions?: unknown };
+  const map = new Map<string, { sha256: string; version: string }>();
+  for (const e of Array.isArray(doc.versions) ? doc.versions : []) {
+    if (isObj(e) && typeof e.id === "string" && ID_RE.test(e.id) && typeof e.sha256 === "string" && SHA_RE.test(e.sha256) && typeof e.version === "string" && VERSION_RE.test(e.version)) map.set(e.id, { sha256: e.sha256, version: e.version });
+  }
+  return map;
+}
+
+async function mainPlan(a: string[]): Promise<void> {
+  const out = arg(a, "--out");
+  if (!out) throw new Error("plan needs --out");
+  const idsArg = arg(a, "--ids").trim();
+  if (idsArg && !idsArg.split(/\s+/).every((id) => ID_RE.test(id))) throw new Error("--ids: recipe ids separated by spaces");
+  const recipes = loadRecipes();
+  const { resolveDownload } = await import("./verify.ts");
+  const { head, sha256Of } = await import("./versions.ts");
+  const p = await planRefresh(recipes, (id) => readEntry(join(ROOT, "mdm"), id), {
+    // A failure below HTTP (fetch failed, a reset) is tried twice more a few seconds apart, as tools/sources.ts does.
+    resolve: async (r) => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await resolveDownload(r);
+        } catch (e) {
+          if (attempt >= 2 || !(e instanceof TypeError)) throw e;
+          await new Promise((done) => setTimeout(done, 3_000 * 2 ** attempt));
+        }
+      }
+    },
+    head: (url) => head(url),
+    hash: async (url) => (await sha256Of(url, undefined)).sha256,
+    versions: await signedVersions(arg(a, "--versions")),
+    state: readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))),
+    ...(idsArg ? { ids: idsArg.split(/\s+/) } : {}),
+    warn: warnLine,
+  });
+  writeFileSync(out, JSON.stringify(p, null, 2) + "\n");
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo))}\n`);
+  summary(`## MDM facts\n\n${p.todo.length} to analyse again, ${p.current} unchanged since their last check, ${p.waiting.length} waiting.\n`);
+  for (const t of p.todo) summary(`- \`${t.id}\`: ${oneLine(t.why)}`);
+  const byWhy = new Map<string, string[]>();
+  for (const w of p.waiting) {
+    const why = w.why.replace(/^.*; more than/, "more than");
+    byWhy.set(why, [...(byWhy.get(why) ?? []), w.id]);
+  }
+  for (const [why, ids] of byWhy) summary(`- Waiting, ${oneLine(why)}: ${ids.length} (${ids.slice(0, 20).join(", ")}${ids.length > 20 ? ", ..." : ""})`);
+}
+
+/** The open pull request from an app's branch, or null. */
+async function openPr(api: Api, repo: string, id: string): Promise<{ number: number; html_url: string } | null> {
+  const prs = await api("GET", `/pulls?state=open&head=${encodeURIComponent(`${repo.split("/")[0]}:${branchOf(id)}`)}`);
+  return Array.isArray(prs) && prs[0] ? prs[0] : null;
+}
+
+/** mdm/<id>.json on a branch, as the entry it holds (untrusted, checked by collect), or undefined. */
+async function fileOn(api: Api, branch: string, id: string): Promise<unknown> {
+  const f = await api("GET", `/contents/mdm/${id}.json?ref=${encodeURIComponent(branch)}`, undefined, [404]);
+  if (!f || typeof f.content !== "string" || f.size > MAX_FILE) return undefined;
+  try {
+    return JSON.parse(Buffer.from(f.content, "base64").toString("utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * One app's facts on its branch: on top of its open pull request, or else a new commit on the default branch (a
+ * branch left by a closed or merged pull request is moved). One commit through the API: GitHub signs it, and nothing
+ * from the macOS run is checked out or run.
+ */
+async function writeApp(api: Api, repo: string, base: string, w: Collected["writes"][number], pr: { number: number; html_url: string } | null, runUrl: string): Promise<string> {
+  const branch = branchOf(w.id);
+  const existing = (await api("GET", `/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]))?.object?.sha as string | undefined;
+  const parent = pr && existing ? existing : ((await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string);
+  const parentTree = (await api("GET", `/git/commits/${parent}`)).tree.sha as string;
+  const blob = await api("POST", "/git/blobs", { content: w.data.toString("base64"), encoding: "base64" });
+  const tree = await api("POST", "/git/trees", { base_tree: parentTree, tree: [{ path: `mdm/${w.id}.json`, mode: "100644", type: "blob", sha: blob.sha }] });
+  const what = w.change.first ? "first facts" : w.change.changed.join(", ");
+  const commit = await api("POST", "/git/commits", { message: `MDM facts of ${w.id}: ${what} at ${w.change.to ?? "?"}\n\nRead again after an app update by the MDM job; the entry passed checkMdmEntry.`, tree: tree.sha, parents: [parent] });
+  if (existing) await api("PATCH", `/git/refs/heads/${branch}`, { sha: commit.sha, force: !pr });
+  else await api("POST", "/git/refs", { ref: `refs/heads/${branch}`, sha: commit.sha });
+  if (pr) {
+    await api("POST", `/issues/${pr.number}/comments`, { body: prBody(w.change, runUrl) });
+    return pr.html_url;
+  }
+  const opened = await api("POST", "/pulls", { title: `MDM facts: ${w.id} ${w.change.first ? "first analysis" : `changed at ${w.change.to ?? "?"}`}`, head: branch, base, body: prBody(w.change, runUrl), maintainer_can_modify: true });
+  return opened.html_url;
+}
+
+async function mainOpenPr(a: string[]): Promise<void> {
+  const dry = a.includes("--dry-run");
+  const base = arg(a, "--base") || "main";
+  const stateOut = arg(a, "--state-out");
+  const recipes = new Map(loadRecipes().map((r) => [r.id, r]));
+  const planDoc = readJson(arg(a, "--plan"));
+  // The state plan brought up to date, read again as untrusted: written first, so a failure below keeps it.
+  const state = readState(isObj(planDoc) ? planDoc.state : undefined, recipes);
+  if (stateOut) writeFileSync(stateOut, stateJson(state));
+  const todo = planTodo(planDoc, recipes);
+  const main = (id: string) => readEntry(join(ROOT, "mdm"), id);
+  const ctx = dry ? null : repoAndToken(a);
+  // The base of each app: its open pull request's file when there is one, else the default branch.
+  const prs = new Map<string, { number: number; html_url: string } | null>();
+  const onBranch = new Map<string, unknown>();
+  if (ctx) {
+    for (const t of todo) {
+      const pr = await openPr(ctx.api, ctx.repo, t.id);
+      prs.set(t.id, pr);
+      if (pr) onBranch.set(t.id, await fileOn(ctx.api, branchOf(t.id), t.id));
+    }
+  }
+  const c = collect(arg(a, "--dir"), todo, recipes, (id) => (onBranch.has(id) ? onBranch.get(id) : main(id)), Date.now());
+  if (c.unexpected.length) warnLine(`ignored files in the macOS output: ${c.unexpected.slice(0, 10).join(", ")}`);
+  for (const s of c.settled) {
+    summary(`- \`${s.id}\`: ${s.why}`);
+    if (s.checked) state.set(s.id, s.checked);
+  }
+  for (const w of c.writes) {
+    summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
+    if (dry) {
+      console.log(`mdm/${w.id}.json\n${prBody(w.change, "")}`);
+      continue;
+    }
+    try {
+      const url = await writeApp(ctx!.api, ctx!.repo, base, w, prs.get(w.id) ?? null, process.env.RUN_URL ?? "");
+      state.set(w.id, w.checked);
+      summary(`  ${url}`);
+    } catch (e) {
+      // Not recorded as checked: the next run tries this app again.
+      warnLine(`${w.id}: the pull request could not be opened: ${(e as Error).message}`);
+    }
+  }
+  if (stateOut) writeFileSync(stateOut, stateJson(state));
+}
+
+if (import.meta.main) {
+  const [step, ...a] = process.argv.slice(2);
+  if (step === "find-state") await mainFindState(a);
+  else if (step === "plan") await mainPlan(a);
+  else if (step === "open-pr") await mainOpenPr(a);
+  else throw new Error("usage: node tools/mdm-refresh.ts find-state | plan | open-pr");
+}
