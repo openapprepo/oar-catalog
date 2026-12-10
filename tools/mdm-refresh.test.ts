@@ -1,11 +1,12 @@
-// The weekly MDM re-analysis without the network: which apps are planned, and what of the macOS output is committed.
+// MDM facts on every app update, without the network: which apps are planned against the check state, and what of the
+// macOS output is written.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { collect, groups, planIds, planRefresh, prBody, type PlanOptions } from "./mdm-refresh.ts";
+import { changedFacts, checkChecked, collect, groups, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
 import type { MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
@@ -13,6 +14,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 const recipe = (id: string): Recipe => checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
 const entry = (id: string): MdmEntry => JSON.parse(readFileSync(join(ROOT, "mdm", `${id}.json`), "utf8"));
 const SHA = (c: string) => c.repeat(64);
+const NOW = Date.parse("2026-12-14T06:00:00Z");
 
 // coteditor: github, read at 7.2.0. a-better-finder-rename-11: extract. fork: a sparkle feed without a version.
 const R = { cot: recipe("coteditor"), abfr: recipe("a-better-finder-rename-11"), fork: recipe("fork") };
@@ -20,20 +22,24 @@ const E = { cot: entry("coteditor"), abfr: entry("a-better-finder-rename-11"), f
 const files = (m: Record<string, unknown>) => (id: string) => m[id];
 const opts = (o: Partial<PlanOptions> = {}): PlanOptions => ({
   resolve: async (r) => ({ url: `https://${r.id}.example/app.dmg`, version: r.id === "coteditor" ? "7.2.0" : null }),
+  head: async () => ({}),
   hash: async (url) => (url.includes("fork") ? E.fork.analysed!.source_sha256! : SHA("0")),
-  versions: new Map([["a-better-finder-rename-11", E.abfr.analysed!.source_sha256!]]),
+  versions: new Map([["a-better-finder-rename-11", { sha256: E.abfr.analysed!.source_sha256!, version: "11.62" }]]),
+  now: () => NOW,
   ...o,
 });
 const all = [R.cot, R.abfr, R.fork];
 const read = files({ coteditor: E.cot, "a-better-finder-rename-11": E.abfr, fork: E.fork });
+const checked = (o: Partial<Checked> = {}): Checked => ({ version: "7.2.0", sha256: SHA("c"), at: "2026-12-10T00:00:00Z", result: "analysed", ...o });
+const ids = (t: { id: string }[]) => t.map((x) => x.id);
 
 test("an app whose source and file are unchanged is up to date", async () => {
   const p = await planRefresh(all, read, opts());
-  assert.deepEqual(p, { todo: [], waiting: [], current: 3 });
+  assert.deepEqual([p.todo, p.waiting, p.current], [[], [], 3]);
 });
 
 test("a newer version from the source is planned; an older or equal one in another spelling is not", async () => {
-  const at = async (v: string) => (await planRefresh([R.cot], read, opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: v }) }))).todo.map((t) => t.id);
+  const at = async (v: string) => ids((await planRefresh([R.cot], read, opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: v }) }))).todo);
   assert.deepEqual(await at("7.2.1"), ["coteditor"]);
   assert.deepEqual(await at("7.10"), ["coteditor"]);
   assert.deepEqual(await at("7.2"), []);
@@ -43,68 +49,102 @@ test("a newer version from the source is planned; an older or equal one in anoth
   assert.match(p.waiting[0]!.why, /not valid/);
 });
 
+test("the check state, not the analysed block, says what was last checked", async () => {
+  // Facts unchanged at 7.2.1, so mdm/coteditor.json still says 7.2.0: 7.2.1 is not new again.
+  const state = new Map([["coteditor", checked({ version: "7.2.1" })]]);
+  const v721 = opts({ state, resolve: async () => ({ url: "https://x.example/a.dmg", version: "7.2.1" }) });
+  assert.deepEqual(ids((await planRefresh([R.cot], read, v721)).todo), []);
+  assert.deepEqual(ids((await planRefresh([R.cot], read, { ...v721, resolve: async () => ({ url: "https://x.example/a.dmg", version: "7.3" }) })).todo), ["coteditor"]);
+  // The plan carries the version it expects, for a failed analysis to be recorded with.
+  assert.deepEqual((await planRefresh([R.cot], read, { ...v721, resolve: async () => ({ url: "https://x.example/a.dmg", version: "7.3" }) })).todo[0], { id: "coteditor", why: "version 7.3, checked was 7.2.1", version: "7.3", sha256: null });
+});
+
+test("a failed analysis is tried again after a week, or at once for a newer version", async () => {
+  const failed = (at: number) => new Map([["coteditor", checked({ version: "7.2.1", result: "failed", at: new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z") })]]);
+  const v = (state: Map<string, Checked>, version: string) => opts({ state, resolve: async () => ({ url: "https://x.example/a.dmg", version }) });
+  const recent = await planRefresh([R.cot], read, v(failed(NOW - 86400_000), "7.2.1"));
+  assert.deepEqual([recent.todo, recent.waiting], [[], [{ id: "coteditor", why: "its last analysis failed less than a week ago" }]]);
+  assert.deepEqual(ids((await planRefresh([R.cot], read, v(failed(NOW - RETRY_FAILED), "7.2.1"))).todo), ["coteditor"]);
+  assert.deepEqual(ids((await planRefresh([R.cot], read, v(failed(NOW - 86400_000), "7.2.2"))).todo), ["coteditor"]);
+});
+
 test("extract and page apps follow the SHA-256 in the signed versions.json", async () => {
-  const p = await planRefresh([R.abfr], read, opts({ versions: new Map([["a-better-finder-rename-11", SHA("e")]]) }));
-  assert.deepEqual(p.todo.map((t) => t.id), ["a-better-finder-rename-11"]);
-  // No usable versions.json: they wait, they are not all opened.
+  const p = await planRefresh([R.abfr], read, opts({ versions: new Map([["a-better-finder-rename-11", { sha256: SHA("e"), version: "11.63" }]]) }));
+  assert.deepEqual(p.todo, [{ id: "a-better-finder-rename-11", why: "versions.json names another file (11.63) than the one checked for 11.62", version: "11.63", sha256: SHA("e") }]);
   const none = await planRefresh([R.abfr], read, opts({ versions: null }));
-  assert.deepEqual([none.todo, none.waiting.map((w) => w.id)], [[], ["a-better-finder-rename-11"]]);
-  // Not listed: the download is hashed, here another file.
+  assert.deepEqual([none.todo, ids(none.waiting)], [[], ["a-better-finder-rename-11"]]);
   const unlisted = await planRefresh([R.abfr], read, opts({ versions: new Map() }));
-  assert.deepEqual(unlisted.todo.map((t) => t.id), ["a-better-finder-rename-11"]);
+  assert.deepEqual(ids(unlisted.todo), ["a-better-finder-rename-11"]);
 });
 
-test("without a version the download is hashed, within the budget", async () => {
-  const fork2 = { ...E.fork, analysed: { ...E.fork.analysed!, source_sha256: SHA("1") } };
-  const r2 = files({ fork: fork2 });
-  assert.deepEqual((await planRefresh([R.fork], r2, opts())).todo.map((t) => t.id), ["fork"]);
+test("without a version a HEAD comes first, then a hash within the budget; a hash that matches is remembered", async () => {
+  const head = { size: 1234, lastModified: "2026-12-01T00:00:00Z" };
+  let hashed = 0;
+  const p = await planRefresh([R.fork], read, opts({ head: async () => head, hash: async () => (hashed++, E.fork.analysed!.source_sha256!) }));
+  assert.deepEqual([p.todo, p.current, hashed], [[], 1, 1]);
+  assert.deepEqual(p.state.fork, { version: E.fork.analysed!.version, sha256: E.fork.analysed!.source_sha256, at: E.fork.analysed!.at, result: "analysed", size: 1234, last_modified: "2026-12-01T00:00:00Z" });
+  // Next run: the same HEAD, no hash.
+  const again = await planRefresh([R.fork], read, opts({ state: new Map(Object.entries(p.state)), head: async () => head, hash: async () => (hashed++, SHA("9")) }));
+  assert.deepEqual([again.todo, again.current, hashed], [[], 1, 1]);
+  // A server that refuses HEAD is hashed all the same.
+  const refused = await planRefresh([R.fork], read, opts({ head: async () => Promise.reject(new Error("HEAD: HTTP 405")) }));
+  assert.deepEqual([refused.todo, refused.current], [[], 1]);
+  // Another file.
+  const fork2 = files({ fork: { ...E.fork, analysed: { ...E.fork.analysed!, source_sha256: SHA("1") } } });
+  assert.deepEqual(ids((await planRefresh([R.fork], fork2, opts())).todo), ["fork"]);
   let t = 0;
-  const p = await planRefresh([R.fork], r2, opts({ hashBudget: 10, now: () => (t += 20) }));
-  assert.deepEqual([p.todo, p.waiting.map((w) => w.id)], [[], ["fork"]]);
+  const late = await planRefresh([R.fork], fork2, opts({ hashBudget: 10, now: () => NOW + (t += 20) }));
+  assert.deepEqual([late.todo, ids(late.waiting)], [[], ["fork"]]);
 });
 
-test("a source or hash that fails is a warning and the app waits a week", async () => {
+test("a source or hash that fails is a warning and the app waits for the next run", async () => {
   const warnings: string[] = [];
   const p = await planRefresh(all, read, opts({ resolve: async () => Promise.reject(new Error("fetch failed")), hash: async () => Promise.reject(new Error("hash: HTTP 500")), warn: (m) => warnings.push(m) }));
-  assert.deepEqual(p.todo, []);
-  assert.deepEqual(p.waiting.map((w) => w.id), ["coteditor", "fork"]);
-  assert.equal(p.current, 1);
-  assert.ok(warnings.every((w) => /next week$/.test(w)));
+  assert.deepEqual([p.todo, ids(p.waiting), p.current], [[], ["coteditor", "fork"], 1]);
+  assert.ok(warnings.every((w) => /next run$/.test(w)));
 });
 
-test("recipes without analysed facts only come along when asked, and come first", async () => {
-  const r = files({ coteditor: { ...E.cot, analysed: { ...E.cot.analysed!, at: "2020-01-01T00:00:00Z" } }, fork: { id: "fork", status: "failed", reason: "download-failed" } });
-  const newer = opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: "99" }) });
-  assert.deepEqual((await planRefresh([R.cot, R.abfr, R.fork], r, newer)).todo.map((t) => t.id), ["coteditor"]);
-  const p = await planRefresh([R.cot, R.abfr, R.fork], r, { ...newer, includePending: true });
-  assert.deepEqual(p.todo.map((t) => t.id), ["a-better-finder-rename-11", "fork", "coteditor"]);
+test("recipes without analysed facts are always taken, first; then the ones checked longest ago, at most max", async () => {
+  const r = files({ coteditor: { ...E.cot, analysed: { ...E.cot.analysed!, at: "2020-01-01T00:00:00Z" } }, fork: { id: "fork", status: "pending" } });
+  const p = await planRefresh(all, r, opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: "99" }) }));
+  assert.deepEqual(ids(p.todo), ["a-better-finder-rename-11", "fork", "coteditor"]);
   assert.match(p.todo[0]!.why, /no MDM facts yet/);
-  assert.match(p.todo[1]!.why, /failed \(download-failed\)/);
-});
-
-test("at most max apps, the facts read longest ago first; ids asked for by hand always", async () => {
+  assert.match(p.todo[1]!.why, /pending/);
   const old = (id: string, at: string) => ({ ...E.cot, id, analysed: { ...E.cot.analysed!, at } });
   const rs = ["a", "b", "c"].map((id) => ({ ...R.cot, id }));
-  const r = files({ a: old("a", "2026-12-03T00:00:00Z"), b: old("b", "2026-12-01T00:00:00Z"), c: old("c", "2026-12-02T00:00:00Z") });
-  const p = await planRefresh(rs, r, opts({ max: 2, resolve: async () => ({ url: "https://x.example/a.dmg", version: "8" }) }));
-  assert.deepEqual(p.todo.map((t) => t.id), ["b", "c"]);
-  assert.match(p.waiting[0]!.why, /more than 2 apps/);
+  const three = files({ a: old("a", "2026-12-03T00:00:00Z"), b: old("b", "2026-12-01T00:00:00Z"), c: old("c", "2026-12-02T00:00:00Z") });
+  const capped = await planRefresh(rs, three, opts({ max: 2, resolve: async () => ({ url: "https://x.example/a.dmg", version: "8" }) }));
+  assert.deepEqual(ids(capped.todo), ["b", "c"]);
+  assert.match(capped.waiting[0]!.why, /more than 2 apps/);
   const warnings: string[] = [];
   const byHand = await planRefresh(all, read, opts({ ids: ["fork", "nope"], warn: (m) => warnings.push(m) }));
-  assert.deepEqual(byHand.todo, [{ id: "fork", why: "asked for by hand" }]);
-  assert.deepEqual(warnings, ["nope: no such recipe"]);
+  assert.deepEqual([ids(byHand.todo), warnings], [["fork"], ["nope: no such recipe"]]);
 });
 
-test("groups of 8, and a plan from another job only yields existing ids", () => {
-  const todo = Array.from({ length: 17 }, (_, i) => ({ id: `app-${i}` }));
-  assert.deepEqual(groups(todo).map((g) => [g.group, g.ids.split(" ").length]), [[1, 8], [2, 8], [3, 1]]);
+test("the check state from an artifact keeps only entries that fit, of existing recipes", () => {
+  const recipes = new Map([["coteditor", R.cot], ["fork", R.fork]]);
+  const s = readState({ coteditor: checked({ etag: '"abc"' }), fork: { ...checked(), extra: 1 }, nope: checked(), "../x": checked() }, recipes);
+  assert.deepEqual([...s.keys()], ["coteditor"]);
+  assert.equal(checkChecked({ ...checked(), version: "1\n2" }), null);
+  assert.equal(checkChecked({ ...checked(), result: "maybe" }), null);
+  assert.equal(checkChecked({ ...checked(), etag: 'W/"weak"' }), null);
+  assert.deepEqual(readState("junk", recipes), new Map());
+  assert.deepEqual(JSON.parse(stateJson(s)), { coteditor: checked({ etag: '"abc"' }) });
+});
+
+test("groups of 8, and a plan from another job only yields existing ids with valid values", () => {
+  assert.deepEqual(groups(Array.from({ length: 17 }, (_, i) => ({ id: `app-${i}` }))).map((g) => [g.group, g.ids.split(" ").length]), [[1, 8], [2, 8], [3, 1]]);
   assert.deepEqual(groups([]), []);
   const recipes = new Map([["coteditor", R.cot], ["fork", R.fork]]);
-  assert.deepEqual(planIds({ todo: [{ id: "fork" }, { id: "../x" }, { id: "nope" }, { id: "fork" }, "coteditor", { id: "coteditor" }] }, recipes), ["fork", "coteditor"]);
-  assert.deepEqual(planIds("junk", recipes), []);
+  assert.deepEqual(planTodo({ todo: [{ id: "fork", version: "1.0", sha256: "x" }, { id: "../x" }, { id: "nope" }, { id: "fork" }, { id: "coteditor", version: "a\nb" }] }, recipes), [
+    { id: "fork", why: "", version: "1.0", sha256: null },
+    { id: "coteditor", why: "", version: null, sha256: null },
+  ]);
+  assert.deepEqual(planTodo("junk", recipes), []);
 });
 
 const recipes = new Map([["coteditor", R.cot], ["fork", R.fork], ["a-better-finder-rename-11", R.abfr]]);
+const todo = (...list: string[]): Todo[] => list.map((id) => ({ id, why: "", version: "9.9", sha256: SHA("9") }));
 const fresh = (e: MdmEntry, o: Partial<MdmEntry> = {}, a: Partial<NonNullable<MdmEntry["analysed"]>> = {}): MdmEntry => ({ ...structuredClone(e), ...o, analysed: { ...e.analysed!, version: "7.2.1", source_sha256: SHA("a"), at: "2026-12-14T05:30:00Z", ...a } });
 const outDir = (m: Record<string, unknown>) => {
   const dir = mkdtempSync(join(tmpdir(), "mdm-refresh-"));
@@ -112,67 +152,54 @@ const outDir = (m: Record<string, unknown>) => {
   return dir;
 };
 
-test("new facts are committed as the checked entry, with what changed", () => {
-  const added = fresh(E.cot, { declared_privacy: [...E.cot.declared_privacy!, "Camera"].sort(), extra: "x" } as never);
-  delete (added as Record<string, unknown>).extra;
-  const dir = outDir({ "coteditor.json": { ...added, smuggled: true } });
-  // An unknown field fails the check: kept.
-  assert.deepEqual(collect(dir, ["coteditor"], recipes, read).kept, [{ id: "coteditor", why: "the facts from the macOS run do not pass the check" }]);
-  const ok = collect(outDir({ "coteditor.json": added }), ["coteditor"], recipes, read);
-  assert.deepEqual(ok.changes, [{ id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy"], first: false }]);
-  assert.deepEqual(JSON.parse(ok.files.get("mdm/coteditor.json")!.toString()), added);
+test("a new version with the same facts writes nothing, also when lists come in another order", () => {
+  const shuffled = fresh(E.cot, { background_items: [...E.cot.background_items!].reverse(), helpers: [...E.cot.helpers!].reverse() });
+  const c = collect(outDir({ "coteditor.json": shuffled }), todo("coteditor"), recipes, read, NOW);
+  assert.deepEqual(c.writes, []);
+  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "7.2.1", sha256: SHA("a"), at: "2026-12-14T06:00:00Z", result: "analysed" } }]);
+  const items = [{ kind: "agent" as const, label: "b.x", found_in: "app" as const }, { kind: "daemon" as const, label: "a.x", found_in: "install" as const }];
+  assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: [...items].reverse() }), []);
+  assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: items.slice(1) }), ["background_items"]);
 });
 
-test("analysed facts are never replaced by worse ones", () => {
-  const c = collect(
-    outDir({
-      "coteditor.json": fresh(E.cot, {}, { method: "static" }),
-      "fork.json": { id: "fork", status: "failed", reason: "not-verified" },
-      "a-better-finder-rename-11.json": fresh(E.abfr, {}, { source_sha256: E.abfr.analysed!.source_sha256 }),
-      "other.json": fresh(E.cot),
-    }),
-    ["coteditor", "fork", "a-better-finder-rename-11"],
-    recipes,
-    read,
-  );
-  assert.equal(c.files.size, 0);
-  assert.deepEqual(c.kept.map((k) => k.id), ["coteditor", "fork", "a-better-finder-rename-11"]);
-  assert.match(c.kept[0]!.why, /install test did not finish/);
-  assert.match(c.kept[1]!.why, /failed \(not-verified\)/);
-  assert.match(c.kept[2]!.why, /same file says the same/);
-  assert.deepEqual(c.unexpected, ["other.json"]);
-});
-
-test("the same file read again is committed only when its facts changed", () => {
-  const same = { source_sha256: E.cot.analysed!.source_sha256, version: E.cot.analysed!.version };
-  const moreItems = fresh(E.cot, { notifications: !E.cot.notifications }, same);
-  const c = collect(outDir({ "coteditor.json": moreItems }), ["coteditor"], recipes, read);
-  assert.deepEqual(c.changes, [{ id: "coteditor", from: "7.2.0", to: "7.2.0", changed: ["notifications"], first: false }]);
-});
-
-test("missing, linked or oversized files are kept as they were; advice from a person stays", () => {
-  const dir = outDir({});
-  mkdirSync(join(dir, "fork.json"));
-  symlinkSync("/etc/hosts", join(dir, "coteditor.json"));
-  const c = collect(dir, ["coteditor", "fork", "a-better-finder-rename-11"], recipes, read);
-  assert.deepEqual(c.kept.map((k) => k.why), Array(3).fill("the macOS run wrote no facts for it"));
+test("changed facts are written as the checked entry, with what changed and the advice of a person", () => {
+  const added = fresh(E.cot, { declared_privacy: [...E.cot.declared_privacy!, "Camera"].sort() });
+  assert.deepEqual(collect(outDir({ "coteditor.json": { ...added, smuggled: true } }), todo("coteditor"), recipes, read, NOW).settled[0]!.why, "the facts from the macOS run do not pass the check");
   const advice = [{ service: "Accessibility", target: "app", reason: "It moves windows of other apps." }];
-  const withAdvice = files({ coteditor: { ...E.cot, advice } });
-  const kept = collect(outDir({ "coteditor.json": fresh(E.cot) }), ["coteditor"], recipes, withAdvice);
-  assert.deepEqual(JSON.parse(kept.files.get("mdm/coteditor.json")!.toString()).advice, advice);
+  const c = collect(outDir({ "coteditor.json": added }), todo("coteditor"), recipes, files({ coteditor: { ...E.cot, advice } }), NOW);
+  assert.equal(c.writes.length, 1);
+  assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy"], first: false });
+  assert.deepEqual(JSON.parse(c.writes[0]!.data.toString()), { ...added, advice });
+  assert.equal(c.writes[0]!.checked.version, "7.2.1");
+  // Against the file on an open pull request that already has these facts: nothing more to write.
+  const onPr = collect(outDir({ "coteditor.json": added }), todo("coteditor"), recipes, files({ coteditor: added }), NOW);
+  assert.deepEqual([onPr.writes, onPr.settled[0]!.why], [[], "facts unchanged at 7.2.1"]);
   // A first analysis of a recipe that had none.
-  const first = collect(outDir({ "coteditor.json": fresh(E.cot) }), ["coteditor"], recipes, files({}));
-  assert.deepEqual(first.changes[0], { id: "coteditor", from: null, to: "7.2.1", changed: [], first: true });
+  assert.deepEqual(collect(outDir({ "coteditor.json": added }), todo("coteditor"), recipes, files({}), NOW).writes[0]!.change, { id: "coteditor", from: null, to: "7.2.1", changed: [], first: true });
 });
 
-test("the pull request names what changed and what was kept", () => {
-  const body = prBody(
-    { files: new Map(), unexpected: [], changes: [{ id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy", "code"], first: false }, { id: "fork", from: "2.72.0", to: "2.73.0", changed: [], first: false }], kept: [{ id: "zed", why: "the analysis failed (download-failed)" }] },
-    "https://github.com/o/r/actions/runs/1",
-  );
-  assert.match(body, /\| `coteditor` \| `7\.2\.0` → `7\.2\.1` \| privacy permissions, designated requirement \|/);
-  assert.match(body, /\| `fork` \| `2\.72\.0` → `2\.73\.0` \| none \|/);
-  assert.match(body, /Look at the 1 app whose facts changed/);
-  assert.match(body, /- `zed`: the analysis failed/);
-  assert.match(body, /next weekly run plans nothing/);
+test("a failed analysis is recorded as failed and never replaces analysed facts; a missing one is not recorded", () => {
+  const dir = outDir({
+    "coteditor.json": fresh(E.cot, { declared_privacy: [] }, { method: "static" }),
+    "fork.json": { id: "fork", status: "failed", reason: "not-verified" },
+    "other.json": fresh(E.cot),
+  });
+  const c = collect(dir, todo("coteditor", "fork", "a-better-finder-rename-11"), recipes, read, NOW);
+  assert.deepEqual(c.writes, []);
+  assert.deepEqual(c.settled.map((s) => [s.id, s.checked?.result ?? null]), [["coteditor", "failed"], ["fork", "failed"], ["a-better-finder-rename-11", null]]);
+  assert.match(c.settled[0]!.why, /install test did not finish/);
+  assert.match(c.settled[1]!.why, /failed \(not-verified\)/);
+  assert.deepEqual(c.settled[1]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "failed" });
+  assert.deepEqual(c.unexpected, ["other.json"]);
+  const linked = outDir({});
+  mkdirSync(join(linked, "fork.json"));
+  symlinkSync("/etc/hosts", join(linked, "coteditor.json"));
+  assert.deepEqual(collect(linked, todo("coteditor", "fork"), recipes, read, NOW).settled.map((s) => s.checked), [null, null]);
+});
+
+test("the pull request names the facts that changed", () => {
+  const body = prBody({ id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy", "code"], first: false }, "https://github.com/o/r/actions/runs/1");
+  assert.match(body, /`coteditor` changed with version `7\.2\.1` \(they were read at `7\.2\.0`\): \*\*privacy permissions, designated requirement\*\*/);
+  assert.match(body, /run log/);
+  assert.match(prBody({ id: "fork", from: null, to: "2.73.0", changed: [], first: true }, ""), /First MDM facts for `fork`/);
 });

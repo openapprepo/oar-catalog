@@ -20,8 +20,9 @@
 //
 // Usage:
 //   node tools/mdm.ts check                    checks every file in mdm/ and lists what is pending
-// The facts themselves are made by tools/verify.ts --mdm <dir>, which downloads and checks each app first. Once a week
-// tools/mdm-refresh.ts reads them again for every app with a new version and opens a pull request with the result.
+// The facts themselves are made by tools/verify.ts --mdm <dir>, which downloads and checks each app first. After every app
+// update tools/mdm-refresh.ts reads them again and opens a pull request only when the facts changed, so `analysed` names
+// the version and file the facts were last read from with this result, not the last version that was checked.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
