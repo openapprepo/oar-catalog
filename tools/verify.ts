@@ -46,6 +46,8 @@ export interface Result {
   size: number | null;
   /** The version the app itself says (Info.plist, version_key). */
   appVersion: string | null;
+  /** When the vendor signed that app, by Apple's timestamp in its signature; null when codesign names none we can read. */
+  signedAt: string | null;
   install: "passed" | "failed" | "skipped" | "not run";
   /** With --mdm: the MDM facts of the app, or why there are none. */
   mdm?: MdmEntry;
@@ -76,10 +78,10 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
   }
 };
 
-/** codesign and spctl write their details to stderr, also on success. */
+/** codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. */
 const both = (cmd: string, args: string[]) => {
   try {
-    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', cmd, ...args], { encoding: "utf8", timeout: 5 * 60_000 });
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', cmd, ...args], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
   } catch (e) {
     return String((e as { stdout?: string }).stdout ?? "");
   }
@@ -352,6 +354,41 @@ interface Signed {
   gatekeeper: string;
   detail?: string;
   strict?: string | null;
+  /** The secure timestamp of the signature, as YYYY-MM-DDTHH:MM:SSZ. */
+  signedAt?: string | null;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * The secure timestamp in what `codesign -dvv` prints, as YYYY-MM-DDTHH:MM:SSZ, or null. Apple's timestamp service
+ * signs that moment into the signature when the vendor signs the app, so unlike a file date no archive, copy or
+ * updater changes it. codesign prints it as a date for people, in the time zone of the process (the caller runs codesign
+ * with TZ=UTC): "2 Dec 2026 at 05:23:52" on the Macs it was read on. Other regions may write the same moment another
+ * way ("Dec 2, 2026 at 5:23:52 AM"), so day and month in either order and a 12-hour clock are read too, with English
+ * month names. An ad hoc "Signed Time" (the signer's own clock) is not taken. Anything that is not
+ * clearly one of the known shapes gives null: no date is better than a wrong one.
+ */
+export function signingTime(codesignOutput: string): string | null {
+  const line = /^Timestamp=(.{1,60})$/m.exec(codesignOutput)?.[1];
+  if (!line) return null;
+  // Regions separate with commas, "at" and (before AM/PM) a narrow no-break space.
+  const t = line.replace(/[\s\u00a0\u202f,]+/g, " ").trim();
+  const m = /^(?:(\d{1,2}) ([A-Za-z]{3})[a-z]*\.?|([A-Za-z]{3})[a-z]*\.? (\d{1,2})) (\d{4}) (?:at )?(\d{1,2})[:.](\d{2})[:.](\d{2})(?: ([AaPp])\.?[Mm]\.?)?$/.exec(t);
+  if (!m) return null;
+  const month = MONTHS.indexOf((m[2] ?? m[3]!).toLowerCase());
+  const day = Number(m[1] ?? m[4]);
+  let hour = Number(m[6]);
+  if (m[9]) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (m[9].toUpperCase() === "P" ? 12 : 0);
+  }
+  const [year, minute, second] = [Number(m[5]), Number(m[7]), Number(m[8])];
+  if (month < 0 || hour > 23 || minute > 59 || second > 59) return null;
+  const d = new Date(Date.UTC(year, month, day, hour, minute, second));
+  // A day the month does not have (31 Feb) would have rolled over.
+  if (d.getUTCMonth() !== month || d.getUTCDate() !== day) return null;
+  return d.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
 function appSignature(app: string): Signed {
@@ -371,6 +408,7 @@ function appSignature(app: string): Signed {
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
     strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
+    signedAt: signingTime(d),
   };
 }
 
@@ -531,6 +569,8 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     res.appVersion ??= version;
   }
   const s = appSignature(app);
+  // Only of a signature that holds, and of the app the version was read from.
+  if (s.valid && where !== "installed") res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
   if (s.team !== r.team_id) res.failures.push(`${where}: signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
   if (s.valid && s.strict) res.flags.push(`${where}: the signature is valid but fails codesign --strict: ${s.strict}`);
@@ -640,7 +680,7 @@ export async function verify(id: string, o: { base: string | null; install: bool
 /** Checks a recipe object against the real download. The draft runner uses this for a draft that still has REVIEW fields. */
 export async function verifyRecipe(r: Recipe, o: { base: string | null; install: boolean; link?: string; mdm?: boolean; icons?: string }): Promise<Result> {
   const id = r.id;
-  const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, install: "not run", failures: [], flags: [], notes: [] };
+  const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, signedAt: null, install: "not run", failures: [], flags: [], notes: [] };
   const work = mkdtempSync(join(tmpdir(), `verify-${id}-`));
   let mounted: string | null = null;
   try {
