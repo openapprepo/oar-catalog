@@ -18,7 +18,8 @@
 //   version  an app whose entry in versions.json has another version than the state remembers
 // An app has a version here once it has an entry in versions.json, which lists every app the catalog's own check has
 // read. An app that has no entry in versions.json this time (the version could not be read, or the check has not got to
-// it yet) keeps its last known version and is not a change; neither is an app's first entry ever.
+// it yet) keeps its last known version and is not a change; neither is an app's first entry ever. That first version is
+// written into the app's "added" line when that line is still listed and has none: the version it was added with.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -102,13 +103,27 @@ export function nextChanges(previous: Changes | undefined, now: { apps: Map<stri
   for (const [id, before] of Object.entries(previous.state)) {
     if (!(id in state)) fresh.push({ at, kind: "removed", id, name: before.name });
   }
+  // An app is usually added a run or more before the check reads its version. Its "added" line then gets that first
+  // version, once: it says which version the app was added with, which is what the line would have said had the check
+  // been done in time. A line that has a version, or an app whose version was known before, is left as it is.
+  const firstVersion = new Map<string, string>();
+  for (const [id, s] of Object.entries(state)) {
+    const before = previous.state[id];
+    if (before && before.version === undefined && s.version !== undefined) firstVersion.set(id, s.version);
+  }
+  const earlier = previous.events.map((e) => {
+    const version = e.kind === "added" && e.version === undefined ? firstVersion.get(e.id) : undefined;
+    if (version === undefined) return e;
+    firstVersion.delete(e.id); // only the newest "added" line of an app that was added, removed and added again
+    return { ...e, version };
+  });
   const order: Record<Kind, number> = { added: 0, version: 1, removed: 2 };
   fresh.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name));
   return {
     schema: CHANGES_SCHEMA,
     generated_at: at,
     tracking_since: previous.tracking_since,
-    events: [...fresh, ...previous.events].slice(0, MAX_EVENTS),
+    events: [...fresh, ...earlier].slice(0, MAX_EVENTS),
     state,
   };
 }

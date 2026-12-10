@@ -113,3 +113,20 @@ test("the command writes dist/site with changes.json and index.html", () => {
   writeFileSync(prev, "<html>not json</html>");
   assert.throws(() => execFileSync(process.execPath, [tool, "--previous", prev, "--dist", dist], { stdio: "pipe" }));
 });
+
+test("an app that was added before its version was read gets that version in its added line, once", () => {
+  const start = nextChanges(undefined, current(catalog(["alpha", "Alpha"]), versions(["alpha", "1.0"])), T1);
+  // Added without a version: the check has not read the app yet.
+  const added = nextChanges(start, current(catalog(["alpha", "Alpha"], ["host", "Host"]), versions(["alpha", "1.0"])), T2);
+  assert.deepEqual(added.events, [{ at: T2, kind: "added", id: "host", name: "Host" }]);
+  // The first version arrives: no new line, the added line now says it, with the time the app was added.
+  const read = nextChanges(added, current(catalog(["alpha", "Alpha"], ["host", "Host"]), versions(["alpha", "1.0"], ["host", "15.84.7"])), T3);
+  assert.deepEqual(read.events, [{ at: T2, kind: "added", id: "host", name: "Host", version: "15.84.7" }]);
+  assert.deepEqual(parseChanges(JSON.parse(JSON.stringify(read))).events, read.events);
+  // A later version is a change of its own and leaves the added line alone.
+  const newer = nextChanges(read, current(catalog(["alpha", "Alpha"], ["host", "Host"]), versions(["alpha", "1.0"], ["host", "15.85.0"])), "2026-12-08T06:00:00Z");
+  assert.deepEqual(newer.events, [{ at: "2026-12-08T06:00:00Z", kind: "version", id: "host", name: "Host", version: "15.85.0", previous: "15.84.7" }, { at: T2, kind: "added", id: "host", name: "Host", version: "15.84.7" }]);
+  // An app whose added line already has a version, or has no added line (it was there from the start), changes nothing.
+  const from = nextChanges(undefined, current(catalog(["old", "Old"]), versions()), T1);
+  assert.deepEqual(nextChanges(from, current(catalog(["old", "Old"]), versions(["old", "3.1"])), T2).events, []);
+});
