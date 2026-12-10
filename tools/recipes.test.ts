@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { checkRecipe, githubRelease, RecipeError, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, githubRelease, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -142,6 +142,64 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.sources.installomator = "REVIEW"), /sources\.installomator \(REVIEW/);
   refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
   refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("remove_user_data takes one bounded wildcard for data folders per version, and no other", () => {
+  const withUserData = (path: string) => {
+    const r = structuredClone(good());
+    r.uninstall!.remove_user_data = [path];
+    return r;
+  };
+  for (const path of [
+    "~/Library/Application Support/JetBrains/PhpStorm20*",
+    "~/Library/Caches/JetBrains/GoLand20*",
+    "~/Library/Logs/JetBrains/IntelliJIdea20*",
+    "~/Library/Caches/JetBrains/Go2*",
+    "~/Library/Caches/Vendor Name/App 2026.1-beta1*",
+  ]) {
+    assert.ok(checkRecipe("x-app.yaml", withUserData(path)), path);
+  }
+  assert.deepEqual(userDataPattern("~/Library/Caches/JetBrains/GoLand20*"), { folder: "~/Library/Caches/JetBrains", prefix: "GoLand20" });
+
+  for (const path of [
+    "~/Library/Preferences/JetBrains/GoLand20*", // no wildcard under Preferences
+    "~/Library/Containers/JetBrains/GoLand20*", // nor under any other root
+    "~/Library/Caches/GoLand20*", // directly under a root
+    "~/Library/Caches/JetBrains/GoLand/GoLand20*", // one level too deep
+    "~/Library/Caches/Jet*/GoLand20", // the "*" in the folder
+    "~/Library/Caches/*/GoLand20*",
+    "~/Library/Caches/JetBrains/GoLand*", // the prefix does not end in a digit
+    "~/Library/Caches/JetBrains/G2*", // a prefix of two characters
+    "~/Library/Caches/JetBrains/*",
+    "~/Library/Caches/JetBrains/GoLand20*x", // the "*" not at the end
+    "~/Library/Caches/JetBrains/GoLand20**",
+    "~/Library/Caches/JetBrains/Go*Land20*",
+    "~/Library/Caches/.JetBrains/GoLand20*", // hidden folder
+    "~/Library/Caches/JetBrains/.GoLand20*", // hidden prefix
+    "~/Library/Caches/../JetBrains/GoLand20*",
+    "~/Library/Caches/./GoLand20*",
+    "~/Library/Caches//GoLand20*", // an empty component
+    "~/Library/Caches/JetBrains/GoLand?0*",
+    "~/Library/Caches/JetBrains/GoLand[2]0*",
+    "~/Library/Caches/JetBrains\\GoLand20*",
+    "~/Library/Caches/Jet\nBrains/GoLand20*",
+    "~/Library/Caches/Jet\u202eBrains/GoLand20*", // a format character
+    "~/Library/Caches/JetBrains/GoLand20*.log",
+    "~/Library/Caches/JetBrains/..2*",
+    "~/Library/caches/JetBrains/GoLand20*", // the root is literal
+    "~/Library/Group Containers/JetBrains/GoLand20*",
+    "~/Library/*",
+    "/Library/Caches/JetBrains/GoLand20*",
+    "~/Documents/JetBrains/GoLand20*",
+    `~/Library/Caches/${"J".repeat(300)}/GoLand20*`,
+  ]) {
+    assert.equal(userDataPattern(path), null, path);
+    assert.throws(() => checkRecipe("x-app.yaml", withUserData(path)), /uninstall\.remove_user_data/, path);
+  }
+  // uninstall.remove keeps refusing every wildcard.
+  const r = structuredClone(good());
+  r.uninstall!.remove = ["/Applications/JetBrains/GoLand20*"];
+  assert.throws(() => checkRecipe("x-app.yaml", r), /uninstall\.remove/);
 });
 
 test("the Installomator and Homebrew names are optional", () => {
