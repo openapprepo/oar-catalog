@@ -1,0 +1,31 @@
+id: teamviewer-quicksupport
+name: TeamViewer QuickSupport
+vendor: TeamViewer Germany GmbH
+bundle_id: com.teamviewer.TeamViewerQS
+team_id: H7UGFBUGV6
+homepage: https://www.teamviewer.com/
+description: Small app an end user starts to let a support technician with TeamViewer view and control the Mac for one session; it accepts incoming connections only.
+category: utilities
+
+install:
+  format: dmg
+  app: TeamViewerQS.app
+  download: https://download.teamviewer.com/download/TeamViewerQS.dmg
+  version_from:
+    type: extract
+  blocking: [com.teamviewer.TeamViewerQS]
+
+uninstall:
+  quit: [com.teamviewer.TeamViewerQS]
+  remove:
+    - /Applications/TeamViewerQS.app
+  remove_user_data:
+    - ~/Library/Caches/com.teamviewer.TeamViewerQS
+    - ~/Library/HTTPStorages/com.teamviewer.TeamViewerQS
+    - ~/Library/Preferences/com.teamviewer.TeamViewerQS.plist
+    - ~/Library/Saved Application State/com.teamviewer.TeamViewerQS.savedState
+
+aliases: []
+sources:
+  installomator: teamviewerqs
+  homebrew: teamviewer-quicksupport

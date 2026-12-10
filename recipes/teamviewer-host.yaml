@@ -1,0 +1,54 @@
+id: teamviewer-host
+name: TeamViewer Host
+vendor: TeamViewer Germany GmbH
+bundle_id: com.teamviewer.TeamViewerHost
+team_id: H7UGFBUGV6
+homepage: https://www.teamviewer.com/
+description: Background service that keeps a Mac reachable for unattended remote access with TeamViewer; it cannot start outgoing sessions.
+category: utilities
+
+install:
+  format: dmg
+  pkg: Install TeamViewerHost.app/Contents/Resources/Install TeamViewerHost.pkg
+  download: https://download.teamviewer.com/download/TeamViewerHost.dmg
+  version_from:
+    type: sparkle
+    feed: https://download.teamviewer.com/download/update/macupdates.xml?id=0&lang=en&version=15.0.0&os=macos&osversion=15.0&type=1&channel=1
+    version: version
+  blocking: [com.teamviewer.TeamViewerHost]
+  self_updates: true
+
+uninstall:
+  quit: [com.teamviewer.TeamViewerHost, com.teamviewer.TeamViewerUninstaller]
+  remove:
+    - /Applications/TeamViewerHost.app
+    - /Library/Application Support/TeamViewer/TeamViewerUninstaller.app
+    - /Library/PrivilegedHelperTools/com.teamviewer.Helper
+    - /Library/PrivilegedHelperTools/com.teamviewer.UninstallerHelper
+  launchd:
+    - com.teamviewer.desktop
+    - com.teamviewer.Helper
+    - com.teamviewer.service
+    - com.teamviewer.teamviewer
+    - com.teamviewer.UninstallerHelper
+    - com.teamviewer.UninstallerWatcher
+  pkgutil:
+    - com.teamviewer.AuthorizationPlugin
+    - com.teamviewer.AuthorizationResources
+    - com.teamviewer.teamviewerhost
+    - com.teamviewer.teamviewerhostEnforceUIVersion
+    - com.teamviewer.teamviewerPriviledgedHelper
+    - com.teamviewer.teamviewerUninstallerApp
+    - com.teamviewer.teamviewerUninstallerHelper
+  remove_user_data:
+    - ~/Library/Caches/com.teamviewer.TeamViewerHost
+    - ~/Library/Caches/TeamViewer Host
+    - ~/Library/HTTPStorages/com.teamviewer.TeamViewerHost
+    - ~/Library/HTTPStorages/com.teamviewer.TeamViewerHost.binarycookies
+    - ~/Library/Preferences/com.teamviewer.TeamViewerHost.plist
+    - ~/Library/Saved Application State/com.teamviewer.TeamViewerHost.savedState
+
+aliases: []
+sources:
+  installomator: teamviewerhost
+  homebrew: teamviewer-host
