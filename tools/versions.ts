@@ -399,20 +399,28 @@ export async function head(url: string, o: { userAgent?: string; fetch?: typeof 
 
 async function headOnce(url: string, o: { userAgent?: string; fetch?: typeof fetch; timeout?: number }): Promise<Head> {
   const fetchFn = o.fetch ?? fetch;
-  let cur = url;
-  for (let hop = 0; hop < 10; hop++) {
-    if (!cur.startsWith("https://")) throw new Error(hop ? "HEAD redirected to a non-https URL" : "HEAD: not an https URL");
-    const res = await send(fetchFn, cur, { method: "HEAD", redirect: "manual", headers: { "User-Agent": o.userAgent ?? USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
-    if (res.status >= 300 && res.status < 400) {
-      const to = res.headers.get("location");
-      if (!to) throw new Error(`HEAD: HTTP ${res.status} without a Location`);
-      cur = new URL(to, cur).href;
-      continue;
+  // Some servers refuse HEAD (403, 404, 405, 501) and serve the file all the same: then once more with a GET whose body
+  // is never read. Its headers describe the same file a HEAD would have described.
+  for (const method of ["HEAD", "GET"] as const) {
+    let cur = url;
+    let refused = 0;
+    for (let hop = 0; hop < 10 && !refused; hop++) {
+      if (!cur.startsWith("https://")) throw new Error(hop ? "HEAD redirected to a non-https URL" : "HEAD: not an https URL");
+      const res = await send(fetchFn, cur, { method, redirect: "manual", headers: { "User-Agent": o.userAgent ?? USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(o.timeout ?? 30_000) });
+      await res.body?.cancel().catch(() => {});
+      if (res.status >= 300 && res.status < 400) {
+        const to = res.headers.get("location");
+        if (!to) throw new Error(`HEAD: HTTP ${res.status} without a Location`);
+        cur = new URL(to, cur).href;
+        continue;
+      }
+      if (res.ok) return { finalUrl: cur, ...described(res.headers) };
+      if (method === "HEAD" && [403, 404, 405, 501].includes(res.status)) refused = res.status;
+      else throw new Error(`HEAD: HTTP ${res.status}`);
     }
-    if (!res.ok) throw new Error(`HEAD: HTTP ${res.status}`);
-    return { finalUrl: cur, ...described(res.headers) };
+    if (!refused) throw new Error("HEAD: more than 10 redirects");
   }
-  throw new Error("HEAD: more than 10 redirects");
+  throw new Error("HEAD: no answer");
 }
 
 /** Size, Last-Modified and strong ETag of a response, each only when it is usable. */

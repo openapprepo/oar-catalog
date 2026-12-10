@@ -613,10 +613,10 @@ test("a HEAD or a page read is tried again after a network failure, and says wha
   calls = [];
   const gone = (async (url: string) => {
     calls.push(url);
-    return new Response(null, { status: 404 });
+    return new Response(null, { status: 410 });
   }) as typeof fetch;
-  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: gone, sleep }), /HTTP 404/);
-  await assert.rejects(page("https://www.x.example/download", { fetch: gone, sleep }), /HTTP 404/);
+  await assert.rejects(head("https://dl.x.example/X.dmg", { fetch: gone, sleep }), /HTTP 410/);
+  await assert.rejects(page("https://www.x.example/download", { fetch: gone, sleep }), /HTTP 410/);
   assert.equal(calls.length, 2);
   assert.deepEqual(await head("https://dl.x.example/X.dmg", { fetch: (async () => new Response(null, { status: 200 })) as typeof fetch, sleep }), { finalUrl: "https://dl.x.example/X.dmg" });
 });
@@ -807,4 +807,26 @@ test("the link of a recipe a Mac reads itself comes from its source, tried again
   await assert.rejects(sourceLink(github, { resolve: async () => { tries++; throw new Error("appcast: HTTP 404"); }, sleep: async () => {} }), /HTTP 404/);
   assert.equal(tries, 1);
   await assert.rejects(sourceLink(github, { resolve: () => new Promise(() => {}), timeout: 5, retries: 1, sleep: async () => {} }), /no answer in time from github\.com/);
+});
+
+test("a server that refuses HEAD is asked once more with a GET whose body is never read", async () => {
+  const asked: string[] = [];
+  let cancelled = 0;
+  const body = () => new ReadableStream({ cancel() { cancelled++; } });
+  const server = (refusal: number) =>
+    (async (url: string, init?: RequestInit) => {
+      asked.push(`${init?.method} ${url}`);
+      if (url === "https://x.example/pkg") return new Response(null, { status: 302, headers: { location: "https://cdn.x.example/X.pkg" } });
+      if (init?.method === "HEAD") return new Response(null, { status: refusal });
+      return new Response(body(), { status: 200, headers: { "content-length": "4884993", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } });
+    }) as typeof fetch;
+  for (const refusal of [403, 404, 405, 501]) {
+    asked.length = 0;
+    assert.deepEqual(await head("https://x.example/pkg", { fetch: server(refusal) }), { finalUrl: "https://cdn.x.example/X.pkg", size: 4884993, lastModified: "2026-12-02T16:26:06Z" });
+    assert.deepEqual(asked, ["HEAD https://x.example/pkg", "HEAD https://cdn.x.example/X.pkg", "GET https://x.example/pkg", "GET https://cdn.x.example/X.pkg"]);
+  }
+  assert.equal(cancelled, 4);
+  // Any other answer is what it is, and a GET that is refused too is an error.
+  await assert.rejects(head("https://x.example/pkg", { fetch: server(500) }), /HEAD: HTTP 500/);
+  await assert.rejects(head("https://x.example/pkg", { fetch: (async () => new Response(null, { status: 405 })) as typeof fetch }), /HEAD: HTTP 405/);
 });
