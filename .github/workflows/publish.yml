@@ -216,9 +216,12 @@ jobs:
           name: versions-plan
           path: ${{ runner.temp }}/versions-plan
       # One artifact per extract group, each in a folder of its own. A group that failed uploaded nothing; the groups
-      # that succeeded still count, so this only waits for extract to have run at all.
+      # that succeeded still count, so this only waits for extract to have run at all. That includes "cancelled": GitHub
+      # gives the whole matrix that result when one group never got a macOS runner ("The job was not acquired by
+      # Runner"), while the other groups did their work. A run that was cancelled itself does not get here (see `if`
+      # of this job).
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.extract.result == 'success' || needs.extract.result == 'failure'
+        if: needs.extract.result != 'skipped'
         continue-on-error: true
         with:
           pattern: versions-extracted-*
