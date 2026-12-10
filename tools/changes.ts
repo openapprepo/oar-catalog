@@ -16,10 +16,9 @@
 //   added    an app id that is in catalog.json now and was not in the state
 //   removed  an app id that was in the state and is not in catalog.json now
 //   version  an app whose entry in versions.json has another version than the state remembers
-// Only the apps in versions.json (whose vendor publishes the version nowhere) have a version here: the others are read
-// from the vendor's own feed by each reader, so the catalog does not know them. An app that has no entry in versions.json
-// this time (the version could not be read) keeps its last known version and is not a change; neither is an app's first
-// entry ever.
+// An app has a version here once it has an entry in versions.json, which lists every app the catalog's own check has
+// read. An app that has no entry in versions.json this time (the version could not be read, or the check has not got to
+// it yet) keeps its last known version and is not a change; neither is an app's first entry ever.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 

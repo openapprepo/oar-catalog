@@ -1,5 +1,5 @@
-// versions.json: what the check lets into the file (a version number bound to one download of one extract recipe, and
-// nothing else), which entries a plan keeps, when the macOS step makes an entry, and that assembling always gives a
+// versions.json: what the check lets into the file (a version number bound to a download the recipe's own source can
+// name, and nothing else), which entries a plan keeps, when the macOS step makes an entry, and that assembling always gives a
 // valid file whatever its inputs hold. No network and no downloads: HEAD and the recipe check are stand-ins.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -9,11 +9,11 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, head, page, plan as planAll, readExtracted, sha256Of, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, page, plan as planAll, readExtracted, sha256Of, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
-const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", { type: "json", url: "https://x.example/j", version: "v" }), recipe("d-plain", "download")];
+const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", "download"), recipe("d-plain", "download")];
 const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
 /** An entry as a build at the time of `file()` publishes it when it confirmed it. */
@@ -57,10 +57,10 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(file([null]), /not an object/);
   refuse(file([[entry()]]), /not an object/);
 
-  refuse(with_({ id: "c-chrome", download: "https://dl.example/c-chrome.dmg" }), /not a recipe with version_from extract/);
-  refuse(with_({ id: "d-plain", download: "https://dl.example/d-plain.dmg" }), /not a recipe with version_from extract/);
-  refuse(with_({ id: "unknown" }), /not a recipe with version_from extract/);
-  refuse(with_({ id: 7 }), /not a recipe with version_from extract/);
+  refuse(with_({ id: "c-chrome", download: "https://dl.example/c-chrome.dmg" }), /not a recipe that names a source/);
+  refuse(with_({ id: "d-plain", download: "https://dl.example/d-plain.dmg" }), /not a recipe that names a source/);
+  refuse(with_({ id: "unknown" }), /not a recipe that names a source/);
+  refuse(with_({ id: 7 }), /not a recipe that names a source/);
   refuse(file([entry(), entry()]), /more than one entry/);
 
   for (const version of ["", " 1.0", "-1.0", "1.0\n", "1.0; rm -rf /", "1.0<script>", "1.0/2", "$(id)", "1".repeat(61), "1.0 é", 1.5, null, ["1.0"]]) refuse(with_({ version }), /version is not a version number/);
@@ -130,7 +130,7 @@ test("an entry of the published file that a recipe change left behind is a notic
   const headFn = async (url: string) => headOf(entry(url.includes("b-viewer") ? "b-viewer" : "a-drive"));
   const logged: [string, string | undefined][] = [];
   const warn = (m: string, level?: "notice") => void logged.push([m, level]);
-  // a-drive downloads from elsewhere now, c-chrome is no longer an extract recipe, z-gone is no recipe at all: each
+  // a-drive downloads from elsewhere now, c-chrome names no source for its version any more, z-gone is no recipe at all: each
   // was right for the recipes it was published with. The extract recipes are planned as if they had no entry.
   const previous = file([entry("a-drive", { download: "https://old.example/a-drive.dmg" }), entry("b-viewer"), entry("c-chrome", { download: "https://dl.example/c-chrome.dmg" }), entry("z-gone")]);
   assert.deepEqual(await plan(recipes, previous, headFn, warn), { keep: [entry("b-viewer")], todo: ["a-drive"] });
@@ -299,8 +299,8 @@ test("the macOS step makes an entry only for a download that passes the check an
   await none(["a-drive"], steady, { sha256: null }, /no version or no SHA-256/);
   await none(["a-drive"], steady, { size: e.size - 1 }, /downloaded 139128901 bytes where HEAD says 139128902/);
   await none(["a-drive"], steady, { appVersion: "1.0 $(id)" }, /version is not a version number/);
-  await none(["c-chrome"], steady, {}, /not a recipe with version_from extract/);
-  await none(["nope"], steady, {}, /not a recipe with version_from extract/);
+  await none(["c-chrome"], steady, {}, /not a recipe that names a source/);
+  await none(["nope"], steady, {}, /not a recipe that names a source/);
   await none(["a-drive"], async () => { throw new Error("HEAD: no Last-Modified"); }, {}, /HEAD: no Last-Modified/);
   // The vendor replaced the file between the two HEAD requests: which file was hashed is not certain.
   let calls = 0;
@@ -476,8 +476,8 @@ test("the check holds what the file remembers to the same rules as an entry", ()
   refuse(withSeen([{ id: "b-viewer" }]), /must have id and version/);
   refuse(withSeen([{ ...line, id: "a-drive" }]), /has an entry/);
   refuse(withSeen([line, line]), /more than one line/);
-  refuse(withSeen([{ ...line, id: "c-chrome" }]), /not a recipe with version_from extract/);
-  refuse(withSeen([{ ...line, id: "nope" }]), /not a recipe with version_from extract/);
+  refuse(withSeen([{ ...line, id: "c-chrome" }]), /not a recipe that names a source/);
+  refuse(withSeen([{ ...line, id: "nope" }]), /not a recipe that names a source/);
   refuse(withSeen([{ ...line, version: "1.0\nevil" }]), /version is not a version number/);
   for (const first_seen of ["yesterday", null, 5, "2026-12-05T10:00:01Z"]) refuse(withSeen([{ ...line, first_seen }]), /first_seen is not a time before generated_at/);
 });
@@ -520,7 +520,7 @@ test("the commands run to the end: no ids give no entries, broken inputs give a 
   // Loads tools/verify.ts next to this tool, without a download.
   cli("extract", "--out", join(tmp, "extracted.json"));
   assert.deepEqual(json("extracted.json"), { entries: [] });
-  assert.match(cli("extract", "--out", join(tmp, "extracted.json"), "google-chrome", "no-such-app"), /"google-chrome": not a recipe with version_from extract[\s\S]*0 of 2 extracted/);
+  assert.match(cli("extract", "--out", join(tmp, "extracted.json"), "no-such-app"), /"no-such-app": not a recipe that names a source[\s\S]*0 of 1 extracted/);
 
   const dist = join(tmp, "dist");
   build({ dist });
@@ -679,4 +679,132 @@ test("assemble reads the extract groups from one folder: every group's file on i
   const one = join(dir, "versions-extracted-1", "extracted.json");
   assert.deepEqual(readExtracted(one, () => {}), { entries: [entry("a-drive")] });
   assert.equal(readExtracted(join(dir, "none"), () => {}), undefined);
+});
+
+// The recipes whose source a Mac reads itself: versions.json lists them too, each bound to a link its source can name.
+const feedRecipe = (id: string, version_from: Recipe["install"]["version_from"], download?: string) =>
+  ({ id, version_key: "CFBundleShortVersionString", install: { format: "dmg", app: "X.app", ...(download && { download }), version_from } }) as Recipe;
+const github = feedRecipe("g-rect", { type: "github", repo: "rxhanson/Rectangle", asset: "Rectangle*.dmg" });
+const tagged = feedRecipe("g-fuse", { type: "github", repo: "macfuse/macfuse", asset: "macfuse-*.dmg", tag_prefix: "core@" });
+const electron = feedRecipe("e-chat", { type: "electron", feed: "https://dl.example/chat/mac/latest-mac.yml" });
+const sparkle = feedRecipe("s-edit", { type: "sparkle", feed: "https://edit.example/appcast.xml" });
+const fixed = feedRecipe("j-fixed", { type: "json", url: "https://x.example/j", version: "v" }, "https://dl.example/j-fixed.dmg");
+const moved = feedRecipe("r-moved", { type: "redirect" }, "https://dl.example/latest");
+const feeds = [github, tagged, electron, sparkle, fixed, moved];
+const RECT = "https://github.com/rxhanson/Rectangle/releases/download/v0.87/Rectangle0.87.dmg";
+
+test("an entry of a recipe whose source names the link is bound to what that source can name", () => {
+  const fits = (r: Recipe, yes: string[], no: unknown[]) => {
+    for (const u of yes) assert.ok(fitsRecipe(r, u), `${r.id} should accept ${u}`);
+    for (const u of no) assert.ok(!fitsRecipe(r, u), `${r.id} should refuse ${JSON.stringify(u)}`);
+  };
+  // A release file of the recipe's own repository, named as the recipe's asset.
+  fits(github, [RECT, "https://github.com/rxhanson/Rectangle/releases/download/0.87.1/Rectangle0.87.1.dmg"], [
+    "https://github.com/evil/Rectangle/releases/download/v0.87/Rectangle0.87.dmg",
+    "https://github.com/rxhanson/Rectangle/releases/download/v0.87/Other.dmg",
+    "https://github.com/rxhanson/Rectangle/releases/download/v0.87/x/Rectangle0.87.dmg",
+    "https://github.com/rxhanson/Rectangle/releases/download/v0.87/Rectangle0.87.dmg?x=1",
+    "https://github.com/rxhanson/Rectangle/archive/v0.87/Rectangle0.87.dmg",
+    "http://github.com/rxhanson/Rectangle/releases/download/v0.87/Rectangle0.87.dmg",
+    "https://github.com.evil.example/rxhanson/Rectangle/releases/download/v0.87/Rectangle0.87.dmg",
+  ]);
+  fits(tagged, ["https://github.com/macfuse/macfuse/releases/download/core%405.1.2/macfuse-5.1.2.dmg"], ["https://github.com/macfuse/macfuse/releases/download/core%405.1.2/macfuse-.dmg"]);
+  // A file with the recipe's format in the update file's own folder, and nowhere else.
+  fits(electron, ["https://dl.example/chat/mac/Chat-4.2.1-arm64.dmg", "https://dl.example/chat/mac/Chat%204.2.1.dmg"], [
+    "https://dl.example/chat/Chat-4.2.1.dmg",
+    "https://dl.example/chat/mac/sub/Chat-4.2.1.dmg",
+    "https://dl.example/chat/mac/Chat-4.2.1.zip",
+    "https://dl.example/chat/mac/Chat-4.2.1.dmg?to=evil",
+    "https://evil.example/chat/mac/Chat-4.2.1.dmg",
+    "https://dl.example/chat/mac/../../x.dmg",
+  ]);
+  // Nothing in the recipe bounds what an appcast names: https, and a link of a sane length.
+  fits(sparkle, ["https://cdn.edit.example/Edit-3.1.dmg"], ["http://cdn.edit.example/Edit-3.1.dmg", "ftp://x/y.dmg", "https://user:pw@cdn.example/x.dmg", "not a link", `https://x.example/${"a".repeat(2000)}`, 7, null]);
+  // A fixed link stays the only one, whatever the feed is.
+  fits(fixed, ["https://dl.example/j-fixed.dmg"], ["https://dl.example/other.dmg"]);
+  fits(moved, ["https://dl.example/latest"], ["https://cdn.example/App-1.2.dmg"]);
+  fits(recipes[3]!, [], ["https://dl.example/d-plain.dmg"]);
+
+  const e = { id: "g-rect", version: "0.87", download: RECT, sha256: "ab".repeat(32) };
+  assert.deepEqual(checkVersions(file([e]), feeds).versions, [e]);
+  assert.throws(() => checkVersions(file([{ ...e, download: "https://evil.example/Rectangle0.87.dmg" }]), feeds), /not a link the recipe's source can name/);
+  assert.throws(() => checkVersions(file([{ ...e, id: "j-fixed" }]), feeds), /not the recipe's install\.download/);
+});
+
+test("a plan lists the recipes a Mac reads itself: kept while the source names the same file, opened when it names another", async () => {
+  const old = { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z", sha256: "cd".repeat(32) };
+  const newer = RECT.replaceAll("0.87", "0.88");
+  const heads: Record<string, Head> = { [RECT]: { finalUrl: RECT, size: 10, lastModified: "2026-12-01T00:00:00Z" }, [newer]: { finalUrl: newer, size: 11, lastModified: "2026-12-04T00:00:00Z" } };
+  const headFn = async (url: string) => heads[url] ?? (() => { throw new Error("HEAD: HTTP 404"); })();
+  let link = RECT;
+  assert.deepEqual(await plan([github], file([old]), headFn, undefined, async () => link), { keep: [old], todo: [] });
+  // A new release: the source names another link, so the published entry describes another file.
+  link = newer;
+  const p = await planAll([github], file([old]), headFn, undefined, async () => link);
+  assert.deepEqual([p.keep, p.todo, p.seen, p.stale.map((e) => e.version)], [[], ["g-rect"], [{ id: "g-rect", version: "0.87" }], ["0.87"]]);
+
+  // A source that cannot be read: the published entry stays. tools/sources.ts warns for these recipes, so here it is
+  // a notice; for an extract recipe, which has no other check, it stays a warning.
+  const levels: [string, string | undefined][] = [];
+  const failing = await planAll([github, ...recipes], file([old, entry()]), headFn, (m, level) => void levels.push([m.split(":")[0]!, level]), async (r) => (r.id === "g-rect" ? Promise.reject(new Error("GitHub releases: HTTP 503")) : r.install.download!));
+  assert.deepEqual(levels, [["a-drive", undefined], ["b-viewer", undefined], ["g-rect", "notice"]]);
+  assert.deepEqual([failing.keep, failing.todo, failing.stale.map((e) => e.id)], [[], [], ["a-drive", "g-rect"]]);
+});
+
+test("a plan opens only so many apps without a published version per run, another part each run, and never holds back extract", async () => {
+  const many = Array.from({ length: 7 }, (_, i) => feedRecipe(`n-${i}`, { type: "json", url: "https://x.example/j", version: "v" }, `https://dl.example/n-${i}.dmg`));
+  const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 5, lastModified: "2026-12-01T00:00:00Z" });
+  const slot = 6 * 3600_000;
+  const run = async (at: number, previous: unknown = file([])) => {
+    const { warnings, warn } = collect();
+    const p = await planAll([...many, ...recipes], previous, headFn, warn, undefined, undefined, undefined, () => at, { newPerRun: 3 });
+    return { todo: p.todo, warnings };
+  };
+  // The extract recipes always go; of the seven new ones three, and the notice says how many wait.
+  const first = await run(0);
+  assert.deepEqual(first.todo, ["a-drive", "b-viewer", "n-0", "n-1", "n-2"]);
+  assert.deepEqual(first.warnings, ["4 apps without a published version wait for a later run: at most 3 of them are opened per run"]);
+  // The next run starts one further, so one that never gets an entry does not keep its place.
+  assert.deepEqual((await run(slot)).todo, ["a-drive", "b-viewer", "n-1", "n-2", "n-3"]);
+  assert.deepEqual((await run(6 * slot)).todo, ["a-drive", "b-viewer", "n-0", "n-1", "n-6"]);
+  // Once few enough are left they all go, and an app that has an entry is not counted: its new file always goes.
+  const had = (i: number) => ({ id: `n-${i}`, version: "1", download: `https://dl.example/n-${i}.dmg`, size: 4, last_modified: "2026-11-01T00:00:00Z", sha256: "ef".repeat(32) });
+  const later = await run(0, file([0, 1, 2, 3, 4].map(had)));
+  assert.deepEqual(later.todo, ["a-drive", "b-viewer", "n-0", "n-1", "n-2", "n-3", "n-4", "n-5", "n-6"]);
+  assert.deepEqual(later.warnings, []);
+});
+
+test("the macOS step makes an entry for a recipe a Mac reads itself, unless its source named another download meanwhile", async () => {
+  const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 10, lastModified: "2026-12-01T00:00:00Z" });
+  const ok = { failures: [], appVersion: "0.87", sha256: "cd".repeat(32), size: 10, signedAt: "2026-11-30T09:00:00Z" };
+  assert.deepEqual(await extract(["g-rect"], feeds, headFn, async () => ok, undefined, async () => RECT), [
+    { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z", sha256: "cd".repeat(32), app_signed_at: "2026-11-30T09:00:00Z" },
+  ]);
+  // The check reads the source itself: when that names another link afterwards, it may have looked at another file.
+  let asked = 0;
+  const { warnings, warn } = collect();
+  assert.deepEqual(await extract(["g-rect"], feeds, headFn, async () => ok, warn, async () => (asked++ ? RECT.replaceAll("0.87", "0.88") : RECT)), []);
+  assert.match(warnings[0]!, /g-rect: the source named another download while it was checked/);
+  // A link the recipe's source cannot name never becomes an entry.
+  const other = collect();
+  assert.deepEqual(await extract(["g-rect"], feeds, headFn, async () => ok, other.warn, async () => "https://evil.example/Rectangle0.87.dmg"), []);
+  assert.match(other.warnings[0]!, /not a link the recipe's source can name/);
+});
+
+test("the link of a recipe a Mac reads itself comes from its source, tried again when the network fails, and never outside the recipe", async () => {
+  assert.equal(await sourceLink(recipes[0]!, { resolve: async () => ({ url: "https://never.example/asked" }) }), "https://dl.example/a-drive.dmg");
+  assert.equal(await sourceLink(github, { resolve: async () => ({ url: RECT }) }), RECT);
+  await assert.rejects(sourceLink(github, { resolve: async () => ({ url: "https://evil.example/Rectangle0.87.dmg" }) }), /a download the recipe does not allow/);
+  // A dropped connection or a feed that does not answer in time is tried again; an answer that is wrong is not.
+  let tries = 0;
+  const flaky = async () => {
+    if (tries++ < 2) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
+    return { url: RECT };
+  };
+  assert.equal(await sourceLink(github, { resolve: flaky, sleep: async () => {} }), RECT);
+  assert.equal(tries, 3);
+  tries = 0;
+  await assert.rejects(sourceLink(github, { resolve: async () => { tries++; throw new Error("appcast: HTTP 404"); }, sleep: async () => {} }), /HTTP 404/);
+  assert.equal(tries, 1);
+  await assert.rejects(sourceLink(github, { resolve: () => new Promise(() => {}), timeout: 5, retries: 1, sleep: async () => {} }), /no answer in time from github\.com/);
 });

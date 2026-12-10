@@ -14,9 +14,10 @@
 # yet. That step goes, with the branch, once they have. The release and the branch are driven by one decision, so the
 # release never carries an older catalog than the branch.
 #
-# Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the few apps
+# Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
-# it (tools/versions.ts). Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
+# it (tools/versions.ts). The apps whose version a Mac reads at the vendor itself are listed in the same file, checked
+# the same way, so one signed file names the current version and file of every app. Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
 # the server gives them), and says when the vendor signed the app and when the catalog first saw the version. For
 # extract it is only shown: a Mac installs from the recipe's own link after its own checks.
 #
@@ -35,9 +36,10 @@
 # signs without the key ever being on a runner.
 #
 # Six jobs, each with only what it needs:
-#   plan     Linux, read-only token, no key. One HEAD request per version_from extract or page recipe (for page after
-#            reading the vendor's page, to find the link): which entries of the published versions.json still match,
-#            and which downloads have to be opened. A file whose Last-Modified moved but whose size did not is hashed
+#   plan     Linux, read-only token, no key. Per recipe the link it downloads from now (for page from the vendor's
+#            page, for a recipe a Mac reads itself from that source) and one HEAD request of it: which entries of the
+#            published versions.json still match, and which downloads have to be opened. Of the apps that have no
+#            published entry at all, at most 40 per run are opened (extract and page recipes always). A file whose Last-Modified moved but whose size did not is hashed
 #            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.
 #            It also checks the sources the other recipes name for a Mac (tools/sources.ts): a feed that gives no version
 #            or a download that is gone is a warning, and so an issue.
@@ -46,8 +48,9 @@
 #            that opens vendor files, which is why it has nothing worth stealing. Runs in groups of 8 recipes, one
 #            macOS job each, so a first run with hundreds of downloads fits.
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
-#            untrusted input: only entries that pass checkVersions (a version number of limited length for a catalog
-#            recipe's own download, or for a page recipe a link that fits its pattern; nothing else) reach versions.json. It runs whatever happened to plan and extract:
+#            untrusted input: only entries that pass checkVersions (a version number of limited length for a link the
+#            recipe's own source can name: its fixed download, a link that fits its page pattern, a release file of
+#            its GitHub repository; nothing else) reach versions.json. It runs whatever happened to plan and extract:
 #            without them the entries of the published versions.json stay as they were (it reads that file itself and
 #            checks its signature), and recipes.json is published as always.
 #   publish  has the token that may write, but no key, no npm and no code from the repository: it only publishes the
