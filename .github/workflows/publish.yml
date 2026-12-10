@@ -46,7 +46,7 @@
 #            or a download that is gone is a warning, and so an issue.
 #   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
 #            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
-#            that opens vendor files, which is why it has nothing worth stealing. Runs in groups of 8 recipes, one
+#            that opens vendor files, which is why it has nothing worth stealing. Runs in groups of 16 recipes, one
 #            macOS job each, so a first run with hundreds of downloads fits.
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
 #            untrusted input: only entries that pass checkVersions (a version number of limited length for a link the
@@ -58,9 +58,9 @@
 #            files "sign" made, with plain git, curl, jq and gh (the branch, the release and the Pages artifact).
 #   pages    only deploys the Pages artifact of "publish" (pages: write, id-token: write); no checkout, no token that
 #            may write to the repository.
-#   issues   only on main: opens an issue for each warning or error of the other jobs; one about a single app only once
-#            that app has had a problem in every run for 24 hours (issues: write, checks: read, actions: read); no
-#            checkout, no code from the repository, no key.
+#   issues   only on main: opens an issue for each warning or error of the other jobs; one about a single app, or an
+#            extract group that got no macOS runner, only once it has happened in every run for 24 hours (issues: write,
+#            checks: read, actions: read); no checkout, no code from the repository, no key.
 # On a pull request, and on a run on any branch other than main, the catalog is built and checked but not signed and
 # never published, and on a pull request plan and extract do not run. Uses pull_request (never pull_request_target).
 name: publish
@@ -120,17 +120,21 @@ jobs:
           # to the extract job, which opens vendor files and keeps no secret and no token in its environment.
           OAR_GITHUB_API_TOKEN: ${{ github.token }}
         run: node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
-      # The todo list in groups of 8 recipes, one macOS job each: a first run (or a change to many recipes at once) can
-      # have hundreds of downloads, more than one job gets done in its 45 minutes. Usually it is a handful, one group.
+      # The todo list in groups of 16 recipes, one macOS job each: a first run (or a change to many recipes at once) can
+      # have hundreds of downloads, more than one job gets done in its 45 minutes. A group of 8 took 2 to 11 minutes.
+      # Not more groups than needed: macOS runners are scarce, the groups of one run mostly ran one after the other,
+      # and each job is one more chance that GitHub finds no runner for it at all (issue #80). The other side: a group
+      # that fails or gets no runner costs all of its recipes until the next run.
       - name: Groups
         id: groups
         env:
           TODO: ${{ steps.plan.outputs.todo }}
+          SIZE: "16"
         run: |
           set -euo pipefail
-          groups=$(printf '%s\n' $TODO | jq -Rn '[inputs | select(length > 0)] | [range(0; length; 8) as $i | {group: ($i / 8 + 1), ids: (.[$i:$i + 8] | join(" "))}]' -c)
+          groups=$(printf '%s\n' $TODO | jq -Rn --argjson n "$SIZE" '[inputs | select(length > 0)] | [range(0; length; $n) as $i | {group: ($i / $n + 1), ids: (.[$i:$i + $n] | join(" "))}]' -c)
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
-          echo "$(echo "$groups" | jq length) group(s) of at most 8"
+          echo "$(echo "$groups" | jq length) group(s) of at most $SIZE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: versions-plan
@@ -631,8 +635,9 @@ jobs:
       # A problem with one app (a feed that did not answer, a download that is gone) is often gone by the next run: it
       # stays a warning in its job, and only becomes an issue once that app has had a problem in every run for 24 hours.
       # Since when is kept in warnings-seen.json, an artifact that each run of this job hands to the next. Without one
-      # (the first run, or the last one was lost) every problem starts its 24 hours again. A warning that is not about one
-      # app ("Publish: ...") becomes an issue at once.
+      # (the first run, or the last one was lost) every problem starts its 24 hours again. An extract group without a
+      # macOS runner waits the same 24 hours; any other warning that is not about one app ("Publish: ...") becomes an
+      # issue at once.
       - name: Open issues for warnings that stay
         env:
           GH_TOKEN: ${{ github.token }}
@@ -679,14 +684,25 @@ jobs:
             # "dropbox: HEAD: no Last-Modified; ..." is about the app dropbox: one issue per app, whatever the message.
             id=${message%%: *}
             since=""
+            wait=false
             if [ "$id" != "$message" ] && printf '%s' "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$'; then
               title="Version check: $id"
-              # Since when this app has had a problem in every run; only the apps with a problem now are kept.
+              what="This app has had a problem"
+              wait=true
+            else
+              title="Publish: $(printf '%s' "$message" | cut -c1-100)"
+              # An extract group that GitHub found no macOS runner for (issue #80): its apps are opened again in a later
+              # run, so this waits 24 hours like a problem of one app does. One title, so one issue, whichever group.
+              if printf '%s' "$message" | grep -q 'not acquired by Runner'; then
+                what="An extract group got no macOS runner"
+                wait=true
+              fi
+            fi
+            if [ "$wait" = true ]; then
+              # Since when this has happened in every run; only what happened now is kept.
               since=$(jq -r --arg t "$title" --argjson now "$now" '.[$t] // $now' "$RUNNER_TEMP/seen-before.json")
               jq --arg t "$title" --argjson since "$since" '.[$t] = $since' "$RUNNER_TEMP/warnings-seen.json" > "$RUNNER_TEMP/next.json"
               mv "$RUNNER_TEMP/next.json" "$RUNNER_TEMP/warnings-seen.json"
-            else
-              title="Publish: $(printf '%s' "$message" | cut -c1-100)"
             fi
             if grep -qxF -- "$title" "$RUNNER_TEMP/open.txt"; then
               echo "Already open: $title"
@@ -705,7 +721,7 @@ jobs:
               echo '```'
               echo
               if [ -n "$since" ]; then
-                echo "This app has had a problem in every publish run since $(date -u -d "@$since" '+%Y-%m-%d %H:%M UTC')."
+                echo "$what in every publish run since $(date -u -d "@$since" '+%Y-%m-%d %H:%M UTC')."
                 echo
               fi
               echo "Opened by the workflow. While this issue is open, the same problem does not open another one; close it when it is fixed."
