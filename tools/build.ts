@@ -13,6 +13,7 @@ import { parse } from "yaml";
 import { checkIcon, type IconSize } from "./icon-check.ts";
 import { assemble as assembleMdm, MAX_MDM_BYTES, MDM_FILE, readEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
+import { SCHEMAS_DIR, schemaNames } from "./schema.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export { CATEGORIES, checkRecipe, type Recipe } from "./recipe.ts";
@@ -91,6 +92,10 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
   const mdmJson = JSON.stringify(assembleMdm(head, recipes, (id) => readEntry(mdm, id), warn), null, 2) + "\n";
   if (Buffer.byteLength(mdmJson) > MAX_MDM_BYTES) throw new Error(`${MDM_FILE} would be ${Buffer.byteLength(mdmJson)} bytes; readers may refuse more than ${MAX_MDM_BYTES}`);
   writeFileSync(join(dist, MDM_FILE), mdmJson);
+  // The schemas that describe these files, for the page on cdn.openapprepo.com (publish.yml). Documentation for other
+  // tools: not signed, and no reader fetches one to decide what to accept.
+  mkdirSync(join(dist, "schemas"));
+  for (const name of schemaNames()) copyFileSync(join(SCHEMAS_DIR, name), join(dist, "schemas", name));
   return { apps: apps.length, sequence: head.sequence, expires_at: head.expires_at };
 }
 

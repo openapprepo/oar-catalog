@@ -6,10 +6,10 @@ export const CATEGORIES = ["browsers", "communication", "development", "design",
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
-export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "electron", "redirect", "extract", "page"] as const;
+export const VERSION_FROM_TYPES = ["github", "sparkle", "json", "electron", "redirect", "extract", "page"] as const;
 
-// How the latest version is found. A client Mac never downloads an app only to learn its version, so every type but
-// "download" names a source that is much smaller than the app:
+// How the latest version is found. A client Mac never downloads an app only to learn its version, so every type names
+// a source that is much smaller than the app:
 //   github, sparkle, json, electron  the vendor's own feed, read on the Mac (electron: the update file
 //                          electron-builder writes, such as latest-mac.yml, with the download's SHA-512);
 //   redirect               the file name the fixed download URL redirects to (versionInFileName), read on the Mac;
@@ -17,10 +17,10 @@ export const VERSION_FROM_TYPES = ["download", "github", "sparkle", "json", "ele
 //                          publishes it in versions.json (tools/versions.ts);
 //   page                   the download link itself changes with every version and only a page of the vendor names
 //                          it: this repository's CI finds the link on that page and publishes link and version in
-//                          versions.json. install.download is then a pattern the link must fit, not a link;
-//   "download"             nothing known: the Mac can only watch the download for change.
+//                          versions.json. install.download is then a pattern the link must fit, not a link.
+// The bare word "download" (nothing names the version: the Mac only watches the download for change) was part of the
+// format once. It is gone: extract gives such an app a version, so a recipe that still says it is refused.
 export type VersionFrom =
-  | "download"
   /**
    * `asset`: the file of the release, with a "*" where the version goes ("Rectangle*.dmg") or a fixed name ("Stats.dmg").
    * `tag_prefix`: for a repository whose tags carry a fixed prefix before the version ("core@13.5.0", "macfuse-5.5.0");
@@ -76,7 +76,7 @@ export interface Recipe {
     /** A pkg inside a dmg, installed whole. */
     pkg?: string;
     /**
-     * A fixed URL that always serves the latest version. Required with version_from download, redirect, catalog and
+     * A fixed URL that always serves the latest version. Required with version_from redirect, extract and
      * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
      * and json with a download path, where the feed gives the URL. With version_from page it is a link pattern (see linkPattern): versions.json names the link.
      */
@@ -405,9 +405,9 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;
   let pattern = false;
-  if (vf === "download") fixed = true;
-  else {
-    if (!isObj(vf)) throw bad("install.version_from", VERSION_FROM_TYPES.join(" | "));
+  {
+    if (vf === "download") throw bad("install.version_from", "download is no longer a way to find the version; use extract");
+    if (!isObj(vf)) throw bad("install.version_from", `a mapping with a type: ${VERSION_FROM_TYPES.join(" | ")}`);
     if (vf.type === "github") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.github);
       if (!str(vf.repo, REPO_RE)) throw bad("install.version_from.repo", "owner/name");

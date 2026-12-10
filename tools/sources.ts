@@ -35,7 +35,7 @@ export type Exists = (url: string) => Promise<void>;
 /** The recipes whose source a Mac reads itself. */
 export const readOnMac = (r: Recipe): boolean => {
   const vf = r.install.version_from;
-  return vf === "download" || (vf.type !== "extract" && vf.type !== "page");
+  return vf.type !== "extract" && vf.type !== "page";
 };
 
 /**
@@ -109,7 +109,7 @@ export async function checkSources(recipes: Recipe[], resolveFn: Resolve, exists
     } catch (e) {
       throw netError(e, "reading the source");
     }
-    if (found.version === null && r.install.version_from !== "download") throw new Error("the source gives no version");
+    if (found.version === null) throw new Error("the source gives no version");
     try {
       await existsFn(found.url);
     } catch (e) {

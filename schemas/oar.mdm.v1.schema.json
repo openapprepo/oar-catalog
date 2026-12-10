@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.openapprepo.com/schemas/oar.mdm.v1.schema.json",
+  "title": "mdm.json (oar.mdm.v1)",
+  "description": "MDM facts per app of the OpenAppRepo catalog: what an administrator needs to allow an app through MDM configuration profiles. The facts say what an app may need at most, never what an organisation should grant, and the file never holds a profile. This schema describes the shape of the file, for tools that want to understand it. It is not a security check and it is not signed: check the detached signature first (README, 'Checking a published file yourself') and never fetch this schema at run time to decide what to accept. The authoritative check is checkMdm in tools/mdm.ts, which also checks every entry against its recipe and every designated requirement against the shape Apple's tools make for a Developer ID app. Field by field: docs/reference.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "catalog", "sequence", "generated_at", "expires_at", "apps"],
+  "properties": {
+    "schema": { "const": "oar.mdm.v1", "description": "The kind of file. Refuse a file whose schema is not the one you expect." },
+    "catalog": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The name of the catalog: \"oar\". Refuse any other." },
+    "sequence": { "type": "integer", "minimum": 1, "description": "The same as that of the recipes.json of the same release. It never goes down: refuse a file with a lower sequence than the last mdm.json you accepted." },
+    "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC)." },
+    "expires_at": { "$ref": "#/$defs/time", "description": "After this moment (UTC) the file must no longer be used." },
+    "apps": {
+      "type": "array",
+      "description": "Exactly one entry per recipe of the recipes.json of the same release, in order of id. Use an entry only for an id your trusted recipes.json lists, and only when its code names that recipe's bundle ID and Team ID.",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/pending" },
+          { "$ref": "#/$defs/failed" },
+          { "$ref": "#/$defs/analysed" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ." },
+    "recipeId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The recipe's ID." },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$", "description": "A bundle ID or signing identifier." },
+    "teamId": { "type": "string", "pattern": "^[A-Z0-9]{10}$", "description": "An Apple Developer Team ID." },
+    "path": { "type": "string", "pattern": "^[^\\u0000\\n]{1,1000}$", "description": "A path, at most 1000 characters." },
+    "requirement": { "type": "string", "maxLength": 2000, "description": "A designated requirement in Apple's code requirement language, as codesign -d -r- prints it. A privacy profile and a careful administrator match code by it." },
+    "pending": {
+      "type": "object",
+      "description": "The app was not looked at yet. This says nothing about what it needs.",
+      "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/recipeId" },
+        "status": { "const": "pending" }
+      }
+    },
+    "failed": {
+      "type": "object",
+      "description": "The app could not be analysed. This says nothing about what it needs.",
+      "additionalProperties": false,
+      "required": ["id", "status", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/recipeId" },
+        "status": { "const": "failed" },
+        "reason": { "enum": ["download-failed", "not-verified", "requirement-refused", "inspect-failed", "invalid-data"], "description": "download-failed: the check stopped before a file was downloaded. not-verified: the download did not pass every check of the recipe check (bundle ID, Team ID, signature, notarisation), so it was not read. requirement-refused: reading the app stopped on a designated requirement that is not accepted. inspect-failed: reading the app stopped on anything else. invalid-data: the stored facts (mdm/<id>.json) could not be read or did not pass the check." }
+      }
+    },
+    "analysed": {
+      "type": "object",
+      "description": "The facts of an app that was read. Every field is present; an empty list means that nothing of that kind was found.",
+      "additionalProperties": false,
+      "required": ["id", "status", "analysed", "code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"],
+      "properties": {
+        "id": { "$ref": "#/$defs/recipeId" },
+        "status": { "const": "analysed" },
+        "analysed": {
+          "type": "object",
+          "description": "Which app version and file the facts were read from when they were last written. Not the last version that was checked: a later version with the same facts leaves the entry as it is.",
+          "additionalProperties": false,
+          "required": ["version", "at", "source_sha256", "method"],
+          "properties": {
+            "version": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$", "description": "The version of the app that was read; null when unknown." },
+            "at": { "$ref": "#/$defs/time", "description": "When it was read (UTC)." },
+            "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the downloaded file that was read; null when unknown." },
+            "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." }
+          }
+        },
+        "code": {
+          "type": "object",
+          "description": "The app's own code identity: what a profile matches the app by. Always the recipe's bundle ID and Team ID.",
+          "additionalProperties": false,
+          "required": ["identifier", "team_id", "designated_requirement"],
+          "properties": {
+            "identifier": { "$ref": "#/$defs/identifier", "description": "The app's bundle ID, as codesign says it." },
+            "team_id": { "$ref": "#/$defs/teamId" },
+            "designated_requirement": { "$ref": "#/$defs/requirement" },
+            "requirement_from": { "enum": ["app", "catalog"], "description": "app: the app's own designated requirement. catalog: the app's own has a weaker shape (for example without a Team ID), so this is the standard Developer ID requirement for its identifier and Team ID, published only after the app was checked to satisfy it." }
+          }
+        },
+        "helpers": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Code inside the app or its package that may need a permission of its own: privileged helpers, login item apps and the programs of launchd jobs. A helper may carry another Team ID than the app (a bundled component of another vendor).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "identifier_type", "identifier", "team_id", "designated_requirement"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path", "description": "Where the helper is: relative to the app bundle, or for a pkg recipe an absolute path where the package puts it." },
+              "identifier_type": { "enum": ["bundleID", "path"], "description": "bundleID: the helper is a bundle (it has a Contents/Info.plist). path: it is a bare executable, which has no bundle ID of its own." },
+              "identifier": { "$ref": "#/$defs/identifier", "description": "The helper's signing identifier, as codesign says it." },
+              "team_id": { "$ref": "#/$defs/teamId" },
+              "designated_requirement": { "$ref": "#/$defs/requirement" }
+            }
+          }
+        },
+        "declared_privacy": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "The privacy permissions the app declares through usage descriptions in its Info.plist, by the service name of the privacy profile (com.apple.TCC.configuration-profile-policy). It is what the app may ask for, not what it should get. Full Disk Access, Accessibility and Screen Recording have no usage description, so they never show up here.",
+          "items": { "enum": ["AddressBook", "AppleEvents", "Bluetooth", "Calendar", "Camera", "LocalNetwork", "Location", "Microphone", "Photos", "Reminders", "SpeechRecognition", "SystemPolicyDesktopFolder", "SystemPolicyDocumentsFolder", "SystemPolicyDownloadsFolder", "SystemPolicyNetworkVolumes", "SystemPolicyRemovableVolumes"] }
+        },
+        "system_extensions": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "System extensions the app brings, each with the Team ID that signed it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bundle_id", "team_id", "types"],
+            "properties": {
+              "bundle_id": { "$ref": "#/$defs/identifier" },
+              "team_id": { "$ref": "#/$defs/teamId" },
+              "types": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "enum": ["network", "endpoint_security", "driver", "other"] }, "description": "What kind of extension it is." }
+            }
+          }
+        },
+        "kernel_extensions": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Kernel extensions the app brings, each with the Team ID that signed it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bundle_id", "team_id"],
+            "properties": {
+              "bundle_id": { "$ref": "#/$defs/identifier" },
+              "team_id": { "$ref": "#/$defs/teamId" }
+            }
+          }
+        },
+        "background_items": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Everything found that runs in the background. Every item has a label or a bundle_id, and says where it was found, so an administrator can choose how broad a rule to make.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "found_in"],
+            "anyOf": [{ "required": ["label"] }, { "required": ["bundle_id"] }],
+            "properties": {
+              "kind": { "enum": ["agent", "daemon", "login_item", "unknown"], "description": "agent: a launchd agent. daemon: a launchd daemon. login_item: a login item app inside the bundle. unknown: a launchd label only the recipe names, made by a package script or by the app at run time." },
+              "label": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,254}$", "description": "The launchd label, or for a login item its bundle ID." },
+              "bundle_id": { "$ref": "#/$defs/identifier" },
+              "program": { "$ref": "#/$defs/path", "description": "The program the item runs, as its property list names it." },
+              "team_id": { "$ref": "#/$defs/teamId", "description": "The Team ID that signed that program, when it could be read." },
+              "found_in": { "enum": ["app", "package", "install", "recipe"], "description": "Where it was found: in the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's uninstall.launchd." }
+            }
+          }
+        },
+        "notifications": { "type": "boolean", "description": "Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true." },
+        "advice": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Notes a person added about a permission the app needs that cannot be read from it, such as Accessibility. Never made by the analysis. Still facts with a reason, not a recommendation to grant.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["service", "target", "reason"],
+            "properties": {
+              "service": { "type": "string", "pattern": "^[A-Za-z]{1,60}$", "description": "The name of the permission, such as Accessibility: letters only." },
+              "target": { "type": "string", "pattern": "^[^\\u0000\\n]{1,1000}$", "description": "What needs it: the word app for the app itself, or the path of a helper." },
+              "reason": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why, in one sentence." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

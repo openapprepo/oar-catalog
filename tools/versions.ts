@@ -86,10 +86,10 @@ const NET_RETRY_DELAY = 3_000;
  * Every entry has these; `size`, `last_modified` and `etag` only when the vendor's server gave them, `app_signed_at` only
  * when the app's signature names it, and `first_seen` only when this catalog saw the version arrive.
  */
-const ENTRY_KEYS = ["id", "version", "download", "sha256"] as const;
-const OPTIONAL_KEYS = ["size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
+export const ENTRY_KEYS = ["id", "version", "download", "sha256"] as const;
+export const OPTIONAL_KEYS = ["size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
 const DATE_KEYS = ["app_signed_at", "first_seen", "last_seen"] as const;
-const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
+export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;

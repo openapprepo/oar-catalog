@@ -13,7 +13,10 @@ import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsReci
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
-const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", "download"), recipe("d-plain", "download")];
+// c-chrome and d-plain name no source for their version. The recipe check refuses such a recipe now (the bare word
+// "download" was the last way to write one), so they only stand for what the versions check does with one all the same.
+const noSource = "download" as unknown as Recipe["install"]["version_from"];
+const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", noSource), recipe("d-plain", noSource)];
 const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
 /** An entry as a build at the time of `file()` publishes it when it confirmed it. */

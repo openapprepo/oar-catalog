@@ -159,6 +159,7 @@ test("a draft says where new versions come from, and compares versions numerical
   assert.equal(compareVersions("2.8.0", "2.8"), 0);
   assert.equal(compareVersions("1.9", "2.0"), -1);
   assert.match(versionSource({ type: "github", repo: "p0deje/Maccy", asset: "*.zip" }, undefined, "from the Homebrew cask maccy"), /latest GitHub release of p0deje\/Maccy/);
-  assert.match(versionSource("download", "https://x.example/latest.dmg", "the link from the request"), /must always serve the latest/);
+  assert.match(versionSource({ type: "extract" }, "https://x.example/latest.dmg", "the link from the request"), /versions\.json/);
+  assert.match(versionSource("download", "https://x.example/latest.dmg", ""), /not settled/);
   assert.match(versionSource("REVIEW", undefined, ""), /not settled/);
 });
