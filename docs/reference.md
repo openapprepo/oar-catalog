@@ -23,9 +23,9 @@ The same information is available as JSON Schema, one per file, in [`schemas/`](
 | Show a list of apps with icons | `catalog.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json` |
 | Install, update or remove an app | `recipes.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json` |
 | Know what to allow through MDM profiles | `mdm.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json` |
-| Know the version of an app whose vendor names it nowhere | `versions.json` | `https://cdn.openapprepo.com/versions.json` |
+| Know the current version of every app in one request | `versions.json` | `https://cdn.openapprepo.com/versions.json` |
 
-- **Versions are mostly not in the catalog.** A recipe says where the latest version can be read (`install.version_from`), and a reader asks that source itself. Only for `extract` and `page` recipes is the version in `versions.json`.
+- **Versions are not in the recipes.** A recipe says where the latest version can be read (`install.version_from`), and a Mac asks that source itself. `versions.json` lists what this repository's own check last saw for every app: for `extract` and `page` recipes it is the only place a Mac can learn the version, for the others it is for showing and reporting, and a Mac still reads the vendor's source itself.
 - **Every file has a detached signature** at the same URL plus `.sig`. Check it before parsing, then check the head (below). How: [README, "Checking a published file yourself"](../README.md#checking-a-published-file-yourself).
 - **Unknown means stop.** The files have no optional extras: a reader that meets a field, a `version_from` type or a `schema` it does not know leaves that recipe or file out, and never applies half of it. The one place for free data is a recipe's `info`, which no reader acts on.
 - **Identity is the bundle ID plus the Team ID.** A download counts only when it is the recipe's `bundle_id`, signed by the recipe's `team_id` with a Developer ID signature, and notarised by Apple.
@@ -165,14 +165,14 @@ One wildcard shape is allowed in `remove_user_data`, for apps that keep data in 
 
 ## `versions.json`
 
-Only for recipes with `version_from` `extract` or `page`. Top level: the head (without `expires_at`), `versions`, and sometimes `seen`. An example is in the [README](../README.md#versions-are-not-in-the-catalog-with-one-small-exception).
+What this repository's own check last saw of every app: the version the app itself says, the link and the SHA-256 of the file. Every recipe can have an entry; a new app gets one within a few runs. What an entry is worth depends on the recipe's `version_from`: for `extract` and `page` a Mac depends on it, for `github`, `sparkle`, `json`, `electron` and `redirect` it says what the vendor's own source said when the check ran, and a Mac still reads that source itself. Top level: the head (without `expires_at`), `versions`, and sometimes `seen`. An example is in the [README](../README.md#versions-are-not-in-the-catalog-with-one-small-exception).
 
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
-| `id` | recipe ID | yes | The recipe this entry is for | Use the entry only when the trusted `recipes.json` has this `id` with `version_from` `extract` or `page` |
-| `version` | text, at most 60 | yes | The version the app itself says, under the recipe's `version_key` | `extract`: show it. `page`: the version that is installed from `download` |
-| `download` | https URL | yes | `extract`: the recipe's own `install.download`. `page`: the link CI found | `page`: refuse it unless it fits the pattern in the recipe's `install.download`, then download it |
-| `sha256` | SHA-256 | yes | Of the file CI checked | `page`: the download must have it. `extract`: at most a hint |
+| `id` | recipe ID | yes | The recipe this entry is for | Use the entry only when the trusted `recipes.json` has this `id` |
+| `version` | text, at most 60 | yes | The version the app itself says, under the recipe's `version_key`. It may be written differently from the version in the vendor's feed | `page`: the version that is installed from `download`. Every other type: show it |
+| `download` | https URL | yes | The link of the file the check saw, always one the recipe's source can name: the recipe's fixed `install.download`; for `page` a link that fits its pattern; for `github` a release file of the recipe's own repository with its `asset` name; for `electron` a file in the update file's own folder. Only for `sparkle` without `install.download` and `json` with a `download` path is it any https link | `page`: refuse it unless it fits the pattern in the recipe's `install.download`, then download it. Every other type: never take the link to install from here; use the recipe's own source |
+| `sha256` | SHA-256 | yes | Of the file CI checked | `page`: the download must have it. Every other type: at most a hint |
 | `size` | whole number, bytes | no | The server's `Content-Length` of that file | With `last_modified`: a HEAD request that shows the same two means the server still serves this file |
 | `last_modified` | time | no | The server's `Last-Modified` of that file | See `size` |
 | `etag` | text, a strong ETag | no | The server's `ETag` of that file | Recognises the file when `size` and `last_modified` are not both there |
@@ -180,9 +180,9 @@ Only for recipes with `version_from` `extract` or `page`. Top level: the head (w
 | `first_seen` | time | no | The `generated_at` of the build that first published this version | Show it |
 | `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since |
 
-- **An `extract` entry is something to show, never a reason to install.** An install downloads the recipe's own `install.download`, checks the app, reads the version from the app itself and installs only when that is newer than what is there.
-- **A `page` entry decides which file is installed**, so its link must fit the recipe's pattern and the download must have its `sha256`. A `page` recipe without an entry has no version and cannot be installed yet.
-- **No entry for an `extract` recipe** means the version is unknown: fall back to watching the download with a HEAD request.
+- **Only a `page` entry decides what is installed.** Every other entry is something to show and report, never a reason to install: an install takes the link from the recipe's own source, checks the app, reads the version from the app itself and installs only when that is newer than what is there.
+- **A `page` entry names the file to install**, so its link must fit the recipe's pattern and the download must have its `sha256`. A `page` recipe without an entry has no version and cannot be installed yet.
+- **No entry** means the check has not read the app (yet), not that the app has no version. For an `extract` recipe fall back to watching the download with a HEAD request; for a recipe whose source a Mac reads itself nothing changes.
 - **The three dates decide nothing.** They are for showing.
 - **`seen`** (lines of `id`, `version` and optionally `first_seen`) is the build's own memory of versions whose entry is gone for now. A reader has no use for it and must not read a line as a version.
 

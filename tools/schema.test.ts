@@ -242,6 +242,11 @@ test("a versions file with every field passes the check and fits the schema", ()
   delete (page as Obj).seen;
   assert.deepEqual(checkVersions(structuredClone(page), recipes), page);
   fits(versionsSchema, page);
+  // The recipes a Mac reads itself are listed too, with the link their own source names, which may be a long one.
+  const long = `https://cdn.x.example/${"a".repeat(900)}.dmg`;
+  const read = { ...page, versions: [{ id: "b-github", version: "1.2.3", download: "https://github.com/x/x/releases/download/core%401.2.3/X-1.2.3.dmg", sha256: "ef".repeat(32) }, { id: "d-json", version: "2.0", download: long, sha256: "ab".repeat(32) }] };
+  assert.deepEqual(checkVersions(structuredClone(read), recipes), read);
+  fits(versionsSchema, read);
 
   const change = (f: (d: Obj) => void) => {
     const d = structuredClone(doc) as Obj;

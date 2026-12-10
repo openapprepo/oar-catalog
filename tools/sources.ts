@@ -12,7 +12,8 @@
 // a version is a fact about the answer and is never tried again.
 //
 // A problem is a warning "<id>: <what>" (in Actions an annotation, which the issues job of publish.yml turns into an
-// issue) and never fails the run. version_from extract and page are left out: tools/versions.ts checks those.
+// issue) and never fails the run. version_from extract and page are left out: tools/versions.ts checks those. That tool
+// also reads these sources, to list every app in versions.json, but leaves the warning to this one.
 //
 // Usage: node tools/sources.ts [<recipe id>...]
 import { readdirSync, readFileSync } from "node:fs";
