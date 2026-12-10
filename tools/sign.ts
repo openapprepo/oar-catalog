@@ -2,7 +2,7 @@
 //
 //   node tools/sign.ts keygen <key-dir>   makes the key pair (private files 0600) and <key-dir>/catalog-keys.json (public)
 //   node tools/sign.ts keygen <key-dir> dev   the same, with "dev" in the key IDs (a throw-away key)
-//   node tools/sign.ts sign <key-dir>     signs dist/catalog.json and dist/recipes.json (.sig next to each) and copies catalog-keys.json;
+//   node tools/sign.ts sign <key-dir>     signs dist/catalog.json, dist/recipes.json and dist/mdm.json (.sig next to each) and copies catalog-keys.json;
 //                                         also signs dist/versions.json when tools/versions.ts made one
 //   node tools/sign.ts sign-icons <key-dir> <release-dir>   signs icons-manifest.json of an icon release (tools/icon-release.ts)
 //
@@ -11,6 +11,7 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync, type KeyObject,
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { checkRelease, MANIFEST } from "./icon-release.ts";
+import { checkMdmIn, MDM_FILE } from "./mdm.ts";
 import { checkVersionsIn, VERSIONS_FILE } from "./versions.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -58,8 +59,8 @@ export function keygen(dir: string, catalog = "oar", label = ""): void {
   console.log(`catalog key for "${catalog}" in ${dir}; publish ${join(dir, "catalog-keys.json")}`);
 }
 
-/** The files of dist/ that carry a detached signature. Both are always signed, with the same key. */
-export const SIGNED_FILES = ["catalog.json", "recipes.json"] as const;
+/** The files of dist/ that carry a detached signature. All are always signed, with the same key. */
+export const SIGNED_FILES = ["catalog.json", "recipes.json", MDM_FILE] as const;
 /**
  * Signed when it is there (tools/versions.ts assemble writes it after the build). For now with the same key. When the
  * catalog key moves to Google Cloud KMS, versions.json should get a key of its own: it is renewed by a
@@ -92,6 +93,8 @@ export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
   const index = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")) as KeyIndex;
   const ec = createPrivateKey(readFileSync(join(dir, index.ecdsa.file)));
   const pq = createPrivateKey(readFileSync(join(dir, index.mldsa.file)));
+  // Nothing but a checked mdm.json is ever signed: one checked entry per recipe of this same build, nothing else.
+  checkMdmIn(dist);
   // Nothing but a checked versions file is ever signed: versions of extract recipes of this same build, nothing else.
   const versions = existsSync(join(dist, VERSIONS_FILE));
   if (versions) checkVersionsIn(dist, { sameBuild: true });

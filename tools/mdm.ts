@@ -14,13 +14,17 @@
 // and needs nothing has an entry with empty lists, an app that was not looked at yet is "pending". A missing or broken
 // mdm/<id>.json never stops a build; its app is listed as "pending" or "failed".
 //
+// mdm.json is published and signed next to recipes.json: tools/build.ts writes it (assemble) with the same catalog,
+// sequence, generated_at and expires_at, and tools/sign.ts signs it only after checkMdmIn, which tools/check-signature.ts
+// runs again before anything is published.
+//
 // Usage:
-//   node tools/mdm.ts assemble [--dist dist]   writes dist/mdm.json from recipes/ and mdm/
 //   node tools/mdm.ts check                    checks every file in mdm/ and lists what is pending
 // The facts themselves are made by tools/verify.ts --mdm <dir>, which downloads and checks each app first.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
@@ -401,14 +405,26 @@ export interface MdmFile {
   catalog: string;
   sequence: number;
   generated_at: string;
+  expires_at: string;
   apps: MdmEntry[];
 }
+
+/** The head every file of one build shares: mdm.json has exactly that of the recipes.json next to it. */
+export interface MdmHead {
+  catalog: string;
+  sequence: number;
+  generated_at: string;
+  expires_at: string;
+}
+
+/** Readers may refuse an mdm.json larger than this, so none is built. */
+export const MAX_MDM_BYTES = 10 * 1024 * 1024;
 
 /**
  * Every recipe gets an entry: its mdm/<id>.json when that passes checkMdmEntry, "failed" (invalid-data) when it does
  * not, and "pending" when there is none. Entries without a recipe are left out. Never throws over one entry.
  */
-export function assemble(head: { catalog: string; sequence: number; generated_at: string }, recipes: Recipe[], read: (id: string) => unknown, warn: (m: string) => void = () => {}): MdmFile {
+export function assemble(head: MdmHead, recipes: Recipe[], read: (id: string) => unknown, warn: (m: string) => void = () => {}): MdmFile {
   const apps = [...recipes]
     .sort((a, b) => (a.id < b.id ? -1 : 1))
     .map((r): MdmEntry => {
@@ -427,7 +443,48 @@ export function assemble(head: { catalog: string; sequence: number; generated_at
         return { id: r.id, status: "failed", reason: "invalid-data" };
       }
     });
-  return { schema: MDM_SCHEMA, ...head, apps };
+  return { schema: MDM_SCHEMA, catalog: head.catalog, sequence: head.sequence, generated_at: head.generated_at, expires_at: head.expires_at, apps };
+}
+
+/**
+ * Checks an mdm.json against the recipes it was built with, the way a reader should: the fields of the head and
+ * nothing else, one entry per recipe in the order of their ids (no more, no less), and every entry exactly as
+ * checkMdmEntry returns it, so nothing unchecked rides along. Throws on the first problem.
+ */
+export function checkMdm(v: unknown, recipes: Recipe[]): MdmFile {
+  if (!isObj(v)) throw new Error("not an object");
+  keysOnly(v, ["schema", "catalog", "sequence", "generated_at", "expires_at", "apps"], "mdm.json");
+  if (v.schema !== MDM_SCHEMA) throw new Error(`schema is not ${MDM_SCHEMA}`);
+  if (typeof v.catalog !== "string" || !ID_RE.test(v.catalog)) throw new Error("catalog: not valid");
+  if (!Number.isSafeInteger(v.sequence) || (v.sequence as number) < 1) throw new Error("sequence: not valid");
+  str(v.generated_at, TIME_RE, "generated_at");
+  str(v.expires_at, TIME_RE, "expires_at");
+  if (!Array.isArray(v.apps)) throw new Error("apps: not a list");
+  const ids = recipes.map((r) => r.id).sort();
+  const listed = v.apps.map((a) => (isObj(a) ? a.id : undefined));
+  if (listed.length !== ids.length || listed.some((id, i) => id !== ids[i])) {
+    const missing = ids.filter((id) => !listed.includes(id));
+    const extra = listed.filter((id) => typeof id !== "string" || !ids.includes(id));
+    throw new Error(`apps: not one entry per recipe in order of id${missing.length ? `; missing ${missing.slice(0, 5).join(", ")}` : ""}${extra.length ? `; no recipe for ${extra.slice(0, 5).map(String).join(", ")}` : ""}`);
+  }
+  const byId = new Map(recipes.map((r) => [r.id, r]));
+  for (const a of v.apps as { id: string }[]) {
+    const r = byId.get(a.id)!;
+    if (!isDeepStrictEqual(checkMdmEntry(a, r), a)) throw new Error(`apps: the entry of ${r.id} holds more than its check keeps`);
+  }
+  return v as unknown as MdmFile;
+}
+
+/** Checks dist/mdm.json against the recipes.json next to it: checkMdm, and the same head as that recipes.json. */
+export function checkMdmIn(dist: string): MdmFile {
+  const file = join(dist, MDM_FILE);
+  if (statSync(file).size > MAX_MDM_BYTES) throw new Error(`larger than ${MAX_MDM_BYTES} bytes`);
+  const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as MdmHead & { recipes: Recipe[] };
+  const doc = checkMdm(JSON.parse(readFileSync(file, "utf8")), recipes.recipes);
+  for (const k of ["catalog", "sequence", "generated_at", "expires_at"] as const) {
+    if (doc[k] !== recipes[k]) throw new Error(`${k} differs from recipes.json`);
+  }
+  return doc;
 }
 
 /** Reads mdm/<id>.json: undefined when there is none, an error when it cannot be read as JSON. */
@@ -778,38 +835,20 @@ function loadRecipes(): Recipe[] {
 }
 
 function main(): void {
-  const [cmd, ...argv] = process.argv.slice(2);
-  const opt = (name: string, dflt: string) => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1]! : dflt;
-  };
+  const [cmd] = process.argv.slice(2);
   const recipes = loadRecipes();
   const dir = join(ROOT, "mdm");
   if (cmd === "check") {
     const stray = existsSync(dir) ? readdirSync(dir).filter((f) => !recipes.some((r) => `${r.id}.json` === f)) : [];
     const problems: string[] = stray.map((f) => `mdm/${f}: no recipe has this id`);
-    const file = assemble({ catalog: "oar", sequence: 1, generated_at: "1970-01-01T00:00:00Z" }, recipes, (id) => readEntry(dir, id), (m) => problems.push(m));
+    const file = assemble({ catalog: "oar", sequence: 1, generated_at: "1970-01-01T00:00:00Z", expires_at: "1970-01-01T00:00:00Z" }, recipes, (id) => readEntry(dir, id), (m) => problems.push(m));
     const count = (s: string) => file.apps.filter((a) => a.status === s).length;
     console.log(`${file.apps.length} apps: ${count("analysed")} analysed, ${count("pending")} pending, ${count("failed")} failed`);
     // A warning, never a failure: these facts are optional help and never hold anything back.
     for (const p of problems) console.log(`::warning::${p}`);
     return;
   }
-  if (cmd === "assemble") {
-    const dist = resolve(opt("--dist", join(ROOT, "dist")));
-    // The same sequence and time as the recipes.json of this build, when there is one.
-    let head = { catalog: "oar", sequence: Math.floor(Date.now() / 1000), generated_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") };
-    try {
-      const rj = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8"));
-      head = { catalog: rj.catalog, sequence: rj.sequence, generated_at: rj.generated_at };
-    } catch {}
-    const file = assemble(head, recipes, (id) => readEntry(dir, id), (m) => console.log(`::warning::${m}`));
-    mkdirSync(dist, { recursive: true });
-    writeFileSync(join(dist, MDM_FILE), JSON.stringify(file, null, 2) + "\n");
-    console.log(`dist/${MDM_FILE}: ${file.apps.length} apps`);
-    return;
-  }
-  console.error("usage: node tools/mdm.ts check | assemble [--dist dist]");
+  console.error("usage: node tools/mdm.ts check   (dist/mdm.json is written by tools/build.ts)");
   process.exitCode = 2;
 }
 

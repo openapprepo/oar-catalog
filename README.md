@@ -26,6 +26,7 @@ From the recipes CI builds signed files with the icons next to them:
 - `recipes.json`: the full recipes, for anything that installs, updates or removes apps.
 - `catalog.json`: the display data per app (name, vendor, bundle ID, Team ID, category, icon), for showing a list of apps.
 - `versions.json`: the version list described above.
+- `mdm.json`: per app what an administrator needs to allow it through MDM profiles (see [MDM facts](#mdm-facts)).
 
 ## What a recipe looks like
 
@@ -145,16 +146,16 @@ install:
 - **Check what the rule picks before you propose a recipe:** the recipe check downloads the link it finds and reports the app's version, but it has nothing to compare that with. A `*` also takes `-`, so a pattern can fit an older release, a beta or a build for another processor. Look at the reported version yourself.
 - **What the rules cover:** tried on the pages of 56 Installomator labels that build the link from a scraped version, with the `version` text guessed from the file name, they gave a link that exists for 16 (8 named on the page, 8 through the version). A person who picks the `version` text gets further; a page that only shows the version after running JavaScript, or a link with two different numbers in it, is out of reach.
 
-## MDM facts (work in progress)
+## MDM facts
 
 Administrators who deploy apps through an MDM need, per app, what to allow in configuration profiles: the app's designated requirement, the privacy permissions it may ask for, its system and kernel extensions, its background items and whether it posts notifications. `mdm/<id>.json` holds those facts for one recipe. They are optional help: they never hold back a recipe or a release, and they say what an app may need at most, never what an organisation should grant.
 
 - **Read from the signed app, never run.** `node tools/verify.ts --mdm <dir> <id>...` downloads and checks each app like the recipe check, then reads it with `codesign`, `plutil` and `otool` (`tools/mdm.ts`). For a pkg recipe it reads the whole expanded payload too. With `--install` the launchd jobs the install added are included. Facts are only read from an app that passed every check.
-- **Every recipe is listed.** `node tools/mdm.ts assemble` writes `mdm.json` with one entry per recipe: `analysed` (every field present, empty lists where nothing applies), `pending` (not looked at yet) or `failed` (with a fixed reason). A missing or broken `mdm/<id>.json` makes its app `pending` or `failed`, never a failed build. `node tools/mdm.ts check` reports what is pending.
+- **Every recipe is listed.** `npm run build` writes `mdm.json` (`oar.mdm.v1`) with one entry per recipe, in order of id: `analysed` (every field present, empty lists where nothing applies), `pending` (not looked at yet) or `failed` (with a fixed reason). A missing or broken `mdm/<id>.json` makes its app `pending` or `failed`, never a failed build. `node tools/mdm.ts check` reports what is pending.
 - **Designated requirements are checked.** Only the shape Apple's tools make for a Developer ID app is accepted, for the recipe's own bundle ID and Team ID. When a vendor's own requirement is weaker (for example without a Team ID), the entry carries the standard Developer ID requirement instead, marked `"requirement_from": "catalog"`, and only after the app was checked to satisfy it.
 - **Background items show everything found.** Each item has its label, bundle ID, program and the Team ID that signed the program, and says where it was found: in the app, in the package, after the install, or only in the recipe's `uninstall.launchd`. An administrator can then choose how broad a rule to make.
 - **New recipes bring their own.** A drafted recipe (an app request or a bulk shard) carries `mdm/<id>.json` from the same macOS run that checked it. The step that opens the pull request accepts it only when it passes the same check as the catalog, and writes it again from the checked entry; otherwise it is left out and the app stays `pending`. A recipe added by hand, or an app whose facts are out of date, gets them from the next bulk run. The fast check on every pull request runs `node tools/mdm.ts check` as a report only.
-- **Not published yet.** `mdm.json` is not part of the signed release yet.
+- **Published and signed next to `recipes.json`.** `mdm.json` has the same `catalog`, `sequence`, `generated_at` and `expires_at` as the `recipes.json` of its build, is signed with the same key and is an asset of the same catalog release. It is only signed after `tools/mdm.ts` (`checkMdmIn`) has checked it against that `recipes.json`: exactly one entry per recipe, each exactly as `checkMdmEntry` returns it, so nothing unchecked rides along. A change in `mdm/` alone therefore makes a new catalog release, like a change to a recipe. The file holds facts, never a profile: what to grant stays the administrator's choice.
 
 ## Adding an app
 
@@ -213,11 +214,12 @@ npm ci && npm test && npm run build
 | --- | --- | --- | --- |
 | `catalog.json` | `oar.catalog.v1` | Per app the display data: name, vendor, bundle ID, Team ID, category, icon and the Installomator label (`labels` is empty when the recipe names none) | Anything that shows a list of apps |
 | `recipes.json` | `oar.recipes.v1` | The full recipes, exactly as checked: also where to download an app and how to install and remove it | A tool on a Mac that installs, updates or removes apps |
+| `mdm.json` | `oar.mdm.v1` | Per recipe the [MDM facts](#mdm-facts): designated requirement, privacy permissions, system and kernel extensions, background items, notifications; `pending` or `failed` where there are none yet | Anything that helps an administrator allow apps through MDM profiles |
 | `icons/` | | A 512 and a 128 pixel AVIF per app; their path, SHA-256 and size are in `catalog.json` (see [Icons](#icons)) | Anything that shows the apps |
 
-Both files carry the same `catalog` name, `sequence` (never goes down), `generated_at` and `expires_at` (14 days after the build). `versions.json` has the sequence of its own build, which is the same or higher: it is renewed more often than the other two. `recipes.json` is a separate file, signed on its own, because a reader of `oar.catalog.v1` refuses unknown fields.
+The three files carry the same `catalog` name, `sequence` (never goes down), `generated_at` and `expires_at` (14 days after the build). `versions.json` has the sequence of its own build, which is the same or higher: it is renewed more often than the others. `recipes.json` and `mdm.json` are separate files, each signed on its own, because a reader of `oar.catalog.v1` refuses unknown fields and a reader that only installs apps does not need the MDM facts.
 
-**Size.** Every Mac fetches the whole `recipes.json` again after each change, so it is kept small on purpose: the build fails above 10 MB and `versions.json` is not written above 2 MB. Readers can rely on these limits and refuse anything larger.
+**Size.** Every Mac fetches the whole `recipes.json` again after each change, so it is kept small on purpose: the build fails when `recipes.json` or `mdm.json` would be above 10 MB, and `versions.json` is not written above 2 MB. Readers can rely on these limits and refuse anything larger.
 
 ### Icons
 
@@ -253,11 +255,11 @@ npm run build && node tools/versions.ts assemble
 
 ### Signing
 
-The catalog has its own key (ECDSA P-256 + ML-DSA-65). Signing writes a detached signature next to each file (`catalog.json.sig`, `recipes.json.sig` and, when `versions.json` is there, `versions.json.sig`; `oar.signature.v1`, one signature per algorithm and both required) and copies the public `catalog-keys.json` into `dist/`. A `versions.json` that does not pass `checkVersions` for the `recipes.json` next to it is refused, and then nothing is signed. For now all three are signed with the same key; when the key moves to Google Cloud KMS, `versions.json` gets a key of its own, so that the scheduled job that renews it cannot sign recipes.
+The catalog has its own key (ECDSA P-256 + ML-DSA-65). Signing writes a detached signature next to each file (`catalog.json.sig`, `recipes.json.sig`, `mdm.json.sig` and, when `versions.json` is there, `versions.json.sig`; `oar.signature.v1`, one signature per algorithm and both required) and copies the public `catalog-keys.json` into `dist/`. An `mdm.json` that does not pass `checkMdmIn`, or a `versions.json` that does not pass `checkVersions`, for the `recipes.json` next to it is refused, and then nothing is signed. For now all four are signed with the same key; when the key moves to Google Cloud KMS, `versions.json` gets a key of its own, so that the scheduled job that renews it cannot sign recipes.
 
 **Signing is automatic.** The workflow [`publish.yml`](.github/workflows/publish.yml) builds, signs and checks the catalog on every merge to `main`, and every 6 hours to renew `versions.json`.
 
-**`recipes.json` is only published when it says something new.** Every Mac fetches the whole `recipes.json` again whenever the published file changes. A build that differs from the published one only in its sequence and dates is therefore not published: the published `catalog.json` and `recipes.json` stay, with their signatures, and only `versions.json` is renewed. They are published again when a recipe or icon changed, when the keys changed, or when less than 7 of their 14 days are left. So a Mac fetches the catalog when something changed and otherwise about once a week, not four times a day. On a pull request it builds, signs and checks, but does not publish, and no vendor downloads are opened.
+**`recipes.json` is only published when it says something new.** Every Mac fetches the whole `recipes.json` again whenever the published file changes. A build that differs from the published one only in its sequence and dates is therefore not published: the published `catalog.json`, `recipes.json` and `mdm.json` stay, with their signatures, and only `versions.json` is renewed. They are published again when a recipe, an icon or the MDM facts changed, when the keys changed, or when less than 7 of their 14 days are left. So a Mac fetches the catalog when something changed and otherwise about once a week, not four times a day. On a pull request it builds, signs and checks, but does not publish, and no vendor downloads are opened.
 
 **The key is a temporary development key.** Its public half is [`keys/catalog-keys.json`](keys/catalog-keys.json); its private half is kept as a CI secret (`CATALOG_DEV_KEY`) of the environment `catalog-signing`, which only `main` can use. That is not the final protection: whoever can change `main` can sign a catalog. The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a build machine. See [`keys/README.md`](keys/README.md).
 
@@ -267,7 +269,7 @@ After signing, CI checks the result the way a reader does, against the public ke
 npm run check-signature
 ```
 
-It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly one ECDSA P-256 and one ML-DSA-65 signature, whose key IDs are not in `keys/catalog-keys.json`, or whose signatures are not valid over the exact bytes of the file. When `versions.json` or its `.sig` is there it is checked the same way, and its content must pass `checkVersions`. To check another directory or other keys: `node tools/check-signature.ts <dist-dir> <keys-file>`.
+It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly one ECDSA P-256 and one ML-DSA-65 signature, whose key IDs are not in `keys/catalog-keys.json`, or whose signatures are not valid over the exact bytes of the file. The content of `mdm.json` must pass `checkMdmIn`. When `versions.json` or its `.sig` is there it is checked the same way, and its content must pass `checkVersions`. To check another directory or other keys: `node tools/check-signature.ts <dist-dir> <keys-file>`.
 
 ### Where the catalog is published
 
@@ -275,7 +277,7 @@ It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly o
 
 The signed files go to two places, each chosen for how often its files change and how they are read.
 
-**A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe or an icon changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). Its tag is `catalog-<sequence>`. Releases in this repository are immutable: a release is created as a draft, gets its assets, and is only then published, after which its assets and tag can no longer change. A release can still be deleted, but its tag is never used again. A catalog is never withdrawn by deleting its release: a reader refuses a sequence lower than the one it already has, so a mistake is corrected by publishing a new catalog with a higher sequence. So the list of releases is the history of the catalog. Readers use the latest release through a fixed URL:
+**A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, `mdm.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe, an icon or the MDM facts changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). Its tag is `catalog-<sequence>`. Releases in this repository are immutable: a release is created as a draft, gets its assets, and is only then published, after which its assets and tag can no longer change. A release can still be deleted, but its tag is never used again. A catalog is never withdrawn by deleting its release: a reader refuses a sequence lower than the one it already has, so a mistake is corrected by publishing a new catalog with a higher sequence. So the list of releases is the history of the catalog. Readers use the latest release through a fixed URL:
 
 | What | URL |
 | --- | --- |
@@ -283,6 +285,8 @@ The signed files go to two places, each chosen for how often its files change an
 | Their signature | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json.sig` |
 | App list | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json` |
 | Its signature | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json.sig` |
+| MDM facts | `https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json` |
+| Their signature | `https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json.sig` |
 | Public keys, for convenience | `https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog-keys.json` |
 
 These URLs redirect twice: first to the same file under the release's own tag (`releases/download/<tag>/<file>`), then to a signed, short-lived URL on `release-assets.githubusercontent.com`. A reader must follow redirects, over HTTPS only and to these two hosts only. A conditional GET (`If-None-Match` with the `ETag` it got last time) passes through the redirects and is answered with `304 Not Modified` when nothing changed. Only catalog releases are ever marked latest; any other release in this repository is made with "latest" turned off.
@@ -314,6 +318,7 @@ Any program may read the published files. This is how to check them, in any lang
 | --- | --- | --- |
 | `catalog.json` | the latest catalog release | the catalog key |
 | `recipes.json` | the latest catalog release | the catalog key |
+| `mdm.json` | the latest catalog release | the catalog key |
 | `versions.json` | `cdn.openapprepo.com` | the catalog key, for now (see [below](#when-the-keys-change)) |
 | `icons-manifest.json` | each `icons-YYYYMMDD` release | the catalog key |
 
@@ -346,17 +351,18 @@ One valid signature is not enough: the pair is what keeps a file trustworthy whe
 
 **Then the content.** A valid signature says the file is one this project published, not that it is the newest one or the kind you expect:
 
-- `schema` is the one you expect (`oar.catalog.v1`, `oar.recipes.v1`, `oar.versions.v1` or `oar.icons-manifest.v1`), so a validly signed file of one kind is never taken for another.
+- `schema` is the one you expect (`oar.catalog.v1`, `oar.recipes.v1`, `oar.mdm.v1`, `oar.versions.v1` or `oar.icons-manifest.v1`), so a validly signed file of one kind is never taken for another.
 - `catalog` is `oar`.
-- `catalog.json`, `recipes.json` and `versions.json`: `sequence` is not lower than that of the last file of the same kind you accepted. `catalog.json` and `recipes.json` share a sequence; `versions.json` has its own, which is the same or higher.
-- `catalog.json` and `recipes.json`: `expires_at` has not passed.
+- `catalog.json`, `recipes.json`, `mdm.json` and `versions.json`: `sequence` is not lower than that of the last file of the same kind you accepted. `catalog.json`, `recipes.json` and `mdm.json` share a sequence; `versions.json` has its own, which is the same or higher.
+- `catalog.json`, `recipes.json` and `mdm.json`: `expires_at` has not passed.
+- `mdm.json`: use an entry only for an `id` that the `recipes.json` you trust lists, and only when its `code` names that recipe's bundle ID and Team ID.
 - `versions.json` has no expiry. Use an entry only for an `id` and a link that the `recipes.json` you trust allows, and only when your own HEAD request of its `download` shows the same size and Last-Modified.
-- Refuse a `recipes.json` above 10 MB and a `versions.json` above 2 MB before you check anything else.
+- Refuse a `recipes.json` or `mdm.json` above 10 MB and a `versions.json` above 2 MB before you check anything else.
 
 **Try it with OpenSSL.** OpenSSL 3.5 or later knows ML-DSA (the LibreSSL that comes with macOS does not). In an empty directory, fetch the files and the public keys:
 
 ```bash
-curl -fsSL -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json.sig -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json.sig -O https://cdn.openapprepo.com/versions.json -O https://cdn.openapprepo.com/versions.json.sig -O https://raw.githubusercontent.com/openapprepo/oar-catalog/main/keys/catalog-keys.json
+curl -fsSL -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/catalog.json.sig -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json.sig -O https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json -O https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json.sig -O https://cdn.openapprepo.com/versions.json -O https://cdn.openapprepo.com/versions.json.sig -O https://raw.githubusercontent.com/openapprepo/oar-catalog/main/keys/catalog-keys.json
 ```
 
 ```bash
@@ -364,7 +370,7 @@ jq -r '.keys[] | select(.alg == "ecdsa-p256-sha256") | .public_key_pem' catalog-
 ```
 
 ```bash
-for f in catalog.json recipes.json versions.json; do
+for f in catalog.json recipes.json mdm.json versions.json; do
   jq -r '.signatures[] | select(.alg == "ecdsa-p256-sha256") | .sig' "$f.sig" | base64 -d > "$f.ec.sig"
   jq -r '.signatures[] | select(.alg == "ml-dsa-65") | .sig' "$f.sig" | base64 -d > "$f.mldsa.sig"
   openssl dgst -sha256 -verify ec.pem -signature "$f.ec.sig" "$f" &&
@@ -375,17 +381,17 @@ done
 
 Each file should give `Verified OK` and `Signature Verified Successfully`. This only checks the two signatures, not the key IDs, the envelope or the content as above. A keys file fetched from `main` is fine for a try, not for a program.
 
-**Or with this repository's own check.** Put `catalog.json`, `recipes.json`, `versions.json` and their `.sig` files in one directory and run, in a clone after `npm ci`:
+**Or with this repository's own check.** Put `catalog.json`, `recipes.json`, `mdm.json`, `versions.json` and their `.sig` files in one directory and run, in a clone after `npm ci`:
 
 ```bash
 node tools/check-signature.ts <that-directory> keys/catalog-keys.json
 ```
 
-It does the full signature check of each file, as CI does before publishing, and checks the content of `versions.json` against the `recipes.json` next to it. It does not check the sequence or the expiry, because it does not know what you accepted before. `node tools/icon-release.ts verify <dir>` does the same for a downloaded icon release.
+It does the full signature check of each file, as CI does before publishing, and checks the content of `mdm.json` and `versions.json` against the `recipes.json` next to it. It does not check the sequence or the expiry, because it does not know what you accepted before. `node tools/icon-release.ts verify <dir>` does the same for a downloaded icon release.
 
 #### When the keys change
 
-The key is a development key now and will move to Google Cloud KMS (see [`keys/README.md`](keys/README.md)). Then `keys/catalog-keys.json` gets new public keys, and `versions.json` gets a key of its own, so its signature will name another `kid` than that of `catalog.json` and `recipes.json`. A program with the keys built in needs the new ones before files signed with them are published; one that meets a `kid` it does not know must refuse the file and keep its last good copy. Watch this repository for that change.
+The key is a development key now and will move to Google Cloud KMS (see [`keys/README.md`](keys/README.md)). Then `keys/catalog-keys.json` gets new public keys, and `versions.json` gets a key of its own, so its signature will name another `kid` than that of `catalog.json`, `recipes.json` and `mdm.json`. A program with the keys built in needs the new ones before files signed with them are published; one that meets a `kid` it does not know must refuse the file and keep its last good copy. Watch this repository for that change.
 
 ### Signing by hand
 
@@ -409,7 +415,7 @@ OpenAppRepo is an open-source project. The recipes in this repository are writte
 
 **What the signature means.** The published catalog is signed with the catalog key (ECDSA P-256 and ML-DSA-65, both required). The signature is a basic security measure against a catalog that was modified or injected on the way: a reader that checks it refuses a catalog whose bytes changed, one that is older than the last one it accepted (the sequence never goes down) and one that has expired. The signature proves that the catalog is what this project published. It does not prove that every recipe, or every app a recipe points to, is safe.
 
-**What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json` or `recipes.json`, and the size and hash of each icon against `catalog.json` before decoding it; otherwise it keeps the last good catalog. A `versions.json` entry should only be used when the reader's own HEAD request of the download shows the same size and Last-Modified. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
+**What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json`, `recipes.json` or `mdm.json`, and the size and hash of each icon against `catalog.json` before decoding it; otherwise it keeps the last good catalog. A `versions.json` entry should only be used when the reader's own HEAD request of the download shows the same size and Last-Modified. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
 
 **How a change gets in.** Every recipe change goes through a pull request that a maintainer reviews; contributors cannot publish. After a reviewed merge, CI signs and publishes the catalog automatically (built). For now it signs with a temporary development key that is kept as a CI secret of this repository. That is not the final protection: whoever can run a workflow here with that secret can sign. Moving the key to Google Cloud KMS is decided but not built.
 
