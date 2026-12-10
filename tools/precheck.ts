@@ -23,7 +23,7 @@ type Json = Record<string, unknown>;
 /** Limits that keep anyone from using up the macOS minutes; above them a maintainer decides. */
 export const LIMITS = { perAuthorPerDay: 3, autoPerDay: 20 };
 const MIN_SIZE = 100 * 1024;
-const MAX_SIZE = 2 * 1024 * 1024 * 1024;
+const MAX_SIZE = 4 * 1024 * 1024 * 1024;
 
 export interface AppRequest {
   name: string;
@@ -172,7 +172,7 @@ export async function precheck(body: string, ctx: Context): Promise<Decision> {
     if (!p.ok) hard.push(`download answers HTTP ${p.status}`);
     else if (!p.finalUrl.startsWith("https://")) hard.push("download redirects to a non-https address");
     else if (p.contentType.startsWith("text/html")) hard.push("the download URL serves a web page, not an installer; use the direct link to the dmg, pkg or zip");
-    else if (p.size !== null && (p.size < MIN_SIZE || p.size > MAX_SIZE)) hard.push(`download size ${p.size} bytes is not plausible for an app (100 KB to 2 GB)`);
+    else if (p.size !== null && (p.size < MIN_SIZE || p.size > MAX_SIZE)) hard.push(`download size ${p.size} bytes is not plausible for an app (100 KB to 4 GB)`);
     else passed.push(`download reachable${p.format ? ` (${p.format})` : ""}${p.size ? `, ${Math.round(p.size / 1024 / 1024)} MB` : ""}, served from ${new URL(p.finalUrl).hostname}`);
   }
 

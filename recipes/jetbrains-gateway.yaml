@@ -1,0 +1,40 @@
+id: jetbrains-gateway
+name: JetBrains Gateway
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.gateway
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/remote-development/gateway/
+description: Launcher that connects a local thin client to a JetBrains IDE backend on a remote machine over SSH or in a cloud dev environment.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=GW&latest=true&type=release
+    version: GW[0].version
+    download: GW[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.gateway
+  self_updates: true
+  app: JetBrains Gateway.app
+uninstall:
+  quit:
+    - com.jetbrains.gateway
+  remove:
+    - /Applications/JetBrains Gateway.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/JetBrainsGateway2026.1
+    - ~/Library/Application Support/JetBrains/JetBrainsGateway2026.2
+    - ~/Library/Application Support/JetBrains/JetBrainsGateway2026.3
+    - ~/Library/Caches/JetBrains/JetBrainsGateway2026.1
+    - ~/Library/Caches/JetBrains/JetBrainsGateway2026.2
+    - ~/Library/Caches/JetBrains/JetBrainsGateway2026.3
+    - ~/Library/Logs/JetBrains/JetBrainsGateway2026.1
+    - ~/Library/Logs/JetBrains/JetBrainsGateway2026.2
+    - ~/Library/Logs/JetBrains/JetBrainsGateway2026.3
+    - ~/Library/Preferences/com.jetbrains.gateway.plist
+    - ~/Library/Saved Application State/com.jetbrains.gateway.savedState
+aliases: []
+sources:
+  installomator: jetbrainsgateway
+  homebrew: jetbrains-gateway

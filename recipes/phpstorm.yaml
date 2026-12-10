@@ -1,0 +1,40 @@
+id: phpstorm
+name: PhpStorm
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.PhpStorm
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/phpstorm/
+description: JetBrains IDE for PHP development, with framework support for Laravel and Symfony plus JavaScript, database and Docker tooling.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=PS&latest=true&type=release
+    version: PS[0].version
+    download: PS[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.PhpStorm
+  self_updates: true
+  app: PhpStorm.app
+uninstall:
+  quit:
+    - com.jetbrains.PhpStorm
+  remove:
+    - /Applications/PhpStorm.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/PhpStorm2026.1
+    - ~/Library/Application Support/JetBrains/PhpStorm2026.2
+    - ~/Library/Application Support/JetBrains/PhpStorm2026.3
+    - ~/Library/Caches/JetBrains/PhpStorm2026.1
+    - ~/Library/Caches/JetBrains/PhpStorm2026.2
+    - ~/Library/Caches/JetBrains/PhpStorm2026.3
+    - ~/Library/Logs/JetBrains/PhpStorm2026.1
+    - ~/Library/Logs/JetBrains/PhpStorm2026.2
+    - ~/Library/Logs/JetBrains/PhpStorm2026.3
+    - ~/Library/Preferences/com.jetbrains.PhpStorm.plist
+    - ~/Library/Saved Application State/com.jetbrains.PhpStorm.savedState
+aliases: []
+sources:
+  installomator: jetbrainsphpstorm
+  homebrew: phpstorm

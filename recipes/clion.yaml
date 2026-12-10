@@ -1,0 +1,40 @@
+id: clion
+name: CLion
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.CLion
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/clion/
+description: JetBrains IDE for C and C++ with code analysis, debugging and testing, working across many compilers and build systems.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=CL&latest=true&type=release
+    version: CL[0].version
+    download: CL[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.CLion
+  self_updates: true
+  app: CLion.app
+uninstall:
+  quit:
+    - com.jetbrains.CLion
+  remove:
+    - /Applications/CLion.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/CLion2026.1
+    - ~/Library/Application Support/JetBrains/CLion2026.2
+    - ~/Library/Application Support/JetBrains/CLion2026.3
+    - ~/Library/Caches/JetBrains/CLion2026.1
+    - ~/Library/Caches/JetBrains/CLion2026.2
+    - ~/Library/Caches/JetBrains/CLion2026.3
+    - ~/Library/Logs/JetBrains/CLion2026.1
+    - ~/Library/Logs/JetBrains/CLion2026.2
+    - ~/Library/Logs/JetBrains/CLion2026.3
+    - ~/Library/Preferences/com.jetbrains.CLion.plist
+    - ~/Library/Saved Application State/com.jetbrains.CLion.savedState
+aliases: []
+sources:
+  installomator: jetbrainsclion
+  homebrew: clion

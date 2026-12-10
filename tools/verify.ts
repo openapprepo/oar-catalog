@@ -34,7 +34,8 @@ import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const MAX_DOWNLOAD = 2 * 1024 * 1024 * 1024;
+/** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
+const MAX_DOWNLOAD = 4 * 1024 * 1024 * 1024;
 
 export interface Result {
   id: string;
@@ -333,7 +334,7 @@ export async function download(url: string, to: string): Promise<{ sha256: strin
   let size = 0;
   const counted = Readable.fromWeb(res.body as import("node:stream/web").ReadableStream).map((chunk: Buffer) => {
     size += chunk.length;
-    if (size > MAX_DOWNLOAD) throw new Error("download larger than 2 GB");
+    if (size > MAX_DOWNLOAD) throw new Error("download larger than 4 GB");
     hash.update(chunk);
     hash512.update(chunk);
     return chunk;

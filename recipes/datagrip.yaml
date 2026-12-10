@@ -1,0 +1,40 @@
+id: datagrip
+name: DataGrip
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.datagrip
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/datagrip/
+description: JetBrains IDE for querying and editing SQL and NoSQL databases, with dialect-aware completion, data tables and query history.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=DG&latest=true&type=release
+    version: DG[0].version
+    download: DG[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.datagrip
+  self_updates: true
+  app: DataGrip.app
+uninstall:
+  quit:
+    - com.jetbrains.datagrip
+  remove:
+    - /Applications/DataGrip.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/DataGrip2026.1
+    - ~/Library/Application Support/JetBrains/DataGrip2026.2
+    - ~/Library/Application Support/JetBrains/DataGrip2026.3
+    - ~/Library/Caches/JetBrains/DataGrip2026.1
+    - ~/Library/Caches/JetBrains/DataGrip2026.2
+    - ~/Library/Caches/JetBrains/DataGrip2026.3
+    - ~/Library/Logs/JetBrains/DataGrip2026.1
+    - ~/Library/Logs/JetBrains/DataGrip2026.2
+    - ~/Library/Logs/JetBrains/DataGrip2026.3
+    - ~/Library/Preferences/com.jetbrains.datagrip.plist
+    - ~/Library/Saved Application State/com.jetbrains.datagrip.savedState
+aliases: []
+sources:
+  installomator: jetbrainsdatagrip
+  homebrew: datagrip
