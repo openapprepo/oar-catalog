@@ -1,10 +1,47 @@
 {
   "schema": "oar.recipes.v1",
   "catalog": "oar",
-  "sequence": 1796736022,
-  "generated_at": "2026-12-08T13:20:22Z",
-  "expires_at": "2026-12-22T13:20:22Z",
+  "sequence": 1796861331,
+  "generated_at": "2026-12-10T00:08:51Z",
+  "expires_at": "2026-12-24T00:08:51Z",
   "recipes": [
+    {
+      "id": "1password-7",
+      "name": "1Password 7",
+      "vendor": "AgileBits Inc.",
+      "bundle_id": "com.agilebits.onepassword7",
+      "team_id": "2BUA8C4S2C",
+      "homepage": "https://1password.com/",
+      "description": "Older 1Password password manager for Mac that stores logins, cards and secure notes in encrypted vaults and fills them in browsers and apps.",
+      "category": "security",
+      "install": {
+        "format": "pkg",
+        "download": "https://app-updates.agilebits.com/download/OPM7",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "com.agilebits.onepassword7"
+        ],
+        "self_updates": true
+      },
+      "uninstall": {
+        "quit": [
+          "com.agilebits.onepassword7"
+        ],
+        "remove": [
+          "/Applications/1Password 7.app"
+        ],
+        "pkgutil": [
+          "com.agilebits.pkg.onepassword"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "1password7",
+        "homebrew": "1password@7"
+      }
+    },
     {
       "id": "1password",
       "name": "1Password",
@@ -61,6 +98,48 @@
       }
     },
     {
+      "id": "airstats",
+      "name": "AirStats",
+      "vendor": "Byren Cheema",
+      "bundle_id": "com.airstat.AirStats",
+      "team_id": "L77LA4GLFN",
+      "homepage": "https://airstats.app/",
+      "description": "Open-source menu bar monitor showing CPU, memory, GPU, network, disk, battery and temperature readings, with per-core detail and threshold alerts.",
+      "category": "utilities",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "github",
+          "repo": "byrencheema/airstats",
+          "asset": "AirStats.dmg"
+        },
+        "blocking": [
+          "com.airstat.AirStats"
+        ],
+        "self_updates": true,
+        "app": "AirStats.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.airstat.AirStats"
+        ],
+        "remove": [
+          "/Applications/AirStats.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/AirStats",
+          "~/Library/Caches/com.airstat.AirStats",
+          "~/Library/HTTPStorages/com.airstat.AirStats",
+          "~/Library/Preferences/com.airstat.AirStats.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "airstats",
+        "homebrew": "airstats"
+      }
+    },
+    {
       "id": "aldente",
       "name": "AlDente",
       "vendor": "AppHouseKitchen GmbH",
@@ -107,6 +186,50 @@
       "sources": {
         "installomator": "aldente",
         "homebrew": "aldente"
+      }
+    },
+    {
+      "id": "altserver",
+      "name": "AltServer",
+      "vendor": "Yvette Testut",
+      "bundle_id": "com.rileytestut.AltServer",
+      "team_id": "6XVY5G3U44",
+      "homepage": "https://altstore.io/",
+      "description": "Mac companion that installs and refreshes the AltStore sideloading store on an iPhone or iPad.",
+      "category": "utilities",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://altstore.io/altserver/sparkle-macos.xml"
+        },
+        "blocking": [
+          "com.rileytestut.AltServer"
+        ],
+        "self_updates": true,
+        "app": "AltServer.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.rileytestut.AltServer"
+        ],
+        "remove": [
+          "/Applications/AltServer.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Scripts/com.rileytestut.AltServer-LaunchAtLoginHelper",
+          "~/Library/Application Support/com.rileytestut.AltServer",
+          "~/Library/Caches/com.rileytestut.AltServer",
+          "~/Library/Containers/com.rileytestut.AltServer-LaunchAtLoginHelper",
+          "~/Library/Cookies/com.rileytestut.AltServer.binarycookies",
+          "~/Library/HTTPStorages/com.rileytestut.AltServer",
+          "~/Library/Preferences/com.rileytestut.AltServer.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "altserver",
+        "homebrew": "altserver"
       }
     },
     {
@@ -606,6 +729,53 @@
       "sources": {
         "installomator": "calibre",
         "homebrew": "calibre"
+      }
+    },
+    {
+      "id": "catoclient",
+      "name": "CatoClient",
+      "vendor": "Cato Networks Ltd",
+      "bundle_id": "com.catonetworks.mac.CatoClient",
+      "team_id": "CKGSB8CH43",
+      "homepage": "https://catonetworks.com/",
+      "description": "Cato Networks endpoint app that connects a Mac to the Cato SASE cloud for zero-trust access to company resources, with device posture checks.",
+      "category": "security",
+      "install": {
+        "format": "pkg",
+        "download": "https://clientdownload.catonetworks.com/public/clients/CatoClient.pkg",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "com.catonetworks.mac.CatoClient"
+        ]
+      },
+      "uninstall": {
+        "quit": [
+          "com.catonetworks.mac.CatoClient"
+        ],
+        "remove": [
+          "/Applications/CatoClient.app"
+        ],
+        "launchd": [
+          "com.catonetworks.mac.CatoClient.helper",
+          "com.catonetworks.mac.CoreService",
+          "com.catonetworks.mac.dem-app",
+          "com.catonetworks.mac.UserAgent"
+        ],
+        "pkgutil": [
+          "com.catonetworks.pkg.CatoClient"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/com.catonetworks.mac.CatoClient",
+          "~/Library/HTTPStorages/com.catonetworks.mac.CatoClient",
+          "~/Library/Preferences/com.catonetworks.mac.CatoClient.plist",
+          "~/Library/Saved Application State/com.catonetworks.mac.CatoClient.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "catoclient"
       }
     },
     {
@@ -1244,6 +1414,44 @@
       }
     },
     {
+      "id": "firefox-developer-edition",
+      "name": "Firefox Developer Edition",
+      "vendor": "Mozilla Corporation",
+      "bundle_id": "org.mozilla.firefoxdeveloperedition",
+      "team_id": "43AQ936H96",
+      "homepage": "https://www.mozilla.org/firefox/developer/",
+      "description": "Separate Firefox build for web developers with newer developer tools, its own profile, remote debugging switched on and tools for CSS grid, fonts and JavaScript debugging.",
+      "category": "browsers",
+      "install": {
+        "format": "dmg",
+        "download": "https://download.mozilla.org/?product=firefox-devedition-latest-ssl&os=osx&lang=en-US",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "org.mozilla.firefoxdeveloperedition"
+        ],
+        "self_updates": true,
+        "app": "Firefox Developer Edition.app"
+      },
+      "uninstall": {
+        "quit": [
+          "org.mozilla.firefoxdeveloperedition"
+        ],
+        "remove": [
+          "/Applications/Firefox Developer Edition.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/org.mozilla.firefoxdeveloperedition.plist"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "firefoxdeveloperedition",
+        "homebrew": "firefox@developer-edition"
+      }
+    },
+    {
       "id": "firefox",
       "name": "Firefox",
       "vendor": "Mozilla Corporation",
@@ -1287,6 +1495,50 @@
       "sources": {
         "installomator": "firefox",
         "homebrew": "firefox"
+      }
+    },
+    {
+      "id": "foxit-pdf-reader",
+      "name": "Foxit PDF Reader",
+      "vendor": "Foxit Corporation",
+      "bundle_id": "com.foxit-software.Foxit.PDF.Reader",
+      "team_id": "8GN47HTP75",
+      "homepage": "https://www.foxit.com/pdf-reader/",
+      "description": "Free PDF viewer for reading, searching and printing documents, adding comments and highlights, filling forms and signing.",
+      "category": "productivity",
+      "install": {
+        "format": "pkg",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "com.foxit-software.Foxit.PDF.Reader"
+        ],
+        "download": "https://cdn01.foxitsoftware.com/pub/foxit/reader/desktop/mac/2026.2.0/FoxitPDFReader20262.L10N.Setup.pkg"
+      },
+      "uninstall": {
+        "quit": [
+          "com.foxit-software.Foxit.PDF.Reader"
+        ],
+        "remove": [
+          "/Applications/Foxit PDF Reader.app"
+        ],
+        "launchd": [
+          "com.foxit.PDFReaderUpdateService"
+        ],
+        "pkgutil": [
+          "com.foxit.pkg.pdfreader"
+        ],
+        "remove_user_data": [
+          "~/Library/Caches/com.foxit-software.Foxit.PDF.Reader",
+          "~/Library/HTTPStorages/com.foxit-software.Foxit.PDF.Reader",
+          "~/Library/Preferences/com.foxit-software.Foxit.PDF.Reader.plist",
+          "~/Library/Saved Application State/com.foxit-software.Foxit.PDF.Reader.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "foxitpdfreader"
       }
     },
     {
@@ -2107,6 +2359,52 @@
       }
     },
     {
+      "id": "kaleidoscope",
+      "name": "Kaleidoscope",
+      "vendor": "Leitmotif GmbH",
+      "bundle_id": "app.kaleidoscope.v4",
+      "team_id": "4G35KLFD64",
+      "homepage": "https://kaleidoscope.app/",
+      "description": "Compares and merges text, images and folders side by side, with Git integration, file history and three-way conflict resolution.",
+      "category": "development",
+      "install": {
+        "format": "zip",
+        "version_from": {
+          "type": "sparkle",
+          "feed": "https://updates.kaleidoscope.app/v7/prod/appcast"
+        },
+        "blocking": [
+          "app.kaleidoscope.v4"
+        ],
+        "self_updates": true,
+        "app": "Kaleidoscope.app"
+      },
+      "uninstall": {
+        "quit": [
+          "app.kaleidoscope.v4"
+        ],
+        "remove": [
+          "/Applications/Kaleidoscope.app"
+        ],
+        "pkgutil": [
+          "app.kaleidoscope.uninstall_ksdiff"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/com.blackpixel.kaleidoscope",
+          "~/Library/Application Support/Kaleidoscope",
+          "~/Library/Caches/com.blackpixel.kaleidoscope",
+          "~/Library/Caches/com.plausiblelabs.crashreporter.data/com.blackpixel.kaleidoscope",
+          "~/Library/Preferences/com.blackpixel.kaleidoscope.plist",
+          "~/Library/Saved Application State/com.blackpixel.kaleidoscope.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "kaleidoscope",
+        "homebrew": "kaleidoscope"
+      }
+    },
+    {
       "id": "karabiner-elements",
       "name": "Karabiner-Elements",
       "vendor": "Fumihiko Takayama",
@@ -2520,6 +2818,48 @@
       "sources": {
         "installomator": "microsoftexcel",
         "homebrew": "microsoft-excel"
+      }
+    },
+    {
+      "id": "microsoft-powerpoint",
+      "name": "Microsoft PowerPoint",
+      "vendor": "Microsoft Corporation",
+      "bundle_id": "com.microsoft.Powerpoint",
+      "team_id": "UBF8T346G9",
+      "homepage": "https://www.microsoft.com/en-US/microsoft-365/powerpoint",
+      "description": "Presentation software for building slide decks with text, images, charts, video and animations, and presenting them with speaker notes.",
+      "category": "productivity",
+      "version_key": "CFBundleVersion",
+      "install": {
+        "format": "pkg",
+        "version_from": {
+          "type": "extract"
+        },
+        "blocking": [
+          "com.microsoft.autoupdate2"
+        ],
+        "self_updates": true,
+        "download": "https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_PowerPoint_16.115.26112915_Installer.pkg"
+      },
+      "uninstall": {
+        "quit": [
+          "com.microsoft.Powerpoint"
+        ],
+        "remove": [
+          "/Applications/Microsoft PowerPoint.app"
+        ],
+        "pkgutil": [
+          "com.microsoft.package.Microsoft_PowerPoint.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Preferences/com.microsoft.Powerpoint.plist",
+          "~/Library/Saved Application State/com.microsoft.Powerpoint.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "microsoftpowerpoint",
+        "homebrew": "microsoft-powerpoint"
       }
     },
     {
