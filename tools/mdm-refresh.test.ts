@@ -139,8 +139,15 @@ test("analysed facts are never replaced by worse ones", () => {
   assert.deepEqual(c.kept.map((k) => k.id), ["coteditor", "fork", "a-better-finder-rename-11"]);
   assert.match(c.kept[0]!.why, /install test did not finish/);
   assert.match(c.kept[1]!.why, /failed \(not-verified\)/);
-  assert.match(c.kept[2]!.why, /still serves the file/);
+  assert.match(c.kept[2]!.why, /same file says the same/);
   assert.deepEqual(c.unexpected, ["other.json"]);
+});
+
+test("the same file read again is committed only when its facts changed", () => {
+  const same = { source_sha256: E.cot.analysed!.source_sha256, version: E.cot.analysed!.version };
+  const moreItems = fresh(E.cot, { notifications: !E.cot.notifications }, same);
+  const c = collect(outDir({ "coteditor.json": moreItems }), ["coteditor"], recipes, read);
+  assert.deepEqual(c.changes, [{ id: "coteditor", from: "7.2.0", to: "7.2.0", changed: ["notifications"], first: false }]);
 });
 
 test("missing, linked or oversized files are kept as they were; advice from a person stays", () => {
@@ -167,5 +174,5 @@ test("the pull request names what changed and what was kept", () => {
   assert.match(body, /\| `fork` \| `2\.72\.0` → `2\.73\.0` \| none \|/);
   assert.match(body, /Look at the 1 app whose facts changed/);
   assert.match(body, /- `zed`: the analysis failed/);
-  assert.match(body, /mdm\/refresh/);
+  assert.match(body, /next weekly run plans nothing/);
 });

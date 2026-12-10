@@ -17,8 +17,8 @@
 //
 // Three steps, each its own job:
 //   plan     Linux, read-only token: the list above, at most MAX_APPS apps (the ones read longest ago first), in groups
-//            of 8. Nothing is planned while the branch of an earlier run (BRANCH) still exists: finish that pull request
-//            first.
+//            of 8. Nothing is planned while the pull request of an earlier run (branch BRANCH) is still open: finish
+//            that one first. A branch left behind without an open pull request is replaced by the next one.
 //   analyse  macOS, no token in its environment and no secrets: node tools/verify.ts --install --mdm per group, the
 //            same check and install test as for a new recipe. It opens and installs vendor files, so nothing of it is
 //            trusted.
@@ -39,7 +39,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 /** At most this many apps per run, 6 macOS jobs of 8: the rest waits a week, the longest waiting first. */
 export const MAX_APPS = 48;
 export const GROUP_SIZE = 8;
-/** The one branch of this job: while it exists, a next run plans nothing. */
+/** The one branch of this job: while a pull request from it is open, a next run plans nothing. */
 export const BRANCH = "mdm/refresh";
 /** How long plan may spend hashing downloads in all. */
 const HASH_BUDGET = 15 * 60_000;
@@ -268,8 +268,9 @@ export function collect(dir: string, ids: string[], recipes: Map<string, Recipe>
         keep("the install test did not finish, and the facts it found before would be lost");
         continue;
       }
-      if (old.analysed!.source_sha256 !== null && old.analysed!.source_sha256 === entry.analysed!.source_sha256) {
-        keep("the vendor still serves the file that was read before");
+      // The same file read again only counts when it says something new (after a change to inspect(), say).
+      if (old.analysed!.source_sha256 !== null && old.analysed!.source_sha256 === entry.analysed!.source_sha256 && FACTS.every((k) => isDeepStrictEqual(old[k], entry[k]))) {
+        keep("the same file says the same as before");
         continue;
       }
       // Advice is written by a person, never by inspect(): it stays.
@@ -319,7 +320,7 @@ export function prBody(c: Collected, runUrl: string): string {
   lines.push(
     "Merging this makes a new catalog release: `mdm.json` shares its sequence with `recipes.json`.",
     "",
-    `A pull request opened by a workflow does not start the other workflows. To run the checks, close and reopen it, or push to the branch. While the branch \`${BRANCH}\` exists, the next weekly run plans nothing; merge or close this pull request and delete the branch.`,
+    `A pull request opened by a workflow does not start the other workflows. To run the checks, close and reopen it, or push to the branch. While this pull request is open, the next weekly run plans nothing.`,
   );
   const body = lines.join("\n") + "\n";
   return body.length > PR_BODY_MAX ? body.slice(0, PR_BODY_MAX - 20) + "\n\n(cut short)\n" : body;
@@ -353,6 +354,12 @@ const github = (repo: string, token: string) => async (method: string, path: str
   return res.status === 204 ? null : ((await res.json().catch(() => null)) as any);
 };
 
+/** The URL of an open pull request from BRANCH, or null. */
+async function openPr(api: ReturnType<typeof github>, repo: string): Promise<string | null> {
+  const prs = (await api("GET", `/pulls?state=open&head=${encodeURIComponent(`${repo.split("/")[0]}:${BRANCH}`)}`)) as { html_url?: string }[];
+  return Array.isArray(prs) && prs[0] ? String(prs[0].html_url ?? "open") : null;
+}
+
 /** The signed versions.json as id → sha256, or null when it is missing or its signature does not check out. */
 async function signedVersions(file: string): Promise<Map<string, string> | null> {
   if (!file || !existsSync(file) || !existsSync(`${file}.sig`)) return null;
@@ -384,9 +391,10 @@ async function mainPlan(a: string[]): Promise<void> {
   if (repo) {
     const token = process.env.GITHUB_TOKEN;
     if (!token || !REPO_RE.test(repo)) throw new Error("--repo needs owner/name and GITHUB_TOKEN");
-    if ((await github(repo, token)("GET", `/git/ref/heads/${encodeURIComponent(BRANCH)}`, undefined, [404]))?.object?.sha) {
+    const open = await openPr(github(repo, token), repo);
+    if (open) {
       write({ todo: [], waiting: [], current: 0 });
-      summary(`## MDM facts\n\nThe branch \`${BRANCH}\` of an earlier run still exists: nothing is analysed until its pull request is merged or closed and the branch is deleted.`);
+      warnLine(`the MDM pull request of an earlier run is still open (${open}): nothing is analysed until it is merged or closed`);
       return;
     }
   }
@@ -432,7 +440,8 @@ async function mainOpenPr(a: string[]): Promise<void> {
     return;
   }
   const api = github(repo, token!);
-  if ((await api("GET", `/git/ref/heads/${encodeURIComponent(BRANCH)}`, undefined, [404]))?.object?.sha) throw new Error(`the branch ${BRANCH} already exists; merge or close its pull request and delete the branch`);
+  const open = await openPr(api, repo);
+  if (open) throw new Error(`the MDM pull request of an earlier run is still open: ${open}`);
   // One commit through the API: GitHub signs it, and nothing from the macOS run is checked out or run.
   const head = (await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string;
   const baseTree = (await api("GET", `/git/commits/${head}`)).tree.sha as string;
@@ -448,7 +457,9 @@ async function mainOpenPr(a: string[]): Promise<void> {
     tree: newTree.sha,
     parents: [head],
   });
-  await api("POST", "/git/refs", { ref: `refs/heads/${BRANCH}`, sha: commit.sha });
+  // A branch left by a merged or closed pull request, or by a run that stopped before opening one, is replaced.
+  if ((await api("GET", `/git/ref/heads/${encodeURIComponent(BRANCH)}`, undefined, [404]))?.object?.sha) await api("PATCH", `/git/refs/heads/${BRANCH}`, { sha: commit.sha, force: true });
+  else await api("POST", "/git/refs", { ref: `refs/heads/${BRANCH}`, sha: commit.sha });
   const pr = await api("POST", "/pulls", { title: `MDM facts: ${n} app${n === 1 ? "" : "s"} with a new version`, head: BRANCH, base, body, maintainer_can_modify: true });
   summary(`Pull request: ${pr.html_url}`);
 }

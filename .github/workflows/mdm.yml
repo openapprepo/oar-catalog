@@ -3,8 +3,9 @@
 #
 #   plan     Linux, read-only token: which apps have a new version or file, from the signed versions.json (extract,
 #            page) and the sources a Mac reads itself (every other recipe); a download is only hashed, never opened. At
-#            most 48 apps, in groups of 8. Plans nothing while the branch mdm/refresh of an earlier run exists.
-#   analyse  macOS, no token in its environment and no secrets: downloads, checks and installs each app with
+#            most 48 apps, in groups of 8. Plans nothing while the pull request of an earlier run is still open.
+#   analyse  macOS, a read-only token for the checkout only, none in the environment of the step that opens vendor
+#            files, and no secrets: downloads, checks and installs each app with
 #            tools/verify.ts --install --mdm, as for a new recipe. This is the only job that opens vendor files.
 #   open-pr  Linux, the only job that may write: the files from analyse are data; each goes through checkMdmEntry against
 #            the recipe on the default branch and is written again from the checked entry. One commit through the API.
@@ -32,8 +33,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    # Only from the default branch: what is committed is checked against the recipes a maintainer merged.
-    if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+    # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
+    # run always is; a run by hand is held to it here.
+    if: github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     # Room for the sources (one request each, 8 at a time) and 15 minutes of hashing.
     timeout-minutes: 40
