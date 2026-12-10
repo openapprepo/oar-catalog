@@ -1,0 +1,36 @@
+id: webstorm
+name: WebStorm
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.WebStorm
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/webstorm/
+description: JetBrains IDE for JavaScript and TypeScript projects, with debugging, testing, refactoring, version control and AI agent support.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=WS&latest=true&type=release
+    version: WS[0].version
+    download: WS[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.WebStorm
+  self_updates: true
+  app: WebStorm.app
+uninstall:
+  quit:
+    - com.jetbrains.WebStorm
+  remove:
+    - /Applications/WebStorm.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/WebStorm2026.3
+    - ~/Library/Caches/JetBrains/WebStorm2026.3
+    - ~/Library/Logs/JetBrains/WebStorm2026.3
+    - ~/Library/Preferences/com.jetbrains.WebStorm.plist
+    - ~/Library/Preferences/WebStorm2026.3
+    - ~/Library/Preferences/webstorm.plist
+    - ~/Library/Saved Application State/com.jetbrains.WebStorm.savedState
+aliases: []
+sources:
+  installomator: jetbrainswebstorm
+  homebrew: webstorm

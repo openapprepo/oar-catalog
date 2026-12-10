@@ -1,0 +1,36 @@
+id: goland
+name: GoLand
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.goland
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/go/
+description: JetBrains IDE for Go, with code analysis, refactoring, debugging, testing and profiling tools.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=GO&latest=true&type=release
+    version: GO[0].version
+    download: GO[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.goland
+  self_updates: true
+  app: GoLand.app
+uninstall:
+  quit:
+    - com.jetbrains.goland
+  remove:
+    - /Applications/GoLand.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/GoLand
+    - ~/Library/Application Support/JetBrains/GoLand2026.3
+    - ~/Library/Caches/JetBrains/GoLand2026.3
+    - ~/Library/Logs/JetBrains/GoLand2026.3
+    - ~/Library/Preferences/com.jetbrains.goland.plist
+    - ~/Library/Preferences/GoLand2026.3
+    - ~/Library/Saved Application State/com.jetbrains.goland.SavedState
+aliases: []
+sources:
+  installomator: jetbrainsgoland
+  homebrew: goland

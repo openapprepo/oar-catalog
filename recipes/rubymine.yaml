@@ -1,0 +1,34 @@
+id: rubymine
+name: RubyMine
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.rubymine
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/ruby/
+description: JetBrains IDE for Ruby and Rails projects with code completion, a debugger, test runners, database tools and version control.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://data.services.jetbrains.com/products/releases?code=RM&latest=true&type=release
+    version: RM[0].version
+    download: RM[0].downloads.macM1.link
+  blocking:
+    - com.jetbrains.rubymine
+  self_updates: true
+  app: RubyMine.app
+uninstall:
+  quit:
+    - com.jetbrains.rubymine
+  remove:
+    - /Applications/RubyMine.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/RubyMine2026.3
+    - ~/Library/Caches/JetBrains/RubyMine2026.3
+    - ~/Library/Logs/JetBrains/RubyMine2026.3
+    - ~/Library/Preferences/com.jetbrains.rubymine.plist
+    - ~/Library/Preferences/RubyMine2026.3
+aliases: []
+sources:
+  installomator: jetbrainsrubymine
+  homebrew: rubymine
