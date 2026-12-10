@@ -1,9 +1,9 @@
 {
   "schema": "oar.recipes.v1",
   "catalog": "oar",
-  "sequence": 1796885206,
-  "generated_at": "2026-12-10T06:46:46Z",
-  "expires_at": "2026-12-24T06:46:46Z",
+  "sequence": 1796893411,
+  "generated_at": "2026-12-10T09:03:31Z",
+  "expires_at": "2026-12-24T09:03:31Z",
   "recipes": [
     {
       "id": "1password-7",
@@ -2797,6 +2797,56 @@
       }
     },
     {
+      "id": "clion",
+      "name": "CLion",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.CLion",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/clion/",
+      "description": "JetBrains IDE for C and C++ with code analysis, debugging and testing, working across many compilers and build systems.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=CL&latest=true&type=release",
+          "version": "CL[0].version",
+          "download": "CL[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.CLion"
+        ],
+        "self_updates": true,
+        "app": "CLion.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.CLion"
+        ],
+        "remove": [
+          "/Applications/CLion.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/CLion2026.1",
+          "~/Library/Application Support/JetBrains/CLion2026.2",
+          "~/Library/Application Support/JetBrains/CLion2026.3",
+          "~/Library/Caches/JetBrains/CLion2026.1",
+          "~/Library/Caches/JetBrains/CLion2026.2",
+          "~/Library/Caches/JetBrains/CLion2026.3",
+          "~/Library/Logs/JetBrains/CLion2026.1",
+          "~/Library/Logs/JetBrains/CLion2026.2",
+          "~/Library/Logs/JetBrains/CLion2026.3",
+          "~/Library/Preferences/com.jetbrains.CLion.plist",
+          "~/Library/Saved Application State/com.jetbrains.CLion.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsclion",
+        "homebrew": "clion"
+      }
+    },
+    {
       "id": "clipy",
       "name": "Clipy",
       "vendor": "Shunsuke Furubayashi",
@@ -3575,6 +3625,56 @@
       "sources": {
         "installomator": "daruma",
         "homebrew": "daruma"
+      }
+    },
+    {
+      "id": "datagrip",
+      "name": "DataGrip",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.datagrip",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/datagrip/",
+      "description": "JetBrains IDE for querying and editing SQL and NoSQL databases, with dialect-aware completion, data tables and query history.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=DG&latest=true&type=release",
+          "version": "DG[0].version",
+          "download": "DG[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.datagrip"
+        ],
+        "self_updates": true,
+        "app": "DataGrip.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.datagrip"
+        ],
+        "remove": [
+          "/Applications/DataGrip.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/DataGrip2026.1",
+          "~/Library/Application Support/JetBrains/DataGrip2026.2",
+          "~/Library/Application Support/JetBrains/DataGrip2026.3",
+          "~/Library/Caches/JetBrains/DataGrip2026.1",
+          "~/Library/Caches/JetBrains/DataGrip2026.2",
+          "~/Library/Caches/JetBrains/DataGrip2026.3",
+          "~/Library/Logs/JetBrains/DataGrip2026.1",
+          "~/Library/Logs/JetBrains/DataGrip2026.2",
+          "~/Library/Logs/JetBrains/DataGrip2026.3",
+          "~/Library/Preferences/com.jetbrains.datagrip.plist",
+          "~/Library/Saved Application State/com.jetbrains.datagrip.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsdatagrip",
+        "homebrew": "datagrip"
       }
     },
     {
@@ -6456,6 +6556,58 @@
       }
     },
     {
+      "id": "goland",
+      "name": "GoLand",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.goland",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/go/",
+      "description": "JetBrains IDE for Go, with code analysis, refactoring, debugging, testing and profiling tools.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=GO&latest=true&type=release",
+          "version": "GO[0].version",
+          "download": "GO[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.goland"
+        ],
+        "self_updates": true,
+        "app": "GoLand.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.goland"
+        ],
+        "remove": [
+          "/Applications/GoLand.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/GoLand2026.1",
+          "~/Library/Application Support/JetBrains/GoLand2026.2",
+          "~/Library/Application Support/JetBrains/GoLand2026.3",
+          "~/Library/Caches/JetBrains/GoLand2026.1",
+          "~/Library/Caches/JetBrains/GoLand2026.2",
+          "~/Library/Caches/JetBrains/GoLand2026.3",
+          "~/Library/Logs/JetBrains/GoLand2026.1",
+          "~/Library/Logs/JetBrains/GoLand2026.2",
+          "~/Library/Logs/JetBrains/GoLand2026.3",
+          "~/Library/Application Support/JetBrains/GoLand",
+          "~/Library/Preferences/com.jetbrains.goland.plist",
+          "~/Library/Preferences/GoLand2026.3",
+          "~/Library/Saved Application State/com.jetbrains.goland.SavedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsgoland",
+        "homebrew": "goland"
+      }
+    },
+    {
       "id": "google-chrome-canary",
       "name": "Google Chrome Canary",
       "vendor": "Google LLC",
@@ -7762,8 +7914,14 @@
           "/Applications/IntelliJ IDEA.app"
         ],
         "remove_user_data": [
+          "~/Library/Application Support/JetBrains/IntelliJIdea2026.1",
+          "~/Library/Application Support/JetBrains/IntelliJIdea2026.2",
           "~/Library/Application Support/JetBrains/IntelliJIdea2026.3",
+          "~/Library/Caches/JetBrains/IntelliJIdea2026.1",
+          "~/Library/Caches/JetBrains/IntelliJIdea2026.2",
           "~/Library/Caches/JetBrains/IntelliJIdea2026.3",
+          "~/Library/Logs/JetBrains/IntelliJIdea2026.1",
+          "~/Library/Logs/JetBrains/IntelliJIdea2026.2",
           "~/Library/Logs/JetBrains/IntelliJIdea2026.3",
           "~/Library/Preferences/com.jetbrains.intellij.plist",
           "~/Library/Preferences/IntelliJIdea2026.3",
@@ -7864,6 +8022,56 @@
       "sources": {
         "installomator": "itsycal",
         "homebrew": "itsycal"
+      }
+    },
+    {
+      "id": "jetbrains-gateway",
+      "name": "JetBrains Gateway",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.gateway",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/remote-development/gateway/",
+      "description": "Launcher that connects a local thin client to a JetBrains IDE backend on a remote machine over SSH or in a cloud dev environment.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=GW&latest=true&type=release",
+          "version": "GW[0].version",
+          "download": "GW[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.gateway"
+        ],
+        "self_updates": true,
+        "app": "JetBrains Gateway.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.gateway"
+        ],
+        "remove": [
+          "/Applications/JetBrains Gateway.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/JetBrainsGateway2026.1",
+          "~/Library/Application Support/JetBrains/JetBrainsGateway2026.2",
+          "~/Library/Application Support/JetBrains/JetBrainsGateway2026.3",
+          "~/Library/Caches/JetBrains/JetBrainsGateway2026.1",
+          "~/Library/Caches/JetBrains/JetBrainsGateway2026.2",
+          "~/Library/Caches/JetBrains/JetBrainsGateway2026.3",
+          "~/Library/Logs/JetBrains/JetBrainsGateway2026.1",
+          "~/Library/Logs/JetBrains/JetBrainsGateway2026.2",
+          "~/Library/Logs/JetBrains/JetBrainsGateway2026.3",
+          "~/Library/Preferences/com.jetbrains.gateway.plist",
+          "~/Library/Saved Application State/com.jetbrains.gateway.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsgateway",
+        "homebrew": "jetbrains-gateway"
       }
     },
     {
@@ -12436,6 +12644,56 @@
       }
     },
     {
+      "id": "phpstorm",
+      "name": "PhpStorm",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.PhpStorm",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/phpstorm/",
+      "description": "JetBrains IDE for PHP development, with framework support for Laravel and Symfony plus JavaScript, database and Docker tooling.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=PS&latest=true&type=release",
+          "version": "PS[0].version",
+          "download": "PS[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.PhpStorm"
+        ],
+        "self_updates": true,
+        "app": "PhpStorm.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.PhpStorm"
+        ],
+        "remove": [
+          "/Applications/PhpStorm.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/PhpStorm2026.1",
+          "~/Library/Application Support/JetBrains/PhpStorm2026.2",
+          "~/Library/Application Support/JetBrains/PhpStorm2026.3",
+          "~/Library/Caches/JetBrains/PhpStorm2026.1",
+          "~/Library/Caches/JetBrains/PhpStorm2026.2",
+          "~/Library/Caches/JetBrains/PhpStorm2026.3",
+          "~/Library/Logs/JetBrains/PhpStorm2026.1",
+          "~/Library/Logs/JetBrains/PhpStorm2026.2",
+          "~/Library/Logs/JetBrains/PhpStorm2026.3",
+          "~/Library/Preferences/com.jetbrains.PhpStorm.plist",
+          "~/Library/Saved Application State/com.jetbrains.PhpStorm.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsphpstorm",
+        "homebrew": "phpstorm"
+      }
+    },
+    {
       "id": "pika",
       "name": "Pika",
       "vendor": "David  Charles Gleason",
@@ -13313,10 +13571,16 @@
           "/Applications/PyCharm.app"
         ],
         "remove_user_data": [
+          "~/Library/Application Support/JetBrains/PyCharm2026.1",
+          "~/Library/Application Support/JetBrains/PyCharm2026.2",
           "~/Library/Application Support/JetBrains/PyCharm2026.3",
-          "~/Library/Application Support/PyCharm2026.3",
+          "~/Library/Caches/JetBrains/PyCharm2026.1",
+          "~/Library/Caches/JetBrains/PyCharm2026.2",
           "~/Library/Caches/JetBrains/PyCharm2026.3",
+          "~/Library/Logs/JetBrains/PyCharm2026.1",
+          "~/Library/Logs/JetBrains/PyCharm2026.2",
           "~/Library/Logs/JetBrains/PyCharm2026.3",
+          "~/Library/Application Support/PyCharm2026.3",
           "~/Library/Preferences/com.jetbrains.pycharm.plist",
           "~/Library/Preferences/PyCharm2026.3",
           "~/Library/Saved Application State/com.jetbrains.pycharm.savedState"
@@ -14257,6 +14521,57 @@
       "sources": {
         "installomator": "rstudio",
         "homebrew": "rstudio"
+      }
+    },
+    {
+      "id": "rubymine",
+      "name": "RubyMine",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.rubymine",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/ruby/",
+      "description": "JetBrains IDE for Ruby and Rails projects with code completion, a debugger, test runners, database tools and version control.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=RM&latest=true&type=release",
+          "version": "RM[0].version",
+          "download": "RM[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.rubymine"
+        ],
+        "self_updates": true,
+        "app": "RubyMine.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.rubymine"
+        ],
+        "remove": [
+          "/Applications/RubyMine.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/RubyMine2026.1",
+          "~/Library/Application Support/JetBrains/RubyMine2026.2",
+          "~/Library/Application Support/JetBrains/RubyMine2026.3",
+          "~/Library/Caches/JetBrains/RubyMine2026.1",
+          "~/Library/Caches/JetBrains/RubyMine2026.2",
+          "~/Library/Caches/JetBrains/RubyMine2026.3",
+          "~/Library/Logs/JetBrains/RubyMine2026.1",
+          "~/Library/Logs/JetBrains/RubyMine2026.2",
+          "~/Library/Logs/JetBrains/RubyMine2026.3",
+          "~/Library/Preferences/com.jetbrains.rubymine.plist",
+          "~/Library/Saved Application State/com.jetbrains.rubymine.savedState",
+          "~/Library/Preferences/RubyMine2026.3"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainsrubymine",
+        "homebrew": "rubymine"
       }
     },
     {
@@ -18398,6 +18713,58 @@
       "sources": {
         "installomator": "weasis",
         "homebrew": "weasis"
+      }
+    },
+    {
+      "id": "webstorm",
+      "name": "WebStorm",
+      "vendor": "JetBrains s.r.o.",
+      "bundle_id": "com.jetbrains.WebStorm",
+      "team_id": "2ZEFAR8TH3",
+      "homepage": "https://www.jetbrains.com/webstorm/",
+      "description": "JetBrains IDE for JavaScript and TypeScript projects, with debugging, testing, refactoring, version control and AI agent support.",
+      "category": "development",
+      "install": {
+        "format": "dmg",
+        "version_from": {
+          "type": "json",
+          "url": "https://data.services.jetbrains.com/products/releases?code=WS&latest=true&type=release",
+          "version": "WS[0].version",
+          "download": "WS[0].downloads.macM1.link"
+        },
+        "blocking": [
+          "com.jetbrains.WebStorm"
+        ],
+        "self_updates": true,
+        "app": "WebStorm.app"
+      },
+      "uninstall": {
+        "quit": [
+          "com.jetbrains.WebStorm"
+        ],
+        "remove": [
+          "/Applications/WebStorm.app"
+        ],
+        "remove_user_data": [
+          "~/Library/Application Support/JetBrains/WebStorm2026.1",
+          "~/Library/Application Support/JetBrains/WebStorm2026.2",
+          "~/Library/Application Support/JetBrains/WebStorm2026.3",
+          "~/Library/Caches/JetBrains/WebStorm2026.1",
+          "~/Library/Caches/JetBrains/WebStorm2026.2",
+          "~/Library/Caches/JetBrains/WebStorm2026.3",
+          "~/Library/Logs/JetBrains/WebStorm2026.1",
+          "~/Library/Logs/JetBrains/WebStorm2026.2",
+          "~/Library/Logs/JetBrains/WebStorm2026.3",
+          "~/Library/Preferences/com.jetbrains.WebStorm.plist",
+          "~/Library/Preferences/WebStorm2026.3",
+          "~/Library/Preferences/webstorm.plist",
+          "~/Library/Saved Application State/com.jetbrains.WebStorm.savedState"
+        ]
+      },
+      "aliases": [],
+      "sources": {
+        "installomator": "jetbrainswebstorm",
+        "homebrew": "webstorm"
       }
     },
     {
