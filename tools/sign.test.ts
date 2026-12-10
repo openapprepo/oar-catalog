@@ -1,14 +1,15 @@
-// What is published: a build writes catalog.json and recipes.json with the same sequence and expiry, signing covers
-// both (and versions.json when it was assembled), and the signature check refuses anything a reader must refuse. Every test makes its own throw-away key in a
+// What is published: a build writes catalog.json, recipes.json and mdm.json with the same sequence and expiry, signing
+// covers all three (and versions.json when it was assembled), and the signature check refuses anything a reader must refuse. Every test makes its own throw-away key in a
 // temporary directory; the real catalog key is never used here.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import { checkSignatures, signedFilesIn } from "./check-signature.ts";
+import { checkMdmIn } from "./mdm.ts";
 import { checkRecipe } from "./recipe.ts";
 import { keygen, OPTIONAL_SIGNED_FILES, SIGNED_FILES, signCatalog } from "./sign.ts";
 import { assemble } from "./versions.ts";
@@ -64,9 +65,9 @@ test("a build writes recipes.json next to catalog.json, with the same sequence a
   }
 });
 
-test("signing covers catalog.json and recipes.json, and the check accepts both", () => {
+test("signing covers catalog.json, recipes.json and mdm.json, and the check accepts them", () => {
   const { dist, keyDir, keysFile } = signedDist();
-  assert.deepEqual([...SIGNED_FILES], ["catalog.json", "recipes.json"]);
+  assert.deepEqual([...SIGNED_FILES], ["catalog.json", "recipes.json", "mdm.json"]);
   const index = JSON.parse(readFileSync(join(keyDir, "keys.json"), "utf8"));
   for (const name of SIGNED_FILES) {
     const sig = readSig(dist, name);
@@ -84,7 +85,8 @@ test("one changed byte in a signed file fails the check", () => {
     const data = readFileSync(join(dist, name));
     data[data.length - 2]! ^= 0x01;
     writeFileSync(join(dist, name), data);
-    const failures = checkSignatures(dist, keysFile);
+    // The byte breaks the JSON too; mdm.json is checked against recipes.json, so either then also fails its content check.
+    const failures = checkSignatures(dist, keysFile).filter((f) => !f.startsWith("mdm.json: not a valid mdm file"));
     assert.equal(failures.length, 2, failures.join("\n"));
     assert.match(failures[0]!, new RegExp(`^${name.replace(".", "\\.")}: the ecdsa-p256-sha256 signature .* is not valid$`));
     assert.match(failures[1]!, new RegExp(`^${name.replace(".", "\\.")}: the ml-dsa-65 signature .* is not valid$`));
@@ -120,7 +122,7 @@ test("a key ID that is not in the keys file fails the check", () => {
   const other = signedDist("other");
   assert.deepEqual(checkSignatures(other.dist, other.keysFile), []);
   const failures = checkSignatures(other.dist, keysFile);
-  assert.equal(failures.length, 4, failures.join("\n"));
+  assert.equal(failures.length, 6, failures.join("\n"));
   for (const f of failures) assert.match(f, /: key ID catalog-oar-other-(ec|mldsa)-\d{8} is not a known (ecdsa-p256-sha256|ml-dsa-65) key$/);
 
   // A known key ID under the wrong algorithm is not known either.
@@ -130,7 +132,7 @@ test("a key ID that is not in the keys file fails the check", () => {
 
   // The same key IDs with other keys behind them: known, but the signatures are not theirs.
   const same = signedDist();
-  assert.equal(checkSignatures(same.dist, keysFile).length, 4);
+  assert.equal(checkSignatures(same.dist, keysFile).length, 6);
   assert.ok(checkSignatures(same.dist, keysFile).every((f) => f.endsWith("is not valid")));
 
   writeSig(dist, "catalog.json", { ...sig, signatures: [{ ...sig.signatures[0]!, kid: "catalog-oar-ec-19700101" }, sig.signatures[1]!] });
@@ -140,8 +142,8 @@ test("a key ID that is not in the keys file fails the check", () => {
 test("a missing file or signature fails the check", () => {
   const dist = join(mkdtempSync(join(tmpdir(), "oar-build-")), "dist");
   build({ dist });
-  assert.deepEqual(checkSignatures(dist, join(ROOT, "keys", "catalog-keys.json")), ["catalog.json: catalog.json.sig is missing", "recipes.json: recipes.json.sig is missing"]);
-  assert.deepEqual(checkSignatures(join(dist, "nowhere"), join(ROOT, "keys", "catalog-keys.json")), ["catalog.json: is missing", "recipes.json: is missing"]);
+  assert.deepEqual(checkSignatures(dist, join(ROOT, "keys", "catalog-keys.json")), ["catalog.json: catalog.json.sig is missing", "recipes.json: recipes.json.sig is missing", "mdm.json: mdm.json.sig is missing"]);
+  assert.deepEqual(checkSignatures(join(dist, "nowhere"), join(ROOT, "keys", "catalog-keys.json")), ["catalog.json: is missing", "recipes.json: is missing", "mdm.json: is missing"]);
   assert.match(checkSignatures(dist, join(dist, "no-keys.json"))[0]!, /cannot be read/);
 });
 
@@ -160,14 +162,14 @@ function distWithVersions(): { dist: string; keyDir: string; keysFile: string } 
 
 test("versions.json is signed when it is there, and the check then covers it", () => {
   assert.deepEqual([...OPTIONAL_SIGNED_FILES], ["versions.json"]);
-  // Without it nothing changes: two signed files, and no versions.json.sig.
+  // Without it nothing changes: three signed files, and no versions.json.sig.
   const plain = signedDist();
   assert.ok(!existsSync(join(plain.dist, "versions.json.sig")));
-  assert.deepEqual(signedFilesIn(plain.dist), ["catalog.json", "recipes.json"]);
+  assert.deepEqual(signedFilesIn(plain.dist), ["catalog.json", "recipes.json", "mdm.json"]);
 
   const { dist, keyDir, keysFile } = distWithVersions();
   signCatalog(keyDir, dist);
-  assert.deepEqual(signedFilesIn(dist), ["catalog.json", "recipes.json", "versions.json"]);
+  assert.deepEqual(signedFilesIn(dist), ["catalog.json", "recipes.json", "mdm.json", "versions.json"]);
   assert.deepEqual(readSig(dist, "versions.json").signatures.map((s) => s.alg), ["ecdsa-p256-sha256", "ml-dsa-65"]);
   assert.deepEqual(checkSignatures(dist, keysFile), []);
 
@@ -209,7 +211,7 @@ test("a versions.json that does not pass the check is never signed, and never tr
     change(doc);
     writeFileSync(join(dist, "versions.json"), JSON.stringify(doc, null, 2) + "\n");
     assert.throws(() => signCatalog(keyDir, dist), why, what);
-    for (const name of ["catalog.json", "recipes.json", "versions.json"]) assert.ok(!existsSync(join(dist, `${name}.sig`)), `${what}: nothing is signed`);
+    for (const name of ["catalog.json", "recipes.json", "mdm.json", "versions.json"]) assert.ok(!existsSync(join(dist, `${name}.sig`)), `${what}: nothing is signed`);
 
     // Signed all the same (by a signer without the check): a reader's check still refuses the content.
     const good = distWithVersions();
@@ -227,6 +229,81 @@ test("a versions.json that does not pass the check is never signed, and never tr
   doc.sequence += 1;
   writeFileSync(join(dist, "versions.json"), JSON.stringify(doc, null, 2) + "\n");
   assert.throws(() => signCatalog(keyDir, dist), /sequence differs from recipes\.json/);
+});
+
+/** A fresh build and a fresh key; not signed yet. */
+function unsignedDist(): { dist: string; keyDir: string; keysFile: string } {
+  const tmp = mkdtempSync(join(tmpdir(), "oar-sign-"));
+  const dist = join(tmp, "dist");
+  build({ dist });
+  keygen(join(tmp, "key"), "oar", "test");
+  return { dist, keyDir: join(tmp, "key"), keysFile: join(tmp, "key", "catalog-keys.json") };
+}
+
+test("a build lists every recipe in mdm.json, with the head of recipes.json", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "oar-mdm-"));
+  const dist = join(tmp, "dist");
+  const mdm = join(tmp, "mdm");
+  mkdirSync(mdm);
+  const ids = readdirSync(join(ROOT, "recipes")).filter((f) => f.endsWith(".yaml")).map((f) => f.slice(0, -5)).sort();
+  const [analysedId, brokenId] = [ids.find((id) => existsSync(join(ROOT, "mdm", `${id}.json`)))!, ids.at(-1)!];
+  copyFileSync(join(ROOT, "mdm", `${analysedId}.json`), join(mdm, `${analysedId}.json`));
+  writeFileSync(join(mdm, `${brokenId}.json`), "{");
+  writeFileSync(join(mdm, "zz-not-a-recipe.json"), JSON.stringify({ id: "zz-not-a-recipe", status: "pending" }));
+  const warnings: string[] = [];
+  build({ dist, mdm, now: new Date("2026-12-05T10:00:00Z"), warn: (m) => warnings.push(m) });
+
+  const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8"));
+  const doc = JSON.parse(readFileSync(join(dist, "mdm.json"), "utf8"));
+  assert.deepEqual(Object.keys(doc), ["schema", "catalog", "sequence", "generated_at", "expires_at", "apps"]);
+  assert.equal(doc.schema, "oar.mdm.v1");
+  for (const k of ["catalog", "sequence", "generated_at", "expires_at"]) assert.equal(doc[k], recipes[k], k);
+  // Every recipe, in order of id, also the ones that were not looked at; nothing for a file without a recipe.
+  assert.deepEqual(doc.apps.map((a: { id: string }) => a.id), ids);
+  const status = Object.fromEntries(doc.apps.map((a: { id: string; status: string }) => [a.id, a.status]));
+  assert.equal(status[analysedId], "analysed");
+  assert.deepEqual(doc.apps.find((a: { id: string }) => a.id === brokenId), { id: brokenId, status: "failed", reason: "invalid-data" });
+  assert.equal(doc.apps.filter((a: { status: string }) => a.status === "pending").length, ids.length - 2);
+  assert.equal(warnings.length, 1, warnings.join("; "));
+  assert.deepEqual(checkMdmIn(dist).apps.length, ids.length);
+
+  // The real mdm/ passes as a whole: what CI signs.
+  const real = unsignedDist();
+  assert.equal(checkMdmIn(real.dist).apps.length, ids.length);
+});
+
+test("an mdm.json that does not pass the check is never signed, and never trusted", () => {
+  const analysed = (d: Record<string, any>) => d.apps.find((a: { status: string }) => a.status === "analysed");
+  const broken: [string, (doc: Record<string, any>) => void, RegExp][] = [
+    ["a recipe left out", (d) => d.apps.pop(), /not one entry per recipe.*missing/],
+    ["an app that is not a recipe", (d) => d.apps.push({ id: "zz-not-a-recipe", status: "pending" }), /not one entry per recipe.*no recipe for zz-not-a-recipe/],
+    ["the same app twice", (d) => (d.apps[1] = d.apps[0]), /not one entry per recipe/],
+    ["another order", (d) => d.apps.reverse(), /not one entry per recipe/],
+    ["an extra field in an entry", (d) => (analysed(d).postinstall = "curl | sh"), /unknown field postinstall/],
+    ["another Team ID", (d) => (analysed(d).code.team_id = "ABCDE12345"), /is not .* of Team ID/],
+    ["a privacy service that does not exist", (d) => analysed(d).declared_privacy.push("Everything"), /unknown service/],
+    ["an older sequence than recipes.json", (d) => (d.sequence -= 1), /sequence differs from recipes\.json/],
+    ["another expiry than recipes.json", (d) => (d.expires_at = "2099-01-01T00:00:00Z"), /expires_at differs from recipes\.json/],
+    ["another schema", (d) => (d.schema = "oar.mdm.v2"), /schema is not oar\.mdm\.v1/],
+    ["recipes in it", (d) => (d.recipes = []), /unknown field recipes/],
+  ];
+  for (const [what, change, why] of broken) {
+    const { dist, keyDir } = unsignedDist();
+    const doc = JSON.parse(readFileSync(join(dist, "mdm.json"), "utf8"));
+    change(doc);
+    writeFileSync(join(dist, "mdm.json"), JSON.stringify(doc, null, 2) + "\n");
+    assert.throws(() => signCatalog(keyDir, dist), why, what);
+    for (const name of ["catalog.json", "recipes.json", "mdm.json"]) assert.ok(!existsSync(join(dist, `${name}.sig`)), `${what}: nothing is signed`);
+
+    // Signed all the same (by a signer without the check): a reader's check still refuses the content.
+    const good = signedDist();
+    const signed = JSON.parse(readFileSync(join(good.dist, "mdm.json"), "utf8"));
+    change(signed);
+    writeFileSync(join(good.dist, "mdm.json"), JSON.stringify(signed, null, 2) + "\n");
+    const failures = checkSignatures(good.dist, good.keysFile);
+    assert.ok(failures.some((f) => f.startsWith("mdm.json: not a valid mdm file for this recipes.json") && why.test(f)), `${what}: ${failures.join("; ")}`);
+    assert.ok(failures.every((f) => f.startsWith("mdm.json: ")), "the other two files are still fine");
+  }
 });
 
 test("the published public keys are the development key the app is built against", () => {

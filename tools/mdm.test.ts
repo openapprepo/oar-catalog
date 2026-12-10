@@ -2,7 +2,7 @@
 // services, the entry format and assembling mdm.json. Reading apps only runs on macOS (tools/mdm.ts inspect).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, standardRequirement, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, standardRequirement, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -106,7 +106,7 @@ test("pending and failed entries carry nothing else", () => {
 
 test("mdm.json lists every recipe, never fails over one entry", () => {
   const warnings: string[] = [];
-  const head = { catalog: "oar", sequence: 5, generated_at: "2026-12-08T10:00:00Z" };
+  const head = { catalog: "oar", sequence: 5, generated_at: "2026-12-08T10:00:00Z", expires_at: "2026-12-22T10:00:00Z" };
   const broken = { id: "zz-broken", bundle_id: "com.example.broken", team_id: "ABCDE12345" } as Recipe;
   const file = assemble(head, [chrome, firefox, broken], (id) => {
     if (id === "firefox") return analysed();
@@ -115,7 +115,12 @@ test("mdm.json lists every recipe, never fails over one entry", () => {
   }, (m) => warnings.push(m));
   assert.deepEqual(file.apps.map((a) => [a.id, a.status]), [["firefox", "analysed"], ["google-chrome", "pending"], ["zz-broken", "failed"]]);
   assert.equal(file.sequence, 5);
+  assert.equal(file.expires_at, "2026-12-22T10:00:00Z");
   assert.equal(warnings.length, 1);
+  // What assemble writes is what checkMdm accepts, and only that.
+  assert.deepEqual(checkMdm(JSON.parse(JSON.stringify(file)), [firefox, chrome, broken]), file);
+  assert.throws(() => checkMdm(file, [firefox, chrome]), /no recipe for zz-broken/);
+  assert.throws(() => checkMdm(file, [firefox, chrome, broken, { id: "aa-new" } as Recipe]), /missing aa-new/);
 });
 
 test("an install test adds launchd jobs and fills in what the recipe named", () => {

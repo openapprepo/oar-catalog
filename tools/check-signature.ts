@@ -6,10 +6,12 @@
 //
 // For every signed file (SIGNED_FILES of tools/sign.ts) the .sig next to it must be oar.signature.v1 with exactly
 // one ecdsa-p256-sha256 and one ml-dsa-65 entry and nothing else, each with a key ID from the keys file, and both
-// signatures must be valid over the exact bytes of the file. versions.json is optional, but when it or its .sig is
-// there it is checked the same way, and its content must pass checkVersions for the recipes.json next to it.
+// signatures must be valid over the exact bytes of the file. The content of mdm.json must pass checkMdmIn for the
+// recipes.json next to it. versions.json is optional, but when it or its .sig is there it is checked the same way,
+// and its content must pass checkVersions for the recipes.json next to it.
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { checkMdmIn, MDM_FILE } from "./mdm.ts";
 import { OPTIONAL_SIGNED_FILES, SIGNED_FILES } from "./sign.ts";
 import { loadKeys, signatureFailures } from "./signature.ts";
 import { checkVersionsIn, VERSIONS_FILE } from "./versions.ts";
@@ -22,7 +24,7 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-/** The signed files that are in `dist`: the two that must be, and versions.json when it or its signature is there. */
+/** The signed files that are in `dist`: the three that must be, and versions.json when it or its signature is there. */
 export function signedFilesIn(dist: string): string[] {
   return [...SIGNED_FILES, ...OPTIONAL_SIGNED_FILES.filter((n) => existsSync(join(dist, n)) || existsSync(join(dist, `${n}.sig`)))];
 }
@@ -49,6 +51,13 @@ export function checkSignatures(dist = join(ROOT, "dist"), keysFile = join(ROOT,
       continue;
     }
     const data = readFileSync(file);
+    if (name === MDM_FILE) {
+      try {
+        checkMdmIn(dist);
+      } catch (e) {
+        fail(`not a valid mdm file for this recipes.json (${(e as Error).message})`);
+      }
+    }
     if (name === VERSIONS_FILE) {
       try {
         checkVersionsIn(dist);

@@ -1,4 +1,5 @@
-// Builds dist/: catalog.json (oar.catalog.v1), recipes.json (oar.recipes.v1) and the icons. Unsigned; tools/sign.ts signs both.
+// Builds dist/: catalog.json (oar.catalog.v1), recipes.json (oar.recipes.v1), mdm.json (oar.mdm.v1) and the icons.
+// Unsigned; tools/sign.ts signs all three. mdm.json has one entry per recipe, from mdm/<id>.json (tools/mdm.ts).
 // Every recipe is checked against the full recipe format first (tools/recipe.ts). For now catalog.json only carries
 // the display data (name, vendor, IDs, category, icon) and the Installomator label when there is one; the install data follows. App
 // versions never go in these two files: a reader finds them through the source the recipe names.
@@ -10,6 +11,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkIcon, type IconSize } from "./icon-check.ts";
+import { assemble as assembleMdm, MAX_MDM_BYTES, MDM_FILE, readEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -24,6 +26,10 @@ export interface BuildOptions {
   /** How long the catalog is valid. */
   days?: number;
   now?: Date;
+  /** Where the MDM facts are read from (mdm/<id>.json). */
+  mdm?: string;
+  /** Told about an mdm/<id>.json that is listed as failed; it never stops the build. */
+  warn?: (message: string) => void;
 }
 
 /** Every app has an AVIF icon in both sizes (tools/icon-check.ts). */
@@ -33,7 +39,7 @@ export const ICON_SIZES: readonly IconSize[] = [512, 128];
 export const MAX_RECIPES_BYTES = 10 * 1024 * 1024;
 
 /** Checks every recipe and icon and writes catalog.json, recipes.json and icons/ into `dist`. */
-export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, now = new Date() }: BuildOptions = {}): { apps: number; sequence: number; expires_at: string } {
+export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, now = new Date(), mdm = join(ROOT, "mdm"), warn = (m) => console.log(`mdm: ${m}; listed as failed`) }: BuildOptions = {}): { apps: number; sequence: number; expires_at: string } {
   if (!Number.isFinite(days) || days <= 0) throw new Error("--valid-days must be a positive number");
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(join(dist, "icons"), { recursive: true });
@@ -80,6 +86,11 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
   // Every Mac fetches the whole file again after each change, and readers may refuse a larger one.
   if (Buffer.byteLength(recipesJson) > MAX_RECIPES_BYTES) throw new Error(`recipes.json would be ${Buffer.byteLength(recipesJson)} bytes; the app reads at most ${MAX_RECIPES_BYTES}`);
   writeFileSync(join(dist, "recipes.json"), recipesJson);
+  // What an administrator needs to allow each app through MDM: one entry per recipe, also when it needs nothing or
+  // was not looked at yet. Signed on its own, next to recipes.json and with the same head (tools/mdm.ts).
+  const mdmJson = JSON.stringify(assembleMdm(head, recipes, (id) => readEntry(mdm, id), warn), null, 2) + "\n";
+  if (Buffer.byteLength(mdmJson) > MAX_MDM_BYTES) throw new Error(`${MDM_FILE} would be ${Buffer.byteLength(mdmJson)} bytes; readers may refuse more than ${MAX_MDM_BYTES}`);
+  writeFileSync(join(dist, MDM_FILE), mdmJson);
   return { apps: apps.length, sequence: head.sequence, expires_at: head.expires_at };
 }
 
@@ -90,7 +101,7 @@ function main(): void {
     return i >= 0 ? argv[i + 1]! : dflt;
   };
   const out = build({ catalog: opt("--catalog", "oar"), days: Number(opt("--valid-days", "14")) });
-  console.log(`dist/catalog.json and dist/recipes.json: ${out.apps} apps, sequence ${out.sequence}, valid until ${out.expires_at}`);
+  console.log(`dist/catalog.json, dist/recipes.json and dist/mdm.json: ${out.apps} apps, sequence ${out.sequence}, valid until ${out.expires_at}`);
 }
 
 if (import.meta.main) main();
