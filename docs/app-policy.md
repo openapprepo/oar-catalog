@@ -10,12 +10,13 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 
 - The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple.
 - A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)).
-- It installs and is removed again on the current macOS, in the recipe check.
+- It installs and is removed again in the recipe check.
+- It supports the latest macOS, as a build for Apple silicon. An app that only has an Intel build, or that its vendor has not made to work on the latest macOS, is not added.
 
 **It is maintained.** The vendor has not discontinued it, and one of these holds:
 
 - its latest release is less than 12 months old;
-- it is older, and the vendor still supports it: it runs on the current macOS and the vendor says so, or still answers and fixes problems.
+- it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
 A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor.
 
@@ -51,8 +52,9 @@ This is first a reason to fix the recipe: the vendor moved the download or chang
 | The vendor says the app is discontinued | Proposed for removal |
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
 | A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is proposed for removal |
+| It does not support the latest macOS, or only has an Intel build | Proposed for removal. After a new macOS comes out, vendors get three months before this counts |
 | No release for 12 months | Nothing yet; the app is on the list for the next review |
-| No release for 24 months | Reviewed. It stays when it still works on the current macOS, has no known vulnerability that will not be fixed, and people still use it. Otherwise it is proposed for removal |
+| No release for 24 months | Reviewed. It stays when it has no known vulnerability that will not be fixed, and people still use it. Otherwise it is proposed for removal |
 
 **Why a date and not a number of releases per year.** A rule such as "at least four releases a year" removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. How often a vendor releases says little about whether an app is safe to offer; whether it is still supported does.
 
@@ -81,4 +83,10 @@ A change to this page is a pull request that stays open for at least 14 days.
 
 - **The date of the latest release** comes from `app_signed_at` in `versions.json` (when the vendor signed the app), and from the download's `Last-Modified` where that is missing. Some apps have neither. There is no report that lists the apps past 12 or 24 months; the review makes that list by hand for now.
 - **Releases per year** cannot be read from the catalog: `versions.json` holds one entry per app.
-- **A notice before removal.** A recipe has no field that says "this app is on its way out", so a Mac cannot show that. Until there is one, the removal issue is the only notice.
+- **Support for the latest macOS.** The recipe check installs every app on a macOS runner, which is the version GitHub offers and not always the latest. Nothing reads which architectures an app is built for, so an Intel-only app is found by a person for now.
+
+## Proposed, not decided
+
+**A removed app stays known for three months.** Today a removed recipe is simply gone, and with it what a tool needs to remove the app cleanly. The proposal: a removed app moves to a separate signed list for three months, with its identity (name, bundle ID, Team ID), its `uninstall` data, the reason and the date it leaves for good. Its download, version source, `versions.json` entry and MDM facts go at once. A tool can then still remove the app and tell the user why it is no longer updated. A separate list, and not a mark in `recipes.json`, because a recipe without `install` does not fit the format that readers check today.
+
+**What a person accepted is written down.** The recipe check marks some findings for a person, such as a signature that is valid but fails `codesign --strict`. Today the answer lives only in the pull request where it was given, and the same finding comes back the next time that recipe is checked. The proposal: a file per app in this repository that records each accepted finding with what exactly was seen, the reason, who accepted it, when, and in which pull request. The check then reports an accepted finding as accepted, and only asks for a person again when what it sees has changed. Because the file is in the repository, every exception is public and is itself reviewed in a pull request.
