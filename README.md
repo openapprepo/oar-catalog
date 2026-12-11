@@ -170,6 +170,8 @@ Administrators who deploy apps through an MDM need, per app, what to allow in co
 
 ## Adding an app
 
+Which apps belong in the catalog, which stay and how one is taken out again is in [`docs/app-policy.md`](docs/app-policy.md). In short: the vendor still maintains the app, and people use it or clearly will.
+
 The importer drafts recipes from apps installed on a Mac. It only reads: nothing is downloaded or run. It combines three sources:
 
 - **The installed app:** bundle ID, Team ID and vendor from its signature, and the icon.
