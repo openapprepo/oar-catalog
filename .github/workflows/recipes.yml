@@ -126,7 +126,8 @@ jobs:
     needs: [plan, verify]
     if: always() && github.event_name == 'pull_request' && needs.plan.outputs.ids != '' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Room for the retries of the step below while GitHub answers 5xx.
+    timeout-minutes: 10
     permissions:
       pull-requests: write
       issues: write
@@ -170,10 +171,52 @@ jobs:
             mv short.md report.md
           fi
           printf '\n[Run log](%s)\n' "$RUN_URL" >> report.md
-          gh pr comment "$PR" --repo "$REPO" --body-file report.md --edit-last --create-if-none
+          # The report is in the job summary whatever happens to the comment below.
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          jq -Rs '{body: .}' report.md > body.json
+          # GitHub calls go through the REST API and through retry (issue #98): GitHub answers 5xx now and then, GraphQL
+          # (which gh pr/issue commands use) more often than REST. A failed command runs again, 4 times in all, 10, 20
+          # and 30 seconds apart; a 4xx other than 429 (too many requests) is an answer, not an outage, and stops at
+          # once. Only steps that are safe to repeat are retried: a comment or issue is looked up before it is made, as a
+          # 504 can come after GitHub already did the work. The same function is in recipes.yml, retry.yml, request.yml
+          # and publish.yml.
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          # One comment per pull request: the last one this workflow's token wrote is edited, else a new one is made.
+          post_report() {
+            local ids id
+            ids=$(gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .id') || return 1
+            id=$(printf '%s\n' "$ids" | tail -n 1)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" --input body.json > /dev/null
+            else
+              gh api "repos/$REPO/issues/$PR/comments" --input body.json > /dev/null
+            fi
+          }
+          posted=true
+          retry post_report || posted=false
           if [ "$flagged" = "false" ]; then
-            gh pr edit "$PR" --repo "$REPO" --remove-label "needs review" 2>/dev/null || true
+            retry gh api -X DELETE "repos/$REPO/issues/$PR/labels/needs%20review" > /dev/null 2>&1 || true
           else
-            gh label create "needs review" --repo "$REPO" --color d93f0b --description "A person must look at the recipe check" 2>/dev/null || true
-            gh pr edit "$PR" --repo "$REPO" --add-label "needs review"
+            retry gh label create "needs review" --repo "$REPO" --color d93f0b --description "A person must look at the recipe check" 2>/dev/null || true
+            retry gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=needs review" > /dev/null || posted=false
+          fi
+          # verify carries the result, but it passes when recipes only have points marked ⚠️: then the label is the only
+          # sign that a person must look, so failing to set it fails this job. Otherwise a lost comment is only a warning.
+          if [ "$posted" = "false" ]; then
+            if [ "$flagged" = "true" ]; then
+              echo "::error::Could not post the recipe check or set the label \"needs review\" on the pull request; a person must look at it. The report is in the job summary."
+              exit 1
+            fi
+            echo "::warning::Could not post the recipe check on the pull request; the report is in the job summary."
           fi

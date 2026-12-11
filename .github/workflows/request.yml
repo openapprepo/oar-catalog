@@ -109,7 +109,8 @@ jobs:
     needs: precheck
     if: github.event_name == 'issues'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Room for the retries of the step below while GitHub answers 5xx.
+    timeout-minutes: 10
     permissions:
       issues: write
     steps:
@@ -124,15 +125,45 @@ jobs:
           DECISION: ${{ needs.precheck.outputs.decision }}
           RUN_DRAFT: ${{ needs.precheck.outputs.run_draft }}
         run: |
+          set -euo pipefail
+          # GitHub calls go through the REST API and through retry (issue #98): GitHub answers 5xx now and then, GraphQL
+          # (which gh pr/issue commands use) more often than REST. A failed command runs again, 4 times in all, 10, 20
+          # and 30 seconds apart; a 4xx other than 429 (too many requests) is an answer, not an outage, and stops at
+          # once. Only steps that are safe to repeat are retried: a comment or issue is looked up before it is made, as a
+          # 504 can come after GitHub already did the work. The same function is in recipes.yml, retry.yml, request.yml
+          # and publish.yml.
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          # A comment is made once: when an earlier try did reach GitHub, the same text is already there.
+          comment_once() { # issue number, JSON body file
+            local bodies
+            bodies=$(gh api --paginate "repos/$REPO/issues/$1/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .body | @json') || return 1
+            if grep -qxF -- "$(jq -c .body "$2")" <<< "$bodies"; then return 0; fi
+            gh api "repos/$REPO/issues/$1/comments" --input "$2" > /dev/null
+          }
           for l in "drafting:1d76db:The macOS runner is drafting a recipe" "auto drafted:c5def5:Drafted without a maintainer" "accepted:0e8a16:A maintainer lets the macOS runner start"; do
-            gh label create "${l%%:*}" --repo "$REPO" --color "$(echo "$l" | cut -d: -f2)" --description "${l##*:}" 2>/dev/null || true
+            retry gh label create "${l%%:*}" --repo "$REPO" --color "$(echo "$l" | cut -d: -f2)" --description "${l##*:}" 2>/dev/null || true
           done
-          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md
+          jq -Rs '{body: .}' comment.md > "$RUNNER_TEMP/body.json"
+          retry comment_once "$ISSUE" "$RUNNER_TEMP/body.json"
           if [ "$RUN_DRAFT" = "true" ]; then
-            gh issue edit "$ISSUE" --repo "$REPO" --add-label drafting
-            [ "$DECISION" = "auto" ] && gh issue edit "$ISSUE" --repo "$REPO" --add-label "auto drafted"
+            labels=(-f "labels[]=drafting")
+            if [ "$DECISION" = "auto" ]; then labels+=(-f "labels[]=auto drafted"); fi
+            retry gh api "repos/$REPO/issues/$ISSUE/labels" "${labels[@]}" > /dev/null
           fi
-          if [ "$DECISION" = "reject" ]; then gh issue close "$ISSUE" --repo "$REPO" --reason "not planned"; fi
+          if [ "$DECISION" = "reject" ]; then
+            retry gh api -X PATCH "repos/$REPO/issues/$ISSUE" -f state=closed -f state_reason=not_planned > /dev/null
+          fi
 
   draft:
     needs: precheck
