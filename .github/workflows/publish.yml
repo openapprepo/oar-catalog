@@ -647,6 +647,36 @@ jobs:
         run: |
           set -euo pipefail
           label="run warning"
+          # GitHub calls go through the REST API and through retry (issue #98): GitHub answers 5xx now and then, GraphQL
+          # (which gh pr/issue commands use) more often than REST. A failed command runs again, 4 times in all, 10, 20
+          # and 30 seconds apart; a 4xx other than 429 (too many requests) is an answer, not an outage, and stops at
+          # once. Only steps that are safe to repeat are retried: a comment or issue is looked up before it is made, as a
+          # 504 can come after GitHub already did the work. The same function is in recipes.yml, retry.yml, request.yml
+          # and publish.yml.
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          # The titles of the open issues with the label, one per line (the REST list holds pull requests too).
+          open_titles() {
+            gh api --paginate "repos/$GH_REPO/issues?labels=${label// /%20}&state=open&per_page=100" --jq '.[] | select(.pull_request | not) | .title'
+          }
+          # An issue is opened once: when an earlier try did reach GitHub, an open issue with that title is already there.
+          open_issue() { # title, body file
+            local titles
+            titles=$(open_titles) || return 1
+            if grep -qxF -- "$1" <<< "$titles"; then return 0; fi
+            jq -n --arg title "$1" --arg label "$label" --rawfile body "$2" '{title: $title, labels: [$label], body: $body}' > "$RUNNER_TEMP/issue.json"
+            gh api "repos/$GH_REPO/issues" --input "$RUNNER_TEMP/issue.json" > /dev/null
+          }
           now=$(date -u +%s)
           echo '{}' > "$RUNNER_TEMP/seen-before.json"
           echo '{}' > "$RUNNER_TEMP/warnings-seen.json"
@@ -660,7 +690,7 @@ jobs:
           else
             echo "No usable warnings-seen.json from an earlier run: every problem starts its 24 hours now."
           fi
-          gh label create "$label" --color fbca04 --description "A warning or error of the publish workflow" 2>/dev/null || true
+          retry gh label create "$label" --color fbca04 --description "A warning or error of the publish workflow" 2>/dev/null || true
           # Every warning and error of the other jobs of this run, as "level<TAB>message", once each. Informational
           # warnings that the next step already handles are left out.
           # When this run did not check every app (plan did not succeed, or annotations could not be read), an app without a
@@ -679,7 +709,8 @@ jobs:
           if [ "$incomplete" = 1 ]; then cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; fi
           { grep -v 'the macOS step opens it again$' "$RUNNER_TEMP/all.tsv" || true; } | sort -u > "$RUNNER_TEMP/warnings.tsv"
           if [ ! -s "$RUNNER_TEMP/warnings.tsv" ]; then echo "No warnings in this run."; exit 0; fi
-          gh issue list --label "$label" --state open --limit 500 --json title --jq '.[].title' > "$RUNNER_TEMP/open.txt"
+          retry open_titles > "$RUNNER_TEMP/open.txt" ||
+            { echo "::warning::Could not list the open issues; no issues were opened."; cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; exit 0; }
           while IFS=$'\t' read -r level message; do
             # "dropbox: HEAD: no Last-Modified; ..." is about the app dropbox: one issue per app, whatever the message.
             id=${message%%: *}
@@ -726,8 +757,11 @@ jobs:
               fi
               echo "Opened by the workflow. While this issue is open, the same problem does not open another one; close it when it is fixed."
             } > "$body"
-            gh issue create --title "$title" --label "$label" --body-file "$body"
-            printf '%s\n' "$title" >> "$RUNNER_TEMP/open.txt"
+            if retry open_issue "$title" "$body"; then
+              printf '%s\n' "$title" >> "$RUNNER_TEMP/open.txt"
+            else
+              echo "::warning::Could not open the issue \"$title\"; the next run tries again."
+            fi
           done < "$RUNNER_TEMP/warnings.tsv"
       - name: Hand the warnings seen to the next run
         if: ${{ always() }}
