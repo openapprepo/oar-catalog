@@ -48,7 +48,8 @@ This is first a reason to fix the recipe: the vendor moved the download or chang
 
 | What is seen | What happens |
 | --- | --- |
-| The vendor says the app is discontinued, or Homebrew marks its cask as discontinued | Proposed for removal |
+| The vendor says the app is discontinued | Proposed for removal |
+| Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
 | A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is proposed for removal |
 | No release for 12 months | Nothing yet; the app is on the list for the next review |
 | No release for 24 months | Reviewed. It stays when it still works on the current macOS, has no known vulnerability that will not be fixed, and people still use it. Otherwise it is proposed for removal |
