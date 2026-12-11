@@ -213,7 +213,31 @@ Start the workflow [`bulk drafts`](.github/workflows/bulk.yml) by hand from `mai
 | `draft` | macOS, read-only token | Drafts every app of the shard from its real download, like an app request: bundle ID, Team ID and vendor from the signature, the icon, and the recipe check with the install and uninstall test. One failed draft does not stop the others |
 | `open-pr` | Linux, the only job with write access | One branch (`recipes/bulk-<shard>`) and one pull request per shard, with per app the points a person has to settle and a list of what could not be drafted. The drafts are treated as data: only a recipe and two icons per app are accepted |
 
-A shard is one pull request. The recipe check installs every recipe that a pull request changes, in groups of 8, each group in its own macOS job within that job's time limit, and writes one comment for all groups; a group that does not finish counts as a point for a person. A pull request with more recipes, or a change to the check itself (`tools/recipe.ts`, `tools/verify.ts` or the workflow), which checks every recipe, just gets more groups. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
+A shard is one pull request. The recipe check installs every recipe that a pull request changes, in groups of 8, each group in its own macOS job within that job's time limit, and writes one comment for all groups; a group that does not finish counts as a point for a person. A pull request with more recipes, or a change to the check itself (`tools/recipe.ts`, `tools/verify.ts`, `tools/accepted.ts` or the workflow), which checks every recipe, just gets more groups. As with a single request, every draft carries `REVIEW` and a person finishes it; an app that cannot be finished is taken out of the branch. Start with one shard to see what the drafts look like before running the rest: macOS runners are the expensive part.
+
+### What a person accepted
+
+The recipe check marks some points for a person. Most are about the pull request itself (a new recipe, changed install data) and are asked every time. One is about the app, and would come back unchanged with every check of that recipe: a signature that is valid, but that `codesign --strict` refuses. When a maintainer has looked at it and accepts it, that is written down in [`accepted/<id>.yaml`](accepted):
+
+```yaml
+id: xmplify
+findings:
+  - finding: strict-signature
+    kinds:
+      - Disallowed xattr com.apple.FinderInfo
+      - resource fork, Finder information, or similar detritus not allowed
+    reason: Why this is accepted, as checked fact.
+    accepted_by: a-maintainer    # GitHub login
+    accepted_on: "2026-12-11"
+    pull_request: 111            # optional: where it was accepted
+```
+
+- **What is accepted is the kind of complaint, not the files.** `kinds` are `codesign`'s own words without paths. The files it names differ per version and per run; the report says how many there are.
+- **The check then reports the point as "Accepted before"**, with the reason and who accepted it, and does not ask for a person. It asks again as soon as `codesign` complains about anything that is not in `kinds`, and for every complaint the check does not recognise.
+- **Only this finding can be accepted** (`strict-signature`). A hard failure (wrong Team ID, signature does not verify, not notarised) can never be.
+- **Nobody accepts a finding unseen.** A pull request that adds, changes or removes a file in `accepted/` is checked for that recipe and gets the point "changed: accepted/&lt;id&gt;.yaml", which itself cannot be accepted. The merge by a maintainer is the acceptance; the file's history says who and when.
+
+`npm test` checks every file in `accepted/` (`tools/accepted.ts`).
 
 ## Build and sign
 

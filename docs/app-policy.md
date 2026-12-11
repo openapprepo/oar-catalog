@@ -85,8 +85,12 @@ A change to this page is a pull request that stays open for at least 14 days.
 - **Releases per year** cannot be read from the catalog: `versions.json` holds one entry per app.
 - **Support for the latest macOS.** The recipe check installs every app on a macOS runner, which is the version GitHub offers and not always the latest. Nothing reads which architectures an app is built for, so an Intel-only app is found by a person for now.
 
+## What a person accepted is written down
+
+The recipe check marks some findings for a person. One of them is about the app and not about the pull request: a signature that is valid but fails `codesign --strict`. Without a record, the answer lives only in the pull request where it was given, and the same finding comes back the next time that recipe is checked.
+
+So an accepted finding is written down in `accepted/<id>.yaml` in this repository: the kinds of complaint that were seen, the reason, who accepted it and when. The check then reports it as accepted, and asks for a person again when it sees a kind of complaint that was not accepted. Every exception is public, and adding or changing one is itself marked for a person in the pull request. How it works is in the [README](../README.md#what-a-person-accepted).
+
 ## Proposed, not decided
 
 **A removed app stays known for three months.** Today a removed recipe is simply gone, and with it what a tool needs to remove the app cleanly. The proposal: a removed app moves to a separate signed list for three months, with its identity (name, bundle ID, Team ID), its `uninstall` data, the reason and the date it leaves for good. Its download, version source, `versions.json` entry and MDM facts go at once. A tool can then still remove the app and tell the user why it is no longer updated. A separate list, and not a mark in `recipes.json`, because a recipe without `install` does not fit the format that readers check today.
-
-**What a person accepted is written down.** The recipe check marks some findings for a person, such as a signature that is valid but fails `codesign --strict`. Today the answer lives only in the pull request where it was given, and the same finding comes back the next time that recipe is checked. The proposal: a file per app in this repository that records each accepted finding with what exactly was seen, the reason, who accepted it, when, and in which pull request. The check then reports an accepted finding as accepted, and only asks for a person again when what it sees has changed. Because the file is in the repository, every exception is public and is itself reviewed in a pull request.

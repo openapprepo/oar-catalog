@@ -11,7 +11,8 @@
 //      it is gone. Package receipts and launchd jobs the install added must be in the recipe.
 // Hard failures (wrong Team ID, wrong bundle ID, not notarised, install fails) fail the run. Things a person must look
 // at (new recipe, changed install data, a download domain that does not match the homepage, a Team ID that differs
-// from Installomator's label) are flags: the workflow labels the pull request "needs review".
+// from Installomator's label) are flags: the workflow labels the pull request "needs review". A flag a maintainer
+// accepted for this app before (accepted/<id>.yaml, tools/accepted.ts) is reported as accepted and is not a flag again.
 //
 // With --mdm <dir> it also reads what an administrator needs to allow the app through MDM (tools/mdm.ts) and writes
 // <dir>/<id>.json per recipe; with --install the launchd jobs the install added are part of that.
@@ -23,12 +24,13 @@
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
+import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
@@ -55,6 +57,10 @@ export interface Result {
   icons?: "written" | "failed";
   failures: string[];
   flags: string[];
+  /** What codesign --strict complained about, per copy of the app, in full; the flag only has the first words. */
+  strict?: StrictSeen[];
+  /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
+  accepted?: AcceptedFlag[];
   notes: string[];
   /** With the install test: what the install really added, so a draft can take it into its uninstall data. */
   found?: InstallFound;
@@ -353,6 +359,8 @@ interface Signed {
   gatekeeper: string;
   detail?: string;
   strict?: string | null;
+  /** The whole of what --strict said, with the app's path written one way. */
+  strictFull?: string | null;
   /** The secure timestamp of the signature, as YYYY-MM-DDTHH:MM:SSZ. */
   signedAt?: string | null;
 }
@@ -398,6 +406,13 @@ function appSignature(app: string): Signed {
   const verifyOut = both("/usr/bin/codesign", ["--verify", "--deep", "--verbose=1", app]).trim();
   const strictOut = both("/usr/bin/codesign", ["--verify", "--deep", "--strict", "--verbose=1", app]).trim();
   const valid = ok(verifyOut);
+  // codesign names a file by its real path (/private/var/…), which need not be the path it was given.
+  let real = app;
+  try {
+    real = realpathSync(app);
+  } catch {
+    // the path as given
+  }
   const spctl = both("/usr/sbin/spctl", ["--assess", "--type", "execute", "-vv", app]);
   return {
     team: /TeamIdentifier=([A-Z0-9]{10})/.exec(d)?.[1] ?? null,
@@ -407,6 +422,7 @@ function appSignature(app: string): Signed {
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
     strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
+    strictFull: ok(strictOut) ? null : real === app ? strictOut : strictOut.replaceAll(real, app),
     signedAt: signingTime(d),
   };
 }
@@ -572,7 +588,10 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   if (s.valid && where !== "installed") res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
   if (s.team !== r.team_id) res.failures.push(`${where}: signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-  if (s.valid && s.strict) res.flags.push(`${where}: the signature is valid but fails codesign --strict: ${s.strict}`);
+  if (s.valid && s.strict) {
+    res.flags.push(strictFlag(where) + s.strict);
+    (res.strict ??= []).push(strictSeen(s.strictFull ?? "", app, where));
+  }
   if (!s.notarized) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
   if (s.authority) res.notes.push(`${where}: ${s.authority}`);
 }
@@ -666,6 +685,23 @@ function baseRecipe(base: string | null, id: string): Recipe | null {
   }
 }
 
+/** A file as it is on the base branch, or null when it is not there. */
+function baseText(base: string, path: string): string | null {
+  try {
+    return execFileSync("/usr/bin/git", ["-C", ROOT, "show", `${base}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
+function ownText(path: string): string | null {
+  try {
+    return readFileSync(join(ROOT, path), "utf8");
+  } catch {
+    return null;
+  }
+}
+
 export async function verify(id: string, o: { base: string | null; install: boolean; mdm?: boolean; icons?: string }): Promise<Result> {
   let r: Recipe;
   try {
@@ -689,6 +725,8 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       const changed = (["bundle_id", "team_id", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
+    // Never accepted itself: a maintainer sees every change to what is accepted.
+    if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
 
     const { url, version, sha512 } = await resolveDownload(r, o.link);
     res.version = version;
@@ -798,6 +836,11 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     if (mounted) run("/usr/bin/hdiutil", ["detach", "-force", mounted], { ok: true });
     rmSync(work, { recursive: true, force: true });
   }
+  try {
+    applyAccepted(res, readAccepted(ROOT, id));
+  } catch (e) {
+    res.failures.push((e as Error).message);
+  }
   return res;
 }
 
@@ -814,10 +857,14 @@ export function report(results: Result[], o: { install: boolean; system: string 
     "",
   ];
   for (const r of results) {
-    if (!r.failures.length && !r.flags.length) continue;
+    if (!r.failures.length && !r.flags.length && !r.accepted?.length) continue;
     lines.push(`### ${icon(r)} \`${r.id}\``, "");
     for (const f of r.failures) lines.push(`- **Fails:** ${f}`);
     for (const f of r.flags) lines.push(`- **Needs a person:** ${f}`);
+    for (const a of r.accepted ?? []) {
+      const pr = a.pull_request !== undefined ? `, pull request #${a.pull_request}` : "";
+      lines.push(`- **Accepted before:** ${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app). ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
+    }
     for (const n of r.notes) lines.push(`- ${n}`);
     lines.push("");
   }
