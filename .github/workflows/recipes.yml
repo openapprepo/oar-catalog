@@ -1,15 +1,18 @@
 # Step 2: check changed recipes against the real downloads on throwaway macOS runners (Apple Silicon), in groups of 8.
 # Downloads from the vendor, checks bundle ID, version, Developer ID Team ID and notarisation, installs and uninstalls
 # with exactly the recipe's data, and reports on the pull request. Points a person must look at get the label
-# "needs review". Uses pull_request (never pull_request_target). The job that runs the pull request's code and the
-# vendor installers (as root) has a read-only token; a separate job without checkout writes the comment and label.
+# "needs review"; a point a maintainer accepted for that app before (accepted/<id>.yaml) is reported as accepted.
+# Uses pull_request (never pull_request_target). The job that runs the pull request's code and the vendor installers
+# (as root) has a read-only token; a separate job without checkout writes the comment and label.
 name: recipes
 on:
   pull_request:
     paths:
       - "recipes/**"
+      - "accepted/**"
       - "tools/recipe.ts"
       - "tools/verify.ts"
+      - "tools/accepted.ts"
       - ".github/workflows/recipes.yml"
   workflow_dispatch:
     inputs:
@@ -66,10 +69,11 @@ jobs:
           all=$(ls recipes/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | tr '\n' ' ')
           if [ "$EVENT" = "workflow_dispatch" ]; then
             ids="${INPUT:-$all}"
-          elif git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE '^(tools/recipe\.ts|tools/verify\.ts|\.github/workflows/recipes\.yml)$'; then
+          elif git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE '^(tools/recipe\.ts|tools/verify\.ts|tools/accepted\.ts|\.github/workflows/recipes\.yml)$'; then
             ids="$all"
           else
-            ids=$(git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml' | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | tr '\n' ' ')
+            # A recipe that changed, and a recipe whose accepted findings (accepted/<id>.yaml) changed or were removed.
+            ids=$( { git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml'; git diff --name-only "origin/$BASE_REF...HEAD" -- 'accepted/*.yaml'; } | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | sort -u | while read -r id; do [ -f "recipes/$id.yaml" ] && echo "$id"; done | tr '\n' ' ')
           fi
           for id in $ids; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
