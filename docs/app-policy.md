@@ -9,13 +9,13 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 **What every app needs.** These are checked by the tools, and no vote or judgement replaces them:
 
 - The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple.
-- A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)).
+- A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)), or a download from which the version can be read without installing the app. An app whose version can only be learned by installing it is not added.
 - It installs and is removed again in the recipe check.
 - It supports the latest macOS, as a build for Apple silicon. An app that only has an Intel build, or that its vendor has not made to work on the latest macOS, is not added.
 
 **It is maintained.** The vendor has not discontinued it, and one of these holds:
 
-- its latest release is less than 12 months old;
+- its latest release is newer than the term its recipe will have (180 days by default, see below);
 - it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
 A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor.
@@ -41,33 +41,45 @@ The app has become malicious, the vendor's signing identity was compromised, or 
 
 ### 2. The recipe no longer works
 
-The download is gone, the signature or notarisation no longer passes, or the source gives no version. The publish run already opens an issue for an app that has had a warning in every run for 24 hours.
+The download is gone, the signature or notarisation no longer passes, or the source gives no version. The checks open an issue for an app whose source has failed for 24 hours, and the maintenance report lists every open problem with its age.
 
-This is first a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. Only when nobody has fixed it 30 days after the issue was opened is the app proposed for removal.
+This is a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. A recipe that stays broken gives no new version, so it runs into the term below like any other app.
 
 ### 3. The app is no longer maintained
 
+Two things are checked by the tools, every day, for every app. Either makes the app **deprecated** in `status.json`, without a vote:
+
 | What is seen | What happens |
 | --- | --- |
-| The vendor says the app is discontinued | Proposed for removal |
+| No new version within the recipe's `min_update_frequency` (default 180 days, counted from when this catalog first saw the current version) | Deprecated |
+| The current version no longer installs on the current macOS | `status.json` says so at once. When no version that installs comes within 14 days, deprecated |
+
+A person decides the rest:
+
+| What is seen | What happens |
+| --- | --- |
+| The vendor says the app is discontinued | A maintainer deprecates it |
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
-| A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is proposed for removal |
-| It does not support the latest macOS, or only has an Intel build | Proposed for removal. After a new macOS comes out, vendors get three months before this counts |
-| No release for 12 months | Nothing yet; the app is on the list for the next review |
-| No release for 24 months | Reviewed. It stays when it has no known vulnerability that will not be fixed, and people still use it. Otherwise it is proposed for removal |
+| A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is deprecated |
+| Only an Intel build | A maintainer deprecates it |
 
-**Why a date and not a number of releases per year.** A rule such as "at least four releases a year" removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. How often a vendor releases says little about whether an app is safe to offer; whether it is still supported does.
-
-**The review.** Twice a year, in January and July, a maintainer goes through the apps with no release for 12 months and opens the removal proposals that follow from the table.
+**Why a term and not a number of releases per year.** A rule such as "at least four releases a year" removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. So the term is per app: 180 days by default, and longer in the recipe for a stable, widely used app that rarely needs a release. Setting a longer term is a change to the recipe, reviewed like any other.
 
 ## How an app is taken out
 
-1. **A proposal.** Anyone opens an issue titled `Removal: <app>` that names the reason from this page. A maintainer does the same for what the review finds.
-2. **Two weeks to respond.** The issue stays open for at least 14 days. Whoever uses the app can say so, with a 👍 or 👎 and preferably with a reason: that it still works, or that the vendor is still there.
-3. **A decision.** A maintainer decides and writes down why. Removal is a pull request that takes out the recipe, reviewed like any other change.
-4. **Coming back.** A removed app can be requested again as soon as the reason is gone. Its recipe is still in the history of this repository.
+**Deprecated first.** An app is not taken out from one day to the next. It is first marked deprecated in `status.json`, by the checks or by a maintainer, with the reason and the date. What that means exactly is in the [field reference](reference.md#how-the-catalog-keeps-itself-current):
 
-**On a Mac.** Removing a recipe never removes an app. The app stays where it is; a tool that reads the catalog simply no longer knows it, so it is not updated or removed through its recipe any more.
+- the recipe stays for 90 days, with its `install` and `uninstall`, so a tool can still remove the app;
+- its version is no longer checked and it is no longer tested;
+- a tool that reads the catalog no longer checks it for updates, no longer offers to install it, and uses the recipe only to remove it.
+
+**Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
+
+**A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why. For a reason under "It is not safe" a maintainer acts at once.
+
+**Coming back.** A removed app can be requested again as soon as the reason is gone. Its recipe is still in the history of this repository.
+
+**On a Mac.** Neither the mark nor the removal of a recipe removes an app. The app stays where it is until the user or the administrator removes it.
 
 ## Who decides
 
@@ -81,16 +93,11 @@ A change to this page is a pull request that stays open for at least 14 days.
 
 ## What is not measured yet
 
-- **The date of the latest release** comes from `app_signed_at` in `versions.json` (when the vendor signed the app), and from the download's `Last-Modified` where that is missing. Some apps have neither. There is no report that lists the apps past 12 or 24 months; the review makes that list by hand for now.
-- **Releases per year** cannot be read from the catalog: `versions.json` holds one entry per app.
-- **Support for the latest macOS.** The recipe check installs every app on a macOS runner, which is the version GitHub offers and not always the latest. Nothing reads which architectures an app is built for, so an Intel-only app is found by a person for now.
+- **Architectures.** Nothing reads which architectures an app is built for, so an Intel-only app is found by a person for now.
+- **The checks above** are described in the [field reference](reference.md#how-the-catalog-keeps-itself-current); the parts marked there as coming do not run yet. Until they do, no app is deprecated automatically.
 
 ## What a person accepted is written down
 
 The recipe check marks some findings for a person. One of them is about the app and not about the pull request: a signature that is valid but fails `codesign --strict`. Without a record, the answer lives only in the pull request where it was given, and the same finding comes back the next time that recipe is checked.
 
 So an accepted finding is written down in `accepted/<id>.yaml` in this repository: the kinds of complaint that were seen, the reason, who accepted it and when. The check then reports it as accepted, and asks for a person again when it sees a kind of complaint that was not accepted. Every exception is public, and adding or changing one is itself marked for a person in the pull request. How it works is in the [README](../README.md#what-a-person-accepted).
-
-## Proposed, not decided
-
-**A removed app stays known for three months.** Today a removed recipe is simply gone, and with it what a tool needs to remove the app cleanly. The proposal: a removed app moves to a separate signed list for three months, with its identity (name, bundle ID, Team ID), its `uninstall` data, the reason and the date it leaves for good. Its download, version source, `versions.json` entry and MDM facts go at once. A tool can then still remove the app and tell the user why it is no longer updated. A separate list, and not a mark in `recipes.json`, because a recipe without `install` does not fit the format that readers check today.
