@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Recipe } from "./recipe.ts";
+import { buildStatus, checkStatus, type StatusFile } from "./status.ts";
+
+const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
+const recipes = [recipe("a"), recipe("b", 365), recipe("c"), recipe("d")];
+const build = (generated_at: string) => ({ catalog: "oar", sequence: Date.parse(generated_at) / 1000, generated_at, recipes });
+const versions = (lines: Record<string, string | undefined>) => ({
+  versions: Object.entries(lines).map(([id, first_seen]) => ({ id, version: "1", ...(first_seen && { first_seen }) })),
+});
+
+test("an app is deprecated when its version is older than its term, counted from first_seen", () => {
+  const doc = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z", b: "2026-12-01T00:00:00Z", c: "2027-06-01T00:00:00Z", d: undefined }), null);
+  // a: 212 days > 180. b: 212 days < 365. c: 30 days. d: no first_seen.
+  assert.deepEqual(doc.apps, [{ id: "a", deprecated: { since: "2027-07-01T00:00:00Z", reason: "no-update", removed_after: "2027-09-29T00:00:00Z" } }]);
+  assert.deepEqual(checkStatus(doc, recipes), doc);
+});
+
+test("since is kept from the published file, and a new version ends the mark", () => {
+  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), null);
+  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), first);
+  assert.equal(later.apps[0]!.deprecated!.since, "2027-07-01T00:00:00Z");
+  const updated = buildStatus(build("2027-07-03T00:00:00Z"), versions({ a: "2027-07-02T12:00:00Z" }), later);
+  assert.deepEqual(updated.apps, []);
+});
+
+test("the seen lines of versions.json count as well", () => {
+  const doc = buildStatus(build("2027-07-01T00:00:00Z"), { versions: [], seen: [{ id: "c", version: "1", first_seen: "2026-01-01T00:00:00Z" }] }, null);
+  assert.deepEqual(doc.apps.map((e) => e.id), ["c"]);
+});
+
+test("a maintainer's mark and install_failing_since stay; a published entry for a removed recipe is dropped", () => {
+  const published: StatusFile = {
+    schema: "oar.status.v1",
+    catalog: "oar",
+    sequence: 1,
+    generated_at: "2027-07-01T00:00:00Z",
+    apps: [
+      { id: "b", deprecated: { since: "2027-06-01T00:00:00Z", reason: "maintainer", removed_after: "2027-08-30T00:00:00Z" } },
+      { id: "c", install_failing_since: "2027-06-20T00:00:00Z" },
+      { id: "gone", install_failing_since: "2027-06-20T00:00:00Z" },
+    ],
+  };
+  const doc = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), published);
+  assert.deepEqual(doc.apps, published.apps.slice(0, 2));
+});
+
+test("the check refuses what does not fit", () => {
+  const ok = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [] as unknown[] };
+  const dep = (d: Record<string, unknown>) => ({ ...ok, apps: [{ id: "a", deprecated: { since: "2027-06-01T00:00:00Z", reason: "no-update", removed_after: "2027-08-30T00:00:00Z", ...d } }] });
+  assert.doesNotThrow(() => checkStatus(dep({}), recipes));
+  for (const [what, doc, why] of [
+    ["another schema", { ...ok, schema: "oar.versions.v1" }, /not an oar.status.v1/],
+    ["an extra field", { ...ok, extra: 1 }, /nothing else/],
+    ["an unknown app", { ...ok, apps: [{ id: "x", install_failing_since: "2027-06-01T00:00:00Z" }] }, /not a recipe/],
+    ["an empty entry", { ...ok, apps: [{ id: "a" }] }, /nothing to say/],
+    ["two entries", { ...ok, apps: [{ id: "a", install_failing_since: "2027-06-01T00:00:00Z" }, { id: "a", install_failing_since: "2027-06-01T00:00:00Z" }] }, /more than one/],
+    ["a date after the build", { ...ok, apps: [{ id: "a", install_failing_since: "2027-08-01T00:00:00Z" }] }, /before generated_at/],
+    ["an unknown reason", dep({ reason: "boredom" }), /reason/],
+    ["removed_after not 90 days later", dep({ removed_after: "2027-07-01T00:00:00Z" }), /90 days/],
+  ] as const) assert.throws(() => checkStatus(doc, recipes), why, what);
+});

@@ -10,12 +10,14 @@ import { build } from "./build.ts";
 import { ANALYSED_KEYS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
+import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
 
 const recipesSchema = readSchema(SCHEMA_FILES["recipes.json"]);
 const catalogSchema = readSchema(SCHEMA_FILES["catalog.json"]);
 const mdmSchema = readSchema(SCHEMA_FILES["mdm.json"]);
 const versionsSchema = readSchema(SCHEMA_FILES["versions.json"]);
+const statusSchema = readSchema(SCHEMA_FILES["status.json"]);
 
 type Obj = Record<string, any>;
 const def = (s: Schema, name: string) => (s.$defs as Obj)[name] as Obj;
@@ -121,6 +123,18 @@ test("the versions schema names exactly the fields of the versions check", () =>
   const entry = (versionsSchema.properties as Obj).versions.items;
   assert.deepEqual(fields(entry), sorted([...ENTRY_KEYS, ...OPTIONAL_KEYS]));
   assert.deepEqual(sorted(entry.required), sorted(ENTRY_KEYS));
+});
+
+test("the status schema names exactly the fields and reasons of the status check, and a full status file fits it", () => {
+  assert.deepEqual(fields(statusSchema as Obj), sorted(STATUS_FILE_KEYS));
+  assert.deepEqual(sorted(statusSchema.required as string[]), sorted(STATUS_FILE_KEYS));
+  const entry = (statusSchema.properties as Obj).apps.items;
+  assert.deepEqual(fields(entry), sorted([...APP_KEYS, ...OPTIONAL_APP_KEYS]));
+  assert.deepEqual(fields(entry.properties.deprecated), sorted(DEPRECATED_KEYS));
+  assert.deepEqual(entry.properties.deprecated.properties.reason.enum, [...REASONS]);
+  const doc = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [{ id: "x-app", install_failing_since: "2027-06-20T00:00:00Z", deprecated: { since: "2027-06-01T00:00:00Z", reason: "install-failing", removed_after: "2027-08-30T00:00:00Z" } }] };
+  assert.deepEqual(checkStatus(doc, [full()]), doc);
+  fits(statusSchema, doc);
 });
 
 test("a recipe with every field, and one of every version_from type, passes the check and fits the schema", () => {

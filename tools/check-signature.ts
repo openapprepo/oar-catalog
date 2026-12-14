@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { checkMdmIn, MDM_FILE } from "./mdm.ts";
 import { OPTIONAL_SIGNED_FILES, SIGNED_FILES } from "./sign.ts";
 import { loadKeys, signatureFailures } from "./signature.ts";
+import { checkStatusIn, STATUS_FILE } from "./status.ts";
 import { checkVersionsIn, VERSIONS_FILE } from "./versions.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -56,6 +57,13 @@ export function checkSignatures(dist = join(ROOT, "dist"), keysFile = join(ROOT,
         checkMdmIn(dist);
       } catch (e) {
         fail(`not a valid mdm file for this recipes.json (${(e as Error).message})`);
+      }
+    }
+    if (name === STATUS_FILE) {
+      try {
+        checkStatusIn(dist);
+      } catch (e) {
+        fail(`not a valid status file for this recipes.json and versions.json (${(e as Error).message})`);
       }
     }
     if (name === VERSIONS_FILE) {

@@ -161,7 +161,7 @@ function distWithVersions(): { dist: string; keyDir: string; keysFile: string } 
 }
 
 test("versions.json is signed when it is there, and the check then covers it", () => {
-  assert.deepEqual([...OPTIONAL_SIGNED_FILES], ["versions.json"]);
+  assert.deepEqual([...OPTIONAL_SIGNED_FILES], ["versions.json", "status.json"]);
   // Without it nothing changes: three signed files, and no versions.json.sig.
   const plain = signedDist();
   assert.ok(!existsSync(join(plain.dist, "versions.json.sig")));

@@ -12,6 +12,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFile
 import { join, resolve } from "node:path";
 import { checkRelease, MANIFEST } from "./icon-release.ts";
 import { checkMdmIn, MDM_FILE } from "./mdm.ts";
+import { checkStatusIn, STATUS_FILE } from "./status.ts";
 import { checkVersionsIn, VERSIONS_FILE } from "./versions.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -66,7 +67,7 @@ export const SIGNED_FILES = ["catalog.json", "recipes.json", MDM_FILE] as const;
  * catalog key moves to Google Cloud KMS, versions.json should get a key of its own: it is renewed by a
  * scheduled job that reads vendor downloads, and that job must not be able to sign recipes.
  */
-export const OPTIONAL_SIGNED_FILES = [VERSIONS_FILE] as const;
+export const OPTIONAL_SIGNED_FILES = [VERSIONS_FILE, STATUS_FILE] as const;
 
 function writeSignature(file: string, data: Buffer, index: KeyIndex, ec: KeyObject, pq: KeyObject): void {
   const sig = {
@@ -98,7 +99,10 @@ export function signCatalog(dir: string, dist = join(ROOT, "dist")): void {
   // Nothing but a checked versions file is ever signed: versions of extract recipes of this same build, nothing else.
   const versions = existsSync(join(dist, VERSIONS_FILE));
   if (versions) checkVersionsIn(dist, { sameBuild: true });
-  for (const name of [...SIGNED_FILES, ...(versions ? OPTIONAL_SIGNED_FILES : [])]) {
+  // status.json only with versions.json: the two are one build.
+  const status = versions && existsSync(join(dist, STATUS_FILE));
+  if (status) checkStatusIn(dist, { sameBuild: true });
+  for (const name of [...SIGNED_FILES, ...(versions ? [VERSIONS_FILE] : []), ...(status ? [STATUS_FILE] : [])]) {
     const file = join(dist, name);
     const data = readFileSync(file);
     const catalog = (JSON.parse(data.toString("utf8")) as { catalog: string }).catalog;

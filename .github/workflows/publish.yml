@@ -4,6 +4,7 @@
 #   https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json   (and catalog.json, mdm.json, their
 #                                                                                         .sig and catalog-keys.json)
 #   https://cdn.openapprepo.com/versions.json                                                (and versions.json.sig, icons/)
+#   https://cdn.openapprepo.com/status.json                                                  (and status.json.sig)
 #   https://cdn.openapprepo.com/                            a page with the last 100 changes (changes.json, not signed)
 #   https://cdn.openapprepo.com/schemas/                    the JSON Schemas of the published files (not signed)
 #
@@ -243,6 +244,8 @@ jobs:
           q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" || true
           curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig" || true
+          curl -fsS "$PAGES_URL/status.json?$q" -o "$RUNNER_TEMP/previous-status.json" || true
+          curl -fsS "$PAGES_URL/status.json.sig?$q" -o "$RUNNER_TEMP/previous-status.json.sig" || true
       # The plan and what the macOS jobs made are untrusted (one was made next to vendor files): assemble keeps only
       # entries that pass checkVersions and always writes a valid dist/versions.json, if need be with an empty list.
       # The key is not here yet.
@@ -251,6 +254,13 @@ jobs:
           previous=()
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then previous=(--previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig"); fi
           node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted" "${previous[@]}"
+      # status.json from this build's recipes.json and versions.json (tools/status.ts). The published one is used only
+      # when its signature checks out, to keep the dates marks started; without it every mark starts at this build.
+      - name: Build status.json
+        run: |
+          previous=()
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then previous=(--previous "$RUNNER_TEMP/previous-status.json" --previous-sig "$RUNNER_TEMP/previous-status.json.sig"); fi
+          node tools/status.ts build "${previous[@]}"
       # The list of recent changes for the page on Pages (tools/changes.ts): not signed and not read by any reader, so it
       # never stops the catalog. Moved on from the changes.json on Pages; a 404 there is the first run. When that file
       # cannot be read, nothing is made here and the publish job keeps the one on Pages, so the history never restarts.
@@ -338,7 +348,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PAGES_URL: https://cdn.openapprepo.com
       CATALOG_FILES: catalog.json catalog.json.sig recipes.json recipes.json.sig mdm.json mdm.json.sig catalog-keys.json
-      FILES: catalog.json catalog.json.sig recipes.json recipes.json.sig mdm.json mdm.json.sig versions.json versions.json.sig catalog-keys.json
+      FILES: catalog.json catalog.json.sig recipes.json recipes.json.sig mdm.json mdm.json.sig versions.json versions.json.sig status.json status.json.sig catalog-keys.json
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -367,6 +377,7 @@ jobs:
           seq=$(seqof "$src/recipes.json")
           [ "$(seqof "$src/catalog.json")" = "$seq" ] || { echo "::error::catalog.json and recipes.json have different sequences."; exit 1; }
           [ "$(seqof "$src/versions.json")" = "$seq" ] || { echo "::error::versions.json and recipes.json have different sequences."; exit 1; }
+          [ "$(seqof "$src/status.json")" = "$seq" ] || { echo "::error::status.json and recipes.json have different sequences."; exit 1; }
           [ "$(seqof "$src/mdm.json")" = "$seq" ] || { echo "::error::mdm.json and recipes.json have different sequences."; exit 1; }
 
           cur="$RUNNER_TEMP/current"
@@ -521,7 +532,7 @@ jobs:
           site="$RUNNER_TEMP/site"
           rm -rf "$site"
           mkdir -p "$site"
-          cp "$RUNNER_TEMP/out/versions.json" "$RUNNER_TEMP/out/versions.json.sig" "$site/"
+          cp "$RUNNER_TEMP/out/versions.json" "$RUNNER_TEMP/out/versions.json.sig" "$RUNNER_TEMP/out/status.json" "$RUNNER_TEMP/out/status.json.sig" "$site/"
           cp -R "$RUNNER_TEMP/out/icons" "$site/icons"
           # The JSON Schemas that describe the published files (schemas/, copied into dist/ by the build): documentation
           # for other tools, not signed and read by no reader. Without them Pages is still deployed.

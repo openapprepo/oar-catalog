@@ -10,7 +10,7 @@ The same information is available as JSON Schema, one per file, in [`schemas/`](
 | `recipes.json` | `oar.recipes.v1` | [`oar.recipes.v1.schema.json`](../schemas/oar.recipes.v1.schema.json) |
 | `mdm.json` | `oar.mdm.v1` | [`oar.mdm.v1.schema.json`](../schemas/oar.mdm.v1.schema.json) |
 | `versions.json` | `oar.versions.v1` | [`oar.versions.v1.schema.json`](../schemas/oar.versions.v1.schema.json) |
-| `status.json` | `oar.status.v1` | Not published yet: see [`status.json`](#statusjson) |
+| `status.json` | `oar.status.v1` | [`oar.status.v1.schema.json`](../schemas/oar.status.v1.schema.json) |
 
 **What the schemas are, and are not.** They describe the shape of a file: which fields exist, which are required and which values they take. They are documentation a machine can read. They are not signed and they are not the check: never fetch a schema at run time to decide what to accept. The checks are `checkRecipe` ([`tools/recipe.ts`](../tools/recipe.ts)), `checkMdm` ([`tools/mdm.ts`](../tools/mdm.ts)) and `checkVersions` ([`tools/versions.ts`](../tools/versions.ts)), which also enforce rules a schema cannot say (they are named below). `tools/schema.test.ts` keeps schemas and checks in step: a field or fixed value added to one and not the other fails the tests. To check a file against a schema: `node tools/schema.ts schemas/oar.recipes.v1.schema.json recipes.json`. Lengths in the checks count UTF-16 code units, in a schema characters; for text in the usual alphabets that is the same.
 
@@ -199,7 +199,7 @@ This is what the checks of this repository do, written down so that a reader can
 | What | When |
 | --- | --- |
 | The catalog | Once a day, in the run of 05:23 UTC, when it says something new, and always before it has less than 7 days left. A recipe merged into `main` is in the catalog after the next daily publish, not before |
-| `versions.json` and `status.json` | Every hour *(`status.json` is not published yet)* |
+| `versions.json` and `status.json` | Every hour |
 
 **How a version is read.** Never by installing the app. A recipe whose version cannot be read from a source or from the vendor's file without installing it is not added (see the [app policy](app-policy.md)).
 
@@ -209,14 +209,14 @@ This is what the checks of this repository do, written down so that a reader can
 
 **When a new version is tested on macOS.** A new version in `versions.json` is installed on a macOS runner within about a day *(coming)*: the install itself, the MDM facts (`mdm.json`) and the icon. When the MDM facts or the icon changed, that becomes a pull request for that app. Apps without a new version are tested again in turn with what is left of the day.
 
-**When an app is deprecated.** One of these *(coming)*:
+**When an app is deprecated.** One of these:
 
-1. **No new version within its term.** The version the recipe's source gives has not changed for longer than the recipe's `min_update_frequency` (default 180 days). The clock starts at the `first_seen` of the app's entry in `versions.json`: when this catalog first saw the current version. An app without an entry is not deprecated for this reason.
-2. **It no longer installs on a current macOS.** When the install test of the current version fails, `status.json` says so at once, with the date. When the vendor publishes no version that installs within 14 days, the app is deprecated. A test that fails for another reason (the runner, the network) is tried again the next day, at most three times.
+1. **No new version within its term.** The version the recipe's source gives has not changed for longer than the recipe's `min_update_frequency` (default 180 days). The clock starts at the `first_seen` of the app's entry in `versions.json`: when this catalog first saw the current version. An app without an entry, or with an entry without `first_seen`, is not deprecated for this reason.
+2. **It no longer installs on a current macOS** *(coming)*. When the install test of the current version fails, `status.json` says so at once, with the date. When the vendor publishes no version that installs within 14 days, the app is deprecated. A test that fails for another reason (the runner, the network) is tried again the next day, at most three times.
 
-A maintainer can also deprecate an app for a reason in the [app policy](app-policy.md).
+A maintainer can also deprecate an app for a reason in the [app policy](app-policy.md) *(coming: how that is written down)*.
 
-**What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. Its version is no longer checked, and it is no longer tested. After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
+**What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so that a new version within those 90 days ends the mark. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
@@ -224,12 +224,12 @@ A maintainer can also deprecate an app for a reason in the [app policy](app-poli
 
 ## `status.json`
 
-*(Coming. Not published yet; this is the format it will have.)* What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`) and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
+What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`) and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
 
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
 | `id` | recipe ID | yes | The recipe this entry is for | Use the entry only when the trusted `recipes.json` has this `id` |
-| `install_failing_since` | time | no | Since when the install test of the current version fails | Show it; the app is deprecated 14 days later unless a new version installs |
+| `install_failing_since` | time | no | Since when the install test of the current version fails *(nothing sets it yet: the install test that does is coming)* | Show it; the app is deprecated 14 days later unless a new version installs |
 | `deprecated` | mapping | no | The app is deprecated | No longer check it for updates, no longer offer to install it; use the recipe only to remove it |
 | `deprecated.since` | time | yes | When it was marked | Show it |
 | `deprecated.reason` | `no-update`, `install-failing` or `maintainer` | yes | Why: no new version within `min_update_frequency`, no version that installs within 14 days, or a maintainer's decision | Show it |
