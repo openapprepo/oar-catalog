@@ -24,6 +24,10 @@ on:
         description: "At most this many GB of whole downloads"
         type: number
         default: 5
+      ids:
+        description: "Only these recipe ids, separated by spaces (empty: every extract recipe)"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -48,6 +52,7 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.full && 'full' || 'range') || 'head-only' }}
           BUDGET_GB: ${{ inputs.budget_gb || 5 }}
+          IDS: ${{ inputs.ids }}
         run: |
           set -euo pipefail
           curl -fsS --max-time 60 https://cdn.openapprepo.com/versions.json -o "$RUNNER_TEMP/versions.json" || echo '{"versions":[]}' > "$RUNNER_TEMP/versions.json"
@@ -56,7 +61,12 @@ jobs:
             full) flags=(--full --budget "$(awk -v g="$BUDGET_GB" 'BEGIN { printf "%d", g * 1e9 }')") ;;
             *) flags=() ;;
           esac
-          node tools/measure.ts --previous "$RUNNER_TEMP/versions.json" --out "$RUNNER_TEMP/measure.json" "${flags[@]}" | tee "$RUNNER_TEMP/summary.txt"
+          ids=()
+          for id in $IDS; do
+            echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
+            ids+=("$id")
+          done
+          node tools/measure.ts --previous "$RUNNER_TEMP/versions.json" --out "$RUNNER_TEMP/measure.json" "${flags[@]}" "${ids[@]}" | tee "$RUNNER_TEMP/summary.txt"
           { echo '```'; head -c 60000 "$RUNNER_TEMP/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

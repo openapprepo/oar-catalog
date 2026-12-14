@@ -248,8 +248,14 @@ export function pickInfoPlist(paths: string[], app: string | undefined): string 
   return own.sort((a, b) => a.split("/").length - b.split("/").length)[0];
 }
 
-function dmgInfoPlist(r: Recipe, file: string, dir: string, depth = 0): Buffer {
+/** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
+async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
   const paths = listPaths(file);
+  const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
+  if (pkg) {
+    const bytes = execFileSync(sevenZip(), ["e", "-so", file, pkg], { maxBuffer: 4 * 1024 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+    return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
+  }
   const plist = pickInfoPlist(paths, r.install.app);
   if (plist) return execFileSync(sevenZip(), ["e", "-so", file, plist], { maxBuffer: 8 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
   // No app at this level: open the largest partition image inside, once.
@@ -258,7 +264,7 @@ function dmgInfoPlist(r: Recipe, file: string, dir: string, depth = 0): Buffer {
   const sub = join(dir, `p${depth}`);
   execFileSync(sevenZip(), ["x", "-y", `-o${sub}`, file, part], { stdio: "ignore", timeout: 10 * 60_000 });
   const inner = join(sub, part);
-  return dmgInfoPlist(r, inner, dir, depth + 1);
+  return dmgVersionIn(r, inner, dir, depth + 1);
 }
 
 /** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a pkg or zip as above. */
@@ -295,8 +301,8 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
         closeSync(fd);
       }
     }
-    const plist = dmgInfoPlist(r, file, dir);
-    const v = plistString(plist, versionKey(r));
+    const found = await dmgVersionIn(r, file, dir);
+    const v = typeof found === "string" ? found : plistString(found, versionKey(r));
     if (!v) throw new Error(`dmg: no ${versionKey(r)}`);
     return { version: v, bytes };
   } finally {
@@ -324,7 +330,8 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
     out.ranges = h.size !== undefined && (await rangeGet(h.finalUrl, 0, 0).catch(() => null)) !== null;
     if (o.headOnly) return done();
     if (r.install.format === "dmg" || !out.ranges) {
-      if (!o.full || (h.size ?? Infinity) > o.budget.left) {
+      // Without a size the download itself stops at the budget that is left.
+      if (!o.full || (h.size ?? 0) > o.budget.left) {
         out.method = "skipped";
       } else {
         const res = await fullVersion(r, link, o.budget.left);
