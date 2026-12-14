@@ -87,8 +87,9 @@ jobs:
   plan:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    # Room to hash the files a HEAD cannot confirm (see tools/versions.ts plan: 15 minutes of hashing, and one download
-    # that started just before), so that macOS is not needed for them, and for the HEADs and the sources check.
+    # Room to read the version of the files a HEAD cannot confirm (see tools/versions.ts plan: 15 minutes of reading,
+    # and one download that started just before), so that macOS is not needed for them, and for the HEADs and the
+    # sources check.
     timeout-minutes: 40
     permissions:
       contents: read
@@ -103,6 +104,9 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
+      # 7-Zip opens a dmg to read the version of the app on it (tools/measure.ts); nothing on it is run.
+      - name: Install 7-Zip
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && { command -v 7zz || command -v 7z; }
       # The versions.json that is published now, from Pages. No file (the first run), a broken one or one whose
       # signature does not check out with keys/catalog-keys.json just means everything is looked at again.
       - name: Fetch the published versions.json
