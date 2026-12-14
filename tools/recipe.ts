@@ -66,6 +66,7 @@ export interface Recipe {
   category: (typeof CATEGORIES)[number];
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
   min_macos?: string;
+  min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
   info?: Record<string, unknown>;
   updates?: { by: "vendor"; reason: string };
@@ -330,8 +331,15 @@ export function sameVersion(a: string, b: string): boolean {
 }
 
 /** Every field the recipe format knows, per place. checkRecipe() refuses any other. */
+/**
+ * min_update_frequency: within how many days an app is expected to have a new version. Without the field it is the
+ * default. When the version a recipe's source gives has not changed for longer, the app is deprecated in status.json
+ * (docs/reference.md, "How the catalog keeps itself current").
+ */
+export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
+
 export const RECIPE_FIELDS = {
-  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates"],
   version_from: {
@@ -385,6 +393,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
   if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
+  if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
   if (r.updates !== undefined) {
     if (!isObj(r.updates)) throw bad("updates");
