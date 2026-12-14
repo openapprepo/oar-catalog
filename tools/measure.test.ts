@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { deflateRawSync, deflateSync } from "node:zlib";
+import type { Recipe } from "./recipe.ts";
+import { pkgVersion, plistString, zipVersion } from "./measure.ts";
+
+const recipe = (install: Partial<Recipe["install"]>): Recipe => ({ id: "x", bundle_id: "com.x.app", install: { format: "zip", version_from: { type: "extract" }, ...install } }) as Recipe;
+const reader = (b: Buffer) => async (s: number, e: number) => b.subarray(s, e + 1);
+const plist = (v: string) => Buffer.from(`<?xml version="1.0"?><plist><dict><key>CFBundleShortVersionString</key><string>${v}</string><key>CFBundleVersion</key><string>999</string></dict></plist>`);
+
+/** A zip with the given files, each deflated, with a central directory. */
+function zip(files: Record<string, Buffer>): Buffer {
+  const locals: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const [name, data] of Object.entries(files)) {
+    const n = Buffer.from(name);
+    const c = deflateRawSync(data);
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0);
+    lh.writeUInt16LE(8, 8);
+    lh.writeUInt32LE(c.length, 18);
+    lh.writeUInt32LE(data.length, 22);
+    lh.writeUInt16LE(n.length, 26);
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0);
+    ch.writeUInt16LE(8, 10);
+    ch.writeUInt32LE(c.length, 20);
+    ch.writeUInt32LE(data.length, 24);
+    ch.writeUInt16LE(n.length, 28);
+    ch.writeUInt32LE(offset, 42);
+    locals.push(lh, n, c);
+    central.push(ch, n);
+    offset += 30 + n.length + c.length;
+  }
+  const dir = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, dir, end]);
+}
+
+/** A xar archive with a table of contents in the order a real one has: data and extended attributes before the name. */
+function xar(files: { path: string[]; data: Buffer }[]): Buffer {
+  let heap = Buffer.alloc(0);
+  const entry = (f: { path: string[]; data: Buffer }, depth: number): string => {
+    if (depth < f.path.length - 1) return `<file>${entry(f, depth + 1)}<name>${f.path[depth]}</name></file>`;
+    const c = deflateSync(f.data);
+    const at = heap.length;
+    heap = Buffer.concat([heap, c]);
+    return `<file><ea><name>com.apple.TextEncoding</name><offset>0</offset><length>1</length></ea><data><encoding style="application/x-gzip"/><offset>${at}</offset><length>${c.length}</length></data><name>${f.path[depth]}</name></file>`;
+  };
+  const toc = deflateSync(Buffer.from(`<xar><toc>${files.map((f) => entry(f, 0)).join("")}</toc></xar>`));
+  const h = Buffer.alloc(28);
+  h.write("xar!", 0, "latin1");
+  h.writeUInt16BE(28, 4);
+  h.writeBigUInt64BE(BigInt(toc.length), 8);
+  return Buffer.concat([h, toc, heap]);
+}
+
+test("plistString reads XML and binary property lists", () => {
+  assert.equal(plistString(plist("1.2.3"), "CFBundleShortVersionString"), "1.2.3");
+  // bplist00: {CFBundleShortVersionString: "4.5"}
+  const objects = [Buffer.from([0xd1, 0x01, 0x02]), Buffer.concat([Buffer.from([0x5f, 0x10, 26]), Buffer.from("CFBundleShortVersionString")]), Buffer.concat([Buffer.from([0x53]), Buffer.from("4.5")])];
+  const offsets: number[] = [];
+  let at = 8;
+  for (const o of objects) offsets.push(at), (at += o.length);
+  const trailer = Buffer.alloc(32);
+  trailer[6] = 1;
+  trailer[7] = 1;
+  trailer.writeBigUInt64BE(3n, 8);
+  trailer.writeBigUInt64BE(0n, 16);
+  trailer.writeBigUInt64BE(BigInt(at), 24);
+  const b = Buffer.concat([Buffer.from("bplist00"), ...objects, Buffer.from(offsets), trailer]);
+  assert.equal(plistString(b, "CFBundleShortVersionString"), "4.5");
+});
+
+test("zipVersion finds the recipe's app among others", async () => {
+  const z = zip({ "Other.app/Contents/Info.plist": plist("9"), "X.app/Contents/Info.plist": plist("2.0.1"), "X.app/Contents/Frameworks/Y.framework/Info.plist": plist("7") });
+  assert.equal(await zipVersion(recipe({ app: "X.app" }), z.length, reader(z)), "2.0.1");
+  await assert.rejects(zipVersion(recipe({ app: "Z.app" }), z.length, reader(z)), /not found/);
+});
+
+test("pkgVersion reads the bundle of the recipe from a component PackageInfo, ignoring extended attributes", async () => {
+  const info = (id: string, v: string) => Buffer.from(`<pkg-info><bundle id="${id}" CFBundleShortVersionString="${v}" CFBundleVersion="1"/></pkg-info>`);
+  const p = xar([
+    { path: ["Plugin.pkg", "PackageInfo"], data: info("com.x.plugin", "1.0") },
+    { path: ["App.pkg", "PackageInfo"], data: info("com.x.app", "3.4.5") },
+  ]);
+  assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(p)), "3.4.5");
+  await assert.rejects(pkgVersion({ ...recipe({ format: "pkg" }), bundle_id: "com.other" } as Recipe, reader(p)), /no bundle com.other/);
+});
