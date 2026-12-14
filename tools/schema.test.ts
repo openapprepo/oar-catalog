@@ -247,19 +247,19 @@ test("a versions file with every field passes the check and fits the schema", ()
     sequence: 1796465192,
     generated_at: "2026-12-05T10:00:00Z",
     versions: [
-      { id: "g-extract", version: "134.0.1 (a1+b)", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', sha256: "ab".repeat(32), app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
+      { id: "g-extract", version: "134.0.1 (a1+b)", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
     ],
     seen: [{ id: "h-page", version: "4.2.1", first_seen: "2026-12-01T06:00:00Z" }],
   };
   assert.deepEqual(checkVersions(structuredClone(doc), recipes), doc);
   fits(versionsSchema, doc);
-  const page = { ...doc, versions: [{ id: "h-page", version: "4.2.1", download: "https://cdn.x.example/releases/4.2/X-4.2.1.dmg", sha256: "cd".repeat(32) }], seen: undefined };
+  const page = { ...doc, versions: [{ id: "h-page", version: "4.2.1", download: "https://cdn.x.example/releases/4.2/X-4.2.1.dmg" }], seen: undefined };
   delete (page as Obj).seen;
   assert.deepEqual(checkVersions(structuredClone(page), recipes), page);
   fits(versionsSchema, page);
   // The recipes a Mac reads itself are listed too, with the link their own source names, which may be a long one.
   const long = `https://cdn.x.example/${"a".repeat(900)}.dmg`;
-  const read = { ...page, versions: [{ id: "b-github", version: "1.2.3", download: "https://github.com/x/x/releases/download/core%401.2.3/X-1.2.3.dmg", sha256: "ef".repeat(32) }, { id: "d-json", version: "2.0", download: long, sha256: "ab".repeat(32) }] };
+  const read = { ...page, versions: [{ id: "b-github", version: "1.2.3", download: "https://github.com/x/x/releases/download/core%401.2.3/X-1.2.3.dmg" }, { id: "d-json", version: "2.0", download: long }] };
   assert.deepEqual(checkVersions(structuredClone(read), recipes), read);
   fits(versionsSchema, read);
 
@@ -271,7 +271,7 @@ test("a versions file with every field passes the check and fits the schema", ()
   };
   change((d) => (d.expires_at = "2026-12-19T10:00:00Z"));
   change((d) => (d.versions[0].install = "now"));
-  change((d) => (d.versions[0].sha256 = "AB".repeat(32)));
+  change((d) => (d.versions[0].sha256 = "ab".repeat(32)));
   change((d) => (d.versions[0].etag = 'W/"weak"'));
   change((d) => (d.versions[0].size = 0));
   change((d) => (d.versions[0].last_modified = "Thu, 03 Dec 2026 15:39:51 GMT"));

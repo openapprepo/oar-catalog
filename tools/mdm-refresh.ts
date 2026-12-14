@@ -151,8 +151,8 @@ export interface PlanOptions {
   resolve: Resolve;
   head: HeadFn;
   hash: Hash;
-  /** The signed versions.json by id (sha256 and version), or null when it could not be used. */
-  versions: Map<string, { sha256: string | null; version: string }> | null;
+  /** The signed versions.json by id (its version), or null when it could not be used. */
+  versions: Map<string, { version: string }> | null;
   state?: CheckState;
   /** Only these recipes, each analysed again whatever its sources say. */
   ids?: string[];
@@ -233,8 +233,8 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
     if (isExtractOrPage(r)) {
       if (o.versions === null) return void out.waiting.push({ id: r.id, why: "versions.json could not be used" });
       const v = o.versions.get(r.id);
-      // The hash tells files apart when both have one; else the version decides.
-      if (v) return decide(r, last, v.sha256 && last.sha256 ? v.sha256 !== last.sha256 : v.version !== last.version, `versions.json names another file (${v.version}) than the one checked for ${last.version ?? "?"}`, v.version, v.sha256);
+      // versions.json describes no bytes: the version decides.
+      if (v) return decide(r, last, v.version !== last.version, `versions.json names another version (${v.version}) than the one checked for ${last.version ?? "?"}`, v.version, null);
     }
     let found: { url: string; version: string | null };
     try {
@@ -509,7 +509,40 @@ async function mainFindState(a: string[]): Promise<void> {
 }
 
 /** The signed versions.json by id, or null when it is missing or its signature does not check out. */
-async function signedVersions(file: string): Promise<Map<string, { sha256: string | null; version: string }> | null> {
+/**
+ * The SHA-256 of the file behind `url`, only to tell this repository's own MDM state which file was analysed: every
+ * hop https, at most 4 GB, nothing written to disk or parsed.
+ */
+async function sha256Of(url: string): Promise<string> {
+  const { createHash } = await import("node:crypto");
+  let cur = url;
+  for (let hop = 0; hop < 10; hop++) {
+    if (!cur.startsWith("https://")) throw new Error(hop ? "hash: redirected to a non-https URL" : "hash: not an https URL");
+    const res = await fetch(cur, { redirect: "manual", headers: { "User-Agent": "oar-catalog-mdm", "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(5 * 60_000) });
+    if (res.status >= 300 && res.status < 400) {
+      const to = res.headers.get("location");
+      await res.body?.cancel();
+      if (!to) throw new Error(`hash: HTTP ${res.status} without a Location`);
+      cur = new URL(to, cur).href;
+      continue;
+    }
+    if (!res.ok) throw new Error(`hash: HTTP ${res.status}`);
+    const hash = createHash("sha256");
+    let got = 0;
+    for await (const chunk of res.body ?? []) {
+      got += chunk.length;
+      if (got > 4 * 1024 ** 3) {
+        await res.body?.cancel().catch(() => {});
+        throw new Error("hash: the file is larger than 4 GB");
+      }
+      hash.update(chunk);
+    }
+    return hash.digest("hex");
+  }
+  throw new Error("hash: more than 10 redirects");
+}
+
+async function signedVersions(file: string): Promise<Map<string, { version: string }> | null> {
   if (!file || !existsSync(file) || !existsSync(`${file}.sig`)) return null;
   const { loadKeys, signatureFailures } = await import("./signature.ts");
   const data = readFileSync(file);
@@ -519,9 +552,9 @@ async function signedVersions(file: string): Promise<Map<string, { sha256: strin
     return null;
   }
   const doc = JSON.parse(data.toString("utf8")) as { versions?: unknown };
-  const map = new Map<string, { sha256: string | null; version: string }>();
+  const map = new Map<string, { version: string }>();
   for (const e of Array.isArray(doc.versions) ? doc.versions : []) {
-    if (isObj(e) && typeof e.id === "string" && ID_RE.test(e.id) && (e.sha256 === undefined || (typeof e.sha256 === "string" && SHA_RE.test(e.sha256))) && typeof e.version === "string" && VERSION_RE.test(e.version)) map.set(e.id, { sha256: typeof e.sha256 === "string" ? e.sha256 : null, version: e.version });
+    if (isObj(e) && typeof e.id === "string" && ID_RE.test(e.id) && typeof e.version === "string" && VERSION_RE.test(e.version)) map.set(e.id, { version: e.version });
   }
   return map;
 }
@@ -533,7 +566,7 @@ async function mainPlan(a: string[]): Promise<void> {
   if (idsArg && !idsArg.split(/\s+/).every((id) => ID_RE.test(id))) throw new Error("--ids: recipe ids separated by spaces");
   const recipes = loadRecipes();
   const { resolveDownload } = await import("./verify.ts");
-  const { head, sha256Of } = await import("./versions.ts");
+  const { head } = await import("./versions.ts");
   const p = await planRefresh(recipes, (id) => readEntry(join(ROOT, "mdm"), id), {
     // A failure below HTTP (fetch failed, a reset) is tried twice more a few seconds apart, as tools/sources.ts does.
     resolve: async (r) => {
@@ -547,7 +580,7 @@ async function mainPlan(a: string[]): Promise<void> {
       }
     },
     head: (url) => head(url),
-    hash: async (url) => (await sha256Of(url, undefined)).sha256,
+    hash: (url) => sha256Of(url),
     versions: await signedVersions(arg(a, "--versions")),
     state: readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))),
     ...(idsArg ? { ids: idsArg.split(/\s+/) } : {}),

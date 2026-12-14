@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, page, plan as planAll, readExtracted, sha256Of, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, page, plan as planAll, readExtracted, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -17,7 +17,7 @@ const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
 // "download" was the last way to write one), so they only stand for what the versions check does with one all the same.
 const noSource = "download" as unknown as Recipe["install"]["version_from"];
 const recipes = [recipe("a-drive", { type: "extract" }), recipe("b-viewer", { type: "extract" }), recipe("c-chrome", noSource), recipe("d-plain", noSource)];
-const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
+const entry = (id = "a-drive", over: Partial<VersionEntry> = {}): VersionEntry => ({ id, version: "134.0.1", download: `https://dl.example/${id}.dmg`, size: 139128902, last_modified: "2026-12-03T15:39:51Z", ...over });
 const file = (versions: unknown[] = [entry()]) => ({ schema: "oar.versions.v1", catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", versions });
 /** An entry as a build at the time of `file()` publishes it when it confirmed it. */
 const NOW = "2026-12-05T10:00:00Z";
@@ -37,7 +37,7 @@ test("the check accepts a versions file and gives it back with exactly its field
   const doc = file([entry("b-viewer", { version: "15.72.5 (a1+b)" }), entry()]);
   assert.deepEqual(checkVersions(doc, recipes), doc);
   assert.deepEqual(Object.keys(checkVersions(doc, recipes)), ["schema", "catalog", "sequence", "generated_at", "versions"]);
-  assert.deepEqual(Object.keys(checkVersions(doc, recipes).versions[0]!), ["id", "version", "download", "size", "last_modified", "sha256"]);
+  assert.deepEqual(Object.keys(checkVersions(doc, recipes).versions[0]!), ["id", "version", "download", "size", "last_modified"]);
   assert.deepEqual(checkVersions(file([]), recipes).versions, []);
 });
 
@@ -50,13 +50,11 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(with_({ url: "https://evil.example/x.dmg" }), /nothing else/);
   refuse(JSON.parse(JSON.stringify(file()).replace('"id":', '"__proto__":{},"id":')), /nothing else/);
   for (const k of ["id", "version", "download"]) refuse(without(k), /nothing else/);
-  // No hash is needed: a version read from a few kilobytes of the file has none.
-  assert.equal(checkVersions(without("sha256"), recipes).versions[0]!.sha256, undefined);
   // What describes the file is optional, field by field: a server may give no size, no date or no ETag.
   for (const k of ["size", "last_modified"]) assert.deepEqual(checkVersions(without(k), recipes).versions[0], Object.fromEntries(Object.entries(entry()).filter(([x]) => x !== k)));
-  const bare = { id: "a-drive", version: "1.0", download: "https://dl.example/a-drive.dmg", sha256: "ab".repeat(32) };
+  const bare = { id: "a-drive", version: "1.0", download: "https://dl.example/a-drive.dmg" };
   assert.deepEqual(checkVersions(file([bare]), recipes).versions, [bare]);
-  assert.deepEqual(Object.keys(checkVersions(file([{ etag: '"x1"', ...bare, size: 5 }]), recipes).versions[0]!), ["id", "version", "download", "size", "etag", "sha256"]);
+  assert.deepEqual(Object.keys(checkVersions(file([{ etag: '"x1"', ...bare, size: 5 }]), recipes).versions[0]!), ["id", "version", "download", "size", "etag"]);
   for (const etag of ['W/"x1"', "", "a b", "x".repeat(201), 'é"', 7, null]) refuse(with_({ etag }), /etag/);
   refuse(file(["a-drive"]), /not an object/);
   refuse(file([null]), /not an object/);
@@ -75,7 +73,8 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(with_({ download: "https://dl.example/a-drive.dmg?x" }), /download is not the recipe's/);
   for (const size of [0, -1, 1.5, "139128902", 2 ** 60, null, Number.NaN]) refuse(with_({ size }), /size/);
   for (const last_modified of ["2026-12-03T15:39:51.000Z", "2026-12-03T15:39:51+01:00", "2026-12-03 15:39:51Z", "Thu, 03 Dec 2026 15:39:51 GMT", "2026-13-03T15:39:51Z", "2026-02-30T15:39:51Z", 1796465192, null]) refuse(with_({ last_modified }), /last_modified/);
-  for (const sha256 of ["AB".repeat(32), "ab".repeat(31), "ab".repeat(33), "zz".repeat(32), null]) refuse(with_({ sha256 }), /sha256/);
+  // An entry has no hash of the file: a reader trusts the developer's signature, never a hash from the catalog.
+  for (const sha256 of ["ab".repeat(32), null]) refuse(with_({ sha256 }), /nothing else/);
 
   refuse({ ...file(), schema: "oar.versions.v2" }, /oar\.versions\.v1/);
   refuse({ ...file(), expires_at: "2026-12-19T10:00:00Z" }, /nothing else/);
@@ -154,87 +153,88 @@ test("an entry of the published file that a recipe change left behind is a notic
   assert.match(warnings[0]!, /^plan: dropped "z-gone"/);
 });
 
-test("a plan keeps an entry whose Last-Modified moved when the bytes are the same, and only then", async () => {
-  const { createHash } = await import("node:crypto");
-  const previous = file([entry("a-drive", { sha256: createHash("sha256").update("same").digest("hex") }), entry("b-viewer")]);
+test("a plan keeps an entry whose Last-Modified moved when the version in the file is the same, and only then", async () => {
+  const previous = file([entry("a-drive"), entry("b-viewer")]);
   const moved = { ...headOf(entry()), lastModified: "2026-12-07T08:00:00Z" };
   const heads: Record<string, Head> = { "https://dl.example/a-drive.dmg": moved, "https://dl.example/b-viewer.dmg": headOf(entry("b-viewer")) };
   const headFn = async (url: string) => heads[url]!;
-  const hashed: string[] = [];
-  const hashOf = (body: string, lastModified = moved.lastModified) => async (url: string, size: number | undefined) => {
-    hashed.push(`${url} ${size}`);
-    return { sha256: createHash("sha256").update(body).digest("hex"), size: size ?? 0, lastModified };
+  const read: string[] = [];
+  const holding = (version: string) => async (r: { id: string }, url: string, size: number | undefined) => {
+    read.push(`${r.id} ${url} ${size}`);
+    return { version };
   };
 
-  // Same bytes: kept, with the Last-Modified the HEAD gives now, and only the moved file is downloaded.
-  const kept = await plan(recipes, previous, headFn, undefined, undefined, hashOf("same"));
+  // The same version: kept, with the Last-Modified the HEAD gives now, and only the moved file is read.
+  const kept = await plan(recipes, previous, headFn, undefined, undefined, holding("134.0.1"));
   assert.deepEqual(kept, { keep: [{ ...previous.versions[0]!, last_modified: "2026-12-07T08:00:00Z" }, previous.versions[1]], todo: [] });
-  assert.deepEqual(hashed, ["https://dl.example/a-drive.dmg 139128902"]);
+  assert.deepEqual(read, ["a-drive https://dl.example/a-drive.dmg 139128902"]);
 
-  // Other bytes, the same bytes under another Last-Modified than the HEAD gave, or a download that fails: to do, with a warning.
-  for (const hashFn of [hashOf("other"), hashOf("same", "2026-12-03T15:39:51Z"), async () => { throw new Error("hash: HTTP 503"); }]) {
+  // Another version, or a read that fails: to do, with a warning or a notice.
+  for (const readFn of [holding("135.0.0"), async () => { throw new Error("dmg: no Info.plist of an app found"); }]) {
     const { warnings, warn } = collect();
-    assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
+    assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, readFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
     assert.equal(warnings.length, 1);
   }
 
-  // Once the hashing budget is spent, the rest is to do without being downloaded.
-  hashed.length = 0;
+  // Once the reading budget is spent, the rest is to do without being read.
+  read.length = 0;
   let clock = 0;
   const { warnings, warn } = collect();
-  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashOf("same"), 1000, () => (clock += 1000)), { keep: [previous.versions[1]], todo: ["a-drive"] });
-  assert.deepEqual(hashed, []);
+  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, holding("134.0.1"), 1000, () => (clock += 1000)), { keep: [previous.versions[1]], todo: ["a-drive"] });
+  assert.deepEqual(read, []);
   assert.match(warnings[0]!, /no time left/);
 
-  // Another size, or no hashFn: never hashed, simply to do.
-  hashed.length = 0;
+  // Another size, or no readFn: never read, simply to do.
   heads["https://dl.example/a-drive.dmg"] = { ...moved, size: 139128903 };
-  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, hashOf("same")), { keep: [previous.versions[1]], todo: ["a-drive"] });
-  assert.deepEqual(hashed, []);
+  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, holding("134.0.1")), { keep: [previous.versions[1]], todo: ["a-drive"] });
+  assert.deepEqual(read, []);
   heads["https://dl.example/a-drive.dmg"] = moved;
   assert.deepEqual(await plan(recipes, previous, headFn), { keep: [previous.versions[1]], todo: ["a-drive"] });
 });
 
-test("a plan for a server without Last-Modified: an ETag keeps the entry, otherwise the bytes decide", async () => {
-  const { createHash } = await import("node:crypto");
-  const same = createHash("sha256").update("same").digest("hex");
+test("a published file from before entries lost their hash is read without it", async () => {
+  const legacy = file([{ ...entry("a-drive"), sha256: "ab".repeat(32) }, entry("b-viewer")]);
+  const headFn = async (url: string) => headOf(entry(url.includes("b-viewer") ? "b-viewer" : "a-drive"));
+  const { warnings, warn } = collect();
+  assert.deepEqual(await plan(recipes, legacy, headFn, warn), { keep: [entry("a-drive"), entry("b-viewer")], todo: [] });
+  assert.deepEqual(warnings, []);
+  // In any file this build makes, a hash is something else than an entry may hold.
+  assert.throws(() => checkVersions(legacy, recipes), /nothing else/);
+});
+
+test("a plan for a server without Last-Modified: an ETag keeps the entry, otherwise the version in the file decides", async () => {
   // a-drive: only an ETag (and a size). b-viewer: only a size, as the store of December 2026 gives.
-  const previous = file([entry("a-drive", { last_modified: undefined, etag: '"t1"', sha256: same }), entry("b-viewer", { last_modified: undefined, sha256: same })].map((e) => JSON.parse(JSON.stringify(e))));
+  const previous = file([entry("a-drive", { last_modified: undefined, etag: '"t1"' }), entry("b-viewer", { last_modified: undefined })].map((e) => JSON.parse(JSON.stringify(e))));
   const heads: Record<string, Head> = {
     "https://dl.example/a-drive.dmg": { finalUrl: "https://dl.example/a-drive.dmg", size: 139128902, etag: '"t1"' },
     "https://dl.example/b-viewer.dmg": { finalUrl: "https://dl.example/b-viewer.dmg", size: 139128902 },
   };
   const headFn = async (url: string) => heads[url]!;
-  const hashed: string[] = [];
-  const hashOf = (body: string) => async (url: string, size: number | undefined) => {
-    hashed.push(`${url} ${size}`);
-    // The download comes with what the HEAD said: its bytes belong to that file.
-    const { etag } = heads[url]!;
-    return { sha256: createHash("sha256").update(body).digest("hex"), size: size ?? 4, ...(etag && { etag }) };
+  const read: string[] = [];
+  const holding = (version: string) => async (r: { id: string }, url: string, size: number | undefined) => {
+    read.push(`${url} ${size}`);
+    return { version };
   };
 
-  // The same ETag keeps a-drive without a download; b-viewer can only be shown the same by its bytes.
-  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, hashOf("same")), { keep: previous.versions, todo: [] });
-  assert.deepEqual(hashed, ["https://dl.example/b-viewer.dmg 139128902"]);
-  hashed.length = 0;
+  // The same ETag keeps a-drive without a read; b-viewer can only be shown the same by the version in it.
+  assert.deepEqual(await plan(recipes, previous, headFn, undefined, undefined, holding("134.0.1")), { keep: previous.versions, todo: [] });
+  assert.deepEqual(read, ["https://dl.example/b-viewer.dmg 139128902"]);
+  read.length = 0;
   const { warnings, warn } = collect();
-  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, hashOf("other")), { keep: [previous.versions[0]], todo: ["b-viewer"] });
-  assert.match(warnings[0]!, /other bytes/);
+  assert.deepEqual(await plan(recipes, previous, headFn, warn, undefined, holding("135.0")), { keep: [previous.versions[0]], todo: ["b-viewer"] });
+  assert.match(warnings[0]!, /now holds 135\.0/);
 
-  // Another ETag: hashed, and kept with the new ETag when the bytes are the same.
+  // Another ETag: read, and kept with the new ETag when the version is the same.
   heads["https://dl.example/a-drive.dmg"] = { ...heads["https://dl.example/a-drive.dmg"]!, etag: '"t2"' };
-  const kept = await plan(recipes, previous, headFn, undefined, undefined, hashOf("same"));
+  const kept = await plan(recipes, previous, headFn, undefined, undefined, holding("134.0.1"));
   assert.deepEqual(kept.keep[0], { ...previous.versions[0], etag: '"t2"' });
-  // A download that does not come with the HEAD's ETag is not shown to be that file.
-  const untagged = async (url: string, size: number | undefined) => ({ sha256: same, size: size ?? 4 });
-  assert.deepEqual((await plan(recipes, previous, headFn, undefined, undefined, untagged)).todo, ["a-drive"]);
 
   // The budget is spent: an entry a HEAD could recognise goes to macOS as before; one it never could stays as it was,
   // with a notice, so the macOS step does not open dozens of files every run.
   let clock = 0;
   const spent = collect();
   // It was not confirmed, so it is handed on as a stale entry: it stays, with the last_seen it had.
-  const out = await planAll(recipes, previous, headFn, spent.warn, undefined, hashOf("same"), 1000, () => (clock += 1000));
+  const out = await planAll(recipes, previous, headFn, spent.warn, undefined, holding("134.0.1"), 1000, () => (clock += 1000));
   assert.deepEqual({ keep: out.keep, todo: out.todo }, { keep: [], todo: ["a-drive"] });
   assert.deepEqual(out.stale.find((e) => e.id === "b-viewer"), now(previous.versions[1] as VersionEntry));
   assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
@@ -247,17 +247,17 @@ test("where a size and a Last-Modified are given, they decide and an ETag is ign
   const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: `"node-${n++}"` });
   assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: previous.versions, todo: [] });
   const e = entry();
-  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  const ok = { failures: [], appVersion: e.version, size: e.size };
   assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [e], "no etag in the entry, and a flip is no change");
 });
 
 test("an entry describes the file only with what the HEAD gave", async () => {
   const e = entry();
-  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  const ok = { failures: [], appVersion: e.version, size: e.size };
   const sizeOnly = async (): Promise<Head> => ({ finalUrl: e.download, size: e.size });
-  assert.deepEqual(await extract(["a-drive"], recipes, sizeOnly, async () => ok), [{ id: "a-drive", version: e.version, download: e.download, size: e.size, sha256: e.sha256 }]);
+  assert.deepEqual(await extract(["a-drive"], recipes, sizeOnly, async () => ok), [{ id: "a-drive", version: e.version, download: e.download, size: e.size }]);
   const tagged = async (): Promise<Head> => ({ finalUrl: e.download, etag: '"t1"' });
-  assert.deepEqual(await extract(["a-drive"], recipes, tagged, async () => ({ ...ok, size: 5 })), [{ id: "a-drive", version: e.version, download: e.download, etag: '"t1"', sha256: e.sha256 }]);
+  assert.deepEqual(await extract(["a-drive"], recipes, tagged, async () => ({ ...ok, size: 5 })), [{ id: "a-drive", version: e.version, download: e.download, etag: '"t1"' }]);
   // An ETag that moved while the file was checked: no entry.
   let calls = 0;
   const { warnings, warn } = collect();
@@ -265,30 +265,9 @@ test("an entry describes the file only with what the HEAD gave", async () => {
   assert.match(warnings[0]!, /changed while it was checked/);
 });
 
-test("sha256Of hashes exactly the size it is given, over https only", async () => {
-  const { createHash } = await import("node:crypto");
-  const responses: Record<string, () => Response> = {
-    "https://dl.example/x.dmg": () => new Response(null, { status: 302, headers: { location: "https://cdn.example/x.dmg" } }),
-    "https://cdn.example/x.dmg": () => new Response("hello", { headers: { "last-modified": "Mon, 07 Dec 2026 08:00:00 GMT" } }),
-    "https://dl.example/undated.dmg": () => new Response("hello"),
-    "https://dl.example/plain.dmg": () => new Response(null, { status: 302, headers: { location: "http://cdn.example/x.dmg" } }),
-  };
-  const fetchFn = (async (url: string) => responses[url]?.() ?? new Response(null, { status: 404 })) as typeof fetch;
-  const hello = createHash("sha256").update("hello").digest("hex");
-  assert.deepEqual(await sha256Of("https://dl.example/x.dmg", 5, { fetch: fetchFn }), { sha256: hello, size: 5, lastModified: "2026-12-07T08:00:00Z" });
-  // A server without Last-Modified, or a size nobody knows: hashed all the same, and it says what it got.
-  assert.deepEqual(await sha256Of("https://dl.example/undated.dmg", 5, { fetch: fetchFn }), { sha256: hello, size: 5 });
-  assert.deepEqual(await sha256Of("https://dl.example/undated.dmg", undefined, { fetch: fetchFn }), { sha256: hello, size: 5 });
-  await assert.rejects(sha256Of("https://dl.example/x.dmg", 4, { fetch: fetchFn }), /larger/);
-  await assert.rejects(sha256Of("https://dl.example/x.dmg", 6, { fetch: fetchFn }), /smaller/);
-  await assert.rejects(sha256Of("https://dl.example/plain.dmg", 5, { fetch: fetchFn }), /non-https/);
-  await assert.rejects(sha256Of("http://dl.example/x.dmg", 5, { fetch: fetchFn }), /not an https/);
-  await assert.rejects(sha256Of("https://dl.example/gone.dmg", 5, { fetch: fetchFn }), /HTTP 404/);
-});
-
 test("the macOS step makes an entry only for a download that passes the check and did not change meanwhile", async () => {
   const e = entry();
-  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size };
+  const ok = { failures: [], appVersion: e.version, size: e.size };
   const steady = async () => headOf(e);
   assert.deepEqual(await extract(["a-drive"], recipes, steady, async () => ok), [e]);
   assert.deepEqual(await extract(["a-drive", "a-drive"], recipes, steady, async () => ok), [e]);
@@ -301,7 +280,6 @@ test("the macOS step makes an entry only for a download that passes the check an
   };
   await none(["a-drive"], steady, { failures: ["download: signed by Team ID none, the recipe says ABCDE12345"] }, /does not pass the recipe check: download: signed by Team ID none/);
   await none(["a-drive"], steady, { appVersion: null }, /no version/);
-  await none(["a-drive"], steady, { sha256: null }, /no version or no SHA-256/);
   await none(["a-drive"], steady, { size: e.size - 1 }, /downloaded 139128901 bytes where HEAD says 139128902/);
   await none(["a-drive"], steady, { appVersion: "1.0 $(id)" }, /version is not a version number/);
   await none(["c-chrome"], steady, {}, /not a recipe that names a source/);
@@ -329,7 +307,7 @@ test("the dates of an app are optional, have one form and never lie after the bu
   const dated = entry("a-drive", { app_signed_at: "2026-12-02T05:23:52Z", first_seen: "2026-12-03T18:00:00Z", last_seen: "2026-12-05T04:00:00Z" });
   const doc = checkVersions(file([dated]), recipes);
   assert.deepEqual(doc.versions[0], dated);
-  assert.deepEqual(Object.keys(doc.versions[0]!), ["id", "version", "download", "size", "last_modified", "sha256", "app_signed_at", "first_seen", "last_seen"]);
+  assert.deepEqual(Object.keys(doc.versions[0]!), ["id", "version", "download", "size", "last_modified", "app_signed_at", "first_seen", "last_seen"]);
   for (const k of ["app_signed_at", "first_seen", "last_seen"] as const) {
     for (const bad of ["2026-12-03T15:39:51.000Z", "2026-12-03", "2 Dec 2026 at 05:23:52", "2026-02-30T15:39:51Z", 1796465192, null]) {
       assert.throws(() => checkEntry({ ...entry(), [k]: bad }, recipes), new RegExp(k), `${k} ${bad}`);
@@ -350,16 +328,16 @@ test("a plan passes on what the published file said of the recipes it opens agai
   // A recipe that got another download: its entry no longer fits and is not kept, but what it said of the version is.
   const elsewhere = file([entry("a-drive", { ...dates, download: "https://old.example/a-drive.dmg" })]);
   assert.deepEqual(await planAll(recipes.slice(0, 1), elsewhere, moved), { keep: [], todo: ["a-drive"], seen: [{ id: "a-drive", version: "134.0.1", first_seen: dates.first_seen }], stale: [] });
-  // Only the Last-Modified moved and the bytes are the same: the entry is rebuilt from the HEAD, with its dates.
+  // Only the Last-Modified moved and the version in the file is the same: the entry is rebuilt from the HEAD, with its dates.
   const touched = async (url: string): Promise<Head> => ({ ...headOf(entry()), finalUrl: url, lastModified: "2026-12-07T08:00:00Z" });
-  const same = async () => ({ sha256: "ab".repeat(32), size: 139128902, lastModified: "2026-12-07T08:00:00Z" });
+  const same = async () => ({ version: "134.0.1" });
   const kept = await planAll(recipes.slice(0, 1), file([entry("a-drive", dates)]), touched, undefined, undefined, same);
   assert.deepEqual(kept, { keep: [entry("a-drive", { last_modified: "2026-12-07T08:00:00Z", ...dates })], todo: [], seen: [], stale: [] });
 });
 
 test("the macOS step gives the signing time and never a first_seen", async () => {
   const e = entry();
-  const ok = { failures: [], appVersion: e.version, sha256: e.sha256, size: e.size! };
+  const ok = { failures: [], appVersion: e.version, size: e.size! };
   const run = (signedAt: unknown) => extract(["a-drive"], recipes, async () => headOf(e), async () => ({ ...ok, signedAt: signedAt as string }));
   assert.deepEqual(await run("2026-12-02T05:23:52Z"), [entry("a-drive", { app_signed_at: "2026-12-02T05:23:52Z" })]);
   // No time, or one in a form the file does not hold, costs the date and never the entry.
@@ -371,7 +349,7 @@ test("only assembling says when a version was first seen", () => {
   const first = "2026-12-03T18:00:00Z";
   const one = (planDoc: unknown, extracted: Partial<VersionEntry> = {}, warn?: (m: string) => void) => assemble(head, planDoc, { entries: [entry("a-drive", extracted)] }, warn).versions[0]!;
   // The same version as the published file named: its first_seen, also when the file itself changed.
-  assert.equal(one({ seen: [{ id: "a-drive", version: "134.0.1", first_seen: first }] }, { sha256: "cd".repeat(32) }).first_seen, first);
+  assert.equal(one({ seen: [{ id: "a-drive", version: "134.0.1", first_seen: first }] }, { size: 139128903 }).first_seen, first);
   // The same version, from before the date was kept: when it was first seen is not known, so nothing is said.
   assert.equal(Object.hasOwn(one({ seen: [{ id: "a-drive", version: "134.0.1" }] }), "first_seen"), false);
   // Another version, or a recipe the published file did not name: seen now.
@@ -730,14 +708,14 @@ test("an entry of a recipe whose source names the link is bound to what that sou
   fits(moved, ["https://dl.example/latest"], ["https://cdn.example/App-1.2.dmg"]);
   fits(recipes[3]!, [], ["https://dl.example/d-plain.dmg"]);
 
-  const e = { id: "g-rect", version: "0.87", download: RECT, sha256: "ab".repeat(32) };
+  const e = { id: "g-rect", version: "0.87", download: RECT };
   assert.deepEqual(checkVersions(file([e]), feeds).versions, [e]);
   assert.throws(() => checkVersions(file([{ ...e, download: "https://evil.example/Rectangle0.87.dmg" }]), feeds), /not a link the recipe's source can name/);
   assert.throws(() => checkVersions(file([{ ...e, id: "j-fixed" }]), feeds), /not the recipe's install\.download/);
 });
 
 test("a plan lists the recipes a Mac reads itself: kept while the source names the same file, opened when it names another", async () => {
-  const old = { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z", sha256: "cd".repeat(32) };
+  const old = { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z" };
   const newer = RECT.replaceAll("0.87", "0.88");
   const heads: Record<string, Head> = { [RECT]: { finalUrl: RECT, size: 10, lastModified: "2026-12-01T00:00:00Z" }, [newer]: { finalUrl: newer, size: 11, lastModified: "2026-12-04T00:00:00Z" } };
   const headFn = async (url: string) => heads[url] ?? (() => { throw new Error("HEAD: HTTP 404"); })();
@@ -773,7 +751,7 @@ test("a plan opens only so many apps without a published version per run, anothe
   assert.deepEqual((await run(slot)).todo, ["a-drive", "b-viewer", "n-1", "n-2", "n-3"]);
   assert.deepEqual((await run(6 * slot)).todo, ["a-drive", "b-viewer", "n-0", "n-1", "n-6"]);
   // Once few enough are left they all go, and an app that has an entry is not counted: its new file always goes.
-  const had = (i: number) => ({ id: `n-${i}`, version: "1", download: `https://dl.example/n-${i}.dmg`, size: 4, last_modified: "2026-11-01T00:00:00Z", sha256: "ef".repeat(32) });
+  const had = (i: number) => ({ id: `n-${i}`, version: "1", download: `https://dl.example/n-${i}.dmg`, size: 4, last_modified: "2026-11-01T00:00:00Z" });
   const later = await run(0, file([0, 1, 2, 3, 4].map(had)));
   assert.deepEqual(later.todo, ["a-drive", "b-viewer", "n-0", "n-1", "n-2", "n-3", "n-4", "n-5", "n-6"]);
   assert.deepEqual(later.warnings, []);
@@ -781,9 +759,9 @@ test("a plan opens only so many apps without a published version per run, anothe
 
 test("the macOS step makes an entry for a recipe a Mac reads itself, unless its source named another download meanwhile", async () => {
   const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 10, lastModified: "2026-12-01T00:00:00Z" });
-  const ok = { failures: [], appVersion: "0.87", sha256: "cd".repeat(32), size: 10, signedAt: "2026-11-30T09:00:00Z" };
+  const ok = { failures: [], appVersion: "0.87", size: 10, signedAt: "2026-11-30T09:00:00Z" };
   assert.deepEqual(await extract(["g-rect"], feeds, headFn, async () => ok, undefined, async () => RECT), [
-    { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z", sha256: "cd".repeat(32), app_signed_at: "2026-11-30T09:00:00Z" },
+    { id: "g-rect", version: "0.87", download: RECT, size: 10, last_modified: "2026-12-01T00:00:00Z", app_signed_at: "2026-11-30T09:00:00Z" },
   ]);
   // The check reads the source itself: when that names another link afterwards, it may have looked at another file.
   let asked = 0;

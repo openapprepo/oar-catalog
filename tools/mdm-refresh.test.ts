@@ -68,9 +68,9 @@ test("a failed analysis is tried again after a week, or at once for a newer vers
   assert.deepEqual(ids((await planRefresh([R.cot], read, v(failed(NOW - 86400_000), "7.2.2"))).todo), ["coteditor"]);
 });
 
-test("extract and page apps follow the SHA-256 in the signed versions.json", async () => {
-  const p = await planRefresh([R.abfr], read, opts({ versions: new Map([["a-better-finder-rename-11", { sha256: SHA("e"), version: "11.63" }]]) }));
-  assert.deepEqual(p.todo, [{ id: "a-better-finder-rename-11", why: "versions.json names another file (11.63) than the one checked for 11.62", version: "11.63", sha256: SHA("e") }]);
+test("extract and page apps follow the version in the signed versions.json", async () => {
+  const p = await planRefresh([R.abfr], read, opts({ versions: new Map([["a-better-finder-rename-11", { version: "11.63" }]]) }));
+  assert.deepEqual(p.todo, [{ id: "a-better-finder-rename-11", why: "versions.json names another version (11.63) than the one checked for 11.62", version: "11.63", sha256: null }]);
   const none = await planRefresh([R.abfr], read, opts({ versions: null }));
   assert.deepEqual([none.todo, ids(none.waiting)], [[], ["a-better-finder-rename-11"]]);
   const unlisted = await planRefresh([R.abfr], read, opts({ versions: new Map() }));

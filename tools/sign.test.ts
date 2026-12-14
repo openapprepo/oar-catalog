@@ -154,7 +154,7 @@ function distWithVersions(): { dist: string; keyDir: string; keysFile: string } 
   build({ dist });
   const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8"));
   const drive = recipes.recipes.find((r: { id: string }) => r.id === "google-drive");
-  const kept = { id: "google-drive", version: "134.0.1", download: drive.install.download, size: 139128902, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32) };
+  const kept = { id: "google-drive", version: "134.0.1", download: drive.install.download, size: 139128902, last_modified: "2026-12-03T15:39:51Z" };
   writeFileSync(join(dist, "versions.json"), JSON.stringify(assemble(recipes, { keep: [kept] }, undefined), null, 2) + "\n");
   keygen(join(tmp, "key"), "oar", "test");
   return { dist, keyDir: join(tmp, "key"), keysFile: join(tmp, "key", "catalog-keys.json") };

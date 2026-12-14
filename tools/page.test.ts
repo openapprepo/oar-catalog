@@ -22,7 +22,7 @@ const good = (): Record<string, any> => ({
   sources: { installomator: "xapp" },
 });
 const recipe = checkRecipe("x-app.yaml", good());
-const entry = (over: Partial<VersionEntry> = {}): VersionEntry => ({ id: "x-app", version: "4.2.1", download: LINK, size: 1000, last_modified: "2026-12-03T15:39:51Z", sha256: "ab".repeat(32), ...over });
+const entry = (over: Partial<VersionEntry> = {}): VersionEntry => ({ id: "x-app", version: "4.2.1", download: LINK, size: 1000, last_modified: "2026-12-03T15:39:51Z", ...over });
 const headOf = (e: VersionEntry): Head => ({ finalUrl: e.download, size: e.size, lastModified: e.last_modified });
 
 test("a link pattern is an https URL with stars in its path only", () => {
@@ -153,7 +153,7 @@ test("a page recipe keeps its last confirmed entry while the page gives no link,
 
 test("the macOS step checks the link it found and puts that link in the entry", async () => {
   const checked: string[] = [];
-  const ok = { failures: [], appVersion: "4.2.1", sha256: "ab".repeat(32), size: 1000 };
+  const ok = { failures: [], appVersion: "4.2.1", size: 1000 };
   const got = await extract(["x-app"], [recipe], async (url) => ({ ...headOf(entry()), finalUrl: url }), async (_r, link) => (checked.push(link), ok), () => {}, async () => LINK);
   assert.deepEqual(got, [entry()]);
   assert.deepEqual(checked, [LINK]);
