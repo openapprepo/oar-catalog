@@ -235,6 +235,38 @@ function sevenZip(): string {
   throw new Error("dmg: 7-Zip (7zz or 7z) is not installed");
 }
 
+/** The paths in an archive or disk image, as 7-Zip lists them. */
+function listPaths(file: string): string[] {
+  const out = execFileSync(sevenZip(), ["l", "-ba", "-slt", file], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+  return out.split("\n").filter((l) => l.startsWith("Path = ")).map((l) => l.slice(7));
+}
+
+/** The app's Info.plist on a disk image. A dmg often holds one partition image (APFS, HFS+) that 7-Zip opens in a second step. */
+export function pickInfoPlist(paths: string[], app: string | undefined): string | undefined {
+  const plists = paths.filter((p) => /(^|\/)[^/]+\.app\/Contents\/Info\.plist$/.test(p) && (p.match(/\.app\//g) ?? []).length === 1);
+  const own = app ? plists.filter((p) => p === `${app}/Contents/Info.plist` || p.endsWith(`/${app}/Contents/Info.plist`)) : plists;
+  return own.sort((a, b) => a.split("/").length - b.split("/").length)[0];
+}
+
+/** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
+async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
+  const paths = listPaths(file);
+  const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
+  if (pkg) {
+    const bytes = execFileSync(sevenZip(), ["e", "-so", file, pkg], { maxBuffer: 4 * 1024 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+    return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
+  }
+  const plist = pickInfoPlist(paths, r.install.app);
+  if (plist) return execFileSync(sevenZip(), ["e", "-so", file, plist], { maxBuffer: 8 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+  // No app at this level: open the largest partition image inside, once.
+  const part = paths.filter((p) => /\.(apfs|hfs|hfsx|img)$/i.test(p) && !p.includes("/"))[0];
+  if (depth > 0 || !part) throw new Error(`dmg: no Info.plist of ${r.install.app ?? "an app"} found (${paths.length} paths${paths.length ? `, such as ${paths.slice(0, 3).join(", ")}` : ""})`);
+  const sub = join(dir, `p${depth}`);
+  execFileSync(sevenZip(), ["x", "-y", `-o${sub}`, file, part], { stdio: "ignore", timeout: 10 * 60_000 });
+  const inner = join(sub, part);
+  return dmgVersionIn(r, inner, dir, depth + 1);
+}
+
 /** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a pkg or zip as above. */
 async function fullVersion(r: Recipe, link: string, max: number): Promise<{ version: string; bytes: number }> {
   const dir = mkdtempSync(join(tmpdir(), "measure-"));
@@ -269,12 +301,8 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
         closeSync(fd);
       }
     }
-    const out = join(dir, "x");
-    const app = r.install.app ?? "*.app";
-    execFileSync(sevenZip(), ["x", "-y", `-o${out}`, file, `-ir!${app}/Contents/Info.plist`], { stdio: "ignore", timeout: 10 * 60_000 });
-    const found = (readdirSync(out, { recursive: true }) as string[]).filter((p) => p.endsWith(".app/Contents/Info.plist") && !p.includes(".app/Contents/", p.indexOf(".app/Contents/") + 1));
-    if (!found.length) throw new Error("dmg: no Info.plist of an app found");
-    const v = plistString(readFileSync(join(out, found[0]!)), versionKey(r));
+    const found = await dmgVersionIn(r, file, dir);
+    const v = typeof found === "string" ? found : plistString(found, versionKey(r));
     if (!v) throw new Error(`dmg: no ${versionKey(r)}`);
     return { version: v, bytes };
   } finally {
@@ -302,7 +330,8 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
     out.ranges = h.size !== undefined && (await rangeGet(h.finalUrl, 0, 0).catch(() => null)) !== null;
     if (o.headOnly) return done();
     if (r.install.format === "dmg" || !out.ranges) {
-      if (!o.full || (h.size ?? Infinity) > o.budget.left) {
+      // Without a size the download itself stops at the budget that is left.
+      if (!o.full || (h.size ?? 0) > o.budget.left) {
         out.method = "skipped";
       } else {
         const res = await fullVersion(r, link, o.budget.left);

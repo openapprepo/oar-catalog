@@ -91,3 +91,11 @@ test("pkgVersion reads the bundle of the recipe from a component PackageInfo, ig
   assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(p)), "3.4.5");
   await assert.rejects(pkgVersion({ ...recipe({ format: "pkg" }), bundle_id: "com.other" } as Recipe, reader(p)), /no bundle com.other/);
 });
+
+test("pickInfoPlist takes the recipe's app on the image, not a nested one", async () => {
+  const { pickInfoPlist } = await import("./measure.ts");
+  const paths = ["Vol/X.app/Contents/Frameworks/Y.app/Contents/Info.plist", "Vol/X.app/Contents/Info.plist", "Vol/Other.app/Contents/Info.plist", "Vol/.background/bg.png"];
+  assert.equal(pickInfoPlist(paths, "X.app"), "Vol/X.app/Contents/Info.plist");
+  assert.equal(pickInfoPlist(paths, "Z.app"), undefined);
+  assert.equal(pickInfoPlist(["4.apfs"], undefined), undefined);
+});
