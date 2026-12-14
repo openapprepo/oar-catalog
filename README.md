@@ -320,9 +320,7 @@ It refuses a `.sig` that is not `oar.signature.v1`, that does not have exactly o
 
 ### Where the catalog is published
 
-> **Changing.** The catalog moves from the branch `published` to GitHub Releases and GitHub Pages of this repository, as described below. Until every reader has switched, the workflow keeps writing the branch as well; then the branch is removed.
-
-The signed files go to two places, each chosen for how often its files change and how they are read.
+Publishing is a release to the places below, and only there. `main` holds the recipes as they were reviewed and merged, unsigned; no branch of this repository holds the signed files. The publish workflow reads `main`, builds and signs the files, and releases them to two places, each chosen for how often its files change and how they are read.
 
 **A GitHub Release for the catalog.** `recipes.json`, `catalog.json`, `mdm.json`, their `.sig` files and `catalog-keys.json` are the assets of a release. A new release is made only when a new catalog is published: when a recipe, an icon or the MDM facts changed, when the keys changed, or when less than 7 of the 14 days of validity are left (the same decision as above). Its tag is `catalog-<sequence>`. Releases in this repository are immutable: a release is created as a draft, gets its assets, and is only then published, after which its assets and tag can no longer change. A release can still be deleted, but its tag is never used again. A catalog is never withdrawn by deleting its release: a reader refuses a sequence lower than the one it already has, so a mistake is corrected by publishing a new catalog with a higher sequence. So the list of releases is the history of the catalog. Readers use the latest release through a fixed URL:
 

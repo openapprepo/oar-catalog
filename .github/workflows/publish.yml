@@ -11,10 +11,6 @@
 # Releases in this repository are immutable: a release is created as a draft, gets its assets and is then published.
 # versions.json and the icons are a GitHub Pages site, deployed from an Actions artifact and replaced on every run.
 #
-# TRANSITION: the same files are also still committed to the branch "published", for readers that have not switched
-# yet. That step goes, with the branch, once they have. The release and the branch are driven by one decision, so the
-# release never carries an older catalog than the branch.
-#
 # Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
 # it (tools/versions.ts). The apps whose version a Mac reads at the vendor itself are listed in the same file, checked
@@ -98,20 +94,14 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
-      # The versions.json that is published now: from Pages, else (during the transition, or before the first deploy) from
-      # the branch "published" through the API. No file (the first run), a broken one or one whose signature does not
-      # check out with keys/catalog-keys.json just means everything is looked at again.
+      # The versions.json that is published now, from Pages. No file (the first run), a broken one or one whose
+      # signature does not check out with keys/catalog-keys.json just means everything is looked at again.
       - name: Fetch the published versions.json
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           PAGES_URL: https://cdn.openapprepo.com
         run: |
-          if ! { curl -fsS "$PAGES_URL/versions.json" -o "$RUNNER_TEMP/previous.json" && curl -fsS "$PAGES_URL/versions.json.sig" -o "$RUNNER_TEMP/previous.json.sig"; }; then
-            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json?ref=published" -o "$RUNNER_TEMP/previous.json" || true
-            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json.sig?ref=published" -o "$RUNNER_TEMP/previous.json.sig" || true
-          fi
+          curl -fsS "$PAGES_URL/versions.json" -o "$RUNNER_TEMP/previous.json" || true
+          curl -fsS "$PAGES_URL/versions.json.sig" -o "$RUNNER_TEMP/previous.json.sig" || true
       - name: Plan
         id: plan
         env:
@@ -239,17 +229,12 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           PAGES_URL: https://cdn.openapprepo.com
         run: |
           # A query string the CDN has not seen, so it does not answer with a copy from before the last deploy.
           q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          if ! { curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" && curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig"; }; then
-            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json?ref=published" -o "$RUNNER_TEMP/previous.json" || true
-            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/versions.json.sig?ref=published" -o "$RUNNER_TEMP/previous.json.sig" || true
-          fi
+          curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" || true
+          curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig" || true
       # The plan and what the macOS jobs made are untrusted (one was made next to vendor files): assemble keeps only
       # entries that pass checkVersions and always writes a valid dist/versions.json, if need be with an empty list.
       # The key is not here yet.
@@ -400,35 +385,11 @@ jobs:
             echo "No catalog release yet."
           fi
 
-          # 2. The branch "published" (transition). The token stays in the environment: git asks this helper for it, it
-          #    is not written to a file or a URL.
-          work="$RUNNER_TEMP/published"
-          rm -rf "$work"
-          git init -q "$work"
-          git -C "$work" config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
-          git -C "$work" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          status=0
-          git -C "$work" ls-remote --exit-code --heads origin refs/heads/published > /dev/null || status=$?
-          if [ "$status" = "0" ]; then
-            git -C "$work" fetch -q --depth 1 origin refs/heads/published
-            git -C "$work" checkout -q -b published FETCH_HEAD
-            for n in $(seqof "$work/recipes.json") $(seqof "$work/versions.json" 2> /dev/null || true); do
-              [ "$n" -le "$newest" ] || newest=$n
-            done
-            # Before the first release the branch is what is published.
-            [ -n "$base" ] || base="$work"
-          elif [ "$status" = "2" ]; then
-            git -C "$work" checkout -q --orphan published
-          else
-            echo "::error::Could not read the branches of the repository (git ls-remote: $status); nothing was published."
-            exit 1
-          fi
-
-          # 3. versions.json on Pages. Never deployed yet (no deployment in the environment github-pages): nothing to
-          #    compare with. Otherwise it must be readable, or 404; when it cannot be read, the branch and the release
-          #    still go ahead but Pages is not deployed (it is unknown whether that would put an older versions.json
+          # 2. versions.json on Pages. Never deployed yet (no deployment in the environment github-pages): nothing to
+          #    compare with. Otherwise it must be readable, or 404; when it cannot be read, the release still goes
+          #    ahead but Pages is not deployed (it is unknown whether that would put an older versions.json
           #    back) and the job fails at the end, so this never goes unnoticed. Pages is behind a CDN that may serve a
-          #    copy up to 10 minutes old; the branch and the release above are exact.
+          #    copy up to 10 minutes old; the release above is exact.
           pages=yes
           deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq 'length')
           if [ "$deployed" != "0" ]; then
@@ -480,33 +441,6 @@ jobs:
             echo "keep=$keep"
             echo "pages=$pages"
           } >> "$GITHUB_OUTPUT"
-
-      # TRANSITION: goes with the branch once every reader uses the release and Pages. It runs first, so that a problem
-      # with the release or Pages never holds up the readers that are still on the branch.
-      - name: Commit to the branch "published"
-        env:
-          SEQ: ${{ steps.decide.outputs.seq }}
-          KEEP: ${{ steps.decide.outputs.keep }}
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/out"
-          cd "$RUNNER_TEMP/published"
-          git rm -rq --ignore-unmatch -- .
-          git clean -fdxq
-          # Exactly these files and the icons, nothing else.
-          for f in $FILES; do cp "$out/$f" .; done
-          cp -R "$out/icons" icons
-          git add -A
-          if git diff --cached --quiet; then
-            echo "The branch published already has exactly these files."
-            exit 0
-          fi
-          expected=$(printf '%s\n' $FILES icons | sort)
-          [ "$(git ls-files | cut -d/ -f1 | sort -u)" = "$expected" ] || { echo "::error::Unexpected files in the published tree."; exit 1; }
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "$([ "$KEEP" = "yes" ] && echo "Versions sequence $SEQ, catalog unchanged" || echo "Catalog sequence $SEQ")" -m "Built and signed from $GITHUB_SHA in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          git push -q origin HEAD:refs/heads/published
-          echo "Published sequence $SEQ to the branch published (catalog kept as it was: $KEEP)."
 
       # A release per catalog sequence. When the catalog was kept, its release normally exists already and nothing
       # happens; a rerun of the same run finds its own release. A draft left by a run that stopped half-way is removed
@@ -593,7 +527,7 @@ jobs:
       - name: Pages was not deployed
         if: steps.decide.outputs.pages != 'yes'
         run: |
-          echo "::error::versions.json on $PAGES_URL could not be read, so Pages was not deployed (the branch and the release were)."
+          echo "::error::versions.json on $PAGES_URL could not be read, so Pages was not deployed (the release was)."
           exit 1
 
   # Replaces the Pages site with the artifact of "publish". Pages is set to deploy from GitHub Actions, and the
