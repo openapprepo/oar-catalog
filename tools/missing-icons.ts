@@ -1,5 +1,5 @@
 // Icons for recipes that have none (.github/workflows/missing-icons.yml). Only CI makes icons (README, "Icons"), and
-// an app request or bulk draft makes them with the recipe. A recipe written by hand gets them here, after it is merged,
+// an app request makes them with the recipe. A recipe written by hand gets them here, after it is merged,
 // so that the build on main does not stay red for want of an icon.
 //
 //   plan     Linux, read-only: the recipes on main without both icons, minus those whose branch icons/<id> exists

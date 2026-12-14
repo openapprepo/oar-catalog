@@ -1,4 +1,4 @@
-# Re-runs a recipe check, app request or bulk draft whose macOS job never started because GitHub had no runner free
+# Re-runs a recipe check or app request whose macOS job never started because GitHub had no runner free
 # ("The job was not acquired by Runner of type hosted even after multiple attempts"). Up to 3 extra attempts, a few
 # minutes apart. After the last one it says on the pull request or issue that no runner was available, so that a
 # red cross from a missing runner is not mistaken for a rejected recipe.
@@ -7,7 +7,7 @@
 name: retry on missing runner
 on:
   workflow_run:
-    workflows: ["recipes", "app request", "bulk drafts"]
+    workflows: ["recipes", "app request"]
     types: [completed]
 permissions: {}
 jobs:
