@@ -84,10 +84,12 @@ const NET_RETRY_DELAY = 3_000;
 
 /**
  * Every entry has these; `size`, `last_modified` and `etag` only when the vendor's server gave them, `app_signed_at` only
- * when the app's signature names it, and `first_seen` only when this catalog saw the version arrive.
+ * when the app's signature names it, and `first_seen` only when this catalog saw the version arrive. `sha256` only when
+ * CI downloaded the whole file anyway: a reader never needs it (the developer's signature decides), and a version read
+ * from a few kilobytes of the file has none.
  */
-export const ENTRY_KEYS = ["id", "version", "download", "sha256"] as const;
-export const OPTIONAL_KEYS = ["size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
+export const ENTRY_KEYS = ["id", "version", "download"] as const;
+export const OPTIONAL_KEYS = ["sha256", "size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
 const DATE_KEYS = ["app_signed_at", "first_seen", "last_seen"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
@@ -109,7 +111,8 @@ export interface VersionEntry {
   size?: number;
   last_modified?: string;
   etag?: string;
-  sha256: string;
+  /** The SHA-256 of the whole file, only when CI downloaded it whole. Nothing a reader relies on. */
+  sha256?: string;
   /** When the vendor signed the app, by Apple's timestamp in its signature. */
   app_signed_at?: string;
   /** The generated_at of the build in which this catalog first published this version of the app. */
@@ -226,7 +229,7 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   if (Object.hasOwn(e, "size") && (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0)) throw bad("size is not a positive whole number");
   if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
   if (Object.hasOwn(e, "etag") && (typeof e.etag !== "string" || !ETAG_RE.test(e.etag))) throw bad("etag is not a strong ETag of at most 200 characters");
-  if (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256)) throw bad("sha256 is not 64 lowercase hex characters");
+  if (Object.hasOwn(e, "sha256") && (typeof e.sha256 !== "string" || !SHA256_RE.test(e.sha256))) throw bad("sha256 is not 64 lowercase hex characters");
   for (const k of DATE_KEYS) if (Object.hasOwn(e, k) && !utcTime(e[k])) throw bad(`${k} is not YYYY-MM-DDTHH:MM:SSZ`);
   return {
     id: r.id,
@@ -235,7 +238,7 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
     ...(Object.hasOwn(e, "size") && { size: e.size as number }),
     ...(Object.hasOwn(e, "last_modified") && { last_modified: e.last_modified as string }),
     ...(Object.hasOwn(e, "etag") && { etag: e.etag as string }),
-    sha256: e.sha256,
+    ...(Object.hasOwn(e, "sha256") && { sha256: e.sha256 as string }),
     ...(Object.hasOwn(e, "app_signed_at") && { app_signed_at: e.app_signed_at as string }),
     ...(Object.hasOwn(e, "first_seen") && { first_seen: e.first_seen as string }),
     ...(Object.hasOwn(e, "last_seen") && { last_seen: e.last_seen as string }),
@@ -713,7 +716,7 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   for (const { r, entry, h } of [...toHash.slice(start), ...toHash.slice(0, start)]) {
     const same = await sameBytes(r.id, entry, h, hashFn!, hashUntil, now, warn);
     // The same bytes: only what the server says of the file moves on, the dates of the app stay.
-    if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), sha256: entry.sha256, ...appDates(entry) });
+    if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), ...(entry.sha256 !== undefined && { sha256: entry.sha256 }), ...appDates(entry) });
     else if (same === "no time" && !recognisable(h)) {
       warn(`${r.id}: no time left to hash it on Linux; the published entry (${entry.version}) stays until a later run confirms it`, "notice");
       // Not confirmed, so not kept: it stays as a stale entry, with the last_seen it had.
@@ -769,6 +772,8 @@ async function sameBytes(id: string, entry: VersionEntry, h: Head, hashFn: HashF
     const got = await hashFn(entry.download, entry.size ?? h.size);
     // The bytes hashed must be the file the HEAD described, or the entry would describe another file than its hash.
     const described = (h.size === undefined || got.size === h.size) && (h.lastModified === undefined || got.lastModified === h.lastModified) && (dated(h) || h.etag === undefined || got.etag === h.etag);
+    // Without a published hash the bytes cannot confirm the entry; the HEAD alone decided before this point.
+    if (entry.sha256 === undefined) return false;
     if (got.sha256 === entry.sha256 && described) return true;
     warn(`${id}: ${got.sha256 === entry.sha256 ? "the download and the HEAD disagree about the file" : "other bytes than the published entry"}; the macOS step opens it again`);
   } catch (e) {
@@ -983,7 +988,7 @@ async function main(): Promise<void> {
     const { verifyRecipe } = await import("./verify.ts");
     const entries = await extract(rest, loadRecipes(), (url) => head(url), (r, link) => verifyRecipe(r, { base: null, install: false, link }), warn, (r) => sourceLink(r));
     write(opts.out, { entries });
-    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, sha256 ${e.sha256.slice(0, 12)}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
+    for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, sha256 ${e.sha256?.slice(0, 12) ?? "none"}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
     console.log(`${entries.length} of ${new Set(rest).size} extracted`);
   } else if (cmd === "assemble") {
     const dist = resolve(opts.dist ?? join(ROOT, "dist"));

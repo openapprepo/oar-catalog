@@ -17,9 +17,9 @@
       "description": "At most one entry per recipe. A recipe without an entry was not read by the check (yet): for extract a reader falls back to watching the download; for page the app cannot be installed yet; for the other types nothing changes, because a Mac reads their source itself.",
       "items": {
         "type": "object",
-        "description": "The file CI saw. Only for a page recipe does it name the link to install from, and the download must then have this sha256. For every other recipe it is something to show and report, never a reason to install and never where the link comes from.",
+        "description": "The file CI saw. Only for a page recipe does it name the link to install from, and the app in the download must then be at least this version. For every other recipe it is something to show and report, never a reason to install and never where the link comes from.",
         "additionalProperties": false,
-        "required": ["id", "version", "download", "sha256"],
+        "required": ["id", "version", "download"],
         "properties": {
           "id": { "$ref": "#/$defs/recipeId" },
           "version": { "$ref": "#/$defs/version", "description": "The version the app itself says, under the recipe's version_key." },
@@ -27,7 +27,7 @@
           "size": { "type": "integer", "minimum": 1, "description": "The size of the file in bytes, from the server's Content-Length. Only when the server gave it." },
           "last_modified": { "$ref": "#/$defs/time", "description": "The server's Last-Modified of the file. Only when the server gave it. With size it lets a reader's own HEAD request tell whether the server still serves this file." },
           "etag": { "type": "string", "pattern": "^(?!W/)[\\x21-\\x7e]{1,200}$", "description": "The server's strong ETag of the file. Only when the server gave one; used to recognise the file when size and last_modified are not both there." },
-          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the file CI checked. Required to match for a page recipe; at most a hint for every other recipe." },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the whole file, only when CI downloaded it whole. A reader never relies on it: the developer's signature, Team ID and notarisation decide." },
           "app_signed_at": { "$ref": "#/$defs/time", "description": "When the vendor signed the app, by Apple's timestamp in its signature: the nearest thing to a release date. For showing only." },
           "first_seen": { "$ref": "#/$defs/time", "description": "The generated_at of the build in which this catalog first published this version of the app. For showing only." },
           "last_seen": { "$ref": "#/$defs/time", "description": "The generated_at of the last build that confirmed this entry. Older than the file's generated_at when the download could not be reached or checked since. For showing only." }
