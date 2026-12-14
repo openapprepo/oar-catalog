@@ -271,7 +271,7 @@ test("a versions file with every field passes the check and fits the schema", ()
   };
   change((d) => (d.expires_at = "2026-12-19T10:00:00Z"));
   change((d) => (d.versions[0].install = "now"));
-  change((d) => delete d.versions[0].sha256);
+  change((d) => (d.versions[0].sha256 = "AB".repeat(32)));
   change((d) => (d.versions[0].etag = 'W/"weak"'));
   change((d) => (d.versions[0].size = 0));
   change((d) => (d.versions[0].last_modified = "Thu, 03 Dec 2026 15:39:51 GMT"));

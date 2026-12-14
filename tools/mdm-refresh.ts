@@ -152,7 +152,7 @@ export interface PlanOptions {
   head: HeadFn;
   hash: Hash;
   /** The signed versions.json by id (sha256 and version), or null when it could not be used. */
-  versions: Map<string, { sha256: string; version: string }> | null;
+  versions: Map<string, { sha256: string | null; version: string }> | null;
   state?: CheckState;
   /** Only these recipes, each analysed again whatever its sources say. */
   ids?: string[];
@@ -233,7 +233,8 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
     if (isExtractOrPage(r)) {
       if (o.versions === null) return void out.waiting.push({ id: r.id, why: "versions.json could not be used" });
       const v = o.versions.get(r.id);
-      if (v) return decide(r, last, v.sha256 !== last.sha256, `versions.json names another file (${v.version}) than the one checked for ${last.version ?? "?"}`, v.version, v.sha256);
+      // The hash tells files apart when both have one; else the version decides.
+      if (v) return decide(r, last, v.sha256 && last.sha256 ? v.sha256 !== last.sha256 : v.version !== last.version, `versions.json names another file (${v.version}) than the one checked for ${last.version ?? "?"}`, v.version, v.sha256);
     }
     let found: { url: string; version: string | null };
     try {
@@ -508,7 +509,7 @@ async function mainFindState(a: string[]): Promise<void> {
 }
 
 /** The signed versions.json by id, or null when it is missing or its signature does not check out. */
-async function signedVersions(file: string): Promise<Map<string, { sha256: string; version: string }> | null> {
+async function signedVersions(file: string): Promise<Map<string, { sha256: string | null; version: string }> | null> {
   if (!file || !existsSync(file) || !existsSync(`${file}.sig`)) return null;
   const { loadKeys, signatureFailures } = await import("./signature.ts");
   const data = readFileSync(file);
@@ -518,9 +519,9 @@ async function signedVersions(file: string): Promise<Map<string, { sha256: strin
     return null;
   }
   const doc = JSON.parse(data.toString("utf8")) as { versions?: unknown };
-  const map = new Map<string, { sha256: string; version: string }>();
+  const map = new Map<string, { sha256: string | null; version: string }>();
   for (const e of Array.isArray(doc.versions) ? doc.versions : []) {
-    if (isObj(e) && typeof e.id === "string" && ID_RE.test(e.id) && typeof e.sha256 === "string" && SHA_RE.test(e.sha256) && typeof e.version === "string" && VERSION_RE.test(e.version)) map.set(e.id, { sha256: e.sha256, version: e.version });
+    if (isObj(e) && typeof e.id === "string" && ID_RE.test(e.id) && (e.sha256 === undefined || (typeof e.sha256 === "string" && SHA_RE.test(e.sha256))) && typeof e.version === "string" && VERSION_RE.test(e.version)) map.set(e.id, { sha256: typeof e.sha256 === "string" ? e.sha256 : null, version: e.version });
   }
   return map;
 }

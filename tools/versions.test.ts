@@ -49,7 +49,9 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(with_({ script: "curl | sh" }), /nothing else/);
   refuse(with_({ url: "https://evil.example/x.dmg" }), /nothing else/);
   refuse(JSON.parse(JSON.stringify(file()).replace('"id":', '"__proto__":{},"id":')), /nothing else/);
-  for (const k of ["id", "version", "download", "sha256"]) refuse(without(k), /nothing else/);
+  for (const k of ["id", "version", "download"]) refuse(without(k), /nothing else/);
+  // No hash is needed: a version read from a few kilobytes of the file has none.
+  assert.equal(checkVersions(without("sha256"), recipes).versions[0]!.sha256, undefined);
   // What describes the file is optional, field by field: a server may give no size, no date or no ETag.
   for (const k of ["size", "last_modified"]) assert.deepEqual(checkVersions(without(k), recipes).versions[0], Object.fromEntries(Object.entries(entry()).filter(([x]) => x !== k)));
   const bare = { id: "a-drive", version: "1.0", download: "https://dl.example/a-drive.dmg", sha256: "ab".repeat(32) };
