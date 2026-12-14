@@ -1,4 +1,4 @@
-# Step 3: build, sign and publish the catalog. On every push to main, every 6 hours and by hand. Readers fetch it from
+# Step 3: build, sign and publish the catalog. Every hour and by hand; the catalog itself once a day. Readers fetch it from
 # two places (README, "Where the catalog is published"):
 #
 #   https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json   (and catalog.json, mdm.json, their
@@ -11,7 +11,7 @@
 # Releases in this repository are immutable: a release is created as a draft, gets its assets and is then published.
 # versions.json and the icons are a GitHub Pages site, deployed from an Actions artifact and replaced on every run.
 #
-# Why every 6 hours: versions.json. A client Mac never downloads an app only to learn its version, so for the apps
+# Why every hour: versions.json. A client Mac never downloads an app only to learn its version, so for the apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
 # it (tools/versions.ts). The apps whose version a Mac reads at the vendor itself are listed in the same file, checked
 # the same way, so one signed file names the current version and file of every app. Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
@@ -19,7 +19,10 @@
 # extract it is only shown: a Mac installs from the recipe's own link after its own checks.
 #
 # catalog.json, recipes.json and mdm.json (the MDM facts, one entry per recipe: tools/mdm.ts) are built and signed on
-# every run with one sequence and expiry, but only published when one of them says something new. Every Mac fetches the
+# every run with one sequence and expiry, but only published in the daily run (the hour CATALOG_HOUR, UTC, or by hand
+# with the input "catalog"), and then only when one of them says something new. A recipe merged into main is in the
+# catalog after the next daily run, not before; the hourly runs keep the published catalog and only move versions.json
+# on. Two things publish a new catalog in any run: the published one has less than 7 days left, or there is none. Every Mac fetches the
 # whole recipes.json again whenever the published file changes, so a file that differs only in its sequence and dates
 # is not worth publishing: the publish job then keeps the published catalog.json, recipes.json and mdm.json, with their
 # signatures, and only versions.json moves on. They are valid for 14 days and are renewed
@@ -61,19 +64,24 @@
 # never published, and on a pull request plan and extract do not run. Uses pull_request (never pull_request_target).
 name: publish
 on:
-  push:
-    branches: [main]
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
+    inputs:
+      catalog:
+        description: "Also publish the catalog now when it says something new (otherwise only the daily run does)"
+        type: boolean
+        default: false
   pull_request:
 permissions:
   contents: read
-# One run at a time per branch, in the order they were started, and a running publish is never cancelled: the sequence
-# of the published catalog must never go down. Pull requests have their own group, so they never hold up a publish.
+# One run at a time per branch, in the order they were started, and a run is never cancelled, also not one that waits:
+# the sequence of the published catalog must never go down, and with queue: max a waiting run stays in line instead of
+# replacing the one before it. Pull requests have their own group, so they never hold up a publish.
 concurrency:
   group: publish-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: false
+  queue: max
 jobs:
   plan:
     if: github.event_name != 'pull_request'
@@ -341,6 +349,11 @@ jobs:
       # put in $RUNNER_TEMP/out; the steps after this one only copy it.
       - name: Decide what to publish
         id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          CATALOG_INPUT: ${{ inputs.catalog }}
+          # The hour (UTC) of the daily run that publishes the catalog.
+          CATALOG_HOUR: "05"
         run: |
           set -euo pipefail
           src="$GITHUB_WORKSPACE/catalog"
@@ -415,7 +428,15 @@ jobs:
           # Does the new catalog say anything the published one does not? Only then every Mac has to fetch it again.
           # "The same" is: the same recipes, apps and MDM facts, signed by the same keys, and still valid for more than 7
           # days. A change to mdm/ alone is therefore a new catalog too: the three files share one sequence and expiry.
+          # Outside the daily run the published catalog stays whatever main says now, while it is valid for more than 7
+          # days and signed by the same keys.
           keep=no
+          daily=no
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CATALOG_INPUT" = "true" ]; then daily=yes; fi
+          # The hour the run was started by the schedule, not when this job runs: a run can wait in the queue.
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at 2> /dev/null) || created=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if [ "$EVENT" = "schedule" ] && [ "${created:11:2}" = "$CATALOG_HOUR" ]; then daily=yes; fi
+          echo "Run started $created; daily run: $daily."
           if [ -n "$base" ]; then
             content() { jq -cS 'del(.sequence, .generated_at, .expires_at)' "$1"; }
             unchanged() { [ -s "$base/$1" ] && [ -s "$base/$1.sig" ] && [ "$(content "$base/$1")" = "$(content "$src/$1")" ]; }
@@ -423,6 +444,9 @@ jobs:
             if unchanged recipes.json && unchanged catalog.json && unchanged mdm.json && cmp -s "$base/catalog-keys.json" "$src/catalog-keys.json" && [ "$left" -gt $((7 * 86400)) ]; then
               keep=yes
               echo "The published catalog (sequence $(seqof "$base/recipes.json")) says the same and is valid for another $((left / 86400)) days: it stays, only versions.json is renewed."
+            elif [ "$daily" = "no" ] && [ -s "$base/catalog.json.sig" ] && [ -s "$base/recipes.json.sig" ] && [ -s "$base/mdm.json.sig" ] && [ -s "$base/catalog.json" ] && [ -s "$base/mdm.json" ] && cmp -s "$base/catalog-keys.json" "$src/catalog-keys.json" && [ "$left" -gt $((7 * 86400)) ]; then
+              keep=yes
+              echo "Not the daily run: the published catalog (sequence $(seqof "$base/recipes.json")) stays for another $((left / 86400)) days, only versions.json is renewed. Changes in main go out at $CATALOG_HOUR:23 UTC."
             fi
           fi
 
