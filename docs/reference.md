@@ -198,8 +198,8 @@ This is what the checks of this repository do, written down so that a reader can
 
 | What | When |
 | --- | --- |
-| The catalog | Once a day, at a fixed time *(coming; today with every merge and every 6 hours)*. A recipe merged into `main` is in the catalog after the next daily publish, not before |
-| `versions.json` and `status.json` | Every hour *(coming; today every 6 hours, and `status.json` is not published yet)* |
+| The catalog | Once a day, in the run of 05:23 UTC, when it says something new, and always before it has less than 7 days left. A recipe merged into `main` is in the catalog after the next daily publish, not before |
+| `versions.json` and `status.json` | Every hour *(`status.json` is not published yet)* |
 
 **How a version is read.** Never by installing the app. A recipe whose version cannot be read from a source or from the vendor's file without installing it is not added (see the [app policy](app-policy.md)).
 
@@ -220,7 +220,7 @@ A maintainer can also deprecate an app for a reason in the [app policy](app-poli
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
-**When something breaks.** A source that fails for 24 hours, or a run that has not succeeded for 6 hours, is reported in this repository's issues. A maintenance report lists every open problem with its age *(coming)*.
+**When something breaks.** A source that fails for 24 hours, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. A maintenance report lists every open problem with its age *(coming)*.
 
 ## `status.json`
 

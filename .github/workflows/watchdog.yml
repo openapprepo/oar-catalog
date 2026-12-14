@@ -1,0 +1,65 @@
+# Watchdog: one issue when publishing has stopped, before a reader notices. Every hour, and by hand.
+#
+#   - No successful run of publish on main for 6 hours: versions.json is going stale.
+#   - The published catalog (recipes.json of the latest release) expires within 5 days. publish renews it when less
+#     than 7 days are left, so this only happens when that failed for two days; at expiry every reader refuses it.
+#
+# One open issue per kind, found by its title: a later run that sees the same adds nothing, and a run that sees the
+# problem gone closes the issue. No checkout and no code from the repository; only gh, curl and jq.
+name: watchdog
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      STALE_HOURS: 6
+      EXPIRY_DAYS: 5
+    steps:
+      - name: Check
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          # The issue with this title: opened when $2 is "yes" and none is open, closed when "no" and one is.
+          report() {
+            local title=$1 bad=$2 body=$3 open
+            open=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+            if [ "$bad" = "yes" ] && [ -z "$open" ]; then
+              gh issue create --title "$title" --body "$body"
+            elif [ "$bad" = "no" ] && [ -n "$open" ]; then
+              gh issue close "$open" --comment "Resolved: $(date -u +%Y-%m-%dT%H:%M:%SZ)."
+            fi
+            echo "$title: $bad"
+          }
+
+          last=$(gh run list --workflow publish.yml --branch main --status success --limit 20 --json event,updatedAt \
+            --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].updatedAt // ""')
+          age=$(( (now - $(date -u -d "${last:-1970-01-01T00:00:00Z}" +%s)) / 3600 ))
+          stale=no
+          [ "$age" -ge "$STALE_HOURS" ] && stale=yes
+          report "Watchdog: publish has not succeeded for $STALE_HOURS hours" "$stale" \
+            "The last successful run of publish on main finished ${last:-never}, $age hours ago. versions.json is not renewed until it succeeds again. See the runs of [publish](../actions/workflows/publish.yml)."
+
+          expires=$(curl -fsSL --max-time 60 https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json | jq -er .expires_at) || expires=""
+          if [ -z "$expires" ]; then
+            echo "::warning::The published recipes.json could not be read; its expiry is checked again next hour."
+            exit 0
+          fi
+          left=$(( ($(date -u -d "$expires" +%s) - now) / 86400 ))
+          soon=no
+          [ "$left" -lt "$EXPIRY_DAYS" ] && soon=yes
+          report "Watchdog: the published catalog expires within $EXPIRY_DAYS days" "$soon" \
+            "The published recipes.json expires at $expires, in $left days. publish renews it when less than 7 days are left, so that renewal has failed. At expiry every reader refuses the catalog."
