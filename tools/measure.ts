@@ -7,7 +7,7 @@
 //   - pkg and zip: only the parts that hold the version, with range requests. A zip's central directory, then the one
 //     Info.plist of the app; a pkg's table of contents, then its PackageInfo. How many bytes that took;
 //   - dmg, and a pkg or zip whose server does not serve ranges: only with --full, and then the whole file; a dmg is
-//     opened with 7-Zip (7zz) to read the app's Info.plist. At most --budget bytes of whole downloads in all (default
+//     opened with 7-Zip (7zz or 7z) to read the app's Info.plist. At most --budget bytes of whole downloads in all (default
 //     5 GB), smallest first; the rest is reported as skipped;
 //   - the version read, next to the version of the published versions.json, and how old the file is by its
 //     Last-Modified and by first_seen.
@@ -222,6 +222,19 @@ export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
   throw new Error(`pkg: no bundle ${r.bundle_id} with ${versionKey(r)} in PackageInfo`);
 }
 
+/** The 7-Zip program: 7zz (the upstream build) or 7z (what Debian and Ubuntu's package "7zip" install). */
+function sevenZip(): string {
+  for (const p of ["7zz", "7z"]) {
+    try {
+      execFileSync(p, ["i"], { stdio: "ignore", timeout: 30_000 });
+      return p;
+    } catch {
+      // not this one
+    }
+  }
+  throw new Error("dmg: 7-Zip (7zz or 7z) is not installed");
+}
+
 /** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a pkg or zip as above. */
 async function fullVersion(r: Recipe, link: string, max: number): Promise<{ version: string; bytes: number }> {
   const dir = mkdtempSync(join(tmpdir(), "measure-"));
@@ -258,7 +271,7 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
     }
     const out = join(dir, "x");
     const app = r.install.app ?? "*.app";
-    execFileSync("7zz", ["x", "-y", `-o${out}`, file, `-ir!${app}/Contents/Info.plist`], { stdio: "ignore", timeout: 10 * 60_000 });
+    execFileSync(sevenZip(), ["x", "-y", `-o${out}`, file, `-ir!${app}/Contents/Info.plist`], { stdio: "ignore", timeout: 10 * 60_000 });
     const found = (readdirSync(out, { recursive: true }) as string[]).filter((p) => p.endsWith(".app/Contents/Info.plist") && !p.includes(".app/Contents/", p.indexOf(".app/Contents/") + 1));
     if (!found.length) throw new Error("dmg: no Info.plist of an app found");
     const v = plistString(readFileSync(join(out, found[0]!)), versionKey(r));
