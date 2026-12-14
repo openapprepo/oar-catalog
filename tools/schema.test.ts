@@ -35,6 +35,7 @@ const full = (): Recipe => ({
   category: "utilities",
   version_key: "CFBundleVersion",
   min_macos: "13.3",
+  min_update_frequency: 365,
   info: { anything: ["goes", 1, { here: true }] },
   updates: { by: "vendor", reason: "The vendor's own updater is the only supported way." },
   install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true },
