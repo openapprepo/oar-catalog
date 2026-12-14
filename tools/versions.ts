@@ -971,7 +971,7 @@ async function main(): Promise<void> {
 
   if (cmd === "plan" && opts.out) {
     // The published file is only reused when its signature checks out with the public catalog keys in this
-    // repository: the "published" branch is not where trust comes from. Without that, every download is looked at again.
+    // repository: where the file came from is not where trust comes from. Without that, every download is looked at again.
     const previous = await published();
     const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), (url, size) => sha256Of(url, size));
     write(opts.out, out);
