@@ -1,0 +1,66 @@
+# A measuring run for reading the versions of extract recipes on Linux (tools/measure.ts). It publishes nothing and
+# changes nothing: it writes a report as an artifact, so the switch from macOS to Linux can be decided on numbers.
+#
+#   every hour   --head-only: one HEAD and one range probe per extract download. A series of these reports shows how
+#                often each file changes, which sets the download budget per hour.
+#   by hand      reads the version of every extract recipe on Linux: pkg and zip with range requests, a dmg (and a
+#                file whose server serves no ranges) whole, within a byte budget. Compares with the published
+#                versions.json.
+#
+# Vendor files are untrusted. The job has a read-only token, no secrets and no key, and nothing it writes leaves the
+# runner except the report. The published versions.json is fetched only to compare with and is not checked here.
+# The hourly schedule goes with the step that replaces it (reading versions on Linux in publish).
+name: measure
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Also download whole files (dmg, and pkg or zip without range support)"
+        type: boolean
+        default: true
+      budget_gb:
+        description: "At most this many GB of whole downloads"
+        type: number
+        default: 5
+permissions:
+  contents: read
+concurrency:
+  group: measure
+  cancel-in-progress: false
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: 7-Zip
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && command -v 7zz
+      - name: Measure
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.full && 'full' || 'range') || 'head-only' }}
+          BUDGET_GB: ${{ inputs.budget_gb || 5 }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 60 https://cdn.openapprepo.com/versions.json -o "$RUNNER_TEMP/versions.json" || echo '{"versions":[]}' > "$RUNNER_TEMP/versions.json"
+          case "$MODE" in
+            head-only) flags=(--head-only) ;;
+            full) flags=(--full --budget "$(awk -v g="$BUDGET_GB" 'BEGIN { printf "%d", g * 1e9 }')") ;;
+            *) flags=() ;;
+          esac
+          node tools/measure.ts --previous "$RUNNER_TEMP/versions.json" --out "$RUNNER_TEMP/measure.json" "${flags[@]}" | tee "$RUNNER_TEMP/summary.txt"
+          { echo '```'; head -c 60000 "$RUNNER_TEMP/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measure-${{ github.run_id }}
+          path: ${{ runner.temp }}/measure.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,341 @@
+// A measuring run for reading the versions of extract recipes on Linux instead of macOS. It changes nothing that is
+// published: it reads, measures and writes a report, so the next step can be decided on numbers.
+//
+// Per extract recipe (or the IDs given):
+//   - one HEAD of the link the recipe downloads from now: size, Last-Modified, ETag, and whether the server says it
+//     serves byte ranges;
+//   - pkg and zip: only the parts that hold the version, with range requests. A zip's central directory, then the one
+//     Info.plist of the app; a pkg's table of contents, then its PackageInfo. How many bytes that took;
+//   - dmg, and a pkg or zip whose server does not serve ranges: only with --full, and then the whole file; a dmg is
+//     opened with 7-Zip (7zz) to read the app's Info.plist. At most --budget bytes of whole downloads in all (default
+//     5 GB), smallest first; the rest is reported as skipped;
+//   - the version read, next to the version of the published versions.json, and how old the file is by its
+//     Last-Modified and by first_seen.
+//
+// With --head-only only the HEAD and the range probe run: cheap enough to repeat every hour, so that a series of reports
+// shows how often each file changes.
+//
+// Nothing here checks a signature: this run only answers whether the version can be read without macOS and at what
+// cost. Vendor files are untrusted; the run has no secrets and writes only the report.
+//
+// Usage: node tools/measure.ts --previous <versions.json> --out <report.json> [--head-only | --full [--budget <bytes>]] [<id>...]
+import { execFileSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readSync, readdirSync, readFileSync, rmSync, writeFileSync, createWriteStream } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { inflateRawSync, inflateSync } from "node:zlib";
+import { parse } from "yaml";
+import { checkRecipe, type Recipe } from "./recipe.ts";
+import { head, sourceLink } from "./versions.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const USER_AGENT = "oar-catalog-measure";
+const TIMEOUT = 60_000;
+
+export interface Measured {
+  id: string;
+  format: string;
+  link?: string;
+  size?: number;
+  last_modified?: string;
+  etag?: string;
+  ranges?: boolean;
+  method?: "range" | "full" | "skipped";
+  bytes_read?: number;
+  version?: string;
+  published_version?: string;
+  same_as_published?: boolean;
+  first_seen?: string;
+  ms: number;
+  error?: string;
+}
+
+/** GET of one byte range, following redirects itself so every hop is https. Returns null when the server ignores the range. */
+export async function rangeGet(url: string, start: number, end: number, fetchFn: typeof fetch = fetch): Promise<Buffer | null> {
+  let cur = url;
+  for (let hop = 0; hop < 10; hop++) {
+    if (!cur.startsWith("https://")) throw new Error("range request to a non-https URL");
+    const res = await fetchFn(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "identity", Range: `bytes=${start}-${end}` }, signal: AbortSignal.timeout(TIMEOUT) });
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {});
+      const to = res.headers.get("location");
+      if (!to) throw new Error(`HTTP ${res.status} without a Location`);
+      cur = new URL(to, cur).href;
+      continue;
+    }
+    if (res.status === 206) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > end - start + 1) throw new Error("range answer longer than asked");
+      return buf;
+    }
+    await res.body?.cancel().catch(() => {});
+    if (res.ok) return null;
+    throw new Error(`range request: HTTP ${res.status}`);
+  }
+  throw new Error("more than 10 redirects");
+}
+
+type Reader = (start: number, end: number) => Promise<Buffer>;
+
+/** The value of one key in an Info.plist, XML or binary. Only strings. */
+export function plistString(buf: Buffer, key: string): string | undefined {
+  if (buf.subarray(0, 8).toString("latin1") === "bplist00") return bplistString(buf, key);
+  const xml = buf.toString("utf8");
+  const m = new RegExp(`<key>${key}</key>\\s*<string>([^<]{1,100})</string>`).exec(xml);
+  return m?.[1]?.trim();
+}
+
+/** A string value of a top-level key in a binary property list (bplist00). */
+function bplistString(buf: Buffer, key: string): string | undefined {
+  const t = buf.length - 32;
+  if (t < 8) return undefined;
+  const offSize = buf[t + 6]!;
+  const refSize = buf[t + 7]!;
+  const numObjects = Number(buf.readBigUInt64BE(t + 8));
+  const top = Number(buf.readBigUInt64BE(t + 16));
+  const tableAt = Number(buf.readBigUInt64BE(t + 24));
+  if (numObjects > 100_000 || tableAt + numObjects * offSize > t) return undefined;
+  const uint = (at: number, n: number) => {
+    let v = 0;
+    for (let i = 0; i < n; i++) v = v * 256 + buf[at + i]!;
+    return v;
+  };
+  const offset = (ref: number) => uint(tableAt + ref * offSize, offSize);
+  const lenAt = (at: number): [number, number] => {
+    const low = buf[at]! & 0x0f;
+    if (low !== 0x0f) return [low, at + 1];
+    const n = 1 << (buf[at + 1]! & 0x0f);
+    return [uint(at + 2, n), at + 2 + n];
+  };
+  const str = (ref: number): string | undefined => {
+    const at = offset(ref);
+    const kind = buf[at]! >> 4;
+    const [len, from] = lenAt(at);
+    if (kind === 0x5) return buf.subarray(from, from + len).toString("latin1");
+    if (kind === 0x6) return buf.subarray(from, from + len * 2).swap16().toString("utf16le");
+    return undefined;
+  };
+  const dictAt = offset(top);
+  if (buf[dictAt]! >> 4 !== 0xd) return undefined;
+  const [count, from] = lenAt(dictAt);
+  for (let i = 0; i < count; i++) {
+    if (str(uint(from + i * refSize, refSize)) === key) return str(uint(from + (count + i) * refSize, refSize));
+  }
+  return undefined;
+}
+
+const versionKey = (r: Recipe) => r.version_key ?? "CFBundleShortVersionString";
+
+/** The Info.plist of the recipe's app in a zip, read with range requests: end of central directory, directory, one entry. */
+export async function zipVersion(r: Recipe, size: number, read: Reader): Promise<string> {
+  const tail = await read(Math.max(0, size - 65_557), size - 1);
+  const eocd = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (eocd < 0) throw new Error("zip: no end of central directory");
+  let dirSize = tail.readUInt32LE(eocd + 12);
+  let dirAt = tail.readUInt32LE(eocd + 16);
+  if (dirAt === 0xffffffff || dirSize === 0xffffffff) {
+    const loc = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x06, 0x07]));
+    if (loc < 0) throw new Error("zip64 without a locator");
+    const z = await read(Number(tail.readBigUInt64LE(loc + 8)), Number(tail.readBigUInt64LE(loc + 8)) + 55);
+    dirSize = Number(z.readBigUInt64LE(40));
+    dirAt = Number(z.readBigUInt64LE(48));
+  }
+  if (dirSize > 64 * 1024 * 1024) throw new Error("zip: central directory larger than 64 MB");
+  const dir = await read(dirAt, dirAt + dirSize - 1);
+  const want = r.install.app ? `${r.install.app}/Contents/Info.plist` : undefined;
+  for (let p = 0; p + 46 <= dir.length && dir.readUInt32LE(p) === 0x02014b50; ) {
+    const method = dir.readUInt16LE(p + 10);
+    let csize = dir.readUInt32LE(p + 20);
+    const nameLen = dir.readUInt16LE(p + 28);
+    const extraLen = dir.readUInt16LE(p + 30);
+    const commentLen = dir.readUInt16LE(p + 32);
+    let local = dir.readUInt32LE(p + 42);
+    const name = dir.subarray(p + 46, p + 46 + nameLen).toString("utf8");
+    if (csize === 0xffffffff || local === 0xffffffff) {
+      const extra = dir.subarray(p + 46 + nameLen, p + 46 + nameLen + extraLen);
+      for (let e = 0; e + 4 <= extra.length; e += 4 + extra.readUInt16LE(e + 2)) {
+        if (extra.readUInt16LE(e) !== 1) continue;
+        let q = e + 4;
+        if (dir.readUInt32LE(p + 24) === 0xffffffff) q += 8;
+        if (csize === 0xffffffff) (csize = Number(extra.readBigUInt64LE(q))), (q += 8);
+        if (local === 0xffffffff) local = Number(extra.readBigUInt64LE(q));
+      }
+    }
+    if (want ? name === want : /^[^/]+\.app\/Contents\/Info\.plist$/.test(name)) {
+      if (csize > 4 * 1024 * 1024) throw new Error("zip: Info.plist larger than 4 MB");
+      const lh = await read(local, local + 29);
+      const dataAt = local + 30 + lh.readUInt16LE(26) + lh.readUInt16LE(28);
+      const data = await read(dataAt, dataAt + csize - 1);
+      const plist = method === 0 ? data : method === 8 ? inflateRawSync(data) : null;
+      if (!plist) throw new Error(`zip: compression method ${method}`);
+      const v = plistString(plist, versionKey(r));
+      if (!v) throw new Error(`zip: no ${versionKey(r)} in ${name}`);
+      return v;
+    }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error(`zip: ${want ?? "an app's Info.plist"} not found`);
+}
+
+/** The version of the recipe's bundle in a pkg (xar), read with range requests: header, table of contents, PackageInfo. */
+export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
+  const h = await read(0, 27);
+  if (h.subarray(0, 4).toString("latin1") !== "xar!") throw new Error("pkg: not a xar archive");
+  const headerSize = h.readUInt16BE(4);
+  const tocLen = Number(h.readBigUInt64BE(8));
+  if (tocLen > 16 * 1024 * 1024) throw new Error("pkg: table of contents larger than 16 MB");
+  // Extended attributes (<ea>) have a <name> and data of their own: left out, so only a file's own name and data count.
+  const toc = inflateSync(await read(headerSize, headerSize + tocLen - 1)).toString("utf8").replace(/<ea\b[\s\S]*?<\/ea>/g, "");
+  const heap = headerSize + tocLen;
+  // Every <file> with a <data> block, with its path. In a xar table of contents <name> may come after <data> and
+  // after nested files, so the tree is built first and the paths are made at the end.
+  type Node = { name: string; parent?: Node; data?: string };
+  const nodes: Node[] = [];
+  const stack: Node[] = [];
+  const re = /<file\b[^>]*>|<\/file>|<name>([^<]*)<\/name>|<data>([\s\S]*?)<\/data>/g;
+  for (let m; (m = re.exec(toc)); ) {
+    if (m[0].startsWith("<file")) {
+      const n: Node = { name: "", parent: stack[stack.length - 1] };
+      nodes.push(n);
+      stack.push(n);
+    } else if (m[0] === "</file>") stack.pop();
+    else if (m[1] !== undefined && stack.length && !stack[stack.length - 1]!.name) stack[stack.length - 1]!.name = m[1];
+    else if (m[2] !== undefined && stack.length) stack[stack.length - 1]!.data = m[2];
+  }
+  const pathOf = (n: Node): string => (n.parent ? `${pathOf(n.parent)}/${n.name}` : n.name);
+  const num = (data: string, tag: string) => Number(new RegExp(`<${tag}>(\\d+)</${tag}>`).exec(data)?.[1] ?? NaN);
+  const files = nodes.filter((n) => n.data !== undefined).map((n) => ({ name: pathOf(n), offset: num(n.data!, "offset"), length: num(n.data!, "length"), gzip: /x-gzip/.test(n.data!) }));
+  const infos = files.filter((f) => /(^|\/)PackageInfo$/.test(f.name));
+  if (!infos.length) throw new Error("pkg: no PackageInfo (a flat package without components is not supported)");
+  for (const f of infos) {
+    if (!(f.length > 0 && f.length < 4 * 1024 * 1024)) continue;
+    const raw = await read(heap + f.offset, heap + f.offset + f.length - 1);
+    const xml = (f.gzip ? inflateSync(raw) : raw).toString("utf8");
+    for (const b of xml.match(/<bundle\b[^>]*>/g) ?? []) {
+      if (!b.includes(`id="${r.bundle_id}"`)) continue;
+      const v = new RegExp(`${versionKey(r)}="([^"]{1,100})"`).exec(b)?.[1];
+      if (v) return v;
+    }
+  }
+  throw new Error(`pkg: no bundle ${r.bundle_id} with ${versionKey(r)} in PackageInfo`);
+}
+
+/** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a pkg or zip as above. */
+async function fullVersion(r: Recipe, link: string, max: number): Promise<{ version: string; bytes: number }> {
+  const dir = mkdtempSync(join(tmpdir(), "measure-"));
+  try {
+    let cur = link;
+    let res: Response | undefined;
+    for (let hop = 0; hop < 10; hop++) {
+      if (!cur.startsWith("https://")) throw new Error("download redirected to a non-https URL");
+      res = await fetch(cur, { redirect: "manual", headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(20 * 60_000) });
+      if (res.status < 300 || res.status >= 400) break;
+      await res.body?.cancel().catch(() => {});
+      cur = new URL(res.headers.get("location") ?? "", cur).href;
+    }
+    if (!res?.ok || !res.body) throw new Error(`download: HTTP ${res?.status}`);
+    const file = join(dir, `app.${r.install.format}`);
+    let bytes = 0;
+    const counted = Readable.fromWeb(res.body as never).on("data", (c: Buffer) => {
+      bytes += c.length;
+      if (bytes > max) counted.destroy(new Error("download larger than the budget left"));
+    });
+    await pipeline(counted, createWriteStream(file));
+    if (r.install.format !== "dmg") {
+      const fd = openSync(file, "r");
+      try {
+        const local: Reader = async (s, e) => {
+          const b = Buffer.alloc(Math.max(0, Math.min(e, bytes - 1) - s + 1));
+          readSync(fd, b, 0, b.length, s);
+          return b;
+        };
+        return { version: r.install.format === "zip" ? await zipVersion(r, bytes, local) : await pkgVersion(r, local), bytes };
+      } finally {
+        closeSync(fd);
+      }
+    }
+    const out = join(dir, "x");
+    const app = r.install.app ?? "*.app";
+    execFileSync("7zz", ["x", "-y", `-o${out}`, file, `-ir!${app}/Contents/Info.plist`], { stdio: "ignore", timeout: 10 * 60_000 });
+    const found = (readdirSync(out, { recursive: true }) as string[]).filter((p) => p.endsWith(".app/Contents/Info.plist") && !p.includes(".app/Contents/", p.indexOf(".app/Contents/") + 1));
+    if (!found.length) throw new Error("dmg: no Info.plist of an app found");
+    const v = plistString(readFileSync(join(out, found[0]!)), versionKey(r));
+    if (!v) throw new Error(`dmg: no ${versionKey(r)}`);
+    return { version: v, bytes };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+async function measure(r: Recipe, published: Map<string, { version: string; first_seen?: string }>, o: { full: boolean; headOnly: boolean; budget: { left: number } }): Promise<Measured> {
+  const t0 = Date.now();
+  const out: Measured = { id: r.id, format: r.install.format, ms: 0 };
+  const pub = published.get(r.id);
+  if (pub) (out.published_version = pub.version), pub.first_seen && (out.first_seen = pub.first_seen);
+  try {
+    const link = await sourceLink(r);
+    out.link = link;
+    const h = await head(link, { userAgent: USER_AGENT });
+    Object.assign(out, h.size !== undefined && { size: h.size }, h.lastModified && { last_modified: h.lastModified }, h.etag && { etag: h.etag });
+    let read = 0;
+    const reader: Reader = async (s, e) => {
+      const b = await rangeGet(h.finalUrl, s, e);
+      if (!b) throw new Error("the server ignores range requests");
+      read += b.length;
+      return b;
+    };
+    out.ranges = h.size !== undefined && (await rangeGet(h.finalUrl, 0, 0).catch(() => null)) !== null;
+    if (o.headOnly) return done();
+    if (r.install.format === "dmg" || !out.ranges) {
+      if (!o.full || (h.size ?? Infinity) > o.budget.left) {
+        out.method = "skipped";
+      } else {
+        const res = await fullVersion(r, link, o.budget.left);
+        o.budget.left -= res.bytes;
+        Object.assign(out, { method: "full", bytes_read: res.bytes, version: res.version });
+      }
+    } else {
+      out.method = "range";
+      out.version = r.install.format === "zip" ? await zipVersion(r, h.size!, reader) : await pkgVersion(r, reader);
+      out.bytes_read = read;
+    }
+  } catch (e) {
+    out.error = (e as Error).message.slice(0, 300);
+  }
+  return done();
+  function done(): Measured {
+  if (out.version && out.published_version) out.same_as_published = out.version === out.published_version;
+  out.ms = Date.now() - t0;
+  return out;
+  }
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const opt = (k: string) => (args.includes(k) ? args.splice(args.indexOf(k), 2)[1] : undefined);
+  const previous = opt("--previous");
+  const outFile = opt("--out");
+  const budget = Number(opt("--budget") ?? 5e9);
+  const headOnly = args.includes("--head-only") ? (args.splice(args.indexOf("--head-only"), 1), true) : false;
+  const full = args.includes("--full") ? (args.splice(args.indexOf("--full"), 1), true) : false;
+  if (!outFile) throw new Error("usage: node tools/measure.ts --previous <versions.json> --out <report.json> [--head-only | --full [--budget <bytes>]] [<id>...]");
+  const recipes = readdirSync(join(ROOT, "recipes")).filter((f) => f.endsWith(".yaml")).sort().map((f) => checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8"))));
+  const todo = recipes.filter((r) => r.install.version_from.type === "extract" && (!args.length || args.includes(r.id)));
+  const published = new Map<string, { version: string; first_seen?: string }>();
+  if (previous) for (const e of (JSON.parse(readFileSync(previous, "utf8")).versions ?? []) as { id: string; version: string; first_seen?: string }[]) published.set(e.id, e);
+  const left = { left: budget };
+  const results: Measured[] = [];
+  // pkg and zip first, a few at a time; then the dmgs one by one.
+  const small = todo.filter((r) => r.install.format !== "dmg");
+  for (let i = 0; i < small.length; i += 4) results.push(...(await Promise.all(small.slice(i, i + 4).map((r) => measure(r, published, { full, headOnly, budget: left })))));
+  for (const r of todo.filter((r) => r.install.format === "dmg")) results.push(await measure(r, published, { full, headOnly, budget: left }));
+  writeFileSync(outFile, JSON.stringify({ measured_at: new Date().toISOString(), budget, results }, null, 2) + "\n");
+  const by = (f: (m: Measured) => boolean) => results.filter(f).length;
+  console.log(`${results.length} extract recipes: ${by((m) => !!m.version)} read (${by((m) => m.method === "range" && !!m.version)} by range, ${by((m) => m.method === "full" && !!m.version)} in full), ${by((m) => m.same_as_published === false)} differ from published, ${by((m) => m.method === "skipped")} skipped, ${by((m) => !!m.error)} errors`);
+  console.log(`bytes read: range ${results.filter((m) => m.method === "range").reduce((a, m) => a + (m.bytes_read ?? 0), 0)}, full ${results.filter((m) => m.method === "full").reduce((a, m) => a + (m.bytes_read ?? 0), 0)}`);
+  for (const m of results) if (m.error || m.same_as_published === false) console.log(`${m.id} (${m.format}): ${m.error ?? `read ${m.version}, published ${m.published_version}`}`);
+}
+
+if (import.meta.main) await main();
