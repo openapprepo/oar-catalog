@@ -20,6 +20,7 @@ export const SCHEMA_FILES = {
   "recipes.json": "oar.recipes.v1.schema.json",
   "mdm.json": "oar.mdm.v1.schema.json",
   "versions.json": "oar.versions.v1.schema.json",
+  "status.json": "oar.status.v1.schema.json",
 } as const;
 
 export type Schema = Record<string, unknown>;

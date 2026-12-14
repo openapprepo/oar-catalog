@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.openapprepo.com/schemas/oar.status.v1.schema.json",
+  "title": "status.json (oar.status.v1)",
+  "description": "What this repository's checks know about the state of each app beyond its version, renewed every hour next to versions.json and with the same sequence. An app without an entry has nothing marked. This schema describes the shape of the file, for tools that want to understand it. It is not a security check and it is not signed: check the detached signature first (README, 'Checking a published file yourself') and never fetch this schema at run time to decide what to accept. The authoritative check is checkStatus in tools/status.ts. Rules: docs/reference.md, 'How the catalog keeps itself current'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "catalog", "sequence", "generated_at", "apps"],
+  "properties": {
+    "schema": { "const": "oar.status.v1", "description": "The kind of file. Refuse a file whose schema is not the one you expect." },
+    "catalog": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The name of the catalog: \"oar\". Refuse any other." },
+    "sequence": { "type": "integer", "minimum": 1, "description": "The same as that of the versions.json of the same build. It never goes down: refuse a file with a lower sequence than the last status.json you accepted." },
+    "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC). The file has no expires_at." },
+    "apps": {
+      "type": "array",
+      "maxItems": 5000,
+      "description": "At most one entry per recipe, in order of id; only apps with something to say. Use an entry only for an id the trusted recipes.json lists.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "description": "Has install_failing_since, deprecated or both.",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The recipe this entry is for." },
+          "install_failing_since": { "$ref": "#/$defs/time", "description": "Since when the install test of the current version fails on the current macOS. Show it; the app is deprecated 14 days later unless a version that installs comes." },
+          "deprecated": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["since", "reason", "removed_after"],
+            "description": "The app is deprecated. A reader no longer checks it for updates, no longer offers to install it, and uses its recipe only to remove it. Tell the user why and from when.",
+            "properties": {
+              "since": { "$ref": "#/$defs/time", "description": "When it was marked." },
+              "reason": { "enum": ["no-update", "install-failing", "maintainer"], "description": "no-update: no new version within the recipe's min_update_frequency (default 180 days, counted from first_seen). install-failing: no version that installs on the current macOS within 14 days. maintainer: a maintainer's decision under the app policy." },
+              "removed_after": { "$ref": "#/$defs/time", "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date." }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ." }
+  }
+}
