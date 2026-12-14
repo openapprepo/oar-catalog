@@ -31,6 +31,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
 import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
@@ -717,7 +718,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
   const id = r.id;
   const res: Result = { id, version: null, url: null, sha256: null, size: null, appVersion: null, signedAt: null, install: "not run", failures: [], flags: [], notes: [] };
   const work = mkdtempSync(join(tmpdir(), `verify-${id}-`));
-  let mounted: string | null = null;
+  let disk: Attached | null = null;
   try {
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
@@ -752,8 +753,8 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
       payload.app = join(work, "zip", r.install.app!);
     } else {
-      mounted = join(work, "mnt");
-      run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mounted, file], { input: "Y\n" });
+      const mounted = join(work, "mnt");
+      disk = attachDmg(file, mounted, work);
       if (r.install.app) payload.app = join(mounted, r.install.app);
       else payload.pkg = join(mounted, r.install.pkg!);
     }
@@ -833,7 +834,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       for (const size of [512, 128]) rmSync(join(o.icons, `${id}-${size}.avif`), { force: true });
     }
   } finally {
-    if (mounted) run("/usr/bin/hdiutil", ["detach", "-force", mounted], { ok: true });
+    disk?.detach();
     rmSync(work, { recursive: true, force: true });
   }
   try {

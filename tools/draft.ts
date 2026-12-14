@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
+import { attachDmg } from "./dmg.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
@@ -40,7 +41,7 @@ const plist = (app: string, key: string): string | null => {
 };
 const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".")) : []);
 
-/** The format from the file's first bytes; a dmg has no magic at the start, hdiutil decides. */
+/** The format from the file's first bytes; a dmg has no magic at the start, the attach decides. */
 function formatOf(file: string): "dmg" | "pkg" | "zip" {
   const head = readFileSync(file).subarray(0, 4).toString("latin1");
   return head === "PK\u0003\u0004" ? "zip" : head === "xar!" ? "pkg" : "dmg";
@@ -127,8 +128,7 @@ function open(file: string, work: string): { found: Found; detach: () => void } 
     return { found: { format, app, inner: {}, appFile: basename(app), installed, review }, detach };
   }
   const mnt = join(work, "mnt");
-  sh("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, file]);
-  detach = () => void both("/usr/bin/hdiutil", ["detach", "-force", mnt]);
+  detach = attachDmg(file, mnt, work).detach;
   const app = entries(mnt, ".app")[0];
   if (app) return { found: { format, app: join(mnt, app), inner: { app }, appFile: app, installed: app }, detach };
   const pkg = entries(mnt, ".pkg")[0];
