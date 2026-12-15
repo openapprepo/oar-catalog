@@ -114,8 +114,11 @@ test("a source or hash that fails is a warning and the app waits for the next ru
 
 test("recipes without analysed facts are always taken, first; then the ones checked longest ago, at most max", async () => {
   const r = files({ coteditor: { ...E.cot, analysed: { ...E.cot.analysed!, at: "2020-01-01T00:00:00Z" } }, fork: { id: "fork", status: "pending" } });
-  const p = await planRefresh(all, r, opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: "99" }) }));
+  const p = await planRefresh(all, r, opts({ max: 3, resolve: async () => ({ url: "https://x.example/a.dmg", version: "99" }) }));
   assert.deepEqual(ids(p.todo), ["a-better-finder-rename-11", "fork", "coteditor"]);
+  // The hourly budget by default: 2.
+  const hourly = await planRefresh(all, r, opts({ resolve: async () => ({ url: "https://x.example/a.dmg", version: "99" }) }));
+  assert.deepEqual(ids(hourly.todo), ["a-better-finder-rename-11", "fork"]);
   assert.match(p.todo[0]!.why, /no MDM facts yet/);
   assert.match(p.todo[1]!.why, /pending/);
   const old = (id: string, at: string) => ({ ...E.cot, id, analysed: { ...E.cot.analysed!, at } });
@@ -140,8 +143,9 @@ test("the check state from an artifact keeps only entries that fit, of existing 
   assert.deepEqual(JSON.parse(stateJson(s)), { coteditor: checked({ etag: '"abc"' }) });
 });
 
-test("groups of 8, and a plan from another job only yields existing ids with valid values", () => {
-  assert.deepEqual(groups(Array.from({ length: 17 }, (_, i) => ({ id: `app-${i}` }))).map((g) => [g.group, g.ids.split(" ").length]), [[1, 8], [2, 8], [3, 1]]);
+test("one app per macOS job, and a plan from another job only yields existing ids with valid values", () => {
+  assert.deepEqual(groups(Array.from({ length: 3 }, (_, i) => ({ id: `app-${i}` }))).map((g) => [g.group, g.ids]), [[1, "app-0"], [2, "app-1"], [3, "app-2"]]);
+  assert.deepEqual(groups(Array.from({ length: 17 }, (_, i) => ({ id: `app-${i}` })), 8).map((g) => [g.group, g.ids.split(" ").length]), [[1, 8], [2, 8], [3, 1]]);
   assert.deepEqual(groups([]), []);
   const recipes = new Map([["coteditor", R.cot], ["fork", R.fork]]);
   assert.deepEqual(planTodo({ todo: [{ id: "fork", version: "1.0", sha256: "x" }, { id: "../x" }, { id: "nope" }, { id: "fork" }, { id: "coteditor", version: "a\nb" }] }, recipes), [

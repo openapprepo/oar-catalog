@@ -22,8 +22,8 @@
 // are always taken, first. An analysis that failed is tried again after a week, or at once for a newer version.
 //
 // Three steps, each its own job:
-//   plan     Linux, read-only token: the list above, at most MAX_APPS apps (the ones checked longest ago first), in
-//            groups of 8, and the check state brought up to date for what it confirmed.
+//   plan     Linux, read-only token: the list above, at most MAX_APPS apps (the ones checked longest ago first), one
+//            macOS job each, and the check state brought up to date for what it confirmed.
 //   analyse  macOS, a read-only token for the checkout only and none in the step that opens vendor files, no secrets:
 //            node tools/verify.ts --install --mdm per group, the same check and install test as for a new recipe.
 //   open-pr  Linux, the only step that may write: every file from analyse goes through checkMdmEntry against the recipe
@@ -42,9 +42,14 @@ import { checkMdmEntry, readEntry, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
-/** At most this many apps per run, 3 macOS jobs of 8: the rest waits for the next run, the longest waiting first. */
-export const MAX_APPS = 24;
-export const GROUP_SIZE = 8;
+/**
+ * The daily macOS budget: the workflow runs every hour and takes at most this many apps, one macOS job each, so at most
+ * about 48 a day and never more than 2 macOS runners for background work. The rest waits for the next run, the longest
+ * waiting first. By hand (--max) up to MAX_BY_HAND.
+ */
+export const MAX_APPS = 2;
+export const MAX_BY_HAND = 24;
+export const GROUP_SIZE = 1;
 /** A failed analysis of the same version is tried again after this long. */
 export const RETRY_FAILED = 7 * 86400_000;
 export const STATE_ARTIFACT = "mdm-checked";
@@ -564,6 +569,9 @@ async function mainPlan(a: string[]): Promise<void> {
   if (!out) throw new Error("plan needs --out");
   const idsArg = arg(a, "--ids").trim();
   if (idsArg && !idsArg.split(/\s+/).every((id) => ID_RE.test(id))) throw new Error("--ids: recipe ids separated by spaces");
+  const maxText = arg(a, "--max").trim();
+  const maxArg = maxText ? Number(maxText) : 0;
+  if (maxText && !(Number.isInteger(maxArg) && maxArg >= 1 && maxArg <= MAX_BY_HAND)) throw new Error(`--max: a number from 1 to ${MAX_BY_HAND}`);
   const recipes = loadRecipes();
   const { resolveDownload } = await import("./verify.ts");
   const { head } = await import("./versions.ts");
@@ -584,6 +592,7 @@ async function mainPlan(a: string[]): Promise<void> {
     versions: await signedVersions(arg(a, "--versions")),
     state: readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))),
     ...(idsArg ? { ids: idsArg.split(/\s+/) } : {}),
+    ...(maxArg ? { max: maxArg } : {}),
     warn: warnLine,
   });
   writeFileSync(out, JSON.stringify(p, null, 2) + "\n");
