@@ -1,4 +1,7 @@
 # Step 2: check changed recipes against the real downloads on throwaway macOS runners (Apple Silicon), in groups of 8.
+# A pull request that changes the check itself gets a Linux check of every recipe (its source and, for a zip or pkg
+# whose version CI reads, the version from the file) and a macOS check of a sample of 8, another 8 for every pull
+# request; the other recipes are checked again on macOS in turn, by the daily budget.
 # Downloads from the vendor, checks bundle ID, version, Developer ID Team ID and notarisation, installs and uninstalls
 # with exactly the recipe's data, and reports on the pull request. Points a person must look at get the label
 # "needs review"; a point a maintainer accepted for that app before (accepted/<id>.yaml) is reported as accepted.
@@ -54,6 +57,7 @@ jobs:
     outputs:
       ids: ${{ steps.pick.outputs.ids }}
       groups: ${{ steps.pick.outputs.groups }}
+      all: ${{ steps.pick.outputs.all }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,12 +69,19 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           INPUT: ${{ inputs.recipes }}
           EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          SAMPLE: "8"
         run: |
           all=$(ls recipes/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | tr '\n' ' ')
+          whole=false
           if [ "$EVENT" = "workflow_dispatch" ]; then
             ids="${INPUT:-$all}"
           elif git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE '^(tools/recipe\.ts|tools/verify\.ts|tools/accepted\.ts|\.github/workflows/recipes\.yml)$'; then
-            ids="$all"
+            # The check itself changed: every recipe on Linux (job linux), on macOS a sample of 8, starting at another
+            # place for every pull request so the samples move through the catalog.
+            whole=true
+            # shellcheck disable=SC2086
+            ids=$(printf '%s\n' $all | jq -Rrn --argjson n "$SAMPLE" --argjson pr "${PR:-0}" '[inputs | select(length > 0)] | (($pr * $n) % length) as $s | (.[$s:] + .[:$s])[:$n] | join(" ")')
           else
             # A recipe that changed, and a recipe whose accepted findings (accepted/<id>.yaml) changed or were removed.
             ids=$( { git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml'; git diff --name-only "origin/$BASE_REF...HEAD" -- 'accepted/*.yaml'; } | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | sort -u | while read -r id; do [ -f "recipes/$id.yaml" ] && echo "$id"; done | tr '\n' ' ')
@@ -81,8 +92,49 @@ jobs:
           # shellcheck disable=SC2086
           groups=$(printf '%s\n' $ids | jq -Rn '[inputs | select(length > 0)] | [range(0; length; 8) as $i | {group: ($i / 8 + 1), ids: (.[$i:$i + 8] | join(" "))}]' -c)
           echo "ids=$(echo $ids)" >> "$GITHUB_OUTPUT"
+          echo "all=$whole" >> "$GITHUB_OUTPUT"
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           echo "Recipes: $ids"
+
+  # When the check itself changed: every recipe on Linux, without installing or running anything. The sources a Mac
+  # reads itself must still give a version and a download (tools/sources.ts); the zip and pkg recipes whose version CI
+  # reads must still give one from a few kilobytes of the file (tools/versions.ts extract --linux). A disk image is read
+  # whole, so those are left to the publish runs. Problems are warnings in the run's summary, for the reviewer.
+  linux:
+    needs: plan
+    if: needs.plan.outputs.all == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Sources
+        run: node tools/sources.ts 2>&1 | tee "$RUNNER_TEMP/sources.txt"
+      - name: Versions from zip and pkg files
+        env:
+          OAR_READ_BUDGET_GB: "1"
+        run: |
+          set -euo pipefail
+          ids=$(node -e 'const fs=require("fs"),y=require("yaml");for(const f of fs.readdirSync("recipes")){const r=y.parse(fs.readFileSync("recipes/"+f,"utf8")),t=r.install?.version_from?.type;if((t==="extract"||t==="page")&&r.install.format!=="dmg")console.log(r.id)}')
+          # shellcheck disable=SC2086 # one argument per recipe ID
+          node tools/versions.ts extract --linux --out "$RUNNER_TEMP/extracted.json" $ids 2>&1 | tee "$RUNNER_TEMP/versions.txt"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Linux check of every recipe"
+            echo
+            echo "Sources: $(grep -cE '^(::warning::|warning: )' "$RUNNER_TEMP/sources.txt" 2> /dev/null || echo 0) problem(s). Versions: $(tail -n 1 "$RUNNER_TEMP/versions.txt" 2> /dev/null || echo 'not run')."
+            echo
+            grep -hE '^(::warning::|warning: )' "$RUNNER_TEMP/sources.txt" "$RUNNER_TEMP/versions.txt" 2> /dev/null | sed -E 's/^(::warning::|warning: )/- /' | head -100 || true
+          } >> "$GITHUB_STEP_SUMMARY"
 
   verify:
     needs: plan
