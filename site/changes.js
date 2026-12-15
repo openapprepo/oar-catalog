@@ -96,7 +96,7 @@ async function lastRun() {
     const a = el("a", "", when(at));
     a.href = `https://github.com/openapprepo/oar-catalog/actions/runs/${run.id}`;
     const n = Number.isSafeInteger(run.run_number) ? `run ${run.run_number}, ` : "";
-    p.replaceChildren("Last successful version check: ", a, ` (${n}${EVENT[run.event]}). It runs every 6 hours.`);
+    p.replaceChildren("Last successful version check: ", a, ` (${n}${EVENT[run.event]}). It runs every hour.`);
   } catch (e) {
     const a = el("a", "", "see the runs");
     a.href = "https://github.com/openapprepo/oar-catalog/actions/workflows/publish.yml?query=branch%3Amain+is%3Asuccess";
