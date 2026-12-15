@@ -28,7 +28,6 @@ import { pipeline } from "node:stream/promises";
 import { inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
 import { checkRecipe, type Recipe } from "./recipe.ts";
-import { head, sourceLink } from "./versions.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const USER_AGENT = "oar-catalog-measure";
@@ -339,6 +338,9 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
   const pub = published.get(r.id);
   if (pub) (out.published_version = pub.version), pub.first_seen && (out.first_seen = pub.first_seen);
   try {
+    // Only here, not at the top: tools/versions.ts imports this file while its own top level still runs, and a static
+    // import back would wait for that top level for ever.
+    const { head, sourceLink } = await import("./versions.ts");
     const link = await sourceLink(r);
     out.link = link;
     const h = await head(link, { userAgent: USER_AGENT });

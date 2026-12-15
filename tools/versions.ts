@@ -818,7 +818,7 @@ export function assemble(build: { catalog: string; sequence: number; generated_a
   // An entry from before the file kept last_seen was confirmed by the build that published it. What does not fit the
   // recipes of this build (a recipe changed) is not an entry any more; the plan already says so, so not again here.
   const confirmed = before && utcTime(before.generated_at) ? before.generated_at : undefined;
-  const last = validEntries(before?.versions, build.recipes, () => {}, "published").map((e) => ({ ...e, ...((e.last_seen ?? confirmed) !== undefined && { last_seen: e.last_seen ?? confirmed }) }));
+  const last = validEntries(withoutHash(before?.versions), build.recipes, () => {}, "published").map((e) => ({ ...e, ...((e.last_seen ?? confirmed) !== undefined && { last_seen: e.last_seen ?? confirmed }) }));
   for (const e of [...last, ...validEntries(isObj(planDoc) ? planDoc.stale : undefined, build.recipes, warn, "plan")]) {
     if (!merged.has(e.id)) merged.set(e.id, past(e));
   }
@@ -926,6 +926,8 @@ async function main(): Promise<void> {
     // repository: where the file came from is not where trust comes from. Without that, every download is looked at again.
     const previous = await published();
     const { readVersion } = await import("./measure.ts");
+    // For the test that the version reader loads while this file runs as a command (tools/measure.test.ts).
+    if (process.env.OAR_PLAN_LOAD_ONLY === "1") return;
     const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion);
     write(opts.out, out);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);

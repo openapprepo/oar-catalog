@@ -99,3 +99,15 @@ test("pickInfoPlist takes the recipe's app on the image, not a nested one", asyn
   assert.equal(pickInfoPlist(paths, "Z.app"), undefined);
   assert.equal(pickInfoPlist(["4.apfs"], undefined), undefined);
 });
+
+test("plan can load the version reader while tools/versions.ts runs as a command", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "plan-"));
+  writeFileSync(join(dir, "previous.json"), "{}");
+  // No previous signature and no network needed to get past loading: a cycle would stop with "unsettled top-level await".
+  const r = spawnSync(process.execPath, ["tools/versions.ts", "plan", "--previous", join(dir, "previous.json"), "--out", join(dir, "plan.json")], { encoding: "utf8", timeout: 20_000, env: { ...process.env, OAR_PLAN_LOAD_ONLY: "1" } });
+  assert.doesNotMatch(r.stderr, /unsettled top-level await/);
+});

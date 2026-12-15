@@ -73,6 +73,10 @@ on:
         description: "Also publish the catalog now when it says something new (otherwise only the daily run does)"
         type: boolean
         default: false
+      versions_from_run:
+        description: "Only to recover: take the previous versions.json from the Pages of this earlier publish run (its id) instead of from Pages now. Its signature is checked as always."
+        type: string
+        default: ""
   pull_request:
 permissions:
   contents: read
@@ -93,6 +97,8 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      # Only for versions_from_run: to download the Pages artifact of an earlier run of this workflow.
+      actions: read
     outputs:
       todo: ${{ steps.plan.outputs.todo }}
       groups: ${{ steps.groups.outputs.groups }}
@@ -112,9 +118,12 @@ jobs:
       - name: Fetch the published versions.json
         env:
           PAGES_URL: https://cdn.openapprepo.com
+          FROM_RUN: ${{ inputs.versions_from_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           curl -fsS "$PAGES_URL/versions.json" -o "$RUNNER_TEMP/previous.json" || true
           curl -fsS "$PAGES_URL/versions.json.sig" -o "$RUNNER_TEMP/previous.json.sig" || true
+          bash .github/scripts/versions-from-run.sh "$FROM_RUN" "$RUNNER_TEMP"
       - name: Plan
         id: plan
         env:
@@ -203,6 +212,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # Only for versions_from_run: to download the Pages artifact of an earlier run of this workflow.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -243,11 +254,14 @@ jobs:
         continue-on-error: true
         env:
           PAGES_URL: https://cdn.openapprepo.com
+          FROM_RUN: ${{ inputs.versions_from_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # A query string the CDN has not seen, so it does not answer with a copy from before the last deploy.
           q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" || true
           curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig" || true
+          bash .github/scripts/versions-from-run.sh "$FROM_RUN" "$RUNNER_TEMP"
           curl -fsS "$PAGES_URL/status.json?$q" -o "$RUNNER_TEMP/previous-status.json" || true
           curl -fsS "$PAGES_URL/status.json.sig?$q" -o "$RUNNER_TEMP/previous-status.json.sig" || true
       # The plan and what the macOS jobs made are untrusted (one was made next to vendor files): assemble keeps only
@@ -438,6 +452,18 @@ jobs:
           if [ "$seq" -lt "$newest" ]; then
             echo "::error::What is published (sequence $newest) is newer than this build ($seq); nothing was published."
             exit 1
+          fi
+
+          # A versions.json that lost most of its entries at once is a fault of this build (a failed plan, a check that
+          # refuses what it published itself), not vendors that went away: Pages keeps the file it has. The workflow
+          # input versions_from_run is the way back after such a fault.
+          if [ "$pages" = yes ] && [ -s "$cur/pages-versions.json" ]; then
+            had=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1]));console.log(Array.isArray(j.versions)?j.versions.length:0)}catch{console.log(0)}' "$cur/pages-versions.json")
+            has=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).versions.length)' "$src/versions.json")
+            if [ "$had" -ge 20 ] && [ $((has * 2)) -lt "$had" ]; then
+              echo "::error::versions.json would go from $had to $has entries; Pages keeps the published file. Run publish with versions_from_run to recover, or look at the plan job."
+              pages=no
+            fi
           fi
 
           # Does the new catalog say anything the published one does not? Only then every Mac has to fetch it again.
