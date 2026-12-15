@@ -1,11 +1,12 @@
-# MDM facts on every app update (tools/mdm-refresh.ts): every 6 hours, each app with a new version or file since it was
-# last checked is read again, and only when its facts change does mdm/<id>.json get a pull request of its own (branch
+# MDM facts on every app update (tools/mdm-refresh.ts): every hour, the apps with a new version or file since they were
+# last checked are read again, at most 2 per hour (the daily macOS budget: about 48 apps a day, at most 2 macOS runners
+# for background work, the others stay free for pull requests and app requests), and only when its facts change does mdm/<id>.json get a pull request of its own (branch
 # mdm/<id>). A new version with the same facts changes nothing in mdm/, so it makes no new catalog release.
 #
 #   plan     Linux, read-only token: which apps have something new since their last check (the check state, an artifact
 #            this workflow hands from run to run), from the signed versions.json (extract, page) and the sources a Mac
-#            reads itself (every other recipe); a download is only HEAD-requested or hashed, never opened. At most 24
-#            apps per run, in groups of 8.
+#            reads itself (every other recipe); a download is only HEAD-requested or hashed, never opened. At most 2
+#            apps per run (24 by hand), one macOS job each.
 #   analyse  macOS, a read-only token for the checkout only, none in the environment of the step that opens vendor
 #            files, and no secrets: downloads, checks and installs each app with tools/verify.ts --install --mdm, as for
 #            a new recipe. This is the only job that opens vendor files.
@@ -13,13 +14,13 @@
 #            the recipe on the default branch and is compared with the facts it would replace. Then the check state for
 #            the next run, also when nothing was analysed.
 #
-# Every 6 hours, and by hand with recipe ids to analyse those whatever their sources say. On a pull request that changes
+# Every hour, and by hand with recipe ids to analyse those whatever their sources say. On a pull request that changes
 # this job, the chain runs for one small app as a self-test, without a pull request or a check state of its own.
 name: mdm facts
 run-name: "${{ github.event_name == 'pull_request' && format('mdm facts self-test #{0}', github.event.pull_request.number) || 'mdm facts' }}"
 on:
   schedule:
-    - cron: "41 */6 * * *"
+    - cron: "41 * * * *"
   workflow_dispatch:
     inputs:
       recipes:
@@ -31,10 +32,12 @@ on:
       - "tools/mdm-refresh.ts"
       - ".github/workflows/mdm.yml"
 permissions: {}
-# One run at a time, in order, never cancelled: each run starts from the check state the last one left.
+# One run at a time, in order, never cancelled: each run starts from the check state the last one left. With queue: max
+# a waiting run stays in line instead of replacing the one that waited before it.
 concurrency:
   group: mdm-${{ github.event.pull_request.number || 'refresh' }}
   cancel-in-progress: false
+  queue: max
 jobs:
   plan:
     # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
@@ -92,7 +95,9 @@ jobs:
           if [ "$EVENT" = "pull_request" ]; then
             node tools/mdm-refresh.ts plan --ids alttab --versions "$RUNNER_TEMP/versions.json" --out plan.json
           else
-            node tools/mdm-refresh.ts plan --ids "$IDS" --state "$RUNNER_TEMP/mdm-checked.json" --versions "$RUNNER_TEMP/versions.json" --out plan.json
+            max=()
+            if [ -n "$IDS" ]; then max=(--max 24); fi
+            node tools/mdm-refresh.ts plan --ids "$IDS" "${max[@]}" --state "$RUNNER_TEMP/mdm-checked.json" --versions "$RUNNER_TEMP/versions.json" --out plan.json
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -104,10 +109,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != ''
     runs-on: macos-26
-    timeout-minutes: 90
+    # One app per job: a download, an install and the reading of its facts.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.groups) }}
     permissions:
