@@ -220,7 +220,7 @@ A maintainer can also deprecate an app for a reason in the [app policy](app-poli
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
-**When something breaks.** A source that fails for 24 hours, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. A maintenance report lists every open problem with its age *(coming)*.
+**When something breaks.** A source that fails for 24 hours, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. Every Monday one issue, "Maintenance report" (`.github/workflows/maintenance.yml`, `tools/maintenance.ts`), is written again: the apps whose version was not confirmed for 24 hours, the open run warnings with their age, the apps that are deprecated, fail to install or will be deprecated within 30 days, and the last 7 days of `stats.jsonl`, each list oldest first.
 
 ## `status.json`
 
