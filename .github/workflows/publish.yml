@@ -247,8 +247,9 @@ jobs:
           set -euo pipefail
           prev="$RUNNER_TEMP/prev"
           mkdir -p "$prev"
-          # The stats.jsonl of the last run of this workflow on main that has one.
-          for id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --branch main --limit 20 --json databaseId,status --jq '.[] | select(.status == "completed") | .databaseId'); do
+          # The stats.jsonl of the last scheduled or manual run of this workflow on main that has one: never of a run that a
+          # pull request started, whatever its branch is called.
+          for id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --branch main --limit 30 --json databaseId,status,event --jq '.[] | select(.status == "completed" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId'); do
             [ "$id" = "$GITHUB_RUN_ID" ] && continue
             if gh run download "$id" --repo "$GITHUB_REPOSITORY" -n stats -D "$prev" 2> /dev/null; then echo "previous stats.jsonl from run $id"; break; fi
           done
@@ -259,7 +260,7 @@ jobs:
           name: stats
           path: ${{ runner.temp }}/stats.jsonl
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 14
 
   sign:
     # Whatever happened to plan and extract (failed, skipped, not run on a pull request): recipes.json is always built
