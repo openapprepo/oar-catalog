@@ -41,7 +41,7 @@ The app has become malicious, the vendor's signing identity was compromised, or 
 
 ### 2. The recipe no longer works
 
-The download is gone, the signature or notarisation no longer passes, or the source gives no version. The checks open an issue for an app whose source has failed for 24 hours, and the maintenance report lists every open problem with its age.
+The download is gone, the signature or notarisation no longer passes, or the source gives no version. The checks open an issue for an app whose source fails (a connection problem once it comes back in 3 hourly runs in a row), and close it after 24 hours without a problem, and the maintenance report lists every open problem with its age.
 
 This is a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. A recipe that stays broken gives no new version, so it runs into the term below like any other app.
 
