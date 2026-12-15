@@ -28,6 +28,7 @@ import { pipeline } from "node:stream/promises";
 import { inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
 import { checkRecipe, type Recipe } from "./recipe.ts";
+import { countBytes } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const USER_AGENT = "oar-catalog-measure";
@@ -66,6 +67,7 @@ export async function rangeGet(url: string, start: number, end: number, fetchFn:
     }
     if (res.status === 206) {
       const buf = Buffer.from(await res.arrayBuffer());
+      countBytes(buf.length);
       if (buf.length > end - start + 1) throw new Error("range answer longer than asked");
       return buf;
     }
@@ -284,6 +286,7 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
     let bytes = 0;
     const counted = Readable.fromWeb(res.body as never).on("data", (c: Buffer) => {
       bytes += c.length;
+      countBytes(c.length);
       if (bytes > max) counted.destroy(new Error("download larger than the budget left"));
     });
     await pipeline(counted, createWriteStream(file));

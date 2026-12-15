@@ -56,6 +56,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
+import { record, startApp } from "./stats.ts";
 import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -624,16 +625,19 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   // the order of the recipes, so the plan and its warnings do not depend on who answered first.
   const listed = recipes.filter(isListed).sort((a, b) => (a.id < b.id ? -1 : 1));
   const asked: ({ link: string; h: Head } | { error: Error })[] = new Array(listed.length);
+  const took: number[] = new Array(listed.length).fill(0);
   let next = 0;
   const worker = async () => {
     while (next < listed.length) {
       const i = next++;
+      const t0 = Date.now();
       try {
         const link = await linkFn(listed[i]!);
         asked[i] = { link, h: await headFn(link) };
       } catch (e) {
         asked[i] = { error: e instanceof Error ? e : new Error(String(e)) };
       }
+      took[i] = Date.now() - t0;
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(o.parallel ?? PARALLEL, listed.length)) }, worker));
@@ -645,23 +649,28 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
       const was = lastOf(r.id);
       // A source a Mac reads itself has a check of its own (tools/sources.ts), which warns that a Mac cannot update the
       // app. Here it only means the entry is not confirmed, which is something to know and not a second warning.
+      record("plan", r.id, "unreached", 0, took[i]!);
       warn(`${r.id}: ${a.error.message}; ${was ? `the published version (${was.version}${was.last_seen ? `, last confirmed ${was.last_seen}` : ""}) stays` : "no version is published for it"}`, isExtract(r) ? undefined : "notice");
       unreached.push(r.id);
       continue;
     }
     const { link, h } = a;
     const entry = old.find((e) => e.id === r.id);
-    if (!entry && !isExtract(r)) fresh.push(r.id);
-    else if (!entry || entry.download !== link) out.todo.push(r.id);
-    else if (sameFile(entry, h)) out.keep.push(entry);
-    else if (readFn && (entry.size === undefined || h.size === undefined || entry.size === h.size)) toRead.push({ r, entry, h });
+    const outcome = !entry && !isExtract(r) ? "new" : !entry ? "no-entry" : entry.download !== link ? "new-link" : sameFile(entry, h) ? "kept" : readFn && (entry.size === undefined || h.size === undefined || entry.size === h.size) ? "to-read" : "changed";
+    // A recipe whose file is read below gets its line there.
+    if (outcome !== "to-read") record("plan", r.id, outcome, 0, took[i]!);
+    if (outcome === "new") fresh.push(r.id);
+    else if (outcome === "kept") out.keep.push(entry!);
+    else if (outcome === "to-read") toRead.push({ r, entry: entry!, h });
     else out.todo.push(r.id);
   }
   // Every run starts reading at another recipe (by the run's six-hour slot), so a budget that runs out never leaves the
   // same recipes unconfirmed for ever.
   const start = toRead.length ? Math.floor(now() / (6 * 3600_000)) % toRead.length : 0;
   for (const { r, entry, h } of [...toRead.slice(start), ...toRead.slice(0, start)]) {
+    const done = startApp("plan", r.id);
     const same = await sameVersion(r, entry, h, readFn!, readUntil, now, warn);
+    done(same === true ? "read-same" : same === "no time" ? "no-time" : "read-other");
     // The same version: only what the server says of the file moves on, the dates of the app stay.
     if (same === true) out.keep.push({ id: entry.id, version: entry.version, download: entry.download, ...fileFields(h), ...appDates(entry) });
     else if (same === "no time" && !recognisable(h)) {
@@ -751,6 +760,7 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       warn(`${JSON.stringify(id.slice(0, 40))}: not a recipe that names a source for its version`);
       continue;
     }
+    const done = startApp("extract", id);
     try {
       // The check downloads exactly this link, so the entry describes the file that was looked at.
       const link = await linkFn(r);
@@ -766,7 +776,9 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
       // first_seen is not for this step to say: assemble sets it.
       entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), ...(utcTime(res.signedAt) && { app_signed_at: res.signedAt }) }, recipes));
+      done("read");
     } catch (e) {
+      done(/budget/.test((e as Error).message) ? "no-budget" : "failed");
       warn(`${id}: ${(e as Error).message}; no new version is published for it`);
     }
   }
