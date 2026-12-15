@@ -813,3 +813,12 @@ test("a server that refuses HEAD is asked once more with a GET whose body is nev
   await assert.rejects(head("https://x.example/pkg", { fetch: server(500) }), /HEAD: HTTP 500/);
   await assert.rejects(head("https://x.example/pkg", { fetch: (async () => new Response(null, { status: 405 })) as typeof fetch }), /HEAD: HTTP 405/);
 });
+
+test("a build whose plan failed keeps the published entries, also from a file from before entries lost their hash", () => {
+  const head = { catalog: "oar", sequence: 1796465192, generated_at: "2026-12-05T10:00:00Z", recipes };
+  const legacy = file([{ ...entry("a-drive"), sha256: "ab".repeat(32) }, { ...entry("b-viewer"), sha256: "cd".repeat(32) }]);
+  const doc = assemble(head, null, null, undefined, legacy);
+  assert.deepEqual(doc.versions.map((e) => e.id), ["a-drive", "b-viewer"]);
+  assert.ok(doc.versions.every((e) => !Object.hasOwn(e, "sha256")));
+  assert.deepEqual(checkVersions(doc, recipes), doc);
+});

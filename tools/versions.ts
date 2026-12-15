@@ -818,7 +818,7 @@ export function assemble(build: { catalog: string; sequence: number; generated_a
   // An entry from before the file kept last_seen was confirmed by the build that published it. What does not fit the
   // recipes of this build (a recipe changed) is not an entry any more; the plan already says so, so not again here.
   const confirmed = before && utcTime(before.generated_at) ? before.generated_at : undefined;
-  const last = validEntries(before?.versions, build.recipes, () => {}, "published").map((e) => ({ ...e, ...((e.last_seen ?? confirmed) !== undefined && { last_seen: e.last_seen ?? confirmed }) }));
+  const last = validEntries(withoutHash(before?.versions), build.recipes, () => {}, "published").map((e) => ({ ...e, ...((e.last_seen ?? confirmed) !== undefined && { last_seen: e.last_seen ?? confirmed }) }));
   for (const e of [...last, ...validEntries(isObj(planDoc) ? planDoc.stale : undefined, build.recipes, warn, "plan")]) {
     if (!merged.has(e.id)) merged.set(e.id, past(e));
   }
