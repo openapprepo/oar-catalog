@@ -131,7 +131,8 @@ jobs:
           # unauthenticated, all runners share 60 requests an hour per IP address and the page answers 403. Never given
           # to the extract job, which opens vendor files and keeps no secret and no token in its environment.
           OAR_GITHUB_API_TOKEN: ${{ github.token }}
-        run: node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
+          OAR_STATS: ${{ runner.temp }}/stats/plan.jsonl
+        run: mkdir -p "$RUNNER_TEMP/stats" && node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
       # The todo list in groups of 8 recipes, one Linux job each and at most 3 at a time. The hour's 5 GB of whole
       # downloads is shared out over the groups; what does not fit gets no new entry now, keeps its published one, and
       # comes back in the next run, whose HEAD sees the change again. A group that fails costs only its own recipes.
@@ -151,6 +152,13 @@ jobs:
           groups=$(echo "$groups" | jq -c --argjson s "$share" 'map(. + {budget_gb: $s})')
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           echo "$count group(s) of at most $SIZE, $share GB of whole downloads each"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: stats-plan
+          path: ${{ runner.temp }}/stats/
+          if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: versions-plan
@@ -195,12 +203,14 @@ jobs:
       - name: Extract
         env:
           TODO: ${{ matrix.ids }}
+          OAR_STATS: ${{ runner.temp }}/stats/extract-${{ matrix.group }}.jsonl
           OAR_READ_BUDGET_GB: ${{ matrix.budget_gb }}
         run: |
           set -euo pipefail
           for id in $TODO; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
           done
+          mkdir -p "$RUNNER_TEMP/stats"
           # shellcheck disable=SC2086 # one argument per recipe ID
           node tools/versions.ts extract --linux --out "$RUNNER_TEMP/extracted.json" $TODO
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -209,6 +219,58 @@ jobs:
           path: ${{ runner.temp }}/extracted.json
           if-no-files-found: error
           retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: stats-extract-${{ matrix.group }}
+          path: ${{ runner.temp }}/stats/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # One line per app per step of this run, added to stats.jsonl: this repository's own bookkeeping, handed from run to
+  # run as an artifact and kept 8 weeks (tools/stats.ts). Never signed or published; a failure here costs only the
+  # statistics of this run.
+  stats:
+    needs: [plan, extract]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: stats-*
+          path: ${{ runner.temp }}/new
+      - name: Add this run to stats.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prev="$RUNNER_TEMP/prev"
+          mkdir -p "$prev"
+          # The stats.jsonl of the last scheduled or manual run of this workflow on main that has one: never of a run that a
+          # pull request started, whatever its branch is called.
+          for id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml --branch main --limit 30 --json databaseId,status,event --jq '.[] | select(.status == "completed" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId'); do
+            [ "$id" = "$GITHUB_RUN_ID" ] && continue
+            if gh run download "$id" --repo "$GITHUB_REPOSITORY" -n stats -D "$prev" 2> /dev/null; then echo "previous stats.jsonl from run $id"; break; fi
+          done
+          node tools/stats.ts merge --previous "$prev" --out "$RUNNER_TEMP/stats.jsonl" "$RUNNER_TEMP/new"
+          { echo "### The last 7 days"; echo; node tools/stats.ts week --in "$RUNNER_TEMP/stats.jsonl"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stats
+          path: ${{ runner.temp }}/stats.jsonl
+          if-no-files-found: error
+          retention-days: 14
 
   sign:
     # Whatever happened to plan and extract (failed, skipped, not run on a pull request): recipes.json is always built
