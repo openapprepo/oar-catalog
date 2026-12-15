@@ -133,21 +133,25 @@ jobs:
           OAR_GITHUB_API_TOKEN: ${{ github.token }}
           OAR_STATS: ${{ runner.temp }}/stats/plan.jsonl
         run: mkdir -p "$RUNNER_TEMP/stats" && node tools/versions.ts plan --previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig" --out "$RUNNER_TEMP/plan.json"
-      # The todo list in groups of 16 recipes, one macOS job each: a first run (or a change to many recipes at once) can
-      # have hundreds of downloads, more than one job gets done in its 45 minutes. A group of 8 took 2 to 11 minutes.
-      # Not more groups than needed: macOS runners are scarce, the groups of one run mostly ran one after the other,
-      # and each job is one more chance that GitHub finds no runner for it at all (issue #80). The other side: a group
-      # that fails or gets no runner costs all of its recipes until the next run.
+      # The todo list in groups of 8 recipes, one Linux job each and at most 3 at a time. The hour's 5 GB of whole
+      # downloads is shared out over the groups; what does not fit gets no new entry now, keeps its published one, and
+      # comes back in the next run, whose HEAD sees the change again. A group that fails costs only its own recipes.
       - name: Groups
         id: groups
         env:
           TODO: ${{ steps.plan.outputs.todo }}
-          SIZE: "16"
+          SIZE: "8"
+          BUDGET_GB: "5"
         run: |
           set -euo pipefail
           groups=$(printf '%s\n' $TODO | jq -Rn --argjson n "$SIZE" '[inputs | select(length > 0)] | [range(0; length; $n) as $i | {group: ($i / $n + 1), ids: (.[$i:$i + $n] | join(" "))}]' -c)
+          count=$(echo "$groups" | jq length)
+          # Each group's share of the hour's budget, at least 1.5 GB so the largest disk images still fit; when many files
+          # changed at once the run reads more than 5 GB in all.
+          share=$(jq -n --argjson b "$BUDGET_GB" --argjson n "$count" 'if $n == 0 then $b else ([$b / $n, 1.5] | max) end')
+          groups=$(echo "$groups" | jq -c --argjson s "$share" 'map(. + {budget_gb: $s})')
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
-          echo "$(echo "$groups" | jq length) group(s) of at most $SIZE"
+          echo "$count group(s) of at most $SIZE, $share GB of whole downloads each"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -169,18 +173,20 @@ jobs:
         timeout-minutes: 10
         run: node tools/sources.ts
 
-  # Opens vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs.
-  # One job per group of the plan: a group that fails or times out costs only its own recipes, which get no new entry in
-  # versions.json until the next run (their Macs watch the download meanwhile).
+  # Reads vendor files, so: no secrets, a read-only token, and nothing of it is trusted by the job that signs. On Linux:
+  # the version is read from the file itself (tools/measure.ts), never by installing or running anything; macOS is only
+  # for the install test, MDM facts and icons. One job per group of the plan: a group that fails or times out costs only
+  # its own recipes, which keep their published entry until the next run.
   extract:
     needs: plan
     if: needs.plan.outputs.todo != ''
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
@@ -191,18 +197,22 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
+      # 7-Zip opens a dmg to read the version of the app on it; nothing on it is run.
+      - name: Install 7-Zip
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && { command -v 7zz || command -v 7z; }
       - name: Extract
         env:
           TODO: ${{ matrix.ids }}
           OAR_STATS: ${{ runner.temp }}/stats/extract-${{ matrix.group }}.jsonl
+          OAR_READ_BUDGET_GB: ${{ matrix.budget_gb }}
         run: |
           set -euo pipefail
           for id in $TODO; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
           done
-          # shellcheck disable=SC2086 # one argument per recipe ID
           mkdir -p "$RUNNER_TEMP/stats"
-          node tools/versions.ts extract --out "$RUNNER_TEMP/extracted.json" $TODO
+          # shellcheck disable=SC2086 # one argument per recipe ID
+          node tools/versions.ts extract --linux --out "$RUNNER_TEMP/extracted.json" $TODO
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: versions-extracted-${{ matrix.group }}
