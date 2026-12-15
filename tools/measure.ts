@@ -218,6 +218,7 @@ export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
       if (v) return v;
     }
   }
+  // Not the version of the <pkg-info>: a vendor may set it to anything (one sets it to 0), so it is not the app's.
   throw new Error(`pkg: no bundle ${r.bundle_id} with ${versionKey(r)} in PackageInfo`);
 }
 
@@ -327,7 +328,12 @@ export async function readVersion(r: Recipe, link: string, size: number | undefi
       if (!b) throw new Error("the server ignores range requests");
       return b;
     };
-    return { version: r.install.format === "zip" ? await zipVersion(r, size, read) : await pkgVersion(r, read) };
+    try {
+      return { version: r.install.format === "zip" ? await zipVersion(r, size, read) : await pkgVersion(r, read) };
+    } catch (e) {
+      // A server that answers the first range but not the next ones: read the whole file instead.
+      if (!/range|HTTP 4\d\d/.test((e as Error).message)) throw e;
+    }
   }
   if ((size ?? 0) > readBudget.left) throw new Error("no download budget left in this run to read it whole");
   const res = await fullVersion(r, link, readBudget.left);
