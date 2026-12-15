@@ -1,0 +1,65 @@
+# Maintenance report (tools/maintenance.ts): one issue, "Maintenance report", written again every Monday and by hand.
+# It lists what the other checks already know, oldest first: apps whose version was not confirmed for 24 hours, the open
+# run warnings with their age, apps deprecated, failing to install or about to be deprecated, and the last 7 days of
+# stats.jsonl. The issue is edited in place, so it keeps one number and one place to look.
+#
+# Reads the published versions.json and status.json as data for a report only. The job that writes the issue runs no
+# code from a pull request: only the default branch, by schedule or by hand.
+name: maintenance report
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Maintenance report
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Inputs
+        run: |
+          set -uo pipefail
+          d="$RUNNER_TEMP/in"
+          mkdir -p "$d"
+          curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o "$d/versions.json" || echo "::warning::versions.json could not be read"
+          curl -fsS --retry 3 https://cdn.openapprepo.com/status.json -o "$d/status.json" || echo "::warning::status.json could not be read"
+          gh issue list --label "run warning" --state open --limit 200 --json number,title,createdAt > "$d/issues.json" || echo "[]" > "$d/issues.json"
+          # stats.jsonl of the last scheduled or manual publish run on main that has one.
+          for id in $(gh run list --workflow publish.yml --branch main --limit 30 --json databaseId,status,event --jq '.[] | select(.status == "completed" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId'); do
+            if gh run download "$id" -n stats -D "$d/stats" 2> /dev/null; then echo "stats.jsonl from run $id"; break; fi
+          done
+      - name: Write the report
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/in"
+          node tools/maintenance.ts --versions "$d/versions.json" --status "$d/status.json" --issues "$d/issues.json" --stats "$d/stats/stats.jsonl" --out "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Update the issue
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/report.md"
+            echo "Updated #$number"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/report.md"
+          fi
