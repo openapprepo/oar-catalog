@@ -1,4 +1,4 @@
-// Re-analysis of the MDM facts on every app update (.github/workflows/mdm.yml, every 6 hours): an app with a new
+// Re-analysis of the MDM facts on every app update (.github/workflows/mdm.yml, every hour): an app with a new
 // version is read again, and mdm/<id>.json is only rewritten, through a pull request of its own, when its facts change.
 //
 // Why only then: mdm.json shares its sequence with recipes.json, so every change in mdm/ makes a new catalog release and

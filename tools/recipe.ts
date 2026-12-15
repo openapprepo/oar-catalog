@@ -201,7 +201,7 @@ export function compareVersions(a: string, b: string): number {
 /**
  * The version a page names, for version_from page with a `version` mark: every place where the text of the mark
  * stands with a version in the place of its "*", and of those the highest version. A version is numbers joined by
- * ".", "_" or "-" and nothing else, so "2.1-beta" and "3.0rc1" are never taken: this runs every 6 hours with nobody
+ * ".", "_" or "-" and nothing else, so "2.1-beta" and "3.0rc1" are never taken: this runs every hour with nobody
  * looking, and a pre-release must not become the latest version that way. One fixed rule for every recipe: the mark is
  * literal text, never an expression. Null when the page has none.
  */

@@ -1,5 +1,5 @@
 // The sources a Mac reads itself (version_from github, sparkle, json, electron, redirect, download): do they still give a version
-// and a download that exists? Run every 6 hours in the plan job of publish.yml, so a vendor that renames its release
+// and a download that exists? Run every hour in the plan job of publish.yml, so a vendor that renames its release
 // files (balenaEtcher became Etcher) or moves its feed is seen within hours, not when a Mac fails to update.
 //
 // Per recipe it resolves version_from exactly as the recipe check does (resolveDownload in tools/verify.ts) and then asks
