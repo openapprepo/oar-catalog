@@ -934,12 +934,28 @@ async function main(): Promise<void> {
     console.log(`kept: ${out.keep.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}`);
     console.log(`todo: ${out.todo.join(" ") || "none"}`);
   } else if (cmd === "extract" && opts.out) {
-    // Only this step needs macOS and tools/verify.ts; plan and assemble run without them.
-    const { verifyRecipe } = await import("./verify.ts");
-    const entries = await extract(rest, loadRecipes(), (url) => head(url), (r, link) => verifyRecipe(r, { base: null, install: false, link }), warn, (r) => sourceLink(r));
+    // On Linux (--linux, as the publish workflow runs it) the version is read from the file itself: a few kilobytes of a
+    // zip or pkg by range, a dmg whole with 7-Zip, nothing run. The developer's signature is what a reader checks; an
+    // entry is a version and a link. Without --linux, on macOS: tools/verify.ts checks the download as a Mac would.
+    const linux = rest.includes("--linux");
+    const ids = rest.filter((a) => a !== "--linux");
+    const check: Parameters<typeof extract>[3] = linux
+      ? await (async () => {
+          const { readVersion } = await import("./measure.ts");
+          return async (r, link) => {
+            const h = await head(link);
+            const got = await readVersion(r, link, h.size);
+            return { failures: [], appVersion: got.version, size: got.bytes ?? h.size ?? null };
+          };
+        })()
+      : await (async () => {
+          const { verifyRecipe } = await import("./verify.ts");
+          return (r, link) => verifyRecipe(r, { base: null, install: false, link });
+        })();
+    const entries = await extract(ids, loadRecipes(), (url) => head(url), check, warn, (r) => sourceLink(r));
     write(opts.out, { entries });
     for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
-    console.log(`${entries.length} of ${new Set(rest).size} extracted`);
+    console.log(`${entries.length} of ${new Set(ids).size} extracted`);
   } else if (cmd === "assemble") {
     const dist = resolve(opts.dist ?? join(ROOT, "dist"));
     // recipes.json is this build's own output, not an input from elsewhere: without it there is nothing to assemble for.

@@ -309,15 +309,18 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
   }
 }
 
-/** What one plan run may download whole to read versions, in all: the rest waits for a later run. */
-const READ_WHOLE_BYTES = 5 * 1024 ** 3;
+/**
+ * What one process may download whole to read versions, in all: the rest waits for a later run. 5 GB, or
+ * OAR_READ_BUDGET_GB when the workflow splits the hour's budget over several jobs.
+ */
+const READ_WHOLE_BYTES = Math.max(0.1, Number(process.env.OAR_READ_BUDGET_GB) || 5) * 1024 ** 3;
 const readBudget = { left: READ_WHOLE_BYTES };
 
 /**
  * The version in the file behind `link`, read on Linux without installing: by range for a zip or pkg whose server
  * serves ranges, else the whole file (a dmg always), within what this process may still download.
  */
-export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string }> {
+export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
   if (r.install.format !== "dmg" && size !== undefined && (await rangeGet(link, 0, 0).catch(() => null)) !== null) {
     const read: Reader = async (s, e) => {
       const b = await rangeGet(link, s, e);
@@ -329,7 +332,7 @@ export async function readVersion(r: Recipe, link: string, size: number | undefi
   if ((size ?? 0) > readBudget.left) throw new Error("no download budget left in this run to read it whole");
   const res = await fullVersion(r, link, readBudget.left);
   readBudget.left -= res.bytes;
-  return { version: res.version };
+  return { version: res.version, bytes: res.bytes };
 }
 
 async function measure(r: Recipe, published: Map<string, { version: string; first_seen?: string }>, o: { full: boolean; headOnly: boolean; budget: { left: number } }): Promise<Measured> {
