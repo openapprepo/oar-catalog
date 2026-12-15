@@ -926,6 +926,8 @@ async function main(): Promise<void> {
     // repository: where the file came from is not where trust comes from. Without that, every download is looked at again.
     const previous = await published();
     const { readVersion } = await import("./measure.ts");
+    // For the test that the version reader loads while this file runs as a command (tools/measure.test.ts).
+    if (process.env.OAR_PLAN_LOAD_ONLY === "1") return;
     const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion);
     write(opts.out, out);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);
