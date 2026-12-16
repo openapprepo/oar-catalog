@@ -40,7 +40,7 @@ const full = (): Recipe => ({
   min_update_frequency: 365,
   info: { anything: ["goes", 1, { here: true }] },
   updates: { by: "vendor", reason: "The vendor's own updater is the only supported way." },
-  install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true },
+  install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true, self_updates_when: "background" },
   uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], pkgutil: ["com.x.pkg"], remove_user_data: ["~/Library/Application Support/X", "~/Library/Caches/X/X20*"] },
   aliases: ["x"],
   shares_bundle_id_with: ["x-app-beta"],
