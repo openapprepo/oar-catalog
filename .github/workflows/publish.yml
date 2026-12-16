@@ -327,16 +327,22 @@ jobs:
         continue-on-error: true
         env:
           PAGES_URL: https://cdn.openapprepo.com
-          FROM_RUN: ${{ inputs.versions_from_run }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           # A query string the CDN has not seen, so it does not answer with a copy from before the last deploy.
           q="run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           curl -fsS "$PAGES_URL/versions.json?$q" -o "$RUNNER_TEMP/previous.json" || true
           curl -fsS "$PAGES_URL/versions.json.sig?$q" -o "$RUNNER_TEMP/previous.json.sig" || true
-          bash .github/scripts/versions-from-run.sh "$FROM_RUN" "$RUNNER_TEMP"
           curl -fsS "$PAGES_URL/status.json?$q" -o "$RUNNER_TEMP/previous-status.json" || true
           curl -fsS "$PAGES_URL/status.json.sig?$q" -o "$RUNNER_TEMP/previous-status.json.sig" || true
+      # Only when versions_from_run was given, and not continue-on-error: who asks to recover does not want this run to
+      # publish without it. On 15-12 a run id with a typo failed here inside the step above, which went on and published
+      # what Pages had, with a status.json whose marks all started again (issue #133).
+      - name: Take versions.json from an earlier run
+        if: github.event_name != 'pull_request' && inputs.versions_from_run != ''
+        env:
+          FROM_RUN: ${{ inputs.versions_from_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/versions-from-run.sh "$FROM_RUN" "$RUNNER_TEMP"
       # The plan and what the macOS jobs made are untrusted (one was made next to vendor files): assemble keeps only
       # entries that pass checkVersions and always writes a valid dist/versions.json, if need be with an empty list.
       # The key is not here yet.
@@ -797,9 +803,17 @@ jobs:
           while IFS=$'\t' read -r job name conclusion; do
             [ -n "$job" ] || continue
             if [ "$name" = plan ] && [ "$conclusion" != success ]; then incomplete=1; fi
+            # GitHub adds "Process completed with exit code N." to every step that fails. Next to an error of the job's
+            # own it says nothing new and would only be a second issue (issue #132); alone it is the only sign, so it stays.
             gh api --paginate "repos/$GH_REPO/check-runs/$job/annotations?per_page=100" \
-              --jq '.[] | select(.annotation_level == "warning" or .annotation_level == "failure") | [.annotation_level, (.message | gsub("[\\r\\n\\t]+"; " "))] | @tsv' >> "$RUNNER_TEMP/all.tsv" ||
+              --jq '.[] | select(.annotation_level == "warning" or .annotation_level == "failure") | [.annotation_level, (.message | gsub("[\\r\\n\\t]+"; " "))] | @tsv' > "$RUNNER_TEMP/job.tsv" ||
               { echo "::warning::Could not read the annotations of job $job; its warnings get no issue this time."; incomplete=1; }
+            exitcode='^failure\tProcess completed with exit code [0-9]+\.$'
+            if grep -P '^failure\t' "$RUNNER_TEMP/job.tsv" | grep -vP "$exitcode" >/dev/null; then
+              { grep -vP "$exitcode" "$RUNNER_TEMP/job.tsv" || true; } >> "$RUNNER_TEMP/all.tsv"
+            else
+              cat "$RUNNER_TEMP/job.tsv" >> "$RUNNER_TEMP/all.tsv"
+            fi
           done <<< "$jobs"
           if [ "$incomplete" = 1 ]; then cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; fi
           { grep -v 'the macOS step opens it again$' "$RUNNER_TEMP/all.tsv" || true; } | sort -u > "$RUNNER_TEMP/warnings.tsv"
