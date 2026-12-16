@@ -424,7 +424,11 @@ function described(h: Headers): Omit<Head, "finalUrl"> {
   // The size of a compressed copy is not the size of the file.
   if ((h.get("content-encoding") ?? "identity") === "identity" && /^[1-9][0-9]{0,15}$/.test(length)) out.size = Number(length);
   const modified = new Date(h.get("last-modified") ?? "");
-  if (!Number.isNaN(modified.getTime())) out.lastModified = iso(modified);
+  // Some servers give the time of the answer as Last-Modified (Enreach's nginx does, on every request): that is no date
+  // of the file, and it would make every two HEADs look like two files. A Last-Modified that is not before the Date of
+  // the answer is left out.
+  const answered = new Date(h.get("date") ?? "");
+  if (!Number.isNaN(modified.getTime()) && (Number.isNaN(answered.getTime()) || modified.getTime() < answered.getTime())) out.lastModified = iso(modified);
   const etag = h.get("etag") ?? "";
   if (ETAG_RE.test(etag)) out.etag = etag;
   return out;

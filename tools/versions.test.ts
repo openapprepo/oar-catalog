@@ -536,6 +536,18 @@ test("the commands run to the end: no ids give no entries, broken inputs give a 
   assert.throws(() => cli("publish"), /usage: node tools\/versions\.ts plan/);
 });
 
+test("a Last-Modified that is only the time of the answer is no date of the file", async () => {
+  // Enreach's nginx, 16 December 2026: Last-Modified equals Date on every request, in the old RFC 850 form, and no ETag.
+  const at = (date: string, modified: string) => (async () => new Response(null, { status: 200, headers: { "content-length": "124635243", date, "last-modified": modified } })) as typeof fetch;
+  const now = "Wed, 16 Dec 2026 10:58:23 GMT";
+  assert.deepEqual(await head("https://dl.x.example/X.zip", { fetch: at(now, "Wednesday, 16-Dec-2026 10:58:23 GMT") }), { finalUrl: "https://dl.x.example/X.zip", size: 124635243 });
+  assert.deepEqual(await head("https://dl.x.example/X.zip", { fetch: at(now, "Wed, 16 Dec 2026 10:58:24 GMT") }), { finalUrl: "https://dl.x.example/X.zip", size: 124635243 }, "a date after the answer is no date either");
+  // A real date of the file stays, also without a Date header.
+  assert.deepEqual(await head("https://dl.x.example/X.zip", { fetch: at(now, "Tue, 24 Nov 2026 19:36:38 GMT") }), { finalUrl: "https://dl.x.example/X.zip", size: 124635243, lastModified: "2026-11-24T19:36:38Z" });
+  const undated = (async () => new Response(null, { status: 200, headers: { "content-length": "10", "last-modified": "Tue, 24 Nov 2026 19:36:38 GMT" } })) as typeof fetch;
+  assert.deepEqual(await head("https://dl.x.example/X.zip", { fetch: undated }), { finalUrl: "https://dl.x.example/X.zip", size: 10, lastModified: "2026-11-24T19:36:38Z" });
+});
+
 test("a HEAD or a page read is tried again after a network failure, and says what failed", async () => {
   const reset = () => new TypeError("fetch failed", { cause: Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }) });
   const ok = () => new Response(null, { status: 200, headers: { "content-length": "10", "last-modified": "Wed, 02 Dec 2026 16:26:06 GMT" } });
