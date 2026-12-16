@@ -130,3 +130,35 @@ test("plan can load the version reader while tools/versions.ts runs as a command
   const r = spawnSync(process.execPath, ["tools/versions.ts", "plan", "--previous", join(dir, "previous.json"), "--out", join(dir, "plan.json")], { encoding: "utf8", timeout: 20_000, env: { ...process.env, OAR_PLAN_LOAD_ONLY: "1" } });
   assert.doesNotMatch(r.stderr, /unsettled top-level await/);
 });
+
+test("onlyUnexpectedEnd accepts exit 2 for a volume larger than its partition, and nothing else", async () => {
+  const { onlyUnexpectedEnd } = await import("./measure.ts");
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", ""), true);
+  assert.equal(onlyUnexpectedEnd(2, Buffer.from("<plist/>"), "\nERRORS:\nUnexpected end of archive\n\n"), true);
+  assert.equal(onlyUnexpectedEnd(0, "Path = a", ""), false);
+  assert.equal(onlyUnexpectedEnd(2, "", ""), false);
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", "ERROR: x : x\nOpen ERROR: Cannot open the file as [HFS] archive"), false);
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", "ERRORS:\nHeaders Error"), false);
+  assert.equal(onlyUnexpectedEnd(7, "Path = a", ""), false);
+});
+
+test("listPaths lists an HFS+ volume whose header claims more blocks than its image holds (issue #152)", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const sevenZip = ["7zz", "7z"].find((p) => spawnSync(p, ["i"], { stdio: "ignore" }).status === 0);
+  if (!sevenZip) return t.skip("7-Zip is not installed");
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { brotliDecompressSync } = await import("node:zlib");
+  const { listPaths } = await import("./measure.ts");
+  // An empty 1 MiB HFS+ volume "WhatsApp Installer" (mkfs.hfsplus), with totalBlocks in its volume header raised by
+  // 256, the way the partition of WhatsApp's dmg ends 128 MiB before its volume does.
+  const img = brotliDecompressSync(Buffer.from("W///D+B5YLtGS6W46iB9jA6Gd/HwdLj3rzmwzWOJFU/xgA44ziDMAooDzdKTeShClqoUH2yCmaGZ8BqFJQvQ+v/d5FvMW+TeiR/wGTcdxiJIMJPENsUfwwDDWAMOrG2bIBiFLyKG9HDJM7fVa7+QYhZ22/UWvnvW15MIQBcBH9wAAboACLD4dEz8COiCKDhh+aOoIqF6JtdB1Hs9ggQA6uja0N/sCUIPAAKuoOC33qWOKiqQgSTgGgBkhs7PvIPPAKRM0AOAxUy89Q4AAlDmyD0AEJLPAEx7ADp0zwCsDQoIBFLdsysVUUUZMm+YcQHXAOCJyAwABv6HhDlC31Wid9wY5qCdR6WEBQApOaz8HaMyEgrc6Gg3APAiPgN4uWcAcsgON4xN9x/AHw==", "base64"));
+  img.writeUInt32BE(img.readUInt32BE(1024 + 0x2c) + 256, 1024 + 0x2c);
+  const file = join(mkdtempSync(join(tmpdir(), "hfs-")), "v.hfs");
+  writeFileSync(file, img);
+  assert.equal(spawnSync(sevenZip, ["l", "-ba", "-slt", file], { stdio: "ignore" }).status, 2, "7-Zip should still report the volume as cut short");
+  assert.deepEqual(listPaths(file), ["WhatsApp Installer"]);
+  writeFileSync(file, img.subarray(0, 100));
+  assert.throws(() => listPaths(file), /Command failed: 7z l -ba -slt .*exit 2/);
+});
