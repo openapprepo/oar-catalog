@@ -180,6 +180,24 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
   throw new Error(`zip: ${want ?? "an app's Info.plist"} not found`);
 }
 
+/**
+ * A file from a xar heap, decoded by its <encoding>: zlib ("application/x-gzip" in xar is zlib), bzip2 or stored.
+ * pkgbuild and productbuild write PackageInfo with bzip2 (UVI Portal, Microsoft Edge), so that is read with the
+ * bzip2 program, which macOS and Ubuntu runners both have; node has no bzip2 of its own.
+ */
+export function xarDecode(raw: Buffer, encoding: string, name: string): Buffer {
+  if (encoding === "application/x-gzip") return inflateSync(raw);
+  if (encoding === "application/octet-stream") return raw;
+  if (encoding === "application/x-bzip2") {
+    try {
+      return execFileSync("bzip2", ["-dc"], { input: raw, maxBuffer: 16 * 1024 * 1024, timeout: 30_000 });
+    } catch (e) {
+      throw new Error(`pkg: ${name} is bzip2 and could not be decoded (${(e as Error).message.split("\n")[0]})`);
+    }
+  }
+  throw new Error(`pkg: ${name} has encoding ${encoding}, which is not supported`);
+}
+
 /** The version of the recipe's bundle in a pkg (xar), read with range requests: header, table of contents, PackageInfo. */
 export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
   const h = await read(0, 27);
@@ -207,13 +225,13 @@ export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
   }
   const pathOf = (n: Node): string => (n.parent ? `${pathOf(n.parent)}/${n.name}` : n.name);
   const num = (data: string, tag: string) => Number(new RegExp(`<${tag}>(\\d+)</${tag}>`).exec(data)?.[1] ?? NaN);
-  const files = nodes.filter((n) => n.data !== undefined).map((n) => ({ name: pathOf(n), offset: num(n.data!, "offset"), length: num(n.data!, "length"), gzip: /x-gzip/.test(n.data!) }));
+  const files = nodes.filter((n) => n.data !== undefined).map((n) => ({ name: pathOf(n), offset: num(n.data!, "offset"), length: num(n.data!, "length"), encoding: /<encoding\b[^>]*style="([^"]*)"/.exec(n.data!)?.[1] ?? "application/octet-stream" }));
   const infos = files.filter((f) => /(^|\/)PackageInfo$/.test(f.name));
   if (!infos.length) throw new Error("pkg: no PackageInfo (a flat package without components is not supported)");
   for (const f of infos) {
     if (!(f.length > 0 && f.length < 4 * 1024 * 1024)) continue;
     const raw = await read(heap + f.offset, heap + f.offset + f.length - 1);
-    const xml = (f.gzip ? inflateSync(raw) : raw).toString("utf8");
+    const xml = xarDecode(raw, f.encoding, f.name).toString("utf8");
     for (const b of xml.match(/<bundle\b[^>]*>/g) ?? []) {
       if (!b.includes(`id="${r.bundle_id}"`)) continue;
       const v = new RegExp(`${versionKey(r)}="([^"]{1,100})"`).exec(b)?.[1];

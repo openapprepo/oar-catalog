@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync, deflateSync } from "node:zlib";
@@ -42,14 +43,17 @@ function zip(files: Record<string, Buffer>): Buffer {
 }
 
 /** A xar archive with a table of contents in the order a real one has: data and extended attributes before the name. */
-function xar(files: { path: string[]; data: Buffer }[]): Buffer {
+type XarFile = { path: string[]; data: Buffer; encoding?: "gzip" | "bzip2" | "none" };
+function xar(files: XarFile[]): Buffer {
   let heap = Buffer.alloc(0);
-  const entry = (f: { path: string[]; data: Buffer }, depth: number): string => {
+  const entry = (f: XarFile, depth: number): string => {
     if (depth < f.path.length - 1) return `<file>${entry(f, depth + 1)}<name>${f.path[depth]}</name></file>`;
-    const c = deflateSync(f.data);
+    const enc = f.encoding ?? "gzip";
+    const c = enc === "gzip" ? deflateSync(f.data) : enc === "bzip2" ? execFileSync("bzip2", ["-c"], { input: f.data }) : f.data;
+    const style = { gzip: "application/x-gzip", bzip2: "application/x-bzip2", none: "application/octet-stream" }[enc];
     const at = heap.length;
     heap = Buffer.concat([heap, c]);
-    return `<file><ea><name>com.apple.TextEncoding</name><offset>0</offset><length>1</length></ea><data><encoding style="application/x-gzip"/><offset>${at}</offset><length>${c.length}</length></data><name>${f.path[depth]}</name></file>`;
+    return `<file><ea><name>com.apple.TextEncoding</name><offset>0</offset><length>1</length></ea><data><encoding style="${style}"/><offset>${at}</offset><length>${c.length}</length></data><name>${f.path[depth]}</name></file>`;
   };
   const toc = deflateSync(Buffer.from(`<xar><toc>${files.map((f) => entry(f, 0)).join("")}</toc></xar>`));
   const h = Buffer.alloc(28);
@@ -90,6 +94,21 @@ test("pkgVersion reads the bundle of the recipe from a component PackageInfo, ig
   ]);
   assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(p)), "3.4.5");
   await assert.rejects(pkgVersion({ ...recipe({ format: "pkg" }), bundle_id: "com.other" } as Recipe, reader(p)), /no bundle com.other/);
+});
+
+test("pkgVersion reads a bzip2 PackageInfo, as pkgbuild writes it, and picks the app among other bundles", async () => {
+  // The shape of Microsoft Edge Beta's PackageInfo: helpers and an updater with other versions before the app.
+  const info = Buffer.from(
+    `<pkg-info identifier="com.x.app" version="9.9"><bundle path="./X.app/Contents/Helpers/U.app" id="com.x.updater" CFBundleShortVersionString="3.4.0" CFBundleVersion="1"/>` +
+      `<bundle path="./X.app" id="com.x.app" CFBundleShortVersionString="3.4.5" CFBundleVersion="345"/></pkg-info>`,
+  );
+  const p = xar([
+    { path: ["Distribution"], data: Buffer.from("<installer-gui-script/>"), encoding: "bzip2" },
+    { path: ["App.pkg", "PackageInfo"], data: info, encoding: "bzip2" },
+  ]);
+  assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(p)), "3.4.5");
+  const stored = xar([{ path: ["App.pkg", "PackageInfo"], data: info, encoding: "none" }]);
+  assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(stored)), "3.4.5");
 });
 
 test("pickInfoPlist takes the recipe's app on the image, not a nested one", async () => {
