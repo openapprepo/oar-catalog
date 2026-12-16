@@ -125,6 +125,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `version_from` | a mapping with a `type` | yes | How the latest version is found without downloading the app | See [`version_from`](#version_from) |
 | `blocking` | list of bundle IDs | no | Apps that must not be running during an install | Ask the user to quit these first |
 | `self_updates` | true or false | no | The app has its own updater. The reader still updates it (compare `updates`, which leaves updating to the vendor altogether) | Expect that the installed copy may be newer than what was last seen and never install an older version over it; a reader may give a running app some time to update itself before quitting it for an update |
+| `self_updates_when` | `running` or `background` | no, only with `self_updates: true` | When the app's own updater runs: `running` (the default) only while the app is open, `background` also while it is closed, through a separate agent of the vendor | With `running`, count only the time the app is open before stepping in for its updater; with `background`, calendar time is fair. Readers may refuse unknown `install` fields, so no recipe sets it yet |
 
 `download` depends on `version_from`:
 

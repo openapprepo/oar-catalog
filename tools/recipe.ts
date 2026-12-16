@@ -85,6 +85,8 @@ export interface Recipe {
     version_from: VersionFrom;
     blocking?: string[];
     self_updates?: boolean;
+    /** Only with self_updates: whether the app's own updater runs only while the app is open (running, the default) or also while it is closed (background). */
+    self_updates_when?: "running" | "background";
   };
   uninstall?: {
     quit?: string[];
@@ -341,7 +343,7 @@ export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as cons
 export const RECIPE_FIELDS = {
   top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
-  install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates"],
+  install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
     sparkle: ["type", "feed", "version"],
@@ -457,6 +459,10 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (!fixed && !pattern && i.download !== undefined) throw bad("install.download", "not with this version_from; the feed gives the URL");
   list(i.blocking, "install.blocking", (x) => str(x, BUNDLE_RE), "bundle IDs");
   if (i.self_updates !== undefined && typeof i.self_updates !== "boolean") throw bad("install.self_updates", "true or false");
+  if (i.self_updates_when !== undefined) {
+    if (i.self_updates_when !== "running" && i.self_updates_when !== "background") throw bad("install.self_updates_when", "running | background");
+    if (i.self_updates !== true) throw bad("install.self_updates_when", "only with self_updates: true");
+  }
 
   if (r.uninstall !== undefined) {
     if (!isObj(r.uninstall)) throw bad("uninstall");

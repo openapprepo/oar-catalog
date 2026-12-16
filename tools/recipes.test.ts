@@ -143,8 +143,19 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.uninstall.pkgutil = ["com.x.*"]), /pkgutil/);
   refuse((r) => (r.sources.installomator = "x; rm -rf /"), /sources\.installomator/);
   refuse((r) => (r.sources.installomator = "REVIEW"), /sources\.installomator \(REVIEW/);
+  refuse((r) => (r.install.self_updates_when = "always"), /install\.self_updates_when/);
+  refuse((r) => { r.install.self_updates = false; r.install.self_updates_when = "background"; }, /install\.self_updates_when.*only with self_updates/);
+  refuse((r) => { delete r.install.self_updates; r.install.self_updates_when = "running"; }, /install\.self_updates_when.*only with self_updates/);
   refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
   refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("self_updates_when takes running or background next to self_updates", () => {
+  for (const when of ["running", "background"] as const) {
+    const r = structuredClone(good());
+    r.install.self_updates_when = when;
+    assert.equal(checkRecipe("x-app.yaml", r).install.self_updates_when, when);
+  }
 });
 
 test("remove_user_data takes one bounded wildcard for data folders per version, and no other", () => {
