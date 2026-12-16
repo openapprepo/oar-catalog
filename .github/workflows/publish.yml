@@ -113,7 +113,7 @@ jobs:
       - run: npm ci --ignore-scripts
       # 7-Zip opens a dmg to read the version of the app on it (tools/measure.ts); nothing on it is run.
       - name: Install 7-Zip
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && { command -v 7zz || command -v 7z; }
+        run: bash .github/scripts/install-7zip.sh
       # The versions.json that is published now, from Pages. No file (the first run), a broken one or one whose
       # signature does not check out with keys/catalog-keys.json just means everything is looked at again.
       - name: Fetch the published versions.json
@@ -200,7 +200,7 @@ jobs:
       - run: npm ci --ignore-scripts
       # 7-Zip opens a dmg to read the version of the app on it; nothing on it is run.
       - name: Install 7-Zip
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && { command -v 7zz || command -v 7z; }
+        run: bash .github/scripts/install-7zip.sh
       - name: Extract
         env:
           TODO: ${{ matrix.ids }}
