@@ -97,7 +97,8 @@ export interface CheckOptions {
  */
 export async function checkSources(recipes: Recipe[], resolveFn: Resolve, existsFn: Exists, warn: (m: string) => void, o: CheckOptions = {}): Promise<{ checked: number; failed: number }> {
   const retries = o.retries ?? NET_RETRIES;
-  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms).unref()));
+  // Not unref'd: when every worker waits for a retry, this timer is all that keeps Node running (otherwise exit code 13).
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
   const todo = recipes.filter(readOnMac);
   let failed = 0;
   let next = 0;
