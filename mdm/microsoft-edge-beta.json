@@ -2,9 +2,9 @@
   "id": "microsoft-edge-beta",
   "status": "analysed",
   "analysed": {
-    "version": "159.0.4402.48",
-    "at": "2026-12-09T11:38:42Z",
-    "source_sha256": "ce12fc687cfa12013337c1759b0e51522837987d0a8cb4c3f7413b98ea76bb51",
+    "version": "160.0.4443.21",
+    "at": "2026-12-16T13:11:07Z",
+    "source_sha256": "d16165b50d5f19423f72eba3afae93a89bf3e3a77efc8fdf69387a0ba1da8b8b",
     "method": "install"
   },
   "code": {
@@ -27,9 +27,12 @@
   "kernel_extensions": [],
   "background_items": [
     {
-      "kind": "unknown",
-      "label": "com.microsoft.EdgeUpdater.wake",
-      "found_in": "recipe"
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.microsoft.EdgeUpdater.wake.system",
+      "bundle_id": "com.microsoft.EdgeUpdater",
+      "program": "/Library/Application Support/Microsoft/EdgeUpdater/Current/EdgeUpdater.app/Contents/MacOS/EdgeUpdater",
+      "team_id": "UBF8T346G9"
     }
   ],
   "notifications": true,
