@@ -109,6 +109,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != ''
     runs-on: macos-26
+    # A job GitHub found no macOS runner for ("The job was not acquired by Runner of type hosted even after multiple
+    # attempts") loses nothing: open-pr records no check for its app, so the next run takes it again. That alone must
+    # not turn the run red, so a failed job here does not fail the run; the job runners below decides, and fails the
+    # run for any other reason.
+    continue-on-error: true
     # One app per job: a download, an install and the reading of its facts.
     timeout-minutes: 15
     strategy:
@@ -157,10 +162,57 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  # Whether every analyse job that did not succeed only lacked a macOS runner: that is a warning, anything else (or a
+  # job that started and then failed) fails the run. Reads this run's jobs and their annotations, nothing else.
+  runners:
+    needs: [plan, analyse]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.analyse.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+    steps:
+      - name: Only a missing runner is not a failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          jobs=$(retry gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | startswith("analyse")) | select(.conclusion != "success" and .conclusion != "skipped") | [.id, .conclusion, (.steps | length), .name] | @tsv')
+          bad=0
+          while IFS=$'\t' read -r id conclusion steps name; do
+            [ -n "$id" ] || continue
+            messages=$(retry gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[] | select(.annotation_level == "failure") | .message')
+            if [ "$steps" = "0" ] && grep -q "not acquired by Runner" <<< "$messages"; then
+              echo "::warning::$name: no macOS runner was free; its app is taken again in the next run."
+            else
+              echo "::error::$name: $conclusion"
+              bad=1
+            fi
+          done <<< "$jobs"
+          exit "$bad"
+
   open-pr:
     needs: [plan, analyse]
-    # Also when nothing was analysed: the check state is handed on in every run.
-    if: always() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.analyse.result != 'cancelled'
+    # Also when nothing was analysed: the check state is handed on in every run. Not when the run was cancelled.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.analyse.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
