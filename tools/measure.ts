@@ -19,7 +19,7 @@
 // cost. Vendor files are untrusted; the run has no secrets and writes only the report.
 //
 // Usage: node tools/measure.ts --previous <versions.json> --out <report.json> [--head-only | --full [--budget <bytes>]] [<id>...]
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { closeSync, mkdtempSync, openSync, readSync, readdirSync, readFileSync, rmSync, writeFileSync, createWriteStream } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -255,9 +255,30 @@ function sevenZip(): string {
   throw new Error("dmg: 7-Zip (7zz or 7z) is not installed");
 }
 
+/**
+ * Whether 7-Zip's exit code 2 only says the file system claims more room than its image holds. A vendor that shrinks the
+ * partition of a dmg without shrinking its HFS+ volume (WhatsApp since 2.27.1.19, issue #152) makes 7-Zip report
+ * "Unexpected end of archive" and exit with 2, while every file on the volume is listed and extracted in full. Any other
+ * error, such as an image 7-Zip cannot open at all, is still an error.
+ */
+export function onlyUnexpectedEnd(status: number | null, stdout: Buffer | string, stderr: string): boolean {
+  if (status !== 2 || !stdout.length) return false;
+  return stderr.replace(/ERRORS:|Unexpected end of archive/g, "").trim() === "";
+}
+
+/** Runs 7-Zip and returns what it wrote to standard output; see onlyUnexpectedEnd for the one exit code 2 it accepts. */
+function run7z(args: string[], maxBuffer: number): Buffer {
+  const r = spawnSync(sevenZip(), args, { maxBuffer, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "pipe"] });
+  if (r.error) throw r.error;
+  const stderr = r.stderr.toString("utf8");
+  if (r.status === 0 || onlyUnexpectedEnd(r.status, r.stdout, stderr)) return r.stdout;
+  const why = stderr.replace(/\s+/g, " ").trim();
+  throw new Error(`Command failed: 7z ${args.join(" ")} (exit ${r.status ?? r.signal})${why ? `: ${why}` : ""}`);
+}
+
 /** The paths in an archive or disk image, as 7-Zip lists them. */
-function listPaths(file: string): string[] {
-  const out = execFileSync(sevenZip(), ["l", "-ba", "-slt", file], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+export function listPaths(file: string): string[] {
+  const out = run7z(["l", "-ba", "-slt", file], 256 * 1024 * 1024).toString("utf8");
   return out.split("\n").filter((l) => l.startsWith("Path = ")).map((l) => l.slice(7));
 }
 
@@ -273,16 +294,16 @@ async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Pr
   const paths = listPaths(file);
   const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
   if (pkg) {
-    const bytes = execFileSync(sevenZip(), ["e", "-so", file, pkg], { maxBuffer: 4 * 1024 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+    const bytes = run7z(["e", "-so", file, pkg], 4 * 1024 * 1024 * 1024);
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
   }
   const plist = pickInfoPlist(paths, r.install.app);
-  if (plist) return execFileSync(sevenZip(), ["e", "-so", file, plist], { maxBuffer: 8 * 1024 * 1024, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "ignore"] });
+  if (plist) return run7z(["e", "-so", file, plist], 8 * 1024 * 1024);
   // No app at this level: open the largest partition image inside, once.
   const part = paths.filter((p) => /\.(apfs|hfs|hfsx|img)$/i.test(p) && !p.includes("/"))[0];
   if (depth > 0 || !part) throw new Error(`dmg: no Info.plist of ${r.install.app ?? "an app"} found (${paths.length} paths${paths.length ? `, such as ${paths.slice(0, 3).join(", ")}` : ""})`);
   const sub = join(dir, `p${depth}`);
-  execFileSync(sevenZip(), ["x", "-y", `-o${sub}`, file, part], { stdio: "ignore", timeout: 10 * 60_000 });
+  run7z(["x", "-y", `-o${sub}`, file, part], 64 * 1024 * 1024);
   const inner = join(sub, part);
   return dmgVersionIn(r, inner, dir, depth + 1);
 }
