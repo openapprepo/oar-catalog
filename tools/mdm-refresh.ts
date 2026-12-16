@@ -40,6 +40,7 @@ import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
 import { checkMdmEntry, readEntry, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
+import { checkBotPrs, type Pushed } from "./bot-pr.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -629,7 +630,7 @@ async function fileOn(api: Api, branch: string, id: string): Promise<unknown> {
  * branch left by a closed or merged pull request is moved). One commit through the API: GitHub signs it, and nothing
  * from the macOS run is checked out or run.
  */
-async function writeApp(api: Api, repo: string, base: string, w: Collected["writes"][number], pr: { number: number; html_url: string } | null, runUrl: string): Promise<string> {
+async function writeApp(api: Api, repo: string, base: string, w: Collected["writes"][number], pr: { number: number; html_url: string } | null, runUrl: string): Promise<{ url: string; branch: string; sha: string }> {
   const branch = branchOf(w.id);
   const existing = (await api("GET", `/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]))?.object?.sha as string | undefined;
   const parent = pr && existing ? existing : ((await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string);
@@ -642,10 +643,10 @@ async function writeApp(api: Api, repo: string, base: string, w: Collected["writ
   else await api("POST", "/git/refs", { ref: `refs/heads/${branch}`, sha: commit.sha });
   if (pr) {
     await api("POST", `/issues/${pr.number}/comments`, { body: prBody(w.change, runUrl) });
-    return pr.html_url;
+    return { url: pr.html_url, branch, sha: commit.sha };
   }
   const opened = await api("POST", "/pulls", { title: `MDM facts: ${w.id} ${w.change.first ? "first analysis" : `changed at ${w.change.to ?? "?"}`}`, head: branch, base, body: prBody(w.change, runUrl), maintainer_can_modify: true });
-  return opened.html_url;
+  return { url: opened.html_url, branch, sha: commit.sha };
 }
 
 async function mainOpenPr(a: string[]): Promise<void> {
@@ -676,6 +677,7 @@ async function mainOpenPr(a: string[]): Promise<void> {
     summary(`- \`${s.id}\`: ${s.why}`);
     if (s.checked) state.set(s.id, s.checked);
   }
+  const pushed: Pushed[] = [];
   for (const w of c.writes) {
     summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
     if (dry) {
@@ -683,8 +685,9 @@ async function mainOpenPr(a: string[]): Promise<void> {
       continue;
     }
     try {
-      const url = await writeApp(ctx!.api, ctx!.repo, base, w, prs.get(w.id) ?? null, process.env.RUN_URL ?? "");
+      const { url, branch, sha } = await writeApp(ctx!.api, ctx!.repo, base, w, prs.get(w.id) ?? null, process.env.RUN_URL ?? "");
       state.set(w.id, w.checked);
+      pushed.push({ branch, sha });
       summary(`  ${url}`);
     } catch (e) {
       // Not recorded as checked: the next run tries this app again.
@@ -692,6 +695,8 @@ async function mainOpenPr(a: string[]): Promise<void> {
     }
   }
   if (stateOut) writeFileSync(stateOut, stateJson(state));
+  // Pushed by the bot: its pull_request runs wait for approval and would fail at the merge (tools/bot-pr.ts).
+  if (ctx) await checkBotPrs(ctx.api, pushed, { warn: warnLine });
 }
 
 if (import.meta.main) {
