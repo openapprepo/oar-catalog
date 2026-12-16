@@ -214,6 +214,8 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      # Start check.yml on the new branch and remove its pull_request runs GitHub holds for approval (tools/bot-pr.ts).
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -17,6 +17,7 @@ import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkIcon, IconError, type IconSize } from "./icon-check.ts";
 import { checkRecipe } from "./recipe.ts";
+import { checkBotPrs, type Pushed } from "./bot-pr.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SIZES: IconSize[] = [512, 128];
@@ -119,6 +120,7 @@ async function mainOpenPr(a: string[]): Promise<void> {
     return;
   }
   const api = github(repo, token!);
+  const pushed: Pushed[] = [];
   for (const [id, own] of c.files) {
     const branch = branchOf(id);
     if (await branchExists(api, branch)) {
@@ -148,8 +150,11 @@ async function mainOpenPr(a: string[]): Promise<void> {
       `[Run log](${runUrl})`,
     ].join("\n");
     const pr = await api("POST", "/pulls", { title: `Icons: ${id}`, head: branch, base, body, maintainer_can_modify: true });
+    pushed.push({ branch, sha: commit.sha });
     summary(`- ${id}: ${pr.html_url}`);
   }
+  // Opened by the bot: its pull_request runs wait for approval and would fail at the merge (tools/bot-pr.ts).
+  await checkBotPrs(api, pushed);
   if (c.files.size === 0 && ids.length) process.exitCode = 1;
 }
 

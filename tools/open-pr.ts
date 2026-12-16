@@ -9,6 +9,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node
 import { join, relative } from "node:path";
 import { parse } from "yaml";
 import { checkIcon, type IconSize } from "./icon-check.ts";
+import { checkBotPrs } from "./bot-pr.ts";
 import { checkMdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
@@ -145,7 +146,8 @@ async function main(): Promise<void> {
 
     const branch = `recipe/${d.id}`;
     const existing = await api("GET", `/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]);
-    if (existing?.object?.sha) {
+    let sha = existing?.object?.sha as string | undefined;
+    if (sha) {
       const prs = (await api("GET", `/pulls?head=${repo.split("/")[0]}:${encodeURIComponent(branch)}&state=all`)) as { html_url: string }[];
       if (prs[0]) {
         await say(`## Draft not replaced\n\nThe branch \`${branch}\` already exists with ${prs[0].html_url}. Work on that pull request, or delete the branch to draft again.`);
@@ -169,6 +171,7 @@ async function main(): Promise<void> {
         parents: [head],
       });
       await api("POST", "/git/refs", { ref: `refs/heads/${branch}`, sha: commit.sha });
+      sha = commit.sha as string;
     }
 
     const body = [
@@ -191,6 +194,8 @@ async function main(): Promise<void> {
     await say(`## Draft ready\n\nThe runner drafted a recipe: ${pr.html_url}`);
     await unlabel();
     console.log(pr.html_url);
+    // Opened by the bot: its pull_request runs wait for approval and would fail at the merge (tools/bot-pr.ts).
+    await checkBotPrs(api, [{ branch, sha: sha! }]);
   }
 }
 

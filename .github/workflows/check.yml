@@ -1,11 +1,15 @@
 # Step 1: fast check on every pull request and on main. Recipe format, icons, importer and build; no app downloads.
 # The description check reads only the public Homebrew cask data, to refuse descriptions copied from it.
+# By hand (workflow_dispatch) for the pull requests the workflows open themselves (mdm/, icons/, recipe/): GitHub holds
+# the pull_request runs of a pull request from github-actions[bot] for approval, so the workflow that pushed the branch
+# starts this check on it instead and removes the held runs (tools/bot-pr.ts).
 name: check
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
