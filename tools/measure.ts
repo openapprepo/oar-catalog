@@ -263,11 +263,14 @@ function sevenZip(): string {
  */
 export function onlyUnexpectedEnd(status: number | null, stdout: Buffer | string, stderr: string): boolean {
   if (status !== 2 || !stdout.length) return false;
-  return stderr.replace(/ERRORS:|Unexpected end of archive/g, "").trim() === "";
+  // When the error is in an archive 7-Zip opened inside another, such as the partition "4.hfs" of a dmg, it names that
+  // archive on the line before "ERRORS:" (issue #154). Such a name is the only other line allowed.
+  const lines = stderr.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return lines.every((l, i) => l === "ERRORS:" || l === "Unexpected end of archive" || (lines[i + 1] === "ERRORS:" && !/error|warning/i.test(l)));
 }
 
 /** Runs 7-Zip and returns what it wrote to standard output; see onlyUnexpectedEnd for the one exit code 2 it accepts. */
-function run7z(args: string[], maxBuffer: number): Buffer {
+export function run7z(args: string[], maxBuffer: number): Buffer {
   const r = spawnSync(sevenZip(), args, { maxBuffer, timeout: 10 * 60_000, stdio: ["ignore", "pipe", "pipe"] });
   if (r.error) throw r.error;
   const stderr = r.stderr.toString("utf8");

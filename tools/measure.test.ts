@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deflateRawSync, deflateSync } from "node:zlib";
+import { brotliDecompressSync, deflateRawSync, deflateSync } from "node:zlib";
 import type { Recipe } from "./recipe.ts";
 import { pkgVersion, plistString, zipVersion } from "./measure.ts";
 
@@ -140,6 +140,11 @@ test("onlyUnexpectedEnd accepts exit 2 for a volume larger than its partition, a
   assert.equal(onlyUnexpectedEnd(2, "Path = a", "ERROR: x : x\nOpen ERROR: Cannot open the file as [HFS] archive"), false);
   assert.equal(onlyUnexpectedEnd(2, "Path = a", "ERRORS:\nHeaders Error"), false);
   assert.equal(onlyUnexpectedEnd(7, "Path = a", ""), false);
+  // The partition of a dmg named before its errors (issue #154), as in the publish run of 2026-12-16 17:31 UTC.
+  assert.equal(onlyUnexpectedEnd(2, Buffer.from("<plist/>"), "\n4.hfs\nERRORS:\nUnexpected end of archive\n\n"), true);
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", "\n4.hfs\nERRORS:\nHeaders Error\n"), false);
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", "4.hfs\nUnexpected end of archive"), false);
+  assert.equal(onlyUnexpectedEnd(2, "Path = a", "ERROR: Data Error\nERRORS:\nUnexpected end of archive"), false);
 });
 
 test("listPaths lists an HFS+ volume whose header claims more blocks than its image holds (issue #152)", async (t) => {
@@ -149,16 +154,71 @@ test("listPaths lists an HFS+ volume whose header claims more blocks than its im
   const { mkdtempSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const { brotliDecompressSync } = await import("node:zlib");
   const { listPaths } = await import("./measure.ts");
-  // An empty 1 MiB HFS+ volume "WhatsApp Installer" (mkfs.hfsplus), with totalBlocks in its volume header raised by
-  // 256, the way the partition of WhatsApp's dmg ends 128 MiB before its volume does.
-  const img = brotliDecompressSync(Buffer.from("W///D+B5YLtGS6W46iB9jA6Gd/HwdLj3rzmwzWOJFU/xgA44ziDMAooDzdKTeShClqoUH2yCmaGZ8BqFJQvQ+v/d5FvMW+TeiR/wGTcdxiJIMJPENsUfwwDDWAMOrG2bIBiFLyKG9HDJM7fVa7+QYhZ22/UWvnvW15MIQBcBH9wAAboACLD4dEz8COiCKDhh+aOoIqF6JtdB1Hs9ggQA6uja0N/sCUIPAAKuoOC33qWOKiqQgSTgGgBkhs7PvIPPAKRM0AOAxUy89Q4AAlDmyD0AEJLPAEx7ADp0zwCsDQoIBFLdsysVUUUZMm+YcQHXAOCJyAwABv6HhDlC31Wid9wY5qCdR6WEBQApOaz8HaMyEgrc6Gg3APAiPgN4uWcAcsgON4xN9x/AHw==", "base64"));
-  img.writeUInt32BE(img.readUInt32BE(1024 + 0x2c) + 256, 1024 + 0x2c);
+  const img = shortHfs();
   const file = join(mkdtempSync(join(tmpdir(), "hfs-")), "v.hfs");
   writeFileSync(file, img);
   assert.equal(spawnSync(sevenZip, ["l", "-ba", "-slt", file], { stdio: "ignore" }).status, 2, "7-Zip should still report the volume as cut short");
   assert.deepEqual(listPaths(file), ["WhatsApp Installer"]);
   writeFileSync(file, img.subarray(0, 100));
   assert.throws(() => listPaths(file), /Command failed: 7z l -ba -slt .*exit 2/);
+});
+
+/**
+ * An empty 1 MiB HFS+ volume "WhatsApp Installer" (mkfs.hfsplus), with totalBlocks in its volume header raised by 256, the
+ * way the partition of WhatsApp's dmg ends 128 MiB before its volume does.
+ */
+function shortHfs(): Buffer {
+  const img = brotliDecompressSync(Buffer.from("W///D+B5YLtGS6W46iB9jA6Gd/HwdLj3rzmwzWOJFU/xgA44ziDMAooDzdKTeShClqoUH2yCmaGZ8BqFJQvQ+v/d5FvMW+TeiR/wGTcdxiJIMJPENsUfwwDDWAMOrG2bIBiFLyKG9HDJM7fVa7+QYhZ22/UWvnvW15MIQBcBH9wAAboACLD4dEz8COiCKDhh+aOoIqF6JtdB1Hs9ggQA6uja0N/sCUIPAAKuoOC33qWOKiqQgSTgGgBkhs7PvIPPAKRM0AOAxUy89Q4AAlDmyD0AEJLPAEx7ADp0zwCsDQoIBFLdsysVUUUZMm+YcQHXAOCJyAwABv6HhDlC31Wid9wY5qCdR6WEBQApOaz8HaMyEgrc6Gg3APAiPgN4uWcAcsgON4xN9x/AHw==", "base64"));
+  img.writeUInt32BE(img.readUInt32BE(1024 + 0x2c) + 256, 1024 + 0x2c);
+  return img;
+}
+
+/** A UDIF dmg (koly trailer, blkx plist) with the given image as its one raw partition, named the way hdiutil names it. */
+function udif(part: Buffer, id = 4): Buffer {
+  const sectors = BigInt(part.length / 512);
+  const mish = Buffer.alloc(204 + 2 * 40);
+  mish.write("mish", 0);
+  mish.writeUInt32BE(1, 4);
+  mish.writeBigUInt64BE(sectors, 16);
+  mish.writeUInt32BE(2, 200);
+  mish.writeUInt32BE(1, 204); // raw chunk
+  mish.writeBigUInt64BE(sectors, 204 + 16);
+  mish.writeBigUInt64BE(BigInt(part.length), 204 + 32);
+  mish.writeUInt32BE(0xffffffff, 244); // end
+  mish.writeBigUInt64BE(sectors, 244 + 8);
+  const name = `disk image (Apple_HFS : ${id})`;
+  const xml = Buffer.from(`<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>resource-fork</key><dict><key>blkx</key><array><dict><key>Attributes</key><string>0x0050</string><key>CFName</key><string>${name}</string><key>Data</key><data>${mish.toString("base64")}</data><key>ID</key><string>${id}</string><key>Name</key><string>${name}</string></dict></array></dict></dict></plist>\n`);
+  const koly = Buffer.alloc(512);
+  koly.write("koly", 0);
+  koly.writeUInt32BE(4, 4);
+  koly.writeUInt32BE(512, 8);
+  koly.writeUInt32BE(1, 12);
+  koly.writeBigUInt64BE(BigInt(part.length), 32);
+  koly.writeUInt32BE(1, 56);
+  koly.writeUInt32BE(1, 60);
+  koly.writeBigUInt64BE(BigInt(part.length), 216);
+  koly.writeBigUInt64BE(BigInt(xml.length), 224);
+  koly.writeUInt32BE(1, 488);
+  koly.writeBigUInt64BE(sectors, 492);
+  return Buffer.concat([part, xml, koly]);
+}
+
+test("run7z extracts from a dmg whose HFS+ partition is shorter than its volume, though 7-Zip names the partition in its errors (issue #154)", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const sevenZip = ["7zz", "7z"].find((p) => spawnSync(p, ["i"], { stdio: "ignore" }).status === 0);
+  if (!sevenZip) return t.skip("7-Zip is not installed");
+  const { existsSync, mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { listPaths, run7z } = await import("./measure.ts");
+  const dir = mkdtempSync(join(tmpdir(), "dmg-"));
+  const file = join(dir, "app.dmg");
+  writeFileSync(file, udif(shortHfs()));
+  const raw = spawnSync(sevenZip, ["x", "-y", `-o${join(dir, "raw")}`, file], { encoding: "utf8" });
+  assert.equal(raw.status, 2, "7-Zip should still report the partition as cut short");
+  assert.match(raw.stderr, /\S+\.hfs\s+ERRORS:\s+Unexpected end of archive/);
+  assert.deepEqual(listPaths(file), ["WhatsApp Installer"]);
+  run7z(["x", "-y", `-o${join(dir, "out")}`, file], 64 * 1024 * 1024);
+  assert.ok(existsSync(join(dir, "out", "WhatsApp Installer")));
 });
