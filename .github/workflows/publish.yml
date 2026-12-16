@@ -809,7 +809,7 @@ jobs:
               --jq '.[] | select(.annotation_level == "warning" or .annotation_level == "failure") | [.annotation_level, (.message | gsub("[\\r\\n\\t]+"; " "))] | @tsv' > "$RUNNER_TEMP/job.tsv" ||
               { echo "::warning::Could not read the annotations of job $job; its warnings get no issue this time."; incomplete=1; }
             exitcode='^failure\tProcess completed with exit code [0-9]+\.$'
-            if grep -P '^failure\t' "$RUNNER_TEMP/job.tsv" | grep -qvP "$exitcode"; then
+            if grep -P '^failure\t' "$RUNNER_TEMP/job.tsv" | grep -vP "$exitcode" >/dev/null; then
               { grep -vP "$exitcode" "$RUNNER_TEMP/job.tsv" || true; } >> "$RUNNER_TEMP/all.tsv"
             else
               cat "$RUNNER_TEMP/job.tsv" >> "$RUNNER_TEMP/all.tsv"
