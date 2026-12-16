@@ -47,7 +47,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: 7-Zip
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends 7zip && { command -v 7zz || command -v 7z; }
+        run: bash .github/scripts/install-7zip.sh
       - name: Measure
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.full && 'full' || 'range') || 'head-only' }}
