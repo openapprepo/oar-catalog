@@ -1,0 +1,40 @@
+id: adguard
+name: Adguard
+vendor: Adguard Software Limited
+bundle_id: com.adguard.mac.adguard
+team_id: TC3Q7MAJXF
+homepage: https://adguard.com/
+description: "System-wide ad and tracker blocker for browsers and apps, with parental controls."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://static.adguard.com/mac/adguard-release-appcast.xml"
+  blocking:
+    - com.adguard.mac.adguard
+  self_updates: true
+  pkg: AdGuard.pkg
+uninstall:
+  quit:
+    - com.adguard.mac.adguard
+  remove:
+    - /Applications/Adguard.app
+    - /Library/Application Support/AdGuard Software/com.adguard.mac.adguard
+    - /Library/Application Support/com.adguard.Adguard
+    - /Library/com.adguard.mac.adguard.pac
+  launchd:
+    - com.adguard.mac.adguard.helper
+    - com.adguard.mac.adguard.pac
+    - com.adguard.mac.adguard.tun-helper
+    - com.adguard.mac.adguard.xpcgate2
+  pkgutil:
+    - com.adguard.mac.adguard-pkg
+  remove_user_data:
+    - ~/Library/Application Support/Adguard
+    - ~/Library/Cookies/com.adguard.Adguard.binarycookies
+    - ~/Library/Logs/Adguard
+    - ~/Library/Saved Application State/com.adguard.mac.adguard.savedState
+aliases: []
+sources:
+  homebrew: adguard
