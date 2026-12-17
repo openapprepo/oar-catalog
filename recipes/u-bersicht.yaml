@@ -1,0 +1,28 @@
+id: u-bersicht
+name: Übersicht
+vendor: Felix Hageloh
+bundle_id: tracesOf.Uebersicht
+team_id: S3P44NRLCW
+homepage: https://tracesof.net/uebersicht/
+description: "Puts widgets on the desktop that are written in HTML and JavaScript and show the output of shell commands."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://raw.githubusercontent.com/felixhageloh/uebersicht/gh-pages/updates.xml.rss"
+  blocking:
+    - tracesOf.Uebersicht
+  app: Übersicht.app
+uninstall:
+  quit:
+    - tracesOf.Uebersicht
+  remove:
+    - /Applications/Übersicht.app
+  remove_user_data:
+    - ~/Library/Caches/tracesOf.Uebersicht
+    - ~/Library/HTTPStorages/tracesOf.Uebersicht
+    - ~/Library/Preferences/tracesOf.Uebersicht.plist
+    - ~/Library/Saved Application State/tracesOf.Uebersicht.savedState
+aliases: []
+sources: {}

@@ -1,0 +1,33 @@
+id: osaurus
+name: Osaurus
+vendor: Terence Pae
+bundle_id: com.dinoki.osaurus
+team_id: 4W8QF9VR2F
+homepage: https://osaurus.ai/
+description: "Runs local language models on Apple silicon with MLX and serves them through an OpenAI-compatible API from the menu bar."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: osaurus-ai/osaurus
+    asset: Osaurus-*.dmg
+  blocking:
+    - com.dinoki.osaurus
+  app: Osaurus.app
+uninstall:
+  quit:
+    - com.dinoki.osaurus
+  remove:
+    - /Applications/Osaurus.app
+  remove_user_data:
+    - ~/Library/Application Support/com.dinoki.osaurus
+    - ~/Library/Application Support/Osaurus
+    - ~/Library/Caches/com.dinoki.osaurus
+    - ~/Library/HTTPStorages/com.dinoki.osaurus
+    - ~/Library/Logs/Osaurus
+    - ~/Library/Preferences/com.dinoki.osaurus.plist
+    - ~/Library/Saved Application State/com.dinoki.osaurus.savedState
+aliases: []
+sources:
+  homebrew: osaurus

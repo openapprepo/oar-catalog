@@ -1,0 +1,35 @@
+id: bbedit
+name: BBEdit
+vendor: Bare Bones Software, Inc.
+bundle_id: com.barebones.bbedit
+team_id: W52GZAXT98
+homepage: https://www.barebones.com/products/bbedit/
+description: "Bare Bones Software's text and code editor, with powerful search and replace, multi-file search, clippings and syntax colouring."
+category: development
+install:
+  format: dmg
+  download: https://s3.amazonaws.com/BBSW-download/BBEdit_*.dmg
+  version_from:
+    type: page
+    url: "https://versioncheck.barebones.com/BBEdit.xml"
+    version: "BBEdit_*.dmg"
+  blocking:
+    - com.barebones.bbedit
+  self_updates: true
+  app: BBEdit.app
+uninstall:
+  quit:
+    - com.barebones.bbedit
+  remove:
+    - /Applications/BBEdit.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.barebones.bbedit
+    - ~/Library/Application Support/BBEdit
+    - ~/Library/BBEdit
+    - ~/Library/Caches/com.barebones.bbedit
+    - ~/Library/Containers/com.barebones.bbedit
+    - ~/Library/Preferences/com.barebones.bbedit.plist
+aliases: []
+sources:
+  installomator: bbedit
+  homebrew: bbedit
