@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask freelens. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: freelens
+name: Freelens
+vendor: ROBERTO BANDINI
+bundle_id: app.freelens.Freelens
+team_id: TFR6NT55MB
+homepage: https://freelens.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: freelensapp/freelens
+    asset: Freelens-*-macos-arm64.dmg
+  blocking:
+    - app.freelens.Freelens
+  app: Freelens.app
+uninstall:
+  quit:
+    - app.freelens.Freelens
+  remove:
+    - /Applications/Freelens.app
+  remove_user_data:
+    - ~/Library/Application Support/Freelens
+    - ~/Library/Logs/Freelens
+    - ~/Library/Preferences/app.freelens.Freelens.plist
+aliases: []
+sources:
+  homebrew: freelens
