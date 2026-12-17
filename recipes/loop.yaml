@@ -1,0 +1,32 @@
+id: loop
+name: Loop
+vendor: Kai Azim
+bundle_id: com.MrKai77.Loop
+team_id: 5F967GYF84
+homepage: https://github.com/MrKai77/Loop
+description: Window manager that moves and resizes windows to halves, thirds and other positions with a radial menu or keyboard shortcuts.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: MrKai77/Loop
+    asset: Loop.zip
+  blocking:
+    - com.MrKai77.Loop
+  self_updates: true
+  app: Loop.app
+uninstall:
+  quit:
+    - com.MrKai77.Loop
+  remove:
+    - /Applications/Loop.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.MrKai77.Loop
+    - ~/Library/Application Support/Loop
+    - ~/Library/Caches/com.MrKai77.Loop
+    - ~/Library/HTTPStorages/com.MrKai77.Loop
+    - ~/Library/Preferences/com.MrKai77.Loop.plist
+aliases: []
+sources:
+  homebrew: loop
