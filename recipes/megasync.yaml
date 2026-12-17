@@ -1,0 +1,36 @@
+id: megasync
+name: MEGAsync
+vendor: Mega Limited
+bundle_id: mega.mac
+team_id: T9RH74Y7L9
+homepage: https://mega.nz/sync
+description: "MEGA's desktop app that syncs folders between the Mac and MEGA's end-to-end encrypted cloud storage."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - mega.mac
+  self_updates: true
+  app: MEGAsync.app
+  download: https://mega.nz/MEGAsyncSetupArm64.dmg
+uninstall:
+  quit:
+    - mega.mac
+  remove:
+    - /Applications/MEGAsync.app
+  launchd:
+    - mega.mac.megaupdater
+  remove_user_data:
+    - ~/Library/Application Scripts/mega.mac.MEGAShellExtFinder
+    - ~/Library/Application Scripts/T9RH74Y7L9.mega.mac
+    - ~/Library/Caches/mega.mac
+    - ~/Library/Containers/mega.mac.MEGAShellExtFinder
+    - ~/Library/Group Containers/T9RH74Y7L9.mega.mac
+    - ~/Library/HTTPStorages/mega.mac
+    - ~/Library/LaunchAgents/mega.mac.megaupdater.plist
+    - ~/Library/Preferences/mega.mac.plist
+aliases: []
+sources:
+  homebrew: megasync

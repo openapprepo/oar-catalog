@@ -1,0 +1,55 @@
+{
+  "id": "herd",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.4.0",
+    "at": "2026-12-17T04:52:07Z",
+    "source_sha256": "7d77756497f329a814245dc6731b9868750b4806d1fadb7b23131745f6962e93",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "de.beyondco.herd",
+    "team_id": "8Z259RPWAC",
+    "designated_requirement": "anchor apple generic and identifier \"de.beyondco.herd\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8Z259RPWAC\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/de.beyondco.herd.helper",
+      "identifier_type": "path",
+      "identifier": "de.beyondco.herd.helper",
+      "team_id": "8Z259RPWAC",
+      "designated_requirement": "anchor apple generic and identifier \"de.beyondco.herd.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8Z259RPWAC\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "de.beyondco.herd-LaunchAtLoginHelper",
+      "team_id": "8Z259RPWAC",
+      "designated_requirement": "anchor apple generic and identifier \"de.beyondco.herd-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8Z259RPWAC\")"
+    }
+  ],
+  "declared_privacy": [
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "de.beyondco.herd-LaunchAtLoginHelper",
+      "bundle_id": "de.beyondco.herd-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "8Z259RPWAC"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "de.beyondco.herd.helper"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

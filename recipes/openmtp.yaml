@@ -1,0 +1,29 @@
+id: openmtp
+name: OpenMTP
+vendor: Ganesh Rathinavel
+bundle_id: io.ganeshrvel.openmtp
+team_id: 6UR4H85SA2
+homepage: https://openmtp.ganeshrvel.com/
+description: "File manager for transferring files between a Mac and Android phones over MTP."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ganeshrvel/openmtp
+    asset: openmtp-*-mac-arm64.zip
+  blocking:
+    - io.ganeshrvel.openmtp
+  app: OpenMTP.app
+uninstall:
+  quit:
+    - io.ganeshrvel.openmtp
+  remove:
+    - /Applications/OpenMTP.app
+  remove_user_data:
+    - ~/Library/Application Support/io.ganeshrvel.openmtp
+    - ~/Library/Application Support/OpenMTP
+    - ~/Library/Preferences/io.ganeshrvel.openmtp.plist
+aliases: []
+sources:
+  homebrew: openmtp

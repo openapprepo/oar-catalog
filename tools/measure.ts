@@ -145,7 +145,8 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
   }
   if (dirSize > 64 * 1024 * 1024) throw new Error("zip: central directory larger than 64 MB");
   const dir = await read(dirAt, dirAt + dirSize - 1);
-  const want = r.install.app ? `${r.install.app}/Contents/Info.plist` : undefined;
+  const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer says the version.
+  const want = inner ? `${inner}/Contents/Info.plist` : undefined;
   for (let p = 0; p + 46 <= dir.length && dir.readUInt32LE(p) === 0x02014b50; ) {
     const method = dir.readUInt16LE(p + 10);
     let csize = dir.readUInt32LE(p + 20);
@@ -300,7 +301,7 @@ async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Pr
     const bytes = run7z(["e", "-so", file, pkg], 4 * 1024 * 1024 * 1024);
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
   }
-  const plist = pickInfoPlist(paths, r.install.app);
+  const plist = pickInfoPlist(paths, r.install.installer?.app ?? r.install.app);
   if (plist) return run7z(["e", "-so", file, plist], 8 * 1024 * 1024);
   // No app at this level: open the largest partition image inside, once.
   const part = paths.filter((p) => /\.(apfs|hfs|hfsx|img)$/i.test(p) && !p.includes("/"))[0];

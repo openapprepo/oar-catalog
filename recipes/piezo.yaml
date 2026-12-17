@@ -1,0 +1,30 @@
+id: piezo
+name: Piezo
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.Piezo
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/piezo/
+description: "Records audio from any app or microphone, for saving podcasts, calls and streams."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.Piezo
+  self_updates: true
+  app: Piezo.app
+  download: https://cdn.rogueamoeba.com/piezo/download/Piezo.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.Piezo
+  remove:
+    - /Applications/Piezo.app
+  remove_user_data:
+    - ~/Library/Caches/com.rogueamoeba.Piezo
+    - ~/Library/HTTPStorages/com.rogueamoeba.Piezo
+    - ~/Library/Preferences/com.rogueamoeba.Piezo.plist
+    - ~/Library/WebKit/com.rogueamoeba.Piezo
+aliases: []
+sources:
+  homebrew: piezo

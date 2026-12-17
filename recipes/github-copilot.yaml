@@ -1,0 +1,33 @@
+id: github-copilot
+name: GitHub Copilot
+vendor: GitHub
+bundle_id: com.github.githubapp
+team_id: VEKTX9H2N7
+homepage: https://github.com/github/app
+description: "GitHub's desktop app for working with the Copilot coding agent on repositories and pull requests."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: github/app
+    asset: GitHub-Copilot-darwin-arm64.dmg
+  blocking:
+    - com.github.githubapp
+  self_updates: true
+  app: GitHub Copilot.app
+uninstall:
+  quit:
+    - com.github.githubapp
+  remove:
+    - /Applications/GitHub Copilot.app
+  remove_user_data:
+    - ~/Library/Application Support/com.github.githubapp
+    - ~/Library/Caches/com.github.githubapp
+    - ~/Library/Caches/copilot
+    - ~/Library/Caches/github-copilot-sdk
+    - ~/Library/Preferences/com.github.githubapp.plist
+    - ~/Library/WebKit/com.github.githubapp
+aliases: []
+sources:
+  homebrew: github-copilot-app

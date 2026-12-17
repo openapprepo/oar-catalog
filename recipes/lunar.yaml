@@ -1,0 +1,32 @@
+id: lunar
+name: Lunar
+vendor: THE LOW-TECH GUYS SRL
+bundle_id: fyi.lunar.Lunar
+team_id: RDDXV84A73
+homepage: https://lunar.fyi/
+description: "Controls the brightness, contrast and volume of external monitors, with automatic adjustment to ambient light."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://files.lunar.fyi/appcast2.xml
+  blocking:
+    - fyi.lunar.Lunar
+  self_updates: true
+  app: Lunar.app
+uninstall:
+  quit:
+    - fyi.lunar.Lunar
+  remove:
+    - /Applications/Lunar.app
+  remove_user_data:
+    - ~/Library/Application Support/fyi.lunar.Lunar
+    - ~/Library/Application Support/Lunar
+    - ~/Library/Caches/fyi.lunar.Lunar
+    - ~/Library/Caches/Lunar
+    - ~/Library/Caches/LunarProductIcon.png
+    - ~/Library/Preferences/fyi.lunar.Lunar.plist
+aliases: []
+sources:
+  homebrew: lunar

@@ -1,0 +1,31 @@
+id: unsloth
+name: Unsloth
+vendor: Unsloth AI Inc.
+bundle_id: ai.unsloth.studio
+team_id: 4RAD85856P
+homepage: https://unsloth.ai/
+description: "Desktop app for running and fine-tuning open AI models locally."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: unslothai/unsloth
+    asset: Unsloth-Desktop-MacOS.dmg
+  blocking:
+    - ai.unsloth.studio
+  self_updates: true
+  app: Unsloth.app
+uninstall:
+  quit:
+    - ai.unsloth.studio
+  remove:
+    - /Applications/Unsloth.app
+  remove_user_data:
+    - ~/Library/Application Support/ai.unsloth.studio
+    - ~/Library/Caches/ai.unsloth.studio
+    - ~/Library/LaunchAgents/unsloth-studio.plist
+    - ~/Library/WebKit/ai.unsloth.studio
+aliases: []
+sources:
+  homebrew: unsloth

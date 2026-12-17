@@ -1,0 +1,30 @@
+id: cherry-audio-sync
+name: Cherry Audio Sync
+vendor: Cherry Audio LLC
+bundle_id: com.CherryAudio.CherryAudioSync
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/products/sync
+description: "Cherry Audio's manager app that installs, uninstalls and updates the instruments, effects and preset packs in a Cherry Audio account."
+category: media
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/sync-macos-installer?file=Cherry-Audio-Sync-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.CherryAudio.CherryAudioSync
+uninstall:
+  quit:
+    - com.CherryAudio.CherryAudioSync
+  remove:
+    - /Applications/Cherry Audio Sync.app
+  pkgutil:
+    - com.cherryaudio.pkg.SyncPackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.CherryAudio.CherryAudioSync
+    - ~/Library/HTTPStorages/com.CherryAudio.CherryAudioSync
+    - ~/Library/Preferences/com.CherryAudio.CherryAudioSync.plist
+    - ~/Library/Saved Application State/com.CherryAudio.CherryAudioSync.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosync

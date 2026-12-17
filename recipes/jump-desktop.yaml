@@ -1,0 +1,32 @@
+id: jump-desktop
+name: Jump Desktop
+vendor: PhaseFive Systems
+bundle_id: com.p5sys.jump.mac.viewer.web
+team_id: 2HCKV38EEC
+homepage: https://jumpdesktop.com/#jdmac
+description: "Remote desktop client for connecting to Mac and Windows computers over RDP or its own Fluid protocol."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://mirror.jumpdesktop.com/downloads/viewer/viewer-mac-prod-relmgr.xml
+  blocking:
+    - com.p5sys.jump.mac.viewer.web
+  app: Jump Desktop.app
+uninstall:
+  quit:
+    - com.p5sys.jump.mac.viewer.web
+  remove:
+    - /Applications/Jump Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/Jump Desktop
+    - ~/Library/Caches/com.p5sys.jump.mac.viewer.web
+    - ~/Library/Cookies/com.p5sys.jump.mac.viewer.web.binarycookies
+    - ~/Library/HTTPStorages/com.p5sys.jump.mac.viewer.web
+    - ~/Library/Logs/Jump Desktop
+    - ~/Library/Preferences/com.p5sys.jump.mac.viewer.web.plist
+aliases: []
+sources:
+  installomator: jumpdesktop
+  homebrew: jump-desktop
