@@ -9,13 +9,12 @@ category: development
 install:
   format: dmg
   version_from:
-    type: electron
-    feed: "https://api.k8slens.dev/binaries/latest-mac.yml"
-    asset: "Lens-*-arm64.dmg"
+    type: redirect
   blocking:
     - com.electron.kontena-lens
   self_updates: true
   app: Lens.app
+  download: https://api.k8slens.dev/binaries/latest-arm64.dmg
 uninstall:
   quit:
     - com.electron.kontena-lens
