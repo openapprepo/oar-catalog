@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask live-home-3d. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://www.belightsoft.com/download/updates/appcast_lh3d.xml is not on the site of the download or the homepage; check who runs it before using it
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: live-home-3d
+name: Live Home 3D
+vendor: Belight Software, ltd
+bundle_id: com.belightsoft.LiveHome3D
+team_id: 7TJZ7EZWM6
+homepage: https://www.livehome3d.com/mac/live-home-3d
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.belightsoft.LiveHome3D
+  app: Live Home 3D.app
+  download: https://belightsoft.s3.amazonaws.com/updates/LiveHome3D.zip
+uninstall:
+  quit:
+    - com.belightsoft.LiveHome3D
+  remove:
+    - /Applications/Live Home 3D.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.belightsoft.LiveHome3D.ThumbnailProvider
+    - ~/Library/Application Support/Live Home 3D
+    - ~/Library/Caches/com.belightsoft.LiveHome3D
+    - ~/Library/Containers/com.belightsoft.LiveHome3D.ThumbnailProvider
+    - ~/Library/HTTPStorages/com.belightsoft.LiveHome3D
+    - ~/Library/Preferences/com.belightsoft.LiveHome3D.plist
+    - ~/Library/Saved Application State/com.belightsoft.LiveHome3D.savedState
+    - ~/Library/WebKit/com.belightsoft.LiveHome3D
+aliases: []
+sources:
+  homebrew: live-home-3d
