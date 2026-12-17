@@ -1,0 +1,29 @@
+id: webex
+name: Webex
+vendor: Cisco
+bundle_id: Cisco-Systems.Spark
+team_id: DE8Y96K9QP
+homepage: https://www.webex.com/
+description: "Cisco's app for video meetings, calling and team messaging."
+category: communication
+install:
+  format: dmg
+  download: https://binaries.webex.com/webex-macos-apple-silicon/Webex.dmg
+  version_from:
+    type: extract
+  blocking:
+    - Cisco-Systems.Spark
+  app: Webex.app
+uninstall:
+  quit:
+    - Cisco-Systems.Spark
+  remove:
+    - /Applications/Webex.app
+  remove_user_data:
+    - ~/Library/Caches/Cisco-Systems.Spark
+    - ~/Library/HTTPStorages/Cisco-Systems.Spark
+    - ~/Library/Preferences/Cisco-Systems.Spark.plist
+    - ~/Library/Saved Application State/Cisco-Systems.Spark.savedState
+aliases: []
+sources:
+  installomator: webex

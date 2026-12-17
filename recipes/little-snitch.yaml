@@ -1,0 +1,43 @@
+id: little-snitch
+name: Little Snitch
+vendor: Objective Development Software GmbH
+bundle_id: at.obdev.littlesnitch
+team_id: MLZF7K7B5R
+homepage: https://www.obdev.at/products/littlesnitch/index.html
+description: "Network monitor and firewall that shows which apps connect to the internet and lets you allow or block each connection."
+category: security
+install:
+  format: dmg
+  download: https://www.obdev.at/downloads/littlesnitch/LittleSnitch-*.dmg
+  version_from:
+    type: page
+    url: "https://www.obdev.at/products/littlesnitch/download.html"
+  blocking:
+    - at.obdev.littlesnitch
+  self_updates: true
+  app: Little Snitch.app
+uninstall:
+  quit:
+    - at.obdev.littlesnitch
+  remove:
+    - /Applications/Little Snitch.app
+  remove_user_data:
+    - ~/Library/Application Support/Little Snitch
+    - ~/Library/Caches/at.obdev.LittleSnitchAgent
+    - ~/Library/Caches/at.obdev.LittleSnitchConfiguration
+    - ~/Library/Caches/at.obdev.LittleSnitchHelper
+    - ~/Library/Caches/at.obdev.LittleSnitchSoftwareUpdate
+    - ~/Library/Logs/Little Snitch Agent.log
+    - ~/Library/Logs/Little Snitch Helper.log
+    - ~/Library/Logs/Little Snitch Installer.log
+    - ~/Library/Logs/Little Snitch Network Monitor.log
+    - ~/Library/Preferences/at.obdev.LittleSnitchAgent.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchConfiguration.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchInstaller.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchNetworkMonitor.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchSoftwareUpdate.plist
+    - ~/Library/Saved Application State/at.obdev.LittleSnitchInstaller.savedState
+    - ~/Library/WebKit/at.obdev.LittleSnitchConfiguration
+aliases: []
+sources:
+  homebrew: little-snitch

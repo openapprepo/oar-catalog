@@ -1,0 +1,31 @@
+id: bitwig-studio
+name: Bitwig Studio
+vendor: Bitwig GmbH
+bundle_id: com.bitwig.studio
+team_id: 2B6K987585
+homepage: https://www.bitwig.com/
+description: "Music production software for producing, performing and sound design, with a modular sound engine."
+category: media
+install:
+  format: dmg
+  download: https://www.bitwig.com/dl/Bitwig%20Studio/*/installer_mac/
+  version_from:
+    type: page
+    url: "https://www.bitwig.com/download/"
+  blocking:
+    - com.bitwig.studio
+  app: Bitwig Studio.app
+uninstall:
+  quit:
+    - com.bitwig.studio
+  remove:
+    - /Applications/Bitwig Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/Bitwig
+    - ~/Library/Caches/Bitwig
+    - ~/Library/Logs/Bitwig
+    - ~/Library/Preferences/com.bitwig.studio.plist
+aliases: []
+sources:
+  installomator: bitwigstudio
+  homebrew: bitwig-studio

@@ -94,9 +94,22 @@ const both = (cmd: string, args: string[]) => {
   }
 };
 
-/** "a.b.example.com" -> "example.com"; good enough to compare a download host with the homepage. */
+/** Suffixes under which unrelated owners each get their own name: on these the site is one label longer. */
+const SHARED_SUFFIXES = new Set([
+  "github.io", "gitlab.io", "codeberg.page", "pages.dev", "workers.dev", "netlify.app", "vercel.app", "web.app",
+  "firebaseapp.com", "appspot.com", "herokuapp.com", "azurewebsites.net", "blob.core.windows.net", "s3.amazonaws.com",
+  "cloudfront.net", "sourceforge.io", "readthedocs.io", "itch.io", "notion.site", "framer.website",
+  "co.uk", "org.uk", "ac.uk", "com.au", "net.au", "org.au", "co.nz", "co.jp", "ne.jp", "co.kr", "com.br", "com.cn", "com.tw",
+]);
+
+/** "a.b.example.com" -> "example.com", "user.github.io" -> "user.github.io"; to compare a download host with the
+ * homepage. Hosts under a shared suffix keep the owner's own label, so two projects on github.io are not one site. */
 export function siteOf(host: string): string {
-  return host.toLowerCase().split(".").slice(-2).join(".");
+  const labels = host.toLowerCase().replace(/\.$/, "").split(".");
+  for (const n of [3, 2]) {
+    if (labels.length > n && SHARED_SUFFIXES.has(labels.slice(-n).join("."))) return labels.slice(-(n + 1)).join(".");
+  }
+  return labels.slice(-2).join(".");
 }
 
 /** Value at a path like "releases[0].updateTo.url". */

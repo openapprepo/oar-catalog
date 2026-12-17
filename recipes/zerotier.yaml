@@ -1,0 +1,31 @@
+id: zerotier
+name: ZeroTier
+vendor: ZeroTier, Inc
+bundle_id: com.zerotier.ZeroTier-UI
+team_id: 8ZD9JUCZ4V
+homepage: https://www.zerotier.com/
+description: "Virtual network client that joins devices into one private network over the internet."
+category: utilities
+install:
+  format: pkg
+  download: https://download.zerotier.com/dist/ZeroTier%20One.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.zerotier.ZeroTier-UI
+uninstall:
+  quit:
+    - com.zerotier.ZeroTier-UI
+  remove:
+    - /Applications/ZeroTier.app
+  launchd:
+    - com.zerotier.one
+  pkgutil:
+    - com.zerotier.pkg.ZeroTierOne
+  remove_user_data:
+    - ~/Library/Caches/com.zerotier.ZeroTier-UI
+    - ~/Library/HTTPStorages/com.zerotier.ZeroTier-UI
+    - ~/Library/Preferences/com.zerotier.ZeroTier-UI.plist
+    - ~/Library/Saved Application State/com.zerotier.ZeroTier-UI.savedState
+aliases: []
+sources: {}

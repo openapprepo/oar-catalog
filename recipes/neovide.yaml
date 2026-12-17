@@ -1,0 +1,28 @@
+id: neovide
+name: Neovide
+vendor: ALEXSANDE FALCUCCI DOS SANTOS
+bundle_id: com.neovide.neovide
+team_id: X8CNW77992
+homepage: https://github.com/neovide/neovide
+description: "Graphical interface for the Neovim text editor with smooth scrolling and an animated cursor."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: neovide/neovide
+    asset: Neovide-aarch64-apple-darwin.dmg
+  blocking:
+    - com.neovide.neovide
+  app: Neovide.app
+uninstall:
+  quit:
+    - com.neovide.neovide
+  remove:
+    - /Applications/Neovide.app
+  remove_user_data:
+    - ~/Library/Application Support/neovide
+    - ~/Library/Saved Application State/com.neovide.neovide.savedState
+aliases: []
+sources:
+  homebrew: neovide-app

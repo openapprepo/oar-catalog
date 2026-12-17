@@ -1,0 +1,30 @@
+id: freecad
+name: FreeCAD
+vendor: The FreeCAD project association
+bundle_id: org.freecad.FreeCAD
+team_id: 289DJRF23X
+homepage: https://www.freecad.org/
+description: "Open-source parametric 3D modeller for designing real-life objects, from mechanical parts to buildings."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: FreeCAD/FreeCAD
+    asset: FreeCAD_*-macOS15-arm64.dmg
+  blocking:
+    - org.freecad.FreeCAD
+  app: FreeCAD.app
+uninstall:
+  quit:
+    - org.freecad.FreeCAD
+  remove:
+    - /Applications/FreeCAD.app
+  remove_user_data:
+    - ~/Library/Application Support/FreeCAD
+    - ~/Library/Caches/FreeCAD
+    - ~/Library/Preferences/com.freecad.FreeCAD.plist
+    - ~/Library/Preferences/FreeCAD
+aliases: []
+sources:
+  homebrew: freecad

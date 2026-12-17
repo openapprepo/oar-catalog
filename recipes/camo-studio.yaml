@@ -1,0 +1,41 @@
+id: camo-studio
+name: Camo Studio
+vendor: Reincubate Ltd
+bundle_id: com.reincubate.macos.cam
+team_id: Q248YREB53
+homepage: https://reincubate.com/camo/
+description: "Uses an iPhone or other camera as a high-quality webcam on the Mac, with lighting and framing controls."
+category: media
+install:
+  format: zip
+  download: https://reincubate.com/res/labs/camo/camo-macos-latest.zip
+  version_from:
+    type: sparkle
+    feed: "https://uds.reincubate.com/release-notes/camo/?format=sparkle"
+  blocking:
+    - com.reincubate.macos.cam
+  self_updates: true
+  app: Camo Studio.app
+uninstall:
+  quit:
+    - com.reincubate.macos.cam
+  remove:
+    - /Applications/Camo Studio.app
+    - /Library/Application Support/Reincubate/Camo
+    - /Library/Audio/Plug-Ins/HAL/ReincubateCamoAudio.driver
+    - /Library/CoreMediaIO/Plug-Ins/DAL/ReincubateCamoDAL.plugin
+    - /Library/LaunchDaemons/com.reincubate.macos.cam.PrivilegedHelper.plist
+    - /Library/PrivilegedHelperTools/com.reincubate.macos.cam.PrivilegedHelper
+  remove_user_data:
+    - ~/Library/Application Support/CrashReporter/Camo Studio
+    - ~/Library/Application Support/Reincubate/Camo
+    - ~/Library/Caches/com.reincubate.macos.cam
+    - ~/Library/Caches/SentryCrash/Camo Studio
+    - ~/Library/HTTPStorages/com.reincubate.macos.cam
+    - ~/Library/Logs/Camo Studio
+    - ~/Library/Preferences/com.reincubate.macos.cam.plist
+    - ~/Library/WebKit/com.reincubate.macos.cam
+aliases: []
+sources:
+  installomator: camostudio
+  homebrew: camo-studio

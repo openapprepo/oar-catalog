@@ -1,0 +1,34 @@
+id: openwhispr
+name: OpenWhispr
+vendor: Gizmo Labs Inc.
+bundle_id: com.gizmolabs.openwhispr
+team_id: T832773L2J
+homepage: https://github.com/OpenWhispr/openwhispr
+description: "Voice dictation app that turns speech into text with local or cloud speech models."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: OpenWhispr/openwhispr
+    asset: OpenWhispr-*-arm64.dmg
+  blocking:
+    - com.gizmolabs.openwhispr
+  self_updates: true
+  app: OpenWhispr.app
+uninstall:
+  quit:
+    - com.gizmolabs.openwhispr
+  remove:
+    - /Applications/OpenWhispr.app
+  remove_user_data:
+    - ~/Library/Application Support/open-whispr
+    - ~/Library/Caches/com.gizmolabs.openwhispr
+    - ~/Library/Caches/com.gizmolabs.openwhispr.ShipIt
+    - ~/Library/Caches/open-whispr-updater
+    - ~/Library/HTTPStorages/com.gizmolabs.openwhispr
+    - ~/Library/Preferences/com.gizmolabs.openwhispr.plist
+    - ~/Library/Saved Application State/com.gizmolabs.openwhispr.savedState
+aliases: []
+sources:
+  homebrew: openwhispr
