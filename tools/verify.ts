@@ -120,7 +120,7 @@ export function siteOf(host: string): string {
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
   for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?$/.exec(part);
+    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
     if (!m || cur === null || typeof cur !== "object") return undefined;
     cur = (cur as Record<string, unknown>)[m[1]!];
     if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;

@@ -151,7 +151,7 @@ Seven ways, and no other, each a mapping with a `type`. All but `extract` and `p
 | `extract` | none | `versions.json` | `install.download` |
 | `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`), optional `folder` (when `url` lists one folder per release: the folder's name with one `*` and a trailing `/`, such as `Blender*/`, optionally followed by up to three literal folders below it, each with a trailing `/`, such as `release-*/macos-arm64/`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
 
-A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. It is not JSONPath and has no wildcards. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
+A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. A field name starts with a letter or `_` and then holds letters, digits, `_` and `-` (`build-version`); other field names cannot be reached. It is not JSONPath and has no wildcards. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
 
 ### `uninstall`
 
