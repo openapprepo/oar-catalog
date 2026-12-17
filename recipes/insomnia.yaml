@@ -1,0 +1,37 @@
+id: insomnia
+name: Insomnia
+vendor: Kong Inc.
+bundle_id: com.insomnia.app
+team_id: FX44YY62GV
+homepage: https://insomnia.rest/
+description: API client from Kong for designing, sending and testing REST, GraphQL, gRPC and WebSocket requests.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Kong/insomnia
+    asset: "Insomnia.Core-*.dmg"
+    tag_prefix: core@
+  blocking:
+    - com.insomnia.app
+  self_updates: true
+  app: Insomnia.app
+uninstall:
+  quit:
+    - com.insomnia.app
+  remove:
+    - /Applications/Insomnia.app
+  remove_user_data:
+    - ~/Library/Application Support/Insomnia
+    - ~/Library/Caches/com.insomnia.app
+    - ~/Library/Caches/com.insomnia.app.ShipIt
+    - ~/Library/Cookies/com.insomnia.app.binarycookies
+    - ~/Library/HTTPStorages/com.insomnia.app
+    - ~/Library/Logs/Insomnia
+    - ~/Library/Preferences/com.insomnia.app.plist
+    - ~/Library/Saved Application State/com.insomnia.app.savedState
+aliases: []
+sources:
+  installomator: insomnia
+  homebrew: insomnia
