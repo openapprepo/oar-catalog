@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask gitbutler. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - version_from: redirect, https://app.gitbutler.com/downloads/release/darwin/aarch64/dmg redirects to GitButler_0.23.5_aarch64.dmg, which names 0.23.5, the version of the downloaded app
+id: gitbutler
+name: GitButler
+vendor: GitButler Inc
+bundle_id: com.gitbutler.app
+team_id: AT87WZ3SVG
+homepage: https://gitbutler.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.gitbutler.app
+  self_updates: true
+  app: GitButler.app
+  download: https://app.gitbutler.com/downloads/release/darwin/aarch64/dmg
+uninstall:
+  quit:
+    - com.gitbutler.app
+  remove:
+    - /Applications/GitButler.app
+  remove_user_data:
+    - ~/Library/Application Support/com.gitbutler.app
+    - ~/Library/Application Support/gitbutler
+    - ~/Library/Caches/com.gitbutler.app
+    - ~/Library/Logs/com.gitbutler.app
+    - ~/Library/Preferences/com.gitbutler.app.plist
+    - ~/Library/Saved Application State/com.gitbutler.app.savedState
+    - ~/Library/WebKit/com.gitbutler.app
+aliases: []
+sources:
+  homebrew: gitbutler
