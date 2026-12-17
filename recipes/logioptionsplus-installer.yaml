@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Logitech Options+, the app is called logioptionsplus_installer
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: logioptionsplus-installer
+name: logioptionsplus_installer
+vendor: Logitech Inc.
+bundle_id: com.logi.optionsplus.installer
+team_id: QED4VVPZWA
+homepage: https://www.logitech.com/en-us/software/logi-options-plus.html
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.logi.optionsplus.installer
+  app: logioptionsplus_installer.app
+  download: https://download01.logi.com/web/ftp/pub/techsupport/optionsplus/logioptionsplus_installer.zip
+uninstall:
+  quit:
+    - com.logi.optionsplus.installer
+  remove:
+    - /Applications/logioptionsplus_installer.app
+  remove_user_data:
+    - ~/Library/Caches/com.logi.optionsplus.installer
+    - ~/Library/HTTPStorages/com.logi.optionsplus.installer
+    - ~/Library/Preferences/com.logi.optionsplus.installer.plist
+    - ~/Library/Saved Application State/com.logi.optionsplus.installer.savedState
+aliases: []
+sources: {}
