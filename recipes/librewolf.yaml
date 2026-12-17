@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask librewolf. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (162.0.1), so it is not a latest link; find the vendor's feed
+id: librewolf
+name: LibreWolf
+vendor: Calibour Limited
+bundle_id: net.librewolf.librewolf
+team_id: 2S5C46ZFKS
+homepage: https://librewolf.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - net.librewolf.librewolf
+  self_updates: true
+  app: LibreWolf.app
+uninstall:
+  quit:
+    - net.librewolf.librewolf
+  remove:
+    - /Applications/LibreWolf.app
+  remove_user_data:
+    - ~/Library/Application Support/LibreWolf
+    - ~/Library/Caches/LibreWolf Community
+    - ~/Library/Caches/LibreWolf
+    - ~/Library/Preferences/io.gitlab.librewolf-community.librewolf.plist
+    - ~/Library/Preferences/net.librewolf.librewolf.plist
+    - ~/Library/Saved Application State/io.gitlab.librewolf-community.librewolf.savedState
+aliases: []
+sources:
+  homebrew: librewolf
