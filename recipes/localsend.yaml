@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask localsend. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: localsend
+name: LocalSend
+vendor: Tien Do Nam
+bundle_id: org.localsend.localsendApp
+team_id: 3W7H4PYMCV
+homepage: https://localsend.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: localsend/localsend
+    asset: LocalSend-*.dmg
+  blocking:
+    - org.localsend.localsendApp
+  app: LocalSend.app
+uninstall:
+  quit:
+    - org.localsend.localsendApp
+  remove:
+    - /Applications/LocalSend.app
+  remove_user_data:
+    - ~/Library/Application Scripts/--AppIdentifierPrefix-localsend.shared_group
+    - ~/Library/Application Scripts/org.localsend.localsendApp
+    - ~/Library/Application Scripts/org.localsend.localsendApp.ShareExtension
+    - ~/Library/Containers/org.localsend.localsendApp
+    - ~/Library/Containers/org.localsend.localsendApp.ShareExtension
+    - ~/Library/Group Containers/--AppIdentifierPrefix-localsend.shared_group
+    - ~/Library/Preferences/org.localsend.localsendApp.plist
+    - ~/Library/Saved Application State/org.localsend.localsendApp.savedState
+aliases: []
+sources:
+  homebrew: localsend
