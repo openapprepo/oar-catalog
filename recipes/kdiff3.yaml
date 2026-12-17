@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask kdiff3. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.12), so it is not a latest link; find the vendor's feed
+id: kdiff3
+name: kdiff3
+vendor: K Desktop Environment e.V.
+bundle_id: org.kde.KDiff3
+team_id: 5433B4KXM8
+homepage: https://invent.kde.org/sdk/kdiff3
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.kde.KDiff3
+  app: kdiff3.app
+uninstall:
+  quit:
+    - org.kde.KDiff3
+  remove:
+    - /Applications/kdiff3.app
+  remove_user_data:
+    - ~/Library/Application Support/kdiff3
+    - ~/Library/Preferences/kdiff3rc
+aliases: []
+sources:
+  homebrew: kdiff3
