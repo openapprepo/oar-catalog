@@ -1,0 +1,31 @@
+id: blender
+name: Blender
+vendor: Stichting Blender Foundation
+bundle_id: org.blenderfoundation.blender
+team_id: 68UA947AUU
+homepage: https://www.blender.org/
+description: "Free, open-source 3D suite for modelling, sculpting, animation, rendering, simulation, compositing and video editing."
+category: design
+install:
+  format: dmg
+  download: https://download.blender.org/release/Blender*/blender-*-macos-arm64.dmg
+  version_from:
+    type: page
+    url: https://download.blender.org/release/
+    folder: "Blender*/"
+  blocking:
+    - org.blenderfoundation.blender
+  app: Blender.app
+uninstall:
+  quit:
+    - org.blenderfoundation.blender
+  remove:
+    - /Applications/Blender.app
+  remove_user_data:
+    - ~/Library/Application Support/Blender
+    - ~/Library/Caches/Blender
+    - ~/Library/Saved Application State/org.blenderfoundation.blender.savedState
+aliases: []
+sources:
+  installomator: blender
+  homebrew: blender

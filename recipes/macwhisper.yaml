@@ -1,0 +1,40 @@
+id: macwhisper
+name: MacWhisper
+vendor: Jordi Bruin
+bundle_id: com.goodsnooze.MacWhisper
+team_id: 8Q7TMPA46J
+homepage: https://goodsnooze.gumroad.com/l/macwhisper
+description: "Transcribes audio, video and meetings to text on the Mac itself with Whisper models, with export to subtitles and documents."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://macwhisper-site.vercel.app/appcast.xml"
+  blocking:
+    - com.goodsnooze.MacWhisper
+  self_updates: true
+  app: MacWhisper.app
+uninstall:
+  quit:
+    - com.goodsnooze.MacWhisper
+  remove:
+    - /Applications/MacWhisper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/8Q7TMPA46J.group.com.goodsnooze.macwhisper.share
+    - ~/Library/Application Scripts/com.goodsnooze.MacWhisper
+    - ~/Library/Application Scripts/com.goodsnooze.MacWhisper.ShareExtension
+    - ~/Library/Application Support/com.goodsnooze.MacWhisper
+    - ~/Library/Application Support/MacWhisper
+    - ~/Library/Caches/com.goodsnooze.MacWhisper
+    - ~/Library/Containers/com.goodsnooze.MacWhisper
+    - ~/Library/Containers/com.goodsnooze.MacWhisper.ShareExtension
+    - ~/Library/Group Containers/8Q7TMPA46J.group.com.goodsnooze.macwhisper.share
+    - ~/Library/HTTPStorages/com.goodsnooze.MacWhisper
+    - ~/Library/HTTPStorages/com.goodsnooze.MacWhisper.binarycookies
+    - ~/Library/Preferences/com.goodsnooze.MacWhisper.plist
+    - ~/Library/Saved Application State/com.goodsnooze.MacWhisper.savedState
+    - ~/Library/WebKit/com.goodsnooze.MacWhisper
+aliases: []
+sources:
+  homebrew: macwhisper
