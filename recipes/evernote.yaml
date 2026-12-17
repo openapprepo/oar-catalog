@@ -1,20 +1,16 @@
-# Draft from an app request: the download, Installomator label evernote and Homebrew cask evernote. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (10.105.4), so it is not a latest link; find the vendor's feed
 id: evernote
 name: Evernote
 vendor: Evernote Corporation
 bundle_id: com.evernote.Evernote
 team_id: Q79WDW8YH9
 homepage: https://evernote.com/
-description: REVIEW
-category: REVIEW
+description: "Note-taking app that keeps notes, web clippings, PDFs, tasks and calendars together, with search across text in images and documents."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://evernote.com/download/get.php?file=EvernoteMac
+  version_from:
+    type: extract
   blocking:
     - com.evernote.Evernote
     - com.evernote.EvernoteHelper
