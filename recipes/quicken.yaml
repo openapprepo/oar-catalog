@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask quicken. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://download.quicken.com/mac/Quicken/001/Release/031A96D9-EFE6-4520-8B6A-7F465DDAA3E4/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: quicken
+name: Quicken
+vendor: Quicken Inc.
+bundle_id: com.quicken.Quicken
+team_id: MQ5W46QNFN
+homepage: https://www.quicken.com/products/classic-premier-deluxe-mac/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.quicken.com/mac/Quicken/001/Release/031A96D9-EFE6-4520-8B6A-7F465DDAA3E4/appcast.xml
+  blocking:
+    - com.quicken.Quicken
+  self_updates: true
+  app: Quicken.app
+uninstall:
+  quit:
+    - com.quicken.Quicken
+  remove:
+    - /Applications/Quicken.app
+  remove_user_data:
+    - ~/Library/Application Support/Quicken
+    - ~/Library/Caches/com.quicken.Quicken
+    - ~/Library/HTTPStorages/com.quicken.Quicken
+    - ~/Library/Preferences/com.quicken.Quicken.plist
+aliases: []
+sources:
+  homebrew: quicken
