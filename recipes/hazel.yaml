@@ -1,21 +1,16 @@
-# Draft from an app request: the download, Installomator label hazel and Homebrew cask hazel. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://www.noodlesoft.com/Products/Hazel/appcast comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast offers https://www.noodlesoft.com//, which is not a dmg, and the requested link names version 6.1.2, so it is no latest link to pair with the appcast; settle version_from by hand
 id: hazel
 name: Hazel
 vendor: Noodlesoft, LLC
 bundle_id: com.noodlesoft.Hazel
 team_id: 86Z3GCJ4MF
 homepage: https://www.noodlesoft.com/
-description: REVIEW
-category: REVIEW
+description: "Automatically files, renames and cleans up files in watched folders based on rules you set."
+category: utilities
 install:
   format: dmg
-  version_from: REVIEW
+  version_from:
+    type: sparkle
+    feed: "https://www.noodlesoft.com/Products/Hazel/generate-appcast.php"
   blocking:
     - 86Z3GCJ4MF.com.noodlesoft.HazelHelper
   self_updates: true
