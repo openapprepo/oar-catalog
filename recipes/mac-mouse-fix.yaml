@@ -1,0 +1,37 @@
+id: mac-mouse-fix
+name: Mac Mouse Fix
+vendor: Noah Nuebling
+bundle_id: com.nuebling.mac-mouse-fix
+team_id: LM5Z78756B
+homepage: https://macmousefix.com/
+description: "Makes third-party mice work better on the Mac: smooth scrolling, remappable buttons and gestures for Mission Control and Spaces."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: noah-nuebling/mac-mouse-fix
+    asset: MacMouseFixApp.zip
+  blocking:
+    - com.nuebling.mac-mouse-fix
+  self_updates: true
+  app: Mac Mouse Fix.app
+uninstall:
+  quit:
+    - com.nuebling.mac-mouse-fix
+  remove:
+    - /Applications/Mac Mouse Fix.app
+  remove_user_data:
+    - ~/Library/Application Support/com.nuebling.mac-mouse-fix
+    - ~/Library/Caches/com.nuebling.mac-mouse-fix
+    - ~/Library/Caches/com.nuebling.mac-mouse-fix.helper
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.binarycookies
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.helper
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.helper.binarycookies
+    - ~/Library/Preferences/com.nuebling.mac-mouse-fix.helper.plist
+    - ~/Library/Preferences/com.nuebling.mac-mouse-fix.plist
+    - ~/Library/WebKit/com.nuebling.mac-mouse-fix
+aliases: []
+sources:
+  homebrew: mac-mouse-fix
