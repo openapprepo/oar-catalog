@@ -1,0 +1,28 @@
+id: opensuperwhisper
+name: OpenSuperWhisper
+vendor: Kornienko Vyacheslav
+bundle_id: ru.starmel.OpenSuperWhisper
+team_id: 8LLDD7HWZK
+homepage: https://github.com/starmel/OpenSuperWhisper
+description: "Open-source dictation app that turns speech into text on the Mac itself with Whisper models, started with a hotkey."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: starmel/OpenSuperWhisper
+    asset: OpenSuperWhisper.dmg
+  blocking:
+    - ru.starmel.OpenSuperWhisper
+  app: OpenSuperWhisper.app
+uninstall:
+  quit:
+    - ru.starmel.OpenSuperWhisper
+  remove:
+    - /Applications/OpenSuperWhisper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/ru.starmel.OpenSuperWhisper
+    - ~/Library/Application Support/ru.starmel.OpenSuperWhisper
+aliases: []
+sources:
+  homebrew: opensuperwhisper

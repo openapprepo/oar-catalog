@@ -1,0 +1,51 @@
+{
+  "id": "rex",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.1",
+    "at": "2026-12-17T05:20:06Z",
+    "source_sha256": "cc238bab7283b756937d3af2b960f61fd894b4ac36c20d9b585e3a0cc0c07f05",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.superlogical.rex",
+    "team_id": "AG92C3PT77",
+    "designated_requirement": "identifier \"com.superlogical.rex\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AG92C3PT77",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Helpers/Rex Server.rex/Contents/MacOS/rex",
+      "identifier_type": "path",
+      "identifier": "com.superlogical.rex.server",
+      "team_id": "AG92C3PT77",
+      "designated_requirement": "identifier \"com.superlogical.rex.server\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AG92C3PT77"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.superlogical.rex.server.microphone",
+      "bundle_id": "com.superlogical.rex",
+      "program": "Contents/Helpers/Rex Server.rex/Contents/MacOS/rex",
+      "team_id": "AG92C3PT77"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

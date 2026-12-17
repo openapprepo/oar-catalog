@@ -56,7 +56,7 @@ jobs:
   render:
     needs: plan
     if: needs.plan.outputs.ids != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     permissions:
       contents: read

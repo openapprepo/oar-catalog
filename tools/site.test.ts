@@ -1,0 +1,115 @@
+// The catalog site: a list of every app and a page per app, made from the built files. Text from the data is escaped,
+// only https links become links, and pages work when versions.json or status.json are missing.
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+import { appPage, day, esc, haystack, homePage, httpsLink, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import type { Recipe } from "./recipe.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const recipe = (over: Partial<Recipe> = {}): Recipe => ({
+  id: "x-app", name: "X App", vendor: "X Corp", bundle_id: "com.example.x", team_id: "ABCDE12345", homepage: "https://www.example.com/",
+  description: "An app that does something useful.", category: "utilities", sources: { homebrew: "x-app" },
+  install: { format: "dmg", app: "X.app", download: "https://example.com/X.dmg", version_from: { type: "extract" } as Recipe["install"]["version_from"], blocking: ["com.example.x"], self_updates: true },
+  uninstall: { quit: ["com.example.x"], remove: ["/Applications/X.app"], remove_user_data: ["~/Library/Application Support/X"] },
+  ...over,
+});
+const mdm: MdmInfo = {
+  status: "analysed", analysed: { version: "1.0", at: "2026-12-10T08:00:00Z", method: "install" },
+  code: { identifier: "com.example.x", team_id: "ABCDE12345", designated_requirement: 'anchor apple generic and identifier "com.example.x"' },
+  helpers: [{ path: "Contents/Library/LoginItems/H.app", identifier_type: "bundleID", identifier: "com.example.x.helper", team_id: "ABCDE12345" }],
+  declared_privacy: ["Camera", "SystemPolicyDownloadsFolder"],
+  system_extensions: [{ bundle_id: "com.example.x.net", team_id: "ABCDE12345", types: ["network"] }],
+  kernel_extensions: [], background_items: [{ kind: "daemon", label: "com.example.x.daemon", found_in: "install" }], notifications: true, advice: [],
+};
+const data = (over: Partial<SiteData> = {}): SiteData => ({
+  recipes: [recipe(), recipe({ id: "b-app", name: "B App", bundle_id: "com.example.b", category: "media" })],
+  mdm: new Map([["x-app", mdm]]),
+  versions: new Map([["x-app", { version: "1.2.3", first_seen: "2026-12-15T10:31:00Z", app_signed_at: "2026-12-14T09:00:00Z", download: "https://example.com/X-1.2.3.dmg" }]]),
+  status: new Map(),
+  deprecations: new Map(),
+  at: "2026-12-17T12:00:00Z",
+  ...over,
+});
+
+test("text is escaped and only https links are links", () => {
+  assert.equal(esc(`<script>"a" & 'b'</script>`), "&lt;script&gt;&quot;a&quot; &amp; &#39;b&#39;&lt;/script&gt;");
+  assert.equal(httpsLink("https://example.com/a"), "https://example.com/a");
+  for (const bad of ["javascript:alert(1)", "http://example.com/", "https://u:p@example.com/", "data:text/html,x", "", 7, undefined]) assert.equal(httpsLink(bad), undefined, String(bad));
+  const evil = data({ recipes: [recipe({ name: `<img src=x onerror=alert(1)>`, homepage: "javascript:alert(1)" })] });
+  const html = appPage(evil.recipes[0], evil);
+  assert.ok(!html.includes("<img src=x"));
+  assert.ok(!html.includes("javascript:"));
+  assert.ok(homePage(evil).includes("&lt;img src=x onerror=alert(1)&gt;"));
+});
+
+test("dates are written in UTC", () => {
+  assert.equal(day("2026-12-17T23:59:00Z"), "17 Dec 2026");
+  assert.equal(day("2026-12-17T08:05:00Z", true), "17 Dec 2026, 08:05 UTC");
+  assert.equal(day("nonsense"), "");
+});
+
+test("the list has every app A to Z, with its version and what the search matches", () => {
+  const html = homePage(data());
+  assert.ok(html.indexOf(`href="apps/b-app/"`) < html.indexOf(`href="apps/x-app/"`));
+  assert.match(html, /data-f="sysext bg"/);
+  assert.match(html, /data-t="2026-12-15T10:31:00Z"/);
+  assert.match(html, /<span class="mono">1\.2\.3<\/span>/);
+  const hay = haystack(recipe(), mdm);
+  for (const w of ["x app", "x corp", "com.example.x", "abcde12345", "com.example.x.helper", "com.example.x.net", "com.example.x.daemon"]) assert.ok(hay.includes(w), w);
+});
+
+test("an app page shows the version, install and uninstall data and the MDM facts", () => {
+  const d = data();
+  const html = appPage(d.recipes[0], d);
+  for (const s of ["1.2.3", "15 Dec 2026, 10:31 UTC", "14 Dec 2026", "/Applications/X.app", "com.example.x.helper", "Downloads folder", "com.example.x.net", "com.example.x.daemon", `href="../../?q=ABCDE12345"`, `href="https://example.com/X-1.2.3.dmg"`, "example.com</a>"]) {
+    assert.ok(html.includes(s), s);
+  }
+});
+
+test("an app without a version, MDM facts or status still has a page", () => {
+  const d = data();
+  const html = appPage(d.recipes[1], d);
+  assert.match(html, /not read yet/);
+  assert.match(html, /Not analysed yet/);
+});
+
+test("a deprecated app says why and links its successor", () => {
+  const d = data({
+    status: new Map([["b-app", { deprecated: { since: "2026-12-17T00:00:00Z", reason: "maintainer", removed_after: "2027-03-17T00:00:00Z", successor: "x-app" } }]]),
+    deprecations: new Map([["b-app", { id: "b-app", reason: "Replaced by X App.", successor: "x-app", deprecated_by: "someone", deprecated_on: "2026-12-17" }]]),
+  });
+  const html = appPage(d.recipes[1], d);
+  assert.match(html, /Deprecated since 17 Dec 2026\./);
+  assert.match(html, /Replaced by X App\./);
+  assert.match(html, /href="\.\.\/x-app\/">X App<\/a>/);
+  assert.match(homePage(d), /data-f="deprecated"/);
+});
+
+test("writeSite writes the list, a page per app and the static files", () => {
+  const out = mkdtempSync(join(tmpdir(), "oar-site-"));
+  assert.equal(writeSite(data(), out, ROOT), 2);
+  for (const f of ["index.html", "apps/x-app/index.html", "apps/b-app/index.html", "site.css", "catalog.js", "app.js"]) assert.ok(existsSync(join(out, f)), f);
+  assert.match(readFileSync(join(out, "apps", "x-app", "index.html"), "utf8"), /<link rel="stylesheet" href="\.\.\/\.\.\/site\.css">/);
+});
+
+test("an app with a history lists its versions and MDM changes, newest first", () => {
+  const d = data({
+    history: new Map([["x-app", {
+      schema: "oar.history.v1", id: "x-app", name: "X App", state: { version: "1.2.3" },
+      entries: [
+        { kind: "mdm", at: "2026-12-16T08:00:00Z", version: "1.2.3", added: [{ type: "privacy", value: "Camera" }], removed: [{ type: "system_extension", value: "com.example.x.net (network)" }] },
+        { kind: "version", at: "2026-12-15T10:31:00Z", version: "1.2.3", previous: "1.2.2", signed_at: "2026-12-14T09:00:00Z" },
+        { kind: "version", at: "2026-12-01T10:00:00Z", version: "1.2.2" },
+      ],
+    }]]),
+  });
+  const html = appPage(d.recipes[0], d);
+  assert.ok(html.indexOf("MDM facts changed in version") < html.indexOf(`data-v="1.2.3"`));
+  assert.ok(html.indexOf(`data-v="1.2.3"`) < html.indexOf(`data-v="1.2.2"`));
+  assert.match(html, /\+<\/span> <code>Privacy: Camera<\/code>/);
+  assert.match(html, /−<\/span> <code>System extension: com\.example\.x\.net \(network\)<\/code>/);
+  assert.match(html, /href="\.\.\/\.\.\/history\/x-app\.json"/);
+});

@@ -19,8 +19,10 @@
 //
 // With --icons <dir> it renders the icon of the app with tools/icon.swift and writes <dir>/<id>-512.avif and
 // <dir>/<id>-128.avif, only for an app that passed every check, and checks both files like the build does.
+// --icons-missing <dir> does the same, but only for the recipes that do not have both icons in icons/ yet (the recipe
+// check of a pull request, which adds them to the pull request's branch).
 //
-// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--icons <dir>] [--report report.md] [--json report.json] <recipe id>...
+// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--icons <dir> | --icons-missing <dir>] [--report report.md] [--json report.json] <recipe id>...
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -34,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
@@ -63,6 +65,8 @@ export interface Result {
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
+  /** Whether the versions were checked for being comparable (versionsComparable), which happens once. */
+  versionsChecked?: boolean;
   /** With the install test: what the install really added, so a draft can take it into its uninstall data. */
   found?: InstallFound;
 }
@@ -86,13 +90,15 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
 };
 
 /** codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. */
-const both = (cmd: string, args: string[]) => {
+const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
+  const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
   try {
-    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', cmd, ...args], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
   } catch (e) {
     return String((e as { stdout?: string }).stdout ?? "");
   }
 };
+const both = (cmd: string, args: string[]) => bothAs(cmd, args);
 
 /** Suffixes under which unrelated owners each get their own name: on these the site is one label longer. */
 const SHARED_SUFFIXES = new Set([
@@ -116,7 +122,7 @@ export function siteOf(host: string): string {
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
   for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?$/.exec(part);
+    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
     if (!m || cur === null || typeof cur !== "object") return undefined;
     cur = (cur as Record<string, unknown>)[m[1]!];
     if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
@@ -413,7 +419,12 @@ export function signingTime(codesignOutput: string): string | null {
   return d.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-function appSignature(app: string): Signed {
+/**
+ * The signature facts of an app. `asRoot` runs codesign and spctl as root: an app the install test put in place as
+ * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and AppToDate's helper checks it as root too.
+ */
+function appSignature(app: string, asRoot = false): Signed {
+  const both = (cmd: string, args: string[]) => bothAs(cmd, args, { sudo: asRoot });
   const d = both("/usr/bin/codesign", ["-dv", "--verbose=2", app]);
   // The hard check is what macOS itself enforces. --strict also refuses things that do not break the seal, such as
   // Finder information on a file inside the bundle (Google Chrome has that); a strict failure is shown to a person.
@@ -581,6 +592,11 @@ export function installTarget(r: Recipe): string {
   return removed;
 }
 
+/** Whether an app is checked as root: only what the install test put in place as root ("installed", "installed app"). */
+export const checkedAsRoot = (where: string): boolean => where.startsWith("installed");
+/** Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package (see checkApp). */
+export const gatekeeperCounts = (where: string): boolean => where !== "package payload";
+
 function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   if (!existsSync(join(app, "Contents/Info.plist"))) {
     res.failures.push(`${where}: no app at ${app}`);
@@ -598,7 +614,8 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     }
     res.appVersion ??= version;
   }
-  const s = appSignature(app);
+  if (where !== "installed") versionsComparable(r, plist, res, where, version);
+  const s = appSignature(app, checkedAsRoot(where));
   // Only of a signature that holds, and of the app the version was read from.
   if (s.valid && where !== "installed") res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
@@ -607,8 +624,27 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     res.flags.push(strictFlag(where) + s.strict);
     (res.strict ??= []).push(strictSeen(s.strictFull ?? "", app, where));
   }
-  if (!s.notarized) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+  // An app inside an expanded package is not assessed on its own: Gatekeeper refuses some of them there ("the code is
+  // valid but does not seem to be an app", Engine DJ, WiFiman; #444, #440). What counts, here and on the Mac, is the
+  // package's notarisation, checked above, and the installed app's, checked after the install test.
+  if (!s.notarized && gatekeeperCounts(where)) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+  else if (!s.notarized) res.notes.push(`${where}: Gatekeeper does not assess the app inside the package (spctl: ${s.gatekeeper}); the package's notarisation counts`);
   if (s.authority) res.notes.push(`${where}: ${s.authority}`);
+}
+
+/**
+ * A reader compares the app's version (under the recipe's version_key) with the one its source names, and only versions
+ * made of numbers can be put in order (comparableVersion). An app or a source that says "0.1.936-beta" or
+ * "2026.11.261430-latest" could be installed, but never updated: a failure, once per recipe. The failure names both
+ * keys of the app, because the other one is often the way out (version_key).
+ */
+function versionsComparable(r: Recipe, plist: string, res: Result, where: string, version: string | null): void {
+  if (res.versionsChecked) return;
+  res.versionsChecked = true;
+  const key = r.version_key ?? "CFBundleShortVersionString";
+  const both = `the app says CFBundleShortVersionString ${JSON.stringify(plistValue(plist, "CFBundleShortVersionString"))}, CFBundleVersion ${JSON.stringify(plistValue(plist, "CFBundleVersion"))}`;
+  if (version && !comparableVersion(version)) res.failures.push(`${where}: the app's ${key} ${notComparable(version)} (${both})`);
+  if (res.version && !comparableVersion(res.version)) res.failures.push(`the source's version ${notComparable(res.version)} (${both})`);
 }
 
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
@@ -929,6 +965,11 @@ export function report(results: Result[], o: { install: boolean; system: string 
   return lines.join("\n") + "\n";
 }
 
+/** Whether the recipe `id` in `root` lacks one of its two icons (--icons-missing renders only those). */
+export function lacksIcons(root: string, id: string): boolean {
+  return [512, 128].some((size) => !existsSync(join(root, "icons", `${id}-${size}.avif`)));
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   let base: string | null = null;
@@ -937,6 +978,7 @@ async function main(): Promise<void> {
   let json: string | null = null;
   let mdmDir: string | null = null;
   let iconDir: string | null = null;
+  let iconsMissingOnly = false;
   const ids: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -946,6 +988,10 @@ async function main(): Promise<void> {
     else if (a === "--json") json = argv[++i] ?? null;
     else if (a === "--mdm") mdmDir = argv[++i] ?? null;
     else if (a === "--icons") iconDir = argv[++i] ?? null;
+    else if (a === "--icons-missing") {
+      iconDir = argv[++i] ?? null;
+      iconsMissingOnly = true;
+    }
     else ids.push(a);
   }
   if (ids.length === 0) {
@@ -955,7 +1001,8 @@ async function main(): Promise<void> {
   const results: Result[] = [];
   for (const id of ids) {
     console.log(`::group::${id}`);
-    const r = await verify(id, { base, install, mdm: mdmDir !== null, ...(iconDir ? { icons: iconDir } : {}) });
+    const icons = iconDir && (!iconsMissingOnly || lacksIcons(ROOT, id));
+    const r = await verify(id, { base, install, mdm: mdmDir !== null, ...(icons ? { icons: iconDir! } : {}) });
     if (mdmDir && r.mdm) {
       mkdirSync(mdmDir, { recursive: true });
       writeFileSync(join(mdmDir, `${id}.json`), JSON.stringify(r.mdm, null, 2) + "\n");

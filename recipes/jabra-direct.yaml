@@ -1,0 +1,36 @@
+id: jabra-direct
+name: Jabra Direct
+vendor: GN Audio AS
+bundle_id: com.jabra.directonline
+team_id: 55LV32M29R
+homepage: https://www.jabra.com/software-and-services/jabra-direct
+description: "Jabra's desktop app for setting up Jabra headsets and speakerphones, updating their firmware and connecting them to softphones."
+category: utilities
+install:
+  format: dmg
+  download: https://jabraxpressonlineprod.blob.core.windows.net/jdo/JabraDirectSetup.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.jabra.directonline
+  self_updates: true
+  pkg: JabraDirectSetup.pkg
+uninstall:
+  quit:
+    - com.jabra.directonline
+    - com.jabra.JabraFirmwareUpdate
+  remove:
+    - /Applications/Jabra Direct.app
+    - /Applications/Jabra Firmware Update.app
+  pkgutil:
+    - com.jabra.directonline
+    - com.jabra.JabraFirmwareUpdate
+  remove_user_data:
+    - ~/Library/Application Support/Jabra Direct
+    - ~/Library/Caches/com.jabra.directonline
+    - ~/Library/Preferences/com.jabra.directonline.plist
+    - ~/Library/Caches/com.jabra.JabraFirmwareUpdate
+    - ~/Library/Preferences/com.jabra.JabraFirmwareUpdate.plist
+aliases: []
+sources:
+  homebrew: jabra-direct

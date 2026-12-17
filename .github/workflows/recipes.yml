@@ -7,6 +7,11 @@
 # "needs review"; a point a maintainer accepted for that app before (accepted/<id>.yaml) is reported as accepted.
 # Uses pull_request (never pull_request_target). The job that runs the pull request's code and the vendor installers
 # (as root) has a read-only token; a separate job without checkout writes the comment and label.
+# A changed recipe without both icons (one written by hand) gets them here: the macOS job renders them from the app
+# that passed the check (tools/verify.ts --icons-missing), and the job icons, which runs only this repository's code
+# from the base branch, adds them to the pull request's own branch as one commit (tools/missing-icons.ts push-pr).
+# Only for a pull request from a branch of this repository; a fork's recipe gets its icons after the merge
+# (missing-icons.yml).
 name: recipes
 on:
   pull_request:
@@ -44,6 +49,18 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
+      # A recipe written by hand has no icons yet, and every test that builds the catalog would fail on that before
+      # the macOS job could render them (job icons). Here, in this job's own copy only, such a recipe gets the test
+      # fixture as a stand-in, so the format is still checked. Nothing of it is committed or reaches another job, and
+      # check.yml still builds with the real icons.
+      - name: Stand-in icons for recipes without them
+        run: |
+          for f in recipes/*.yaml; do
+            id=$(basename "$f" .yaml)
+            for s in 512 128; do
+              [ -f "icons/$id-$s.avif" ] || { cp "tools/fixtures/icon-$s.avif" "icons/$id-$s.avif"; echo "stand-in icon: icons/$id-$s.avif"; }
+            done
+          done
       - run: npm test
 
   # Which recipes, on Linux: the changed ones, or all when the check itself changed. They are split into groups of 8
@@ -56,6 +73,7 @@ jobs:
       contents: read
     outputs:
       ids: ${{ steps.pick.outputs.ids }}
+      noicons: ${{ steps.pick.outputs.noicons }}
       groups: ${{ steps.pick.outputs.groups }}
       all: ${{ steps.pick.outputs.all }}
     steps:
@@ -89,6 +107,14 @@ jobs:
           for id in $ids; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
           done
+          # The checked recipes without both icons, for the job icons. Not when the check itself changed (a sample).
+          noicons=""
+          if [ "$EVENT" = "pull_request" ] && [ "$whole" = "false" ]; then
+            for id in $ids; do
+              { [ -f "icons/$id-512.avif" ] && [ -f "icons/$id-128.avif" ]; } || noicons="$noicons $id"
+            done
+          fi
+          echo "noicons=$(echo $noicons)" >> "$GITHUB_OUTPUT"
           # shellcheck disable=SC2086
           groups=$(printf '%s\n' $ids | jq -Rn '[inputs | select(length > 0)] | [range(0; length; 8) as $i | {group: ($i / 8 + 1), ids: (.[$i:$i + 8] | join(" "))}]' -c)
           echo "ids=$(echo $ids)" >> "$GITHUB_OUTPUT"
@@ -139,7 +165,7 @@ jobs:
   verify:
     needs: plan
     if: needs.plan.outputs.ids != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     permissions:
       contents: read
@@ -161,12 +187,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
           IDS: ${{ matrix.ids }}
+          NOICONS: ${{ needs.plan.outputs.noicons }}
         run: |
           for id in $IDS; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
           done
           args=(--install --report report.md --json report.json)
           [ -n "$BASE" ] && args+=(--base "$BASE")
+          [ -n "$NOICONS" ] && args+=(--icons-missing "$RUNNER_TEMP/icons")
           # shellcheck disable=SC2086
           node tools/verify.ts "${args[@]}" $IDS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -177,6 +205,51 @@ jobs:
             report.md
             report.json
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && needs.plan.outputs.noicons != ''
+        with:
+          name: icons-${{ matrix.group }}
+          path: ${{ runner.temp }}/icons/
+          if-no-files-found: ignore
+
+  # The icons of the changed recipes that had none, onto the pull request's own branch. The only job here with write
+  # access to the code: it checks out the base branch, not the pull request, and runs nothing the pull request brought.
+  # The rendered files are data: only <id>-512.avif and <id>-128.avif of a planned recipe are taken, each through
+  # tools/icon-check.ts, and only when the branch is still at the commit that was checked.
+  icons:
+    needs: [plan, verify]
+    if: always() && github.event_name == 'pull_request' && needs.plan.outputs.noicons != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      # check.yml is started on the new commit by workflow_dispatch: a push with this token starts no pull_request run.
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: icons-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/icons
+      - name: Add the icons to the pull request's branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          IDS: ${{ needs.plan.outputs.noicons }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/icons"
+          node tools/missing-icons.ts push-pr --ids "$IDS" --dir "$RUNNER_TEMP/icons" --repo "$REPO" --branch "$BRANCH" --sha "$SHA"
 
   report:
     needs: [plan, verify]
@@ -223,6 +296,12 @@ jobs:
               starved_names="$starved_names$name"$'\n'
             fi
           done <<< "$starved"
+          # download-artifact puts a lone matching artifact straight into groups/, without its own folder: since the
+          # icons of a pull request are an artifact of their own too, a run with one group gets there.
+          if [ -f groups/report.json ] && [ ! -d groups/recipe-check-1 ]; then
+            mkdir groups/recipe-check-1
+            mv groups/report.md groups/report.json groups/recipe-check-1/ 2> /dev/null || true
+          fi
           flagged=false
           only_starved=true
           : > report.md
