@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label krita and Homebrew cask krita. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.3.5), so it is not a latest link; find the vendor's feed
+id: krita
+name: krita
+vendor: IVAN YOSSI SANTA MARIA GONZALEZ
+bundle_id: org.krita
+team_id: DL93766A3G
+homepage: https://krita.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.krita
+  app: krita.app
+uninstall:
+  quit:
+    - org.krita
+  remove:
+    - /Applications/krita.app
+  remove_user_data:
+    - ~/Library/Caches/krita
+    - ~/Library/Preferences/kritadisplayrc
+    - ~/Library/Preferences/kritarc
+    - ~/Library/Saved Application State/org.krita.savedState
+aliases: []
+sources:
+  installomator: krita
+  homebrew: krita
