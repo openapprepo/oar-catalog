@@ -1,21 +1,16 @@
-# Draft from an app request: the download, Installomator label snagit and Homebrew cask snagit. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://www.techsmith.com/redirect.asp?target=sparkleappcast&product=snagitmac&ver=2027.0.1&updateRing=standard&lang=enu&os=mac comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast could not be read (HTTP 400); settle version_from by hand
 id: snagit
 name: Snagit
 vendor: TechSmith Corporation
 bundle_id: com.TechSmith.Snagit
 team_id: 7TQL462TU8
 homepage: https://www.techsmith.com/screen-capture.html
-description: REVIEW
-category: REVIEW
+description: "TechSmith's screenshot and screen recording tool, with scrolling capture, annotations, step guides and quick sharing."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://download.techsmith.com/snagitmac/releases/Snagit.dmg
+  version_from:
+    type: extract
   blocking:
     - com.TechSmith.Snagit
   app: Snagit.app
