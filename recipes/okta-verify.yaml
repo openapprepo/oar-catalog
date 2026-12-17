@@ -10,7 +10,9 @@ install:
   format: pkg
   download: https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/download?releaseChannel=GA&packageType=PKG
   version_from:
-    type: extract
+    type: json
+    url: https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/latest?releaseChannel=GA
+    version: version
   blocking:
     - com.okta.mobile
 uninstall:
