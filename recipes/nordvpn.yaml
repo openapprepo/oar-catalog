@@ -1,0 +1,49 @@
+# Draft from an app request: the download, Installomator label nordvpn and Homebrew cask nordvpn. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://downloads.nordcdn.com/apps/macos/generic/NordVPN-OpenVPN/latest/update_pkg.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers a zip (https://downloads.nordcdn.com/apps/macos/generic/NordVPN-OpenVPN/10.17.1/NordVPN.zip) whose app could not be read (no .app in the zip); settle version_from and format by hand
+id: nordvpn
+name: NordVPN
+vendor: Nordvpn S.A.
+bundle_id: com.nordvpn.macos
+team_id: W5W395V82Y
+homepage: https://nordvpn.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.nordvpn.macos
+    - com.nordvpn.macos.NordVPNLauncher
+  self_updates: true
+uninstall:
+  quit:
+    - com.nordvpn.macos
+    - com.nordvpn.macos.NordVPNLauncher
+  remove:
+    - /Applications/NordVPN.app
+    - /Library/PrivilegedHelperTools/com.nordvpn.macos.helper
+    - /Library/PrivilegedHelperTools/com.nordvpn.macos.ovpnDnsManager
+    - /Library/PrivilegedHelperTools/ovpn
+  launchd:
+    - com.nordvpn.macos.helper
+    - com.nordvpn.NordVPN.Helper
+  pkgutil:
+    - com.nordvpn.macos
+  remove_user_data:
+    - ~/Library/Application Support/com.nordvpn.macos
+    - ~/Library/Caches/com.nordvpn.macos
+    - ~/Library/Cookies/com.nordvpn.macos.binarycookies
+    - ~/Library/HTTPStorages/com.nordvpn.macos
+    - ~/Library/Logs/NordVPN
+    - ~/Library/Preferences/com.nordvpn.macos.plist
+    - ~/Library/Preferences/group.com.nordvpn.macos.firebase.plist
+    - ~/Library/Saved Application State/com.nordvpn.macos.savedState
+aliases: []
+sources:
+  installomator: nordvpn
+  homebrew: nordvpn
