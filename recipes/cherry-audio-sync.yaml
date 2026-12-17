@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label cherryaudiosync and Homebrew cask (none). Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.cherryaudio.pkg.SyncPackage-StandAlone came from the install test; drop any that another app of the vendor shares
+id: cherry-audio-sync
+name: Cherry Audio Sync
+vendor: Cherry Audio LLC
+bundle_id: com.CherryAudio.CherryAudioSync
+team_id: A2XFV22B2X
+homepage: https://cherryaudio.com/products/sync
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  download: https://store.cherryaudio.com/downloads/sync-macos-installer?file=Cherry-Audio-Sync-Installer-macOS.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.CherryAudio.CherryAudioSync
+uninstall:
+  quit:
+    - com.CherryAudio.CherryAudioSync
+  remove:
+    - /Applications/Cherry Audio Sync.app
+  pkgutil:
+    - com.cherryaudio.pkg.SyncPackage-StandAlone
+  remove_user_data:
+    - ~/Library/Caches/com.CherryAudio.CherryAudioSync
+    - ~/Library/HTTPStorages/com.CherryAudio.CherryAudioSync
+    - ~/Library/Preferences/com.CherryAudio.CherryAudioSync.plist
+    - ~/Library/Saved Application State/com.CherryAudio.CherryAudioSync.savedState
+aliases: []
+sources:
+  installomator: cherryaudiosync
