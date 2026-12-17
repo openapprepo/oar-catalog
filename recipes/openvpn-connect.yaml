@@ -1,28 +1,19 @@
-# Draft from an app request: the download, Installomator label openvpnconnectv3 and Homebrew cask openvpn-connect. Check before merging:
-#   - name: the request says OpenVPN Connect client, the app is called OpenVPN Connect
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - install: the package's install-location is /Applications/OpenVPN Connect/tmp/OpenVPN Connect.app, two folders down; its scripts likely move the app. The draft assumes /Applications/OpenVPN Connect/OpenVPN Connect.app: check where it ends up and fix uninstall.remove
-#   - install: the app is installed into a folder, /Applications/OpenVPN Connect/OpenVPN Connect.app; check that the app alone is complete and whether the folder holds more to remove
 id: openvpn-connect
 name: OpenVPN Connect
 vendor: OpenVPN Inc.
 bundle_id: org.openvpn.client.app
 team_id: ACV7L3WCD8
 homepage: https://openvpn.net/client/
-description: REVIEW
-category: REVIEW
+description: "OpenVPN's official VPN client for connecting to OpenVPN servers, OpenVPN Access Server and CloudConnexa."
+category: security
 version_key: CFBundleVersion
 install:
   format: pkg
+  download: https://openvpn.net/downloads/openvpn-connect-v3-macos-arm64.pkg
   version_from:
-    type: extract
+    type: redirect
   blocking:
     - org.openvpn.client.app
-  download: https://packages.openvpn.net/connect/v3/OpenVPN_Connect_3_9_1(6051)_arm64_Installer_signed.pkg
 uninstall:
   quit:
     - org.openvpn.client.app
