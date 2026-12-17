@@ -1,0 +1,26 @@
+id: xnviewmp
+name: XnViewMP
+vendor: pierre gougelet
+bundle_id: com.xnview.XnView
+team_id: ULQ448ZAS2
+homepage: https://www.xnview.com/en/xnviewmp/
+description: "Image viewer, organiser and batch converter that supports more than 500 file formats."
+category: media
+install:
+  format: dmg
+  download: https://download.xnview.com/XnView_MP.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.xnview.XnView
+  app: XnViewMP.app
+uninstall:
+  quit:
+    - com.xnview.XnView
+  remove:
+    - /Applications/XnViewMP.app
+  remove_user_data:
+    - ~/Library/Saved Application State/com.xnview.XnView.savedState
+aliases: []
+sources:
+  homebrew: xnviewmp
