@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask herd. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://herdphp.com/api/versions comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: herd
+name: Herd
+vendor: Beyond Code GmbH
+bundle_id: de.beyondco.herd
+team_id: 8Z259RPWAC
+homepage: https://herd.laravel.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - Herd.app
+  self_updates: true
+  app: Herd.app
+uninstall:
+  quit:
+    - Herd.app
+  remove:
+    - /Applications/Herd.app
+    - /Library/PrivilegedHelperTools/de.beyondco.herd.helper
+  launchd:
+    - de.beyondco.herd.helper
+  remove_user_data:
+    - ~/Library/Application Support/Herd
+    - ~/Library/Caches/de.beyondco.herd
+    - ~/Library/Caches/SentryCrash/Herd
+    - ~/Library/HTTPStorages/de.beyondco.herd
+    - ~/Library/HTTPStorages/de.beyondco.herd.binarycookies
+    - ~/Library/Preferences/de.beyondco.herd.plist
+    - ~/Library/Saved Application State/de.beyondco.herd.savedState
+    - ~/Library/WebKit/de.beyondco.herd
+aliases: []
+sources:
+  homebrew: herd
