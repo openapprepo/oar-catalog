@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask typeless. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.16.0), so it is not a latest link; find the vendor's feed
+id: typeless
+name: Typeless
+vendor: Simply LLC
+bundle_id: now.typeless.desktop
+team_id: 947QKAND4W
+homepage: https://typeless.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - now.typeless.desktop
+  self_updates: true
+  app: Typeless.app
+uninstall:
+  quit:
+    - now.typeless.desktop
+  remove:
+    - /Applications/Typeless.app
+  remove_user_data:
+    - ~/Library/Application Support/now.typeless.desktop
+    - ~/Library/Application Support/typeless
+    - ~/Library/Caches/typeless
+    - ~/Library/Preferences/com.typeless.plist
+    - ~/Library/Preferences/now.typeless.desktop.plist
+    - ~/Library/Saved Application State/now.typeless.desktop.savedState
+aliases: []
+sources:
+  homebrew: typeless
