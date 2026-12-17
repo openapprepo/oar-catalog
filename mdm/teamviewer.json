@@ -2,10 +2,11 @@
   "id": "teamviewer",
   "status": "analysed",
   "analysed": {
-    "version": "15.84.7",
-    "at": "2026-12-08T03:40:11Z",
-    "source_sha256": "873bb6d46b5e80ec6ef16ecfb912d166d1b381c7b12d9b0637a2a4464c27b134",
-    "method": "install"
+    "version": "15.85.3",
+    "at": "2026-12-17T22:29:20Z",
+    "source_sha256": "1eb1e2aa15c4a93dbcf48eab2bb04f61c4f2e5f4fa8910f2e8c1bf1309521bf3",
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.teamviewer.TeamViewer",
@@ -30,6 +31,55 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: AXIsProcessTrusted",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_Accessibility",
+        "Contents/Frameworks/TVOSPermissionsViewModels.framework/Versions/A/TVOSPermissionsViewModels: AXIsProcessTrusted",
+        "Contents/Frameworks/TVOSPermissionsViewModels.framework/Versions/A/TVOSPermissionsViewModels: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightListenEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightPostEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightPostEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_ScreenCapture",
+        "Contents/Frameworks/TVUISessionMeeting.framework/Versions/A/TVUISessionMeeting: Privacy_ScreenCapture",
+        "Contents/MacOS/TeamViewer: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -42,49 +92,49 @@
     },
     {
       "kind": "unknown",
-      "label": "com.teamviewer.desktop",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.teamviewer.desktop"
     },
     {
       "kind": "daemon",
-      "label": "com.teamviewer.Helper",
       "found_in": "install",
+      "label": "com.teamviewer.Helper",
       "bundle_id": "com.teamviewer.TeamViewer",
       "program": "/Library/PrivilegedHelperTools/com.teamviewer.Helper",
       "team_id": "H7UGFBUGV6"
     },
     {
       "kind": "unknown",
-      "label": "com.teamviewer.service",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.teamviewer.service"
     },
     {
       "kind": "unknown",
-      "label": "com.teamviewer.teamviewer",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.teamviewer.teamviewer"
     },
     {
       "kind": "unknown",
-      "label": "com.teamviewer.teamviewer_desktop",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.teamviewer.teamviewer_desktop"
     },
     {
       "kind": "unknown",
-      "label": "com.teamviewer.teamviewer_service",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.teamviewer.teamviewer_service"
     },
     {
       "kind": "daemon",
-      "label": "com.teamviewer.UninstallerHelper",
       "found_in": "install",
+      "label": "com.teamviewer.UninstallerHelper",
       "bundle_id": "com.teamviewer.TeamViewer",
       "program": "/Library/PrivilegedHelperTools/com.teamviewer.UninstallerHelper",
       "team_id": "H7UGFBUGV6"
     },
     {
       "kind": "daemon",
-      "label": "com.teamviewer.UninstallerWatcher",
       "found_in": "install",
+      "label": "com.teamviewer.UninstallerWatcher",
       "bundle_id": "com.teamviewer.TeamViewer",
       "program": "/Library/Application Support/TeamViewer/TeamViewerUninstaller.app/Contents/Helpers/com.teamviewer.UninstallerStarter",
       "team_id": "H7UGFBUGV6"
