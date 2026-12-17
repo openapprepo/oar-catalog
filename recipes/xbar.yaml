@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label xbar and Homebrew cask xbar. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: xbar
+name: xbar
+vendor: Mat Ryer
+bundle_id: com.xbarapp.app
+team_id: N3H5B92L5N
+homepage: https://xbarapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: matryer/xbar
+    asset: xbar.v*.dmg
+  blocking:
+    - com.xbarapp.app
+  app: xbar.app
+uninstall:
+  quit:
+    - com.xbarapp.app
+  remove:
+    - /Applications/xbar.app
+  remove_user_data:
+    - ~/Library/Application Support/xbar
+    - ~/Library/Caches/com.xbarapp.app
+    - ~/Library/Preferences/com.xbarapp.app.plist
+    - ~/Library/WebKit/com.xbarapp.app
+aliases: []
+sources:
+  installomator: xbar
+  homebrew: xbar
