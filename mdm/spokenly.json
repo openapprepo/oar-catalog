@@ -1,0 +1,44 @@
+{
+  "id": "spokenly",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.36.9",
+    "at": "2026-12-17T05:08:32Z",
+    "source_sha256": "b8c3e615a016a2c911cd26923db0669028197bca85e30e5abaf0cba814d3f197",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "app.spokenly",
+    "team_id": "E225268FKL",
+    "designated_requirement": "identifier \"app.spokenly\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = E225268FKL",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SpokenlyMacAutolaunch.app",
+      "identifier_type": "bundleID",
+      "identifier": "app.spokenly.autolaunch",
+      "team_id": "E225268FKL",
+      "designated_requirement": "identifier \"app.spokenly.autolaunch\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = E225268FKL"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "app.spokenly.autolaunch",
+      "bundle_id": "app.spokenly.autolaunch",
+      "program": "Contents/Library/LoginItems/SpokenlyMacAutolaunch.app",
+      "team_id": "E225268FKL"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
