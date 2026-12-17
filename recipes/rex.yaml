@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label superlogicalrex and Homebrew cask rex-app. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://blob.superlogical.com/public/rex-app/stable-arm64/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
 id: rex
 name: Rex
 vendor: Superlogical, Inc.
 bundle_id: com.superlogical.rex
 team_id: AG92C3PT77
 homepage: https://www.superlogical.com/rex
-description: REVIEW
-category: REVIEW
+description: "Terminal app that keeps shell sessions running in the background, so a closed window or restart does not end the work inside it."
+category: development
 install:
   format: dmg
   version_from:
