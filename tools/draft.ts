@@ -89,8 +89,12 @@ export function appsOneFolderDown(dir: string): string[] {
  * counts as the app when no other *.app is found; it is renamed to its installed name and `installed` comes from the
  * package's install-location. An install-location two folders down ("OpenVPN Connect/tmp/OpenVPN Connect.app") is
  * one the package's scripts move away from: the draft guesses the first folder and asks the reviewer to check.
+ *
+ * A package with more than one app (WiFiman Desktop next to WiFiman Companion, #440; Windows App, #190; Acrobat Reader,
+ * #187): the app named like the request (`hint`) comes first, then the app nearest the top of its payload, then the
+ * first found as before. More than one candidate is a point for the reviewer.
  */
-export function pickPackageApp(expanded: string): { app: string; installed: string; review?: string[] } {
+export function pickPackageApp(expanded: string, hint?: string): { app: string; installed: string; review?: string[] } {
   const bundles = payloadBundles(expanded);
   const apps: string[] = [];
   const walk = (d: string, depth: number) => {
@@ -102,27 +106,63 @@ export function pickPackageApp(expanded: string): { app: string; installed: stri
     }
   };
   walk(expanded, 4);
-  const app = apps.find((a) => existsSync(join(a, "Contents/Info.plist")) && !bundles.some((b) => a.startsWith(b.payload + "/")));
-  if (app) return { app, installed: basename(app) };
-  const bundle = bundles[0];
+  const candidates = apps.filter((a) => existsSync(join(a, "Contents/Info.plist")) && !bundles.some((b) => a.startsWith(b.payload + "/")));
+  const ranked = rankPackageApps(candidates, expanded, hint)[0];
+  // A payload that is itself an app (rule P) named like the request beats an app named less like it: WiFiman's own app
+  // is such a payload, next to "WiFiman Companion.app" in a helper's package (#440).
+  const better = hint ? bundles.filter((b) => nameScore(basename(b.location), hint) < (ranked ? nameScore(basename(ranked), hint) : 3)).sort((x, y) => nameScore(basename(x.location), hint) - nameScore(basename(y.location), hint))[0] : undefined;
+  const app = better ? undefined : ranked;
+  const names = [...candidates.map((a) => basename(a)), ...bundles.map((b) => basename(b.location))];
+  if (app) {
+    const others = names.filter((n) => n !== basename(app));
+    return {
+      app,
+      installed: basename(app),
+      ...(others.length ? { review: [`install: the package holds more than one app; the draft took ${basename(app)}, not ${others.join(", ")}: check which one the request means`] } : {}),
+    };
+  }
+  const bundle = better ?? bundles[0];
   if (!bundle) throw new Error("no app found in the package payload");
   const segs = bundle.location.slice("/Applications/".length).split("/");
-  if (segs.length <= 2) return { app: adoptPayload(bundle), installed: segs.join("/") };
+  const others = names.filter((n) => n !== basename(bundle.location));
+  const more = others.length ? [`install: the package holds more than one app; the draft took ${basename(bundle.location)}, not ${others.join(", ")}: check which one the request means`] : [];
+  if (segs.length <= 2) return { app: adoptPayload(bundle), installed: segs.join("/"), ...(more.length ? { review: more } : {}) };
   const installed = `${segs[0]}/${segs.at(-1)}`;
   return {
     app: adoptPayload(bundle),
     installed,
-    review: [`install: the package's install-location is ${bundle.location}, two folders down; its scripts likely move the app. The draft assumes /Applications/${installed}: check where it ends up and fix uninstall.remove`],
+    review: [`install: the package's install-location is ${bundle.location}, two folders down; its scripts likely move the app. The draft assumes /Applications/${installed}: check where it ends up and fix uninstall.remove`, ...more],
   };
 }
 
-function open(file: string, work: string): { found: Found; detach: () => void } {
+/** Letters and digits only, lower case: "WiFiman Desktop.app" and "wifiman-desktop" compare equal. */
+const nameKey = (s: string): string => s.replace(/\.app$/i, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** How well an app's name fits the request's: 0 the same, 1 one holds the other, 2 not. */
+export function nameScore(app: string, hint: string): number {
+  const k = nameKey(app);
+  const want = nameKey(hint);
+  if (!k || !want) return 2;
+  if (k === want) return 0;
+  return k.includes(want) || want.includes(k) ? 1 : 2;
+}
+
+/**
+ * The apps of a package, best first: named like the request (the same name, else one name holding the other), then
+ * fewest folders below the expanded package, then the order they were found in. Without a hint only the depth counts.
+ */
+export function rankPackageApps(apps: string[], expanded: string, hint?: string): string[] {
+  const score = (a: string): number => (hint ? nameScore(basename(a), hint) : 0);
+  const depth = (a: string): number => a.slice(expanded.length).split("/").filter(Boolean).length;
+  return apps.map((a, i) => ({ a, i })).sort((x, y) => score(x.a) - score(y.a) || depth(x.a) - depth(y.a) || x.i - y.i).map((x) => x.a);
+}
+
+function open(file: string, work: string, hint?: string): { found: Found; detach: () => void } {
   const format = formatOf(file);
   let detach = () => {};
   const pkgApp = (pkg: string): { app: string; installed: string; review?: string[] } => {
     const out = join(work, "pkg");
     sh("/usr/sbin/pkgutil", ["--expand-full", pkg, out]);
-    return pickPackageApp(out);
+    return pickPackageApp(out, hint);
   };
   if (format === "zip") {
     const dir = join(work, "zip");
@@ -368,7 +408,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
   try {
     const file = join(work, "download");
     await download(req.download, file);
-    const opened = open(file, work);
+    const opened = open(file, work, req.name);
     detach = opened.detach;
     const f = opened.found;
 
@@ -438,7 +478,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
           await download(enclosure!, zipFile);
           const zipWork = join(work, "appcast");
           mkdirSync(zipWork);
-          const z = open(zipFile, zipWork).found;
+          const z = open(zipFile, zipWork, req.name).found;
           if (z.format !== "zip") throw new Error("the appcast's .zip is not a zip");
           install.format = "zip";
           delete install.pkg;
