@@ -1,0 +1,29 @@
+id: mixxx
+name: Mixxx
+vendor: Daniel Schuermann
+bundle_id: org.mixxx.mixxx
+team_id: JBLRSP95FC
+homepage: https://www.mixxx.org/
+description: "Free, open-source software for DJs to mix tracks with turntables, controllers or the keyboard."
+category: media
+install:
+  format: dmg
+  download: https://downloads.mixxx.org/releases/*/mixxx-*-macosarm.dmg
+  version_from:
+    type: page
+    url: "https://mixxx.org/download/"
+  blocking:
+    - org.mixxx.mixxx
+  app: Mixxx.app
+uninstall:
+  quit:
+    - org.mixxx.mixxx
+  remove:
+    - /Applications/Mixxx.app
+  remove_user_data:
+    - ~/Library/Application Scripts/org.mixxx.mixxx
+    - ~/Library/Containers/org.mixxx.mixxx
+aliases: []
+sources:
+  installomator: mixxx
+  homebrew: mixxx
