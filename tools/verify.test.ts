@@ -1,6 +1,7 @@
 // The pure parts of the recipe check: JSON paths in vendor feeds, comparing download hosts, recognising an app's own
 // uninstall paths and the report. The downloads themselves only run on the macOS runner (tools/verify.ts).
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -100,4 +101,12 @@ test("--icons-missing renders only the icons a recipe does not have yet", () => 
   assert.equal(lacksIcons(root, "both"), false);
   assert.equal(lacksIcons(root, "half"), true);
   assert.equal(lacksIcons(root, "none"), true);
+});
+
+test("the GitHub API token is taken out of the environment before anything runs (PR 720)", () => {
+  const out = execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(join(import.meta.dirname, "verify.ts"))}); console.log(JSON.stringify(process.env.OAR_GITHUB_API_TOKEN ?? null));`], {
+    env: { ...process.env, OAR_GITHUB_API_TOKEN: "secret" },
+    encoding: "utf8",
+  });
+  assert.equal(out.trim().split("\n").pop(), "null");
 });

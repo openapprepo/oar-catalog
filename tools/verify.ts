@@ -39,6 +39,14 @@ import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
+/**
+ * The workflow's read-only token, only for a `page` recipe whose page is the GitHub API (tools/versions.ts sends it to
+ * api.github.com and nowhere else): without it the macOS runners share the 60 requests an hour GitHub allows an IP
+ * address, and the page answers 403. Read once and removed from the environment at once, so that no installer or other
+ * program this check starts inherits it.
+ */
+const GITHUB_API_TOKEN = process.env.OAR_GITHUB_API_TOKEN || undefined;
+delete process.env.OAR_GITHUB_API_TOKEN;
 /** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
 const MAX_DOWNLOAD = 4 * 1024 * 1024 * 1024;
 
@@ -148,7 +156,7 @@ async function finalUrl(url: string): Promise<string> {
 export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null; sha512?: string }> {
   const vf = r.install.version_from;
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
-  if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r)), version: null };
+  if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r, { githubToken: GITHUB_API_TOKEN })), version: null };
   // The version comes from versions.json, which tools/versions.ts makes from this very check: nothing to compare with.
   if (vf.type === "extract") return { url: r.install.download!, version: null };
   if (vf.type === "redirect") {
