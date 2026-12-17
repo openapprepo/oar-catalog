@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, pkgsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -55,6 +55,14 @@ test("an app one folder down in a disk image, never through a symbolic link", ()
   symlinkSync(join(mnt, "KiCad/KiCad.app"), join(mnt, "Links/Linked.app"));
   assert.deepEqual(appsOneFolderDown(mnt), ["KiCad/KiCad.app"]);
   assert.deepEqual(appsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("a package one folder down in a disk image, flat or bundle, never through a symbolic link (#367, #368)", () => {
+  const mnt = tree({ "Adobe Acrobat/Acrobat Installer.pkg": "", "Jump/Old.pkg/Contents/Info.plist": "", "Jump/readme.txt": "", ".hidden/Evil.pkg": "", "Top.pkg": "", "X.app/Contents/Inner.pkg": "" });
+  mkdirSync(join(mnt, "Links"));
+  symlinkSync(join(mnt, "Adobe Acrobat/Acrobat Installer.pkg"), join(mnt, "Links/Linked.pkg"));
+  assert.deepEqual(pkgsOneFolderDown(mnt), ["Adobe Acrobat/Acrobat Installer.pkg", "Jump/Old.pkg"]);
+  assert.deepEqual(pkgsOneFolderDown(join(mnt, "missing")), []);
 });
 
 test("install paths from a package's install-location: /Applications, at most two folders down", () => {
