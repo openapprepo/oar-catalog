@@ -1,0 +1,34 @@
+id: r
+name: R
+vendor: Simon Urbanek
+bundle_id: org.R-project.R
+team_id: VZLD955F6P
+homepage: https://www.r-project.org/
+description: "The R language for statistics and graphics, with the R console app, installed from CRAN's official Mac build."
+category: development
+install:
+  format: pkg
+  download: https://cloud.r-project.org/bin/macosx/*/base/R-*-arm64.pkg
+  version_from:
+    type: page
+    url: "https://cloud.r-project.org/bin/macosx/"
+  blocking:
+    - org.R-project.R
+uninstall:
+  quit:
+    - org.R-project.R
+  remove:
+    - /Applications/R.app
+  pkgutil:
+    - org.r-project.arm64.tcltk
+    - org.R-project.R.GUI.pkg
+    - org.r-project.arm64.texinfo
+    - org.R-project.R.fw.pkg
+  remove_user_data:
+    - ~/Library/Caches/org.R-project.R
+    - ~/Library/HTTPStorages/org.R-project.R
+    - ~/Library/Preferences/org.R-project.R.plist
+    - ~/Library/Saved Application State/org.R-project.R.savedState
+aliases: []
+sources:
+  installomator: r

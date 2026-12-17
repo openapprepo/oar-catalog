@@ -152,7 +152,7 @@ jobs:
   analyse:
     needs: plan
     if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     # A job GitHub found no macOS runner for ("The job was not acquired by Runner of type hosted even after multiple
     # attempts") loses nothing: open-pr records no check for its app, so the next run takes it again. That alone must
     # not turn the run red, so a failed job here does not fail the run; the job runners below decides, and fails the
