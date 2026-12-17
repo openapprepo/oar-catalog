@@ -39,7 +39,16 @@ const plist = (app: string, key: string): string | null => {
     return null;
   }
 };
-const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".")) : []);
+/** The items of one kind at the top of an opened download, by name: hidden names and uninstallers are skipped. */
+export const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".") && !isUninstaller(n)) : []);
+
+/**
+ * An uninstaller that a disk image or archive carries next to the real installer ("Uninstall.app" beside "Install.pkg"
+ * in GPG Suite, #544; "Foo Uninstaller.app"). It is never the app a request asks for, so a draft looks past it.
+ */
+export function isUninstaller(name: string): boolean {
+  return /uninstall/i.test(basename(name));
+}
 
 /**
  * The format from the file's first bytes; a dmg has no magic at the start, the attach decides. Only those bytes are
@@ -73,13 +82,13 @@ interface Found {
 
 /**
  * Real folders (never a symbolic link, such as the Applications link in almost every disk image) one level below `dir`
- * that hold a real <App>.app folder, as "<folder>/<App>.app", sorted. Hidden names are skipped.
+ * that hold a real <App>.app folder, as "<folder>/<App>.app", sorted. Hidden names and uninstallers are skipped.
  */
 export function appsOneFolderDown(dir: string): string[] {
   const real = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")) : []);
   return real(dir)
     .filter((e) => !e.name.endsWith(".app"))
-    .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app")).map((a) => `${e.name}/${a.name}`))
+    .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app") && !isUninstaller(a.name)).map((a) => `${e.name}/${a.name}`))
     .sort();
 }
 
@@ -91,7 +100,7 @@ export function pkgsOneFolderDown(dir: string): string[] {
   const list = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => !e.name.startsWith(".")) : []);
   return list(dir)
     .filter((e) => e.isDirectory() && !e.name.endsWith(".app") && !e.name.endsWith(".pkg"))
-    .flatMap((e) => list(join(dir, e.name)).filter((p) => p.name.endsWith(".pkg") && (p.isFile() || p.isDirectory())).map((p) => `${e.name}/${p.name}`))
+    .flatMap((e) => list(join(dir, e.name)).filter((p) => p.name.endsWith(".pkg") && !isUninstaller(p.name) && (p.isFile() || p.isDirectory())).map((p) => `${e.name}/${p.name}`))
     .sort();
 }
 
@@ -102,7 +111,7 @@ export function pkgsOneFolderDown(dir: string): string[] {
 export function hiddenPkgs(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.name.startsWith(".") && e.name.endsWith(".pkg") && (e.isFile() || e.isDirectory()))
+    .filter((e) => e.name.startsWith(".") && e.name.endsWith(".pkg") && !isUninstaller(e.name) && (e.isFile() || e.isDirectory()))
     .map((e) => e.name)
     .sort();
 }

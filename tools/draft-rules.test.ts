@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, hiddenPkgs, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -63,6 +63,18 @@ test("a package one folder down in a disk image, flat or bundle, never through a
   symlinkSync(join(mnt, "Adobe Acrobat/Acrobat Installer.pkg"), join(mnt, "Links/Linked.pkg"));
   assert.deepEqual(pkgsOneFolderDown(mnt), ["Adobe Acrobat/Acrobat Installer.pkg", "Jump/Old.pkg"]);
   assert.deepEqual(pkgsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("an uninstaller beside the installer is never the app a draft takes (GPG Suite, #544)", () => {
+  // GPG Suite 2023.3's disk image: Install.pkg and Uninstall.app at its top.
+  const mnt = tree({ "Install.pkg": "", "Uninstall.app/Contents/Info.plist": "", "GPGSuite-dmg.png": "", ".VolumeIcon.icns": "" });
+  assert.deepEqual(entries(mnt, ".app"), []);
+  assert.deepEqual(entries(mnt, ".pkg"), ["Install.pkg"]);
+  const nested = tree({ "Foo/Foo.app/Contents/Info.plist": "", "Foo/Foo Uninstaller.app/Contents/Info.plist": "", "Bar/Uninstall Bar.pkg": "", "Bar/Bar.pkg": "" });
+  assert.deepEqual(appsOneFolderDown(nested), ["Foo/Foo.app"]);
+  assert.deepEqual(pkgsOneFolderDown(nested), ["Bar/Bar.pkg"]);
+  for (const n of ["Uninstall.app", "Foo Uninstaller.app", "UninstallFoo.pkg", "x/uninstall.app"]) assert.ok(isUninstaller(n), n);
+  for (const n of ["Install.pkg", "GPG Keychain.app", "Installer.app"]) assert.ok(!isUninstaller(n), n);
 });
 
 test("a package hidden at the top of a disk image, as a last resort (Jump Desktop Connect, #368)", () => {
