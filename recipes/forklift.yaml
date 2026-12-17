@@ -1,0 +1,50 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask forklift. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.binarynights.com/ForkLift/update.xml comes from the app's Info.plist; check that it lists the newest version first
+id: forklift
+name: ForkLift
+vendor: BinaryNights LLC
+bundle_id: com.binarynights.ForkLift
+team_id: J3CP9BBBN6
+homepage: https://binarynights.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.binarynights.com/ForkLift/update.xml
+  blocking:
+    - com.binarynights.ForkLift-4
+    - com.binarynights.ForkLiftMini
+  self_updates: true
+  app: ForkLift.app
+uninstall:
+  quit:
+    - com.binarynights.ForkLift-4
+    - com.binarynights.ForkLiftMini
+  remove:
+    - /Applications/ForkLift.app
+    - /Library/PrivilegedHelperTools/com.binarynights.ForkLiftHelper
+  launchd:
+    - com.binarynights.ForkLiftHelper
+    - com.binarynights.ForkLiftMini
+  remove_user_data:
+    - ~/Library/Application Scripts/J3CP9BBBN6.com.binarynights.ForkLift
+    - ~/Library/Application Support/ForkLift
+    - ~/Library/Caches/com.binarynights.ForkLift-4
+    - ~/Library/Cookies/com.binarynights.ForkLift-4.binarycookies
+    - ~/Library/Group Containers/J3CP9BBBN6.com.binarynights.ForkLift
+    - ~/Library/HTTPStorages/com.binarynights.ForkLift-4
+    - ~/Library/Logs/ForkLift
+    - ~/Library/Logs/ForkLiftMini
+    - ~/Library/Preferences/com.binarynights.ForkLift-4.plist
+    - ~/Library/Preferences/com.binarynights.ForkLift.plist
+    - ~/Library/Preferences/com.binarynights.ForkLiftMini.plist
+    - ~/Library/Saved Application State/com.binarynights.ForkLift-4.savedState
+aliases: []
+sources:
+  homebrew: forklift
