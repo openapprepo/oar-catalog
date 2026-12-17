@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
-import { jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { checkedAsRoot, gatekeeperCounts, jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -75,4 +75,15 @@ test("the report fails, flags and passes", () => {
   const clean = report([{ ...base, id: "ok", failures: [], flags: [] }], { install: true, system: "x" });
   assert.match(clean, /Nothing for a person to look at/);
   assert.doesNotMatch(report([{ ...base, id: "bad", failures: ["x"], flags: [] }], { install: true, system: "x" }), /Nothing for a person/);
+});
+
+test("an installed app is checked as root, and Gatekeeper's verdict on an app inside a package does not count (#384, #359, #444, #440)", () => {
+  // The install test puts the app in place as root; some apps then hold files only root can read.
+  assert.ok(checkedAsRoot("installed"));
+  assert.ok(checkedAsRoot("installed app"));
+  assert.ok(!checkedAsRoot("download"));
+  assert.ok(!checkedAsRoot("package payload"));
+  // Gatekeeper refuses some apps inside an expanded package; the package's notarisation counts, as on the Mac.
+  assert.ok(!gatekeeperCounts("package payload"));
+  for (const where of ["download", "installed", "installed app"]) assert.ok(gatekeeperCounts(where), where);
 });
