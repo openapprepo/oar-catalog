@@ -1,0 +1,31 @@
+id: parallels-desktop
+name: Parallels Desktop
+vendor: Parallels International GmbH
+bundle_id: com.parallels.desktop.console
+team_id: 4C6364ACXT
+homepage: https://www.parallels.com/products/desktop/
+description: "Runs Windows, Linux and macOS virtual machines on a Mac, with Coherence mode to use Windows apps next to Mac apps."
+category: utilities
+install:
+  format: dmg
+  download: https://download.parallels.com/desktop/v*/*/ParallelsDesktop-*.dmg
+  version_from:
+    type: page
+    url: https://www.parallels.com/directdownload/pd/
+  blocking:
+    - com.parallels.desktop.console
+  self_updates: true
+  app: Parallels Desktop.app
+uninstall:
+  quit:
+    - com.parallels.desktop.console
+  remove:
+    - /Applications/Parallels Desktop.app
+  remove_user_data:
+    - ~/Library/Caches/com.parallels.desktop.console
+    - ~/Library/Preferences/com.parallels.desktop.console.plist
+    - ~/Library/Saved Application State/com.parallels.desktop.console.savedState
+aliases: []
+sources:
+  installomator: parallelsdesktop
+  homebrew: parallels
