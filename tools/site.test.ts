@@ -94,3 +94,22 @@ test("writeSite writes the list, a page per app and the static files", () => {
   for (const f of ["index.html", "apps/x-app/index.html", "apps/b-app/index.html", "site.css", "catalog.js", "app.js"]) assert.ok(existsSync(join(out, f)), f);
   assert.match(readFileSync(join(out, "apps", "x-app", "index.html"), "utf8"), /<link rel="stylesheet" href="\.\.\/\.\.\/site\.css">/);
 });
+
+test("an app with a history lists its versions and MDM changes, newest first", () => {
+  const d = data({
+    history: new Map([["x-app", {
+      schema: "oar.history.v1", id: "x-app", name: "X App", state: { version: "1.2.3" },
+      entries: [
+        { kind: "mdm", at: "2026-12-16T08:00:00Z", version: "1.2.3", added: [{ type: "privacy", value: "Camera" }], removed: [{ type: "system_extension", value: "com.example.x.net (network)" }] },
+        { kind: "version", at: "2026-12-15T10:31:00Z", version: "1.2.3", previous: "1.2.2", signed_at: "2026-12-14T09:00:00Z" },
+        { kind: "version", at: "2026-12-01T10:00:00Z", version: "1.2.2" },
+      ],
+    }]]),
+  });
+  const html = appPage(d.recipes[0], d);
+  assert.ok(html.indexOf("MDM facts changed in version") < html.indexOf(`data-v="1.2.3"`));
+  assert.ok(html.indexOf(`data-v="1.2.3"`) < html.indexOf(`data-v="1.2.2"`));
+  assert.match(html, /\+<\/span> <code>Privacy: Camera<\/code>/);
+  assert.match(html, /−<\/span> <code>System extension: com\.example\.x\.net \(network\)<\/code>/);
+  assert.match(html, /href="\.\.\/\.\.\/history\/x-app\.json"/);
+});
