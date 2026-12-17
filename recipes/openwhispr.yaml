@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openwhispr. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: openwhispr
+name: OpenWhispr
+vendor: Gizmo Labs Inc.
+bundle_id: com.gizmolabs.openwhispr
+team_id: T832773L2J
+homepage: https://github.com/OpenWhispr/openwhispr
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: OpenWhispr/openwhispr
+    asset: OpenWhispr-*-arm64.dmg
+  blocking:
+    - com.gizmolabs.openwhispr
+  self_updates: true
+  app: OpenWhispr.app
+uninstall:
+  quit:
+    - com.gizmolabs.openwhispr
+  remove:
+    - /Applications/OpenWhispr.app
+  remove_user_data:
+    - ~/Library/Application Support/open-whispr
+    - ~/Library/Caches/com.gizmolabs.openwhispr
+    - ~/Library/Caches/com.gizmolabs.openwhispr.ShipIt
+    - ~/Library/Caches/open-whispr-updater
+    - ~/Library/HTTPStorages/com.gizmolabs.openwhispr
+    - ~/Library/Preferences/com.gizmolabs.openwhispr.plist
+    - ~/Library/Saved Application State/com.gizmolabs.openwhispr.savedState
+aliases: []
+sources:
+  homebrew: openwhispr
