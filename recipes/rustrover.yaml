@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rustrover. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.3.2), so it is not a latest link; find the vendor's feed
+id: rustrover
+name: RustRover
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.rustrover
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/rust/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.jetbrains.rustrover
+  self_updates: true
+  app: RustRover.app
+uninstall:
+  quit:
+    - com.jetbrains.rustrover
+  remove:
+    - /Applications/RustRover.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/RustRover2026.3
+    - ~/Library/Caches/JetBrains/RustRover2026.3
+    - ~/Library/Logs/JetBrains/RustRover2026.3
+    - ~/Library/Preferences/com.jetbrains.rustrover.plist
+    - ~/Library/Saved Application State/com.jetbrains.rustrover.savedState
+aliases: []
+sources:
+  homebrew: rustrover
