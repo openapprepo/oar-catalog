@@ -94,3 +94,12 @@ test("the command moves every app on from the branch, and refuses a missing bran
   assert.equal(readFileSync(join(dist, "site", "history", "x-app.json"), "utf8"), first);
   assert.throws(() => writeHistory(dist, join(dist, "nowhere"), "2026-12-10T10:00:00Z"), /does not exist/);
 });
+
+test("a version from before first_seen was kept is marked, ordered by its release date, and later dates are filled in", () => {
+  const h1 = nextHistory(undefined, APP, { version: "6.5.2", last_modified: "2026-11-20T10:00:00Z" }, undefined, "2026-12-17T15:10:27Z");
+  assert.deepEqual(h1.entries, [{ kind: "version", at: "2026-11-20T10:00:00Z", version: "6.5.2", file_date: "2026-11-20T10:00:00Z", first_seen_unknown: true }]);
+  const h2 = nextHistory(h1, APP, { version: "6.5.2", last_modified: "2026-11-20T10:00:00Z", app_signed_at: "2026-11-19T08:00:00Z" }, undefined, "2026-12-17T16:10:00Z");
+  assert.equal((h2.entries[0] as { signed_at?: string }).signed_at, "2026-11-19T08:00:00Z");
+  const h3 = nextHistory(h2, APP, { version: "6.5.2", last_modified: "2026-11-20T10:00:00Z", app_signed_at: "2026-11-19T08:00:00Z" }, undefined, "2026-12-17T17:10:00Z");
+  assert.equal(JSON.stringify(h3), JSON.stringify(h2));
+});

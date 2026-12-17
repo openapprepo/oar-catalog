@@ -51,7 +51,18 @@ const DEPRECATED_REASON: Readonly<Record<string, string>> = {
   maintainer: "Taken out by a maintainer.",
 };
 
-export interface VersionInfo { version: string; download?: string; app_signed_at?: string; first_seen?: string; last_seen?: string }
+export interface VersionInfo { version: string; download?: string; last_modified?: string; app_signed_at?: string; first_seen?: string; last_seen?: string }
+
+/**
+ * When a version came out, as near as the catalog knows: when the developer signed the app (Apple's timestamp in its
+ * signature), else the Last-Modified of the file on the vendor's server. Undefined when neither is known.
+ */
+export function released(v: { app_signed_at?: string; last_modified?: string } | undefined): { at: string; from: "signature" | "server" } | undefined {
+  if (v?.app_signed_at && day(v.app_signed_at)) return { at: v.app_signed_at, from: "signature" };
+  if (v?.last_modified && day(v.last_modified)) return { at: v.last_modified, from: "server" };
+  return undefined;
+}
+const RELEASED_FROM = { signature: "signed by the developer", server: "date of the file on the vendor's server" } as const;
 export interface StatusInfo { install_failing_since?: string; deprecated?: { since: string; reason: string; removed_after: string; successor?: string } }
 export interface MdmInfo {
   status: string;
@@ -160,6 +171,7 @@ export function homePage(d: SiteData): string {
     const s = d.status.get(r.id);
     const v = d.versions.get(r.id);
     const f = flags(r, m, s);
+    const rel = released(v);
     const badges = [
       f.includes("sysext") ? `<span class="badge">System extension</span>` : "",
       f.includes("kext") ? `<span class="badge">Kernel extension</span>` : "",
@@ -167,10 +179,10 @@ export function homePage(d: SiteData): string {
       s?.deprecated ? `<span class="badge warn">Deprecated</span>` : "",
       s?.install_failing_since && !s.deprecated ? `<span class="badge warn">Install failing</span>` : "",
     ].join("");
-    return `<li class="app" data-c="${esc(r.category)}" data-f="${esc(f.join(" "))}" data-t="${esc(v?.first_seen ?? "")}" data-s="${esc(haystack(r, m))}">
+    return `<li class="app" data-c="${esc(r.category)}" data-f="${esc(f.join(" "))}" data-t="${esc(released(v)?.at ?? v?.first_seen ?? "")}" data-s="${esc(haystack(r, m))}">
 <img class="icon" src="icons/${esc(r.id)}-128.avif" alt="" width="40" height="40" loading="lazy">
 <div class="body"><div class="title"><a class="name" href="apps/${esc(r.id)}/">${esc(r.name)}</a><span class="vendor">${esc(r.vendor)}</span>${badges}</div><div class="desc">${esc(r.description)}</div></div>
-<div class="ver">${v ? `<span class="mono">${esc(v.version)}</span>${timeEl(v.first_seen)}` : ""}</div>
+<div class="ver">${v ? `<span class="mono">${esc(v.version)}</span>${rel ? `<span title="Released: ${esc(RELEASED_FROM[rel.from])}">${timeEl(rel.at)}</span>` : timeEl(v.first_seen)}` : ""}</div>
 </li>`;
   }).join("\n");
   const cats = Object.keys(CATEGORY_LABELS).filter((c) => counts.has(c))
@@ -250,7 +262,9 @@ const factList = (sign: string, list: Fact[]) => list.map((f) => `<li><span clas
 function historyTable(r: Recipe, h: History): string {
   const rows = h.entries.map((e) => {
     if (e.kind === "version") {
-      return `<tr class="hv" data-v="${esc(e.version.toLowerCase())}"><td>${timeEl(e.at, true)}</td><td><span class="mono">${esc(e.version)}</span>${e.signed_at ? ` <span class="note">signed by the developer ${timeEl(e.signed_at)}</span>` : ""}</td></tr>`;
+      const rel = released({ app_signed_at: e.signed_at, last_modified: e.file_date });
+      const when = [rel ? `released ${timeEl(rel.at)} (${RELEASED_FROM[rel.from]})` : "", e.first_seen_unknown ? "already out when the catalog began keeping dates" : ""].filter(Boolean).join(", ");
+      return `<tr class="hv" data-v="${esc(e.version.toLowerCase())}"><td>${e.first_seen_unknown ? "" : timeEl(e.at, true)}</td><td><span class="mono">${esc(e.version)}</span>${when ? ` <span class="note">${when}</span>` : ""}</td></tr>`;
     }
     const what = e.first
       ? `<details><summary>MDM facts first recorded${e.version ? ` from version <span class="mono">${esc(e.version)}</span>` : ""} (${e.added.length})</summary><ul class="diff">${factList("·", e.added)}</ul></details>`
@@ -259,7 +273,7 @@ function historyTable(r: Recipe, h: History): string {
   }).join("");
   return `<div class="vfind" hidden><label for="vq">Find a version</label> <input id="vq" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. ${esc(h.state.version ?? "1.0")}"><span id="vcount" class="note" aria-live="polite"></span></div>
 <table class="history"><thead><tr><th>When</th><th>What</th></tr></thead><tbody>${rows}</tbody></table>
-<p class="note">Versions as the catalog first saw them, at most an hour after the vendor published them. Kept for a year, and always the last 40 lines. Data: <a href="../../history/${esc(r.id)}.json">history/${esc(r.id)}.json</a>.</p>`;
+<p class="note">The time on the left is when the catalog first saw a version, at most an hour after the vendor published it. "Released" is when the developer signed the app, or else the date of the file on the vendor's server. Kept for a year, and always the last 40 lines. Data: <a href="../../history/${esc(r.id)}.json">history/${esc(r.id)}.json</a>.</p>`;
 }
 
 export function appPage(r: Recipe, d: SiteData): string {
@@ -273,8 +287,9 @@ export function appPage(r: Recipe, d: SiteData): string {
   const banner = s?.deprecated
     ? `<div class="banner" role="note"><strong>Deprecated since ${esc(day(s.deprecated.since))}.</strong> ${esc(dep?.reason ?? DEPRECATED_REASON[s.deprecated.reason] ?? "")} ${succ ? `Use <a href="../${esc(succ.id)}/">${esc(succ.name)}</a> instead. ` : ""}The recipe stays to remove the app until ${esc(day(s.deprecated.removed_after))}.</div>`
     : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> Unless a version that installs comes, the app is deprecated 14 days after that.</div>` : "";
+  const rel = released(v);
   const versionBox = v
-    ? `<div class="latest"><div class="k">Latest version</div><div class="v mono">${esc(v.version)}</div>${v.first_seen ? `<div class="k">first seen ${timeEl(v.first_seen, true)}</div>` : ""}${v.app_signed_at ? `<div class="k">signed by the developer ${timeEl(v.app_signed_at)}</div>` : ""}</div>`
+    ? `<div class="latest"><div class="k">Latest version</div><div class="v mono">${esc(v.version)}</div>${rel ? `<div class="k">released ${timeEl(rel.at)} <span class="src">(${RELEASED_FROM[rel.from]})</span></div>` : `<div class="k">release date not known</div>`}${v.first_seen ? `<div class="k">first seen by the catalog ${timeEl(v.first_seen, true)}</div>` : ""}</div>`
     : `<div class="latest"><div class="k">Latest version</div><div class="v">not read yet</div></div>`;
   const ins = r.install;
   const updates = ins.self_updates ? `yes${ins.self_updates_when === "background" ? ", also while it is closed" : ", while it is open"}` : r.updates?.by === "vendor" ? `by the vendor's own tool: ${esc(r.updates.reason)}` : "no: the catalog updates it";
@@ -296,7 +311,7 @@ export function appPage(r: Recipe, d: SiteData): string {
   ].filter(([, x]) => (x as string[] | undefined)?.length).map(([label, x]) => `<h3>${esc(label)}</h3>${list(x as string[])}`).join("");
   const h = d.history?.get(r.id);
   const versions = h?.entries.length ? historyTable(r, h) : v
-    ? `<table class="versions"><thead><tr><th>Version</th><th>First seen by the catalog</th><th>Signed by the developer</th></tr></thead><tbody><tr><td class="mono">${esc(v.version)}</td><td>${timeEl(v.first_seen, true)}</td><td>${timeEl(v.app_signed_at)}</td></tr></tbody></table>`
+    ? `<table class="versions"><thead><tr><th>Version</th><th>Released</th><th>First seen by the catalog</th></tr></thead><tbody><tr><td class="mono">${esc(v.version)}</td><td>${rel ? `${timeEl(rel.at)} <span class="note">${RELEASED_FROM[rel.from]}</span>` : ""}</td><td>${timeEl(v.first_seen, true)}</td></tr></tbody></table>`
     : `<p class="note">The catalog's check has not read a version yet.</p>`;
   const body = `<main class="apppage">
 <p class="crumb"><a href="../../">All apps</a> / <a href="../../?c=${esc(r.category)}">${esc(CATEGORY_LABELS[r.category] ?? r.category)}</a></p>
