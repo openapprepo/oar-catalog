@@ -31,7 +31,8 @@
             "properties": {
               "since": { "$ref": "#/$defs/time", "description": "When it was marked." },
               "reason": { "enum": ["no-update", "install-failing", "maintainer"], "description": "no-update: no new version within the recipe's min_update_frequency (default 180 days, counted from first_seen). install-failing: no version that installs on the current macOS within 14 days. maintainer: a maintainer's decision under the app policy." },
-              "removed_after": { "$ref": "#/$defs/time", "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date." }
+              "removed_after": { "$ref": "#/$defs/time", "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date." },
+              "successor": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Only with reason maintainer, and only when there is one: the recipe that replaces this app, such as a later major version or the vendor's new app. Another recipe that is not deprecated itself. Offer it to the user in place of this app; use it only when the trusted recipes.json lists it." }
             }
           }
         }
