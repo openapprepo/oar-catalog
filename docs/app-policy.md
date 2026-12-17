@@ -8,7 +8,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 
 **What every app needs.** These are checked by the tools, and no vote or judgement replaces them:
 
-- The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple.
+- The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple. A Developer ID in another name counts when the vendor itself publishes its app signed that way, such as the personal ID of a founder or employee, or one of a build service the vendor uses; the recipe's `vendor` is then that name, as the signature says. A new Team ID for an app in the catalog is a change to its recipe, reviewed like any other: the reviewer checks that the vendor publishes the app under it.
 - A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)), or a download from which the version can be read without installing the app. An app whose version can only be learned by installing it is not added.
 - It installs and is removed again in the recipe check.
 - It supports the latest macOS, as a build for Apple silicon. An app that only has an Intel build, or that its vendor has not made to work on the latest macOS, is not added.
