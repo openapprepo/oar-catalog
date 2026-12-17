@@ -279,8 +279,9 @@ test("a page that names only the version: the highest one at the mark, filled in
 });
 
 test("a page with a folder step reads the listing, then the newest release folder, and takes the newest build there", async () => {
-  for (const ok of ["Blender*/", "*/", "release-*/", "v*.x/"]) assert.ok(folderMark(ok), ok);
-  for (const bad of ["Blender*", "*/x/", "../*/", "a*b*/", "/*/", "Blen der*/", "x".repeat(100) + "*/", 7, null]) assert.ok(!folderMark(bad), String(bad));
+  for (const ok of ["Blender*/", "*/", "release-*/", "v*.x/", "release-*/macos-arm64/", "*/a/b/c/"]) assert.ok(folderMark(ok), ok);
+  const bad = ["Blender*", "*/x", "*/x*/", "*/../", "*/./", "*//", "*/a/b/c/d/", "x/*/", "../*/", "a*b*/", "/*/", "Blen der*/", "x".repeat(100) + "*/", 7, null];
+  for (const b of bad) assert.ok(!folderMark(b), String(b));
 
   const LISTING = "https://download.example.org/release/";
   const r = good();
@@ -311,6 +312,20 @@ test("a page with a folder step reads the listing, then the newest release folde
   assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
 
   r.install.version_from = { type: "page", url: LISTING, folder: "../*/" };
+  assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
+
+  // A release folder that keeps its builds one level down (KDE's CI builds: release-26.12/macos-arm64/): the listing
+  // names only the release folder, and the builds are read from the literal folder below it.
+  const KDE = "https://cdn.example.org/ci-builds/kate/";
+  r.install.download = "https://cdn.example.org/ci-builds/kate/release-*/macos-arm64/kate-release_*-*-macos-clang-arm64.dmg";
+  r.install.version_from = { type: "page", url: KDE, folder: "release-*/macos-arm64/" };
+  const nested = checkRecipe("x-app.yaml", r);
+  routes[KDE] = `<a href="master/">master/</a><a href="release-26.08/">release-26.08/</a><a href="release-26.12/">release-26.12/</a><a href="release-25.12/">x</a>`;
+  routes[`${KDE}release-26.12/macos-arm64/`] = `<a href="kate-release_26.12-13100-macos-clang-arm64.dmg">a</a><a href="kate-release_26.12-13186-macos-clang-arm64.dmg">b</a>`;
+  seen.length = 0;
+  assert.equal(await currentLink(nested, { fetch: fetchFn }), "https://cdn.example.org/ci-builds/kate/release-26.12/macos-arm64/kate-release_26.12-13186-macos-clang-arm64.dmg");
+  assert.deepEqual(seen, [KDE, `${KDE}release-26.12/macos-arm64/`]);
+  r.install.version_from = { type: "page", url: KDE, folder: "release-*/../" };
   assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
 
   assert.equal(newestLink("https://x.example/", `<a href="https://x.example/a/App-1.dmg">`, "https://x.example/b/App-*.dmg"), null);
