@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label sourcetree and Homebrew cask sourcetree. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://product-downloads.atlassian.com/software/sourcetree/Appcast/SparkleAppcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://downloads.sourcetreeapp.com/SourceTree_1.2.7.dmg, which is not a zip, and the requested link names version 4.2.21, so it is no latest link to pair with the appcast; settle version_from by hand
+id: sourcetree
+name: Sourcetree
+vendor: Atlassian Pty Ltd
+bundle_id: com.torusknot.SourceTreeNotMAS
+team_id: UPXU4CQZ5P
+homepage: https://www.sourcetreeapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.torusknot.SourceTreeNotMAS
+  self_updates: true
+  app: Sourcetree.app
+uninstall:
+  quit:
+    - com.torusknot.SourceTreeNotMAS
+  remove:
+    - /Applications/Sourcetree.app
+  launchd:
+    - com.atlassian.SourceTreePrivilegedHelper2
+  remove_user_data:
+    - ~/Library/Application Support/SourceTree
+    - ~/Library/Caches/com.torusknot.SourceTreeNotMAS
+    - ~/Library/Logs/Sourcetree
+    - ~/Library/Preferences/com.torusknot.SourceTreeNotMAS.LSSharedFileList.plist
+    - ~/Library/Preferences/com.torusknot.SourceTreeNotMAS.plist
+    - ~/Library/Saved Application State/com.torusknot.SourceTreeNotMAS.savedState
+aliases: []
+sources:
+  installomator: sourcetree
+  homebrew: sourcetree
