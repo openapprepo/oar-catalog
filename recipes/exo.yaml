@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask exo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://assets.exolabs.net/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: exo
+name: EXO
+vendor: Exo Technologies Ltd
+bundle_id: exolabs.EXO
+team_id: AF25623428
+homepage: https://exolabs.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://assets.exolabs.net/appcast.xml
+  blocking:
+    - exolabs.EXO
+  self_updates: true
+  app: EXO.app
+uninstall:
+  quit:
+    - exolabs.EXO
+  remove:
+    - /Applications/EXO.app
+    - /Library/Application Support/EXO/disable_bridge.sh
+    - /Library/Application Support/EXO/disable_bridge_enable_dhcp.sh
+    - /Library/LaunchDaemons/io.exo.networksetup.plist
+  launchd:
+    - io.exo.networksetup
+  remove_user_data:
+    - ~/Library/Application Support/exolabs.EXO
+    - ~/Library/Caches/exolabs.EXO
+    - ~/Library/HTTPStorages/exolabs.EXO
+    - ~/Library/Preferences/exolabs.EXO.plist
+    - ~/Library/Saved Application State/exolabs.EXO.savedState
+aliases: []
+sources:
+  homebrew: exo
