@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label defaultfolderx and Homebrew cask default-folder-x. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.stclairsoft.com/cgi-bin/sparkle.cgi?DX5 comes from the app's Info.plist; check that it lists the newest version first
+id: default-folder-x
+name: Default Folder X
+vendor: St. Clair Software
+bundle_id: com.stclairsoft.DefaultFolderX5
+team_id: 7HK42V8R9D
+homepage: https://www.stclairsoft.com/DefaultFolderX/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.stclairsoft.com/cgi-bin/sparkle.cgi?DX5
+  blocking:
+    - com.stclairsoft.DefaultFolderX*
+  self_updates: true
+  app: Default Folder X.app
+uninstall:
+  quit:
+    - com.stclairsoft.DefaultFolderX*
+  remove:
+    - /Applications/Default Folder X.app
+  remove_user_data:
+    - ~/Library/Application Support/.com.stclairsoft
+aliases: []
+sources:
+  installomator: defaultfolderx
+  homebrew: default-folder-x
