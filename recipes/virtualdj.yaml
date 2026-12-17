@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask virtualdj. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: virtualdj
+name: VirtualDJ
+vendor: Atomix Productions America Inc.
+bundle_id: com.atomixproductions.virtualdj
+team_id: CXH2B5N5M8
+homepage: https://virtualdj.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.atomixproductions.virtualdj
+  download: https://download.virtualdj.com/b9813/CB9C9912/install_virtualdj_2026_b9813_mac.pkg
+uninstall:
+  quit:
+    - com.atomixproductions.virtualdj
+  remove:
+    - /Applications/VirtualDJ.app
+  pkgutil:
+    - com.atomixproductions.com.virtualdj8.VirtualDJ.pkg
+  remove_user_data:
+    - ~/Library/Application Support/VirtualDJ
+    - ~/Library/Caches/com.atomixproductions.virtualdj
+    - ~/Library/HTTPStorages/com.atomixproductions.virtualdj.binarycookies
+    - ~/Library/Saved Application State/com.atomixproductions.virtualdj.savedState
+    - ~/Library/WebKit/com.atomixproductions.virtualdj
+aliases: []
+sources:
+  homebrew: virtualdj
