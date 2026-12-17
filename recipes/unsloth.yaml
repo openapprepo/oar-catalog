@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask unsloth. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: unsloth
+name: Unsloth
+vendor: Unsloth AI Inc.
+bundle_id: ai.unsloth.studio
+team_id: 4RAD85856P
+homepage: https://unsloth.ai/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: unslothai/unsloth
+    asset: Unsloth-Desktop-MacOS.dmg
+  blocking:
+    - ai.unsloth.studio
+  self_updates: true
+  app: Unsloth.app
+uninstall:
+  quit:
+    - ai.unsloth.studio
+  remove:
+    - /Applications/Unsloth.app
+  remove_user_data:
+    - ~/Library/Application Support/ai.unsloth.studio
+    - ~/Library/Caches/ai.unsloth.studio
+    - ~/Library/LaunchAgents/unsloth-studio.plist
+    - ~/Library/WebKit/ai.unsloth.studio
+aliases: []
+sources:
+  homebrew: unsloth
