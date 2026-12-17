@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask finicky. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: finicky
+name: Finicky
+vendor: John Sterling
+bundle_id: se.johnste.finicky
+team_id: C3XWNKDP3M
+homepage: https://github.com/johnste/finicky
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: johnste/finicky
+    asset: Finicky.dmg
+  blocking:
+    - se.johnste.finicky
+  app: Finicky.app
+uninstall:
+  quit:
+    - se.johnste.finicky
+  remove:
+    - /Applications/Finicky.app
+  remove_user_data:
+    - ~/Library/Preferences/se.johnste.finicky.plist
+aliases: []
+sources:
+  homebrew: finicky
