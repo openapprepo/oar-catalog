@@ -1,22 +1,17 @@
-# Draft from an app request: the download, Installomator label awsvpnclient and Homebrew cask aws-vpn-client. Check before merging:
-#   - name: the request says AWS Client VPN, the app is called AWS VPN Client
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (6.3.3), so it is not a latest link; find the vendor's feed
-#   - uninstall.remove: the install test found the app in /Applications/AWS VPN Client/AWS VPN Client.app; check install.app and whether its folder holds more to remove
 id: aws-vpn-client
 name: AWS VPN Client
 vendor: AMZN Mobile LLC
 bundle_id: com.amazonaws.acvc.osx
 team_id: 94KV3E626L
 homepage: https://aws.amazon.com/vpn/
-description: REVIEW
-category: REVIEW
+description: "Amazon's VPN app for connecting to AWS Client VPN endpoints with OpenVPN profiles, including single sign-on with SAML."
+category: security
 install:
   format: pkg
-  version_from: REVIEW
+  download: https://d3c4iklh14o4hj.cloudfront.net/OSX_ARM64/*/AWS_VPN_Client_ARM64.pkg
+  version_from:
+    type: page
+    url: "https://docs.aws.amazon.com/vpn/latest/clientvpn-user/client-vpn-connect-macos-release-notes.html"
   blocking:
     - com.amazonaws.acvc.osx
   self_updates: true
