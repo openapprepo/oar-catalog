@@ -1,20 +1,16 @@
-# Draft from an app request: the download, Installomator label omnioutliner5 and Homebrew cask omnioutliner. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (6.4.1), so it is not a latest link; find the vendor's feed
 id: omnioutliner
 name: OmniOutliner
 vendor: The Omni Group
 bundle_id: com.omnigroup.OmniOutliner6
 team_id: 34YW5XSRB7
 homepage: https://www.omnigroup.com/omnioutliner/
-description: REVIEW
-category: REVIEW
+description: "Outliner for structuring notes, plans and documents in collapsible rows and columns."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://www.omnigroup.com/download/latest/omnioutliner/
+  version_from:
+    type: redirect
   blocking:
     - com.omnigroup.OmniOutliner6
   self_updates: true
