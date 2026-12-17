@@ -1,0 +1,46 @@
+# Draft from an app request: the download, Installomator label mountainduck and Homebrew cask mountain-duck. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.4.0), so it is not a latest link; find the vendor's feed
+id: mountain-duck
+name: Mountain Duck
+vendor: David Kocher
+bundle_id: io.mountainduck
+team_id: G69SCX94XU
+homepage: https://mountainduck.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - io.mountainduck
+  self_updates: true
+  app: Mountain Duck.app
+uninstall:
+  quit:
+    - io.mountainduck
+  remove:
+    - /Applications/Mountain Duck.app
+  launchd:
+    - io.mountainduck.loginitem
+  remove_user_data:
+    - ~/Library/Application Scripts/io.mountainduck.fileprovider
+    - ~/Library/Application Scripts/io.mountainduck.findersync
+    - ~/Library/Application Scripts/io.mountainduck.loginitem
+    - ~/Library/Application Support/Mountain Duck
+    - ~/Library/Caches/io.mountainduck
+    - ~/Library/Containers/io.mountainduck.fileprovider
+    - ~/Library/Containers/io.mountainduck.findersync
+    - ~/Library/Containers/io.mountainduck.loginitem
+    - ~/Library/Group Containers/G69SCX94XU.duck
+    - ~/Library/HTTPStorages/io.mountainduck
+    - ~/Library/Logs/Mountain Duck
+    - ~/Library/Preferences/G69SCX94XU.duck.plist
+    - ~/Library/Preferences/io.mountainduck.plist
+aliases: []
+sources:
+  installomator: mountainduck
+  homebrew: mountain-duck
