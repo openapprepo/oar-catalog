@@ -1,0 +1,31 @@
+id: todoist
+name: Todoist
+vendor: Todoist Inc.
+bundle_id: com.todoist.mac.Todoist
+team_id: S3DD273774
+homepage: https://todoist.com/home
+description: "Task manager with projects, due dates, reminders and sharing."
+category: productivity
+install:
+  format: dmg
+  download: https://todoist.com/mac_app?arch=arm
+  version_from:
+    type: redirect
+  blocking:
+    - com.todoist.mac.Todoist
+  self_updates: true
+  app: Todoist.app
+uninstall:
+  quit:
+    - com.todoist.mac.Todoist
+  remove:
+    - /Applications/Todoist.app
+  remove_user_data:
+    - ~/Library/Application Support/Todoist
+    - ~/Library/Logs/Todoist
+    - ~/Library/Preferences/com.todoist.mac.Todoist.plist
+    - ~/Library/Saved Application State/com.todoist.mac.Todoist.savedState
+aliases: []
+sources:
+  installomator: todoist
+  homebrew: todoist-app
