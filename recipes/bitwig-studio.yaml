@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label bitwigstudio and Homebrew cask bitwig-studio. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (6.1.10), so it is not a latest link; find the vendor's feed
+id: bitwig-studio
+name: Bitwig Studio
+vendor: Bitwig GmbH
+bundle_id: com.bitwig.studio
+team_id: 2B6K987585
+homepage: https://www.bitwig.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.bitwig.studio
+  app: Bitwig Studio.app
+uninstall:
+  quit:
+    - com.bitwig.studio
+  remove:
+    - /Applications/Bitwig Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/Bitwig
+    - ~/Library/Caches/Bitwig
+    - ~/Library/Logs/Bitwig
+    - ~/Library/Preferences/com.bitwig.studio.plist
+aliases: []
+sources:
+  installomator: bitwigstudio
+  homebrew: bitwig-studio
