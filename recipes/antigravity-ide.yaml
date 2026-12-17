@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask antigravity-ide. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (2.10.0), so it is not a latest link; find the vendor's feed
 id: antigravity-ide
 name: Antigravity IDE
 vendor: Google LLC
 bundle_id: com.google.antigravity-ide
 team_id: EQHXZ8M8AV
 homepage: https://antigravity.google/product/antigravity-ide
-description: REVIEW
-category: REVIEW
+description: "Google's AI code editor: a full editor with tab completion, natural-language commands and an agent that works in the editor, terminal and browser."
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/*/darwin-arm/Antigravity%20IDE.dmg
+  version_from:
+    type: page
+    url: https://antigravity.google/download
   blocking:
     - com.google.antigravity-ide
   self_updates: true
