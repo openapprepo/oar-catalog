@@ -1,18 +1,11 @@
-# Draft from an app request: the download, Installomator label webex and Homebrew cask (none). Check before merging:
-#   - sources.homebrew: the Homebrew cask webex names com.cisco.webex.Cisco-WebEx-Start.CWSSafariExtension, com.cisco.webex.meetings, com.webex.meetingmanager, ... and nothing of Cisco-Systems.Spark or cisco-systems.spark.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
-#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no usable Homebrew cask found: homepage and uninstall need a person
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: webex
 name: Webex
 vendor: Cisco
 bundle_id: Cisco-Systems.Spark
 team_id: DE8Y96K9QP
 homepage: https://www.webex.com/
-description: REVIEW
-category: REVIEW
+description: "Cisco's app for video meetings, calling and team messaging."
+category: communication
 install:
   format: dmg
   download: https://binaries.webex.com/webex-macos-apple-silicon/Webex.dmg
