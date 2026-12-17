@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { branchOf, collect, MAX_PER_RUN, missing, readPlan } from "./missing-icons.ts";
+import { branchOf, collect, MAX_PER_RUN, missing, pushableBranch, pushToPr, readIds, readPlan } from "./missing-icons.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const FIXTURES = join(ROOT, "tools/fixtures");
@@ -47,4 +47,47 @@ test("collect takes both icons of a planned app only when each passes the icon c
   assert.deepEqual(c.failed.map((f) => f.id), ["half", "swapped", "fake", "none"]);
   assert.match(c.failed.find((f) => f.id === "half")!.why, /no half-128\.avif/);
   assert.match(c.failed.find((f) => f.id === "fake")!.why, /^icon check/);
+});
+
+test("push-pr takes a short list of recipe IDs and never writes to main or a bot branch", () => {
+  assert.deepEqual(readIds(" kate  sketchup-2027 "), ["kate", "sketchup-2027"]);
+  assert.deepEqual(readIds(""), []);
+  assert.throws(() => readIds("kate ../x"), /not a list of recipe IDs/);
+  for (const ok of ["recipe/kate", "add-kate", "batch-d/foo_1"]) assert.equal(pushableBranch(ok), true, ok);
+  for (const bad of ["main", "master", "gh-pages", "icons/kate", "refs/heads/x", "a..b", "a b", "", "x".repeat(201)]) assert.equal(pushableBranch(bad), false, bad);
+});
+
+test("push-pr adds the icons as one commit on the checked head, and nothing when the branch moved on", async () => {
+  const sha = "a".repeat(40);
+  const files = new Map([["kate", new Map([["icons/kate-512.avif", Buffer.from("x")], ["icons/kate-128.avif", Buffer.from("y")]])]]);
+  const calls: string[] = [];
+  const api = (head: string | null) => async (method: string, path: string, body?: any) => {
+    calls.push(`${method} ${path}${body?.force === false ? " force=false" : ""}${body?.parents ? ` parents=${body.parents.join(",")}` : ""}`);
+    if (path.startsWith("/git/ref/heads/")) return head ? { object: { sha: head } } : null;
+    if (path === `/git/commits/${sha}`) return { tree: { sha: "t0" } };
+    if (path === "/git/blobs") return { sha: `b${calls.length}` };
+    if (path === "/git/trees") return { sha: "t1" };
+    if (path === "/git/commits") return { sha: "c".repeat(40) };
+    return {};
+  };
+  assert.deepEqual(await pushToPr(api(sha), { branch: "recipe/kate", sha, files }), { commit: "c".repeat(40) });
+  assert.deepEqual(calls, [
+    "GET /git/ref/heads/recipe/kate",
+    `GET /git/commits/${sha}`,
+    "POST /git/blobs",
+    "POST /git/blobs",
+    "POST /git/trees",
+    `POST /git/commits parents=${sha}`,
+    "PATCH /git/refs/heads/recipe/kate force=false",
+  ]);
+
+  calls.length = 0;
+  const moved = await pushToPr(api("b".repeat(40)), { branch: "recipe/kate", sha, files });
+  assert.match(moved.why!, /not at the checked aaaaaaa/);
+  assert.deepEqual(calls, ["GET /git/ref/heads/recipe/kate"]);
+
+  calls.length = 0;
+  assert.match((await pushToPr(api(sha), { branch: "main", sha, files })).why!, /not one icons are pushed to/);
+  assert.match((await pushToPr(api(sha), { branch: "recipe/kate", sha, files: new Map() })).why!, /no icons/);
+  assert.deepEqual(calls, []);
 });

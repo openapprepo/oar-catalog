@@ -19,8 +19,10 @@
 //
 // With --icons <dir> it renders the icon of the app with tools/icon.swift and writes <dir>/<id>-512.avif and
 // <dir>/<id>-128.avif, only for an app that passed every check, and checks both files like the build does.
+// --icons-missing <dir> does the same, but only for the recipes that do not have both icons in icons/ yet (the recipe
+// check of a pull request, which adds them to the pull request's branch).
 //
-// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--icons <dir>] [--report report.md] [--json report.json] <recipe id>...
+// Usage: node tools/verify.ts [--base <git ref>] [--install] [--mdm <dir>] [--icons <dir> | --icons-missing <dir>] [--report report.md] [--json report.json] <recipe id>...
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -945,6 +947,11 @@ export function report(results: Result[], o: { install: boolean; system: string 
   return lines.join("\n") + "\n";
 }
 
+/** Whether the recipe `id` in `root` lacks one of its two icons (--icons-missing renders only those). */
+export function lacksIcons(root: string, id: string): boolean {
+  return [512, 128].some((size) => !existsSync(join(root, "icons", `${id}-${size}.avif`)));
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   let base: string | null = null;
@@ -953,6 +960,7 @@ async function main(): Promise<void> {
   let json: string | null = null;
   let mdmDir: string | null = null;
   let iconDir: string | null = null;
+  let iconsMissingOnly = false;
   const ids: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -962,6 +970,10 @@ async function main(): Promise<void> {
     else if (a === "--json") json = argv[++i] ?? null;
     else if (a === "--mdm") mdmDir = argv[++i] ?? null;
     else if (a === "--icons") iconDir = argv[++i] ?? null;
+    else if (a === "--icons-missing") {
+      iconDir = argv[++i] ?? null;
+      iconsMissingOnly = true;
+    }
     else ids.push(a);
   }
   if (ids.length === 0) {
@@ -971,7 +983,8 @@ async function main(): Promise<void> {
   const results: Result[] = [];
   for (const id of ids) {
     console.log(`::group::${id}`);
-    const r = await verify(id, { base, install, mdm: mdmDir !== null, ...(iconDir ? { icons: iconDir } : {}) });
+    const icons = iconDir && (!iconsMissingOnly || lacksIcons(ROOT, id));
+    const r = await verify(id, { base, install, mdm: mdmDir !== null, ...(icons ? { icons: iconDir! } : {}) });
     if (mdmDir && r.mdm) {
       mkdirSync(mdmDir, { recursive: true });
       writeFileSync(join(mdmDir, `${id}.json`), JSON.stringify(r.mdm, null, 2) + "\n");

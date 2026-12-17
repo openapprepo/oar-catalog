@@ -1,9 +1,12 @@
 // The pure parts of the recipe check: JSON paths in vendor feeds, comparing download hosts, recognising an app's own
 // uninstall paths and the report. The downloads themselves only run on the macOS runner (tools/verify.ts).
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
-import { checkedAsRoot, gatekeeperCounts, jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { checkedAsRoot, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -86,4 +89,15 @@ test("an installed app is checked as root, and Gatekeeper's verdict on an app in
   // Gatekeeper refuses some apps inside an expanded package; the package's notarisation counts, as on the Mac.
   assert.ok(!gatekeeperCounts("package payload"));
   for (const where of ["download", "installed", "installed app"]) assert.ok(gatekeeperCounts(where), where);
+});
+
+test("--icons-missing renders only the icons a recipe does not have yet", () => {
+  const root = mkdtempSync(join(tmpdir(), "lacks-icons-"));
+  mkdirSync(join(root, "icons"));
+  writeFileSync(join(root, "icons", "both-512.avif"), "");
+  writeFileSync(join(root, "icons", "both-128.avif"), "");
+  writeFileSync(join(root, "icons", "half-512.avif"), "");
+  assert.equal(lacksIcons(root, "both"), false);
+  assert.equal(lacksIcons(root, "half"), true);
+  assert.equal(lacksIcons(root, "none"), true);
 });
