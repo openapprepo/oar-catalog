@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask readdle-spark. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://downloads.sparkmailapp.com/Spark3/mac/dist/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://downloads.sparkmailapp.com/Spark3/mac/dist/3.34.0.142143/Spark.dmg, which is not a zip, and the requested link names version 3.34.0, so it is no latest link to pair with the appcast; settle version_from by hand
+id: spark-desktop
+name: Spark Desktop
+vendor: Readdle Technologies Limited
+bundle_id: com.readdle.SparkDesktop
+team_id: 3L68KQB4HG
+homepage: https://sparkmailapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.readdle.SparkDesktop
+  self_updates: true
+  app: Spark Desktop.app
+uninstall:
+  quit:
+    - com.readdle.SparkDesktop
+  remove:
+    - /Applications/Spark Desktop.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.readdle.SparkDesktop.share
+    - ~/Library/Application Support/com.readdle.SparkDesktop.helper
+    - ~/Library/Application Support/Spark Desktop
+    - ~/Library/Caches/com.readdle.SparkDesktop.helper
+    - ~/Library/Caches/Spark Desktop
+    - ~/Library/Containers/com.readdle.SparkDesktop.share
+    - ~/Library/Logs/Spark Desktop
+    - ~/Library/Preferences/com.readdle.SparkDesktop.helper.plist
+    - ~/Library/Preferences/com.readdle.SparkDesktop.plist
+    - ~/Library/Saved Application State/com.readdle.SparkDesktop.savedState
+aliases: []
+sources:
+  homebrew: readdle-spark
