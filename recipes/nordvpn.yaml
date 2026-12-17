@@ -1,0 +1,44 @@
+id: nordvpn
+name: NordVPN
+vendor: Nordvpn S.A.
+bundle_id: com.nordvpn.macos
+team_id: W5W395V82Y
+homepage: https://nordvpn.com/
+description: "NordVPN's app for connecting to its VPN servers, with a kill switch, Threat Protection and split tunnelling."
+category: security
+install:
+  format: pkg
+  download: https://downloads.nordcdn.com/apps/macos/generic/NordVPN-OpenVPN/latest/NordVPN.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.nordvpn.macos
+    - com.nordvpn.macos.NordVPNLauncher
+  self_updates: true
+uninstall:
+  quit:
+    - com.nordvpn.macos
+    - com.nordvpn.macos.NordVPNLauncher
+  remove:
+    - /Applications/NordVPN.app
+    - /Library/PrivilegedHelperTools/com.nordvpn.macos.helper
+    - /Library/PrivilegedHelperTools/com.nordvpn.macos.ovpnDnsManager
+    - /Library/PrivilegedHelperTools/ovpn
+  launchd:
+    - com.nordvpn.macos.helper
+    - com.nordvpn.NordVPN.Helper
+  pkgutil:
+    - com.nordvpn.macos
+  remove_user_data:
+    - ~/Library/Application Support/com.nordvpn.macos
+    - ~/Library/Caches/com.nordvpn.macos
+    - ~/Library/Cookies/com.nordvpn.macos.binarycookies
+    - ~/Library/HTTPStorages/com.nordvpn.macos
+    - ~/Library/Logs/NordVPN
+    - ~/Library/Preferences/com.nordvpn.macos.plist
+    - ~/Library/Preferences/group.com.nordvpn.macos.firebase.plist
+    - ~/Library/Saved Application State/com.nordvpn.macos.savedState
+aliases: []
+sources:
+  installomator: nordvpn
+  homebrew: nordvpn
