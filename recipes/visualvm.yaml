@@ -1,21 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask visualvm. Check before merging:
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
 id: visualvm
 name: VisualVM
 vendor: Oracle America, Inc.
 bundle_id: io.visualvm.VisualVM
 team_id: VB5E2TV963
 homepage: https://visualvm.github.io/
-description: REVIEW
-category: REVIEW
+description: Profiler and monitor for Java applications that shows CPU, memory, threads and heap dumps of local and remote JVMs.
+category: development
 install:
   format: dmg
+  download: https://github.com/oracle/visualvm/releases/download/*/VisualVM_*.dmg
   version_from:
-    type: github
-    repo: oracle/visualvm
-    asset: VisualVM_222.dmg
+    type: page
+    url: https://api.github.com/repos/oracle/visualvm/releases/latest
   blocking:
     - io.visualvm.VisualVM
   app: VisualVM.app
