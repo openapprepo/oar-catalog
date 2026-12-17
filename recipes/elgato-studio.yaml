@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label elgatostudio and Homebrew cask elgato-studio. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://gc-updates.elgato.com/mac/estm-update/final/feed.xml comes from the app's Info.plist; check that it lists the newest version first
+id: elgato-studio
+name: Elgato Studio
+vendor: Corsair Memory, Inc.
+bundle_id: com.elgato.studio
+team_id: Y93VXCB8Q5
+homepage: https://www.elgato.com/ww/en/s/downloads
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://gc-updates.elgato.com/mac/estm-update/final/feed.xml
+  blocking:
+    - com.elgato.studio
+  self_updates: true
+  app: Elgato Studio.app
+uninstall:
+  quit:
+    - com.elgato.studio
+  remove:
+    - /Applications/Elgato Studio.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.elgato.studio
+    - ~/Library/Application Support/com.elgato.studio
+    - ~/Library/Caches/com.elgato.studio
+    - ~/Library/Containers/com.elgato.studio
+    - ~/Library/Preferences/com.elgato.studio.plist
+    - ~/Library/Saved Application State/com.elgato.studio.savedState
+aliases: []
+sources:
+  installomator: elgatostudio
+  homebrew: elgato-studio
