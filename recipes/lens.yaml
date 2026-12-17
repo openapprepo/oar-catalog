@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label lens and Homebrew cask lens. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.11.261430-latest), so it is not a latest link; find the vendor's feed
+id: lens
+name: Lens
+vendor: Kontena Oy
+bundle_id: com.electron.kontena-lens
+team_id: JJ22T2W355
+homepage: https://lenshq.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.electron.kontena-lens
+  self_updates: true
+  app: Lens.app
+uninstall:
+  quit:
+    - com.electron.kontena-lens
+  remove:
+    - /Applications/Lens.app
+  remove_user_data:
+    - ~/Library/Application Support/Lens
+    - ~/Library/Caches/Lens
+    - ~/Library/Logs/Lens
+    - ~/Library/Preferences/com.electron.kontena-lens.plist
+    - ~/Library/Saved Application State/com.electron.kontena-lens.savedState
+aliases: []
+sources:
+  installomator: lens
+  homebrew: lens
