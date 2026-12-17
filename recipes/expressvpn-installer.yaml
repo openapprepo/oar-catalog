@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says ExpressVPN, the app is called ExpressVPN Installer
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (14.4.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: expressvpn-installer
+name: ExpressVPN Installer
+vendor: Expressco Services, LLC
+bundle_id: com.express.vpn
+team_id: TC292Y5427
+homepage: https://www.expressvpn.works/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.express.vpn
+  app: ExpressVPN Installer.app
+uninstall:
+  quit:
+    - com.express.vpn
+  remove:
+    - /Applications/ExpressVPN Installer.app
+  remove_user_data:
+    - ~/Library/Caches/com.express.vpn
+    - ~/Library/HTTPStorages/com.express.vpn
+    - ~/Library/Preferences/com.express.vpn.plist
+    - ~/Library/Saved Application State/com.express.vpn.savedState
+aliases: []
+sources: {}
