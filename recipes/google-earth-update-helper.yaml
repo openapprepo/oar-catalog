@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Google Earth Pro, the app is called Google Earth Update Helper
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: google-earth-update-helper
+name: Google Earth Update Helper
+vendor: Google LLC
+bundle_id: com.google.GoogleEarthUpdateHelper
+team_id: EQHXZ8M8AV
+homepage: https://www.google.com/earth/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.google.GoogleEarthUpdateHelper
+  app: Google Earth Update Helper.app
+  download: https://dl.google.com/dl/earth/client/advanced/current/googleearthpromac-intel-7.3.7.dmg
+uninstall:
+  quit:
+    - com.google.GoogleEarthUpdateHelper
+  remove:
+    - /Applications/Google Earth Update Helper.app
+  remove_user_data:
+    - ~/Library/Caches/com.google.GoogleEarthUpdateHelper
+    - ~/Library/HTTPStorages/com.google.GoogleEarthUpdateHelper
+    - ~/Library/Preferences/com.google.GoogleEarthUpdateHelper.plist
+    - ~/Library/Saved Application State/com.google.GoogleEarthUpdateHelper.savedState
+aliases: []
+sources: {}
