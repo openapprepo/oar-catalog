@@ -203,7 +203,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined): string {
     ? `<ul class="tags">${m.declared_privacy.map((p) => `<li title="${esc(p)}">${esc(PRIVACY_LABELS[p] ?? p)}</li>`).join("")}</ul>`
     : `<p class="note">None declared.</p>`;
   const bg = m.background_items?.length
-    ? `<ul class="bg">${m.background_items.map((b) => `<li><span class="kind">${esc(b.kind === "login_item" ? "login item" : b.kind)}</span><code>${esc(b.label ?? b.bundle_id)}</code><span class="found">found in ${esc(b.found_in)}</span></li>`).join("")}</ul>`
+    ? `<ul class="bg">${m.background_items.map((b) => `<li><span class="bk">${esc(b.kind === "login_item" ? "login item" : b.kind)}</span><code>${esc(b.label ?? b.bundle_id)}</code><span class="found">found in ${esc(b.found_in)}</span></li>`).join("")}</ul>`
     : `<p class="note">Nothing found.</p>`;
   const sx = m.system_extensions?.length ? `<h3>System extensions</h3><ul class="paths">${m.system_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code> ${esc(x.types.join(", "))}${x.team_id !== r.team_id ? `, Team ID ${esc(x.team_id)}` : ""}</li>`).join("")}</ul>` : "";
   const kx = m.kernel_extensions?.length ? `<h3>Kernel extensions</h3><ul class="paths">${m.kernel_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code></li>`).join("")}</ul>` : "";
