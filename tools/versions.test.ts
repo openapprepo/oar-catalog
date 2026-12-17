@@ -772,6 +772,27 @@ test("a plan opens only so many apps without a published version per run, anothe
   assert.deepEqual(later.warnings, []);
 });
 
+test("a plan sends a few kept versions without a signing time back to the macOS step, another few every hour", async () => {
+  const many = Array.from({ length: 5 }, (_, i) => feedRecipe(`s-${i}`, { type: "json", url: "https://x.example/j", version: "v" }, `https://dl.example/s-${i}.dmg`));
+  const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 5, lastModified: "2026-12-01T00:00:00Z" });
+  const kept = (i: number, more: object = {}) => ({ id: `s-${i}`, version: "1", download: `https://dl.example/s-${i}.dmg`, size: 5, last_modified: "2026-12-01T00:00:00Z", ...more });
+  // s-0 was signed, s-1 was first seen after signing times were read (its signature names none), the others not.
+  const previous = file([kept(0, { app_signed_at: "2026-11-30T00:00:00Z" }), kept(1, { first_seen: "2026-12-12T00:00:00Z" }), kept(2, { first_seen: "2026-12-01T00:00:00Z" }), kept(3), kept(4)]);
+  const run = async (at: number, signedAtPerRun?: number) => {
+    const { warnings, warn } = collect();
+    const p = await planAll(many, previous, headFn, warn, undefined, undefined, undefined, () => at, signedAtPerRun === undefined ? {} : { signedAtPerRun });
+    return { keep: p.keep.map((e) => e.id), todo: p.todo, seen: p.seen, warnings };
+  };
+  // Not asked for: everything is kept.
+  assert.deepEqual((await run(0)).todo, []);
+  const first = await run(0, 2);
+  assert.deepEqual([first.keep, first.todo], [["s-0", "s-1", "s-4"], ["s-2", "s-3"]]);
+  assert.deepEqual(first.warnings, ["3 kept versions have no signing time yet; 2 of them are opened again this run to read it"]);
+  // The same version keeps its first_seen, and none when it had none.
+  assert.deepEqual(first.seen, [{ id: "s-2", version: "1", first_seen: "2026-12-01T00:00:00Z" }, { id: "s-3", version: "1" }]);
+  assert.deepEqual((await run(3600_000, 2)).todo, ["s-2", "s-4"]);
+});
+
 test("the macOS step makes an entry for a recipe a Mac reads itself, unless its source named another download meanwhile", async () => {
   const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 10, lastModified: "2026-12-01T00:00:00Z" });
   const ok = { failures: [], appVersion: "0.87", size: 10, signedAt: "2026-11-30T09:00:00Z" };

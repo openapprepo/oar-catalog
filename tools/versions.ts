@@ -30,7 +30,7 @@
 //   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
 //       Linux. Per recipe the link it downloads from now (sourceLink) and one HEAD of it, a few vendors at a time. An
 //       entry of the published versions.json that still matches is kept; the other recipes go on the todo list, of the
-//       apps that have no published entry at all only NEW_PER_RUN per run (extract and page recipes always). When the HEAD cannot show that (only the Last-Modified moved, as vendors and
+//       apps that have no published entry at all only NEW_PER_RUN per run (extract and page recipes always). A few kept entries without app_signed_at go back on it too (SIGNED_AT_PER_RUN), to read when the app was signed. When the HEAD cannot show that (only the Last-Modified moved, as vendors and
 //       CDNs do without changing the file, or the server gives neither a Last-Modified nor an ETag), plan reads
 //       the version from the file here (tools/measure.ts: a few kilobytes of a zip or pkg, a whole dmg): the same
 //       version was already checked on macOS, so the entry is kept with what the HEAD says now. Writes {keep, todo, seen}, and todo=<ids> to $GITHUB_OUTPUT. `seen` is what the published file said of
@@ -581,10 +581,20 @@ const PARALLEL = 8;
  * their first check over a few runs, so a publish run is not held up for hours by one macOS job per 8 of them.
  */
 const NEW_PER_RUN = 40;
+/**
+ * How many kept entries without `app_signed_at` plan sends back to the macOS step per run, to read the signing time
+ * the file holds. The macOS step only began reading it at SIGNED_AT_SINCE, so the versions it checked before then were
+ * never asked. A version first seen later was read with it, and has none because its signature names none: it is not
+ * sent again. A version that still gives none stays in the turn, at this many per run, until a new version replaces it.
+ */
+const SIGNED_AT_PER_RUN = 10;
+const SIGNED_AT_SINCE = "2026-12-10T14:00:00Z";
 
 export interface PlanOptions {
   /** See NEW_PER_RUN. */
   newPerRun?: number;
+  /** See SIGNED_AT_PER_RUN; none when not given. */
+  signedAtPerRun?: number;
   /** See PARALLEL. */
   parallel?: number;
 }
@@ -705,6 +715,18 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const turn = [...fresh.slice(first), ...fresh.slice(0, first)];
   out.todo.push(...turn.slice(0, newPerRun));
   if (turn.length > newPerRun) warn(`${turn.length - newPerRun} apps without a published version wait for a later run: at most ${newPerRun} of them are opened per run`, "notice");
+  // Kept entries of versions the macOS step checked before it read signing times: a few per run go back to it, so the
+  // site can show when the developer signed them. A different few every hour, so one whose signature names no time
+  // does not hold up the others.
+  const unsigned = out.keep.filter((e) => e.app_signed_at === undefined && (e.first_seen === undefined || e.first_seen < SIGNED_AT_SINCE));
+  const signedAtPerRun = Math.min(o.signedAtPerRun ?? 0, unsigned.length);
+  if (signedAtPerRun > 0) {
+    const from = (Math.floor(now() / 3600_000) * signedAtPerRun) % unsigned.length;
+    const again = new Set([...unsigned.slice(from), ...unsigned.slice(0, from)].slice(0, signedAtPerRun).map((e) => e.id));
+    out.keep = out.keep.filter((e) => !again.has(e.id));
+    out.todo.push(...again);
+    warn(`${unsigned.length} kept versions have no signing time yet; ${again.size} of them are opened again this run to read it`, "notice");
+  }
   out.keep.sort((a, b) => (a.id < b.id ? -1 : 1));
   out.todo.sort();
   // From the published file as it is, not from `old`: an entry that no longer fits its recipe (the recipe got another
@@ -959,7 +981,7 @@ async function main(): Promise<void> {
     const { readVersion } = await import("./measure.ts");
     // For the test that the version reader loads while this file runs as a command (tools/measure.test.ts).
     if (process.env.OAR_PLAN_LOAD_ONLY === "1") return;
-    const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion);
+    const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion, undefined, undefined, { signedAtPerRun: SIGNED_AT_PER_RUN });
     write(opts.out, out);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);
     console.log(`kept: ${out.keep.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}`);
