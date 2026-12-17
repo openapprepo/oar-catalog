@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
+import { installTarget, packageApp, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
 const tree = (files: Record<string, string>): string => {
   const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
@@ -83,6 +83,28 @@ test("a package hidden at the top of a disk image, as a last resort (Jump Deskto
   symlinkSync("/tmp/x.pkg", join(mnt, ".Linked.pkg"));
   assert.deepEqual(hiddenPkgs(mnt), [".Old.pkg", ".jdc.sparkle_guided.pkg"]);
   assert.deepEqual(hiddenPkgs(join(mnt, "missing")), []);
+});
+
+test("an app the package ships packed, unpacked by its scripts on install (Acrobat Reader, #187)", () => {
+  // Acrobat Reader's application.pkg: Reader.app with Contents/MacOS.7z instead of Contents/MacOS, and a PackageInfo that
+  // names the installed bundle "Adobe Acrobat Reader.app".
+  const pkg = tree({
+    "application.pkg/Payload/Reader.app/Contents/Info.plist": "",
+    "application.pkg/Payload/Reader.app/Contents/MacOS.7z": "",
+    "application.pkg/PackageInfo": '<pkg-info install-location="/Applications" identifier="com.adobe.acrobat.DC.reader.app.pkg.MUI"><bundle path="./Adobe Acrobat Reader.app" id="com.adobe.Reader" CFBundleShortVersionString="25.001.20937"/><bundle path="./Adobe Acrobat Reader.app/Contents/Helpers/Updater.app" id="com.adobe.Updater"/></pkg-info>',
+    "Distribution": "",
+    "Whole.app/Contents/Info.plist": "",
+    "Whole.app/Contents/MacOS/Whole": "",
+  });
+  const exe = (name: string | null) => () => name;
+  assert.equal(packedApp(join(pkg, "application.pkg/Payload/Reader.app"), exe("AdobeReader")), "AdobeReader");
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe("Whole")), null);
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe(null)), null);
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe("../MacOS.7z")), null);
+  assert.equal(packageInfoAppName(pkg, "com.adobe.Reader"), "Adobe Acrobat Reader.app");
+  assert.equal(packageInfoAppName(pkg, "com.adobe.Updater"), "Updater.app");
+  assert.equal(packageInfoAppName(pkg, "com.example.none"), null);
+  assert.equal(packageInfoAppName(join(pkg, "missing"), "com.adobe.Reader"), null);
 });
 
 test("install paths from a package's install-location: /Applications, at most two folders down", () => {
