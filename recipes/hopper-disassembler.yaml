@@ -1,0 +1,36 @@
+id: hopper-disassembler
+name: Hopper Disassembler
+vendor: Cryptic Apps
+bundle_id: com.cryptic-apps.hopper-web-4
+team_id: 2AMA2753NF
+homepage: https://www.hopperapp.com/
+description: "Disassembler and decompiler for Mac, iOS and Linux binaries, with a control-flow graph, pseudo-code view, debugger and scripting."
+category: development
+install:
+  format: dmg
+  download: https://www.hopperapp.com/downloader/public/Hopper-*-demo.dmg
+  version_from:
+    type: page
+    url: "https://www.hopperapp.com/rss/changelog.xml"
+    version: "<title>Version *</title>"
+  blocking:
+    - com.cryptic-apps.hopper-web-4
+  self_updates: true
+  app: Hopper Disassembler.app
+uninstall:
+  quit:
+    - com.cryptic-apps.hopper-web-4
+  remove:
+    - /Applications/Hopper Disassembler.app
+  launchd:
+    - com.cryptic-apps.ExternalAPI
+  remove_user_data:
+    - ~/Library/Application Support/Hopper Disassembler v4
+    - ~/Library/Application Support/Hopper
+    - ~/Library/Caches/com.cryptic-apps.hopper-web-4
+    - ~/Library/HTTPStorages/com.cryptic-apps.hopper-web-4
+    - ~/Library/Preferences/com.cryptic-apps.hopper-web-4.plist
+    - ~/Library/Saved Application State/com.cryptic-apps.hopper-web-4.savedState
+aliases: []
+sources:
+  homebrew: hopper-disassembler

@@ -1,0 +1,31 @@
+id: electerm
+name: electerm
+vendor: Xudong ZHAO
+bundle_id: org.electerm.electerm
+team_id: 38ZYC7L6N5
+homepage: https://electerm.org/
+description: "Terminal, SSH and SFTP client for managing remote servers, with file transfer and saved bookmarks."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: electerm/electerm
+    asset: "electerm-*-mac-arm64.dmg"
+  blocking:
+    - org.electerm.electerm
+  self_updates: true
+  app: electerm.app
+uninstall:
+  quit:
+    - org.electerm.electerm
+  remove:
+    - /Applications/electerm.app
+  remove_user_data:
+    - ~/Library/Application Support/electerm
+    - ~/Library/Logs/electerm
+    - ~/Library/Preferences/org.electerm.electerm.plist
+    - ~/Library/Saved Application State/org.electerm.electerm.savedState
+aliases: []
+sources:
+  homebrew: electerm

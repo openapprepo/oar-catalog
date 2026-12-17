@@ -1,0 +1,30 @@
+id: plex
+name: Plex
+vendor: Plex Inc.
+bundle_id: tv.plex.desktop
+team_id: K4QJ56KR4A
+homepage: https://www.plex.tv/
+description: "Plays films, series and music from your own Plex Media Server, plus Plex's free streaming channels, in a desktop app."
+category: media
+install:
+  format: zip
+  download: https://plex.tv/downloads/latest/6?build=darwin-universal&distro=macos
+  version_from:
+    type: extract
+  blocking:
+    - tv.plex.desktop
+  self_updates: true
+  app: Plex.app
+uninstall:
+  quit:
+    - tv.plex.desktop
+  remove:
+    - /Applications/Plex.app
+  remove_user_data:
+    - ~/Library/Application Support/Plex
+    - ~/Library/Caches/Plex
+    - ~/Library/Logs/Plex
+aliases: []
+sources:
+  installomator: plexdesktop
+  homebrew: plex

@@ -1,0 +1,34 @@
+id: camtasia
+name: Camtasia
+vendor: TechSmith Corporation
+bundle_id: com.techsmith.camtasia
+team_id: 7TQL462TU8
+homepage: https://www.techsmith.com/video-editor.html
+description: "TechSmith's screen recording and editing app for tutorials and product videos, with annotations, cursor effects and quizzes."
+category: media
+install:
+  format: dmg
+  download: https://download.techsmith.com/camtasiamac/releases/Camtasia.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.techsmith.camtasia
+  self_updates: true
+  app: Camtasia.app
+uninstall:
+  quit:
+    - com.techsmith.camtasia
+  remove:
+    - /Applications/Camtasia.app
+  launchd:
+    - com.techsmith.CamtasiaConnector.Camtasia
+    - com.techsmith.TechSmithAgent
+  remove_user_data:
+    - ~/Library/Caches/com.techsmith.camtasia
+    - ~/Library/HTTPStorages/com.techsmith.camtasia
+    - ~/Library/Preferences/com.techsmith.camtasia.plist
+    - ~/Library/Saved Application State/com.techsmith.camtasia.savedState
+aliases: []
+sources:
+  installomator: camtasia
+  homebrew: camtasia

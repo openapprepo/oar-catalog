@@ -184,7 +184,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Verify
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # Read-only; tools/verify.ts takes it out of its environment at once and sends it only to api.github.com, for a
+          # page recipe whose page is the GitHub API. No installer it runs inherits it.
+          OAR_GITHUB_API_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
           IDS: ${{ matrix.ids }}
           NOICONS: ${{ needs.plan.outputs.noicons }}
@@ -296,6 +298,12 @@ jobs:
               starved_names="$starved_names$name"$'\n'
             fi
           done <<< "$starved"
+          # download-artifact puts a lone matching artifact straight into groups/, without its own folder: since the
+          # icons of a pull request are an artifact of their own too, a run with one group gets there.
+          if [ -f groups/report.json ] && [ ! -d groups/recipe-check-1 ]; then
+            mkdir groups/recipe-check-1
+            mv groups/report.md groups/report.json groups/recipe-check-1/ 2> /dev/null || true
+          fi
           flagged=false
           only_starved=true
           : > report.md

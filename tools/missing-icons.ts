@@ -216,8 +216,9 @@ async function mainPushPr(a: string[]): Promise<void> {
     return;
   }
   summary(`Icons of ${[...c.files.keys()].join(", ")} added to ${branch} (${r.commit.slice(0, 7)}).`);
-  // A push with the workflow's token starts no pull_request run: check.yml is started on the new commit by hand.
-  await checkBotPrs(api, [{ branch, sha: r.commit }], { waitMs: 0 });
+  // GitHub holds the pull_request runs of a push with the workflow's token for approval, and they would fail at the
+  // merge: check.yml is started on the new commit by hand and the held runs are removed (tools/bot-pr.ts).
+  await checkBotPrs(api, [{ branch, sha: r.commit }]);
 }
 
 if (import.meta.main) {

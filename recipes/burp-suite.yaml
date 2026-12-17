@@ -1,0 +1,26 @@
+id: burp-suite
+name: Burp Suite
+vendor: PortSwigger Ltd
+bundle_id: com.install4j.6592-1155-2163-3973.70
+team_id: N82YM748DZ
+homepage: https://portswigger.net/burp/
+description: "PortSwigger's toolkit for testing web applications, with an intercepting proxy, scanner, repeater and intruder; one installer for the Community and Professional editions."
+category: security
+install:
+  format: dmg
+  download: https://portswigger.net/burp/releases/download?product=desktop&type=MacOsArm64
+  version_from:
+    type: extract
+  blocking:
+    - com.install4j.6592-1155-2163-3973.70
+  app: Burp Suite.app
+uninstall:
+  quit:
+    - com.install4j.6592-1155-2163-3973.70
+  remove:
+    - /Applications/Burp Suite.app
+  remove_user_data:
+    - ~/Library/Preferences/com.install4j.6592-1155-2163-3973.70.plist
+aliases: []
+sources:
+  homebrew: burp-suite

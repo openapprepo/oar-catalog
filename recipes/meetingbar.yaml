@@ -1,0 +1,28 @@
+id: meetingbar
+name: MeetingBar
+vendor: Andrii Leitsius
+bundle_id: leits.MeetingBar
+team_id: KGH289N6T8
+homepage: https://github.com/leits/MeetingBar
+description: Menu bar app that shows the next calendar meeting and joins its Zoom, Meet or Teams call with one click.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: leits/MeetingBar
+    asset: MeetingBar.dmg
+  blocking:
+    - leits.MeetingBar
+  app: MeetingBar.app
+uninstall:
+  quit:
+    - leits.MeetingBar
+  remove:
+    - /Applications/MeetingBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/leits.MeetingBar
+    - ~/Library/Containers/leits.MeetingBar
+aliases: []
+sources:
+  homebrew: meetingbar

@@ -1,0 +1,45 @@
+{
+  "id": "snagit",
+  "status": "analysed",
+  "analysed": {
+    "version": "2027.0.1",
+    "at": "2026-12-17T05:37:03Z",
+    "source_sha256": "47eefe352d5e0435eb5cb8e01a00ba273f6beb5dd18617b6452a499b604b98eb",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.TechSmith.Snagit",
+    "team_id": "7TQL462TU8",
+    "designated_requirement": "anchor apple generic and identifier \"com.TechSmith.Snagit\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SnagitHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.techsmith.snagit.capturehelper",
+      "team_id": "7TQL462TU8",
+      "designated_requirement": "anchor apple generic and identifier \"com.techsmith.snagit.capturehelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone",
+    "Photos"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.techsmith.snagit.capturehelper",
+      "bundle_id": "com.techsmith.snagit.capturehelper",
+      "program": "Contents/Library/LoginItems/SnagitHelper.app",
+      "team_id": "7TQL462TU8"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

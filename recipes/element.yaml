@@ -1,0 +1,38 @@
+id: element
+name: Element
+vendor: Vector Creations Limited
+bundle_id: im.riot.app
+team_id: 7J4U792NQT
+homepage: https://element.io/get-started
+description: Desktop client for Matrix, the open and end-to-end encrypted chat network, with rooms, calls and spaces.
+category: communication
+install:
+  format: dmg
+  download: https://packages.element.io/desktop/install/macos/Element.dmg
+  version_from:
+    type: json
+    url: https://packages.element.io/desktop/update/macos/releases.json
+    version: currentRelease
+  blocking:
+    - im.riot.app
+  self_updates: true
+  app: Element.app
+uninstall:
+  quit:
+    - im.riot.app
+  remove:
+    - /Applications/Element.app
+  remove_user_data:
+    - ~/Library/Application Support/Element
+    - ~/Library/Application Support/Riot
+    - ~/Library/Caches/im.riot.app
+    - ~/Library/Caches/im.riot.app.ShipIt
+    - ~/Library/HTTPStorages/im.riot.app
+    - ~/Library/Logs/Riot
+    - ~/Library/Preferences/im.riot.app.helper.plist
+    - ~/Library/Preferences/im.riot.app.plist
+    - ~/Library/Saved Application State/im.riot.app.savedState
+aliases: []
+sources:
+  installomator: element
+  homebrew: element

@@ -6,7 +6,9 @@
 //
 // Two parts:
 //   inspect()        macOS only. Reads one app (and, for a pkg recipe, the whole expanded payload) without running
-//                    any of it: code signatures with codesign, property lists with plutil, linked frameworks with otool.
+//                    any of it: code signatures with codesign, property lists with plutil, linked frameworks with otool,
+//                    and the names of guarded APIs in every Mach-O file for privacy permissions that have no usage
+//                    description (scanCode, the only part of reading an app that also runs on Linux).
 //   checkMdmEntry()  The one place that decides what an entry may say. Everything from a runner is untrusted input
 //                    and goes through it, also the files in mdm/ that people edit by hand.
 //
@@ -24,7 +26,7 @@
 // update tools/mdm-refresh.ts reads them again and opens a pull request only when the facts changed, so `analysed` names
 // the version and file the facts were last read from with this result, not the last version that was checked.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, realpathSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
@@ -41,8 +43,9 @@ const MAX_TEXT = 2000;
 // ---------------------------------------------------------------------------------------------------------------
 // Privacy permissions an app declares through usage descriptions in its Info.plist, by the service name of the
 // privacy profile (com.apple.TCC.configuration-profile-policy) or, from macOS 27, of the app settings declaration.
-// A declared permission is what the app may ask for, not what it should get. Full Disk Access, Accessibility and
-// Screen Recording have no usage description, so they never show up here.
+// A declared permission is what the app may ask for, not what it should get. Full Disk Access, Accessibility,
+// Screen Recording, Input Monitoring and App Management have no usage description, so they never show up here: those
+// are read from the app's code instead (CODE_SIGNALS below, detected_privacy).
 export const USAGE_KEYS: Readonly<Record<string, string>> = {
   NSAppleEventsUsageDescription: "AppleEvents",
   NSBluetoothAlwaysUsageDescription: "Bluetooth",
@@ -74,6 +77,193 @@ export function declaredPrivacy(infoKeys: Iterable<string>): string[] {
   const out = new Set<string>();
   for (const k of infoKeys) if (Object.hasOwn(USAGE_KEYS, k)) out.add(USAGE_KEYS[k]!);
   return [...out].sort();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Privacy permissions without a usage description, read from the code. macOS asks for Screen Recording,
+// Accessibility, Input Monitoring, Full Disk Access and App Management when the app calls a guarded API, not because
+// of a key in its Info.plist, so the only place that shows them is the code: every Mach-O file in the bundle (the main
+// executable, helpers, XPC services, login items, frameworks, Node and Python modules) and the JavaScript of an
+// Electron app. A name in a file is not a call, so each signal has a level:
+//
+//   requested  the app checks or asks for the permission itself (CGRequestScreenCaptureAccess, AXIsProcessTrusted,
+//              IOHIDRequestAccess ...) or opens its pane in Privacy & Security (Privacy_ScreenCapture ...). An app
+//              does that only when it means to use it.
+//   used       the app calls an API that macOS only allows with the permission (ScreenCaptureKit, CGDisplayStream,
+//              CGWindowListCreateImage, AXUIElement on other apps, CGEventPost ...).
+//   possible   an API that needs the permission only in some uses (an event tap needs Input Monitoring only when it
+//              listens to keys), or a hit only inside a bundled runtime the app may not use that part of: a web engine
+//              (Electron, Chromium, CEF, Firefox: a web page can ask to share the screen), Qt, a Java runtime, WebRTC.
+//
+// Every service keeps its strongest level and the files and names that showed it, so an administrator can check.
+
+/** The services read from code; each is a service name of the privacy profile. */
+export const CODE_SERVICES = ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles"] as const;
+export type CodeService = (typeof CODE_SERVICES)[number];
+export const PRIVACY_LEVELS = ["requested", "used", "possible"] as const;
+export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
+/**
+ * Raise this when the detection changes in a way that can change its result: tools/mdm-refresh.ts then reads every
+ * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist.
+ */
+export const DETECTOR = 2;
+
+/** [name as it is in the file, service, level]. A name only counts as a whole word: SCStream is not SCStreamConfig. */
+export const CODE_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel])[] = [
+  ["CGRequestScreenCaptureAccess", "ScreenCapture", "requested"],
+  ["CGPreflightScreenCaptureAccess", "ScreenCapture", "requested"],
+  ["Privacy_ScreenCapture", "ScreenCapture", "requested"],
+  ["SCShareableContent", "ScreenCapture", "used"],
+  ["SCScreenshotManager", "ScreenCapture", "used"],
+  ["SCStream", "ScreenCapture", "used"],
+  ["CGDisplayStreamCreate", "ScreenCapture", "used"],
+  ["CGDisplayStreamCreateWithDispatchQueue", "ScreenCapture", "used"],
+  ["CGWindowListCreateImage", "ScreenCapture", "used"],
+  ["CGWindowListCreateImageFromArray", "ScreenCapture", "used"],
+  ["CGDisplayCreateImage", "ScreenCapture", "used"],
+  ["CGDisplayCreateImageForRect", "ScreenCapture", "used"],
+  ["AVCaptureScreenInput", "ScreenCapture", "used"],
+  ["AXIsProcessTrusted", "Accessibility", "requested"],
+  ["AXIsProcessTrustedWithOptions", "Accessibility", "requested"],
+  ["Privacy_Accessibility", "Accessibility", "requested"],
+  ["AXUIElementCreateApplication", "Accessibility", "used"],
+  ["AXUIElementCreateSystemWide", "Accessibility", "used"],
+  ["AXUIElementSetAttributeValue", "Accessibility", "used"],
+  ["AXUIElementPerformAction", "Accessibility", "used"],
+  ["addGlobalMonitorForEventsMatchingMask", "Accessibility", "possible"],
+  ["IOHIDRequestAccess", "ListenEvent", "requested"],
+  ["IOHIDCheckAccess", "ListenEvent", "requested"],
+  ["CGPreflightListenEventAccess", "ListenEvent", "requested"],
+  ["CGRequestListenEventAccess", "ListenEvent", "requested"],
+  ["Privacy_ListenEvent", "ListenEvent", "requested"],
+  ["CGEventTapCreate", "ListenEvent", "possible"],
+  ["CGEventTapCreateForPid", "ListenEvent", "possible"],
+  ["CGEventTapCreateForPSN", "ListenEvent", "possible"],
+  ["CGPreflightPostEventAccess", "PostEvent", "requested"],
+  ["CGRequestPostEventAccess", "PostEvent", "requested"],
+  ["CGEventPost", "PostEvent", "used"],
+  ["CGEventPostToPid", "PostEvent", "used"],
+  ["CGEventPostToPSN", "PostEvent", "used"],
+  ["Privacy_AllFiles", "SystemPolicyAllFiles", "requested"],
+  // Reading the TCC database is how an app finds out whether it has Full Disk Access.
+  ["com.apple.TCC/TCC.db", "SystemPolicyAllFiles", "used"],
+  ["Privacy_AppBundles", "SystemPolicyAppBundles", "requested"],
+];
+/** Electron's own API in an app's JavaScript; the engine that runs it is no signal of its own (see above). */
+export const SCRIPT_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel])[] = [
+  ["desktopCapturer", "ScreenCapture", "used"],
+  ['getMediaAccessStatus("screen")', "ScreenCapture", "requested"],
+  ["getMediaAccessStatus('screen')", "ScreenCapture", "requested"],
+  ["isTrustedAccessibilityClient", "Accessibility", "requested"],
+];
+/** A web engine has the Web API that lets a page ask to share the screen. */
+const ENGINE_MARK = "getDisplayMedia";
+/** Bundled runtimes that hold guarded APIs for whoever uses that part of them, by the path of the file. */
+const RUNTIME_RE = /(^|\/)(Qt(Gui|Multimedia|Widgets)(\.framework\/|$)|libQt\d?(Gui|Multimedia|Widgets)[^/]*$|libawt_lwawt\.dylib$|[^/]*WebRTC[^/]*$)/i;
+
+export interface DetectedPrivacy {
+  service: CodeService;
+  level: PrivacyLevel;
+  /** "<path>: <name>", the strongest first; at most MAX_EVIDENCE. */
+  evidence: string[];
+}
+const MAX_EVIDENCE = 5;
+const WORD = /[A-Za-z0-9]/;
+
+/** Whether `name` is in `buf` as a whole word: not part of a longer name, with or without a leading underscore. */
+export function hasName(buf: Buffer, name: string): boolean {
+  const needle = Buffer.from(name, "latin1");
+  for (let i = buf.indexOf(needle); i >= 0; i = buf.indexOf(needle, i + 1)) {
+    const before = i > 0 ? String.fromCharCode(buf[i - 1]!) : "";
+    const after = i + needle.length < buf.length ? String.fromCharCode(buf[i + needle.length]!) : "";
+    if (!WORD.test(before) && !WORD.test(after)) return true;
+  }
+  return false;
+}
+
+/** What one file shows: a web engine only ever as a possible screen capture, a runtime only as possible. */
+export function fileSignals(buf: Buffer, shown: string, kind: "macho" | "script"): { service: CodeService; level: PrivacyLevel; name: string }[] {
+  if (kind === "script") return SCRIPT_SIGNALS.concat(CODE_SIGNALS.filter(([n]) => n.startsWith("Privacy_"))).filter(([n]) => buf.includes(n)).map(([name, service, level]) => ({ service, level, name }));
+  if (hasName(buf, ENGINE_MARK)) {
+    const screen = CODE_SIGNALS.find(([n, s]) => s === "ScreenCapture" && hasName(buf, n));
+    return screen ? [{ service: "ScreenCapture", level: "possible", name: `${screen[0]} (web engine)` }] : [];
+  }
+  const runtime = RUNTIME_RE.test(shown);
+  return CODE_SIGNALS.filter(([n]) => hasName(buf, n)).map(([name, service, level]) => ({ service, level: runtime ? "possible" : level, name: runtime ? `${name} (bundled runtime)` : name }));
+}
+
+/** Folds the signals of every file into one entry per service: its strongest level, with the evidence for it first. */
+export function foldSignals(hits: { file: string; service: CodeService; level: PrivacyLevel; name: string }[]): DetectedPrivacy[] {
+  const rank = (l: PrivacyLevel) => PRIVACY_LEVELS.indexOf(l);
+  const out: DetectedPrivacy[] = [];
+  for (const service of CODE_SERVICES) {
+    const mine = hits.filter((h) => h.service === service).sort((a, b) => rank(a.level) - rank(b.level) || (a.file < b.file ? -1 : a.file > b.file ? 1 : a.name < b.name ? -1 : 1));
+    if (!mine.length) continue;
+    const evidence = [...new Set(mine.filter((h) => h.level === mine[0]!.level).map((h) => `${h.file}: ${h.name}`))].slice(0, MAX_EVIDENCE);
+    out.push({ service, level: mine[0]!.level, evidence });
+  }
+  return out;
+}
+
+const MACHO = new Set([0xfeedfacf, 0xfeedface, 0xcffaedfe, 0xcefaedfe, 0xcafebabe, 0xbebafeca]);
+/** Larger files are not read (no app ships a binary near this). */
+const MAX_SCAN_BYTES = 1536 * 1024 * 1024;
+const MAX_SCAN_FILES = 200_000;
+
+/**
+ * Reads every Mach-O file below `root`, and the JavaScript an Electron app runs (app.asar and .js files in Resources),
+ * for CODE_SIGNALS. Symbolic links are not followed, and a file already read (by its real path) is not read again.
+ */
+export function scanCode(root: string, show: (f: string) => string, seen = new Set<string>()): { file: string; service: CodeService; level: PrivacyLevel; name: string }[] {
+  const out: { file: string; service: CodeService; level: PrivacyLevel; name: string }[] = [];
+  const stack = [root];
+  let files = 0;
+  const head = Buffer.alloc(4);
+  while (stack.length) {
+    const d = stack.pop()!;
+    let entries;
+    try {
+      entries = readdirSync(d, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) stack.push(p);
+      if (!e.isFile() || ++files > MAX_SCAN_FILES) continue;
+      let real: string;
+      try {
+        real = realpathSync(p);
+        const st = statSync(real);
+        if (st.size < 4 || st.size > MAX_SCAN_BYTES || seen.has(real)) continue;
+      } catch {
+        continue;
+      }
+      const script = e.name.endsWith(".asar") || (e.name.endsWith(".js") && p.includes("/Resources/"));
+      if (!script) {
+        try {
+          const fd = openSync(real, "r");
+          try {
+            if (readSync(fd, head, 0, 4, 0) < 4) continue;
+          } finally {
+            closeSync(fd);
+          }
+        } catch {
+          continue;
+        }
+        if (!MACHO.has(head.readUInt32BE(0))) continue;
+      }
+      seen.add(real);
+      let buf: Buffer;
+      try {
+        buf = readFileSync(real);
+      } catch {
+        continue;
+      }
+      for (const s of fileSignals(buf, show(p), script ? "script" : "macho")) out.push({ file: show(p), ...s });
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -258,10 +448,12 @@ export interface MdmEntry {
   id: string;
   status: (typeof STATUSES)[number];
   reason?: (typeof FAIL_REASONS)[number];
-  analysed?: { version: string | null; at: string; source_sha256: string | null; method: "static" | "install" };
+  analysed?: { version: string | null; at: string; source_sha256: string | null; method: "static" | "install"; detector?: number };
   code?: Code;
   helpers?: Helper[];
   declared_privacy?: string[];
+  /** Read from the code (DETECTOR 2 and later); absent in facts read before that. */
+  detected_privacy?: DetectedPrivacy[];
   system_extensions?: SystemExtension[];
   kernel_extensions?: { bundle_id: string; team_id: string }[];
   background_items?: BackgroundItem[];
@@ -278,6 +470,9 @@ const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const SHA_RE = /^[0-9a-f]{64}$/;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 export const ANALYSED_KEYS = ["id", "status", "analysed", "code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"] as const;
+/** Fields an analysed entry may have on top: facts read before they existed do not. */
+export const OPTIONAL_ANALYSED_KEYS = ["detected_privacy"] as const;
+const EVIDENCE_RE = /^[^\0\n]{1,1200}$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 function keysOnly(o: Record<string, unknown>, allowed: readonly string[], where: string): void {
@@ -328,19 +523,21 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
     return { id: r.id, status: "failed", reason: v.reason as MdmEntry["reason"] };
   }
   if (v.status !== "analysed") throw new Error(`${where}.status: not valid`);
-  keysOnly(v, ANALYSED_KEYS, where);
+  keysOnly(v, [...ANALYSED_KEYS, ...OPTIONAL_ANALYSED_KEYS], where);
   const missing = ANALYSED_KEYS.filter((k) => !(k in v));
   if (missing.length) throw new Error(`${where}: an analysed entry has every field, missing ${missing.join(", ")}`);
 
   const a = v.analysed;
   if (!isObj(a)) throw new Error(`${where}.analysed: not an object`);
-  keysOnly(a, ["version", "at", "source_sha256", "method"], `${where}.analysed`);
-  const analysed = {
+  keysOnly(a, ["version", "at", "source_sha256", "method", "detector"], `${where}.analysed`);
+  if (a.detector !== undefined && !(Number.isInteger(a.detector) && (a.detector as number) >= 2 && (a.detector as number) <= 1000)) throw new Error(`${where}.analysed.detector: not valid`);
+  const analysed: NonNullable<MdmEntry["analysed"]> = {
     version: a.version === null ? null : str(a.version, VERSION_RE, `${where}.analysed.version`),
     at: str(a.at, TIME_RE, `${where}.analysed.at`),
     source_sha256: a.source_sha256 === null ? null : str(a.source_sha256, SHA_RE, `${where}.analysed.source_sha256`),
     method: (["static", "install"].includes(a.method as string) ? a.method : (() => { throw new Error(`${where}.analysed.method: not valid`); })()) as "static" | "install",
   };
+  if (a.detector !== undefined) analysed.detector = a.detector as number;
   const code = checkCode(v.code, `${where}.code`, { identifier: r.bundle_id, team: r.team_id });
 
   const helpers = list(v.helpers, `${where}.helpers`, (x, w) => {
@@ -354,6 +551,17 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
     if (typeof x !== "string" || !SERVICES.has(x)) throw new Error(`${w}: unknown service`);
     return x;
   });
+
+  const detected_privacy = v.detected_privacy === undefined ? undefined : list(v.detected_privacy, `${where}.detected_privacy`, (x, w) => {
+    if (!isObj(x)) throw new Error(`${w}: not an object`);
+    keysOnly(x, ["service", "level", "evidence"], w);
+    if (!CODE_SERVICES.includes(x.service as never)) throw new Error(`${w}.service: unknown service`);
+    if (!PRIVACY_LEVELS.includes(x.level as never)) throw new Error(`${w}.level: not valid`);
+    const evidence = list(x.evidence, `${w}.evidence`, (e, ew) => str(e, EVIDENCE_RE, ew));
+    if (!evidence.length || evidence.length > MAX_EVIDENCE) throw new Error(`${w}.evidence: 1 to ${MAX_EVIDENCE} lines`);
+    return { service: x.service as CodeService, level: x.level as PrivacyLevel, evidence };
+  });
+  if (detected_privacy && new Set(detected_privacy.map((d) => d.service)).size !== detected_privacy.length) throw new Error(`${where}.detected_privacy: a service twice`);
 
   const system_extensions = list(v.system_extensions, `${where}.system_extensions`, (x, w) => {
     if (!isObj(x)) throw new Error(`${w}: not an object`);
@@ -396,7 +604,7 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
     return { service: x.service, target: str(x.target, /^(app|[^\0\n]{1,1000})$/, `${w}.target`), reason: x.reason };
   });
 
-  return { id: r.id, status: "analysed", analysed, code, helpers, declared_privacy, system_extensions, kernel_extensions, background_items, notifications: v.notifications, advice };
+  return { id: r.id, status: "analysed", analysed, code, helpers, declared_privacy, ...(detected_privacy && { detected_privacy }), system_extensions, kernel_extensions, background_items, notifications: v.notifications, advice };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -744,13 +952,19 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
   const info = readPlist(join(contents, "Info.plist")) ?? {};
   for (const p of declaredPrivacy(Object.keys(info))) declared.add(p);
 
+  // Permissions without a usage description, from the code of the app and of everything the package installs.
+  const scanned = new Set<string>();
+  const hits = scanCode(app, (f) => relative(app, f), scanned);
+  for (const root of roots) hits.push(...scanCode(root, installedPath, scanned));
+
   return {
     id: r.id,
     status: "analysed",
-    analysed: { version: o.version, at: (o.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, "Z"), source_sha256: o.sha256, method: "static" },
+    analysed: { version: o.version, at: (o.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, "Z"), source_sha256: o.sha256, method: "static", detector: DETECTOR },
     code: { identifier: r.bundle_id, team_id: r.team_id, designated_requirement: requirement, requirement_from: requirementFrom },
     helpers: helpers.sort((a, b) => (a.path < b.path ? -1 : 1)),
     declared_privacy: [...declared].sort(),
+    detected_privacy: foldSignals(hits),
     system_extensions,
     kernel_extensions,
     background_items: background,

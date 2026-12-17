@@ -26,7 +26,7 @@
     "bundleId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,254}$", "description": "A macOS bundle identifier, such as com.google.Chrome." },
     "teamId": { "type": "string", "pattern": "^[A-Z0-9]{10}$", "description": "An Apple Developer Team ID: 10 capitals or digits." },
     "httpsUrl": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "An https URL without a user name or password." },
-    "jsonPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?)*$", "description": "Where a value is in a JSON document: field names joined by dots, each optionally followed by one list index, such as releases[0].version. Nothing else: no wildcards, no expressions." },
+    "jsonPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(\\[\\d+\\])?(\\.[A-Za-z_][A-Za-z0-9_-]*(\\[\\d+\\])?)*$", "description": "Where a value is in a JSON document: field names joined by dots, each optionally followed by one list index, such as releases[0].version. A field name starts with a letter or _ and holds letters, digits, _ and - (build-version). Nothing else: no wildcards, no expressions." },
     "githubAsset": { "type": "string", "pattern": "^(?=.{1,100}$)[A-Za-z0-9._-]*\\*?[A-Za-z0-9._-]*$", "description": "A file name with at most one \"*\", which is where the version goes (Rectangle*.dmg), or a fixed name (Stats.dmg). Filled in, never matched." },
     "recipe": {
       "type": "object",
@@ -178,7 +178,7 @@
           "properties": {
             "type": { "const": "page" },
             "url": { "$ref": "#/$defs/httpsUrl", "description": "The vendor's page that names the current download, or a fixed link that redirects to it. Only CI reads it." },
-            "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*)." },
+            "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*). A space stands for any run of white space on the page, line breaks included." },
             "folder": { "type": "string", "pattern": "^[A-Za-z0-9._+-]*\\*[A-Za-z0-9._+-]*/(?:(?!\\.\\.?/)[A-Za-z0-9._+-]+/){0,3}$", "maxLength": 100, "description": "Only when url is a listing with a folder per release: the folder's name with exactly one \"*\" where the version is and a \"/\" at the end (Blender*/), optionally followed by up to three literal folders below it, each with a \"/\" at the end and never \".\" or \"..\" (release-*/macos-arm64/). The newest folder is read next, and the builds are read from the folder below it. Only CI reads it." }
           }
         }

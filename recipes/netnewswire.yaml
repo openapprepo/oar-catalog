@@ -1,0 +1,36 @@
+id: netnewswire
+name: NetNewsWire
+vendor: Brent Simmons
+bundle_id: com.ranchero.NetNewsWire-Evergreen
+team_id: M8L2WTLA8W
+homepage: https://netnewswire.com/
+description: Open-source RSS and Atom feed reader for the Mac that syncs through iCloud, Feedbin, Feedly and other services.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Ranchero-Software/NetNewsWire
+    asset: "NetNewsWire*.zip"
+    tag_prefix: mac-
+  blocking:
+    - com.ranchero.NetNewsWire-Evergreen
+  self_updates: true
+  app: NetNewsWire.app
+uninstall:
+  quit:
+    - com.ranchero.NetNewsWire-Evergreen
+  remove:
+    - /Applications/NetNewsWire.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.com.ranchero.NetNewsWire-Evergreen
+    - ~/Library/Application Support/NetNewsWire
+    - ~/Library/Caches/com.ranchero.NetNewsWire-Evergreen
+    - ~/Library/Group Containers/group.com.ranchero.NetNewsWire-Evergreen
+    - ~/Library/Preferences/com.ranchero.NetNewsWire-Evergreen.plist
+    - ~/Library/Saved Application State/com.ranchero.NetNewsWire-Evergreen.savedState
+    - ~/Library/WebKit/com.ranchero.NetNewsWire-Evergreen
+aliases: []
+sources:
+  installomator: netnewswire
+  homebrew: netnewswire

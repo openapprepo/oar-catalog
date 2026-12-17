@@ -1,0 +1,29 @@
+id: layout-2027
+name: LayOut 2027
+vendor: Trimble Inc.
+bundle_id: com.sketchup.LayOut.2027
+team_id: J8PVMCY7KL
+homepage: https://sketchup.trimble.com/en
+description: "Layout and drawing app from Trimble that turns SketchUp models into plans, sheets and presentations, in the 2027 edition."
+category: design
+install:
+  format: dmg
+  download: https://download.sketchup.com/SketchUp-2027-*.dmg
+  version_from:
+    type: page
+    url: "https://sketchup.trimble.com/sketchup/SketchUpPro-dmg"
+  blocking:
+    - com.sketchup.LayOut.2027
+  app: SketchUp 2027/LayOut.app
+uninstall:
+  quit:
+    - com.sketchup.LayOut.2027
+  remove:
+    - /Applications/SketchUp 2027/LayOut.app
+  remove_user_data:
+    - ~/Library/Caches/com.sketchup.LayOut.2027
+    - ~/Library/HTTPStorages/com.sketchup.LayOut.2027
+    - ~/Library/Preferences/com.sketchup.LayOut.2027.plist
+    - ~/Library/Saved Application State/com.sketchup.LayOut.2027.savedState
+aliases: []
+sources: {}

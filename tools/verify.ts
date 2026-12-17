@@ -36,9 +36,17 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
+/**
+ * The workflow's read-only token, only for a `page` recipe whose page is the GitHub API (tools/versions.ts sends it to
+ * api.github.com and nowhere else): without it the macOS runners share the 60 requests an hour GitHub allows an IP
+ * address, and the page answers 403. Read once and removed from the environment at once, so that no installer or other
+ * program this check starts inherits it.
+ */
+const GITHUB_API_TOKEN = process.env.OAR_GITHUB_API_TOKEN || undefined;
+delete process.env.OAR_GITHUB_API_TOKEN;
 /** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
 const MAX_DOWNLOAD = 4 * 1024 * 1024 * 1024;
 
@@ -65,6 +73,8 @@ export interface Result {
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
+  /** Whether the versions were checked for being comparable (versionsComparable), which happens once. */
+  versionsChecked?: boolean;
   /** With the install test: what the install really added, so a draft can take it into its uninstall data. */
   found?: InstallFound;
 }
@@ -120,7 +130,7 @@ export function siteOf(host: string): string {
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
   for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?$/.exec(part);
+    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
     if (!m || cur === null || typeof cur !== "object") return undefined;
     cur = (cur as Record<string, unknown>)[m[1]!];
     if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
@@ -148,7 +158,7 @@ async function finalUrl(url: string): Promise<string> {
 export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: string; version: string | null; sha512?: string }> {
   const vf = r.install.version_from;
   // The link is on the vendor's page; tools/versions.ts passes the one it already found, so both look at one file.
-  if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r)), version: null };
+  if (vf.type === "page") return { url: link ?? (await (await import("./versions.ts")).currentLink(r, { githubToken: GITHUB_API_TOKEN })), version: null };
   // The version comes from versions.json, which tools/versions.ts makes from this very check: nothing to compare with.
   if (vf.type === "extract") return { url: r.install.download!, version: null };
   if (vf.type === "redirect") {
@@ -592,8 +602,16 @@ export function installTarget(r: Recipe): string {
 
 /** Whether an app is checked as root: only what the install test put in place as root ("installed", "installed app"). */
 export const checkedAsRoot = (where: string): boolean => where.startsWith("installed");
-/** Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package (see checkApp). */
-export const gatekeeperCounts = (where: string): boolean => where !== "package payload";
+/**
+ * Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package, and not for the app a
+ * package installed (see checkApp). The AppToDate Mac app does the same: for a pkg recipe it checks the package's
+ * notarisation before it runs it, and the installed app's code signature, not Gatekeeper's verdict on that app.
+ */
+export const gatekeeperCounts = (where: string): boolean => where !== "package payload" && where !== PKG_INSTALLED;
+/** The app a package put in place in the install test. */
+const PKG_INSTALLED = "installed from the package";
+/** The app the install test put in place, whatever put it there, except an installer app ("installed app"). */
+const fromInstall = (where: string): boolean => where === "installed" || where === PKG_INSTALLED;
 
 function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   if (!existsSync(join(app, "Contents/Info.plist"))) {
@@ -604,7 +622,7 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   const bundle = plistValue(plist, "CFBundleIdentifier");
   const version = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
   if (bundle !== r.bundle_id) res.failures.push(`${where}: bundle ID is ${bundle}, the recipe says ${r.bundle_id}`);
-  if (version && where !== "installed") {
+  if (version && !fromInstall(where)) {
     // ".", "_" and "-" count as one separator, as in the app: a file name says 90.0-82050 where the app says 90.0.82050.
     if (res.version && !sameVersion(res.version, version) && !res.notes.some((n) => n.startsWith("feed version"))) {
       res.flags.push(`the feed says version ${res.version}, the app says ${version} (${r.version_key ?? "CFBundleShortVersionString"}); a reader would compare these`);
@@ -612,9 +630,10 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     }
     res.appVersion ??= version;
   }
+  if (where !== "installed") versionsComparable(r, plist, res, where, version);
   const s = appSignature(app, checkedAsRoot(where));
   // Only of a signature that holds, and of the app the version was read from.
-  if (s.valid && where !== "installed") res.signedAt ??= s.signedAt ?? null;
+  if (s.valid && !fromInstall(where)) res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
   if (s.team !== r.team_id) res.failures.push(`${where}: signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
   if (s.valid && s.strict) {
@@ -622,11 +641,28 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     (res.strict ??= []).push(strictSeen(s.strictFull ?? "", app, where));
   }
   // An app inside an expanded package is not assessed on its own: Gatekeeper refuses some of them there ("the code is
-  // valid but does not seem to be an app", Engine DJ, WiFiman; #444, #440). What counts, here and on the Mac, is the
-  // package's notarisation, checked above, and the installed app's, checked after the install test.
+  // valid but does not seem to be an app", Engine DJ, WiFiman; #444, #440), and some of them once installed as well.
+  // What counts, here and on the Mac, is the package's notarisation, checked above; the installed app's code signature,
+  // bundle ID and Team ID are still checked and must hold.
   if (!s.notarized && gatekeeperCounts(where)) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+  else if (!s.notarized && where === PKG_INSTALLED) res.notes.push(`${where}: Gatekeeper does not accept the installed app as an app (spctl: ${s.gatekeeper}); as on the Mac, the package's notarisation counts`);
   else if (!s.notarized) res.notes.push(`${where}: Gatekeeper does not assess the app inside the package (spctl: ${s.gatekeeper}); the package's notarisation counts`);
   if (s.authority) res.notes.push(`${where}: ${s.authority}`);
+}
+
+/**
+ * A reader compares the app's version (under the recipe's version_key) with the one its source names, and only versions
+ * made of numbers can be put in order (comparableVersion). An app or a source that says "0.1.936-beta" or
+ * "2026.11.261430-latest" could be installed, but never updated: a failure, once per recipe. The failure names both
+ * keys of the app, because the other one is often the way out (version_key).
+ */
+function versionsComparable(r: Recipe, plist: string, res: Result, where: string, version: string | null): void {
+  if (res.versionsChecked) return;
+  res.versionsChecked = true;
+  const key = r.version_key ?? "CFBundleShortVersionString";
+  const both = `the app says CFBundleShortVersionString ${JSON.stringify(plistValue(plist, "CFBundleShortVersionString"))}, CFBundleVersion ${JSON.stringify(plistValue(plist, "CFBundleVersion"))}`;
+  if (version && !comparableVersion(version)) res.failures.push(`${where}: the app's ${key} ${notComparable(version)} (${both})`);
+  if (res.version && !comparableVersion(res.version)) res.failures.push(`the source's version ${notComparable(res.version)} (${both})`);
 }
 
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
@@ -672,7 +708,7 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer
     run(join(payload.installer, kind.program), [...kind.args], { sudo: true });
   }
   // An installer recipe has no app before the install: the installed app is where its version is read.
-  checkApp(r, target, res, payload.installer ? "installed app" : "installed");
+  checkApp(r, target, res, payload.installer ? "installed app" : payload.pkg ? PKG_INSTALLED : "installed");
   if (afterInstall && res.failures.length === failuresBefore) afterInstall(target);
   for (const p of r.uninstall?.remove ?? []) {
     if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);

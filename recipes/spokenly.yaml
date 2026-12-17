@@ -1,0 +1,31 @@
+id: spokenly
+name: Spokenly
+vendor: Vadim Akhmerov
+bundle_id: app.spokenly
+team_id: E225268FKL
+homepage: https://spokenly.app/
+description: "Dictation app that turns speech into text in any app, with local or cloud speech models."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://spokenly.app/appcast.xml
+  blocking:
+    - app.spokenly
+  self_updates: true
+  app: Spokenly.app
+uninstall:
+  quit:
+    - app.spokenly
+  remove:
+    - /Applications/Spokenly.app
+  remove_user_data:
+    - ~/Library/Application Support/app.spokenly.revenuecat
+    - ~/Library/Application Support/Spokenly
+    - ~/Library/Caches/app.spokenly
+    - ~/Library/HTTPStorages/app.spokenly
+    - ~/Library/Preferences/app.spokenly.plist
+aliases: []
+sources:
+  homebrew: spokenly

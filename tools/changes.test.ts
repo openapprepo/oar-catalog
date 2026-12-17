@@ -92,7 +92,7 @@ test("a bad app in catalog.json stops the run", () => {
   assert.throws(() => current({}, undefined));
 });
 
-test("the command writes dist/site with changes.json and index.html", () => {
+test("the command writes dist/site with changes.json and changes.html", () => {
   const dist = mkdtempSync(join(tmpdir(), "changes-"));
   const tool = join(resolve(import.meta.dirname), "changes.ts");
   writeFileSync(join(dist, "catalog.json"), JSON.stringify(catalog(["alpha", "Alpha"])));
@@ -100,7 +100,7 @@ test("the command writes dist/site with changes.json and index.html", () => {
   execFileSync(process.execPath, [tool, "--first-run", "--dist", dist, "--now", T1]);
   const first: Changes = JSON.parse(readFileSync(join(dist, "site", "changes.json"), "utf8"));
   assert.deepEqual(first.events, []);
-  assert.match(readFileSync(join(dist, "site", "index.html"), "utf8"), /changes\.json/);
+  assert.match(readFileSync(join(dist, "site", "changes.html"), "utf8"), /changes\.json/);
 
   const prev = join(dist, "previous.json");
   writeFileSync(prev, JSON.stringify(first));
