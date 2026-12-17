@@ -1,0 +1,46 @@
+# Draft from an app request: the download, Installomator label camostudio and Homebrew cask camo-studio. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://reincubate.com/res/labs/camo/camo-macos-latest.zip) differs from the requested one (https://releases.reincubate.com/camo/camo-macos-30090.zip)
+id: camo-studio
+name: Camo Studio
+vendor: Reincubate Ltd
+bundle_id: com.reincubate.macos.cam
+team_id: Q248YREB53
+homepage: https://reincubate.com/camo/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  download: https://reincubate.com/res/labs/camo/camo-macos-latest.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.reincubate.macos.cam
+  self_updates: true
+  app: Camo Studio.app
+uninstall:
+  quit:
+    - com.reincubate.macos.cam
+  remove:
+    - /Applications/Camo Studio.app
+    - /Library/Application Support/Reincubate/Camo
+    - /Library/Audio/Plug-Ins/HAL/ReincubateCamoAudio.driver
+    - /Library/CoreMediaIO/Plug-Ins/DAL/ReincubateCamoDAL.plugin
+    - /Library/LaunchDaemons/com.reincubate.macos.cam.PrivilegedHelper.plist
+    - /Library/PrivilegedHelperTools/com.reincubate.macos.cam.PrivilegedHelper
+  remove_user_data:
+    - ~/Library/Application Support/CrashReporter/Camo Studio
+    - ~/Library/Application Support/Reincubate/Camo
+    - ~/Library/Caches/com.reincubate.macos.cam
+    - ~/Library/Caches/SentryCrash/Camo Studio
+    - ~/Library/HTTPStorages/com.reincubate.macos.cam
+    - ~/Library/Logs/Camo Studio
+    - ~/Library/Preferences/com.reincubate.macos.cam.plist
+    - ~/Library/WebKit/com.reincubate.macos.cam
+aliases: []
+sources:
+  installomator: camostudio
+  homebrew: camo-studio
