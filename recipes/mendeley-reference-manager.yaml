@@ -1,0 +1,31 @@
+id: mendeley-reference-manager
+name: Mendeley Reference Manager
+vendor: Elsevier Inc.
+bundle_id: com.elsevier.mendeley
+team_id: 45K89Y5X9B
+homepage: https://www.mendeley.com/download-reference-manager/macOS/
+description: "Reference manager for organising research papers, annotating PDFs and citing sources in documents."
+category: productivity
+install:
+  format: dmg
+  download: https://static.mendeley.com/bin/desktop/mendeley-reference-manager-*-universal.dmg
+  version_from:
+    type: page
+    url: "https://www.mendeley.com/download-reference-manager/macOS"
+  blocking:
+    - com.elsevier.mendeley
+  app: Mendeley Reference Manager.app
+uninstall:
+  quit:
+    - com.elsevier.mendeley
+  remove:
+    - /Applications/Mendeley Reference Manager.app
+  remove_user_data:
+    - ~/Library/Application Support/Mendeley Reference Manager
+    - ~/Library/Logs/Mendeley Reference Manager
+    - ~/Library/Preferences/com.elsevier.mendeley.plist
+    - ~/Library/Saved Application State/com.elsevier.mendeley.savedState
+aliases: []
+sources:
+  installomator: mendeleyreferencemanager
+  homebrew: mendeley-reference-manager
