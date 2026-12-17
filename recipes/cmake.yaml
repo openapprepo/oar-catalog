@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label cmake and Homebrew cask cmake-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.5.1), so it is not a latest link; find the vendor's feed
+id: cmake
+name: CMake
+vendor: Kitware Inc.
+bundle_id: org.cmake.cmake
+team_id: W38PE5Y733
+homepage: https://cmake.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.cmake.cmake
+  app: CMake.app
+uninstall:
+  quit:
+    - org.cmake.cmake
+  remove:
+    - /Applications/CMake.app
+  remove_user_data:
+    - ~/Library/Preferences/com.kitware.CMakeSetup.plist
+    - ~/Library/Preferences/org.cmake.cmake.plist
+    - ~/Library/Saved Application State/org.cmake.cmake.savedState
+aliases: []
+sources:
+  installomator: cmake
+  homebrew: cmake-app
