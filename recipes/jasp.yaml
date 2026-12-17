@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label jasp and Homebrew cask jasp. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: jasp
+name: JASP
+vendor: Bruno Boutin
+bundle_id: org.jaspstats.jasp
+team_id: AWJJ3YVK9B
+homepage: https://jasp-stats.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jasp-stats/jasp-desktop
+    asset: JASP-*.0-macOS-arm64.dmg
+  blocking:
+    - org.jaspstats.jasp
+  app: JASP.app
+uninstall:
+  quit:
+    - org.jaspstats.jasp
+  remove:
+    - /Applications/JASP.app
+  remove_user_data:
+    - ~/Library/Application Support/JASP
+    - ~/Library/Caches/JASP
+    - ~/Library/Preferences/org.jasp-stats.JASP.plist
+    - ~/Library/Saved Application State/org.jasp-stats.jasp.savedState
+aliases: []
+sources:
+  installomator: jasp
+  homebrew: jasp
