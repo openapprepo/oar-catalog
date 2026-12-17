@@ -1,0 +1,33 @@
+id: dia
+name: Dia
+vendor: The Browser Company of New York Inc.
+bundle_id: company.thebrowser.dia
+team_id: S6N382Y83G
+homepage: https://www.diabrowser.com/
+description: "Browser from The Browser Company with a built-in AI assistant that works with the open tabs."
+category: browsers
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://releases.diabrowser.com/BoostBrowser-updates.xml
+  blocking:
+    - company.thebrowser.dia
+  self_updates: true
+  app: Dia.app
+uninstall:
+  quit:
+    - company.thebrowser.dia
+  remove:
+    - /Applications/Dia.app
+  remove_user_data:
+    - ~/Library/Application Support/Dia
+    - ~/Library/Caches/company.thebrowser.dia
+    - ~/Library/Caches/Dia
+    - ~/Library/HttpStorages/company.thebrowser.dia
+    - ~/Library/HttpStorages/company.thebrowser.dia.binarycookies
+    - ~/Library/Preferences/company.thebrowser.dia.plist
+aliases: []
+sources:
+  installomator: dia
+  homebrew: thebrowsercompany-dia
