@@ -1,0 +1,31 @@
+id: xbar
+name: xbar
+vendor: Mat Ryer
+bundle_id: com.xbarapp.app
+team_id: N3H5B92L5N
+homepage: https://xbarapp.com/
+description: "Menu bar tool that shows the output of scripts and programs in the macOS menu bar."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: matryer/xbar
+    asset: xbar.v*.dmg
+  blocking:
+    - com.xbarapp.app
+  app: xbar.app
+uninstall:
+  quit:
+    - com.xbarapp.app
+  remove:
+    - /Applications/xbar.app
+  remove_user_data:
+    - ~/Library/Application Support/xbar
+    - ~/Library/Caches/com.xbarapp.app
+    - ~/Library/Preferences/com.xbarapp.app.plist
+    - ~/Library/WebKit/com.xbarapp.app
+aliases: []
+sources:
+  installomator: xbar
+  homebrew: xbar

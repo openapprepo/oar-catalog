@@ -1,0 +1,35 @@
+id: fluidvoice
+name: FluidVoice
+vendor: Barathwaj Anandan
+bundle_id: com.FluidApp.app
+team_id: V4J43B279J
+homepage: https://altic.dev/fluid
+description: "Voice dictation app that turns speech into text with speech recognition models that run on the Mac."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: altic-dev/FluidVoice
+    asset: Fluid-oss-*.dmg
+  blocking:
+    - com.FluidApp.app
+  self_updates: true
+  app: FluidVoice.app
+uninstall:
+  quit:
+    - com.FluidApp.app
+  remove:
+    - /Applications/FluidVoice.app
+  remove_user_data:
+    - ~/Library/Application Support/com.FluidApp.app
+    - ~/Library/Application Support/FluidAudio
+    - ~/Library/Application Support/FluidVoice
+    - ~/Library/Caches/com.FluidApp.app
+    - ~/Library/Caches/FluidAudio
+    - ~/Library/HTTPStorages/com.FluidApp.app
+    - ~/Library/Logs/Fluid
+    - ~/Library/Preferences/com.FluidApp.app.plist
+aliases: []
+sources:
+  homebrew: fluidvoice

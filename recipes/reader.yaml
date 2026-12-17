@@ -1,0 +1,33 @@
+id: reader
+name: Reader
+vendor: Readwise, Inc
+bundle_id: io.readwise.read
+team_id: QV36BMA4LN
+homepage: https://readwise.io/read/
+description: "Readwise Reader, a read-it-later app for articles, PDFs, e-books and newsletters with highlighting."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: readwiseio/reader-desktop-releases
+    asset: "Reader_*_universal.dmg"
+    tag_prefix: reader-desktop-
+  blocking:
+    - io.readwise.read
+  self_updates: true
+  app: Reader.app
+uninstall:
+  quit:
+    - io.readwise.read
+  remove:
+    - /Applications/Reader.app
+  remove_user_data:
+    - ~/Library/Application Support/io.readwise.read
+    - ~/Library/Caches/io.readwise.read
+    - ~/Library/HTTPStorages/io.readwise.read.binarycookies
+    - ~/Library/Saved Application State/io.readwise.read.savedState
+    - ~/Library/WebKit/io.readwise.read
+aliases: []
+sources:
+  homebrew: reader

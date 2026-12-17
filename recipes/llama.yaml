@@ -1,0 +1,39 @@
+id: llama
+name: Llama
+vendor: Caret.io OOD
+bundle_id: app.llama.Llama
+team_id: V89L745MNN
+homepage: https://github.com/ggml-org/Llama-macOS
+description: "Native Mac app for chatting with open AI models that run locally through llama.cpp."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ggml-org/Llama-macOS
+    asset: Llama.dmg
+  blocking:
+    - app.llama.Llama
+  self_updates: true
+  app: Llama.app
+uninstall:
+  quit:
+    - app.llama.Llama
+  remove:
+    - /Applications/Llama.app
+  remove_user_data:
+    - ~/Library/Application Support/Llama
+    - ~/Library/Application Support/LlamaBarn
+    - ~/Library/Caches/app.llama.Llama
+    - ~/Library/Caches/app.llamabarn.LlamaBarn
+    - ~/Library/Caches/SentryCrash/Llama
+    - ~/Library/HTTPStorages/app.llama.Llama
+    - ~/Library/HTTPStorages/app.llamabarn.LlamaBarn
+    - ~/Library/HTTPStorages/app.llamabarn.LlamaBarn.binarycookies
+    - ~/Library/Logs/Llama
+    - ~/Library/Preferences/app.llama.Llama.plist
+    - ~/Library/Preferences/app.llamabarn.LlamaBarn.plist
+    - ~/Library/WebKit/app.llamabarn.LlamaBarn
+aliases: []
+sources:
+  homebrew: llama-app

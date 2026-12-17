@@ -1,0 +1,36 @@
+id: digiexam
+name: Digiexam
+vendor: DigiExam Solutions Sweden AB
+bundle_id: com.digiexam.student
+team_id: 73T9H7VE4P
+homepage: https://www.digiexam.com/
+description: "Exam app for schools that locks the computer during digital tests and exams."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.digiexam.student
+  self_updates: true
+  app: Digiexam.app
+  download: https://www.digiexam.com/hubfs/client/Digiexam_Mac_universal.dmg
+uninstall:
+  quit:
+    - com.digiexam.student
+  remove:
+    - /Applications/Digiexam.app
+  remove_user_data:
+    - ~/Library/Application Support/com.digiexam.student
+    - ~/Library/Application Support/Digiexam
+    - ~/Library/Caches/com.digiexam.student
+    - ~/Library/Caches/se.digiexam.DigiExam
+    - ~/Library/Caches/se.digiexam.DigiExam.ShipIt
+    - ~/Library/HTTPStorages/se.digiexam.DigiExam
+    - ~/Library/Logs/com.digiexam.student
+    - ~/Library/Preferences/se.digiexam.DigiExam.plist
+    - ~/Library/WebKit/com.digiexam.student
+aliases: []
+sources:
+  installomator: digiexam
+  homebrew: digiexam

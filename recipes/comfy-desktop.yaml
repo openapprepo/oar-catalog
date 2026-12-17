@@ -1,0 +1,32 @@
+id: comfy-desktop
+name: Comfy Desktop
+vendor: Drip Artificial Inc
+bundle_id: com.todesktop.241012ess7yxs0e
+team_id: 6FXBT88W8J
+homepage: https://comfy.org/
+description: "Desktop app for ComfyUI, the node-based interface for generating images and video with AI models."
+category: design
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://download.todesktop.com/241130tqe9q3y/latest-mac.yml"
+  blocking:
+    - com.todesktop.241012ess7yxs0e
+  self_updates: true
+  app: Comfy Desktop.app
+uninstall:
+  quit:
+    - com.todesktop.241012ess7yxs0e
+  remove:
+    - /Applications/Comfy Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/Comfy Desktop
+    - ~/Library/Caches/comfyui-desktop-2-updater
+    - ~/Library/HTTPStorages/com.todesktop.241012ess7yxs0e
+    - ~/Library/Logs/Comfy Desktop
+    - ~/Library/Preferences/com.todesktop.241012ess7yxs0e.plist
+aliases: []
+sources:
+  installomator: comfyui
+  homebrew: comfy

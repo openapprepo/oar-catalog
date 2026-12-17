@@ -1,0 +1,39 @@
+id: gitkraken
+name: GitKraken
+vendor: Axosoft, LLC
+bundle_id: com.axosoft.gitkraken
+team_id: T7QVVUTZQ8
+homepage: https://www.gitkraken.com/
+description: "Git client with a visual commit graph, a merge conflict editor and integrations with GitHub, GitLab and Jira."
+category: development
+install:
+  format: zip
+  version_from:
+    type: json
+    url: "https://release.gitkraken.com/darwin-arm64/RELEASES?v=0.0.0&darwin=999"
+    version: name
+    download: url
+  blocking:
+    - com.axosoft.gitkraken
+  self_updates: true
+  app: GitKraken.app
+uninstall:
+  quit:
+    - com.axosoft.gitkraken
+  remove:
+    - /Applications/GitKraken.app
+  remove_user_data:
+    - ~/Library/Application Support/com.axosoft.gitkraken.ShipIt
+    - ~/Library/Application Support/GitKraken
+    - ~/Library/Caches/com.axosoft.gitkraken
+    - ~/Library/Caches/com.axosoft.gitkraken.ShipIt
+    - ~/Library/Caches/GitKraken
+    - ~/Library/Cookies/com.axosoft.gitkraken.binarycookies
+    - ~/Library/HTTPStorages/com.axosoft.gitkraken
+    - ~/Library/Preferences/com.axosoft.gitkraken.helper.plist
+    - ~/Library/Preferences/com.axosoft.gitkraken.plist
+    - ~/Library/Saved Application State/com.axosoft.gitkraken.savedState
+aliases: []
+sources:
+  installomator: gitkraken
+  homebrew: gitkraken

@@ -1,0 +1,33 @@
+id: reminders-menubar
+name: Reminders MenuBar
+vendor: Rafael Damasceno
+bundle_id: br.com.damascenorafael.reminders-menubar
+team_id: 3398VKLH28
+homepage: https://github.com/DamascenoRafael/reminders-menubar
+description: "Menu bar app for viewing, adding and ticking off Apple Reminders."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: DamascenoRafael/reminders-menubar
+    asset: reminders-menubar.zip
+  blocking:
+    - br.com.damascenorafael.reminders-menubar
+  self_updates: true
+  app: Reminders MenuBar.app
+uninstall:
+  quit:
+    - br.com.damascenorafael.reminders-menubar
+  remove:
+    - /Applications/Reminders MenuBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/br.com.damascenorafael.reminders-menubar
+    - ~/Library/Application Scripts/br.com.damascenorafael.reminders-menubar-launcher
+    - ~/Library/Application Scripts/br.com.damascenorafael.RemindersLauncher
+    - ~/Library/Containers/br.com.damascenorafael.reminders-menubar
+    - ~/Library/Containers/br.com.damascenorafael.reminders-menubar-launcher
+    - ~/Library/Containers/br.com.damascenorafael.RemindersLauncher
+aliases: []
+sources:
+  homebrew: reminders-menubar

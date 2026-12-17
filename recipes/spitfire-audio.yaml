@@ -1,0 +1,31 @@
+id: spitfire-audio
+name: Spitfire Audio
+vendor: Spitfire Audio LLP
+bundle_id: com.spitfireaudio.spitfireaudio
+team_id: ES3953U57U
+homepage: https://www.spitfireaudio.com/info/library-manager/
+description: "Spitfire Audio's app for downloading, installing and updating its sample libraries and plug-ins."
+category: media
+install:
+  format: dmg
+  download: https://www2.spitfireaudio.com/library-manager/download/mac/
+  version_from:
+    type: redirect
+  blocking:
+    - com.spitfireaudio.spitfireaudio
+  self_updates: true
+  app: Spitfire Audio.app
+uninstall:
+  quit:
+    - com.spitfireaudio.spitfireaudio
+  remove:
+    - /Applications/Spitfire Audio.app
+    - /Library/LaunchDaemons/com.spitfireaudio.LibraryManagerHelper.plist
+    - /Library/Logs/Spitfire Audio
+    - /Library/PrivilegedHelperTools/com.spitfireaudio.LibraryManagerHelper
+  remove_user_data:
+    - ~/Library/Caches/com.spitfireaudio.spitfireaudio
+    - ~/Library/Preferences/com.spitfireaudio.spitfireaudio.plist
+aliases: []
+sources:
+  homebrew: spitfire-audio
