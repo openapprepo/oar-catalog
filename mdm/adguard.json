@@ -1,0 +1,71 @@
+{
+  "id": "adguard",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.20.5",
+    "at": "2026-12-17T04:50:52Z",
+    "source_sha256": "02cd43799de07c8133a050c33b49a93adbf5659e512f9aa0f447794c4ed04af5",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.adguard.mac.adguard",
+    "team_id": "TC3Q7MAJXF",
+    "designated_requirement": "anchor apple generic and identifier \"com.adguard.mac.adguard\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TC3Q7MAJXF)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/AdGuardLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.adguard.mac.adguard.loginhelper",
+      "team_id": "TC3Q7MAJXF",
+      "designated_requirement": "anchor apple generic and identifier \"com.adguard.mac.adguard.loginhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TC3Q7MAJXF)"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.adguard.mac.adguard.network-extension",
+      "team_id": "TC3Q7MAJXF",
+      "types": [
+        "network"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.adguard.mac.adguard.loginhelper",
+      "bundle_id": "com.adguard.mac.adguard.loginhelper",
+      "program": "Contents/Library/LoginItems/AdGuardLoginHelper.app",
+      "team_id": "TC3Q7MAJXF"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adguard.mac.adguard.helper",
+      "bundle_id": "com.adguard.mac.adguard",
+      "program": "/Library/Application Support/AdGuard Software/com.adguard.mac.adguard/kext/com.adguard.mac.adguard.helper",
+      "team_id": "TC3Q7MAJXF"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.adguard.mac.adguard.pac"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.adguard.mac.adguard.tun-helper"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.adguard.mac.adguard.xpcgate2"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

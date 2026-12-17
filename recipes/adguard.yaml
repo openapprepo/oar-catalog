@@ -1,0 +1,45 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask adguard. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://static.adtidy.org/mac/release/adguard-release-appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+#   - version_from: the download URL contains the version (2.20.5), so it is not a latest link; find the vendor's feed
+id: adguard
+name: Adguard
+vendor: Adguard Software Limited
+bundle_id: com.adguard.mac.adguard
+team_id: TC3Q7MAJXF
+homepage: https://adguard.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.adguard.mac.adguard
+  self_updates: true
+  pkg: AdGuard.pkg
+uninstall:
+  quit:
+    - com.adguard.mac.adguard
+  remove:
+    - /Applications/Adguard.app
+    - /Library/Application Support/AdGuard Software/com.adguard.mac.adguard
+    - /Library/Application Support/com.adguard.Adguard
+    - /Library/com.adguard.mac.adguard.pac
+  launchd:
+    - com.adguard.mac.adguard.helper
+    - com.adguard.mac.adguard.pac
+    - com.adguard.mac.adguard.tun-helper
+    - com.adguard.mac.adguard.xpcgate2
+  pkgutil:
+    - com.adguard.mac.adguard-pkg
+  remove_user_data:
+    - ~/Library/Application Support/Adguard
+    - ~/Library/Cookies/com.adguard.Adguard.binarycookies
+    - ~/Library/Logs/Adguard
+    - ~/Library/Saved Application State/com.adguard.mac.adguard.savedState
+aliases: []
+sources:
+  homebrew: adguard
