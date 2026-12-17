@@ -1,0 +1,32 @@
+id: inkscape
+name: Inkscape
+vendor: Rene de Hesselle
+bundle_id: org.inkscape.Inkscape
+team_id: SW3D6BB6A6
+homepage: https://inkscape.org/
+description: "Open-source drawing app for illustrations, diagrams, logos and icons, with SVG as its native file format."
+category: design
+install:
+  format: dmg
+  download: https://media.inkscape.org/dl/resources/file/Inkscape-*_arm64.dmg
+  version_from:
+    type: page
+    url: "https://inkscape.org/release/"
+    version: "/release/*/mac-os-x/"
+  blocking:
+    - org.inkscape.Inkscape
+  app: Inkscape.app
+uninstall:
+  quit:
+    - org.inkscape.Inkscape
+  remove:
+    - /Applications/Inkscape.app
+  remove_user_data:
+    - ~/Library/Application Support/Inkscape
+    - ~/Library/Application Support/org.inkscape.Inkscape
+    - ~/Library/Preferences/org.inkscape.Inkscape.plist
+    - ~/Library/Saved Application State/org.inkscape.Inkscape.savedState
+aliases: []
+sources:
+  installomator: inkscape
+  homebrew: inkscape

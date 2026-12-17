@@ -49,6 +49,18 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
+      # A recipe written by hand has no icons yet, and every test that builds the catalog would fail on that before
+      # the macOS job could render them (job icons). Here, in this job's own copy only, such a recipe gets the test
+      # fixture as a stand-in, so the format is still checked. Nothing of it is committed or reaches another job, and
+      # check.yml still builds with the real icons.
+      - name: Stand-in icons for recipes without them
+        run: |
+          for f in recipes/*.yaml; do
+            id=$(basename "$f" .yaml)
+            for s in 512 128; do
+              [ -f "icons/$id-$s.avif" ] || { cp "tools/fixtures/icon-$s.avif" "icons/$id-$s.avif"; echo "stand-in icon: icons/$id-$s.avif"; }
+            done
+          done
       - run: npm test
 
   # Which recipes, on Linux: the changed ones, or all when the check itself changed. They are split into groups of 8
@@ -153,7 +165,7 @@ jobs:
   verify:
     needs: plan
     if: needs.plan.outputs.ids != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     permissions:
       contents: read
