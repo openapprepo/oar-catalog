@@ -3,7 +3,7 @@
 // name a link that fits the pattern of its recipe. No network: pages and HEAD are stand-ins.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, linkPattern, RecipeError, versionMark, type Recipe } from "./recipe.ts";
+import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, folderMark, linkPattern, newestLink, RecipeError, versionMark, type Recipe } from "./recipe.ts";
 import { assemble, checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const PATTERN = "https://cdn.example.com/releases/*/App-*.dmg";
@@ -276,4 +276,42 @@ test("a page that names only the version: the highest one at the mark, filled in
   await assert.rejects(currentLink(marked, { fetch: respond("<p>Coming soon</p>") }), /no version on .* at LightBurn-v\*/);
   r.install.version_from.version = "v(.*)*x*";
   assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.version/);
+});
+
+test("a page with a folder step reads the listing, then the newest release folder, and takes the newest build there", async () => {
+  for (const ok of ["Blender*/", "*/", "release-*/", "v*.x/"]) assert.ok(folderMark(ok), ok);
+  for (const bad of ["Blender*", "*/x/", "../*/", "a*b*/", "/*/", "Blen der*/", "x".repeat(100) + "*/", 7, null]) assert.ok(!folderMark(bad), String(bad));
+
+  const LISTING = "https://download.example.org/release/";
+  const r = good();
+  r.install.download = "https://download.example.org/release/Blender*/blender-*-macos-arm64.dmg";
+  r.install.version_from = { type: "page", url: LISTING, folder: "Blender*/" };
+  const foldered = checkRecipe("x-app.yaml", r);
+  const listing = `<a href="Blender4.5/">Blender4.5/</a><a href="Blender5.10/">Blender5.10/</a><a href="Blender5.9/">Blender5.9/</a><a href="../">up</a>`;
+  const builds = `<a href="blender-5.10.0-macos-arm64.dmg">x</a><a href="blender-5.10.2-macos-arm64.dmg">x</a><a href="blender-5.10.1-macos-arm64.dmg">x</a><a href="blender-5.10.2-macos-x64.dmg">x</a>`;
+  const seen: string[] = [];
+  const routes: Record<string, string> = { [LISTING]: listing, [`${LISTING}Blender5.10/`]: builds };
+  const fetchFn = (async (url: string | URL | Request) => {
+    seen.push(String(url));
+    return routes[String(url)] === undefined ? new Response("no", { status: 404 }) : new Response(routes[String(url)]);
+  }) as typeof fetch;
+  // 5.10 is above 5.9, and in the folder the highest build wins, not the first one listed.
+  assert.equal(await currentLink(foldered, { fetch: fetchFn }), "https://download.example.org/release/Blender5.10/blender-5.10.2-macos-arm64.dmg");
+  assert.deepEqual(seen, [LISTING, `${LISTING}Blender5.10/`]);
+  await assert.rejects(currentLink(foldered, { fetch: (async () => new Response("<p>empty</p>")) as unknown as typeof fetch }), /no folder on .* at Blender\*\//);
+  routes[`${LISTING}Blender5.10/`] = "<p>nothing yet</p>";
+  await assert.rejects(currentLink(foldered, { fetch: fetchFn }), /no link on .*Blender5\.10\/ fits/);
+
+  // With a version mark the folder's page names only the version, as on a page without a folder step.
+  r.install.download = "https://download.example.org/release/v*/App-*.dmg";
+  r.install.version_from = { type: "page", url: LISTING, folder: "*/", version: "App-*.dmg" };
+  const marked = checkRecipe("x-app.yaml", r);
+  routes[LISTING] = `<a href="1.9/">1.9/</a><a href="2.0/">2.0/</a>`;
+  routes[`${LISTING}2.0/`] = "Download App-2.0.dmg";
+  assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
+
+  r.install.version_from = { type: "page", url: LISTING, folder: "../*/" };
+  assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
+
+  assert.equal(newestLink("https://x.example/", `<a href="https://x.example/a/App-1.dmg">`, "https://x.example/b/App-*.dmg"), null);
 });
