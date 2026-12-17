@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask naps2. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: naps2
+name: NAPS2
+vendor: BENJAMIN GEORGE ALB OLDEN-COOLIG
+bundle_id: com.naps2.desktop
+team_id: 2P9Q2K3XM9
+homepage: https://www.naps2.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: cyanfish/naps2
+    asset: naps2-*-mac-arm64.pkg
+  blocking:
+    - com.naps2.desktop
+uninstall:
+  quit:
+    - com.naps2.desktop
+  remove:
+    - /Applications/NAPS2.app
+  pkgutil:
+    - com.naps2.desktop
+  remove_user_data:
+    - ~/Library/Preferences/com.naps2.desktop.plist
+    - ~/Library/Saved Application State/com.naps2.desktop.savedState
+aliases: []
+sources:
+  homebrew: naps2
