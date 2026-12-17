@@ -1,23 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
-#   - name: the request says Adobe Acrobat Pro DC, the app is called Adobe Acrobat
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no Homebrew cask found: homepage and uninstall need a person
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
-#   - install: the package holds more than one app; the draft took Adobe Acrobat.app, not AcroServicesUpdater.app, Acrobat Distiller.app, AcroAppTool.app, AcroInstallAlert.app, Acrobat Update Helper.app, Adobe Acrobat Updater.app, AcroInstallAlert.app, Save as Adobe PDF.app, AcroInstallAlert.app, AcroPreinstallTool.app, NativeMessagingHost.app, AcroAppTool.app: check which one the request means
-#   - uninstall.pkgutil: com.adobe.acrobat.DC.viewer.preinstall.pkg.MUI, com.adobe.acrobat.DC.viewer.app.pkg.MUI, com.adobe.acrobat.DC.viewer.print_pdf_services.pkg.MUI, com.adobe.acrobat.DC.viewer.appsupport.pkg.MUI, com.adobe.armdc.app.pkg, com.adobe.acrobat.DC.viewer.print_automator.pkg.MUI came from the install test; drop any that another app of the vendor shares
-#   - uninstall.launchd: com.adobe.ARMDC.Communicator, com.adobe.ARMDC.SMJobBlessHelper, com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d came from the install test; drop any that another app of the vendor shares
-#   - uninstall.remove: the install test found the app in /Applications/Adobe Acrobat DC/Adobe Acrobat.app; check install.app and whether its folder holds more to remove
 id: adobe-acrobat
 name: Adobe Acrobat
 vendor: Adobe Inc.
 bundle_id: com.adobe.Acrobat.Pro
 team_id: JQ525L2MZD
-homepage: https://www.adobe.com/acrobat/pdf-reader.html
-description: REVIEW
-category: REVIEW
+homepage: https://www.adobe.com/acrobat/acrobat-pro.html
+description: Adobe PDF editor to create, edit, convert, sign and protect PDF documents. Needs an Adobe account with an Acrobat subscription.
+category: productivity
 install:
   format: dmg
   version_from:
@@ -31,16 +19,12 @@ uninstall:
     - com.adobe.Acrobat.Pro
   remove:
     - /Applications/Adobe Acrobat DC/Adobe Acrobat.app
-  launchd:
-    - com.adobe.ARMDC.Communicator
-    - com.adobe.ARMDC.SMJobBlessHelper
-    - com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d
+    - /Applications/Adobe Acrobat DC
   pkgutil:
     - com.adobe.acrobat.DC.viewer.preinstall.pkg.MUI
     - com.adobe.acrobat.DC.viewer.app.pkg.MUI
     - com.adobe.acrobat.DC.viewer.print_pdf_services.pkg.MUI
     - com.adobe.acrobat.DC.viewer.appsupport.pkg.MUI
-    - com.adobe.armdc.app.pkg
     - com.adobe.acrobat.DC.viewer.print_automator.pkg.MUI
   remove_user_data:
     - ~/Library/Caches/com.adobe.Acrobat.Pro
@@ -48,4 +32,5 @@ uninstall:
     - ~/Library/Preferences/com.adobe.Acrobat.Pro.plist
     - ~/Library/Saved Application State/com.adobe.Acrobat.Pro.savedState
 aliases: []
-sources: {}
+sources:
+  homebrew: adobe-acrobat-pro
