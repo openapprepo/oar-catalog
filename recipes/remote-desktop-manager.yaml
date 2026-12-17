@@ -1,21 +1,17 @@
-# Draft from an app request: the download, Installomator label remotedesktopmanager and Homebrew cask remote-desktop-manager. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://cdn.devolutions.net/download/Mac/RemoteDesktopManager.xml comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
 id: remote-desktop-manager
 name: Remote Desktop Manager
 vendor: Devolutions inc.
 bundle_id: com.devolutions.remotedesktopmanager
 team_id: N592S9ASDB
 homepage: https://mac.remotedesktopmanager.com/
-description: REVIEW
-category: REVIEW
+description: "Devolutions' manager for RDP, SSH, VNC, VPN and web connections, with shared credential vaults and access control for IT teams."
+category: utilities
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://cdn.devolutions.net/download/Mac/Devolutions.RemoteDesktopManager.Mac.*.dmg
+  version_from:
+    type: page
+    url: "https://devolutions.net/productinfo.htm"
   blocking:
     - com.devolutions.remotedesktopmanager
   self_updates: true
