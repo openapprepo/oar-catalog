@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label citrixworkspace and Homebrew cask citrix-workspace. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (26.11.0), so it is not a latest link; find the vendor's feed
 id: citrix-workspace
 name: Citrix Workspace
 vendor: Citrix Systems, Inc.
 bundle_id: com.citrix.receiver.nomas
 team_id: S272Y5R93J
 homepage: https://docs.citrix.com/en-us/citrix-workspace
-description: REVIEW
-category: REVIEW
+description: "Client for connecting to virtual apps and desktops published through Citrix, with single sign-on and local device redirection."
+category: utilities
 install:
   format: pkg
-  version_from: REVIEW
+  download: https://downloadplugins.citrix.com/ReceiverUpdates/Prod/Receiver/Mac/CitrixWorkspaceAppUniversal*.pkg
+  version_from:
+    type: page
+    url: "https://downloadplugins.citrix.com/ReceiverUpdates/Prod/catalog_macos2.xml"
+    version: "CitrixWorkspaceAppUniversal*.pkg"
   blocking:
     - Citrix.ServiceRecords
     - com.citrix.CitrixReceiverLauncher
