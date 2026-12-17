@@ -1,0 +1,46 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask little-snitch. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (7.0), so it is not a latest link; find the vendor's feed
+id: little-snitch
+name: Little Snitch
+vendor: Objective Development Software GmbH
+bundle_id: at.obdev.littlesnitch
+team_id: MLZF7K7B5R
+homepage: https://www.obdev.at/products/littlesnitch/index.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - at.obdev.littlesnitch
+  self_updates: true
+  app: Little Snitch.app
+uninstall:
+  quit:
+    - at.obdev.littlesnitch
+  remove:
+    - /Applications/Little Snitch.app
+  remove_user_data:
+    - ~/Library/Application Support/Little Snitch
+    - ~/Library/Caches/at.obdev.LittleSnitchAgent
+    - ~/Library/Caches/at.obdev.LittleSnitchConfiguration
+    - ~/Library/Caches/at.obdev.LittleSnitchHelper
+    - ~/Library/Caches/at.obdev.LittleSnitchSoftwareUpdate
+    - ~/Library/Logs/Little Snitch Agent.log
+    - ~/Library/Logs/Little Snitch Helper.log
+    - ~/Library/Logs/Little Snitch Installer.log
+    - ~/Library/Logs/Little Snitch Network Monitor.log
+    - ~/Library/Preferences/at.obdev.LittleSnitchAgent.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchConfiguration.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchInstaller.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchNetworkMonitor.plist
+    - ~/Library/Preferences/at.obdev.LittleSnitchSoftwareUpdate.plist
+    - ~/Library/Saved Application State/at.obdev.LittleSnitchInstaller.savedState
+    - ~/Library/WebKit/at.obdev.LittleSnitchConfiguration
+aliases: []
+sources:
+  homebrew: little-snitch
