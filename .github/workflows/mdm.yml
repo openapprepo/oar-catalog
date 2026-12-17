@@ -253,28 +253,34 @@ jobs:
           done <<< "$jobs"
           exit "$bad"
 
-  # The outcome of a run on the default branch, as one issue: opened when a job failed for a real reason (not a missing
-  # macOS runner, see runners), closed by the next run where nothing did. A failure that lasts adds nothing to the open
-  # issue, so watchers get one mail per failure, not one per hour. The run itself still fails, for the run list.
+  # The outcome of a run on the default branch, as one issue per cause: per app whose analyse job failed for a real
+  # reason (not a missing macOS runner, see runners), and one each for plan and open-pr. Every hour other apps are
+  # analysed, so an app's issue is only closed by a later run in which that same app's analyse job succeeds; the issue
+  # of plan or open-pr by a later run in which that job succeeds. An open issue gets nothing added while its cause
+  # lasts, so watchers get one mail per cause. A missing macOS runner opens and closes nothing. The run itself still
+  # fails on a real failure, for the run list.
   outcome:
     needs: [plan, analyse, runners, open-pr]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
+      checks: read
       issues: write
     steps:
-      - name: Open or close the issue
+      - name: Open or close the issue of each cause
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PLAN: ${{ needs.plan.result }}
-          RUNNERS: ${{ needs.runners.result }}
           OPEN_PR: ${{ needs.open-pr.result }}
-          TITLE: "mdm facts: the hourly run fails"
         run: |
           set -euo pipefail
+          # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
           retry() {
             local try err
             err=$(mktemp)
@@ -287,27 +293,63 @@ jobs:
             rm -f "$err"
             return 1
           }
-          # runners is skipped when nothing was analysed; open-pr when plan failed (then plan says it).
-          failed=""
-          [ "$PLAN" = "success" ] || failed="$failed plan"
-          [ "$RUNNERS" = "success" ] || [ "$RUNNERS" = "skipped" ] || failed="$failed analyse"
-          [ "$OPEN_PR" = "success" ] || [ "$PLAN" != "success" ] || failed="$failed open-pr"
-          open=$(retry gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq ".[] | select(.pull_request == null and .title == \"$TITLE\") | .number" | head -n 1)
-          if [ -n "$failed" ]; then
-            if [ -z "$open" ]; then
-              body=$(printf 'The job(s)%s failed in [this run](%s). A missing macOS runner does not count: that app is taken again in the next run. This issue is closed by the first run where nothing fails.\n' "$failed" "$RUN_URL")
-              jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body}' > "$RUNNER_TEMP/issue.json"
-              retry gh api "repos/$GH_REPO/issues" --input "$RUNNER_TEMP/issue.json" > /dev/null
+          # The open issues of this workflow, by title, once: a title is looked up here, never searched for.
+          open_issues=$(retry gh api --paginate "repos/$REPO/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null and (.title | startswith("mdm facts: "))) | [.number, .title] | @tsv')
+          issue_of() { awk -F '\t' -v t="$1" '$2 == t { print $1; exit }' <<< "$open_issues"; }
+          bad=0
+          # failing TITLE TEXT: one issue for the cause, unless one is open.
+          failing() {
+            bad=1
+            echo "::error::$1"
+            [ -z "$(issue_of "$1")" ] || return 0
+            jq -n --arg title "$1" --arg body "$2" '{title: $title, body: $body}' > "$RUNNER_TEMP/issue.json"
+            retry gh api "repos/$REPO/issues" --input "$RUNNER_TEMP/issue.json" > /dev/null
+          }
+          # fine TITLE: the cause did not come back; its issue, if open, is closed.
+          fine() {
+            local n
+            n=$(issue_of "$1")
+            [ -n "$n" ] || return 0
+            jq -n --arg body "Resolved: no longer failing in [this run]($RUN_URL)." '{body: $body}' > "$RUNNER_TEMP/close.json"
+            retry gh api "repos/$REPO/issues/$n/comments" --input "$RUNNER_TEMP/close.json" > /dev/null
+            retry gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed > /dev/null
+            echo "Closed #$n: $1"
+          }
+
+          case "$PLAN" in
+            success) fine "mdm facts: the plan job fails" ;;
+            *) failing "mdm facts: the plan job fails" "The job plan of mdm facts failed in [this run]($RUN_URL): no app was analysed. This issue is closed by the first later run in which plan succeeds." ;;
+          esac
+          # open-pr only runs after plan succeeded.
+          case "$OPEN_PR" in
+            success) fine "mdm facts: the open-pr job fails" ;;
+            skipped) ;;
+            *) failing "mdm facts: the open-pr job fails" "The job open-pr of mdm facts failed in [this run]($RUN_URL): facts may not have been written, and the check state may not have been handed on. This issue is closed by the first later run in which open-pr succeeds." ;;
+          esac
+
+          # Each analyse job is named "analyse (<group>, <ids>)".
+          jobs=$(retry gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | startswith("analyse (")) | [.id, .conclusion, (.steps | length), .name] | @tsv')
+          while IFS=$'\t' read -r id conclusion steps name; do
+            [ -n "$id" ] || continue
+            ids=$(sed -nE 's/^analyse \([0-9]+, (.*)\)$/\1/p' <<< "$name")
+            [ -n "$ids" ] || { echo "::warning::Unexpected job name: $name"; continue; }
+            if [ "$conclusion" = "success" ]; then
+              for app in $ids; do fine "mdm facts: analysing $app fails"; done
+              continue
             fi
-            echo "::error::Failed:$failed."
-            exit 1
-          fi
-          if [ -n "$open" ]; then
-            jq -n --arg body "Resolved by [this run]($RUN_URL)." '{body: $body}' > "$RUNNER_TEMP/close.json"
-            retry gh api "repos/$GH_REPO/issues/$open/comments" --input "$RUNNER_TEMP/close.json" > /dev/null
-            retry gh api -X PATCH "repos/$GH_REPO/issues/$open" -f state=closed > /dev/null
-          fi
-          echo "No job failed for a real reason."
+            [ "$conclusion" != "skipped" ] || continue
+            messages=$(retry gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[] | select(.annotation_level == "failure") | .message')
+            if [ "$steps" = "0" ] && grep -q "not acquired by Runner" <<< "$messages"; then
+              echo "$name: no macOS runner; opens and closes nothing."
+              continue
+            fi
+            for app in $ids; do
+              failing "mdm facts: analysing $app fails" "The analyse job of $app ended $conclusion in [this run]($RUN_URL). The app is analysed again when it is next due. This issue is closed by the first later run in which the analyse job of $app succeeds."
+            done
+          done <<< "$jobs"
+          exit "$bad"
 
   open-pr:
     needs: [plan, analyse]
