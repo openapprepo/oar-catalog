@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label anki and Homebrew cask anki. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: anki
+name: Anki
+vendor: Anki Software LLC
+bundle_id: net.ankiweb.anki
+team_id: ZL66D3NMZM
+homepage: https://apps.ankiweb.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ankitects/anki
+    asset: anki-*-mac-apple.dmg
+  blocking:
+    - net.ankiweb.anki
+  app: Anki.app
+uninstall:
+  quit:
+    - net.ankiweb.anki
+  remove:
+    - /Applications/Anki.app
+  remove_user_data:
+    - ~/Library/Caches/Anki
+    - ~/Library/Saved Application State/net.ankiweb.dtop.savedState
+aliases: []
+sources:
+  installomator: anki
+  homebrew: anki
