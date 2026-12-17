@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask cherry-studio. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: cherry-studio
+name: Cherry Studio
+vendor: Shanghai Qianhui Technology Co., Ltd.
+bundle_id: com.kangfenmao.CherryStudio
+team_id: 87242QY66T
+homepage: https://www.cherry-ai.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: CherryHQ/cherry-studio
+    asset: Cherry-Studio-*-mac-arm64.dmg
+  blocking:
+    - com.kangfenmao.CherryStudio
+  self_updates: true
+  app: Cherry Studio.app
+uninstall:
+  quit:
+    - com.kangfenmao.CherryStudio
+  remove:
+    - /Applications/Cherry Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/CherryStudio
+    - ~/Library/Caches/cherrystudio-updater
+    - ~/Library/HTTPStorages/com.kangfenmao.CherryStudio
+    - ~/Library/Logs/CherryStudio
+    - ~/Library/Preferences/com.kangfenmao.CherryStudio.plist
+    - ~/Library/Saved Application State/com.kangfenmao.CherryStudio.savedState
+aliases: []
+sources:
+  homebrew: cherry-studio
