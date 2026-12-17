@@ -72,7 +72,8 @@ export type VersionFrom =
    * the page names the link itself. With it the page names only the version: `version` is the text around it, with one
    * "*" where the version is ("LightBurn-v*"), and the link is install.download with that version in every "*".
    * With `folder` there is one step first: `url` is a listing of folders, one per release, and `folder` is the name of
-   * such a folder with one "*" where the version is (as in "Blender*" followed by "/"). The folder with the highest version is read next,
+   * such a folder with one "*" where the version is (as in "Blender*" followed by "/"), optionally followed by up to three
+   * literal folders below it ("release-*" then "macos-arm64", each with its "/"). The folder with the highest version is read next,
    * and the rules above apply to it, except that without `version` the link is the one that fits install.download
    * with the highest version in its last "*" (a folder usually lists every build of its release).
    */
@@ -212,10 +213,19 @@ export const versionMark = (v: unknown): v is string => typeof v === "string" &&
 
 /**
  * A release folder on a listing, for version_from page with `folder`: one path segment of letters, digits, ".", "_",
- * "+" or "-" with exactly one "*", ending in "/" ("Blender*", "release-*" or a bare "*", each with its "/"). Filled in, it is a link relative to
- * the listing, so it never leaves the listing's server or goes up a level.
+ * "+" or "-" with exactly one "*", ending in "/" ("Blender*", "release-*" or a bare "*", each with its "/"). It may go on
+ * with one to three literal segments, each ending in "/", for a release folder that keeps its builds a level or more
+ * down ("release-*" then "macos-arm64", each with its "/"); those segments hold no "*" and are never "." or "..".
+ * Filled in, it is a link relative to the listing, so it never leaves the listing's server or goes up a level.
  */
-export const folderMark = (v: unknown): v is string => typeof v === "string" && v.length <= 100 && /^[A-Za-z0-9._+-]*\*[A-Za-z0-9._+-]*\/$/.test(v);
+export const folderMark = (v: unknown): v is string =>
+  typeof v === "string" &&
+  v.length <= 100 &&
+  /^[A-Za-z0-9._+-]*\*[A-Za-z0-9._+-]*\/(?:[A-Za-z0-9._+-]+\/){0,3}$/.test(v) &&
+  v.split("/").slice(1, -1).every((seg) => seg !== "." && seg !== "..");
+
+/** The part of a folder mark the listing names: its first segment, the one with the "*", with its "/". */
+export const releaseFolder = (folder: string): string => folder.slice(0, folder.indexOf("/") + 1);
 
 /**
  * The highest release a listing names at a folder mark: the folder must start a link, right after a quote (a relative
@@ -223,7 +233,8 @@ export const folderMark = (v: unknown): v is string => typeof v === "string" && 
  */
 export function folderVersion(body: string, folder: string): string | null {
   if (!folderMark(folder)) return null;
-  const found = [findVersion(body, `"${folder}`), findVersion(body, `'${folder}`), findVersion(body, `/${folder}`)].filter((v): v is string => v !== null);
+  const mark = releaseFolder(folder);
+  const found = [findVersion(body, `"${mark}`), findVersion(body, `'${mark}`), findVersion(body, `/${mark}`)].filter((v): v is string => v !== null);
   return found.reduce<string | null>((best, v) => (best === null || compareVersions(v, best) > 0 ? v : best), null);
 }
 
