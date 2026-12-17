@@ -266,7 +266,8 @@ export function parseElectron(text: string, feed: string, format: string, asset?
   if (asset !== undefined) {
     const wanted = asset.replace("*", version);
     const found = entries.filter((e) => e.url === wanted);
-    if (found.length !== 1) throw new Error(`update file: no single entry ${wanted} in files`);
+    // electron-builder sometimes lists one file several times; that is one entry as long as every copy has the same hash.
+    if (found.length === 0 || found.some((e) => e.sha512 !== found[0]!.sha512)) throw new Error(`update file: no single entry ${wanted} in files`);
     name = found[0]!.url;
     sha512 = found[0]!.sha512;
   } else {
