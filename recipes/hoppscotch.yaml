@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label hoppscotch and Homebrew cask hoppscotch. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: hoppscotch
+name: Hoppscotch
+vendor: HOPPSCOTCH LIMITED
+bundle_id: io.hoppscotch.desktop
+team_id: XBK86CMQGZ
+homepage: https://hoppscotch.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: hoppscotch/releases
+    asset: Hoppscotch_mac_aarch64.dmg
+  blocking:
+    - io.hoppscotch.desktop
+  app: Hoppscotch.app
+uninstall:
+  quit:
+    - io.hoppscotch.desktop
+  remove:
+    - /Applications/Hoppscotch.app
+  remove_user_data:
+    - ~/Library/Application Support/io.hoppscotch.desktop
+    - ~/Library/Caches/io.hoppscotch.desktop
+    - ~/Library/Logs/io.hoppscotch.desktop
+    - ~/Library/Saved Application State/io.hoppscotch.desktop.savedState
+    - ~/Library/WebKit/io.hoppscotch.desktop
+aliases: []
+sources:
+  installomator: hoppscotch
+  homebrew: hoppscotch
