@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask piezo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: piezo
+name: Piezo
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.Piezo
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/piezo/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.Piezo
+  self_updates: true
+  app: Piezo.app
+  download: https://cdn.rogueamoeba.com/piezo/download/Piezo.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.Piezo
+  remove:
+    - /Applications/Piezo.app
+  remove_user_data:
+    - ~/Library/Caches/com.rogueamoeba.Piezo
+    - ~/Library/HTTPStorages/com.rogueamoeba.Piezo
+    - ~/Library/Preferences/com.rogueamoeba.Piezo.plist
+    - ~/Library/WebKit/com.rogueamoeba.Piezo
+aliases: []
+sources:
+  homebrew: piezo
