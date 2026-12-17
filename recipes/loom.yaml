@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label loom and Homebrew cask loom. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://packages.loom.com/mac/stable.xml comes from the app's Info.plist; check that it lists the newest version first
 id: loom
 name: Loom
 vendor: Loom, Inc
 bundle_id: com.loom.desktop.native
 team_id: QGD2ZPXZZG
 homepage: https://www.loom.com/
-description: REVIEW
-category: REVIEW
+description: "Records the screen and camera to share short videos with a link."
+category: communication
 install:
   format: zip
   version_from:
