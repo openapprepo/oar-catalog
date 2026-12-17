@@ -1,7 +1,7 @@
 id: autodesk-fusion
 name: Autodesk Fusion
 vendor: Autodesk
-bundle_id: com.autodesk.fusion
+bundle_id: com.autodesk.edu.fusion360
 team_id: XXKJ396S2Y
 homepage: https://www.autodesk.com/products/fusion-360/overview
 description: Autodesk's cloud-connected 3D CAD, CAM, CAE and PCB design app; this is the all-users admin package rather than the per-user streaming installer.
@@ -12,17 +12,19 @@ install:
   version_from:
     type: extract
   blocking:
-    - com.autodesk.fusion
+    - com.autodesk.edu.fusion360
   self_updates: true
 uninstall:
   quit:
-    - com.autodesk.fusion
+    - com.autodesk.edu.fusion360
   remove:
     - /Applications/Autodesk Fusion.app
+  pkgutil:
+    - com.autodesk.edu.fusion360
   remove_user_data:
     - ~/Library/Application Support/Autodesk
-    - ~/Library/Caches/com.autodesk.fusion
-    - ~/Library/Preferences/com.autodesk.fusion.plist
-    - ~/Library/Saved Application State/com.autodesk.fusion.savedState
+    - ~/Library/Caches/com.autodesk.edu.fusion360
+    - ~/Library/Preferences/com.autodesk.edu.fusion360.plist
+    - ~/Library/Saved Application State/com.autodesk.edu.fusion360.savedState
 aliases: []
 sources: {}
