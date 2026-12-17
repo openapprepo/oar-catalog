@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask llama-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://huggingface.co/llama-macos/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: llama
+name: Llama
+vendor: Caret.io OOD
+bundle_id: app.llama.Llama
+team_id: V89L745MNN
+homepage: https://github.com/ggml-org/Llama-macOS
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ggml-org/Llama-macOS
+    asset: Llama.dmg
+  blocking:
+    - app.llama.Llama
+  self_updates: true
+  app: Llama.app
+uninstall:
+  quit:
+    - app.llama.Llama
+  remove:
+    - /Applications/Llama.app
+  remove_user_data:
+    - ~/Library/Application Support/Llama
+    - ~/Library/Application Support/LlamaBarn
+    - ~/Library/Caches/app.llama.Llama
+    - ~/Library/Caches/app.llamabarn.LlamaBarn
+    - ~/Library/Caches/SentryCrash/Llama
+    - ~/Library/HTTPStorages/app.llama.Llama
+    - ~/Library/HTTPStorages/app.llamabarn.LlamaBarn
+    - ~/Library/HTTPStorages/app.llamabarn.LlamaBarn.binarycookies
+    - ~/Library/Logs/Llama
+    - ~/Library/Preferences/app.llama.Llama.plist
+    - ~/Library/Preferences/app.llamabarn.LlamaBarn.plist
+    - ~/Library/WebKit/app.llamabarn.LlamaBarn
+aliases: []
+sources:
+  homebrew: llama-app
