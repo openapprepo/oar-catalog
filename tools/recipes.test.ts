@@ -58,6 +58,12 @@ test("the format accepts a complete recipe and every version_from type", () => {
   // The types that keep the fixed "latest" URL: the source only gives the version.
   const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/latest.json", version: "releases[0].version" })));
+  // A field name may hold "-" after its first character (Autodesk's full.json names build-version); nothing else is new.
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/full.json", version: "build-version" })));
+  assert.ok(checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/full.json", version: "build-info[0].app-version" })));
+  for (const bad of ["-version", "build-version.", "a.-b", "a[0]-b", "a b", "a..b", "a[x]"]) {
+    assert.throws(() => checkRecipe("x-app.yaml", fixed({ type: "json", url: "https://x.example/j", version: bad })), /version_from/, bad);
+  }
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "redirect" })));
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "extract" })));
   assert.ok(checkRecipe("x-app.yaml", fixed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
