@@ -1,0 +1,48 @@
+# Draft from an app request: the download, Installomator label oktaverify and Homebrew cask okta-verify. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/download?releaseChannel=GA&packageType=PKG) differs from the requested one (https://okta.okta.com/artifacts/OKTA_VERIFY_MACOS/9.75.2/OktaVerify-9.75.2-6725-87fbfe5.pkg)
+id: okta-verify
+name: Okta Verify
+vendor: Okta, Inc.
+bundle_id: com.okta.mobile
+team_id: B7F62B65BN
+homepage: https://help.okta.com/eu/en-us/content/topics/end-user/ov-overview-macos.htm
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  download: https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/download?releaseChannel=GA&packageType=PKG
+  version_from:
+    type: extract
+  blocking:
+    - com.okta.mobile
+uninstall:
+  quit:
+    - com.okta.mobile
+  remove:
+    - /Applications/Okta Verify.app
+    - /Library/Application Support/com.okta.deviceaccess.servicedaemon
+    - /Library/LaunchDaemons/com.okta.authentication.service.plist
+    - /Library/LaunchDaemons/com.okta.autoupdate.daemon.plist
+    - /Library/LaunchDaemons/com.okta.deviceaccess.servicedaemon.plist
+    - /Library/Security/SecurityAgentPlugins/OktaDAAuthPlugin.bundle
+  launchd:
+    - com.okta.authentication.service
+    - com.okta.autoupdate.daemon
+    - com.okta.deviceaccess.servicedaemon
+  pkgutil:
+    - com.okta.mobile
+  remove_user_data:
+    - ~/Library/Application Scripts/com.okta.mobile.auth-service-extension
+    - ~/Library/Containers/com.okta.mobile
+    - ~/Library/Containers/com.okta.mobile.auth-service-extension
+    - ~/Library/Preferences/B7F62B65BN.group.okta.verify.shared.plist
+    - ~/Library/Preferences/com.okta.mobile.plist
+    - ~/Library/Preferences/group.com.okta.mobile.firebase.plist
+aliases: []
+sources:
+  installomator: oktaverify
+  homebrew: okta-verify
