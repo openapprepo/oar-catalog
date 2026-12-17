@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label comfyui and Homebrew cask comfy. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.3.0), so it is not a latest link; find the vendor's feed
+id: comfy-desktop
+name: Comfy Desktop
+vendor: Drip Artificial Inc
+bundle_id: com.todesktop.241012ess7yxs0e
+team_id: 6FXBT88W8J
+homepage: https://comfy.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.todesktop.241012ess7yxs0e
+  self_updates: true
+  app: Comfy Desktop.app
+uninstall:
+  quit:
+    - com.todesktop.241012ess7yxs0e
+  remove:
+    - /Applications/Comfy Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/Comfy Desktop
+    - ~/Library/Caches/comfyui-desktop-2-updater
+    - ~/Library/HTTPStorages/com.todesktop.241012ess7yxs0e
+    - ~/Library/Logs/Comfy Desktop
+    - ~/Library/Preferences/com.todesktop.241012ess7yxs0e.plist
+aliases: []
+sources:
+  installomator: comfyui
+  homebrew: comfy
