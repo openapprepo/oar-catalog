@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
-import { ANALYSED_KEYS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
+import { ANALYSED_KEYS, CODE_SERVICES, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, REASONS } from "./status.ts";
@@ -109,7 +109,7 @@ test("the recipe schema names exactly the fields and fixed values of the recipe 
 
 test("the MDM schema names exactly the fields and fixed values of the MDM check", () => {
   const analysed = def(mdmSchema, "analysed");
-  assert.deepEqual(fields(analysed), sorted(ANALYSED_KEYS));
+  assert.deepEqual(fields(analysed), sorted([...ANALYSED_KEYS, ...OPTIONAL_ANALYSED_KEYS]));
   assert.deepEqual(sorted(analysed.required), sorted(ANALYSED_KEYS));
   assert.deepEqual(sorted(["pending", "failed", "analysed"].map((n) => def(mdmSchema, n).properties.status.const)), sorted(STATUSES));
   assert.deepEqual(def(mdmSchema, "failed").properties.reason.enum, [...FAIL_REASONS]);
@@ -118,6 +118,9 @@ test("the MDM schema names exactly the fields and fixed values of the MDM check"
   assert.deepEqual(p.background_items.items.properties.found_in.enum, [...FOUND_IN]);
   assert.deepEqual(p.system_extensions.items.properties.types.items.enum, [...EXTENSION_TYPES]);
   assert.deepEqual(p.declared_privacy.items.enum, [...new Set(Object.values(USAGE_KEYS))].sort());
+  assert.deepEqual(p.detected_privacy.items.properties.service.enum, [...CODE_SERVICES]);
+  assert.deepEqual(p.detected_privacy.items.properties.level.enum, [...PRIVACY_LEVELS]);
+  assert.deepEqual(fields(p.analysed), sorted(["version", "at", "source_sha256", "method", "detector"]));
 });
 
 test("the versions schema names exactly the fields of the versions check", () => {
@@ -194,13 +197,17 @@ test("an MDM file with every kind of entry passes the check and fits the schema"
       {
         id: "c-analysed",
         status: "analysed",
-        analysed: { version: "1.2 (34)", at: "2026-12-05T09:00:00Z", source_sha256: "ab".repeat(32), method: "install" },
+        analysed: { version: "1.2 (34)", at: "2026-12-05T09:00:00Z", source_sha256: "ab".repeat(32), method: "install", detector: 2 },
         code: { identifier: "com.c.app", team_id: "ABCDE12345", designated_requirement: dr("com.c.app"), requirement_from: "catalog" },
         helpers: [
           { path: "Contents/Library/LoginItems/Helper.app", identifier_type: "bundleID", identifier: "com.c.helper", team_id: "ABCDE12345", designated_requirement: dr("com.c.helper") },
           { path: "/Library/PrivilegedHelperTools/com.other.tool", identifier_type: "path", identifier: "com.other.tool", team_id: "ZYXWV98765", designated_requirement: dr("com.other.tool", "ZYXWV98765") },
         ],
         declared_privacy: ["Camera", "SystemPolicyDownloadsFolder"],
+        detected_privacy: [
+          { service: "Accessibility", level: "requested", evidence: ["Contents/MacOS/C: AXIsProcessTrustedWithOptions"] },
+          { service: "ScreenCapture", level: "possible", evidence: ["Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: SCStream (web engine)"] },
+        ],
         system_extensions: [{ bundle_id: "com.c.app.filter", team_id: "ABCDE12345", types: ["network", "endpoint_security"] }],
         kernel_extensions: [{ bundle_id: "com.c.kext", team_id: "ABCDE12345" }],
         background_items: [

@@ -69,7 +69,8 @@
             "version": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$", "description": "The version of the app that was read; null when unknown." },
             "at": { "$ref": "#/$defs/time", "description": "When it was read (UTC)." },
             "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the downloaded file that was read; null when unknown." },
-            "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." }
+            "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." },
+            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy)." }
           }
         },
         "code": {
@@ -104,8 +105,23 @@
         "declared_privacy": {
           "type": "array",
           "maxItems": 100,
-          "description": "The privacy permissions the app declares through usage descriptions in its Info.plist, by the service name of the privacy profile (com.apple.TCC.configuration-profile-policy). It is what the app may ask for, not what it should get. Full Disk Access, Accessibility and Screen Recording have no usage description, so they never show up here.",
+          "description": "The privacy permissions the app declares through usage descriptions in its Info.plist, by the service name of the privacy profile (com.apple.TCC.configuration-profile-policy). It is what the app may ask for, not what it should get. Full Disk Access, Accessibility, Screen Recording, Input Monitoring and App Management have no usage description, so they never show up here: see detected_privacy.",
           "items": { "enum": ["AddressBook", "AppleEvents", "Bluetooth", "Calendar", "Camera", "LocalNetwork", "Location", "Microphone", "Photos", "Reminders", "SpeechRecognition", "SystemPolicyDesktopFolder", "SystemPolicyDocumentsFolder", "SystemPolicyDownloadsFolder", "SystemPolicyNetworkVolumes", "SystemPolicyRemovableVolumes"] }
+        },
+        "detected_privacy": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Privacy permissions without a usage description, read from the code: every Mach-O file of the app (and of what its package installs) and the JavaScript of an Electron app. One item per service, at its strongest level. Absent in facts read before this detection (analysed.detector absent), which says nothing about these permissions.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["service", "level", "evidence"],
+            "properties": {
+              "service": { "enum": ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles"], "description": "The service name of the privacy profile (com.apple.TCC.configuration-profile-policy)." },
+              "level": { "enum": ["requested", "used", "possible"], "description": "requested: the app's own code checks or asks for the permission, or opens its pane in Privacy & Security. used: it calls an API macOS only allows with the permission. possible: an API that needs it only in some uses, or a hit only inside a bundled runtime (a web engine such as Electron or Chromium, Qt, a Java runtime, WebRTC)." },
+              "evidence": { "type": "array", "minItems": 1, "maxItems": 5, "description": "Where it was found, as <path>: <name>; the path is relative to the app bundle, or absolute for a file a package installs elsewhere.", "items": { "type": "string", "pattern": "^[^\\u0000\\n]{1,1200}$" } }
+            }
+          }
         },
         "system_extensions": {
           "type": "array",
