@@ -1,0 +1,73 @@
+id: citrix-workspace
+name: Citrix Workspace
+vendor: Citrix Systems, Inc.
+bundle_id: com.citrix.receiver.nomas
+team_id: S272Y5R93J
+homepage: https://docs.citrix.com/en-us/citrix-workspace
+description: "Client for connecting to virtual apps and desktops published through Citrix, with single sign-on and local device redirection."
+category: utilities
+install:
+  format: pkg
+  download: https://downloadplugins.citrix.com/ReceiverUpdates/Prod/Receiver/Mac/CitrixWorkspaceAppUniversal*.pkg
+  version_from:
+    type: page
+    url: "https://downloadplugins.citrix.com/ReceiverUpdates/Prod/catalog_macos2.xml"
+    version: "CitrixWorkspaceAppUniversal*.pkg"
+  blocking:
+    - Citrix.ServiceRecords
+    - com.citrix.CitrixReceiverLauncher
+    - com.citrix.receiver.nomas
+    - com.citrix.ReceiverHelper
+  self_updates: true
+uninstall:
+  quit:
+    - Citrix.ServiceRecords
+    - com.citrix.CitrixReceiverLauncher
+    - com.citrix.receiver.nomas
+    - com.citrix.ReceiverHelper
+  remove:
+    - /Applications/Citrix Workspace.app
+    - /Library/Citrix Workspace
+  launchd:
+    - com.citrix.AuthManager_Mac
+    - com.citrix.CitrixEpaAgent
+    - com.citrix.ctxusbd
+    - com.citrix.CtxWorkspaceHelperDaemon
+    - com.citrix.ctxworkspaceupdater
+    - com.citrix.devicetrust.launchagent
+    - com.citrix.PluginBroker
+    - com.citrix.ReceiverHelper
+    - com.citrix.ReceiverUninstallHelper
+    - com.citrix.ReceiverUpdaterHelper
+    - com.citrix.safariadapter
+    - com.citrix.ServiceRecords
+    - com.citrix.UninstallMonitor
+  pkgutil:
+    - com.citrix.common
+    - com.citrix.devicetrust.client
+    - com.citrix.devicetrust.client.ica
+    - com.citrix.enterprisebrowserinstaller
+    - com.citrix.ICAClient
+    - com.citrix.ICAClientcwa
+    - com.citrix.ICAClienthdx
+    - com.citrix.receiver.bcr
+  remove_user_data:
+    - ~/Library/Application Scripts/com.citrix.receiver.nomas.QuickAccessExtension
+    - ~/Library/Application Support/Citrix Receiver
+    - ~/Library/Application Support/Citrix Workspace
+    - ~/Library/Application Support/Citrix
+    - ~/Library/Application Support/com.citrix.CitrixReceiverLauncher
+    - ~/Library/Application Support/com.citrix.HdxRtcEngine
+    - ~/Library/Application Support/com.citrix.ReceiverUpdater
+    - ~/Library/Containers/com.citrix.receiver.nomas.QuickAccessExtension
+    - ~/Library/HTTPStorages/com.citrix.CitrixReceiverLauncher
+    - ~/Library/Logs/Citrix Workspace
+    - ~/Library/Preferences/com.citrix.AuthManager.plist
+    - ~/Library/Preferences/com.citrix.CitrixReceiverLauncher.plist
+    - ~/Library/Preferences/com.citrix.HdxRtcEngine.plist
+    - ~/Library/Saved Application State/com.citrix.receiver.nomas.savedState
+    - ~/Library/WebKit/com.citrix.receiver.nomas
+aliases: []
+sources:
+  installomator: citrixworkspace
+  homebrew: citrix-workspace

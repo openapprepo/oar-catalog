@@ -1,0 +1,121 @@
+{
+  "id": "citrix-workspace",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.11.0",
+    "at": "2026-12-17T04:52:52Z",
+    "source_sha256": "6c3183955b8b8d2030fce4c61f3051239c026cfd68b170f7320552bd72397076",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.citrix.receiver.nomas",
+    "team_id": "S272Y5R93J",
+    "designated_requirement": "anchor apple generic and identifier \"com.citrix.receiver.nomas\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.AuthManager_Mac",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/AuthManager_Mac.app/Contents/MacOS/AuthManager_Mac",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.citrix.CitrixEpaAgent"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ctxusbd",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ctxusbd.app/Contents/MacOS/ctxusbd",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.CtxWorkspaceHelperDaemon",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/CtxWorkspaceHelperDaemon.app/Contents/MacOS/CtxWorkspaceHelperDaemon",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ctxworkspaceupdater",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ctxworkspaceupdater.app/Contents/MacOS/ctxworkspaceupdater",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.devicetrust.launchagent",
+      "program": "/Library/Application Support/deviceTRUST/ICA Client/Bin/deviceTRUST Location.app/Contents/MacOS/deviceTRUST Location",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.PluginBroker",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/Citrix Plugin Broker.app/Contents/MacOS/Citrix Plugin Broker",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.ReceiverHelper",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/Citrix Workspace Helper.app/Contents/MacOS/Citrix Workspace Helper",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ReceiverUninstallHelper",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Library/Citrix Workspace/Uninstaller/Uninstall Citrix Workspace.app/Contents/Library/LaunchServices/com.citrix.ReceiverUninstallHelper",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.citrix.ReceiverUpdaterHelper"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.safariadapter",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/SafariAdapter.app/Contents/MacOS/SafariAdapter",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.ServiceRecords",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ServiceRecords.app/Contents/MacOS/ServiceRecords",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.UninstallMonitor",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Library/Citrix Workspace/Uninstaller/Uninstall Citrix Workspace.app/Contents/MacOS/Uninstall Citrix Workspace",
+      "team_id": "S272Y5R93J"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
