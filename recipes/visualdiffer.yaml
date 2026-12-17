@@ -1,19 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
-#   - sources.homebrew: the Homebrew cask visualdiffer names com.appgroup.visualdiffer and nothing of com.visualdiffer or com.visualdiffer.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no usable Homebrew cask found: homepage and uninstall need a person
-#   - version_from: the Sparkle feed https://app.visualdiffer.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: visualdiffer
 name: VisualDiffer
 vendor: davide ficano
 bundle_id: com.visualdiffer
 team_id: MLU48HP7P3
 homepage: https://visualdiffer.com/
-description: REVIEW
-category: REVIEW
+description: "Compares folders and files side by side, shows differences line by line and copies or merges changes between two sides."
+category: development
 install:
   format: zip
   version_from:
