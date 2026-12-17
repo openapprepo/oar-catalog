@@ -1,0 +1,42 @@
+{
+  "id": "mountain-duck",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.4.0",
+    "at": "2026-12-17T05:39:23Z",
+    "source_sha256": "a17badf342dc42616a7cb2f9843913fb9c5762401cbbee46876ab1bdd683e0cc",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "io.mountainduck",
+    "team_id": "G69SCX94XU",
+    "designated_requirement": "identifier \"io.mountainduck\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G69SCX94XU",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Mountain Duck Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "io.mountainduck.loginitem",
+      "team_id": "G69SCX94XU",
+      "designated_requirement": "identifier \"io.mountainduck.loginitem\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G69SCX94XU"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "io.mountainduck.loginitem",
+      "bundle_id": "io.mountainduck.loginitem",
+      "program": "Contents/Library/LoginItems/Mountain Duck Helper.app",
+      "team_id": "G69SCX94XU"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

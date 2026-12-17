@@ -1,0 +1,33 @@
+id: mixed-in-key-11
+name: Mixed In Key 11
+vendor: Mixed In Key, LLC
+bundle_id: com.mixedinkey.application
+team_id: T4A2E2DEM7
+homepage: https://mixedinkey.com/get11/
+description: "Analyses the key and energy of music tracks, for harmonic mixing by DJs and producers."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.mixedinkey.application
+  self_updates: true
+  app: Mixed In Key 11.app
+  download: https://builds.mixedinkey.com/download/67/release/latest?key=public
+uninstall:
+  quit:
+    - com.mixedinkey.application
+  remove:
+    - /Applications/Mixed In Key 11.app
+  remove_user_data:
+    - ~/Library/Application Support/com.mixedinkey.application
+    - ~/Library/Application Support/Mixedinkey
+    - ~/Library/Caches/com.mixedinkey.application
+    - ~/Library/HTTPStorages/com.mixedinkey.application
+    - ~/Library/Preferences/com.mixedinkey.application.plist
+    - ~/Library/Saved Application State/com.mixedinkey.application.savedState
+    - ~/Library/WebKit/com.mixedinkey.application
+aliases: []
+sources:
+  homebrew: mixed-in-key

@@ -1,0 +1,27 @@
+id: finicky
+name: Finicky
+vendor: John Sterling
+bundle_id: se.johnste.finicky
+team_id: C3XWNKDP3M
+homepage: https://github.com/johnste/finicky
+description: Default browser stand-in that opens each link in the browser chosen by rules the user writes in a configuration file.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: johnste/finicky
+    asset: Finicky.dmg
+  blocking:
+    - se.johnste.finicky
+  app: Finicky.app
+uninstall:
+  quit:
+    - se.johnste.finicky
+  remove:
+    - /Applications/Finicky.app
+  remove_user_data:
+    - ~/Library/Preferences/se.johnste.finicky.plist
+aliases: []
+sources:
+  homebrew: finicky

@@ -1,0 +1,33 @@
+id: expo-orbit
+name: Expo Orbit
+vendor: 650 Industries, Inc.
+bundle_id: dev.expo.orbit
+team_id: C8D8QTF339
+homepage: https://expo.dev/orbit
+description: Menu bar app from Expo that installs builds and opens simulators and emulators for React Native development.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: expo/orbit
+    asset: "expo-orbit.v*-macos.zip"
+    tag_prefix: expo-orbit-
+  blocking:
+    - dev.expo.orbit
+  self_updates: true
+  app: Expo Orbit.app
+uninstall:
+  quit:
+    - dev.expo.orbit
+  remove:
+    - /Applications/Expo Orbit.app
+  remove_user_data:
+    - ~/Library/Application Support/dev.expo.orbit
+    - ~/Library/Caches/dev.expo.orbit
+    - ~/Library/HTTPStorages/dev.expo.orbit
+    - ~/Library/Preferences/dev.expo.orbit.plist
+    - ~/Library/WebKit/dev.expo.orbit
+aliases: []
+sources:
+  homebrew: expo-orbit

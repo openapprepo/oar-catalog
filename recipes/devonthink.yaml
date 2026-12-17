@@ -1,0 +1,31 @@
+id: devonthink
+name: DEVONthink
+vendor: DEVONtechnologies, LLC
+bundle_id: com.devon-technologies.think
+team_id: 679S2QUWR8
+homepage: https://www.devontechnologies.com/apps/devonthink
+description: "Document manager that collects PDFs, emails, notes and web pages in databases, with full-text search, tagging and AI-assisted filing."
+category: productivity
+install:
+  format: zip
+  download: https://download.devontechnologies.com/download/devonthink/*/DEVONthink.app.zip
+  version_from:
+    type: page
+    url: "https://www.devontechnologies.com/download"
+    version: "/devonthink/*/DEVONthink"
+  blocking:
+    - com.devon-technologies.think
+  self_updates: true
+  app: DEVONthink.app
+uninstall:
+  quit:
+    - com.devon-technologies.think
+  remove:
+    - /Applications/DEVONthink.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.devon-technologies.think
+    - ~/Library/Scripts/Applications/DEVONagent
+aliases: []
+sources:
+  installomator: devonthink
+  homebrew: devonthink

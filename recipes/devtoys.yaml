@@ -1,0 +1,29 @@
+id: devtoys
+name: DevToys
+vendor: Etienne Baudoux
+bundle_id: com.devtoys
+team_id: V6QF45RK9R
+homepage: https://devtoys.app/
+description: Offline toolbox for developers with converters, encoders, formatters, generators and testers such as JSON, Base64, JWT and regex.
+category: development
+install:
+  format: zip
+  download: https://github.com/DevToys-app/DevToys/releases/download/v*/devtoys_osx_arm64.zip
+  version_from:
+    type: page
+    url: https://api.github.com/repos/DevToys-app/DevToys/releases
+  blocking:
+    - com.devtoys
+  app: DevToys.app
+uninstall:
+  quit:
+    - com.devtoys
+  remove:
+    - /Applications/DevToys.app
+  remove_user_data:
+    - ~/Library/Caches/com.devtoys
+    - ~/Library/Preferences/com.devtoys.plist
+    - ~/Library/WebKit/com.devtoys
+aliases: []
+sources:
+  homebrew: devtoys

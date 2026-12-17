@@ -1,0 +1,36 @@
+id: cap
+name: Cap
+vendor: Richard McIlroy
+bundle_id: so.cap.desktop
+team_id: 47B7FCLL43
+homepage: https://cap.so/
+description: Screen recorder that records the screen, a window or the camera and shares the video as a link or exports it as a file.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://cdn.crabnebula.app/update/cap/cap/darwin-aarch64/0.0.0
+    version: version
+  blocking:
+    - so.cap.desktop
+  self_updates: true
+  app: Cap.app
+  download: https://cdn.crabnebula.app/download/cap/cap/latest/platform/dmg-aarch64
+uninstall:
+  quit:
+    - so.cap.desktop
+  remove:
+    - /Applications/Cap.app
+  remove_user_data:
+    - ~/Library/Application Support/cap
+    - ~/Library/Application Support/so.cap.desktop
+    - ~/Library/Caches/com.cap.desktop
+    - ~/Library/Logs/so.cap.desktop
+    - ~/Library/Preferences/com.cap.desktop.plist
+    - ~/Library/Preferences/so.cap.desktop.plist
+    - ~/Library/Saved Application State/com.cap.desktop.savedState
+    - ~/Library/WebKit/com.cap.desktop
+aliases: []
+sources:
+  homebrew: cap

@@ -139,7 +139,8 @@ const HOMEBREW_RE = /^[a-z0-9][a-z0-9@._+-]{0,63}$/;
 const LAUNCHD_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
 const PKG_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
 const REPO_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
-const JSON_PATH_RE = /^[A-Za-z_][A-Za-z0-9_]*(\[\d+\])?(\.[A-Za-z_][A-Za-z0-9_]*(\[\d+\])?)*$/;
+/** Field names joined by dots, each optionally with one list index. A name may hold "-" after its first character (build-version). */
+const JSON_PATH_RE = /^[A-Za-z_][A-Za-z0-9_-]*(\[\d+\])?(\.[A-Za-z_][A-Za-z0-9_-]*(\[\d+\])?)*$/;
 const MACOS_RE = /^\d{2}(\.\d+){0,2}$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -293,7 +294,9 @@ export function compareVersions(a: string, b: string): number {
  */
 export function findVersion(body: string, mark: string): string | null {
   if (!versionMark(mark)) return null;
-  const lit = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // A space in the mark stands for any run of white space on the page, line breaks included: Ableton's release notes
+  // put the version alone on its line between indented lines ("<h2 class=\"\"> * Release Notes", PR 756).
+  const lit = (s: string) => s.split(/ +/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   const [before, after] = mark.split("*") as [string, string];
   // A mark that ends in "*" must not stop halfway: "App-*" takes the 2.9 of "App-2.9.dmg", but not the 3.0 of
   // "App-3.0-beta.dmg" or "App-3.0rc1.dmg", nor the 3 of "App-3.0".
@@ -409,6 +412,22 @@ export function versionInFileName(url: string): string | null {
   }
   return /[0-9]+(?:[._-][0-9]+)+/.exec(name)?.[0] ?? null;
 }
+
+/**
+ * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), joined by ".", "_", "-",
+ * "+", " ", "(" or ")", at most 60 characters. "1.60.1 (92169)", "90.0-82050" and "0.4.30+2" are; "0.1.936-beta",
+ * "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. AppToDate compares versions by exactly
+ * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
+ * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
+ */
+export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$/;
+
+/** Whether a reader can compare `v` with another version (see COMPARABLE_VERSION_RE). */
+export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPARABLE_VERSION_RE.test(v);
+
+/** Why `v` cannot be compared, for a failure or a warning. */
+export const notComparable = (v: string): string =>
+  `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
 
 /** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
 export function sameVersion(a: string, b: string): boolean {

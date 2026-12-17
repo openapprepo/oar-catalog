@@ -21,6 +21,7 @@ const mdm: MdmInfo = {
   code: { identifier: "com.example.x", team_id: "ABCDE12345", designated_requirement: 'anchor apple generic and identifier "com.example.x"' },
   helpers: [{ path: "Contents/Library/LoginItems/H.app", identifier_type: "bundleID", identifier: "com.example.x.helper", team_id: "ABCDE12345" }],
   declared_privacy: ["Camera", "SystemPolicyDownloadsFolder"],
+  detected_privacy: [{ service: "ScreenCapture", level: "requested", evidence: ["Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"] }],
   system_extensions: [{ bundle_id: "com.example.x.net", team_id: "ABCDE12345", types: ["network"] }],
   kernel_extensions: [], background_items: [{ kind: "daemon", label: "com.example.x.daemon", found_in: "install" }], notifications: true, advice: [],
 };
@@ -67,6 +68,18 @@ test("an app page shows the version, install and uninstall data and the MDM fact
   for (const s of ["1.2.3", "15 Dec 2026, 10:31 UTC", "14 Dec 2026", "/Applications/X.app", "com.example.x.helper", "Downloads folder", "com.example.x.net", "com.example.x.daemon", `href="../../?q=ABCDE12345"`, `href="https://example.com/X-1.2.3.dmg"`, "example.com</a>"]) {
     assert.ok(html.includes(s), s);
   }
+});
+
+test("privacy read from the code shows with its level and where it was found, and says when the code was not read yet", () => {
+  const d = data();
+  const html = appPage(d.recipes[0], d);
+  for (const s of ["Screen Recording", "asks for it", "Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"]) assert.ok(html.includes(s), s);
+  const old = data({ mdm: new Map([["x-app", { ...mdm, detected_privacy: undefined }]]) });
+  assert.match(appPage(old.recipes[0], old), /code was not read for them yet/);
+  const none = data({ mdm: new Map([["x-app", { ...mdm, detected_privacy: [] }]]) });
+  assert.match(appPage(none.recipes[0], none), /No sign in its code of Screen Recording/);
+  const evil = data({ mdm: new Map([["x-app", { ...mdm, detected_privacy: [{ service: "ScreenCapture", level: "used", evidence: ["<img src=x>: SCStream"] }] }]]) });
+  assert.ok(!appPage(evil.recipes[0], evil).includes("<img src=x>"));
 });
 
 test("an app without a version, MDM facts or status still has a page", () => {

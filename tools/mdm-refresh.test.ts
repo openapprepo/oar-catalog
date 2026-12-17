@@ -7,18 +7,20 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { changedFacts, checkChecked, collect, groups, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
-import type { MdmEntry } from "./mdm.ts";
+import { DETECTOR, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const recipe = (id: string): Recipe => checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
 const entry = (id: string): MdmEntry => JSON.parse(readFileSync(join(ROOT, "mdm", `${id}.json`), "utf8"));
+/** As read with the current detection, so only a new version or file makes it due. */
+const current = (e: MdmEntry): MdmEntry => ({ ...e, analysed: { ...e.analysed!, detector: DETECTOR } });
 const SHA = (c: string) => c.repeat(64);
 const NOW = Date.parse("2026-12-14T06:00:00Z");
 
 // coteditor: github, read at 7.2.0. a-better-finder-rename-11: extract. fork: a sparkle feed without a version.
 const R = { cot: recipe("coteditor"), abfr: recipe("a-better-finder-rename-11"), fork: recipe("fork") };
-const E = { cot: entry("coteditor"), abfr: entry("a-better-finder-rename-11"), fork: entry("fork") };
+const E = { cot: current(entry("coteditor")), abfr: current(entry("a-better-finder-rename-11")), fork: current(entry("fork")) };
 const files = (m: Record<string, unknown>) => (id: string) => m[id];
 const opts = (o: Partial<PlanOptions> = {}): PlanOptions => ({
   resolve: async (r) => ({ url: `https://${r.id}.example/app.dmg`, version: r.id === "coteditor" ? "7.2.0" : null }),
@@ -30,7 +32,7 @@ const opts = (o: Partial<PlanOptions> = {}): PlanOptions => ({
 });
 const all = [R.cot, R.abfr, R.fork];
 const read = files({ coteditor: E.cot, "a-better-finder-rename-11": E.abfr, fork: E.fork });
-const checked = (o: Partial<Checked> = {}): Checked => ({ version: "7.2.0", sha256: SHA("c"), at: "2026-12-10T00:00:00Z", result: "analysed", ...o });
+const checked = (o: Partial<Checked> = {}): Checked => ({ version: "7.2.0", sha256: SHA("c"), at: "2026-12-10T00:00:00Z", result: "analysed", detector: DETECTOR, ...o });
 const ids = (t: { id: string }[]) => t.map((x) => x.id);
 
 test("an app whose source and file are unchanged is up to date", async () => {
@@ -59,6 +61,20 @@ test("the check state, not the analysed block, says what was last checked", asyn
   assert.deepEqual((await planRefresh([R.cot], read, { ...v721, resolve: async () => ({ url: "https://x.example/a.dmg", version: "7.3" }) })).todo[0], { id: "coteditor", why: "version 7.3, checked was 7.2.1", version: "7.3", sha256: null });
 });
 
+test("facts read with an older detection are read again, after every app with something new", async () => {
+  const old = (e: MdmEntry): MdmEntry => ({ ...e, analysed: { ...e.analysed!, detector: undefined } });
+  const oldRead = files({ coteditor: old(E.cot), "a-better-finder-rename-11": E.abfr, fork: old(E.fork) });
+  const p = await planRefresh(all, oldRead, opts());
+  assert.deepEqual(ids(p.todo), ["coteditor", "fork"]);
+  assert.match(p.todo[0]!.why, /older detection \(1, now \d+\)/);
+  // A check state from before the detection counts as old too; one with the current detection does not.
+  assert.deepEqual(ids((await planRefresh([R.cot], read, opts({ state: new Map([["coteditor", checked({ detector: undefined })]]) }))).todo), ["coteditor"]);
+  assert.deepEqual(ids((await planRefresh([R.cot], read, opts({ state: new Map([["coteditor", checked()]]) }))).todo), []);
+  // An app with a new version goes first, whatever was checked longer ago.
+  const newer = await planRefresh(all, oldRead, opts({ max: 1, versions: new Map([["a-better-finder-rename-11", { version: "11.63" }]]) }));
+  assert.deepEqual(ids(newer.todo), ["a-better-finder-rename-11"]);
+});
+
 test("a failed analysis is tried again after a week, or at once for a newer version", async () => {
   const failed = (at: number) => new Map([["coteditor", checked({ version: "7.2.1", result: "failed", at: new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z") })]]);
   const v = (state: Map<string, Checked>, version: string) => opts({ state, resolve: async () => ({ url: "https://x.example/a.dmg", version }) });
@@ -82,7 +98,7 @@ test("without a version a HEAD comes first, then a hash within the budget; a has
   let hashed = 0;
   const p = await planRefresh([R.fork], read, opts({ head: async () => head, hash: async () => (hashed++, E.fork.analysed!.source_sha256!) }));
   assert.deepEqual([p.todo, p.current, hashed], [[], 1, 1]);
-  assert.deepEqual(p.state.fork, { version: E.fork.analysed!.version, sha256: E.fork.analysed!.source_sha256, at: E.fork.analysed!.at, result: "analysed", size: 1234, last_modified: "2026-12-01T00:00:00Z" });
+  assert.deepEqual(p.state.fork, { version: E.fork.analysed!.version, sha256: E.fork.analysed!.source_sha256, at: E.fork.analysed!.at, result: "analysed", size: 1234, last_modified: "2026-12-01T00:00:00Z", detector: DETECTOR });
   // Next run: the same HEAD, no hash.
   const again = await planRefresh([R.fork], read, opts({ state: new Map(Object.entries(p.state)), head: async () => head, hash: async () => (hashed++, SHA("9")) }));
   assert.deepEqual([again.todo, again.current, hashed], [[], 1, 1]);
@@ -168,7 +184,7 @@ test("a new version with the same facts writes nothing, also when lists come in 
   const shuffled = fresh(E.cot, { background_items: [...E.cot.background_items!].reverse(), helpers: [...E.cot.helpers!].reverse() });
   const c = collect(outDir({ "coteditor.json": shuffled }), todo("coteditor"), recipes, read, NOW);
   assert.deepEqual(c.writes, []);
-  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed" } }]);
+  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR } }]);
   const items = [{ kind: "agent" as const, label: "b.x", found_in: "app" as const }, { kind: "daemon" as const, label: "a.x", found_in: "install" as const }];
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: [...items].reverse() }), []);
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: items.slice(1) }), ["background_items"]);
@@ -183,7 +199,7 @@ test("changed facts are written as the checked entry, with what changed and the 
   assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy"], first: false });
   assert.deepEqual(JSON.parse(c.writes[0]!.data.toString()), { ...added, advice });
   // What plan compared with is recorded: here the source said 9.9 (todo), whatever the app calls itself.
-  assert.deepEqual(c.writes[0]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed" });
+  assert.deepEqual(c.writes[0]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR });
   const byHand = collect(outDir({ "coteditor.json": added }), [{ id: "coteditor", why: "", version: null, sha256: null }], recipes, read, NOW);
   assert.deepEqual([byHand.writes[0]!.checked.version, byHand.writes[0]!.checked.sha256], ["7.2.1", SHA("a")]);
   // Against the file on an open pull request that already has these facts: nothing more to write.
@@ -217,4 +233,21 @@ test("the pull request names the facts that changed", () => {
   assert.match(body, /`coteditor` changed with version `7\.2\.1` \(they were read at `7\.2\.0`\): \*\*privacy permissions, designated requirement\*\*/);
   assert.match(body, /run log/);
   assert.match(prBody({ id: "fork", from: null, to: "2.73.0", changed: [], first: true }, ""), /First MDM facts for `fork`/);
+});
+
+test("privacy read from the code counts by service and level, and a newer detection that finds nothing writes nothing", () => {
+  const screen = (evidence: string) => [{ service: "ScreenCapture" as const, level: "requested" as const, evidence: [evidence] }];
+  const a = { ...E.cot, detected_privacy: screen("Contents/Frameworks/X.framework/Versions/1.0/X: SCStream") };
+  assert.deepEqual(changedFacts(a, { ...E.cot, detected_privacy: screen("Contents/Frameworks/X.framework/Versions/1.1/X: SCStream") }), []);
+  assert.deepEqual(changedFacts(a, { ...E.cot, detected_privacy: [{ ...a.detected_privacy[0]!, level: "possible" }] }), ["detected_privacy"]);
+  const before = { ...E.cot, analysed: { ...E.cot.analysed!, detector: undefined } };
+  delete before.detected_privacy;
+  // Read before the code was read: nothing found then is the same as nothing found now.
+  assert.deepEqual(changedFacts(before, { ...E.cot, detected_privacy: [] }), []);
+  const found = fresh(E.cot, { detected_privacy: screen("Contents/MacOS/CotEditor: CGRequestScreenCaptureAccess") }, { detector: DETECTOR });
+  const c = collect(outDir({ "coteditor.json": found }), todo("coteditor"), recipes, files({ coteditor: before }), NOW);
+  assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["detected_privacy"], first: false, redetected: true });
+  assert.match(prBody(c.writes[0]!.change, ""), /read again at version `7\.2\.1` with a newer detection.*\*\*privacy permissions read from the code\*\*/);
+  const none = collect(outDir({ "coteditor.json": fresh(E.cot, { detected_privacy: [] }, { detector: DETECTOR }) }), todo("coteditor"), recipes, files({ coteditor: before }), NOW);
+  assert.deepEqual([none.writes, none.settled[0]!.checked?.detector], [[], DETECTOR]);
 });

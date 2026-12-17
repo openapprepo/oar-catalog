@@ -1,0 +1,31 @@
+id: krita
+name: krita
+vendor: IVAN YOSSI SANTA MARIA GONZALEZ
+bundle_id: org.krita
+team_id: DL93766A3G
+homepage: https://krita.org/
+description: "Free, open-source painting program for illustrators, concept artists and comic makers."
+category: design
+install:
+  format: dmg
+  download: https://download.kde.org/stable/krita/*/krita-*-signed.dmg
+  version_from:
+    type: page
+    url: "https://krita.org/en/download/"
+  blocking:
+    - org.krita
+  app: krita.app
+uninstall:
+  quit:
+    - org.krita
+  remove:
+    - /Applications/krita.app
+  remove_user_data:
+    - ~/Library/Caches/krita
+    - ~/Library/Preferences/kritadisplayrc
+    - ~/Library/Preferences/kritarc
+    - ~/Library/Saved Application State/org.krita.savedState
+aliases: []
+sources:
+  installomator: krita
+  homebrew: krita

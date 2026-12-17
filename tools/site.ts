@@ -31,6 +31,14 @@ const PRIVACY_LABELS: Readonly<Record<string, string>> = {
   Reminders: "Reminders", SpeechRecognition: "Speech recognition", SystemPolicyDesktopFolder: "Desktop folder",
   SystemPolicyDocumentsFolder: "Documents folder", SystemPolicyDownloadsFolder: "Downloads folder",
   SystemPolicyNetworkVolumes: "Network volumes", SystemPolicyRemovableVolumes: "Removable volumes",
+  Accessibility: "Accessibility", ListenEvent: "Input Monitoring", PostEvent: "Post events to other apps",
+  ScreenCapture: "Screen Recording", SystemPolicyAllFiles: "Full Disk Access", SystemPolicyAppBundles: "App Management",
+};
+/** What each level of privacy read from the code says (tools/mdm.ts CODE_SIGNALS). */
+const LEVEL_TEXT: Readonly<Record<string, string>> = {
+  requested: "asks for it: its code checks for this permission or opens its pane in Privacy & Security",
+  used: "uses it: its code calls an API that macOS only allows with this permission",
+  possible: "possible: only in a bundled web engine or runtime, or an API that needs it only for some uses",
 };
 const VERSION_FROM: Readonly<Record<string, string>> = {
   github: "the vendor's GitHub releases", sparkle: "the vendor's Sparkle feed", json: "the vendor's JSON feed",
@@ -52,6 +60,7 @@ export interface MdmInfo {
   code?: { identifier: string; team_id: string; designated_requirement: string; requirement_from?: string };
   helpers?: { path: string; identifier_type: string; identifier: string; team_id?: string }[];
   declared_privacy?: string[];
+  detected_privacy?: { service: string; level: string; evidence: string[] }[];
   system_extensions?: { bundle_id: string; team_id: string; types: string[] }[];
   kernel_extensions?: { bundle_id: string; team_id: string }[];
   background_items?: { kind: string; label?: string; bundle_id?: string; program?: string; team_id?: string; found_in: string }[];
@@ -202,9 +211,15 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined): string {
     return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}<p class="note">${why}</p></section>`;
   }
   const helpers = (m.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
-  const privacy = m.declared_privacy?.length
+  const declared = m.declared_privacy?.length
     ? `<ul class="tags">${m.declared_privacy.map((p) => `<li title="${esc(p)}">${esc(PRIVACY_LABELS[p] ?? p)}</li>`).join("")}</ul>`
-    : `<p class="note">None declared.</p>`;
+    : `<p class="note">None declared in its Info.plist.</p>`;
+  const detected = m.detected_privacy === undefined
+    ? `<p class="note">Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description; this app's code was not read for them yet.</p>`
+    : m.detected_privacy.length
+      ? `<ul class="detected">${m.detected_privacy.map((d) => `<li class="lvl-${esc(d.level)}"><div><strong title="${esc(d.service)}">${esc(PRIVACY_LABELS[d.service] ?? d.service)}</strong> <span class="lvl">${esc(LEVEL_TEXT[d.level] ?? d.level)}</span></div><details><summary>Where</summary><ul class="paths">${d.evidence.map((e) => `<li><code>${esc(e)}</code></li>`).join("")}</ul></details></li>`).join("")}</ul>`
+      : `<p class="note">No sign in its code of Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management.</p>`;
+  const privacy = `${declared}${detected}`;
   const bg = m.background_items?.length
     ? `<ul class="bg">${m.background_items.map((b) => `<li><span class="bk">${esc(b.kind === "login_item" ? "login item" : b.kind)}</span><code>${esc(b.label ?? b.bundle_id)}</code><span class="found">found in ${esc(b.found_in)}</span></li>`).join("")}</ul>`
     : `<p class="note">Nothing found.</p>`;

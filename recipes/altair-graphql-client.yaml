@@ -1,0 +1,31 @@
+id: altair-graphql-client
+name: Altair GraphQL Client
+vendor: Samuel Imolorhe
+bundle_id: com.xkoji.altair
+team_id: VAK3Y4DX24
+homepage: https://altairgraphql.dev/
+description: Desktop client for writing, running and debugging GraphQL queries, with saved collections, environments and a schema browser.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: altair-graphql/altair
+    asset: "altair_*_arm64_mac.zip"
+  blocking:
+    - com.xkoji.altair
+  self_updates: true
+  app: Altair GraphQL Client.app
+uninstall:
+  quit:
+    - com.xkoji.altair
+  remove:
+    - /Applications/Altair GraphQL Client.app
+  remove_user_data:
+    - ~/Library/Application Support/Altair GraphQL Client
+    - ~/Library/Application Support/altair
+    - ~/Library/Logs/Altair GraphQL Client
+    - ~/Library/Preferences/com.xkoji.altair.plist
+aliases: []
+sources:
+  homebrew: altair-graphql-client

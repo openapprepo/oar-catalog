@@ -1,0 +1,33 @@
+id: antigravity-ide
+name: Antigravity IDE
+vendor: Google LLC
+bundle_id: com.google.antigravity-ide
+team_id: EQHXZ8M8AV
+homepage: https://antigravity.google/product/antigravity-ide
+description: "Google's AI code editor: a full editor with tab completion, natural-language commands and an agent that works in the editor, terminal and browser."
+category: development
+install:
+  format: dmg
+  download: https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/*/darwin-arm/Antigravity%20IDE.dmg
+  version_from:
+    type: page
+    url: https://antigravity.google/download
+  blocking:
+    - com.google.antigravity-ide
+  self_updates: true
+  app: Antigravity IDE.app
+uninstall:
+  quit:
+    - com.google.antigravity-ide
+  remove:
+    - /Applications/Antigravity IDE.app
+  remove_user_data:
+    - ~/Library/Application Support/Antigravity IDE
+    - ~/Library/Caches/com.google.antigravity-ide
+    - ~/Library/Caches/com.google.antigravity-ide.ShipIt
+    - ~/Library/HTTPStorages/com.google.antigravity-ide
+    - ~/Library/Preferences/com.google.antigravity-ide.plist
+    - ~/Library/Saved Application State/com.google.antigravity-ide.savedState
+aliases: []
+sources:
+  homebrew: antigravity-ide

@@ -1,0 +1,37 @@
+{
+  "id": "charles",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.2.3",
+    "at": "2026-12-17T15:40:28Z",
+    "source_sha256": "c6f08d40d39fc865b0d4e4989f89c428f43ba25b0e5404c7943bd981317ff0d2",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.xk72.Charles",
+    "team_id": "9A5PCU4FSD",
+    "designated_requirement": "identifier \"com.xk72.Charles\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9A5PCU4FSD\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.xk72.charles.ProxyHelper",
+      "identifier_type": "path",
+      "identifier": "com.xk72.charles.ProxyHelper",
+      "team_id": "9A5PCU4FSD",
+      "designated_requirement": "anchor apple generic and identifier \"com.xk72.charles.ProxyHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9A5PCU4FSD\")"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.xk72.Charles.ProxyHelper"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}
