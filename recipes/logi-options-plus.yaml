@@ -1,0 +1,44 @@
+id: logi-options-plus
+name: Logi Options+
+vendor: Logitech Inc.
+bundle_id: com.logi.optionsplus
+team_id: QED4VVPZWA
+homepage: https://www.logitech.com/en-us/software/logi-options-plus.html
+description: Logitech's configuration app for its mice, keyboards and webcams, with per-app button mappings, Flow across computers and firmware updates.
+category: utilities
+install:
+  format: zip
+  download: https://download01.logi.com/web/ftp/pub/techsupport/optionsplus/logioptionsplus_installer.zip
+  version_from:
+    type: json
+    url: https://updates.optionsplus.logitechg.com/pipeline/v2/update/optionsplus5/osx/public/update.json
+    version: version
+  blocking:
+    - com.logi.optionsplus
+  self_updates: true
+  installer:
+    app: logioptionsplus_installer.app
+    kind: logitech-options
+uninstall:
+  quit:
+    - com.logi.optionsplus
+    - com.logi.optionsplus.updater
+    - com.logi.optionsplus.driverhost
+    - com.logi.cp-dev-mgr
+  remove:
+    - /Applications/logioptionsplus.app
+    - /Applications/Utilities/Logi Options+ Driver Installer.bundle
+    - /Library/Application Support/Logi
+    - /Library/Application Support/Logitech.localized/LogiOptionsPlus
+  launchd:
+    - com.logi.cp-dev-mgr
+    - com.logi.optionsplus
+    - com.logi.optionsplus.updater
+  remove_user_data:
+    - ~/Library/Application Support/LogiOptionsPlus
+    - ~/Library/Caches/com.logi.optionsplus
+    - ~/Library/HTTPStorages/com.logi.optionsplus
+    - ~/Library/Preferences/com.logi.optionsplus.plist
+    - ~/Library/Saved Application State/com.logi.optionsplus.savedState
+aliases: []
+sources: {}
