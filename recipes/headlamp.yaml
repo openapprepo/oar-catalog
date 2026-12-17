@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label headlamp and Homebrew cask (none). Check before merging:
+#   - sources.homebrew: the Homebrew cask headlamp names com.kinvolk.headlamp and nothing of com.microsoft.Headlamp or com.microsoft.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (0.46.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: headlamp
+name: Headlamp
+vendor: LF Open Source, LLC
+bundle_id: com.microsoft.Headlamp
+team_id: 5N2JF58U87
+homepage: https://headlamp.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.microsoft.Headlamp
+  app: Headlamp.app
+uninstall:
+  quit:
+    - com.microsoft.Headlamp
+  remove:
+    - /Applications/Headlamp.app
+  remove_user_data:
+    - ~/Library/Caches/com.microsoft.Headlamp
+    - ~/Library/HTTPStorages/com.microsoft.Headlamp
+    - ~/Library/Preferences/com.microsoft.Headlamp.plist
+    - ~/Library/Saved Application State/com.microsoft.Headlamp.savedState
+aliases: []
+sources:
+  installomator: headlamp
