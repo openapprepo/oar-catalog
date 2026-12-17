@@ -1,0 +1,36 @@
+id: sourcetree
+name: Sourcetree
+vendor: Atlassian Pty Ltd
+bundle_id: com.torusknot.SourceTreeNotMAS
+team_id: UPXU4CQZ5P
+homepage: https://www.sourcetreeapp.com/
+description: "Atlassian's free Git client with a graphical view of branches, commits and changes."
+category: development
+install:
+  format: zip
+  download: https://product-downloads.atlassian.com/software/sourcetree/ga/Sourcetree_*.zip
+  version_from:
+    type: page
+    url: "https://www.sourcetreeapp.com/"
+  blocking:
+    - com.torusknot.SourceTreeNotMAS
+  self_updates: true
+  app: Sourcetree.app
+uninstall:
+  quit:
+    - com.torusknot.SourceTreeNotMAS
+  remove:
+    - /Applications/Sourcetree.app
+  launchd:
+    - com.atlassian.SourceTreePrivilegedHelper2
+  remove_user_data:
+    - ~/Library/Application Support/SourceTree
+    - ~/Library/Caches/com.torusknot.SourceTreeNotMAS
+    - ~/Library/Logs/Sourcetree
+    - ~/Library/Preferences/com.torusknot.SourceTreeNotMAS.LSSharedFileList.plist
+    - ~/Library/Preferences/com.torusknot.SourceTreeNotMAS.plist
+    - ~/Library/Saved Application State/com.torusknot.SourceTreeNotMAS.savedState
+aliases: []
+sources:
+  installomator: sourcetree
+  homebrew: sourcetree
