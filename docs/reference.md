@@ -260,6 +260,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `analysed.at` | time | When that was |
 | `analysed.source_sha256` | SHA-256 or null | The downloaded file that was read |
 | `analysed.method` | `static` or `install` | `static`: read from the download without installing. `install`: also installed on a throwaway Mac, so the launchd jobs the install added are included |
+| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). Facts read with an older detection are read again, also without a new version |
 | `code.identifier` | bundle ID | The app's bundle ID, always the recipe's |
 | `code.team_id` | Team ID | Always the recipe's |
 | `code.designated_requirement` | text | The designated requirement, as `codesign -d -r-` prints it |
@@ -270,6 +271,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `helpers[].identifier` | text | The helper's signing identifier |
 | `helpers[].team_id`, `helpers[].designated_requirement` | Team ID, text | The helper's own, as for `code` |
 | `declared_privacy[]` | list of [services](#privacy-services) | The permissions the app declares through usage descriptions in its Info.plist: what it may ask for |
+| `detected_privacy[]` | list of `{ service, level, evidence }`, optional | Permissions without a usage description, [read from the code](#privacy-read-from-the-code). Absent in facts read before this detection, which then say nothing about these permissions |
 | `system_extensions[]` | list of `{ bundle_id, team_id, types }` | System extensions the app brings; `types` holds one or more of `network`, `endpoint_security`, `driver`, `other` |
 | `kernel_extensions[]` | list of `{ bundle_id, team_id }` | Kernel extensions the app brings |
 | `background_items[]` | list | Everything found that runs in the background |
@@ -280,7 +282,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `background_items[].team_id` | Team ID, optional | Who signed that program, when it could be read |
 | `background_items[].found_in` | `app`, `package`, `install` or `recipe` | In the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's `uninstall.launchd` |
 | `notifications` | true or false | Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true |
-| `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app, such as Accessibility. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
+| `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
 
 The file holds facts, never a profile: which of them go into a privacy, system extension, background item or notification profile, and how broad a rule is, stays the administrator's choice.
 
@@ -290,7 +292,19 @@ The file holds facts, never a profile: which of them go into a privacy, system e
 
 `AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
 
-Full Disk Access, Accessibility and Screen Recording have no usage description in an app, so they never show up in `declared_privacy`; a person can name them in `advice`.
+Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description in an app, so they never show up in `declared_privacy`: macOS asks for them when the app calls a guarded API. They are read from the code instead, in `detected_privacy`.
+
+### Privacy read from the code
+
+`detected_privacy` comes from every Mach-O file of the app (main executable, helpers, XPC services, login items, frameworks, Node and Python modules) and of everything its package installs, and from the JavaScript of an Electron app (`app.asar`). Nothing is run. Each item has one of these services: `Accessibility`, `ListenEvent` (Input Monitoring), `PostEvent`, `ScreenCapture` (Screen Recording), `SystemPolicyAllFiles` (Full Disk Access), `SystemPolicyAppBundles` (App Management), at the strongest of these levels found for it:
+
+| Level | Meaning | Examples |
+| --- | --- | --- |
+| `requested` | The app's own code checks or asks for the permission, or opens its pane in Privacy & Security. An app does that only when it means to use it | `CGRequestScreenCaptureAccess`, `CGPreflightScreenCaptureAccess`, `AXIsProcessTrusted`, `IOHIDRequestAccess`, `CGPreflightPostEventAccess`, `x-apple.systempreferences:…?Privacy_AllFiles`, Electron's `isTrustedAccessibilityClient` |
+| `used` | The app's own code calls an API that macOS only allows with the permission | ScreenCaptureKit (`SCShareableContent`, `SCStream`, `SCScreenshotManager`), `CGDisplayStreamCreate`, `CGWindowListCreateImage`, `AXUIElementSetAttributeValue`, `CGEventPost`, reading `com.apple.TCC/TCC.db`, Electron's `desktopCapturer` |
+| `possible` | An API that needs the permission only for some uses, or a hit only inside a bundled runtime the app may not use that part of: a web engine (Electron, Chromium, CEF, Firefox, where a web page can ask to share the screen), Qt, a Java runtime, WebRTC | `CGEventTapCreate` (Input Monitoring only when it listens to keys), `addGlobalMonitorForEventsMatchingMask`, `SCStream` in `Electron Framework` |
+
+`evidence` lists up to five places that showed that level, as `<path>: <name>`, so an administrator can check them. A name only counts as a whole word, and a name in a file is not proof the code runs: these are what the app may need at most, like `declared_privacy`. A person can still add what the code does not show in `advice`.
 
 ## The other files
 
