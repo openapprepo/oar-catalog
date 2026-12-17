@@ -1,0 +1,29 @@
+id: markedit
+name: MarkEdit
+vendor: YING ZHONG
+bundle_id: app.cyan.markedit
+team_id: TCKG8FBVG6
+homepage: https://github.com/MarkEdit-app/MarkEdit
+description: "Lightweight editor for Markdown files with a native macOS interface and syntax highlighting."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MarkEdit-app/MarkEdit
+    asset: MarkEdit-*.dmg
+  blocking:
+    - app.cyan.markedit
+  app: MarkEdit.app
+uninstall:
+  quit:
+    - app.cyan.markedit
+  remove:
+    - /Applications/MarkEdit.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.app.cyan.markedit
+    - ~/Library/Group Containers/group.app.cyan.markedit
+    - ~/Library/Saved Application State/app.cyan.markedit.savedState
+aliases: []
+sources:
+  homebrew: markedit
