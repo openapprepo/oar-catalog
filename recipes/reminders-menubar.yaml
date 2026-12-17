@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask reminders-menubar. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://raw.githubusercontent.com/DamascenoRafael/reminders-menubar/master/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: reminders-menubar
+name: Reminders MenuBar
+vendor: Rafael Damasceno
+bundle_id: br.com.damascenorafael.reminders-menubar
+team_id: 3398VKLH28
+homepage: https://github.com/DamascenoRafael/reminders-menubar
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: DamascenoRafael/reminders-menubar
+    asset: reminders-menubar.zip
+  blocking:
+    - br.com.damascenorafael.reminders-menubar
+  self_updates: true
+  app: Reminders MenuBar.app
+uninstall:
+  quit:
+    - br.com.damascenorafael.reminders-menubar
+  remove:
+    - /Applications/Reminders MenuBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/br.com.damascenorafael.reminders-menubar
+    - ~/Library/Application Scripts/br.com.damascenorafael.reminders-menubar-launcher
+    - ~/Library/Application Scripts/br.com.damascenorafael.RemindersLauncher
+    - ~/Library/Containers/br.com.damascenorafael.reminders-menubar
+    - ~/Library/Containers/br.com.damascenorafael.reminders-menubar-launcher
+    - ~/Library/Containers/br.com.damascenorafael.RemindersLauncher
+aliases: []
+sources:
+  homebrew: reminders-menubar
