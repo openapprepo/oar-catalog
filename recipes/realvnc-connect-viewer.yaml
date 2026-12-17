@@ -1,0 +1,33 @@
+id: realvnc-connect-viewer
+name: RealVNC Connect Viewer
+vendor: RealVNC Limited
+bundle_id: com.realvnc.rvncconnect
+team_id: ZNCQ8JEH7X
+homepage: https://www.realvnc.com/
+description: "RealVNC's viewer for remote control of computers that run RealVNC Server, over the cloud or a direct connection."
+category: utilities
+install:
+  format: pkg
+  download: https://downloads.realvnc.com/download/file/realvnc-connect-viewer/RealVNC-Connect-Viewer-*-MacOSX-universal.pkg
+  version_from:
+    type: page
+    url: "https://help.realvnc.com/api/v2/help_center/en-us/sections/35761686621853/articles.json"
+    version: "RealVNC Viewer *\""
+  blocking:
+    - com.realvnc.rvncconnect
+uninstall:
+  quit:
+    - com.realvnc.rvncconnect
+  remove:
+    - /Applications/RealVNC Connect Viewer.app
+  pkgutil:
+    - com.realvnc.rvncconnect.viewer.1
+  remove_user_data:
+    - ~/Library/Application Support/rvnc
+    - ~/Library/Logs/vnc
+    - ~/Library/Preferences/com.realvnc.rvncconnect.plist
+    - ~/Library/Preferences/com.realvnc.vncviewer.plist
+    - ~/Library/Saved Application State/com.realvnc.vncviewer.savedState
+aliases: []
+sources:
+  homebrew: realvnc-connect-viewer
