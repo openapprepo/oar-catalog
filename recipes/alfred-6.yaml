@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask alfred. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (6.0.6), so it is not a latest link; find the vendor's feed
 id: alfred-6
 name: Alfred 6
 vendor: Running with Crayons Ltd
 bundle_id: com.runningwithcrayons.Alfred
 team_id: XZZXE9SED4
 homepage: https://www.alfredapp.com/
-description: REVIEW
-category: REVIEW
+description: "Keyboard launcher for searching apps and files, with clipboard history, snippets and workflows in the Powerpack."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://cachefly.alfredapp.com/Alfred_*.dmg
+  version_from:
+    type: page
+    url: "https://www.alfredapp.com/"
   blocking:
     - com.runningwithcrayons.Alfred
   self_updates: true
