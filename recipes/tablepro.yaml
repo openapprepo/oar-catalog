@@ -1,0 +1,32 @@
+id: tablepro
+name: TablePro
+vendor: Dat Ngo Quoc
+bundle_id: com.TablePro
+team_id: D7HJ5TFYCU
+homepage: https://tablepro.app/
+description: "Database client for PostgreSQL, MySQL, SQLite, Redis and other engines, with a table editor, query runner and schema browser."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: TableProApp/TablePro
+    asset: TablePro-*-arm64.dmg
+  blocking:
+    - com.TablePro
+  self_updates: true
+  app: TablePro.app
+uninstall:
+  quit:
+    - com.TablePro
+  remove:
+    - /Applications/TablePro.app
+  remove_user_data:
+    - ~/Library/Application Support/com.TablePro
+    - ~/Library/Application Support/TablePro
+    - ~/Library/Caches/com.TablePro
+    - ~/Library/HTTPStorages/com.TablePro
+    - ~/Library/Preferences/com.TablePro.plist
+aliases: []
+sources:
+  homebrew: tablepro

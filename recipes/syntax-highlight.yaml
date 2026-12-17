@@ -1,0 +1,37 @@
+id: syntax-highlight
+name: Syntax Highlight
+vendor: Simone Baldissini
+bundle_id: org.sbarex.SourceCodeSyntaxHighlight
+team_id: D5VMCLD3ZK
+homepage: https://github.com/sbarex/SourceCodeSyntaxHighlight
+description: "Quick Look extension that previews source code files in Finder with syntax colouring, line numbers and themes."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: sbarex/SourceCodeSyntaxHighlight
+    asset: Syntax.Highlight.zip
+  blocking:
+    - org.sbarex.SourceCodeSyntaxHighlight
+  self_updates: true
+  app: Syntax Highlight.app
+uninstall:
+  quit:
+    - org.sbarex.SourceCodeSyntaxHighlight
+  remove:
+    - /Applications/Syntax Highlight.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.org.sbarex.syntaxhighlight
+    - ~/Library/Application Scripts/org.sbarex.SourceCodeSyntaxHighlight
+    - ~/Library/Application Scripts/org.sbarex.SourceCodeSyntaxHighlight.QuicklookExtension
+    - ~/Library/Application Scripts/org.sbarex.SourceCodeSyntaxHighlight.ShortcutCommand
+    - ~/Library/Application Support/Syntax Highlight
+    - ~/Library/Containers/org.sbarex.SourceCodeSyntaxHighlight
+    - ~/Library/Containers/org.sbarex.SourceCodeSyntaxHighlight.QuicklookExtension
+    - ~/Library/Containers/org.sbarex.SourceCodeSyntaxHighlight.ShortcutCommand
+    - ~/Library/Group Containers/group.org.sbarex.syntaxhighlight
+    - ~/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight.plist
+aliases: []
+sources:
+  homebrew: syntax-highlight
