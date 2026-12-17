@@ -8,6 +8,9 @@
 //                         recipe's min_update_frequency (default 180 days), counted from first_seen of its entry in
 //                         versions.json (or of its line in `seen`). An app without a first_seen is not deprecated for
 //                         this reason. A newer version (a later first_seen) ends the mark.
+//                         Reason "maintainer": a maintainer decided it in deprecated/<id>.yaml (tools/deprecated.ts),
+//                         with the recipe that replaces the app as `successor` when there is one. It comes before
+//                         "no-update"; taking the file away ends the mark.
 //   install_failing_since since when the install test of the current version fails. Nothing sets it yet; it is kept
 //                         from the published status.json so the file already has its final form.
 //
@@ -21,6 +24,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import { VERSIONS_FILE } from "./versions.ts";
+import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const STATUS_FILE = "status.json";
@@ -33,12 +37,13 @@ export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "apps
 export const APP_KEYS = ["id"] as const;
 export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated"] as const;
 export const DEPRECATED_KEYS = ["since", "reason", "removed_after"] as const;
+export const OPTIONAL_DEPRECATED_KEYS = ["successor"] as const;
 
 export type Reason = (typeof REASONS)[number];
 export interface StatusEntry {
   id: string;
   install_failing_since?: string;
-  deprecated?: { since: string; reason: Reason; removed_after: string };
+  deprecated?: { since: string; reason: Reason; removed_after: string; successor?: string };
 }
 export interface StatusFile {
   schema: "oar.status.v1";
@@ -84,11 +89,16 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
     }
     if (Object.hasOwn(e, "deprecated")) {
       const d = e.deprecated;
-      if (!isObj(d) || !exactKeys(d, DEPRECATED_KEYS)) throw bad(`deprecated must have ${DEPRECATED_KEYS.join(", ")} and nothing else`);
+      if (!isObj(d) || !exactKeys(d, DEPRECATED_KEYS, OPTIONAL_DEPRECATED_KEYS)) throw bad(`deprecated must have ${DEPRECATED_KEYS.join(", ")}, may have ${OPTIONAL_DEPRECATED_KEYS.join(", ")}, and nothing else`);
       if (!utcTime(d.since) || d.since > at) throw bad("deprecated.since is not a time before generated_at");
       if (!REASONS.includes(d.reason as Reason)) throw bad(`deprecated.reason is not one of ${REASONS.join(", ")}`);
       if (d.removed_after !== iso(Date.parse(d.since) + REMOVED_AFTER_DAYS * DAY)) throw bad(`deprecated.removed_after is not ${REMOVED_AFTER_DAYS} days after since`);
       out.deprecated = { since: d.since, reason: d.reason as Reason, removed_after: d.removed_after };
+      if (Object.hasOwn(d, "successor")) {
+        if (d.reason !== "maintainer") throw bad("deprecated.successor only comes with reason maintainer");
+        if (typeof d.successor !== "string" || !ids.has(d.successor) || d.successor === e.id) throw bad("deprecated.successor is not another recipe");
+        out.deprecated.successor = d.successor;
+      }
     }
     return out;
   });
@@ -108,9 +118,15 @@ function firstSeen(versions: unknown): Map<string, string> {
 
 /**
  * The status file of a build. `build` is the recipes.json of the same build; `versions` its versions.json (already
- * checked); `previous` the published status.json, only when its signature checks out, else null.
+ * checked); `previous` the published status.json, only when its signature checks out, else null; `decisions` the
+ * maintainers' decisions of deprecated/ (already checked against these recipes).
  */
-export function buildStatus(build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] }, versions: unknown, previous: unknown): StatusFile {
+export function buildStatus(
+  build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] },
+  versions: unknown,
+  previous: unknown,
+  decisions: Map<string, Deprecation> = new Map(),
+): StatusFile {
   const now = Date.parse(build.generated_at);
   let prev = new Map<string, StatusEntry>();
   if (previous !== null && previous !== undefined) {
@@ -138,13 +154,17 @@ export function buildStatus(build: { catalog: string; sequence: number; generate
     if (was?.install_failing_since) entry.install_failing_since = was.install_failing_since;
     const term = (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
     const seenAt = first.get(r.id);
+    const decision = decisions.get(r.id);
     let reason: Reason | undefined;
-    if (seenAt && now - Date.parse(seenAt) > term) reason = "no-update";
-    // A maintainer's decision, or one from the install test, stays until it is taken away; nothing sets them yet.
-    else if (was?.deprecated && was.deprecated.reason !== "no-update") reason = was.deprecated.reason;
+    // A maintainer's decision is a file in deprecated/: it holds for as long as the file is there.
+    if (decision) reason = "maintainer";
+    else if (seenAt && now - Date.parse(seenAt) > term) reason = "no-update";
+    // One from the install test stays until it is taken away; nothing sets it yet.
+    else if (was?.deprecated && was.deprecated.reason === "install-failing") reason = was.deprecated.reason;
     if (reason) {
       const since = was?.deprecated?.reason === reason && was.deprecated.since <= build.generated_at ? was.deprecated.since : build.generated_at;
       entry.deprecated = { since, reason, removed_after: iso(Date.parse(since) + REMOVED_AFTER_DAYS * DAY) };
+      if (decision?.successor) entry.deprecated.successor = decision.successor;
     }
     if (entry.install_failing_since || entry.deprecated) apps.push(entry);
   }
@@ -190,10 +210,10 @@ async function main(): Promise<void> {
       warn(`the published ${STATUS_FILE} is not used: ${(e as Error).message}`);
     }
   }
-  const doc = buildStatus(recipes, versions, previous);
+  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, recipes.recipes.map((r) => r.id)));
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
-  console.log(`dist/${STATUS_FILE}: ${doc.apps.length} entries, ${dep.length} deprecated${dep.length ? ` (${dep.map((e) => `${e.id} ${e.deprecated!.reason} since ${e.deprecated!.since}`).join(", ")})` : ""}`);
+  console.log(`dist/${STATUS_FILE}: ${doc.apps.length} entries, ${dep.length} deprecated${dep.length ? ` (${dep.map((e) => `${e.id} ${e.deprecated!.reason}${e.deprecated!.successor ? ` (successor ${e.deprecated!.successor})` : ""} since ${e.deprecated!.since}`).join(", ")})` : ""}`);
 }
 
 if (import.meta.main) await main();

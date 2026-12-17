@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
+import type { Deprecation } from "./deprecated.ts";
 import { buildStatus, checkStatus, type StatusFile } from "./status.ts";
 
 const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
@@ -30,14 +31,14 @@ test("the seen lines of versions.json count as well", () => {
   assert.deepEqual(doc.apps.map((e) => e.id), ["c"]);
 });
 
-test("a maintainer's mark and install_failing_since stay; a published entry for a removed recipe is dropped", () => {
+test("install_failing_since and an install-failing mark stay; a published entry for a removed recipe is dropped", () => {
   const published: StatusFile = {
     schema: "oar.status.v1",
     catalog: "oar",
     sequence: 1,
     generated_at: "2027-07-01T00:00:00Z",
     apps: [
-      { id: "b", deprecated: { since: "2027-06-01T00:00:00Z", reason: "maintainer", removed_after: "2027-08-30T00:00:00Z" } },
+      { id: "b", deprecated: { since: "2027-06-01T00:00:00Z", reason: "install-failing", removed_after: "2027-08-30T00:00:00Z" } },
       { id: "c", install_failing_since: "2027-06-20T00:00:00Z" },
       { id: "gone", install_failing_since: "2027-06-20T00:00:00Z" },
     ],
@@ -46,10 +47,30 @@ test("a maintainer's mark and install_failing_since stay; a published entry for 
   assert.deepEqual(doc.apps, published.apps.slice(0, 2));
 });
 
+test("a maintainer's decision marks the app with its successor, comes before no-update, and ends with its file", () => {
+  const decisions = new Map<string, Deprecation>([
+    ["a", { id: "a", reason: "Replaced by c.", successor: "c", deprecated_by: "someone", deprecated_on: "2027-06-30" }],
+    ["d", { id: "d", reason: "Discontinued by the vendor.", deprecated_by: "someone", deprecated_on: "2027-06-30" }],
+  ]);
+  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), null, decisions);
+  assert.deepEqual(first.apps, [
+    { id: "a", deprecated: { since: "2027-07-01T00:00:00Z", reason: "maintainer", removed_after: "2027-09-29T00:00:00Z", successor: "c" } },
+    { id: "d", deprecated: { since: "2027-07-01T00:00:00Z", reason: "maintainer", removed_after: "2027-09-29T00:00:00Z" } },
+  ]);
+  assert.deepEqual(checkStatus(first, recipes), first);
+  // since is kept from the published file.
+  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), first, decisions);
+  assert.equal(later.apps[0]!.deprecated!.since, "2027-07-01T00:00:00Z");
+  // Without the files: a falls back to no-update (with a new since), d has nothing to say.
+  const without = buildStatus(build("2027-07-03T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), later);
+  assert.deepEqual(without.apps, [{ id: "a", deprecated: { since: "2027-07-03T00:00:00Z", reason: "no-update", removed_after: "2027-10-01T00:00:00Z" } }]);
+});
+
 test("the check refuses what does not fit", () => {
   const ok = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [] as unknown[] };
   const dep = (d: Record<string, unknown>) => ({ ...ok, apps: [{ id: "a", deprecated: { since: "2027-06-01T00:00:00Z", reason: "no-update", removed_after: "2027-08-30T00:00:00Z", ...d } }] });
   assert.doesNotThrow(() => checkStatus(dep({}), recipes));
+  assert.doesNotThrow(() => checkStatus(dep({ reason: "maintainer", successor: "b" }), recipes));
   for (const [what, doc, why] of [
     ["another schema", { ...ok, schema: "oar.versions.v1" }, /not an oar.status.v1/],
     ["an extra field", { ...ok, extra: 1 }, /nothing else/],
@@ -59,5 +80,8 @@ test("the check refuses what does not fit", () => {
     ["a date after the build", { ...ok, apps: [{ id: "a", install_failing_since: "2027-08-01T00:00:00Z" }] }, /before generated_at/],
     ["an unknown reason", dep({ reason: "boredom" }), /reason/],
     ["removed_after not 90 days later", dep({ removed_after: "2027-07-01T00:00:00Z" }), /90 days/],
+    ["a successor without a maintainer", dep({ successor: "b" }), /only comes with reason maintainer/],
+    ["a successor that is no recipe", dep({ reason: "maintainer", successor: "x" }), /not another recipe/],
+    ["an app as its own successor", dep({ reason: "maintainer", successor: "a" }), /not another recipe/],
   ] as const) assert.throws(() => checkStatus(doc, recipes), why, what);
 });

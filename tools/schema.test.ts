@@ -10,7 +10,7 @@ import { build } from "./build.ts";
 import { ANALYSED_KEYS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
-import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, REASONS } from "./status.ts";
+import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
 
 const recipesSchema = readSchema(SCHEMA_FILES["recipes.json"]);
@@ -130,10 +130,14 @@ test("the status schema names exactly the fields and reasons of the status check
   assert.deepEqual(sorted(statusSchema.required as string[]), sorted(STATUS_FILE_KEYS));
   const entry = (statusSchema.properties as Obj).apps.items;
   assert.deepEqual(fields(entry), sorted([...APP_KEYS, ...OPTIONAL_APP_KEYS]));
-  assert.deepEqual(fields(entry.properties.deprecated), sorted(DEPRECATED_KEYS));
+  assert.deepEqual(fields(entry.properties.deprecated), sorted([...DEPRECATED_KEYS, ...OPTIONAL_DEPRECATED_KEYS]));
+  assert.deepEqual(sorted(entry.properties.deprecated.required as string[]), sorted(DEPRECATED_KEYS));
   assert.deepEqual(entry.properties.deprecated.properties.reason.enum, [...REASONS]);
   const doc = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [{ id: "x-app", install_failing_since: "2027-06-20T00:00:00Z", deprecated: { since: "2027-06-01T00:00:00Z", reason: "install-failing", removed_after: "2027-08-30T00:00:00Z" } }] };
   assert.deepEqual(checkStatus(doc, [full()]), doc);
+  const withSuccessor = { ...doc, apps: [{ id: "x-app", deprecated: { since: "2027-06-01T00:00:00Z", reason: "maintainer", removed_after: "2027-08-30T00:00:00Z", successor: "y-app" } }] };
+  assert.deepEqual(checkStatus(withSuccessor, [full(), { ...full(), id: "y-app" }]), withSuccessor);
+  fits(statusSchema, withSuccessor);
   fits(statusSchema, doc);
 });
 

@@ -215,7 +215,7 @@ This is what the checks of this repository do, written down so that a reader can
 1. **No new version within its term.** The version the recipe's source gives has not changed for longer than the recipe's `min_update_frequency` (default 180 days). The clock starts at the `first_seen` of the app's entry in `versions.json`: when this catalog first saw the current version. An app without an entry, or with an entry without `first_seen`, is not deprecated for this reason.
 2. **It no longer installs on a current macOS** *(coming)*. When the install test of the current version fails, `status.json` says so at once, with the date. When the vendor publishes no version that installs within 14 days, the app is deprecated. A test that fails for another reason (the runner, the network) is tried again the next day, at most three times.
 
-A maintainer can also deprecate an app for a reason in the [app policy](app-policy.md) *(coming: how that is written down)*.
+3. **A maintainer decided it**, for a reason in the [app policy](app-policy.md). The decision is a file `deprecated/<id>.yaml` (`tools/deprecated.ts`): `id` (the file name), `reason` (one line of at most 300 characters, saying which reason of the policy applies), optionally `successor` (the recipe that replaces the app: a later major version or the vendor's new app; it must be a recipe that is not deprecated itself), `deprecated_by` (the maintainer's GitHub login), `deprecated_on` (`YYYY-MM-DD`), and optionally `issue` (the `Removal: <app>` issue) and `pull_request`. Such a mark comes before the other two, and taking the file away ends it. It is not in the recipe on purpose: a reader leaves out a recipe with a field it does not know, and a deprecated app must stay removable by its recipe.
 
 **What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so that a new version within those 90 days ends the mark. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
 
@@ -235,6 +235,7 @@ What the checks of this repository know about the state of each app, beyond its 
 | `deprecated.since` | time | yes | When it was marked | Show it |
 | `deprecated.reason` | `no-update`, `install-failing` or `maintainer` | yes | Why: no new version within `min_update_frequency`, no version that installs within 14 days, or a maintainer's decision | Show it |
 | `deprecated.removed_after` | time | yes | 90 days after `since`: from then the recipe may be gone | Keep the `uninstall` data of an installed app if it should still be removable after this date |
+| `deprecated.successor` | recipe ID | no, only with reason `maintainer` | The recipe that replaces this app, such as a later major version or the vendor's new app | Offer it to the user in place of this app, when the trusted `recipes.json` lists it |
 
 ## `mdm.json`
 

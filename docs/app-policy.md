@@ -75,7 +75,7 @@ A person decides the rest:
 
 **Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
 
-**A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why. For a reason under "It is not safe" a maintainer acts at once.
+**A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why, in a file `deprecated/<id>.yaml` with the reason and, when there is one, the recipe that replaces the app (its `successor`); the [field reference](reference.md#how-the-catalog-keeps-itself-current) has its fields. A major version whose successor already has a recipe in this catalog needs no such issue: the maintainer adds the file directly, because the successor is one install away. For a reason under "It is not safe" a maintainer acts at once.
 
 **Coming back.** A removed app can be requested again as soon as the reason is gone. Its recipe is still in the history of this repository.
 
