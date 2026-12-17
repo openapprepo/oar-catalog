@@ -1,0 +1,30 @@
+id: shotcut
+name: Shotcut
+vendor: Meltytech, LLC
+bundle_id: com.Meltytech.Shotcut
+team_id: Y6RX44QG2G
+homepage: https://www.shotcut.org/
+description: "Free, open-source editing suite for video and audio with a multitrack timeline, many filters and support for hundreds of formats."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mltframework/shotcut
+    asset: shotcut-macos-*.dmg
+  blocking:
+    - com.Meltytech.Shotcut
+  self_updates: true
+  app: Shotcut.app
+uninstall:
+  quit:
+    - com.Meltytech.Shotcut
+  remove:
+    - /Applications/Shotcut.app
+  remove_user_data:
+    - ~/Library/Application Support/Meltytech
+    - ~/Library/Caches/Meltytech
+    - ~/Library/Preferences/com.meltytech.Shotcut.plist
+aliases: []
+sources:
+  homebrew: shotcut
