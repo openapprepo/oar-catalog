@@ -1,29 +1,21 @@
-# Draft from an app request: the download, Installomator label softubecentral and Homebrew cask softube-central. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (2.2.0), so it is not a latest link; find the vendor's feed
-#   - uninstall.pkgutil: com.paceap.pkg.eden.licensed, com.paceap.pkg.eden.activationexperience came from the install test; drop any that another app of the vendor shares
-#   - uninstall.launchd: com.paceap.eden.licensed, com.paceap.eden.licensed.agent came from the install test; drop any that another app of the vendor shares
 id: softube-central
 name: Softube Central
 vendor: Softube AB
 bundle_id: org.softube.com.softubecentral
 team_id: MQ5XL2PNWK
 homepage: https://www.softube.com/
-description: REVIEW
-category: REVIEW
+description: "Softube's app for installing, activating and updating its plug-ins."
+category: media
 install:
   format: pkg
-  version_from: REVIEW
+  version_from:
+    type: electron
+    feed: "https://softubestorage.b-cdn.net/softubecentraldata/softubecentral/latest-mac.yml"
   blocking:
-    - com.softube.Console1OSD_Release
     - org.softube.com.softubecentral
   self_updates: true
 uninstall:
   quit:
-    - com.softube.Console1OSD_Release
     - org.softube.com.softubecentral
   remove:
     - /Applications/Softube Central.app
