@@ -1,0 +1,30 @@
+id: musicbrainz-picard
+name: MusicBrainz Picard
+vendor: MetaBrainz Foundation Inc.
+bundle_id: org.musicbrainz.Picard
+team_id: 8D89TSJ88H
+homepage: https://picard.musicbrainz.org/
+description: "Identifies music files and fills in their tags from the MusicBrainz database."
+category: media
+install:
+  format: dmg
+  download: https://data.musicbrainz.org/pub/musicbrainz/picard/MusicBrainz-Picard-*-macOS-*-arm64.dmg
+  version_from:
+    type: page
+    url: "https://picard.musicbrainz.org/downloads/"
+  blocking:
+    - org.musicbrainz.Picard
+  app: MusicBrainz Picard.app
+uninstall:
+  quit:
+    - org.musicbrainz.Picard
+  remove:
+    - /Applications/MusicBrainz Picard.app
+  remove_user_data:
+    - ~/Library/Application Support/org.musicbrainz.Picard
+    - ~/Library/Caches/MusicBrainz
+    - ~/Library/Preferences/org.musicbrainz.picard.plist
+    - ~/Library/Saved Application State/org.musicbrainz.picard.savedState
+aliases: []
+sources:
+  homebrew: musicbrainz-picard
