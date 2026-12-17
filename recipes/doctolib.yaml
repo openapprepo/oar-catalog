@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label doctolib and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (2.134.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: doctolib
+name: Doctolib
+vendor: Doctolib
+bundle_id: com.doctolib.pro.desktop
+team_id: 84K7XVJ72Q
+homepage: https://www.doctolib.fr/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.doctolib.pro.desktop
+  app: Doctolib.app
+uninstall:
+  quit:
+    - com.doctolib.pro.desktop
+  remove:
+    - /Applications/Doctolib.app
+  remove_user_data:
+    - ~/Library/Caches/com.doctolib.pro.desktop
+    - ~/Library/HTTPStorages/com.doctolib.pro.desktop
+    - ~/Library/Preferences/com.doctolib.pro.desktop.plist
+    - ~/Library/Saved Application State/com.doctolib.pro.desktop.savedState
+aliases: []
+sources:
+  installomator: doctolib
