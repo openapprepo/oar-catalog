@@ -8,10 +8,9 @@ description: "To-do list and task manager with projects, due dates, reminders an
 category: productivity
 install:
   format: dmg
+  download: https://todoist.com/mac_app?arch=arm
   version_from:
-    type: electron
-    feed: "https://electron-dl.todoist.com/mac/latest-mac.yml"
-    asset: "Todoist-darwin-*-arm64-latest.dmg"
+    type: redirect
   blocking:
     - com.todoist.mac.Todoist
   self_updates: true
