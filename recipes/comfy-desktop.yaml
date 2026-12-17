@@ -1,20 +1,16 @@
-# Draft from an app request: the download, Installomator label comfyui and Homebrew cask comfy. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (1.3.0), so it is not a latest link; find the vendor's feed
 id: comfy-desktop
 name: Comfy Desktop
 vendor: Drip Artificial Inc
 bundle_id: com.todesktop.241012ess7yxs0e
 team_id: 6FXBT88W8J
 homepage: https://comfy.org/
-description: REVIEW
-category: REVIEW
+description: "Desktop app for ComfyUI, the node-based interface for generating images and video with AI models."
+category: design
 install:
   format: zip
-  version_from: REVIEW
+  version_from:
+    type: electron
+    feed: "https://download.todesktop.com/241130tqe9q3y/latest-mac.yml"
   blocking:
     - com.todesktop.241012ess7yxs0e
   self_updates: true
