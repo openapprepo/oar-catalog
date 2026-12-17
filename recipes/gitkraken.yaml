@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label gitkraken and Homebrew cask gitkraken. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (12.8.0), so it is not a latest link; find the vendor's feed
+id: gitkraken
+name: GitKraken
+vendor: Axosoft, LLC
+bundle_id: com.axosoft.gitkraken
+team_id: T7QVVUTZQ8
+homepage: https://www.gitkraken.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.axosoft.gitkraken
+  self_updates: true
+  app: GitKraken.app
+uninstall:
+  quit:
+    - com.axosoft.gitkraken
+  remove:
+    - /Applications/GitKraken.app
+  remove_user_data:
+    - ~/Library/Application Support/com.axosoft.gitkraken.ShipIt
+    - ~/Library/Application Support/GitKraken
+    - ~/Library/Caches/com.axosoft.gitkraken
+    - ~/Library/Caches/com.axosoft.gitkraken.ShipIt
+    - ~/Library/Caches/GitKraken
+    - ~/Library/Cookies/com.axosoft.gitkraken.binarycookies
+    - ~/Library/HTTPStorages/com.axosoft.gitkraken
+    - ~/Library/Preferences/com.axosoft.gitkraken.helper.plist
+    - ~/Library/Preferences/com.axosoft.gitkraken.plist
+    - ~/Library/Saved Application State/com.axosoft.gitkraken.savedState
+aliases: []
+sources:
+  installomator: gitkraken
+  homebrew: gitkraken
