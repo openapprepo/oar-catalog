@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask amethyst. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://ianyh.com/amethyst/appcast.xml); consider it if the current source is unreliable
+id: amethyst
+name: Amethyst
+vendor: Ian Ynda-Hummel
+bundle_id: com.amethyst.Amethyst
+team_id: 82P2XLB4UH
+homepage: https://ianyh.com/amethyst/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ianyh/Amethyst
+    asset: Amethyst.zip
+  blocking:
+    - com.amethyst.Amethyst
+  self_updates: true
+  app: Amethyst.app
+uninstall:
+  quit:
+    - com.amethyst.Amethyst
+  remove:
+    - /Applications/Amethyst.app
+  remove_user_data:
+    - ~/Library/Application Support/Amethyst
+    - ~/Library/Caches/com.amethyst.Amethyst
+    - ~/Library/Cookies/com.amethyst.Amethyst.binarycookies
+    - ~/Library/HTTPStorages/com.amethyst.Amethyst
+    - ~/Library/Preferences/com.amethyst.Amethyst.plist
+aliases: []
+sources:
+  homebrew: amethyst
