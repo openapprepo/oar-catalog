@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask keyclu. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://sergii.tatarenkov.name/apps/keyclu/appcast.xml); consider it if the current source is unreliable
+id: keyclu
+name: KeyClu
+vendor: Sergii Tatarenkov
+bundle_id: com.0804Team.KeyClu
+team_id: 5G3C37344R
+homepage: https://sergii.tatarenkov.name/apps/keyclu/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Anze/KeyCluCask
+    asset: KeyClu.zip
+  blocking:
+    - com.0804Team.KeyClu
+  self_updates: true
+  app: KeyClu.app
+uninstall:
+  quit:
+    - com.0804Team.KeyClu
+  remove:
+    - /Applications/KeyClu.app
+  launchd:
+    - com.0804Team.KeyCluXPCService
+  remove_user_data:
+    - ~/Library/Application Support/KeyClu
+    - ~/Library/Caches/com.0804Team.KeyClu
+    - ~/Library/Containers/com.0804Team.KeyClu
+    - ~/Library/Group Containers/group.com.0804Team.KeyClu
+    - ~/Library/HTTPStorages/com.0804Team.KeyClu
+    - ~/Library/Preferences/com.0804Team.KeyClu.plist
+    - ~/Library/Saved Application State/com.0804Team.KeyClu.savedState
+    - ~/Library/WebKit/com.0804Team.KeyClu
+aliases: []
+sources:
+  homebrew: keyclu
