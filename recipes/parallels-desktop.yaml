@@ -8,9 +8,10 @@ description: "Runs Windows, Linux and macOS virtual machines on a Mac, with Cohe
 category: utilities
 install:
   format: dmg
-  download: https://www.parallels.com/directdownload/pd/
+  download: https://download.parallels.com/desktop/v*/*/ParallelsDesktop-*.dmg
   version_from:
-    type: redirect
+    type: page
+    url: https://update.parallels.com/desktop/v27/parallels/parallels_updates.xml
   blocking:
     - com.parallels.desktop.console
   self_updates: true
