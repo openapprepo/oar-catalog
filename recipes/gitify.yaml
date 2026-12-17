@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask gitify. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: gitify
+name: Gitify
+vendor: Adam Setch
+bundle_id: com.electron.gitify
+team_id: 5KD23H9729
+homepage: https://github.com/gitify-app/gitify
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: gitify-app/gitify
+    asset: Gitify-*-universal-mac.zip
+  blocking:
+    - com.electron.gitify
+    - com.electron.gitify.helper
+  self_updates: true
+  app: Gitify.app
+uninstall:
+  quit:
+    - com.electron.gitify
+    - com.electron.gitify.helper
+  remove:
+    - /Applications/Gitify.app
+  remove_user_data:
+    - ~/Library/Application Support/gitify
+    - ~/Library/Caches/gitify-updater
+    - ~/Library/HTTPStorages/com.electron.gitify
+    - ~/Library/Logs/gitify
+    - ~/Library/Saved Application State/com.electron.gitify.savedState
+aliases: []
+sources:
+  homebrew: gitify
