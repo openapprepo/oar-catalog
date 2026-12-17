@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label protonmail and Homebrew cask proton-mail. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.16.1), so it is not a latest link; find the vendor's feed
+id: proton-mail
+name: Proton Mail
+vendor: Proton AG
+bundle_id: ch.protonmail.desktop
+team_id: 2SB5Z68H26
+homepage: https://proton.me/mail
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - ch.protonmail.desktop
+  self_updates: true
+  app: Proton Mail.app
+uninstall:
+  quit:
+    - ch.protonmail.desktop
+  remove:
+    - /Applications/Proton Mail.app
+  remove_user_data:
+    - ~/Library/Application Support/Proton Mail
+    - ~/Library/Caches/ch.protonmail.desktop
+    - ~/Library/Caches/ch.protonmail.desktop.ShipIt
+    - ~/Library/HTTPStorages/ch.protonmail.desktop
+    - ~/Library/Logs/Proton Mail
+    - ~/Library/Preferences/ch.protonmail.desktop.plist
+    - ~/Library/Saved Application State/ch.protonmail.desktop.savedState
+aliases: []
+sources:
+  installomator: protonmail
+  homebrew: proton-mail
