@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask chatbox. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (1.25.0), so it is not a latest link; find the vendor's feed
 id: chatbox
 name: Chatbox
 vendor: benn huang
 bundle_id: xyz.chatboxapp.app
 team_id: YJ5GSB3AMW
 homepage: https://chatboxai.app/en
-description: REVIEW
-category: REVIEW
+description: "Desktop client for chatting with AI models from OpenAI, Anthropic, Google and local providers."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  version_from:
+    type: electron
+    feed: "https://download.chatboxai.app/releases/latest-mac.yml"
+    asset: "Chatbox-*-arm64.dmg"
   blocking:
     - xyz.chatboxapp.app
   self_updates: true
