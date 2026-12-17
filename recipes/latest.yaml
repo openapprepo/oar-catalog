@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask latest. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://max.codes/latest/update.xml comes from the app's Info.plist; check that it lists the newest version first
+id: latest
+name: Latest
+vendor: Max Langer
+bundle_id: com.max-langer.Latest
+team_id: VFABJ5RE5Q
+homepage: https://max.codes/latest
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://max.codes/latest/update.xml
+  blocking:
+    - com.max-langer.Latest
+  self_updates: true
+  app: Latest.app
+uninstall:
+  quit:
+    - com.max-langer.Latest
+  remove:
+    - /Applications/Latest.app
+  remove_user_data:
+    - ~/Library/Caches/com.max-langer.Latest
+    - ~/Library/Cookies/com.max-langer.Latest.binarycookies
+    - ~/Library/HTTPStorages/com.max-langer.Latest
+    - ~/Library/HTTPStorages/com.max-langer.Latest.binarycookies
+    - ~/Library/Preferences/com.max-langer.Latest.plist
+    - ~/Library/Saved Application State/com.max-langer.Latest.savedState
+    - ~/Library/WebKit/com.max-langer.Latest
+aliases: []
+sources:
+  homebrew: latest
