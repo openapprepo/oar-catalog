@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label tidal and Homebrew cask tidal. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.49.0), so it is not a latest link; find the vendor's feed
+id: tidal
+name: TIDAL
+vendor: TIDAL Music AS
+bundle_id: com.tidal.desktop
+team_id: GK2243L7KB
+homepage: https://support.tidal.com/hc/en-us
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.tidal.desktop
+  self_updates: true
+  app: TIDAL.app
+uninstall:
+  quit:
+    - com.tidal.desktop
+  remove:
+    - /Applications/TIDAL.app
+  remove_user_data:
+    - ~/Library/Application Support/TIDAL
+    - ~/Library/Caches/com.tidal.desktop
+    - ~/Library/Caches/com.tidal.desktop.ShipIt
+    - ~/Library/HTTPStorages/com.tidal.desktop
+    - ~/Library/Logs/TIDAL
+    - ~/Library/Saved Application State/com.tidal.desktop.savedState
+aliases: []
+sources:
+  installomator: tidal
+  homebrew: tidal
