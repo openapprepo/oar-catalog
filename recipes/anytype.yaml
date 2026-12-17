@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask anytype. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (0.57.7), so it is not a latest link; find the vendor's feed
 id: anytype
 name: Anytype
 vendor: Any Association
 bundle_id: com.anytype.anytype
 team_id: J3NXTX3T5S
 homepage: https://anytype.io/
-description: REVIEW
-category: REVIEW
+description: "Local-first, end-to-end encrypted workspace for notes, documents, tasks and databases."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  version_from:
+    type: electron
+    feed: "https://anytype-release.fra1.cdn.digitaloceanspaces.com/latest-mac.yml"
+    asset: "Anytype-*-mac-arm64.dmg"
   blocking:
     - com.anytype.anytype
   self_updates: true
