@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label beyondcomparepro and Homebrew cask beyond-compare. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.2.8.33052), so it is not a latest link; find the vendor's feed
+id: beyond-compare
+name: Beyond Compare
+vendor: Scooter Software Inc.
+bundle_id: com.ScooterSoftware.BeyondCompare
+team_id: BS29TEJF86
+homepage: https://www.scootersoftware.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.ScooterSoftware.BeyondCompare
+  self_updates: true
+  app: Beyond Compare.app
+uninstall:
+  quit:
+    - com.ScooterSoftware.BeyondCompare
+  remove:
+    - /Applications/Beyond Compare.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ScooterSoftware.BeyondCompare.BCFinder
+    - ~/Library/Caches/com.ScooterSoftware.BeyondCompare
+    - ~/Library/Containers/com.ScooterSoftware.BeyondCompare.BCFinder
+    - ~/Library/HTTPStorages/com.ScooterSoftware.BeyondCompare
+    - ~/Library/Preferences/com.ScooterSoftware.BeyondCompare.plist
+    - ~/Library/Saved Application State/com.ScooterSoftware.BeyondCompare.savedState
+aliases: []
+sources:
+  installomator: beyondcomparepro
+  homebrew: beyond-compare
