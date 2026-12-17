@@ -233,6 +233,8 @@ Run the commands from the root of this repository. Existing recipes are left alo
 
 This repository has no job that drafts a whole list of apps. Whoever wants to add many apps does so in their own fork and opens a pull request, which the recipe check checks like any other: every recipe it changes is installed, in groups of 8, each group in its own macOS job. Keep such a pull request small, a few apps at a time: macOS runners are the expensive part.
 
+Every macOS job runs on GitHub's hosted image `xcode-27`: macOS 27 on Apple Silicon, the newest macOS GitHub offers as generally available, so apps are checked on the macOS a new Mac gets. `tools/workflows.test.ts` keeps every job on either `ubuntu-latest` or that one label; when a newer macOS image becomes generally available, change it there and in the workflows together.
+
 **A change to the check itself** (`tools/recipe.ts`, `tools/verify.ts`, `tools/accepted.ts` or the workflow) is not run on every recipe on macOS. Every recipe is checked on Linux instead: its source still gives a version and a download, and a zip or pkg whose version CI reads still gives one from the file. On macOS a sample of 8 is installed, another 8 for each pull request. The run's summary lists what the Linux check found. By hand (`workflow_dispatch`) the check still takes any list of recipes, or all of them.
 
 ### What a person accepted
