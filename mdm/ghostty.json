@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.4.0",
-    "at": "2026-12-08T03:29:43Z",
+    "at": "2026-12-17T23:38:19Z",
     "source_sha256": "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.mitchellh.ghostty",
@@ -26,6 +27,23 @@
     "Photos",
     "Reminders",
     "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ghostty: AXIsProcessTrusted",
+        "Contents/MacOS/ghostty: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ghostty: CGEventTapCreate"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

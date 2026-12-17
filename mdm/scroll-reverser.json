@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.1",
-    "at": "2026-12-08T03:22:11Z",
+    "at": "2026-12-17T23:05:28Z",
     "source_sha256": "654a2bbb368f39cf7ca9adcb4d83c12c572f2c64886ef5012949afd81cf69691",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.pilotmoon.scroll-reverser",
@@ -15,6 +16,23 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Scroll Reverser: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Scroll Reverser: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Scroll Reverser: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

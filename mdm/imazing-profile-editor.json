@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.3.3",
-    "at": "2026-12-08T03:11:58Z",
+    "at": "2026-12-17T22:49:52Z",
     "source_sha256": "ef655971523052c2781c8dc497c5c3aee04fd1e669e916e604d6d32c702bd415",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.DigiDNA.iMazingProfileEditorMac",
@@ -15,6 +16,24 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iMazing Profile Editor: AXIsProcessTrusted",
+        "Contents/MacOS/iMazing Profile Editor: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/iMazing Profile Editor: CGWindowListCreateImage",
+        "Contents/MacOS/iMazing Profile Editor: SCStream"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

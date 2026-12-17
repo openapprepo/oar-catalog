@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.2.5.90525",
-    "at": "2026-12-08T03:20:20Z",
+    "at": "2026-12-17T23:02:16Z",
     "source_sha256": "f880af3051cdc08a89d94575227570fe2d7d7a155ca7632be7fe66598de8a089",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "us.zoom.xos",
@@ -30,13 +31,56 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CptHost.app/Contents/MacOS/CptHost: AXIsProcessTrusted",
+        "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: Privacy_Accessibility",
+        "Contents/Frameworks/annoter.bundle/Contents/MacOS/annoter: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/nydus.framework/Versions/A/nydus: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Prism.framework/Versions/A/Prism: CGEventTapCreate",
+        "Contents/Frameworks/annoter.bundle/Contents/MacOS/annoter: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CptHost.app/Contents/MacOS/CptHost: CGEventPost",
+        "Contents/Frameworks/CptHost.app/Contents/MacOS/CptHost: CGEventPostToPSN",
+        "Contents/Frameworks/CptHost.app/Contents/MacOS/CptHost: CGEventPostToPid",
+        "Contents/Frameworks/airhost.app/Contents/MacOS/airhost: CGEventPost",
+        "Contents/Frameworks/zCCIUI.bundle/Contents/MacOS/zCCIUI: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/VoiceNotesUI.bundle/Contents/MacOS/VoiceNotesUI: Privacy_ScreenCapture",
+        "Contents/Frameworks/ZMScreenshotKit.framework/Versions/A/ZMScreenshotKit: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/ZMScreenshotKit.framework/Versions/A/ZMScreenshotKit: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/ZoomClips.app/Contents/MacOS/ZoomClips: Privacy_ScreenCapture",
+        "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "daemon",
-      "label": "us.zoom.ZoomDaemon",
       "found_in": "install",
+      "label": "us.zoom.ZoomDaemon",
       "bundle_id": "us.zoom.xos",
       "program": "/Library/PrivilegedHelperTools/us.zoom.ZoomDaemon",
       "team_id": "BJ4HAAB9B3"

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.143.17232",
-    "at": "2026-12-08T03:19:39Z",
+    "at": "2026-12-17T23:03:48Z",
     "source_sha256": "ade8f5e0ebf47e5ea9e2478844f150c68e43def192b6f8be05d0329d25ec0917",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.vscodium",
@@ -20,6 +21,18 @@
     "Camera",
     "LocalNetwork",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
