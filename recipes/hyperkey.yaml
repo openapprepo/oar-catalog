@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask hyperkey. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://hyperkey.app/downloads/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+id: hyperkey
+name: Hyperkey
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Hyperkey
+team_id: XSYZ3E4B7D
+homepage: https://hyperkey.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://hyperkey.app/downloads/updates.xml
+  blocking:
+    - com.knollsoft.Hyperkey
+  self_updates: true
+  app: Hyperkey.app
+uninstall:
+  quit:
+    - com.knollsoft.Hyperkey
+  remove:
+    - /Applications/Hyperkey.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.knollsoft.HyperkeyLauncher
+    - ~/Library/Application Support/Hyperkey
+    - ~/Library/Caches/com.knollsoft.Hyperkey
+    - ~/Library/Containers/com.knollsoft.HyperkeyLauncher
+    - ~/Library/Cookies/com.knollsoft.Hyperkey.binarycookies
+    - ~/Library/HTTPStorages/com.knollsoft.Hyperkey
+    - ~/Library/HTTPStorages/com.knollsoft.Hyperkey.binarycookies
+    - ~/Library/Preferences/com.knollsoft.Hyperkey.plist
+aliases: []
+sources:
+  homebrew: hyperkey
