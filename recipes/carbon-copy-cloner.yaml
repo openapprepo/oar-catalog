@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label carboncopycloner and Homebrew cask carbon-copy-cloner. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://api.bombich.com/updates/ccc comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: carbon-copy-cloner
+name: Carbon Copy Cloner
+vendor: Bombich Software, Inc.
+bundle_id: com.bombich.ccc
+team_id: L4F2DED5Q7
+homepage: https://bombich.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.bombich.ccc
+    - com.bombich.cccuseragent
+  self_updates: true
+  app: Carbon Copy Cloner.app
+uninstall:
+  quit:
+    - com.bombich.ccc
+    - com.bombich.cccuseragent
+  remove:
+    - /Applications/Carbon Copy Cloner.app
+  remove_user_data:
+    - ~/Library/Application Support/com.bombich.ccc
+    - ~/Library/Caches/com.bombich.ccc
+    - ~/Library/HTTPStorages/com.bombich.ccc
+    - ~/Library/Preferences/com.bombich.ccc.plist
+    - ~/Library/Preferences/com.bombich.cccuseragent.plist
+    - ~/Library/Saved Application State/com.bombich.ccc.savedState
+aliases: []
+sources:
+  installomator: carboncopycloner
+  homebrew: carbon-copy-cloner
