@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask netron. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: netron
+name: Netron
+vendor: Lutz Roeder
+bundle_id: com.lutzroeder.netron
+team_id: W72HKFW6P5
+homepage: https://github.com/lutzroeder/netron
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: lutzroeder/netron
+    asset: Netron-*-mac.zip
+  blocking:
+    - com.lutzroeder.netron
+  self_updates: true
+  app: Netron.app
+uninstall:
+  quit:
+    - com.lutzroeder.netron
+  remove:
+    - /Applications/Netron.app
+  remove_user_data:
+    - ~/Library/Application Support/Netron
+    - ~/Library/Preferences/com.lutzroeder.netron.plist
+    - ~/Library/Saved Application State/com.lutzroeder.netron.savedState
+aliases: []
+sources:
+  homebrew: netron
