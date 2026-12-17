@@ -5,7 +5,8 @@
 #                                                                                         .sig and catalog-keys.json)
 #   https://cdn.openapprepo.com/versions.json                                                (and versions.json.sig, icons/)
 #   https://cdn.openapprepo.com/status.json                                                  (and status.json.sig)
-#   https://cdn.openapprepo.com/                            a page with the last 100 changes (changes.json, not signed)
+#   https://cdn.openapprepo.com/                            the catalog site: every app, searchable, a page per app (not signed)
+#   https://cdn.openapprepo.com/changes.html                a page with the last 100 changes (changes.json, not signed)
 #   https://cdn.openapprepo.com/schemas/                    the JSON Schemas of the published files (not signed)
 #
 # The catalog is a GitHub Release, tagged catalog-<sequence>, made only when a new catalog is published (see below).
@@ -375,6 +376,12 @@ jobs:
             404) node tools/changes.ts --first-run ;;
             *) echo "::warning::changes.json on Pages could not be read ($code): the published list of changes is kept." ;;
           esac
+      # The catalog site for people (tools/site.ts): the list of apps with search, and a page per app with its version,
+      # install and uninstall data and MDM facts, from this build's files. Not signed and read by no reader: a problem
+      # here is a warning, and the publish job then keeps the list of changes and leaves the app pages out.
+      - name: Catalog site
+        continue-on-error: true
+        run: node tools/site.ts
       # Only this step sees the secret, and only through its environment: it is never part of a script or a log.
       - name: Restore the catalog key
         id: key
@@ -650,19 +657,28 @@ jobs:
             echo "::warning::No schemas this time; Pages is deployed without them."
             rm -rf "$site/schemas"
           fi
-          # The page with the recent changes: from "sign", or else the one on Pages now, so it is never lost. It is
-          # only for people; a problem with it is a warning, never a reason not to deploy versions.json.
-          page="index.html changes.js site.css changes.json"
+          # The pages for people, not signed and read by no reader, so a problem with them is a warning, never a reason
+          # not to deploy versions.json. The catalog site (index.html, apps/<id>/, tools/site.ts) comes from "sign".
           new="$GITHUB_WORKSPACE/catalog/site"
+          if [ -s "$new/index.html" ] && [ -d "$new/apps" ]; then
+            cp "$new/index.html" "$new/site.css" "$new/catalog.js" "$new/app.js" "$site/"
+            cp -R "$new/apps" "$site/apps"
+          else
+            echo "::warning::No catalog site this time; Pages is deployed with only the list of changes."
+          fi
+          # The list of recent changes: from "sign", or else the one on Pages now, so it is never lost.
+          page="changes.html changes.js site.css changes.json"
           if [ -s "$new/changes.json" ]; then
             for f in $page; do cp "$new/$f" "$site/"; done
           else
             for f in $page; do curl -fsS -o "$site/$f" "$PAGES_URL/$f?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" || rm -f "$site/$f"; done
           fi
-          if ! jq -e '.schema == "oar.changes.v1"' "$site/changes.json" > /dev/null 2>&1; then
+          if ! jq -e '.schema == "oar.changes.v1"' "$site/changes.json" > /dev/null 2>&1 || [ ! -s "$site/changes.html" ]; then
             echo "::warning::No list of recent changes this time; Pages is deployed without it."
-            for f in $page; do rm -f "$site/$f"; done
+            for f in changes.html changes.js changes.json; do rm -f "$site/$f"; done
           fi
+          # Without the catalog site the root still shows the list of changes, as before.
+          if [ ! -s "$site/index.html" ] && [ -s "$site/changes.html" ]; then cp "$site/changes.html" "$site/index.html"; fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: steps.decide.outputs.pages == 'yes'
         with:
