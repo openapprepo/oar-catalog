@@ -1,21 +1,18 @@
-# Draft from an app request: the download, Installomator label tunnelblick and Homebrew cask tunnelblick. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://tunnelblick.net/appcast-v4.rss comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast could not be read (HTTP 404); settle version_from by hand
 id: tunnelblick
 name: Tunnelblick
 vendor: Jonathan Bullard
 bundle_id: net.tunnelblick.tunnelblick
 team_id: Z2SG5H3HC8
 homepage: https://www.tunnelblick.net/
-description: REVIEW
-category: REVIEW
+description: "OpenVPN client that runs from the menu bar, with per-connection settings, DNS leak protection and support for standard .ovpn configuration files."
+category: security
+version_key: CFBundleVersion
 install:
-  format: dmg
-  version_from: REVIEW
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://tunnelblick.net/appcast-s.rss"
+    version: version
   blocking:
     - net.tunnelblick.tunnelblick
   self_updates: true
