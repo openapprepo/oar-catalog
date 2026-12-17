@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rectangle-pro. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://rectangleapp.com/pro/downloads/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+id: rectangle-pro
+name: Rectangle Pro
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Hookshot
+team_id: XSYZ3E4B7D
+homepage: https://rectangleapp.com/pro
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://rectangleapp.com/pro/downloads/updates.xml
+  blocking:
+    - com.knollsoft.Hookshot
+  self_updates: true
+  app: Rectangle Pro.app
+uninstall:
+  quit:
+    - com.knollsoft.Hookshot
+  remove:
+    - /Applications/Rectangle Pro.app
+  remove_user_data:
+    - ~/Library/Application Support/Rectangle Pro
+    - ~/Library/Caches/com.knollsoft.Hookshot
+    - ~/Library/Cookies/com.knollsoft.Hookshot.binarycookies
+    - ~/Library/HTTPStorages/com.knollsoft.Hookshot
+    - ~/Library/HTTPStorages/com.knollsoft.Hookshot.binarycookies
+    - ~/Library/Preferences/com.knollsoft.Hookshot.plist
+aliases: []
+sources:
+  homebrew: rectangle-pro
