@@ -18,7 +18,7 @@ import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./i
 import { attachDmg } from "./dmg.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
-import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
+import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -456,10 +456,30 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
 
     const bundleId = plist(f.app, "CFBundleIdentifier");
     const version = plist(f.app, "CFBundleShortVersionString");
-    const sig = both("/usr/bin/codesign", ["-dv", "--verbose=2", f.app]);
-    const team = /TeamIdentifier=([A-Z0-9]{10})/.exec(sig)?.[1] ?? null;
-    const vendor = /Authority=Developer ID Application: (.+) \([A-Z0-9]{10}\)/.exec(sig)?.[1] ?? null;
     if (!bundleId) throw new Error("the app has no bundle ID");
+    let team: string | null;
+    let vendor: string | null;
+    // A package whose app is packed (its scripts unpack the code on install; Acrobat Reader, #187): the app has no
+    // signature yet, so Team ID and vendor come from the package's Developer ID Installer certificate, and the install
+    // test checks the installed app's own signature. PackageInfo names the app as it is installed.
+    const pkgFile = f.format === "pkg" ? file : f.inner.pkg ? join(work, "mnt", f.inner.pkg) : null;
+    const packedExe = pkgFile ? packedApp(f.app) : null;
+    if (pkgFile && packedExe) {
+      const s = pkgSignature(pkgFile);
+      team = s.team;
+      vendor = /Developer ID Installer: (.+) \([A-Z0-9]{10}\)/.exec(s.authority ?? "")?.[1] ?? null;
+      if (!team || !vendor || !s.valid) throw new Error("the app in the package is packed, and the package is not signed with a Developer ID Installer certificate");
+      const named = packageInfoAppName(join(work, "pkg"), bundleId);
+      if (named && named !== f.appFile) {
+        f.installed = f.installed.includes("/") ? `${f.installed.slice(0, f.installed.lastIndexOf("/"))}/${named}` : named;
+        f.appFile = named;
+      }
+      d.review.push(`install: the app in the package has no ${packedExe} yet, its scripts unpack it on install; Team ID and vendor come from the package's signature (${s.authority}), and the install test checks the installed app's own`);
+    } else {
+      const sig = both("/usr/bin/codesign", ["-dv", "--verbose=2", f.app]);
+      team = /TeamIdentifier=([A-Z0-9]{10})/.exec(sig)?.[1] ?? null;
+      vendor = /Authority=Developer ID Application: (.+) \([A-Z0-9]{10}\)/.exec(sig)?.[1] ?? null;
+    }
     if (!team || !vendor) throw new Error("the app is not signed with a Developer ID");
     if (req.team && req.team !== team) throw new Error(`the request says Team ID ${req.team}, the app is signed by ${team}`);
 

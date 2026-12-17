@@ -461,7 +461,7 @@ function appSignature(app: string, asRoot = false): Signed {
   };
 }
 
-function pkgSignature(pkg: string): Signed {
+export function pkgSignature(pkg: string): Signed {
   const out = both("/usr/sbin/pkgutil", ["--check-signature", pkg]);
   const spctl = both("/usr/sbin/spctl", ["--assess", "--type", "install", "-vv", pkg]);
   const cert = /Developer ID Installer: [^\n]*\(([A-Z0-9]{10})\)/.exec(out);
@@ -493,6 +493,37 @@ export function appsIn(dir: string, depth = 4): string[] {
     else out.push(...appsIn(p, depth - 1));
   }
   return out;
+}
+
+/**
+ * The executable an app inside an expanded package lacks, when the package ships it packed and its scripts unpack it
+ * on install (Adobe Acrobat Reader: Contents/MacOS.7z and a postinstall that unpacks it; #187, #367); null when the
+ * app has its executable. Such an app has no code signature to check until it is installed.
+ */
+export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
+  const exe = executableOf(app);
+  if (!exe || exe.includes("/")) return null;
+  return existsSync(join(app, "Contents/MacOS", exe)) ? null : exe;
+}
+
+/**
+ * The name a package's PackageInfo gives the bundle with this ID (`<bundle path="./Adobe Acrobat Reader.app" id=…>`),
+ * which can differ from the payload's folder when the scripts rename it (Acrobat Reader's payload holds Reader.app).
+ * Read from the expanded package's own PackageInfo files, at its top and one component down.
+ */
+export function packageInfoAppName(expanded: string, bundleId: string): string | null {
+  const files = [join(expanded, "PackageInfo"), ...(existsSync(expanded) ? readdirSync(expanded).map((n) => join(expanded, n, "PackageInfo")) : [])];
+  for (const f of files) {
+    if (!existsSync(f) || !lstatSync(f).isFile()) continue;
+    for (const m of readFileSync(f, "utf8").matchAll(/<bundle\b[^>]*>/g)) {
+      const attr = (k: string) => new RegExp(`\\b${k}="([^"]*)"`).exec(m[0])?.[1] ?? null;
+      const path = attr("path");
+      if (attr("id") !== bundleId || !path) continue;
+      const name = basename(path);
+      if (name.endsWith(".app") && !name.startsWith(".") && name.length > 4 && !/[\/\n]/.test(name)) return name;
+    }
+  }
+  return null;
 }
 
 /**
@@ -694,7 +725,7 @@ const applications = () => {
   return out;
 };
 
-function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer?: string }, res: Result, afterInstall?: (target: string) => void): void {
+function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer?: string }, res: Result, packed: boolean, afterInstall?: (target: string) => void): void {
   const beforePkgs = receipts();
   const beforeLaunchd = launchdFiles();
   const beforeApps = applications();
@@ -707,8 +738,9 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer
     const kind = INSTALLER_KINDS[r.install.installer!.kind];
     run(join(payload.installer, kind.program), [...kind.args], { sudo: true });
   }
-  // An installer recipe has no app before the install: the installed app is where its version is read.
-  checkApp(r, target, res, payload.installer ? "installed app" : payload.pkg ? PKG_INSTALLED : "installed");
+  // An installer recipe, or a package whose app is packed, has no app to read before the install: the installed app is
+  // where its version and signature are read, and Gatekeeper must accept it as an app.
+  checkApp(r, target, res, payload.installer || packed ? "installed app" : payload.pkg ? PKG_INSTALLED : "installed");
   if (afterInstall && res.failures.length === failuresBefore) afterInstall(target);
   for (const p of r.uninstall?.remove ?? []) {
     if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);
@@ -853,6 +885,8 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
 
     // The app whose MDM facts are read, and for a pkg the expanded payload around it.
     let looked: { app: string; payload?: string } | null = null;
+    // A package whose app is packed (packedApp): like an installer, its app is checked and read once installed.
+    let packed = false;
     if (payload.app) {
       checkApp(r, payload.app, res, "download");
       looked = { app: payload.app };
@@ -868,8 +902,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
         const found = packageApp(expanded, r.bundle_id, (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier"));
+        const exe = found ? packedApp(found.app) : null;
         if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
-        else {
+        else if (exe) {
+          // Only a bundle ID to check here: the code and its signature exist once the package's scripts ran.
+          packed = true;
+          res.notes.push(`download: the app in the package has no ${exe} yet; the package's scripts unpack it on install, so its signature, version and MDM facts come from the installed app`);
+          if (!o.install) res.failures.push("a package whose app is packed is only checked with the install test: the app's code exists only after the package's scripts ran");
+        } else {
           if (found.location) res.notes.push(`download: the package payload is the app itself (package install-location ${found.location})`);
           checkApp(r, found.app, res, "package payload");
           looked = { app: found.app, payload: expanded };
@@ -915,10 +955,10 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     }
     };
 
-    if (payload.installer) {
+    if (payload.installer || packed) {
       // The app is only there once the installer ran: its facts and icon are read from the installed app, before removal.
       if (o.install && res.failures.length === 0)
-        installTest(r, payload, res, (target) => {
+        installTest(r, payload, res, packed, (target) => {
           looked = { app: target };
           facts();
         });
@@ -927,7 +967,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     } else {
       facts();
       if (o.install) {
-        if (res.failures.length === 0) installTest(r, payload, res);
+        if (res.failures.length === 0) installTest(r, payload, res, false);
         else res.install = "skipped";
       }
     }
