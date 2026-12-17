@@ -1,21 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no Homebrew cask found: homepage and uninstall need a person
-#   - version_from: the download URL contains the version (5.14.1), so it is not a latest link; find the vendor's feed
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: clevershare
 name: Clevershare
 vendor: Guangzhou Shirui Electronics Co., Ltd.
 bundle_id: com.cvte.clevershare.mac
 team_id: P76M9BE8DQ
-homepage: https://www.clevertouch.com/
-description: REVIEW
-category: REVIEW
+homepage: https://www.clevertouch.com/uk/clevershare2g
+description: Sender app that shares a Mac's screen to Clevertouch interactive displays in classrooms and meeting rooms.
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://saharaplc.s3.eu-west-2.amazonaws.com/Clevershare+*/Clevershare_Mac.*.dmg
+  version_from:
+    type: page
+    url: https://www.clevertouch.com/uk/clevershare2g
   blocking:
     - com.cvte.clevershare.mac
   app: Clevershare.app
@@ -30,4 +26,5 @@ uninstall:
     - ~/Library/Preferences/com.cvte.clevershare.mac.plist
     - ~/Library/Saved Application State/com.cvte.clevershare.mac.savedState
 aliases: []
-sources: {}
+sources:
+  installomator: clevershare2
