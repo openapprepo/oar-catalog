@@ -1,0 +1,75 @@
+# Draft from an app request: the download, Installomator label citrixworkspace and Homebrew cask citrix-workspace. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (26.11.0), so it is not a latest link; find the vendor's feed
+id: citrix-workspace
+name: Citrix Workspace
+vendor: Citrix Systems, Inc.
+bundle_id: com.citrix.receiver.nomas
+team_id: S272Y5R93J
+homepage: https://docs.citrix.com/en-us/citrix-workspace
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - Citrix.ServiceRecords
+    - com.citrix.CitrixReceiverLauncher
+    - com.citrix.receiver.nomas
+    - com.citrix.ReceiverHelper
+  self_updates: true
+uninstall:
+  quit:
+    - Citrix.ServiceRecords
+    - com.citrix.CitrixReceiverLauncher
+    - com.citrix.receiver.nomas
+    - com.citrix.ReceiverHelper
+  remove:
+    - /Applications/Citrix Workspace.app
+    - /Library/Citrix Workspace
+  launchd:
+    - com.citrix.AuthManager_Mac
+    - com.citrix.CitrixEpaAgent
+    - com.citrix.ctxusbd
+    - com.citrix.CtxWorkspaceHelperDaemon
+    - com.citrix.ctxworkspaceupdater
+    - com.citrix.devicetrust.launchagent
+    - com.citrix.PluginBroker
+    - com.citrix.ReceiverHelper
+    - com.citrix.ReceiverUninstallHelper
+    - com.citrix.ReceiverUpdaterHelper
+    - com.citrix.safariadapter
+    - com.citrix.ServiceRecords
+    - com.citrix.UninstallMonitor
+  pkgutil:
+    - com.citrix.common
+    - com.citrix.devicetrust.client
+    - com.citrix.devicetrust.client.ica
+    - com.citrix.enterprisebrowserinstaller
+    - com.citrix.ICAClient
+    - com.citrix.ICAClientcwa
+    - com.citrix.ICAClienthdx
+    - com.citrix.receiver.bcr
+  remove_user_data:
+    - ~/Library/Application Scripts/com.citrix.receiver.nomas.QuickAccessExtension
+    - ~/Library/Application Support/Citrix Receiver
+    - ~/Library/Application Support/Citrix Workspace
+    - ~/Library/Application Support/Citrix
+    - ~/Library/Application Support/com.citrix.CitrixReceiverLauncher
+    - ~/Library/Application Support/com.citrix.HdxRtcEngine
+    - ~/Library/Application Support/com.citrix.ReceiverUpdater
+    - ~/Library/Containers/com.citrix.receiver.nomas.QuickAccessExtension
+    - ~/Library/HTTPStorages/com.citrix.CitrixReceiverLauncher
+    - ~/Library/Logs/Citrix Workspace
+    - ~/Library/Preferences/com.citrix.AuthManager.plist
+    - ~/Library/Preferences/com.citrix.CitrixReceiverLauncher.plist
+    - ~/Library/Preferences/com.citrix.HdxRtcEngine.plist
+    - ~/Library/Saved Application State/com.citrix.receiver.nomas.savedState
+    - ~/Library/WebKit/com.citrix.receiver.nomas
+aliases: []
+sources:
+  installomator: citrixworkspace
+  homebrew: citrix-workspace
