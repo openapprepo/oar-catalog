@@ -16,6 +16,10 @@
 #
 # Every hour, and by hand with recipe ids to analyse those whatever their sources say. On a pull request that changes
 # this job, the chain runs for one small app as a self-test, without a pull request or a check state of its own.
+#
+# By hand with batch, every app whose facts changed goes into one pull request (branch mdm/_backfill) instead of one
+# each. With backfill, the apps read with an older detection than tools/mdm.ts DETECTOR are read again, 24 per run, into
+# that one pull request, and each run starts the next until none is left (or a run records no app as checked).
 name: mdm facts
 run-name: "${{ github.event_name == 'pull_request' && format('mdm facts self-test #{0}', github.event.pull_request.number) || 'mdm facts' }}"
 on:
@@ -27,6 +31,16 @@ on:
         description: "Recipe IDs separated by spaces to analyse again whatever their sources say, or empty for every app with a new version"
         required: false
         default: ""
+      batch:
+        description: "Put every app whose facts changed in one pull request (mdm/_backfill) instead of one each"
+        type: boolean
+        required: false
+        default: false
+      backfill:
+        description: "Read again every app read with an older detection, 24 per run, into that one pull request, until none is left (recipes is then ignored)"
+        type: boolean
+        required: false
+        default: false
   pull_request:
     paths:
       - "tools/mdm-refresh.ts"
@@ -62,6 +76,8 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
           IDS: ${{ inputs.recipes }}
+          BATCH: ${{ inputs.batch && 'true' || 'false' }}
+          BACKFILL: ${{ inputs.backfill && 'true' || 'false' }}
         run: |
           set -euo pipefail
           # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
@@ -77,9 +93,10 @@ jobs:
             rm -f "$err"
             return 1
           }
-          jq -n --arg ref "$BRANCH" --arg ids "$IDS" '{ref: $ref, inputs: {recipes: $ids}}' > "$RUNNER_TEMP/dispatch.json"
+          jq -n --arg ref "$BRANCH" --arg ids "$IDS" --arg batch "$BATCH" --arg backfill "$BACKFILL" \
+            '{ref: $ref, inputs: {recipes: $ids, batch: $batch, backfill: $backfill}}' > "$RUNNER_TEMP/dispatch.json"
           retry gh api "repos/$REPO/actions/workflows/mdm.yml/dispatches" --input "$RUNNER_TEMP/dispatch.json" > /dev/null
-          echo "Started mdm facts on $BRANCH as github-actions[bot]${IDS:+ for: $IDS}."
+          echo "Started mdm facts on $BRANCH as github-actions[bot]${IDS:+ for: $IDS} (batch: $BATCH, backfill: $BACKFILL)."
 
   plan:
     # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
@@ -95,6 +112,7 @@ jobs:
       actions: read
     outputs:
       groups: ${{ steps.plan.outputs.groups }}
+      more: ${{ steps.plan.outputs.more }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -134,10 +152,13 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           IDS: ${{ inputs.recipes }}
+          BACKFILL: ${{ inputs.backfill && 'true' || 'false' }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = "pull_request" ]; then
             node tools/mdm-refresh.ts plan --ids alttab --versions "$RUNNER_TEMP/versions.json" --out plan.json
+          elif [ "$BACKFILL" = "true" ]; then
+            node tools/mdm-refresh.ts plan --backfill --max 24 --state "$RUNNER_TEMP/mdm-checked.json" --out plan.json
           else
             max=()
             if [ -n "$IDS" ]; then max=(--max 24); fi
@@ -362,6 +383,8 @@ jobs:
       pull-requests: write
       # Start check.yml on the new branch and remove its pull_request runs GitHub holds for approval (tools/bot-pr.ts).
       actions: write
+    outputs:
+      progress: ${{ steps.write.outputs.progress }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -382,16 +405,20 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/facts
       - name: Pull requests for changed facts
+        id: write
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPO: ${{ github.repository }}
           BASE: ${{ github.event.repository.default_branch }}
+          BATCH: ${{ (inputs.batch || inputs.backfill) && 'true' || 'false' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/facts" "$RUNNER_TEMP/state"
+          batch=()
+          if [ "$BATCH" = "true" ]; then batch=(--batch); fi
           node tools/mdm-refresh.ts open-pr --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/facts" \
-            --state-out "$RUNNER_TEMP/state/mdm-checked.json" --repo "$REPO" --base "$BASE"
+            --state-out "$RUNNER_TEMP/state/mdm-checked.json" --repo "$REPO" --base "$BASE" "${batch[@]}"
       - name: Hand the check state to the next run
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -400,3 +427,35 @@ jobs:
           path: ${{ runner.temp }}/state/mdm-checked.json
           if-no-files-found: ignore
           retention-days: 30
+
+  # The backfill goes on by itself: when apps are left and this run recorded at least one as checked (so a run whose
+  # macOS jobs all found no runner does not start the next one for ever), the next run is started as
+  # github-actions[bot]. It waits in line behind the hourly runs (concurrency above).
+  next:
+    needs: [plan, open-pr]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.backfill && needs.open-pr.result == 'success'
+      && needs.plan.outputs.more != '0' && needs.plan.outputs.more != '' && needs.open-pr.outputs.progress != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next backfill run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          MORE: ${{ needs.plan.outputs.more }}
+        run: |
+          set -euo pipefail
+          jq -n --arg ref "$BRANCH" '{ref: $ref, inputs: {recipes: "", batch: "true", backfill: "true"}}' > "$RUNNER_TEMP/dispatch.json"
+          for try in 1 2 3 4; do
+            if gh api "repos/$REPO/actions/workflows/mdm.yml/dispatches" --input "$RUNNER_TEMP/dispatch.json" > /dev/null; then
+              echo "Started the next backfill run: $MORE apps left."
+              exit 0
+            fi
+            sleep $((try * 10))
+          done
+          echo "::error::The next backfill run could not be started; start mdm facts by hand with backfill."
+          exit 1

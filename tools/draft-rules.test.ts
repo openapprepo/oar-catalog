@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, hiddenPkgs, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -63,6 +63,14 @@ test("a package one folder down in a disk image, flat or bundle, never through a
   symlinkSync(join(mnt, "Adobe Acrobat/Acrobat Installer.pkg"), join(mnt, "Links/Linked.pkg"));
   assert.deepEqual(pkgsOneFolderDown(mnt), ["Adobe Acrobat/Acrobat Installer.pkg", "Jump/Old.pkg"]);
   assert.deepEqual(pkgsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("a package hidden at the top of a disk image, as a last resort (Jump Desktop Connect, #368)", () => {
+  const mnt = tree({ ".jdc.sparkle_guided.pkg": "", ".DS_Store": "", ".background/bg.png": "", "Visible.pkg.txt": "" });
+  mkdirSync(join(mnt, ".Old.pkg"));
+  symlinkSync("/tmp/x.pkg", join(mnt, ".Linked.pkg"));
+  assert.deepEqual(hiddenPkgs(mnt), [".Old.pkg", ".jdc.sparkle_guided.pkg"]);
+  assert.deepEqual(hiddenPkgs(join(mnt, "missing")), []);
 });
 
 test("install paths from a package's install-location: /Applications, at most two folders down", () => {
