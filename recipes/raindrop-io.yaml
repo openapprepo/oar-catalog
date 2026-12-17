@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label raindropio and Homebrew cask raindropio. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: raindrop-io
+name: Raindrop.io
+vendor: Rustem Mussabekov
+bundle_id: io.raindrop.macapp
+team_id: 7459JWM5TY
+homepage: https://raindrop.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: raindropio/desktop
+    asset: Raindrop-arm64.dmg
+  blocking:
+    - io.raindrop.macapp
+  self_updates: true
+  app: Raindrop.io.app
+uninstall:
+  quit:
+    - io.raindrop.macapp
+  remove:
+    - /Applications/Raindrop.io.app
+  remove_user_data:
+    - ~/Library/Application Support/Raindrop.io
+    - ~/Library/Caches/com.apple.Safari/Extensions/Raindrop.io.safariextension
+    - ~/Library/Cookies/io.raindrop.mac.binarycookies
+    - ~/Library/HTTPStorages/io.raindrop.macapp
+    - ~/Library/Preferences/io.raindrop.mac.helper.plist
+    - ~/Library/Preferences/io.raindrop.mac.plist
+    - ~/Library/Preferences/io.raindrop.macapp.plist
+    - ~/Library/Safari/Extensions/Raindrop.io.safariextz
+    - ~/Library/Saved Application State/io.raindrop.mac.savedState
+aliases: []
+sources:
+  installomator: raindropio
+  homebrew: raindropio
