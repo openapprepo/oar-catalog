@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask qt-creator. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (21.0.0), so it is not a latest link; find the vendor's feed
+id: qt-creator
+name: Qt Creator
+vendor: The Qt Company Oy
+bundle_id: org.qt-project.qtcreator
+team_id: A5GTH44LYL
+homepage: https://www.qt.io/developers/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.qt-project.qtcreator
+  app: Qt Creator.app
+uninstall:
+  quit:
+    - org.qt-project.qtcreator
+  remove:
+    - /Applications/Qt Creator.app
+  remove_user_data:
+    - ~/Library/Preferences/com.qtproject.QtCreator.plist
+    - ~/Library/Preferences/org.qt-project.qtcreator.plist
+    - ~/Library/Saved Application State/org.qt-project.qtcreator.savedState
+aliases: []
+sources:
+  homebrew: qt-creator
