@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label displaylinkmanager and Homebrew cask (none). Check before merging:
+#   - name: the request says DisplayLink USB Graphics Software, the app is called DisplayLink Manager
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the Sparkle feed https://www.synaptics.com/sites/default/files/displaylink_updates/macos_dlm_appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.displaylink.displaylinkloginscreenext, com.displaylink.displaylinkmanagerapp came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.displaylink.DisplayLinkUserAgent came from the install test; drop any that another app of the vendor shares
+id: displaylink-manager
+name: DisplayLink Manager
+vendor: DisplayLink Corp
+bundle_id: com.displaylink.DisplayLinkUserAgent
+team_id: 73YQY62QM3
+homepage: https://www.synaptics.com/products/displaylink-graphics
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://www.synaptics.com/sites/default/files/displaylink_updates/macos_dlm_appcast.xml
+  blocking:
+    - com.displaylink.DisplayLinkUserAgent
+uninstall:
+  quit:
+    - com.displaylink.DisplayLinkUserAgent
+  remove:
+    - /Applications/DisplayLink Manager.app
+  launchd:
+    - com.displaylink.DisplayLinkUserAgent
+  pkgutil:
+    - com.displaylink.displaylinkloginscreenext
+    - com.displaylink.displaylinkmanagerapp
+  remove_user_data:
+    - ~/Library/Containers/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/Caches/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/HTTPStorages/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/Preferences/com.displaylink.DisplayLinkUserAgent.plist
+    - ~/Library/Saved Application State/com.displaylink.DisplayLinkUserAgent.savedState
+aliases: []
+sources:
+  installomator: displaylinkmanager
