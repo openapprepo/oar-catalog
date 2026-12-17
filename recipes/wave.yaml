@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wave. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (0.14.5), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: wave
+name: Wave
+vendor: Command Line Inc
+bundle_id: dev.commandline.waveterm
+team_id: M4LA8V687Y
+homepage: https://www.waveterm.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - dev.commandline.waveterm
+  self_updates: true
+  app: Wave.app
+uninstall:
+  quit:
+    - dev.commandline.waveterm
+  remove:
+    - /Applications/Wave.app
+  remove_user_data:
+    - ~/Library/Caches/dev.commandline.waveterm
+    - ~/Library/HTTPStorages/dev.commandline.waveterm
+    - ~/Library/Preferences/dev.commandline.waveterm.plist
+    - ~/Library/Saved Application State/dev.commandline.waveterm.savedState
+aliases: []
+sources:
+  homebrew: wave
