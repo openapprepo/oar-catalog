@@ -43,6 +43,11 @@ test("download hosts are compared by site", () => {
   assert.equal(siteOf("dl.google.com"), "google.com");
   assert.equal(siteOf("www.Google.com"), "google.com");
   assert.notEqual(siteOf("google.com.evil.example"), "google.com");
+  assert.equal(siteOf("visualvm.github.io"), "visualvm.github.io");
+  assert.notEqual(siteOf("visualvm.github.io"), siteOf("forel-app.github.io"));
+  assert.equal(siteOf("www.example.co.uk"), "example.co.uk");
+  assert.equal(siteOf("bucket.s3.amazonaws.com"), "bucket.s3.amazonaws.com");
+  assert.equal(siteOf("github.io"), "github.io");
 });
 
 test("uninstall paths are recognised as the app's own", () => {
