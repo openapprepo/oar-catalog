@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask swiftbar. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: swiftbar
+name: SwiftBar
+vendor: Ameba Labs, LLC
+bundle_id: com.ameba.SwiftBar
+team_id: X93LWC49WV
+homepage: https://swiftbar.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: swiftbar/SwiftBar
+    asset: SwiftBar.v*.b597.zip
+  blocking:
+    - com.ameba.SwiftBar
+  self_updates: true
+  app: SwiftBar.app
+uninstall:
+  quit:
+    - com.ameba.SwiftBar
+  remove:
+    - /Applications/SwiftBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ameba.SwiftBar-LaunchAtLoginHelper
+    - ~/Library/Caches/com.ameba.SwiftBar
+    - ~/Library/Containers/com.ameba.SwiftBar-LaunchAtLoginHelper
+    - ~/Library/Preferences/com.ameba.SwiftBar.plist
+aliases: []
+sources:
+  homebrew: swiftbar
