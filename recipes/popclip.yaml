@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask popclip. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://softwareupdate.pilotmoon.com/update/popclip/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
 id: popclip
 name: PopClip
 vendor: Nicholas Moore
 bundle_id: com.pilotmoon.popclip
 team_id: 6W6K75YWQ9
 homepage: https://www.popclip.app/
-description: REVIEW
-category: REVIEW
+description: "Shows a menu of actions such as copy, search and translate when you select text in any app."
+category: productivity
 install:
   format: zip
   version_from:
