@@ -1,0 +1,53 @@
+{
+  "id": "grammarly-installer",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.219.1",
+    "at": "2026-12-17T15:09:02Z",
+    "source_sha256": "71bb69c7475934f7dae0db7e569f7338ee008005eeab35242d0737c7b3c9bc05",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.grammarly.ProjectLlama",
+    "team_id": "W8F64X92K3",
+    "designated_requirement": "anchor apple generic and identifier \"com.grammarly.ProjectLlama\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W8F64X92K3)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/GRLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.grammarly.ProjectLlama.LoginHelper",
+      "team_id": "W8F64X92K3",
+      "designated_requirement": "anchor apple generic and identifier \"com.grammarly.ProjectLlama.LoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W8F64X92K3)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.grammarly.ProjectLlama.LoginHelper",
+      "bundle_id": "com.grammarly.ProjectLlama.LoginHelper",
+      "program": "Contents/Library/LoginItems/GRLoginHelper.app",
+      "team_id": "W8F64X92K3"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.grammarly.ProjectLlama.Shepherd"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.grammarly.ProjectLlama.Uninstaller"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
