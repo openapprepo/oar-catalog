@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label launchbar and Homebrew cask launchbar. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (6.24), so it is not a latest link; find the vendor's feed
+id: launchbar
+name: LaunchBar
+vendor: Objective Development Software GmbH
+bundle_id: at.obdev.LaunchBar
+team_id: MLZF7K7B5R
+homepage: https://www.obdev.at/products/launchbar/index.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - at.obdev.LaunchBar
+  self_updates: true
+  app: LaunchBar.app
+uninstall:
+  quit:
+    - at.obdev.LaunchBar
+  remove:
+    - /Applications/LaunchBar.app
+  remove_user_data:
+    - ~/Library/Application Support/LaunchBar
+    - ~/Library/Caches/at.obdev.LaunchBar
+    - ~/Library/Preferences/at.obdev.LaunchBar.plist
+    - ~/Library/Saved Application State/at.obdev.LaunchBar.savedState
+aliases: []
+sources:
+  installomator: launchbar
+  homebrew: launchbar
