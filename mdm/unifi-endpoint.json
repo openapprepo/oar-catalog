@@ -1,0 +1,65 @@
+{
+  "id": "unifi-endpoint",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.4.1",
+    "at": "2026-12-17T05:59:08Z",
+    "source_sha256": "ae20185f70fb88f7a48786808905f41ae20dcf413c15e38dab5c7224da0c6bc8",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.ui.uid.standard-desktop",
+    "team_id": "4P645293E8",
+    "designated_requirement": "identifier \"com.ui.uid.standard-desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/PrivilegedHelperTools/com.ui.uid.standard-desktop.privilegedtool",
+      "identifier_type": "path",
+      "identifier": "com.ui.uid.standard-desktop.privilegedtool",
+      "team_id": "4P645293E8",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.standard-desktop.privilegedtool\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/UniFi Drive.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ui.uid.drive-desktop",
+      "team_id": "4P645293E8",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.drive-desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Location"
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.ui.uid.standard-desktop.network-extension",
+      "team_id": "4P645293E8",
+      "types": [
+        "network"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ui.uid.drive-desktop",
+      "bundle_id": "com.ui.uid.drive-desktop",
+      "program": "Contents/Library/LoginItems/UniFi Drive.app",
+      "team_id": "4P645293E8"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.ui.uid.standard-desktop.privilegedtool",
+      "program": "/Library/PrivilegedHelperTools/com.ui.uid.standard-desktop.privilegedtool",
+      "team_id": "4P645293E8"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

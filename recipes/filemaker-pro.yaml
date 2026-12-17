@@ -1,0 +1,36 @@
+id: filemaker-pro
+name: FileMaker Pro
+vendor: Claris International Inc.
+bundle_id: com.filemaker.client.pro12
+team_id: J6K4T76U7W
+homepage: https://www.claris.com/filemaker/
+description: "Claris's low-code platform for building custom database apps with layouts, scripts and reports, shared on Mac, iPad, Windows and the web."
+category: productivity
+install:
+  format: dmg
+  download: https://downloads.claris.com/esd/fmp_*.dmg
+  version_from:
+    type: page
+    url: "https://www.filemaker.com/redirects/ss.txt"
+    version: "fmp_*.dmg"
+  blocking:
+    - com.filemaker.client.pro12
+  self_updates: true
+  app: FileMaker Pro.app
+uninstall:
+  quit:
+    - com.filemaker.client.pro12
+  remove:
+    - /Applications/FileMaker Pro.app
+  remove_user_data:
+    - ~/Library/Application Support/FileMaker
+    - ~/Library/Caches/com.filemaker.client.pro12
+    - ~/Library/Caches/FileMaker
+    - ~/Library/HTTPStorages/com.filemaker.client.pro12
+    - ~/Library/Preferences/com.filemaker.client.pro12.plist
+    - ~/Library/Saved Application State/com.filemaker.client.pro12.savedState
+    - ~/Library/WebKit/com.filemaker.client.pro12
+aliases: []
+sources:
+  installomator: filemakerpro
+  homebrew: filemaker-pro

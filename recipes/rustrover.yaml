@@ -1,0 +1,33 @@
+id: rustrover
+name: RustRover
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.rustrover
+team_id: 2ZEFAR8TH3
+homepage: https://www.jetbrains.com/rust/
+description: "JetBrains IDE for the Rust programming language."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: "https://data.services.jetbrains.com/products/releases?code=RR&latest=true&type=release"
+    version: "RR[0].version"
+    download: "RR[0].downloads.macM1.link"
+  blocking:
+    - com.jetbrains.rustrover
+  self_updates: true
+  app: RustRover.app
+uninstall:
+  quit:
+    - com.jetbrains.rustrover
+  remove:
+    - /Applications/RustRover.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/RustRover2026.3
+    - ~/Library/Caches/JetBrains/RustRover2026.3
+    - ~/Library/Logs/JetBrains/RustRover2026.3
+    - ~/Library/Preferences/com.jetbrains.rustrover.plist
+    - ~/Library/Saved Application State/com.jetbrains.rustrover.savedState
+aliases: []
+sources:
+  homebrew: rustrover

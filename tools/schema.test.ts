@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import { ANALYSED_KEYS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
-import { CATEGORIES, checkRecipe, FORMATS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
+import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
@@ -63,6 +63,7 @@ const everyVersionFrom = (): Recipe[] => {
     of("h-page", { download: "https://cdn.x.example/releases/*/X-*.dmg", version_from: { type: "page", url: "https://x.example/download", version: "X-*.dmg" } }),
     { ...full(), id: "i-pkg", install: { format: "pkg", download: "https://x.example/x.pkg", version_from: { type: "redirect" } } },
     of("j-pkg-in-dmg", { app: undefined, pkg: "Install X.pkg", download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
+    of("k-installer", { app: undefined, installer: { app: "Install X.app", kind: "installbuilder" }, download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
   ].map((r) => JSON.parse(JSON.stringify(r)) as Recipe);
 };
 
@@ -99,6 +100,8 @@ test("the recipe schema names exactly the fields and fixed values of the recipe 
   for (const part of ["updates", "install", "uninstall", "sources"] as const) assert.deepEqual(fields(recipe.properties[part]), sorted(RECIPE_FIELDS[part]), part);
   assert.deepEqual(recipe.properties.category.enum, [...CATEGORIES]);
   assert.deepEqual(recipe.properties.install.properties.format.enum, [...FORMATS]);
+  assert.deepEqual(recipe.properties.install.properties.installer.properties.kind.enum, Object.keys(INSTALLER_KINDS));
+  assert.deepEqual(fields(recipe.properties.install.properties.installer), sorted(RECIPE_FIELDS.installer));
   const shapes = def(recipesSchema, "versionFrom").oneOf as Obj[];
   assert.deepEqual(sorted(shapes.map((s) => s.const ?? s.properties.type.const)), sorted(VERSION_FROM_TYPES));
   for (const s of shapes.filter((x) => x.properties)) assert.deepEqual(fields(s), sorted(RECIPE_FIELDS.version_from[s.properties.type.const as keyof typeof RECIPE_FIELDS.version_from]), s.properties.type.const);

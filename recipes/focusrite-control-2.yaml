@@ -1,0 +1,35 @@
+id: focusrite-control-2
+name: Focusrite Control 2
+vendor: Focusrite Audio Engineering Ltd.
+bundle_id: com.focusrite.control
+team_id: 7VYBQV3T2Q
+homepage: https://focusrite.com/software/focusrite-control-2
+description: "Focusrite's app for setting up and controlling Scarlett, Clarett and other Focusrite audio interfaces."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://releases.focusrite.com/com.focusrite.focusrite-control/release/focusrite-control.release.mac.xml"
+  blocking:
+    - com.focusrite.control
+  self_updates: true
+  app: Focusrite Control 2.app
+uninstall:
+  quit:
+    - com.focusrite.control
+  remove:
+    - /Applications/Focusrite Control 2.app
+  launchd:
+    - com.focusrite.ControlServer
+  remove_user_data:
+    - ~/Library/Application Support/Focusrite
+    - ~/Library/Caches/com.focusrite.control
+    - ~/Library/HTTPStorages/com.focusrite.control
+    - ~/Library/Logs/Focusrite Control 2
+    - ~/Library/Preferences/com.focusrite.control.plist
+    - ~/Library/Saved Application State/com.focusrite.control.savedState
+aliases: []
+sources:
+  installomator: focusritecontrol2
+  homebrew: focusrite-control-2

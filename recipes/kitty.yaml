@@ -1,0 +1,30 @@
+id: kitty
+name: kitty
+vendor: Kovid Goyal
+bundle_id: net.kovidgoyal.kitty
+team_id: NTY7FVCEKP
+homepage: https://github.com/kovidgoyal/kitty
+description: "GPU-accelerated terminal emulator with tabs, split windows and a remote control interface, configured through a text file."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kovidgoyal/kitty
+    asset: kitty-*.dmg
+  blocking:
+    - net.kovidgoyal.kitty
+  app: kitty.app
+uninstall:
+  quit:
+    - net.kovidgoyal.kitty
+  remove:
+    - /Applications/kitty.app
+  remove_user_data:
+    - ~/Library/Caches/kitty
+    - ~/Library/Preferences/kitty
+    - ~/Library/Preferences/net.kovidgoyal.kitty.plist
+    - ~/Library/Saved Application State/net.kovidgoyal.kitty.savedState
+aliases: []
+sources:
+  homebrew: kitty

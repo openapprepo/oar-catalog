@@ -1,0 +1,51 @@
+{
+  "id": "camo-studio",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.9.2",
+    "at": "2026-12-17T05:40:47Z",
+    "source_sha256": "61bd08793b20093b50902aabcbc1070c8fd5c48bce33ce28c8156f8ce1981a69",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.reincubate.macos.cam",
+    "team_id": "Q248YREB53",
+    "designated_requirement": "anchor apple generic and identifier \"com.reincubate.macos.cam\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q248YREB53)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Resources/StudioLaunchAgent",
+      "identifier_type": "path",
+      "identifier": "StudioLaunchAgent",
+      "team_id": "Q248YREB53",
+      "designated_requirement": "anchor apple generic and identifier StudioLaunchAgent and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q248YREB53)"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.reincubate.macos.cam.avextension",
+      "team_id": "Q248YREB53",
+      "types": [
+        "other"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.reincubate.macos.cam.LaunchAgent",
+      "bundle_id": "com.reincubate.macos.cam",
+      "program": "Contents/Resources/StudioLaunchAgent",
+      "team_id": "Q248YREB53"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

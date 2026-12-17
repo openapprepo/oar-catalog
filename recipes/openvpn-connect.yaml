@@ -1,0 +1,43 @@
+id: openvpn-connect
+name: OpenVPN Connect
+vendor: OpenVPN Inc.
+bundle_id: org.openvpn.client.app
+team_id: ACV7L3WCD8
+homepage: https://openvpn.net/client/
+description: "OpenVPN's official VPN client for connecting to OpenVPN servers, OpenVPN Access Server and CloudConnexa."
+category: security
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://openvpn.net/downloads/openvpn-connect-v3-macos-arm64.pkg
+  version_from:
+    type: redirect
+  blocking:
+    - org.openvpn.client.app
+uninstall:
+  quit:
+    - org.openvpn.client.app
+  remove:
+    - /Applications/OpenVPN Connect/OpenVPN Connect.app
+    - /Applications/OpenVPN Connect
+  launchd:
+    - org.openvpn.client
+    - org.openvpn.client.app.ovpnuseragent
+    - org.openvpn.helper
+  pkgutil:
+    - org.openvpn.client.pkg
+    - org.openvpn.client_framework.pkg
+    - org.openvpn.client_launch.pkg
+    - org.openvpn.client_uninstall.pkg
+    - org.openvpn.helper_framework.pkg
+    - org.openvpn.helper_launch.pkg
+  remove_user_data:
+    - ~/Library/Application Support/OpenVPN Connect
+    - ~/Library/Logs/OpenVPN Connect
+    - ~/Library/Preferences/org.openvpn.client.app.helper.plist
+    - ~/Library/Preferences/org.openvpn.client.app.plist
+    - ~/Library/Saved Application State/org.openvpn.client.app.savedState
+aliases: []
+sources:
+  installomator: openvpnconnectv3
+  homebrew: openvpn-connect

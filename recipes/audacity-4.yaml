@@ -1,0 +1,32 @@
+id: audacity-4
+name: Audacity 4
+vendor: MuseScore
+bundle_id: org.audacityteam.audacity4
+team_id: 6EPAF2X3PR
+homepage: https://www.audacityteam.org/
+description: "Open-source audio editor and recorder for cutting, mixing and cleaning up recordings."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: audacity/audacity
+    asset: "audacity-macOS-*-arm64.dmg"
+    tag_prefix: Audacity-
+  blocking:
+    - org.audacityteam.audacity4
+  app: Audacity 4.app
+uninstall:
+  quit:
+    - org.audacityteam.audacity4
+  remove:
+    - /Applications/Audacity 4.app
+  remove_user_data:
+    - ~/Library/Application Support/audacity
+    - ~/Library/Caches/Audacity
+    - ~/Library/Preferences/org.audacityteam.Audacity4.plist
+    - ~/Library/Preferences/org.audacityteam.audacity.plist
+    - ~/Library/Saved Application State/org.audacityteam.audacity.savedState
+aliases: []
+sources:
+  homebrew: audacity

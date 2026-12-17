@@ -1,0 +1,32 @@
+id: amethyst
+name: Amethyst
+vendor: Ian Ynda-Hummel
+bundle_id: com.amethyst.Amethyst
+team_id: 82P2XLB4UH
+homepage: https://ianyh.com/amethyst/
+description: "Tiling window manager that arranges windows automatically in layouts you switch with the keyboard."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ianyh/Amethyst
+    asset: Amethyst.zip
+  blocking:
+    - com.amethyst.Amethyst
+  self_updates: true
+  app: Amethyst.app
+uninstall:
+  quit:
+    - com.amethyst.Amethyst
+  remove:
+    - /Applications/Amethyst.app
+  remove_user_data:
+    - ~/Library/Application Support/Amethyst
+    - ~/Library/Caches/com.amethyst.Amethyst
+    - ~/Library/Cookies/com.amethyst.Amethyst.binarycookies
+    - ~/Library/HTTPStorages/com.amethyst.Amethyst
+    - ~/Library/Preferences/com.amethyst.Amethyst.plist
+aliases: []
+sources:
+  homebrew: amethyst

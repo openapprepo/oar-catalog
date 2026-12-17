@@ -1,0 +1,29 @@
+id: react-native-debugger
+name: React Native Debugger
+vendor: FUGOOD CORP.
+bundle_id: com.electron.react-native-debugger
+team_id: Q5AB6DLD5L
+homepage: https://github.com/jhen0409/react-native-debugger
+description: "Debugger for React Native apps that combines React DevTools, Redux DevTools and the Chrome debugger."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: jhen0409/react-native-debugger
+    asset: rn-debugger-macos-universal.zip
+  blocking:
+    - com.electron.react-native-debugger
+  self_updates: true
+  app: React Native Debugger.app
+uninstall:
+  quit:
+    - com.electron.react-native-debugger
+  remove:
+    - /Applications/React Native Debugger.app
+  remove_user_data:
+    - ~/Library/Preferences/com.electron.react-native-debugger.plist
+    - ~/Library/Saved Application State/com.electron.react-native-debugger.savedState
+aliases: []
+sources:
+  homebrew: react-native-debugger

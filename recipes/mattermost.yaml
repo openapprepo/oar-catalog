@@ -1,0 +1,32 @@
+id: mattermost
+name: Mattermost
+vendor: Mattermost, Inc.
+bundle_id: Mattermost.Desktop
+team_id: UQ8HT4Q2XM
+homepage: https://mattermost.com/
+description: "Desktop app for Mattermost, the open-source team chat platform that organisations can host themselves."
+category: communication
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: mattermost/desktop
+    asset: "mattermost-desktop-*-mac-arm64.zip"
+  blocking:
+    - Mattermost.Desktop
+  app: Mattermost.app
+uninstall:
+  quit:
+    - Mattermost.Desktop
+  remove:
+    - /Applications/Mattermost.app
+  remove_user_data:
+    - ~/Library/Application Support/Mattermost
+    - ~/Library/Containers/Mattermost.Desktop
+    - ~/Library/Logs/Mattermost
+    - ~/Library/Preferences/Mattermost.Desktop.plist
+    - ~/Library/Saved Application State/Mattermost.Desktop.savedState
+aliases: []
+sources:
+  installomator: mattermost
+  homebrew: mattermost
