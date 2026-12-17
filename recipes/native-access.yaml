@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label nativeaccess and Homebrew cask native-access. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: native-access
+name: Native Access
+vendor: Native Instruments GmbH
+bundle_id: com.native-instruments.nativeaccess2
+team_id: 83K5EG6Z9V
+homepage: https://www.native-instruments.com/en/specials/native-access-2/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.native-instruments.Native Access
+  self_updates: true
+  app: Native Access.app
+  download: https://na-update.native-instruments.com/arm64/Native-Access-arm64-mac-latest.zip
+uninstall:
+  quit:
+    - com.native-instruments.Native Access
+  remove:
+    - /Applications/Native Access.app
+    - /Library/Application Support/Native Instruments
+    - /Library/Preferences/com.native-instruments.NTKDaemon.plist
+    - /Library/PrivilegedHelperTools/com.native-instruments.NativeAccess.Helper2
+  launchd:
+    - com.native-instruments.NativeAccess.Helper2
+  remove_user_data:
+    - ~/Library/Application Support/Native Access
+    - ~/Library/Application Support/Native Instruments
+    - ~/Library/Saved Application State/com.native-instruments.nativeaccess2.savedState
+aliases: []
+sources:
+  installomator: nativeaccess
+  homebrew: native-access
