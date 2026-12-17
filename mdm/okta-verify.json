@@ -1,0 +1,44 @@
+{
+  "id": "okta-verify",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.75.2",
+    "at": "2026-12-17T15:51:00Z",
+    "source_sha256": "4ad017f9d85d6a498f70ee19aee5bd2ffcc61168886e1af0574470500d13d7e2",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.okta.mobile",
+    "team_id": "B7F62B65BN",
+    "designated_requirement": "anchor apple generic and identifier \"com.okta.mobile\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7F62B65BN)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.okta.authentication.service",
+      "program": "/Applications/Okta Verify.app/Contents/XPCServices/OktaAuthenticationService.xpc/Contents/MacOS/OktaAuthenticationService"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.okta.autoupdate.daemon",
+      "program": "/Applications/Okta Verify.app/Contents/Helpers/AutoUpdateDaemon",
+      "team_id": "B7F62B65BN"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.okta.deviceaccess.servicedaemon"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
