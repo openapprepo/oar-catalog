@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask realvnc-connect-viewer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (8.6.2), so it is not a latest link; find the vendor's feed
+id: realvnc-connect-viewer
+name: RealVNC Connect Viewer
+vendor: RealVNC Limited
+bundle_id: com.realvnc.rvncconnect
+team_id: ZNCQ8JEH7X
+homepage: https://www.realvnc.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.realvnc.rvncconnect
+uninstall:
+  quit:
+    - com.realvnc.rvncconnect
+  remove:
+    - /Applications/RealVNC Connect Viewer.app
+  pkgutil:
+    - com.realvnc.rvncconnect.viewer.1
+  remove_user_data:
+    - ~/Library/Application Support/rvnc
+    - ~/Library/Logs/vnc
+    - ~/Library/Preferences/com.realvnc.rvncconnect.plist
+    - ~/Library/Preferences/com.realvnc.vncviewer.plist
+    - ~/Library/Saved Application State/com.realvnc.vncviewer.savedState
+aliases: []
+sources:
+  homebrew: realvnc-connect-viewer
