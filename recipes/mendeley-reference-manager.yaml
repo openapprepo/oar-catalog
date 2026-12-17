@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label mendeleyreferencemanager and Homebrew cask mendeley-reference-manager. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (2.154.0), so it is not a latest link; find the vendor's feed
 id: mendeley-reference-manager
 name: Mendeley Reference Manager
 vendor: Elsevier Inc.
 bundle_id: com.elsevier.mendeley
 team_id: 45K89Y5X9B
 homepage: https://www.mendeley.com/download-reference-manager/macOS/
-description: REVIEW
-category: REVIEW
+description: "Reference manager for organising research papers, annotating PDFs and citing sources in documents."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://static.mendeley.com/bin/desktop/mendeley-reference-manager-*-universal.dmg
+  version_from:
+    type: page
+    url: "https://www.mendeley.com/download-reference-manager/macOS"
   blocking:
     - com.elsevier.mendeley
   app: Mendeley Reference Manager.app
