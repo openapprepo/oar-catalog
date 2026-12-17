@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask syncthing-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://upgrades.syncthing.net/syncthing-macos/appcast.xml); consider it if the current source is unreliable
+id: syncthing
+name: Syncthing
+vendor: Kastelo AB
+bundle_id: com.github.xor-gate.syncthing-macosx
+team_id: LQE5SYM783
+homepage: https://syncthing.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: syncthing/syncthing-macos
+    asset: Syncthing-*.dmg
+  blocking:
+    - com.github.xor-gate.syncthing-macosx
+  self_updates: true
+  app: Syncthing.app
+uninstall:
+  quit:
+    - com.github.xor-gate.syncthing-macosx
+  remove:
+    - /Applications/Syncthing.app
+  remove_user_data:
+    - ~/Library/Caches/com.github.xor-gate.syncthing-macosx
+    - ~/Library/Cookies/com.github.xor-gate.syncthing-macosx.binarycookies
+    - ~/Library/HTTPStorages/com.github.xor-gate.syncthing-macosx
+    - ~/Library/Preferences/com.github.xor-gate.syncthing-macosx.plist
+aliases: []
+sources:
+  homebrew: syncthing-app
