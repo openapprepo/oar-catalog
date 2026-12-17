@@ -1,0 +1,30 @@
+id: output-hub
+name: Output Hub
+vendor: Output Inc
+bundle_id: com.output.hub
+team_id: M4BQRFQ23V
+homepage: https://output.com/hub
+description: "Output's app for installing, activating and updating Output plug-ins and instruments such as Arcade, Portal and Movement."
+category: media
+version_key: CFBundleVersion
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://release-builds.outputaudio.com/output-hub/latest-mac.yml"
+  blocking:
+    - com.output.hub
+  app: Output Hub.app
+uninstall:
+  quit:
+    - com.output.hub
+  remove:
+    - /Applications/Output Hub.app
+  remove_user_data:
+    - ~/Library/Caches/com.output.hub
+    - ~/Library/HTTPStorages/com.output.hub
+    - ~/Library/Preferences/com.output.hub.plist
+    - ~/Library/Saved Application State/com.output.hub.savedState
+aliases: []
+sources:
+  installomator: outputhub
