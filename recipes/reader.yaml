@@ -1,22 +1,18 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask reader. Check before merging:
-#   - name: the request says Readwise Reader, the app is called Reader
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
 id: reader
 name: Reader
 vendor: Readwise, Inc
 bundle_id: io.readwise.read
 team_id: QV36BMA4LN
 homepage: https://readwise.io/read/
-description: REVIEW
-category: REVIEW
+description: "Readwise Reader, a read-it-later app for articles, PDFs, e-books and newsletters with highlighting."
+category: productivity
 install:
   format: dmg
   version_from:
     type: github
     repo: readwiseio/reader-desktop-releases
-    asset: Reader_0.1.3789_universal.dmg
+    asset: "Reader_*_universal.dmg"
+    tag_prefix: reader-desktop-
   blocking:
     - io.readwise.read
   self_updates: true
