@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label focusritecontrol2 and Homebrew cask focusrite-control-2. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.1250.0.0), so it is not a latest link; find the vendor's feed
+id: focusrite-control-2
+name: Focusrite Control 2
+vendor: Focusrite Audio Engineering Ltd.
+bundle_id: com.focusrite.control
+team_id: 7VYBQV3T2Q
+homepage: https://focusrite.com/software/focusrite-control-2
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.focusrite.control
+  self_updates: true
+  app: Focusrite Control 2.app
+uninstall:
+  quit:
+    - com.focusrite.control
+  remove:
+    - /Applications/Focusrite Control 2.app
+  launchd:
+    - com.focusrite.ControlServer
+  remove_user_data:
+    - ~/Library/Application Support/Focusrite
+    - ~/Library/Caches/com.focusrite.control
+    - ~/Library/Caches/com.juce.locks
+    - ~/Library/HTTPStorages/com.focusrite.control
+    - ~/Library/Logs/Focusrite Control 2
+    - ~/Library/Preferences/com.focusrite.control.plist
+    - ~/Library/Saved Application State/com.focusrite.control.savedState
+aliases: []
+sources:
+  installomator: focusritecontrol2
+  homebrew: focusrite-control-2
