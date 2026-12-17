@@ -58,13 +58,23 @@
         },
         "install": {
           "type": "object",
-          "description": "Where the app comes from and how it is installed. Rules a schema does not express: format pkg takes neither app nor pkg; format zip needs app; format dmg needs exactly one of app and pkg; and whether download is required, refused or a link pattern depends on version_from (see download).",
+          "description": "Where the app comes from and how it is installed. Rules a schema does not express: format pkg takes neither app, pkg nor installer; format zip needs app or installer; format dmg needs exactly one of app, pkg and installer; with installer, uninstall.remove must name the installed app; and whether download is required, refused or a link pattern depends on version_from (see download).",
           "additionalProperties": false,
           "required": ["format", "version_from"],
           "properties": {
             "format": { "enum": ["dmg", "pkg", "zip"], "description": "What the download is: a disk image, an installer package (installed whole by macOS's installer) or a zip archive." },
             "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "For dmg and zip: the app to copy out, as a path relative to the root of the image or archive, without \"..\" or wildcards. Without a folder (Google Chrome.app) it goes to /Applications/<App>.app; with exactly one folder (KiCad/KiCad.app) into that folder of /Applications." },
             "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app." },
+            "installer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["app", "kind"],
+              "description": "For dmg and zip, instead of app or pkg: the vendor's installer app, which a reader runs without questions. Before it runs, the installer must carry the recipe's Team ID and be notarised; after it ran, the app that uninstall.remove names (the first /Applications/<App>.app or /Applications/<folder>/<App>.app) is checked like any installed app. A reader that does not know a kind leaves the recipe out.",
+              "properties": {
+                "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "The installer app, as a path relative to the root of the image or archive, without \"..\" or wildcards." },
+                "kind": { "enum": ["installbuilder", "logitech-options", "autodesk-fusion", "expressvpn"], "description": "Which kind of installer: it fixes the program inside the installer app and its arguments, the same on every reader (INSTALLER_KINDS in tools/recipe.ts and the README). A recipe never holds a program or an argument." }
+              }
+            },
             "download": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "With version_from redirect, extract, and json without a download path: required, a fixed https URL that always serves the latest version. With sparkle: optional (without it the appcast gives the download). With github, electron, and json with a download path: not allowed, the feed gives the download. With page: required, and a link pattern, not a link: an https URL with one to eight \"*\" in its path, where each \"*\" stands for 1 to 100 letters, digits, \".\", \"_\", \"+\" or \"-\" inside one path segment; the real link is in versions.json and must fit this pattern." },
             "version_from": { "$ref": "#/$defs/versionFrom" },
             "blocking": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/bundleId" }, "description": "Bundle IDs of apps that must not be running during an install or update: ask the user to quit these first." },
