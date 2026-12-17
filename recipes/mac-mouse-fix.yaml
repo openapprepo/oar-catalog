@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask mac-mouse-fix. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://raw.githubusercontent.com/noah-nuebling/mac-mouse-fix/update-feed/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: mac-mouse-fix
+name: Mac Mouse Fix
+vendor: Noah Nuebling
+bundle_id: com.nuebling.mac-mouse-fix
+team_id: LM5Z78756B
+homepage: https://macmousefix.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: noah-nuebling/mac-mouse-fix
+    asset: MacMouseFixApp.zip
+  blocking:
+    - com.nuebling.mac-mouse-fix
+  self_updates: true
+  app: Mac Mouse Fix.app
+uninstall:
+  quit:
+    - com.nuebling.mac-mouse-fix
+  remove:
+    - /Applications/Mac Mouse Fix.app
+  remove_user_data:
+    - ~/Library/Application Support/com.nuebling.mac-mouse-fix
+    - ~/Library/Caches/com.nuebling.mac-mouse-fix
+    - ~/Library/Caches/com.nuebling.mac-mouse-fix.helper
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.binarycookies
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.helper
+    - ~/Library/HTTPStorages/com.nuebling.mac-mouse-fix.helper.binarycookies
+    - ~/Library/Preferences/com.nuebling.mac-mouse-fix.helper.plist
+    - ~/Library/Preferences/com.nuebling.mac-mouse-fix.plist
+    - ~/Library/WebKit/com.nuebling.mac-mouse-fix
+aliases: []
+sources:
+  homebrew: mac-mouse-fix
