@@ -89,6 +89,10 @@ test("an installed app is checked as root, and Gatekeeper's verdict on an app in
   assert.ok(!checkedAsRoot("package payload"));
   // Gatekeeper refuses some apps inside an expanded package; the package's notarisation counts, as on the Mac.
   assert.ok(!gatekeeperCounts("package payload"));
+  // Nor on the app a package installed (Engine DJ, #444): the Mac checks its code signature, not Gatekeeper's verdict.
+  assert.ok(checkedAsRoot("installed from the package"));
+  assert.ok(!gatekeeperCounts("installed from the package"));
+  // An app copied from a disk image or zip, and the app an installer app put in place, must be notarised as an app.
   for (const where of ["download", "installed", "installed app"]) assert.ok(gatekeeperCounts(where), where);
 });
 
