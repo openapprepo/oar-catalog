@@ -1,0 +1,37 @@
+id: arturia-software-center
+name: Arturia Software Center
+vendor: Arturia
+bundle_id: com.Arturia.ArturiaSoftwareCenter
+team_id: T53ZHSF36C
+homepage: https://www.arturia.com/technology/asc
+description: "Arturia's app for installing, activating and updating its software instruments and effects."
+category: media
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://dl.arturia.net/products/asc/soft/Arturia_Software_Center__*.pkg
+  version_from:
+    type: page
+    url: "https://www.arturia.com/support/downloads-manuals"
+    version: "Arturia_Software_Center__*.pkg"
+  blocking:
+    - com.Arturia.ArturiaSoftwareCenter
+  self_updates: true
+uninstall:
+  quit:
+    - com.Arturia.ArturiaSoftwareCenter
+  remove:
+    - /Applications/Arturia/Arturia Software Center.app
+  launchd:
+    - com.Arturia.ArturiaSoftwareCenterAgent
+  pkgutil:
+    - com.Arturia.ArturiaSoftwareCenter.fonts
+    - com.Arturia.ArturiaSoftwareCenter.resources
+  remove_user_data:
+    - ~/Library/Caches/com.Arturia.ArturiaSoftwareCenter
+    - ~/Library/Saved Application State/com.Arturia.ArturiaSoftwareCenter.savedState
+    - ~/Library/WebKit/com.Arturia.ArturiaSoftwareCenter
+aliases: []
+sources:
+  installomator: arturiasoftwarecenter
+  homebrew: arturia-software-center

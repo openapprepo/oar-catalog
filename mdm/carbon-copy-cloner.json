@@ -1,0 +1,66 @@
+{
+  "id": "carbon-copy-cloner",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.2.3",
+    "at": "2026-12-17T05:19:00Z",
+    "source_sha256": "5faef598fb9166c70b3990287b5f7ee962f90868b53dcfe61c63079ef329303c",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.bombich.ccc",
+    "team_id": "L4F2DED5Q7",
+    "designated_requirement": "anchor apple generic and identifier \"com.bombich.ccc\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = L4F2DED5Q7)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CCC Dashboard.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.bombich.cccdashboard",
+      "team_id": "L4F2DED5Q7",
+      "designated_requirement": "anchor apple generic and identifier \"com.bombich.cccdashboard\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = L4F2DED5Q7)"
+    },
+    {
+      "path": "Contents/XPCServices/com.bombich.ccc.helper.xpc/Contents/MacOS/com.bombich.ccc.helper",
+      "identifier_type": "path",
+      "identifier": "com.bombich.ccc.helper",
+      "team_id": "L4F2DED5Q7",
+      "designated_requirement": "anchor apple generic and identifier \"com.bombich.ccc.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = L4F2DED5Q7)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "LocalNetwork",
+    "Photos",
+    "Reminders",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.bombich.ccc.helper",
+      "bundle_id": "com.bombich.ccc",
+      "program": "Contents/XPCServices/com.bombich.ccc.helper.xpc/Contents/MacOS/com.bombich.ccc.helper",
+      "team_id": "L4F2DED5Q7"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.bombich.cccdashboard",
+      "bundle_id": "com.bombich.cccdashboard",
+      "program": "Contents/Library/LoginItems/CCC Dashboard.app",
+      "team_id": "L4F2DED5Q7"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}

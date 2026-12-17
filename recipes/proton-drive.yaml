@@ -1,0 +1,32 @@
+id: proton-drive
+name: Proton Drive
+vendor: Proton AG
+bundle_id: ch.protonmail.drive
+team_id: 2SB5Z68H26
+homepage: https://proton.me/drive
+description: "Syncs end-to-end encrypted files and folders between the Mac and Proton Drive, with files available on demand in Finder."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: "https://proton.me/download/drive/macos/version.json"
+    version: "Releases[0].Version"
+    download: "Releases[0].File.Url"
+  blocking:
+    - ch.protonmail.drive
+  self_updates: true
+  app: Proton Drive.app
+uninstall:
+  quit:
+    - ch.protonmail.drive
+  remove:
+    - /Applications/Proton Drive.app
+  launchd:
+    - ch.protonmail.drive.agent
+  remove_user_data:
+    - ~/Library/Application Support/FileProvider/ch.protonmail.drive.fileprovider
+aliases: []
+sources:
+  installomator: protondrive
+  homebrew: proton-drive

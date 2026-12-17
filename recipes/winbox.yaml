@@ -1,0 +1,29 @@
+id: winbox
+name: WinBox
+vendor: Mikrotikls SIA
+bundle_id: com.mikrotik.winbox
+team_id: SV69C8EQQ8
+homepage: https://mikrotik.com/
+description: "MikroTik's app for configuring and managing RouterOS routers and switches."
+category: utilities
+install:
+  format: dmg
+  download: https://download.mikrotik.com/routeros/winbox/*/WinBox.dmg
+  version_from:
+    type: page
+    url: "https://mikrotik.com/download/winbox"
+  blocking:
+    - com.mikrotik.winbox
+  app: WinBox.app
+uninstall:
+  quit:
+    - com.mikrotik.winbox
+  remove:
+    - /Applications/WinBox.app
+  remove_user_data:
+    - ~/Library/Application Support/MikroTik/WinBox
+    - ~/Library/Caches/MikroTik/WinBox
+    - ~/Library/Saved Application State/com.mikrotik.winbox.savedState
+aliases: []
+sources:
+  homebrew: winbox

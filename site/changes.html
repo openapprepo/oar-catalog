@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>OAR Catalog: recent changes</title>
+<title>Changes: OAR Catalog</title>
 <link rel="stylesheet" href="site.css">
 <script src="changes.js" defer></script>
 </head>
 <body>
-<header>
-  <h1>OAR Catalog</h1>
-  <p>An open catalog of macOS apps: how to find, check, install, update and remove them. This page lists the last 100 changes: apps added to the catalog, apps removed, and new versions.</p>
+<header class="top">
+  <a class="brand" href="./">OAR Catalog</a>
   <nav>
+    <a href="./">Apps</a>
+    <a href="changes.html">Changes</a>
+    <a href="https://github.com/openapprepo/oar-catalog/blob/main/docs/reference.md">Docs</a>
     <a href="https://github.com/openapprepo/oar-catalog">Repository</a>
-    <a href="https://github.com/openapprepo/oar-catalog/releases/latest">Latest catalog release</a>
-    <a href="versions.json">versions.json</a>
+    <a href="https://github.com/openapprepo/oar-catalog/releases/latest">Signed files</a>
   </nav>
-  <p id="lastrun">Last successful version check: loading…</p>
 </header>
+<h1>Changes</h1>
+<p class="lead">The last 100 changes: apps added to the catalog, apps removed, and new versions. <a href="versions.json">versions.json</a></p>
+<p id="lastrun">Last successful version check: loading…</p>
 <main>
   <p id="status">Loading…</p>
   <ol id="changes"></ol>

@@ -254,6 +254,13 @@ test("a page that names only the version: the highest one at the mark, filled in
   assert.equal(findVersion("App-3.0-beta2.dmg", "App-*"), null);
   assert.equal(findVersion(`<a href="131.0.5856.59/">x</a><a href="99.0.1.2/">y</a><a href="../">up</a>`, `href="*/"`), "131.0.5856.59");
   assert.equal(findVersion("Version 4.2.1 (build 7)", "Version * ("), "4.2.1");
+  // A space in the mark stands for any run of white space, line breaks included (Ableton's release notes, PR 756).
+  const ableton = `<div class="release-notes" id="live-12417"><div class="body-text"><h2 class="">\n      12.4.17\n      Release Notes</h2>\n<h2 class="">\n  12.4.9\n  Release Notes</h2>`;
+  assert.equal(findVersion(ableton, `<h2 class=""> * Release Notes`), "12.4.17");
+  assert.equal(findVersion("Version\t\t4.2.1  (build 7)", "Version * ("), "4.2.1");
+  // White space is never made up where the mark has none, and letters still have to match.
+  assert.equal(findVersion("Version4.2.1", "Version *"), null);
+  assert.equal(findVersion(ableton, `<h2 class=""> * Release Note `), null);
   assert.equal(findVersion("Version four", "Version *"), null);
   assert.equal(findVersion(listing, "v(.*)"), null, "a mark is text, not an expression");
   assert.equal(findVersion(listing, "*"), null);

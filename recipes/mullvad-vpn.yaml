@@ -1,0 +1,34 @@
+id: mullvad-vpn
+name: Mullvad VPN
+vendor: Mullvad VPN AB
+bundle_id: net.mullvad.vpn
+team_id: CKG9MXH72F
+homepage: https://mullvad.net/
+description: VPN client for Mullvad's service, using WireGuard, with an account number instead of an email address and a kill switch.
+category: security
+install:
+  format: pkg
+  download: https://mullvad.net/en/download/app/pkg/latest
+  version_from:
+    type: redirect
+  blocking:
+    - net.mullvad.vpn
+  self_updates: true
+uninstall:
+  quit:
+    - net.mullvad.vpn
+  remove:
+    - /Applications/Mullvad VPN.app
+    - /Library/Caches/mullvad-vpn
+  launchd:
+    - net.mullvad.daemon
+  pkgutil:
+    - net.mullvad.vpn
+  remove_user_data:
+    - ~/Library/Application Support/Mullvad VPN
+    - ~/Library/Logs/Mullvad VPN
+    - ~/Library/Preferences/net.mullvad.vpn.helper.plist
+    - ~/Library/Preferences/net.mullvad.vpn.plist
+aliases: []
+sources:
+  homebrew: mullvad-vpn

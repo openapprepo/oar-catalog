@@ -1,0 +1,35 @@
+id: carbon-copy-cloner
+name: Carbon Copy Cloner
+vendor: Bombich Software, Inc.
+bundle_id: com.bombich.ccc
+team_id: L4F2DED5Q7
+homepage: https://bombich.com/
+description: "Makes bootable-ready clones and scheduled incremental backups of Mac volumes and folders, with snapshots and a visual history of every task."
+category: utilities
+install:
+  format: zip
+  download: https://bombich.com/software/download_ccc.php?v=latest
+  version_from:
+    type: extract
+  blocking:
+    - com.bombich.ccc
+    - com.bombich.cccuseragent
+  self_updates: true
+  app: Carbon Copy Cloner.app
+uninstall:
+  quit:
+    - com.bombich.ccc
+    - com.bombich.cccuseragent
+  remove:
+    - /Applications/Carbon Copy Cloner.app
+  remove_user_data:
+    - ~/Library/Application Support/com.bombich.ccc
+    - ~/Library/Caches/com.bombich.ccc
+    - ~/Library/HTTPStorages/com.bombich.ccc
+    - ~/Library/Preferences/com.bombich.ccc.plist
+    - ~/Library/Preferences/com.bombich.cccuseragent.plist
+    - ~/Library/Saved Application State/com.bombich.ccc.savedState
+aliases: []
+sources:
+  installomator: carboncopycloner
+  homebrew: carbon-copy-cloner

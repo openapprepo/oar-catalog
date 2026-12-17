@@ -1,0 +1,30 @@
+id: clevershare
+name: Clevershare
+vendor: Guangzhou Shirui Electronics Co., Ltd.
+bundle_id: com.cvte.clevershare.mac
+team_id: P76M9BE8DQ
+homepage: https://www.clevertouch.com/uk/clevershare2g
+description: Sender app that shares a Mac's screen to Clevertouch interactive displays in classrooms and meeting rooms.
+category: productivity
+install:
+  format: dmg
+  download: https://saharaplc.s3.eu-west-2.amazonaws.com/Clevershare+*/Clevershare_Mac.*.dmg
+  version_from:
+    type: page
+    url: https://www.clevertouch.com/uk/clevershare2g
+  blocking:
+    - com.cvte.clevershare.mac
+  app: Clevershare.app
+uninstall:
+  quit:
+    - com.cvte.clevershare.mac
+  remove:
+    - /Applications/Clevershare.app
+  remove_user_data:
+    - ~/Library/Caches/com.cvte.clevershare.mac
+    - ~/Library/HTTPStorages/com.cvte.clevershare.mac
+    - ~/Library/Preferences/com.cvte.clevershare.mac.plist
+    - ~/Library/Saved Application State/com.cvte.clevershare.mac.savedState
+aliases: []
+sources:
+  installomator: clevershare2

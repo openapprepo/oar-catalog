@@ -38,7 +38,7 @@ import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, write
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
-import { checkMdmEntry, readEntry, type MdmEntry } from "./mdm.ts";
+import { checkMdmEntry, DETECTOR, readEntry, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
 import { checkBotPrs, type Pushed } from "./bot-pr.ts";
 
@@ -81,6 +81,8 @@ export interface Checked {
   size?: number;
   last_modified?: string;
   etag?: string;
+  /** The detection an analysis read the facts with (mdm.ts DETECTOR); absent: 1, the Info.plist only. */
+  detector?: number;
 }
 export type CheckState = Map<string, Checked>;
 
@@ -90,7 +92,7 @@ const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z")
 /** One entry of the state, rebuilt from known fields only; null when anything does not fit. */
 export function checkChecked(v: unknown): Checked | null {
   if (!isObj(v)) return null;
-  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag"].includes(k))) return null;
+  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag", "detector"].includes(k))) return null;
   if (!(v.version === null || (typeof v.version === "string" && VERSION_RE.test(v.version)))) return null;
   if (!(v.sha256 === null || (typeof v.sha256 === "string" && SHA_RE.test(v.sha256)))) return null;
   if (typeof v.at !== "string" || !TIME_RE.test(v.at) || Number.isNaN(Date.parse(v.at))) return null;
@@ -107,6 +109,10 @@ export function checkChecked(v: unknown): Checked | null {
   if (v.etag !== undefined) {
     if (typeof v.etag !== "string" || !ETAG_RE.test(v.etag)) return null;
     c.etag = v.etag;
+  }
+  if (v.detector !== undefined) {
+    if (!Number.isInteger(v.detector) || (v.detector as number) < 1 || (v.detector as number) > 1000) return null;
+    c.detector = v.detector as number;
   }
   return c;
 }
@@ -211,7 +217,8 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
   const max = o.max ?? MAX_APPS;
   const state: CheckState = new Map(o.state ?? []);
   const out: RefreshPlan = { todo: [], waiting: [], current: 0, state: {} };
-  const due: (Todo & { at: string })[] = [];
+  // rank 0: something new or never checked; rank 1: only read with an older detection, which waits behind those.
+  const due: (Todo & { at: string; rank?: number })[] = [];
   const toHash: { r: Recipe; last: Checked | null; url: string; version: string | null; why: string }[] = [];
 
   const wanted = o.ids ? new Set(o.ids) : null;
@@ -226,13 +233,15 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
       else out.waiting.push({ id: r.id, why: "its last analysis failed less than a week ago" });
       return;
     }
+    // Nothing new, but the facts were read with an older detection: read again, after every app with something new.
+    if ((last.detector ?? 1) < DETECTOR) return void due.push({ id: r.id, why: `its facts were read with an older detection (${last.detector ?? 1}, now ${DETECTOR})`, version, sha256, at: last.at, rank: 1 });
     out.current++;
   };
 
   const checkOne = async (r: Recipe) => {
     const a = analysedEntry(r, read);
     if (wanted) return void due.push({ id: r.id, why: "asked for by hand", version: null, sha256: null, at: "" });
-    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed" } : null;
+    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed", ...(a.entry.analysed!.detector !== undefined && { detector: a.entry.analysed!.detector }) } : null;
     const last = state.get(r.id) ?? fromFile;
     // Never analysed and never tried: first in line.
     if (!last) return void due.push({ id: r.id, why: "why" in a ? a.why : "never checked", version: null, sha256: null, at: "" });
@@ -284,7 +293,7 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
       if (!SHA_RE.test(sha)) throw new Error("not a SHA-256");
       if (last && sha === last.sha256) {
         // The same file: remember what the HEAD says now, so next time no hash is needed.
-        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h) });
+        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h), ...(last.detector !== undefined && { detector: last.detector }) });
         decide(r, last, false, "", version, sha);
       } else decide(r, last, true, `${why}; the download is another file than the one checked for ${last?.version ?? "?"}`, version, sha);
     } catch (e) {
@@ -293,9 +302,10 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
     }
   }
 
-  // Never checked first (at ""), then the ones checked longest ago; ties by id, so the order is the same every run.
-  due.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
-  for (const { at: _at, ...d } of due) {
+  // Something new before an older detection; within each, never checked first (at ""), then the ones checked longest
+  // ago; ties by id, so the order is the same every run.
+  due.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0) || (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
+  for (const { at: _at, rank: _rank, ...d } of due) {
     if (out.todo.length < max) out.todo.push(d);
     else out.waiting.push({ id: d.id, why: `${d.why}; more than ${max} apps in this run` });
   }
@@ -328,7 +338,7 @@ export function planTodo(raw: unknown, recipes: Map<string, Recipe>): Todo[] {
 // open-pr
 
 /** The fields that say what an app needs, in the order a reviewer reads them. */
-const FACTS = ["code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications"] as const;
+const FACTS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications"] as const;
 
 /**
  * A fact in a form where order does not count: lists sorted by their JSON. An app read twice may list its background
@@ -339,8 +349,14 @@ function canonical(v: unknown): unknown {
   if (isObj(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
   return v;
 }
+/**
+ * A fact as it is compared. Privacy read from the code counts by service and level only: its evidence names paths
+ * that change with every version (Versions/159.0.8154.60/...), and facts read before the code was read count as
+ * nothing found, so a new detection that finds nothing opens no pull request.
+ */
+const comparable = (e: MdmEntry, k: (typeof FACTS)[number]): unknown => (k === "detected_privacy" ? (e.detected_privacy ?? []).map((d) => `${d.service} ${d.level}`) : e[k]);
 /** The facts that differ between two analysed entries, order of lists ignored. */
-export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(a[k]), canonical(b[k])));
+export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(comparable(a, k)), canonical(comparable(b, k))));
 
 export interface Change {
   id: string;
@@ -349,6 +365,8 @@ export interface Change {
   /** The facts that differ; empty for a first analysis. */
   changed: string[];
   first: boolean;
+  /** Read again with a newer detection than the facts it replaces (mdm.ts DETECTOR). */
+  redetected?: boolean;
 }
 export interface Collected {
   /** mdm/<id>.json to write, per app, with what changed. Their check is recorded once the pull request is there. */
@@ -401,7 +419,7 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     }
     // What plan compared with is what is recorded: the source's version where it gave one (a feed may number otherwise
     // than the app, and must then not look new every run), else the app's; the same for the file.
-    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed" };
+    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed", ...(entry.analysed!.detector !== undefined && { detector: entry.analysed!.detector }) };
     if (old) {
       const changed = changedFacts(old, entry);
       if (!changed.length) {
@@ -410,7 +428,7 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
       }
       // Advice is written by a person, never by inspect(): it stays.
       entry.advice = old.advice;
-      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false }, checked });
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...((old.analysed!.detector ?? 1) < (entry.analysed!.detector ?? 1) && { redetected: true }) }, checked });
     } else {
       out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked });
     }
@@ -422,6 +440,7 @@ const LABELS: Record<(typeof FACTS)[number], string> = {
   code: "designated requirement",
   helpers: "helpers",
   declared_privacy: "privacy permissions",
+  detected_privacy: "privacy permissions read from the code",
   system_extensions: "system extensions",
   kernel_extensions: "kernel extensions",
   background_items: "background items",
@@ -434,6 +453,8 @@ export function prBody(c: Change, runUrl: string): string {
   const lines = [
     c.first
       ? `First MDM facts for \`${c.id}\`, read at version ${v(c.to)}.`
+      : c.redetected
+      ? `The MDM facts of \`${c.id}\` were read again at version ${v(c.to)} with a newer detection, and it found more than before: **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. The app did not necessarily change; the catalog now reads more of it. An administrator may have to change a profile for this app.`
       : `The MDM facts of \`${c.id}\` changed with version ${v(c.to)} (they were read at ${v(c.from)}): **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. An administrator may have to change a profile for this app.`,
     "",
     `Read on a throwaway macOS runner after the app was downloaded, checked and installed (\`tools/verify.ts --install --mdm\`)${runUrl ? `, [run log](${runUrl})` : ""}. The file passed \`checkMdmEntry\` against the recipe and was written again from the checked entry.`,

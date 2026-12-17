@@ -10,7 +10,7 @@
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -41,9 +41,19 @@ const plist = (app: string, key: string): string | null => {
 };
 const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".")) : []);
 
-/** The format from the file's first bytes; a dmg has no magic at the start, the attach decides. */
-function formatOf(file: string): "dmg" | "pkg" | "zip" {
-  const head = readFileSync(file).subarray(0, 4).toString("latin1");
+/**
+ * The format from the file's first bytes; a dmg has no magic at the start, the attach decides. Only those bytes are
+ * read: a download over 2 GiB cannot be read whole into a Buffer (Ableton Live, Rider; #432, #286).
+ */
+export function formatOf(file: string): "dmg" | "pkg" | "zip" {
+  const buf = Buffer.alloc(4);
+  const fd = openSync(file, "r");
+  try {
+    readSync(fd, buf, 0, 4, 0);
+  } finally {
+    closeSync(fd);
+  }
+  const head = buf.toString("latin1");
   return head === "PK\u0003\u0004" ? "zip" : head === "xar!" ? "pkg" : "dmg";
 }
 
@@ -70,6 +80,18 @@ export function appsOneFolderDown(dir: string): string[] {
   return real(dir)
     .filter((e) => !e.name.endsWith(".app"))
     .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app")).map((a) => `${e.name}/${a.name}`))
+    .sort();
+}
+
+/**
+ * The packages one folder down in a disk image ("Adobe Acrobat/Acrobat Installer.pkg"): a flat package is a file, an
+ * older bundle package a folder. Like appsOneFolderDown, only real folders and files are followed, never a symbolic link.
+ */
+export function pkgsOneFolderDown(dir: string): string[] {
+  const list = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => !e.name.startsWith(".")) : []);
+  return list(dir)
+    .filter((e) => e.isDirectory() && !e.name.endsWith(".app") && !e.name.endsWith(".pkg"))
+    .flatMap((e) => list(join(dir, e.name)).filter((p) => p.name.endsWith(".pkg") && (p.isFile() || p.isDirectory())).map((p) => `${e.name}/${p.name}`))
     .sort();
 }
 
@@ -138,7 +160,13 @@ function open(file: string, work: string): { found: Found; detach: () => void } 
   }
   // Nothing at the top: an app one folder down ("KiCad/KiCad.app"), installed into that folder (rule F).
   const nested = appsOneFolderDown(mnt)[0];
-  if (!nested) throw new Error("no .app or .pkg at the top of the disk image, nor an .app one folder down");
+  if (!nested) {
+    // Else a package one folder down ("Adobe Acrobat/Acrobat Installer.pkg"; #367, #368): install.pkg names its path.
+    const nestedPkg = pkgsOneFolderDown(mnt)[0];
+    if (!nestedPkg) throw new Error("no .app or .pkg at the top of the disk image, nor one folder down");
+    const inside = pkgApp(join(mnt, nestedPkg));
+    return { found: { format, app: inside.app, inner: { pkg: nestedPkg }, appFile: basename(inside.app), installed: inside.installed, review: inside.review }, detach };
+  }
   return { found: { format, app: join(mnt, nested), inner: { app: nested }, appFile: basename(nested), installed: nested }, detach };
 }
 
@@ -581,10 +609,28 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
   } catch (e) {
     d.error = (e as Error).message;
   } finally {
-    detach();
-    rmSync(work, { recursive: true, force: true });
+    // Cleaning up must never hide what happened: a dmg that macOS still holds, or files that appear while the folder
+    // is removed, make rmSync throw ENOTEMPTY, and that error used to replace the real one (#367, #368).
+    try {
+      detach();
+    } catch {
+      // detach is best effort; the runner is thrown away after the job.
+    }
+    cleanUp(work, d);
   }
   return d;
+}
+
+/**
+ * Removes the draft's work folder, a few times when the system still holds it. A folder that stays is noted in the
+ * draft's review, never as its error, so an earlier error is kept and a good draft stays good.
+ */
+export function cleanUp(work: string, d: { review: string[] }, rm: (path: string) => void = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })): void {
+  try {
+    rm(work);
+  } catch (e) {
+    d.review.push(`runner: the work folder could not be removed (${(e as Error).message}); this does not affect the draft`);
+  }
 }
 
 async function main(): Promise<void> {

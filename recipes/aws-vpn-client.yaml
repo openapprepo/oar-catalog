@@ -1,0 +1,39 @@
+id: aws-vpn-client
+name: AWS VPN Client
+vendor: AMZN Mobile LLC
+bundle_id: com.amazonaws.acvc.osx
+team_id: 94KV3E626L
+homepage: https://aws.amazon.com/vpn/
+description: "Amazon's VPN app for connecting to AWS Client VPN endpoints with OpenVPN profiles, including single sign-on with SAML."
+category: security
+install:
+  format: pkg
+  download: https://d3c4iklh14o4hj.cloudfront.net/OSX_ARM64/*/AWS_VPN_Client_ARM64.pkg
+  version_from:
+    type: page
+    url: "https://docs.aws.amazon.com/vpn/latest/clientvpn-user/client-vpn-connect-macos-release-notes.html"
+  blocking:
+    - com.amazonaws.acvc.osx
+  self_updates: true
+uninstall:
+  quit:
+    - com.amazonaws.acvc.osx
+  remove:
+    - /Applications/AWS VPN Client/AWS VPN Client.app
+    - /Applications/AWS VPN Client
+    - /Library/Application Support/AWSVPNClient
+    - /Library/LaunchDaemons/com.amazonaws.acvc.helper.plist
+    - /Library/LaunchDaemons/com.amazonaws.acvc.osx.core.plist
+    - /Library/PrivilegedHelperTools/com.amazonaws.acvc.helper
+  launchd:
+    - com.amazonaws.acvc.helper
+    - com.amazonaws.acvc.osx.core
+  pkgutil:
+    - com.amazon.awsvpnclient
+  remove_user_data:
+    - ~/Library/Preferences/com.amazonaws.acvc.osx.plist
+    - ~/Library/Saved Application State/com.amazonaws.acvc.osx.savedState
+aliases: []
+sources:
+  installomator: awsvpnclient
+  homebrew: aws-vpn-client

@@ -1,0 +1,36 @@
+id: expressvpn
+name: ExpressVPN
+vendor: Expressco Services, LLC
+bundle_id: com.express.vpn
+team_id: TC292Y5427
+homepage: https://www.expressvpn.com/vpn-download/vpn-mac
+description: Client for the ExpressVPN subscription service that routes the Mac's traffic through an encrypted tunnel to a chosen server location.
+category: security
+install:
+  format: zip
+  download: https://www.expressvpn.works/clients/mac/expressvpn-macos-universal-*_release.zip
+  version_from:
+    type: page
+    url: https://main-kp-site-gateway-http.prodv2.pac.xvservice.net/api/v2/installers
+  blocking:
+    - com.express.vpn
+  installer:
+    app: ExpressVPN Installer.app
+    kind: expressvpn
+uninstall:
+  quit:
+    - com.express.vpn
+  remove:
+    - /Applications/ExpressVPN.app
+  launchd:
+    - com.express.vpn.client
+    - com.express.vpn.daemon
+    - com.express.vpn.installhelper
+  remove_user_data:
+    - ~/Library/Application Support/com.express.vpn
+    - ~/Library/Caches/com.express.vpn
+    - ~/Library/HTTPStorages/com.express.vpn
+    - ~/Library/Preferences/com.express.vpn.plist
+    - ~/Library/Saved Application State/com.express.vpn.savedState
+aliases: []
+sources: {}

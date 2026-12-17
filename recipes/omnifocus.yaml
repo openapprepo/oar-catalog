@@ -1,0 +1,28 @@
+id: omnifocus
+name: OmniFocus
+vendor: The Omni Group
+bundle_id: com.omnigroup.OmniFocus4
+team_id: 34YW5XSRB7
+homepage: https://www.omnigroup.com/omnifocus/
+description: "Task manager built around the Getting Things Done method, with projects, tags, perspectives and a weekly review."
+category: productivity
+install:
+  format: dmg
+  download: https://www.omnigroup.com/download/latest/omnifocus/
+  version_from:
+    type: redirect
+  blocking:
+    - com.omnigroup.OmniFocus4
+  self_updates: true
+  app: OmniFocus.app
+uninstall:
+  quit:
+    - com.omnigroup.OmniFocus4
+  remove:
+    - /Applications/OmniFocus.app
+  remove_user_data:
+    - ~/Library/Group Containers/34YW5XSRB7.com.omnigroup.OmniFocus
+aliases: []
+sources:
+  installomator: omnifocus3
+  homebrew: omnifocus

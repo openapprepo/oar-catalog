@@ -1,0 +1,30 @@
+id: sourcegit
+name: SourceGit
+vendor: Yitschak Ben Ezra
+bundle_id: com.sourcegit-scm.sourcegit
+team_id: D2K4552WY3
+homepage: https://github.com/sourcegit-scm/sourcegit
+description: "Open-source Git client with a graph of history, staging by hunk, stashes, worktrees and interactive rebase, in a fast native window."
+category: development
+install:
+  format: dmg
+  download: https://github.com/ybeapps/homebrew-sourcegit/releases/download/v*-signed/SourceGit-v*-arm64-signed.dmg
+  version_from:
+    type: page
+    url: "https://github.com/ybeapps/homebrew-sourcegit/releases/latest"
+    version: "/releases/tag/v*-signed"
+  blocking:
+    - com.sourcegit-scm.sourcegit
+  app: SourceGit.app
+uninstall:
+  quit:
+    - com.sourcegit-scm.sourcegit
+  remove:
+    - /Applications/SourceGit.app
+  remove_user_data:
+    - ~/Library/Caches/com.sourcegit-scm.sourcegit
+    - ~/Library/HTTPStorages/com.sourcegit-scm.sourcegit
+    - ~/Library/Preferences/com.sourcegit-scm.sourcegit.plist
+    - ~/Library/Saved Application State/com.sourcegit-scm.sourcegit.savedState
+aliases: []
+sources: {}

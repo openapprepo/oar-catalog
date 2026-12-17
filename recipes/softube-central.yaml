@@ -1,0 +1,38 @@
+id: softube-central
+name: Softube Central
+vendor: Softube AB
+bundle_id: org.softube.com.softubecentral
+team_id: MQ5XL2PNWK
+homepage: https://www.softube.com/
+description: "Softube's app for installing, activating and updating its plug-ins."
+category: media
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://softubestorage.b-cdn.net/softubecentraldata/softubecentral/latest-mac.yml"
+  blocking:
+    - org.softube.com.softubecentral
+  self_updates: true
+  app: Softube Central.app
+uninstall:
+  quit:
+    - org.softube.com.softubecentral
+  remove:
+    - /Applications/Softube Central.app
+  launchd:
+    - com.softube.installerdaemon.helper
+    - com.paceap.eden.licensed
+    - com.paceap.eden.licensed.agent
+  pkgutil:
+    - com.softube.installerdaemon.helper
+    - org.softube.com.softubecentral
+    - com.paceap.pkg.eden.licensed
+    - com.paceap.pkg.eden.activationexperience
+  remove_user_data:
+    - ~/Library/Logs/Softube Central
+    - ~/Library/Preferences/org.softube.com.softubecentral.plist
+aliases: []
+sources:
+  installomator: softubecentral
+  homebrew: softube-central

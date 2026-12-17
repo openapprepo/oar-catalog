@@ -1,0 +1,28 @@
+id: kdiff3
+name: kdiff3
+vendor: K Desktop Environment e.V.
+bundle_id: org.kde.KDiff3
+team_id: 5433B4KXM8
+homepage: https://invent.kde.org/sdk/kdiff3
+description: "Compares and merges two or three files or folders, showing the differences line by line."
+category: development
+install:
+  format: dmg
+  download: https://download.kde.org/stable/kdiff3/kdiff3-*-macos-arm64.dmg
+  version_from:
+    type: page
+    url: "https://download.kde.org/stable/kdiff3/"
+  blocking:
+    - org.kde.KDiff3
+  app: kdiff3.app
+uninstall:
+  quit:
+    - org.kde.KDiff3
+  remove:
+    - /Applications/kdiff3.app
+  remove_user_data:
+    - ~/Library/Application Support/kdiff3
+    - ~/Library/Preferences/kdiff3rc
+aliases: []
+sources:
+  homebrew: kdiff3

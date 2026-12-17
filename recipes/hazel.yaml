@@ -1,0 +1,34 @@
+id: hazel
+name: Hazel
+vendor: Noodlesoft, LLC
+bundle_id: com.noodlesoft.Hazel
+team_id: 86Z3GCJ4MF
+homepage: https://www.noodlesoft.com/
+description: "Automatically files, renames and cleans up files in watched folders based on rules you set."
+category: utilities
+install:
+  format: dmg
+  download: https://www.noodlesoft.com/Products/Hazel/download
+  version_from:
+    type: redirect
+  blocking:
+    - 86Z3GCJ4MF.com.noodlesoft.HazelHelper
+  self_updates: true
+  app: Hazel.app
+uninstall:
+  quit:
+    - 86Z3GCJ4MF.com.noodlesoft.HazelHelper
+  remove:
+    - /Applications/Hazel.app
+  remove_user_data:
+    - ~/Library/Application Support/Hazel
+    - ~/Library/Caches/com.noodlesoft.HazelHelper
+    - ~/Library/Logs/Hazel
+    - ~/Library/Preferences/86Z3GCJ4MF.com.noodlesoft.HazelHelper.plist
+    - ~/Library/Preferences/com.noodlesoft.Hazel.plist
+    - ~/Library/Preferences/com.noodlesoft.HazelHelper.plist
+    - ~/Library/Saved Application State/com.noodlesoft.Hazel.savedState
+aliases: []
+sources:
+  installomator: hazel
+  homebrew: hazel

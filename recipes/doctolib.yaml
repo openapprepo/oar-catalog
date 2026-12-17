@@ -1,0 +1,30 @@
+id: doctolib
+name: Doctolib
+vendor: Doctolib
+bundle_id: com.doctolib.pro.desktop
+team_id: 84K7XVJ72Q
+homepage: https://www.doctolib.fr/
+description: "Desktop app for healthcare practices that use Doctolib for appointments, patient records and video consultations."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: "https://ddv-install.doctolib.fr/latest/latest-mac.yml"
+    asset: "DoctolibProDesktop-*-mac-arm64.dmg"
+  blocking:
+    - com.doctolib.pro.desktop
+  app: Doctolib.app
+uninstall:
+  quit:
+    - com.doctolib.pro.desktop
+  remove:
+    - /Applications/Doctolib.app
+  remove_user_data:
+    - ~/Library/Caches/com.doctolib.pro.desktop
+    - ~/Library/HTTPStorages/com.doctolib.pro.desktop
+    - ~/Library/Preferences/com.doctolib.pro.desktop.plist
+    - ~/Library/Saved Application State/com.doctolib.pro.desktop.savedState
+aliases: []
+sources:
+  installomator: doctolib
