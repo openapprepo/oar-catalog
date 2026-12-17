@@ -7,13 +7,14 @@ homepage: https://www.softube.com/
 description: "Softube's app for installing, activating and updating its plug-ins."
 category: media
 install:
-  format: pkg
+  format: zip
   version_from:
     type: electron
     feed: "https://softubestorage.b-cdn.net/softubecentraldata/softubecentral/latest-mac.yml"
   blocking:
     - org.softube.com.softubecentral
   self_updates: true
+  app: Softube Central.app
 uninstall:
   quit:
     - org.softube.com.softubecentral
