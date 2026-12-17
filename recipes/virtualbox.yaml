@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label virtualbox and Homebrew cask virtualbox. Check before merging:
+#   - name: the request says Oracle VirtualBox, the app is called VirtualBox
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (7.2.24), so it is not a latest link; find the vendor's feed
+#   - uninstall.pkgutil: org.virtualbox.pkg.virtualbox, org.virtualbox.pkg.virtualboxcli came from the install test; drop any that another app of the vendor shares
+id: virtualbox
+name: VirtualBox
+vendor: Oracle America, Inc.
+bundle_id: org.virtualbox.app.VirtualBox
+team_id: VB5E2TV963
+homepage: https://www.virtualbox.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.virtualbox.app.VirtualBox
+  pkg: VirtualBox.pkg
+uninstall:
+  quit:
+    - org.virtualbox.app.VirtualBox
+  remove:
+    - /Applications/VirtualBox.app
+  pkgutil:
+    - org.virtualbox.pkg.virtualbox
+    - org.virtualbox.pkg.virtualboxcli
+  remove_user_data:
+    - ~/Library/LaunchAgents/org.virtualbox.vboxwebsrv.plist
+    - ~/Library/VirtualBox
+aliases: []
+sources:
+  installomator: virtualbox
+  homebrew: virtualbox
