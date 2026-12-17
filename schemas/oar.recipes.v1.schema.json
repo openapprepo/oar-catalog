@@ -64,7 +64,7 @@
           "properties": {
             "format": { "enum": ["dmg", "pkg", "zip"], "description": "What the download is: a disk image, an installer package (installed whole by macOS's installer) or a zip archive." },
             "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "For dmg and zip: the app to copy out, as a path relative to the root of the image or archive, without \"..\" or wildcards. Without a folder (Google Chrome.app) it goes to /Applications/<App>.app; with exactly one folder (KiCad/KiCad.app) into that folder of /Applications." },
-            "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app." },
+            "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app. The file name may have one \"*\" where the vendor puts the version (Install Google Earth Pro *.pkg); it stands for 1 to 100 letters, digits, \".\", \"_\", \"+\" or \"-\", and exactly one package in that folder of the image must fit, else install nothing." },
             "installer": {
               "type": "object",
               "additionalProperties": false,

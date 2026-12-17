@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { checkRecipe, githubRelease, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, findInner, githubRelease, innerFits, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -463,4 +463,34 @@ test("before extract a draft takes an update file or a redirect, but only when i
   // An update file in a folder named after the version never moves on.
   const pinned = site({ "https://x.example/mac": { url: "https://cdn.x.example/2.1.0/App.dmg" }, "https://cdn.x.example/2.1.0/latest-mac.yml": { body: yml("2.1.0") } });
   assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", pinned), null);
+});
+
+test("install.pkg may carry the version in its file name, as one \"*\" that exactly one package of the image fits", () => {
+  const withPkg = (pkg: string) => {
+    const r = structuredClone(good());
+    delete r.install.app;
+    r.install.pkg = pkg;
+    return r;
+  };
+  for (const ok of ["Install Google Earth Pro *.pkg", "Installer/App-*.pkg", "App.pkg"]) assert.ok(checkRecipe("x-app.yaml", withPkg(ok)), ok);
+  for (const bad of ["*/App.pkg", "App-*-*.pkg", "../App-*.pkg", "/App-*.pkg", "App-?.pkg", "App-*.app"]) {
+    assert.throws(() => checkRecipe("x-app.yaml", withPkg(bad)), /install\.pkg/, bad);
+  }
+
+  assert.ok(innerFits("Install Google Earth Pro *.pkg", "Install Google Earth Pro 7.3.7.1463.pkg"));
+  assert.ok(!innerFits("Install Google Earth Pro *.pkg", "Install Google Earth Pro .pkg"));
+  assert.ok(!innerFits("Install Google Earth Pro *.pkg", "Install Google Earth Pro 7 3.pkg"));
+  assert.ok(innerFits("App.pkg", "App.pkg") && !innerFits("App.pkg", "App2.pkg"));
+
+  // 7-Zip lists a dmg with its volume name in front; the package sits right below it.
+  const listed = ["Google Earth Pro 7.3.7.1463", "Google Earth Pro 7.3.7.1463/Google Earth Update Helper.app", "Google Earth Pro 7.3.7.1463/Install Google Earth Pro 7.3.7.1463.pkg", "Google Earth Pro 7.3.7.1463/Install Google Earth Pro 7.3.7.1463.pkg/Contents/x"];
+  assert.equal(findInner(listed, "Install Google Earth Pro *.pkg"), "Google Earth Pro 7.3.7.1463/Install Google Earth Pro 7.3.7.1463.pkg");
+  // A mounted image's own folder: no volume name.
+  assert.equal(findInner(["Install App 2.0.pkg", "Read Me.pdf"], "Install App *.pkg"), "Install App 2.0.pkg");
+  // Two that fit is none: the recipe never guesses which one is meant.
+  assert.equal(findInner(["Install App 2.0.pkg", "Install App 1.9.pkg"], "Install App *.pkg"), null);
+  assert.equal(findInner(["Read Me.pdf"], "Install App *.pkg"), null);
+  // Never deeper than one folder below the pattern's own place.
+  assert.equal(findInner(["a/b/Install App 2.0.pkg"], "Install App *.pkg"), null);
+  assert.equal(findInner(["Vol/Installer/App-3.pkg"], "Installer/App-*.pkg"), "Vol/Installer/App-3.pkg");
 });

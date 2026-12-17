@@ -34,7 +34,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, findInner, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
@@ -780,7 +780,15 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       disk = attachDmg(file, mounted, work);
       if (r.install.installer) payload.installer = join(mounted, inner!);
       else if (r.install.app) payload.app = join(mounted, r.install.app);
-      else payload.pkg = join(mounted, r.install.pkg!);
+      else {
+        // A package with the version in its name ("Install App *.pkg") is the one entry of its folder that fits.
+        const pattern = r.install.pkg!;
+        const dir = join(mounted, pattern.slice(0, pattern.lastIndexOf("/") + 1));
+        const names = pattern.includes("*") && existsSync(dir) ? readdirSync(dir).map((n) => pattern.slice(0, pattern.lastIndexOf("/") + 1) + n) : [];
+        const found = pattern.includes("*") ? findInner(names, pattern) : pattern;
+        if (found === null) res.failures.push(`download: not exactly one package in the image fits ${pattern}`);
+        else payload.pkg = join(mounted, found);
+      }
     }
     if (payload.installer) {
       // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.

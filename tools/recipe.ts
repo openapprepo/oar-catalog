@@ -347,6 +347,48 @@ export function fillPattern(pattern: string, version: string): string | null {
 /** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
+/**
+ * install.pkg of a dmg whose package carries the version in its name ("Install Google Earth Pro 7.3.7.1463.pkg"): a
+ * relative path like innerPath, with exactly one "*" in its last segment and none before it. The "*" stands for 1 to
+ * 100 letters, digits, ".", "_", "+" or "-", as in a link pattern; exactly one entry of that folder of the image must fit.
+ */
+const innerPkgPattern = (v: unknown): v is string =>
+  typeof v === "string" &&
+  v.endsWith(".pkg") &&
+  !v.startsWith("/") &&
+  !v.split("/").includes("..") &&
+  !/[?[\]\n]/.test(v) &&
+  v.length <= 300 &&
+  v.split("*").length === 2 &&
+  !v.slice(0, v.lastIndexOf("/") + 1).includes("*");
+
+/** Whether `name` (one file name) fits `pattern`, a file name with at most one "*" (see innerPkgPattern). */
+export function innerFits(pattern: string, name: string): boolean {
+  if (!pattern.includes("*")) return name === pattern;
+  const lit = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${pattern.split("*").map(lit).join(STAR)}$`).test(name);
+}
+
+/**
+ * The one entry of a listing of an image (relative paths, as 7-Zip lists a dmg or as a mounted image's folder holds
+ * them) that is `pattern`: the path itself, or for a pattern with a "*" the one path in the pattern's folder whose name
+ * fits. 7-Zip puts a dmg's volume name in front, so a path one folder further down counts as well, but only when
+ * nothing fits at the pattern's own level. Null when none fits, or when two names fit at the same level.
+ */
+export function findInner(paths: string[], pattern: string): string | null {
+  const slash = pattern.lastIndexOf("/");
+  const dir = pattern.slice(0, slash + 1);
+  const name = pattern.slice(slash + 1);
+  const at = (p: string, prefix: string) => p.startsWith(prefix + dir) && !p.slice(prefix.length + dir.length).includes("/") && innerFits(name, p.slice(prefix.length + dir.length));
+  const own = paths.filter((p) => at(p, ""));
+  if (own.length) return own.length === 1 ? own[0]! : null;
+  const below = paths.filter((p) => {
+    const first = p.indexOf("/");
+    return first > 0 && at(p, p.slice(0, first + 1));
+  });
+  return below.length === 1 ? below[0]! : null;
+}
+
 /** An absolute path to remove: only under the given roots, never with wildcards or "..". */
 const removable = (v: unknown, roots: string[]): v is string =>
   typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
@@ -497,7 +539,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
-  if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
+  if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg") && !innerPkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one \"*\" in its file name");
   const vf = i.version_from;
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;

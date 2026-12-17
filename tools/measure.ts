@@ -27,7 +27,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
-import { checkRecipe, type Recipe } from "./recipe.ts";
+import { checkRecipe, findInner, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -296,7 +296,7 @@ export function pickInfoPlist(paths: string[], app: string | undefined): string 
 /** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
 async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
   const paths = listPaths(file);
-  const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
+  const pkg = r.install.pkg && (r.install.pkg.includes("*") ? findInner(paths, r.install.pkg) : paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0]);
   if (pkg) {
     const bytes = run7z(["e", "-so", file, pkg], 4 * 1024 * 1024 * 1024);
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
