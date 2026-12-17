@@ -1,0 +1,34 @@
+id: proton-mail
+name: Proton Mail
+vendor: Proton AG
+bundle_id: ch.protonmail.desktop
+team_id: 2SB5Z68H26
+homepage: https://proton.me/mail
+description: "Desktop app for Proton's end-to-end encrypted email service, with the Proton calendar in the same window."
+category: communication
+install:
+  format: dmg
+  download: https://proton.me/download/mail/macos/ProtonMail-desktop.dmg
+  version_from:
+    type: extract
+  blocking:
+    - ch.protonmail.desktop
+  self_updates: true
+  app: Proton Mail.app
+uninstall:
+  quit:
+    - ch.protonmail.desktop
+  remove:
+    - /Applications/Proton Mail.app
+  remove_user_data:
+    - ~/Library/Application Support/Proton Mail
+    - ~/Library/Caches/ch.protonmail.desktop
+    - ~/Library/Caches/ch.protonmail.desktop.ShipIt
+    - ~/Library/HTTPStorages/ch.protonmail.desktop
+    - ~/Library/Logs/Proton Mail
+    - ~/Library/Preferences/ch.protonmail.desktop.plist
+    - ~/Library/Saved Application State/ch.protonmail.desktop.savedState
+aliases: []
+sources:
+  installomator: protonmail
+  homebrew: proton-mail
