@@ -57,7 +57,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeF
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
-import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -218,6 +218,8 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   const changed = (why: string) => new RecipeChangedError(`${JSON.stringify(id)}: ${why}`);
   if (!r || !isListed(r)) throw changed("not a recipe that names a source for its version");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
+  // A reader puts versions in order by numbers only: an entry it cannot compare would tell a Mac nothing.
+  if (!comparableVersion(e.version)) throw bad(`version ${notComparable(e.version)}; set the recipe's version_key or version_from so that the app gives one`);
   if (!fitsRecipe(r, e.download)) throw changed(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : r.install.download !== undefined ? "download is not the recipe's install.download" : "download is not a link the recipe's source can name");
   if (Object.hasOwn(e, "size") && (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0)) throw bad("size is not a positive whole number");
   if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
@@ -514,8 +516,21 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
-  const p = await page(vf.url, { ...o, stopAt: fits });
+  let p = await page(vf.url, { ...o, stopAt: fits });
   if (fits(p.finalUrl)) return p.finalUrl;
+  if (vf.folder !== undefined) {
+    // One step first: the listing names a folder per release; the newest one is read next.
+    const release = folderVersion(p.body, vf.folder);
+    if (!release) throw new Error(`page: no folder on ${vf.url} at ${vf.folder}`);
+    const folderUrl = new URL(vf.folder.replace("*", release), p.finalUrl).href;
+    p = await page(folderUrl, { ...o, stopAt: fits });
+    if (fits(p.finalUrl)) return p.finalUrl;
+    if (vf.version === undefined) {
+      const link = newestLink(p.finalUrl, p.body, r.install.download!);
+      if (!link) throw new Error(`page: no link on ${folderUrl} fits ${r.install.download}`);
+      return link;
+    }
+  }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);

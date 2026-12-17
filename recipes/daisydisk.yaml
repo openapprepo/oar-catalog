@@ -1,0 +1,34 @@
+id: daisydisk
+name: DaisyDisk
+vendor: Software Ambience Corp.
+bundle_id: com.daisydiskapp.DaisyDiskStandAlone
+team_id: 4CBU3JHV97
+homepage: https://daisydiskapp.com/
+description: "Disk space analyser that shows what takes up room on a drive as an interactive map."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://daisydiskapp.com/downloads/appcastFeed.php
+  blocking:
+    - com.daisydiskapp.DaisyDiskStandAlone
+  self_updates: true
+  app: DaisyDisk.app
+uninstall:
+  quit:
+    - com.daisydiskapp.DaisyDiskStandAlone
+  remove:
+    - /Applications/DaisyDisk.app
+    - /Library/PrivilegedHelperTools/com.daisydiskapp.DaisyDiskAdminHelper
+  launchd:
+    - com.daisydiskapp.DaisyDiskAdminHelper
+  remove_user_data:
+    - ~/Library/Application Support/DaisyDisk
+    - ~/Library/Caches/com.daisydiskapp.DaisyDiskStandAlone
+    - ~/Library/HTTPStorages/com.daisydiskapp.DaisyDiskStandAlone
+    - ~/Library/Preferences/com.daisydiskapp.DaisyDiskStandAlone.plist
+aliases: []
+sources:
+  installomator: daisydisk
+  homebrew: daisydisk

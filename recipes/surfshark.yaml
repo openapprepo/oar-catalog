@@ -1,0 +1,35 @@
+id: surfshark
+name: Surfshark
+vendor: SURFSHARK LTD
+bundle_id: com.surfshark.vpnclient.macos.direct
+team_id: YHUG37CKN8
+homepage: https://surfshark.com/
+description: "VPN client for Surfshark, with ad and tracker blocking and no limit on the number of devices."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://downloads.surfshark.com/macOS/stable/appcast.xml"
+  blocking:
+    - com.surfshark.vpnclient.macos.direct
+  self_updates: true
+  app: Surfshark.app
+uninstall:
+  quit:
+    - com.surfshark.vpnclient.macos.direct
+  remove:
+    - /Applications/Surfshark.app
+  launchd:
+    - com.surfshark.vpnclient.macos.direct.launchAgent
+  remove_user_data:
+    - ~/Library/Application Scripts/YHUG37CKN8.com.surfshark.vpn.direct
+    - ~/Library/Application Support/com.surfshark.vpnclient.macos.direct
+    - ~/Library/Caches/com.surfshark.vpnclient.macos.direct
+    - ~/Library/Group Containers/YHUG37CKN8.com.surfshark.vpn
+    - ~/Library/Group Containers/YHUG37CKN8.com.surfshark.vpn.direct
+    - ~/Library/Preferences/com.surfshark.vpnclient.macos.direct.plist
+    - ~/Library/Saved Application State/com.surfshark.vpnclient.macos.savedState
+aliases: []
+sources:
+  homebrew: surfshark

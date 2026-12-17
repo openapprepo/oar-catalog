@@ -1,0 +1,32 @@
+id: caffeine
+name: Caffeine
+vendor: Michael Jones
+bundle_id: com.intelliscapesolutions.caffeine
+team_id: YD6LEYT6WZ
+homepage: https://intelliscapesolutions.com/apps/caffeine
+description: "Menu bar app that keeps the Mac from going to sleep or dimming the screen for a chosen time."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: IntelliScape/caffeine
+    asset: Caffeine.dmg
+  blocking:
+    - com.intelliscapesolutions.caffeine
+  app: Caffeine.app
+uninstall:
+  quit:
+    - com.intelliscapesolutions.caffeine
+  remove:
+    - /Applications/Caffeine.app
+  remove_user_data:
+    - ~/Library/Application Support/com.intelliscapesolutions.caffeine
+    - ~/Library/Caches/com.intelliscapesolutions.caffeine
+    - ~/Library/HTTPStorages/com.intelliscapesolutions.caffeine.binarycookies
+    - ~/Library/Preferences/com.intelliscapesolutions.caffeine.plist
+    - ~/Library/WebKit/com.intelliscapesolutions.caffeine
+aliases: []
+sources:
+  installomator: caffeine
+  homebrew: caffeine

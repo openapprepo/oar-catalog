@@ -1,0 +1,30 @@
+id: netron
+name: Netron
+vendor: Lutz Roeder
+bundle_id: com.lutzroeder.netron
+team_id: W72HKFW6P5
+homepage: https://github.com/lutzroeder/netron
+description: "Viewer for neural network and machine learning models such as ONNX, TensorFlow Lite and PyTorch."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: lutzroeder/netron
+    asset: Netron-*-mac.zip
+  blocking:
+    - com.lutzroeder.netron
+  self_updates: true
+  app: Netron.app
+uninstall:
+  quit:
+    - com.lutzroeder.netron
+  remove:
+    - /Applications/Netron.app
+  remove_user_data:
+    - ~/Library/Application Support/Netron
+    - ~/Library/Preferences/com.lutzroeder.netron.plist
+    - ~/Library/Saved Application State/com.lutzroeder.netron.savedState
+aliases: []
+sources:
+  homebrew: netron

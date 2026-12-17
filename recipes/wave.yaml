@@ -1,0 +1,30 @@
+id: wave
+name: Wave
+vendor: Command Line Inc
+bundle_id: dev.commandline.waveterm
+team_id: M4LA8V687Y
+homepage: https://www.waveterm.dev/
+description: "Open-source terminal with built-in file previews, a web browser and AI chat in one window."
+category: development
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://dl.waveterm.dev/releases-w2/latest-mac.yml"
+  blocking:
+    - dev.commandline.waveterm
+  self_updates: true
+  app: Wave.app
+uninstall:
+  quit:
+    - dev.commandline.waveterm
+  remove:
+    - /Applications/Wave.app
+  remove_user_data:
+    - ~/Library/Caches/dev.commandline.waveterm
+    - ~/Library/HTTPStorages/dev.commandline.waveterm
+    - ~/Library/Preferences/dev.commandline.waveterm.plist
+    - ~/Library/Saved Application State/dev.commandline.waveterm.savedState
+aliases: []
+sources:
+  homebrew: wave

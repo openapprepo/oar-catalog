@@ -4,6 +4,25 @@
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
+
+/**
+ * The installer apps a recipe may run (install.installer), by kind: the program inside the installer app and the
+ * arguments that make it install without questions. Fixed code, the same table on every reader: a recipe names a kind,
+ * never a program or an argument, so a recipe can only start code that the vendor signed, in the one way listed here.
+ * A new kind is a change to this table, reviewed like any code. The arguments are the ones Homebrew and Installomator
+ * use for the same installers.
+ */
+export const INSTALLER_KINDS = {
+  /** InstallBuilder (VMware/Bitrock) installers, such as iZotope Product Portal. */
+  installbuilder: { program: "Contents/MacOS/installbuilder.sh", args: ["--mode", "unattended"] },
+  /** Logitech's installer for Logi Options+, online and offline. */
+  "logitech-options": { program: "Contents/MacOS/logioptionsplus_installer", args: ["--quiet"] },
+  /** Autodesk's downloader for Fusion: it fetches and installs the app itself. */
+  "autodesk-fusion": { program: "Contents/MacOS/Fusion Client Downloader", args: ["--quiet"] },
+  /** ExpressVPN's installer app, which installs without questions when it runs as root. */
+  expressvpn: { program: "Contents/MacOS/ExpressVPN", args: [] },
+} as const satisfies Record<string, { program: string; args: readonly string[] }>;
+export type InstallerKind = keyof typeof INSTALLER_KINDS;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
 export const VERSION_FROM_TYPES = ["github", "sparkle", "json", "electron", "redirect", "extract", "page"] as const;
@@ -52,8 +71,13 @@ export type VersionFrom =
    * repository's CI reads it. A redirect to a link that fits install.download is that link. Otherwise, without `version`
    * the page names the link itself. With it the page names only the version: `version` is the text around it, with one
    * "*" where the version is ("LightBurn-v*"), and the link is install.download with that version in every "*".
+   * With `folder` there is one step first: `url` is a listing of folders, one per release, and `folder` is the name of
+   * such a folder with one "*" where the version is (as in "Blender*" followed by "/"), optionally followed by up to three
+   * literal folders below it ("release-*" then "macos-arm64", each with its "/"). The folder with the highest version is read next,
+   * and the rules above apply to it, except that without `version` the link is the one that fits install.download
+   * with the highest version in its last "*" (a folder usually lists every build of its release).
    */
-  | { type: "page"; url: string; version?: string };
+  | { type: "page"; url: string; version?: string; folder?: string };
 
 export interface Recipe {
   id: string;
@@ -76,6 +100,12 @@ export interface Recipe {
     app?: string;
     /** A pkg inside a dmg, installed whole. */
     pkg?: string;
+    /**
+     * A vendor's installer app inside a dmg or zip, run without questions in place of copying an app or installing a
+     * pkg. `kind` picks one entry of INSTALLER_KINDS: the program inside the installer and its fixed arguments are code,
+     * never recipe data. The app it installs is the one uninstall.remove names (see installTarget in tools/verify.ts).
+     */
+    installer?: { app: string; kind: InstallerKind };
     /**
      * A fixed URL that always serves the latest version. Required with version_from redirect, extract and
      * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
@@ -180,6 +210,60 @@ export function findLink(pageUrl: string, body: string, pattern: string): string
 
 /** Where a page names the version, for version_from page: literal text with exactly one "*", such as "LightBurn-v*". */
 export const versionMark = (v: unknown): v is string => typeof v === "string" && v.length >= 3 && v.length <= 100 && /^[\x20-\x7e]+$/.test(v) && v.split("*").length === 2;
+
+/**
+ * A release folder on a listing, for version_from page with `folder`: one path segment of letters, digits, ".", "_",
+ * "+" or "-" with exactly one "*", ending in "/" ("Blender*", "release-*" or a bare "*", each with its "/"). It may go on
+ * with one to three literal segments, each ending in "/", for a release folder that keeps its builds a level or more
+ * down ("release-*" then "macos-arm64", each with its "/"); those segments hold no "*" and are never "." or "..".
+ * Filled in, it is a link relative to the listing, so it never leaves the listing's server or goes up a level.
+ */
+export const folderMark = (v: unknown): v is string =>
+  typeof v === "string" &&
+  v.length <= 100 &&
+  /^[A-Za-z0-9._+-]*\*[A-Za-z0-9._+-]*\/(?:[A-Za-z0-9._+-]+\/){0,3}$/.test(v) &&
+  v.split("/").slice(1, -1).every((seg) => seg !== "." && seg !== "..");
+
+/** The part of a folder mark the listing names: its first segment, the one with the "*", with its "/". */
+export const releaseFolder = (folder: string): string => folder.slice(0, folder.indexOf("/") + 1);
+
+/**
+ * The highest release a listing names at a folder mark: the folder must start a link, right after a quote (a relative
+ * href) or a "/" (an absolute one), so "Blender*" plus "/" never takes the tail of another name. Null when none.
+ */
+export function folderVersion(body: string, folder: string): string | null {
+  if (!folderMark(folder)) return null;
+  const mark = releaseFolder(folder);
+  const found = [findVersion(body, `"${mark}`), findVersion(body, `'${mark}`), findVersion(body, `/${mark}`)].filter((v): v is string => v !== null);
+  return found.reduce<string | null>((best, v) => (best === null || compareVersions(v, best) > 0 ? v : best), null);
+}
+
+/**
+ * The newest download link on a release folder's page, for version_from page with `folder`: of the links that fit the
+ * pattern (see findLink), the one with the highest version in the pattern's last "*". Null when no link fits.
+ */
+export function newestLink(pageUrl: string, body: string, pattern: string): string | null {
+  const text = body.replaceAll("\\/", "/").replaceAll("&amp;", "&");
+  const urls: string[] = [];
+  for (const m of text.matchAll(/https:\/\/[^\s"'<>\\()]+/g)) urls.push(m[0]);
+  for (const m of text.matchAll(/href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    try {
+      urls.push(new URL(m[1] ?? m[2] ?? "", pageUrl).href);
+    } catch {
+      // Not a link.
+    }
+  }
+  const lit = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = pattern.split("*");
+  const last = new RegExp(`^${parts.slice(0, -1).map(lit).join(STAR)}(${STAR})${lit(parts.at(-1)!)}$`);
+  let best: { url: string; v: string } | null = null;
+  for (const url of urls) {
+    if (!fitsPattern(pattern, url)) continue;
+    const v = last.exec(url)?.[1];
+    if (v !== undefined && (best === null || compareVersions(v, best.v) > 0)) best = { url, v };
+  }
+  return best?.url ?? null;
+}
 
 /** -1, 0 or 1: versions compared part by part ("." "_" "-" "+" separate), numbers as numbers, so 1.10 is above 1.9. */
 // Only used to pick the newest version a vendor's page names; what is installed is compared by the app itself.
@@ -326,6 +410,22 @@ export function versionInFileName(url: string): string | null {
   return /[0-9]+(?:[._-][0-9]+)+/.exec(name)?.[0] ?? null;
 }
 
+/**
+ * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), joined by ".", "_", "-",
+ * "+", " ", "(" or ")", at most 60 characters. "1.60.1 (92169)", "90.0-82050" and "0.4.30+2" are; "0.1.936-beta",
+ * "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. AppToDate compares versions by exactly
+ * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
+ * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
+ */
+export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$/;
+
+/** Whether a reader can compare `v` with another version (see COMPARABLE_VERSION_RE). */
+export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPARABLE_VERSION_RE.test(v);
+
+/** Why `v` cannot be compared, for a failure or a warning. */
+export const notComparable = (v: string): string =>
+  `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
+
 /** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
 export function sameVersion(a: string, b: string): boolean {
   const parts = (v: string) => v.trim().split(/[._-]/).join(".");
@@ -343,7 +443,8 @@ export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as cons
 export const RECIPE_FIELDS = {
   top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
-  install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
     sparkle: ["type", "feed", "version"],
@@ -351,7 +452,7 @@ export const RECIPE_FIELDS = {
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
     extract: ["type"],
-    page: ["type", "url", "version"],
+    page: ["type", "url", "version", "folder"],
   },
   uninstall: ["quit", "remove", "launchd", "pkgutil", "remove_user_data"],
   sources: ["installomator", "homebrew"],
@@ -407,9 +508,21 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   const i = r.install;
   only(i, "install.", RECIPE_FIELDS.install);
   if (!FORMATS.includes(i.format as Recipe["install"]["format"])) throw bad("install.format", FORMATS.join(" | "));
-  if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
-  if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy");
-  if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app or pkg");
+  if (i.installer !== undefined) {
+    // An installer app replaces app and pkg: it is run, not copied, and it decides where the app goes.
+    if (!isObj(i.installer)) throw bad("install.installer", "a mapping with app and kind");
+    only(i.installer, "install.installer.", RECIPE_FIELDS.installer);
+    if (i.format === "pkg") throw bad("install.installer", "only in a dmg or zip; a pkg is installed whole");
+    if (i.app !== undefined || i.pkg !== undefined) throw bad("install.installer", "instead of app or pkg, never with them");
+    if (!innerPath(i.installer.app, ".app")) throw bad("install.installer.app", "the installer app: a relative path ending in .app");
+    if (typeof i.installer.kind !== "string" || !Object.hasOwn(INSTALLER_KINDS, i.installer.kind)) throw bad("install.installer.kind", Object.keys(INSTALLER_KINDS).join(" | "));
+    const installed = isObj(r.uninstall) && Array.isArray(r.uninstall.remove) ? r.uninstall.remove.find((p) => typeof p === "string" && p.startsWith("/Applications/") && p.endsWith(".app")) : undefined;
+    if (!installed) throw bad("uninstall.remove", "with an installer: the app it installs, as /Applications/<App>.app or /Applications/<folder>/<App>.app, so a reader knows what to check");
+  } else {
+    if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
+    if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
+    if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
+  }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
   const vf = i.version_from;
@@ -449,6 +562,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.page);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (vf.version !== undefined && !versionMark(vf.version)) throw bad("install.version_from.version", "the text around the version on the page, with one * where the version is, such as LightBurn-v*");
+      if (vf.folder !== undefined && !folderMark(vf.folder)) throw bad("install.version_from.folder", "the name of a release folder on the url's listing, with one * where the version is and a / at the end, such as Blender*/");
       fixed = false;
       pattern = true;
     } else throw bad("install.version_from.type", VERSION_FROM_TYPES.join(" | "));

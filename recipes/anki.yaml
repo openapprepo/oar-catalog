@@ -1,0 +1,29 @@
+id: anki
+name: Anki
+vendor: Anki Software LLC
+bundle_id: net.ankiweb.anki
+team_id: ZL66D3NMZM
+homepage: https://apps.ankiweb.net/
+description: "Flashcard app that uses spaced repetition to schedule reviews, for learning languages, medicine or any other subject."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ankitects/anki
+    asset: anki-*-mac-apple.dmg
+  blocking:
+    - net.ankiweb.anki
+  app: Anki.app
+uninstall:
+  quit:
+    - net.ankiweb.anki
+  remove:
+    - /Applications/Anki.app
+  remove_user_data:
+    - ~/Library/Caches/Anki
+    - ~/Library/Saved Application State/net.ankiweb.dtop.savedState
+aliases: []
+sources:
+  installomator: anki
+  homebrew: anki

@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { checkRecipe, githubRelease, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, githubRelease, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -112,6 +112,11 @@ test("versions are compared with '.', '_' and '-' as the same separator", () => 
   assert.ok(!sameVersion("1.2", "1.2.0"));
 });
 
+test("only versions made of numbers can be compared, as a reader compares them", () => {
+  for (const v of ["1", "1.2.3", "90.0-82050", "12_3_1", "0.4.30+2", "2026.11.1+204", "1.60.1 (92169)", "10.0.3 (6610)", "1.2.3.4.5.6.7.8.9.10.11.12", "123456789012"]) assert.ok(comparableVersion(v), v);
+  for (const v of ["", "0.1.936-beta", "2026.11.261430-latest", "R 4.6.2 GUI 1.84 High Sierra build", "1.26b", "7.0.0b57", "2.0beta", "v2.1.7-beta", "Build 2136", "10.0.3 (build 6610)", "AI-262.10968.63.2623.17128235", "6.6.3-20260603142618+f60f2ff97e", "1234567890123", "1.2.3.4.5.6.7.8.9.10.11.12.13", "(1.2)", "1.2.3\n"]) assert.ok(!comparableVersion(v), v);
+});
+
 test("the format refuses what does not fit", () => {
   const refuse = (change: (r: Record<string, any>) => void, field: RegExp) => {
     const r = structuredClone(good()) as Record<string, any>;
@@ -134,7 +139,25 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.install.version_from = { type: "github", repo: "x/x", asset: "X-*.dmg" }), /install\.download.*not with this version_from/);
   refuse((r) => (r.install.download = "http://x.example/x.dmg"), /install\.download/);
   refuse((r) => (r.install.app = "../../etc/x.app"), /install\.app/);
-  refuse((r) => (r.install.pkg = "X.pkg"), /either app or pkg/);
+  refuse((r) => (r.install.pkg = "X.pkg"), /either app, pkg or installer/);
+  refuse((r) => (r.install.installer = { app: "Install X.app", kind: "installbuilder" }), /install\.installer.*instead of app or pkg/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "shell" };
+  }, /install\.installer\.kind/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "installbuilder", args: ["--evil"] };
+  }, /install\.installer\.args.*unknown field/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "../Install X.app", kind: "installbuilder" };
+  }, /install\.installer\.app/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "installbuilder" };
+    r.uninstall.remove = ["/Library/Application Support/X"];
+  }, /uninstall\.remove.*installer/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);

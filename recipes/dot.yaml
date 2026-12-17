@@ -1,0 +1,29 @@
+id: dot
+name: Dot
+vendor: Prateek Keshari
+bundle_id: com.dot.app
+team_id: C8PNKQ5GVQ
+homepage: https://www.trydot.app/
+description: "Local AI assistant that answers questions about your own documents with a model running on the Mac."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: prateekkeshari/dot-releases
+    asset: Dot-*.dmg
+  blocking:
+    - com.dot.app
+  app: Dot.app
+uninstall:
+  quit:
+    - com.dot.app
+  remove:
+    - /Applications/Dot.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.dot.app
+    - ~/Library/Caches/com.dot.app
+    - ~/Library/Containers/com.dot.app
+aliases: []
+sources:
+  homebrew: dot

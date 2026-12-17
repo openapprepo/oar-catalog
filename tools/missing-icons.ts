@@ -10,14 +10,19 @@
 //            its two icons. The rendered files are data: only <id>-512.avif and <id>-128.avif of a planned id are
 //            taken, each checked with tools/icon-check.ts, and nothing from them is run.
 //
+// The same icons can come before the merge instead: on a pull request from a branch of this repository, the recipe
+// check (.github/workflows/recipes.yml) renders the icons of the changed recipes that have none, and push-pr adds
+// them to the pull request's own branch as one commit, so a recipe written by hand passes the build before review.
+//
 // Usage: node tools/missing-icons.ts plan --out plan.json [--repo <owner/name>]
 //        node tools/missing-icons.ts open-pr --plan plan.json --dir <dir> --repo <owner/name> --base main [--dry-run]
+//        node tools/missing-icons.ts push-pr --ids "<id> ..." --dir <dir> --repo <owner/name> --branch <head ref> --sha <head sha>
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkIcon, IconError, type IconSize } from "./icon-check.ts";
 import { checkRecipe } from "./recipe.ts";
-import { checkBotPrs, type Pushed } from "./bot-pr.ts";
+import { checkBotPrs, type Api, type Pushed } from "./bot-pr.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SIZES: IconSize[] = [512, 128];
@@ -86,6 +91,44 @@ const github = (repo: string, token: string) => async (method: string, path: str
   if (!res.ok && !okStatus.includes(res.status)) throw new Error(`${method} ${path}: HTTP ${res.status} ${await res.text()}`);
   return res.status === 204 ? null : ((await res.json().catch(() => null)) as any);
 };
+/** The recipe IDs a workflow passes as one space-separated input, checked like a plan. */
+export const readIds = (text: string): string[] => readPlan(JSON.stringify(text.split(/\s+/).filter(Boolean)));
+
+/** Branches push-pr never writes to, whatever the pull request says. */
+export function pushableBranch(branch: string): boolean {
+  return /^[\w./-]{1,200}$/.test(branch) && !branch.includes("..") && !["main", "master", "gh-pages"].includes(branch) && !branch.startsWith("icons/") && !branch.startsWith("refs/");
+}
+
+/**
+ * Adds the icons in `files` to `branch` as one commit on top of `sha`, the head commit the recipe check rendered them
+ * for. Nothing is written when the branch has moved on since (a newer push gets its own check), when it is not
+ * `sha` any more by the time the ref is updated (no force), or when there is nothing to add. Returns the new commit.
+ */
+export async function pushToPr(api: Api, o: { branch: string; sha: string; files: Map<string, Map<string, Buffer>> }): Promise<{ commit?: string; why?: string }> {
+  if (!pushableBranch(o.branch)) return { why: `the branch ${o.branch} is not one icons are pushed to` };
+  if (!/^[0-9a-f]{40}$/.test(o.sha)) return { why: "no head commit" };
+  const all = new Map<string, Buffer>();
+  for (const own of o.files.values()) for (const [path, data] of own) all.set(path, data);
+  if (!all.size) return { why: "no icons to add" };
+  const head = (await api("GET", `/git/ref/heads/${o.branch}`, undefined, [404]))?.object?.sha as string | undefined;
+  if (head !== o.sha) return { why: `the branch is at ${head ? head.slice(0, 7) : "nothing"}, not at the checked ${o.sha.slice(0, 7)}; the next check of the pull request renders the icons` };
+  const baseTree = (await api("GET", `/git/commits/${o.sha}`)).tree.sha as string;
+  const tree = [];
+  for (const [path, data] of all) {
+    const blob = await api("POST", "/git/blobs", { content: data.toString("base64"), encoding: "base64" });
+    tree.push({ path, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const newTree = await api("POST", "/git/trees", { base_tree: baseTree, tree });
+  const ids = [...o.files.keys()].join(", ");
+  const commit = await api("POST", "/git/commits", {
+    message: `Icons: ${ids}\n\nRendered on a macOS runner by the recipe check, from the app the recipe downloads, after it passed the check.`,
+    tree: newTree.sha,
+    parents: [o.sha],
+  });
+  await api("PATCH", `/git/refs/heads/${o.branch}`, { sha: commit.sha, force: false });
+  return { commit: commit.sha as string };
+}
+
 const branchExists = async (api: ReturnType<typeof github>, branch: string): Promise<boolean> =>
   !!(await api("GET", `/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]))?.object?.sha;
 
@@ -158,9 +201,30 @@ async function mainOpenPr(a: string[]): Promise<void> {
   if (c.files.size === 0 && ids.length) process.exitCode = 1;
 }
 
+async function mainPushPr(a: string[]): Promise<void> {
+  const repo = arg(a, "--repo");
+  const token = process.env.GITHUB_TOKEN;
+  if (!token || !REPO_RE.test(repo)) throw new Error("usage: push-pr --ids --dir --repo --branch --sha, with GITHUB_TOKEN");
+  const ids = readIds(arg(a, "--ids"));
+  const c = collect(arg(a, "--dir"), ids);
+  for (const f of c.failed) summary(`- ❌ ${f.id}: no icons; ${f.why.replace(/[\r\n]+/g, " ")}`);
+  const branch = arg(a, "--branch");
+  const api = github(repo, token);
+  const r = await pushToPr(api, { branch, sha: arg(a, "--sha"), files: c.files });
+  if (!r.commit) {
+    summary(`No icons were added to ${branch}: ${r.why}.`);
+    return;
+  }
+  summary(`Icons of ${[...c.files.keys()].join(", ")} added to ${branch} (${r.commit.slice(0, 7)}).`);
+  // GitHub holds the pull_request runs of a push with the workflow's token for approval, and they would fail at the
+  // merge: check.yml is started on the new commit by hand and the held runs are removed (tools/bot-pr.ts).
+  await checkBotPrs(api, [{ branch, sha: r.commit }]);
+}
+
 if (import.meta.main) {
   const [step, ...a] = process.argv.slice(2);
   if (step === "plan") await mainPlan(a);
   else if (step === "open-pr") await mainOpenPr(a);
-  else throw new Error("usage: node tools/missing-icons.ts plan|open-pr ...");
+  else if (step === "push-pr") await mainPushPr(a);
+  else throw new Error("usage: node tools/missing-icons.ts plan|open-pr|push-pr ...");
 }

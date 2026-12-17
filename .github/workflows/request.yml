@@ -168,7 +168,7 @@ jobs:
   draft:
     needs: precheck
     if: needs.precheck.outputs.run_draft == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     concurrency:
       group: request-draft-${{ github.event.issue.number || github.event.pull_request.number }}

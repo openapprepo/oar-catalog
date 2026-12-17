@@ -1,0 +1,29 @@
+id: visualdiffer
+name: VisualDiffer
+vendor: davide ficano
+bundle_id: com.visualdiffer
+team_id: MLU48HP7P3
+homepage: https://visualdiffer.com/
+description: "Compares folders and files side by side, shows differences line by line and copies or merges changes between two sides."
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://app.visualdiffer.com/appcast.xml
+  blocking:
+    - com.visualdiffer
+  app: VisualDiffer.app
+uninstall:
+  quit:
+    - com.visualdiffer
+  remove:
+    - /Applications/VisualDiffer.app
+  remove_user_data:
+    - ~/Library/Containers/com.visualdiffer
+    - ~/Library/Caches/com.visualdiffer
+    - ~/Library/HTTPStorages/com.visualdiffer
+    - ~/Library/Preferences/com.visualdiffer.plist
+    - ~/Library/Saved Application State/com.visualdiffer.savedState
+aliases: []
+sources: {}

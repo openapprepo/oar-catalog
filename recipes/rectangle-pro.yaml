@@ -1,0 +1,32 @@
+id: rectangle-pro
+name: Rectangle Pro
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Hookshot
+team_id: XSYZ3E4B7D
+homepage: https://rectangleapp.com/pro
+description: "Window manager for snapping and arranging windows with keyboard shortcuts, drag gestures and saved layouts."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://rectangleapp.com/pro/downloads/updates.xml
+  blocking:
+    - com.knollsoft.Hookshot
+  self_updates: true
+  app: Rectangle Pro.app
+uninstall:
+  quit:
+    - com.knollsoft.Hookshot
+  remove:
+    - /Applications/Rectangle Pro.app
+  remove_user_data:
+    - ~/Library/Application Support/Rectangle Pro
+    - ~/Library/Caches/com.knollsoft.Hookshot
+    - ~/Library/Cookies/com.knollsoft.Hookshot.binarycookies
+    - ~/Library/HTTPStorages/com.knollsoft.Hookshot
+    - ~/Library/HTTPStorages/com.knollsoft.Hookshot.binarycookies
+    - ~/Library/Preferences/com.knollsoft.Hookshot.plist
+aliases: []
+sources:
+  homebrew: rectangle-pro

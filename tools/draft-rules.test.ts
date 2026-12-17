@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -222,4 +222,31 @@ test("user data a draft proposes is only what macOS names after the bundle ID", 
     "~/Library/Saved Application State/com.x.app.savedState",
   ]);
   assert.equal(systemUserData("com.x.app", true)[0], "~/Library/Containers/com.x.app");
+});
+
+test("a work folder that cannot be removed is a note, never the draft's error (#367, #368)", () => {
+  const d = { review: [] as string[] };
+  cleanUp("/tmp/draft-x", d, () => {
+    throw Object.assign(new Error("ENOTEMPTY: directory not empty, rmdir '/tmp/draft-x/mnt'"), { code: "ENOTEMPTY" });
+  });
+  assert.equal(d.review.length, 1);
+  assert.match(d.review[0]!, /could not be removed .*ENOTEMPTY.*does not affect the draft/);
+  const ok = { review: [] as string[] };
+  let removed = "";
+  cleanUp("/tmp/draft-y", ok, (p) => void (removed = p));
+  assert.equal(removed, "/tmp/draft-y");
+  assert.deepEqual(ok.review, []);
+});
+
+test("the format is read from the first four bytes only, so a download over 2 GiB is fine (#432, #286)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "fmt-"));
+  const f = (name: string, head: string) => {
+    const p = join(dir, name);
+    writeFileSync(p, Buffer.concat([Buffer.from(head, "latin1"), Buffer.alloc(16)]));
+    return p;
+  };
+  assert.equal(formatOf(f("a", "PK\u0003\u0004")), "zip");
+  assert.equal(formatOf(f("b", "xar!")), "pkg");
+  assert.equal(formatOf(f("c", "koly")), "dmg");
+  assert.equal(formatOf(f("d", "")), "dmg");
 });
