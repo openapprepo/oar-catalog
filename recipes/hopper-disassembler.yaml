@@ -1,21 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask hopper-disassembler. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://www.hopperapp.com/appcast_v6.php comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
 id: hopper-disassembler
 name: Hopper Disassembler
 vendor: Cryptic Apps
 bundle_id: com.cryptic-apps.hopper-web-4
 team_id: 2AMA2753NF
 homepage: https://www.hopperapp.com/
-description: REVIEW
-category: REVIEW
+description: "Disassembler and decompiler for Mac, iOS and Linux binaries, with a control-flow graph, pseudo-code view, debugger and scripting."
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://www.hopperapp.com/downloader/public/Hopper-*-demo.dmg
+  version_from:
+    type: page
+    url: "https://www.hopperapp.com/download.html"
   blocking:
     - com.cryptic-apps.hopper-web-4
   self_updates: true
