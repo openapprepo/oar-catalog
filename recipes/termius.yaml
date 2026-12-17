@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label termius and Homebrew cask termius. Check before merging:
-#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - install.download: the Installomator label's URL (https://termi.us/mac-download) differs from the requested one (https://autoupdate.termius.com/mac-arm64/Termius.dmg)
 id: termius
 name: Termius
 vendor: Termius Corporation
 bundle_id: com.termius-dmg.mac
 team_id: 6KN952WR85
 homepage: https://www.termius.com/
-description: REVIEW
-category: REVIEW
+description: "SSH client and terminal for managing servers, with hosts, keys and snippets synced across devices."
+category: development
 install:
   format: dmg
   download: https://termi.us/mac-download
