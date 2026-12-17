@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label uaconnect and Homebrew cask ua-connect. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://www.uaudio.com/apps/uaconnect/mac/installer) differs from the requested one (https://builds.uaudio.com/apps/UA_Connect/UA_Connect_1_11_2_3961_Mac.dmg)
+id: ua-connect
+name: UA Connect
+vendor: Universal Audio
+bundle_id: com.uaudio.ua-connect
+team_id: 4KAC9AX6CG
+homepage: https://www.uaudio.com/pages/download-ua-connect
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  download: https://www.uaudio.com/apps/uaconnect/mac/installer
+  version_from:
+    type: extract
+  blocking:
+    - com.uaudio.ua-connect
+  self_updates: true
+  app: UA Connect.app
+uninstall:
+  quit:
+    - com.uaudio.ua-connect
+  remove:
+    - /Applications/UA Connect.app
+    - /Library/LaunchDaemons/com.uaudio.bsd.helper.plist
+    - /Library/PrivilegedHelperTools/com.uaudio.bsd.helper
+  launchd:
+    - com.uaudio.bsd.helper
+    - com.uaudio.uac.launch-helper
+  remove_user_data:
+    - ~/Library/Application Support/UA Connect
+    - ~/Library/Application Support/Universal Audio/UA Connect
+    - ~/Library/Logs/UA Connect
+    - ~/Library/Logs/Universal Audio/UA Connect.log
+    - ~/Library/Preferences/com.uaudio.ua-connect.plist
+aliases: []
+sources:
+  installomator: uaconnect
+  homebrew: ua-connect
