@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label vivaldi and Homebrew cask vivaldi. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://update.vivaldi.com/update/1.0/public/mac/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://downloads.vivaldi.com/stable-auto/Vivaldi.8.3.4191.59.universal.tar.xz, which is not a dmg, and the requested link names version 8.3.4191.59, so it is no latest link to pair with the appcast; settle version_from by hand
+id: vivaldi
+name: Vivaldi
+vendor: Vivaldi Technologies AS
+bundle_id: com.vivaldi.Vivaldi
+team_id: 4XF3XNRN6Y
+homepage: https://vivaldi.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.vivaldi.Vivaldi
+  self_updates: true
+  app: Vivaldi.app
+uninstall:
+  quit:
+    - com.vivaldi.Vivaldi
+  remove:
+    - /Applications/Vivaldi.app
+  remove_user_data:
+    - ~/Library/Application Support/Vivaldi
+    - ~/Library/Caches/com.vivaldi.Vivaldi
+    - ~/Library/Caches/Vivaldi
+    - ~/Library/HTTPStorages/com.vivaldi.Vivaldi
+    - ~/Library/Preferences/com.vivaldi.Vivaldi.plist
+    - ~/Library/Saved Application State/com.vivaldi.Vivaldi.savedState
+    - ~/Library/WebKit/com.vivaldi.Vivaldi
+aliases: []
+sources:
+  installomator: vivaldi
+  homebrew: vivaldi
