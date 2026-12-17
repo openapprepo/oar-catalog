@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wezterm@nightly. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install: the app is installed into a folder, /Applications/WezTerm-macos-20240203-110809-5046fc22/WezTerm.app; check that the app alone is complete and whether the folder holds more to remove
+id: wezterm
+name: WezTerm
+vendor: Wesley FURLONG
+bundle_id: com.github.wez.wezterm
+team_id: P4A6FU9KZ3
+homepage: https://wezterm.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: wezterm/wezterm
+    asset: WezTerm-macos-*.zip
+  blocking:
+    - com.github.wez.wezterm
+  app: WezTerm-macos-20240203-110809-5046fc22/WezTerm.app
+uninstall:
+  quit:
+    - com.github.wez.wezterm
+  remove:
+    - /Applications/WezTerm-macos-20240203-110809-5046fc22/WezTerm.app
+  remove_user_data:
+    - ~/Library/Saved Application State/com.github.wez.wezterm.savedState
+aliases: []
+sources:
+  homebrew: wezterm@nightly
