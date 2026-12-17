@@ -1,0 +1,30 @@
+id: mqttx
+name: MQTTX
+vendor: EMQ Sweden AB
+bundle_id: com.electron.mqttx
+team_id: 26N6HYJLZA
+homepage: https://mqttx.app/
+description: "MQTT client for connecting to brokers, subscribing to topics and testing messages."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: emqx/MQTTX
+    asset: MQTTX-*-arm64.dmg
+  blocking:
+    - com.electron.mqttx
+  app: MQTTX.app
+uninstall:
+  quit:
+    - com.electron.mqttx
+  remove:
+    - /Applications/MQTTX.app
+  remove_user_data:
+    - ~/Library/Application Support/MQTTX
+    - ~/Library/Logs/MQTTX
+    - ~/Library/Preferences/com.electron.mqttx.plist
+    - ~/Library/Saved Application State/com.electron.mqttx.savedState
+aliases: []
+sources:
+  homebrew: mqttx

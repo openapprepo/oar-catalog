@@ -1,0 +1,40 @@
+id: mountain-duck
+name: Mountain Duck
+vendor: David Kocher
+bundle_id: io.mountainduck
+team_id: G69SCX94XU
+homepage: https://mountainduck.io/
+description: "Mounts FTP, SFTP, WebDAV, S3 and cloud storage as drives in Finder."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://version.mountainduck.io/5/macos/changelog.rss"
+  blocking:
+    - io.mountainduck
+  self_updates: true
+  app: Mountain Duck.app
+uninstall:
+  quit:
+    - io.mountainduck
+  remove:
+    - /Applications/Mountain Duck.app
+  launchd:
+    - io.mountainduck.loginitem
+  remove_user_data:
+    - ~/Library/Application Scripts/io.mountainduck.fileprovider
+    - ~/Library/Application Scripts/io.mountainduck.findersync
+    - ~/Library/Application Scripts/io.mountainduck.loginitem
+    - ~/Library/Application Support/Mountain Duck
+    - ~/Library/Caches/io.mountainduck
+    - ~/Library/Containers/io.mountainduck.fileprovider
+    - ~/Library/Containers/io.mountainduck.findersync
+    - ~/Library/Containers/io.mountainduck.loginitem
+    - ~/Library/HTTPStorages/io.mountainduck
+    - ~/Library/Logs/Mountain Duck
+    - ~/Library/Preferences/io.mountainduck.plist
+aliases: []
+sources:
+  installomator: mountainduck
+  homebrew: mountain-duck

@@ -1,0 +1,29 @@
+id: goose
+name: Goose
+vendor: LF Open Source, LLC
+bundle_id: com.electron.goose
+team_id: 5N2JF58U87
+homepage: https://github.com/aaif-goose/goose
+description: Open-source AI agent for the desktop that runs tasks, edits code and connects to tools through MCP extensions.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: aaif-goose/goose
+    asset: Goose.zip
+  blocking:
+    - com.electron.goose
+  app: Goose.app
+uninstall:
+  quit:
+    - com.electron.goose
+  remove:
+    - /Applications/Goose.app
+  remove_user_data:
+    - ~/Library/Application Support/Goose
+    - ~/Library/Preferences/com.electron.goose.plist
+aliases: []
+sources:
+  installomator: goose
+  homebrew: block-goose

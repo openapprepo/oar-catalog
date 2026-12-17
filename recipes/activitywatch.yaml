@@ -1,0 +1,29 @@
+id: activitywatch
+name: ActivityWatch
+vendor: Erik Bjareholt
+bundle_id: net.activitywatch.ActivityWatch
+team_id: XM9GC3SUL2
+homepage: https://activitywatch.net/
+description: "Open-source app that records which apps and websites you use, with all data kept on the device."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ActivityWatch/activitywatch
+    asset: activitywatch-v*-macos-arm64.dmg
+  blocking:
+    - net.activitywatch.ActivityWatch
+  app: ActivityWatch.app
+uninstall:
+  quit:
+    - net.activitywatch.ActivityWatch
+  remove:
+    - /Applications/ActivityWatch.app
+  remove_user_data:
+    - ~/Library/Application Support/activitywatch
+    - ~/Library/Caches/activitywatch
+    - ~/Library/Logs/activitywatch
+aliases: []
+sources:
+  homebrew: activitywatch

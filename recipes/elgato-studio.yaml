@@ -1,0 +1,33 @@
+id: elgato-studio
+name: Elgato Studio
+vendor: Corsair Memory, Inc.
+bundle_id: com.elgato.studio
+team_id: Y93VXCB8Q5
+homepage: https://www.elgato.com/ww/en/s/downloads
+description: Elgato's app for recording from its capture cards and cameras and for setting up its other devices for content creators.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://gc-updates.elgato.com/mac/estm-update/final/feed.xml
+  blocking:
+    - com.elgato.studio
+  self_updates: true
+  app: Elgato Studio.app
+uninstall:
+  quit:
+    - com.elgato.studio
+  remove:
+    - /Applications/Elgato Studio.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.elgato.studio
+    - ~/Library/Application Support/com.elgato.studio
+    - ~/Library/Caches/com.elgato.studio
+    - ~/Library/Containers/com.elgato.studio
+    - ~/Library/Preferences/com.elgato.studio.plist
+    - ~/Library/Saved Application State/com.elgato.studio.savedState
+aliases: []
+sources:
+  installomator: elgatostudio
+  homebrew: elgato-studio

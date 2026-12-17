@@ -1,0 +1,30 @@
+id: buzz
+name: Buzz
+vendor: Chidi Williams
+bundle_id: com.chidiwilliams.buzz
+team_id: G2V69FA555
+homepage: https://github.com/chidiwilliams/buzz
+description: Transcribes and translates audio and video files and microphone input on the Mac itself with OpenAI's Whisper speech recognition models.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: chidiwilliams/buzz
+    asset: Buzz-*-mac-ARM64.dmg
+  blocking:
+    - com.chidiwilliams.buzz
+  app: Buzz.app
+uninstall:
+  quit:
+    - com.chidiwilliams.buzz
+  remove:
+    - /Applications/Buzz.app
+  remove_user_data:
+    - ~/Library/Caches/com.chidiwilliams.buzz
+    - ~/Library/HTTPStorages/com.chidiwilliams.buzz
+    - ~/Library/Preferences/com.chidiwilliams.buzz.plist
+    - ~/Library/Saved Application State/com.chidiwilliams.buzz.savedState
+aliases: []
+sources:
+  installomator: buzz

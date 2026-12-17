@@ -1,0 +1,35 @@
+id: mural
+name: Mural
+vendor: Tactivos Inc.
+bundle_id: co.mural.macOS
+team_id: 823N8XU8B8
+homepage: https://mural.co/
+description: "Digital whiteboard for brainstorming, workshops and planning with a team."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://download.mural.co/mac-app/latest-mac.yml"
+  blocking:
+    - co.mural.macOS
+  self_updates: true
+  app: Mural.app
+uninstall:
+  quit:
+    - co.mural.macOS
+  remove:
+    - /Applications/Mural.app
+  remove_user_data:
+    - ~/Library/Application Support/Mural for macOS
+    - ~/Library/Application Support/murally-electron
+    - ~/Library/Caches/mural-updater
+    - ~/Library/Logs/Mural for macOS
+    - ~/Library/Logs/MURAL
+    - ~/Library/Logs/murally-electron
+    - ~/Library/Preferences/co.mural.macOS.plist
+    - ~/Library/Saved Application State/co.mural.macOS.savedState
+aliases: []
+sources:
+  installomator: mural
+  homebrew: mural

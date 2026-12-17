@@ -1,0 +1,56 @@
+{
+  "id": "proton-drive",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.0",
+    "at": "2026-12-17T04:44:34Z",
+    "source_sha256": "aa8b13c9b4085e90106017b55dd0195073961fc01b2ffe58b308820327a9818c",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "ch.protonmail.drive",
+    "team_id": "2SB5Z68H26",
+    "designated_requirement": "identifier \"ch.protonmail.drive\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ProtonDriveMacLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "ch.protonmail.drive.launcher.ProtonDriveMacLauncher",
+      "team_id": "2SB5Z68H26",
+      "designated_requirement": "identifier \"ch.protonmail.drive.launcher.ProtonDriveMacLauncher\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\""
+    },
+    {
+      "path": "Contents/MacOS/Proton Drive",
+      "identifier_type": "path",
+      "identifier": "ch.protonmail.drive",
+      "team_id": "2SB5Z68H26",
+      "designated_requirement": "identifier \"ch.protonmail.drive\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\""
+    }
+  ],
+  "declared_privacy": [
+    "SystemPolicyDocumentsFolder"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "ch.protonmail.drive.agent",
+      "program": "Contents/MacOS/Proton Drive",
+      "team_id": "2SB5Z68H26"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "ch.protonmail.drive.launcher.ProtonDriveMacLauncher",
+      "bundle_id": "ch.protonmail.drive.launcher.ProtonDriveMacLauncher",
+      "program": "Contents/Library/LoginItems/ProtonDriveMacLauncher.app",
+      "team_id": "2SB5Z68H26"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

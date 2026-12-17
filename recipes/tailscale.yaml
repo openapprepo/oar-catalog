@@ -1,0 +1,32 @@
+id: tailscale
+name: Tailscale
+vendor: Tailscale Inc.
+bundle_id: io.tailscale.ipn.macsys
+team_id: W5364U7YZB
+homepage: https://tailscale.com/
+description: "Mesh VPN based on WireGuard that connects your devices and servers in one private network, with single sign-on."
+category: security
+install:
+  format: pkg
+  download: https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg
+  version_from:
+    type: json
+    url: "https://pkgs.tailscale.com/stable/?mode=json"
+    version: MacZipsVersion
+  blocking:
+    - io.tailscale.ipn.macsys
+uninstall:
+  quit:
+    - io.tailscale.ipn.macsys
+  remove:
+    - /Applications/Tailscale.app
+  pkgutil:
+    - com.tailscale.ipn.macsys
+  remove_user_data:
+    - ~/Library/Caches/io.tailscale.ipn.macsys
+    - ~/Library/HTTPStorages/io.tailscale.ipn.macsys
+    - ~/Library/Preferences/io.tailscale.ipn.macsys.plist
+    - ~/Library/Saved Application State/io.tailscale.ipn.macsys.savedState
+aliases: []
+sources:
+  installomator: tailscale

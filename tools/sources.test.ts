@@ -66,6 +66,13 @@ test("a source that gives no version is a problem", async () => {
   assert.deepEqual(warnings, ["nover: the source gives no version; a Mac cannot update it"]);
 });
 
+test("a source whose version a Mac cannot compare is a problem", async () => {
+  const warnings: string[] = [];
+  await checkSources([recipe("beta", { type: "redirect" })], async () => ({ url: "https://dl.example/x.dmg", version: "0.1.936-beta" }), async () => {}, (m) => warnings.push(m));
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0]!, /^beta: the source's version "0\.1\.936-beta" is not a version a reader can compare/);
+});
+
 /** What fetch throws when the connection drops: a TypeError "fetch failed" with the system error as its cause. */
 const dropped = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
 

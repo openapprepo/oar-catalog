@@ -1,0 +1,33 @@
+id: gitbutler
+name: GitButler
+vendor: GitButler Inc
+bundle_id: com.gitbutler.app
+team_id: AT87WZ3SVG
+homepage: https://gitbutler.com/
+description: Git client with virtual branches, so several lines of work can be applied in one working copy and committed and pushed apart.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.gitbutler.app
+  self_updates: true
+  app: GitButler.app
+  download: https://app.gitbutler.com/downloads/release/darwin/aarch64/dmg
+uninstall:
+  quit:
+    - com.gitbutler.app
+  remove:
+    - /Applications/GitButler.app
+  remove_user_data:
+    - ~/Library/Application Support/com.gitbutler.app
+    - ~/Library/Application Support/gitbutler
+    - ~/Library/Caches/com.gitbutler.app
+    - ~/Library/Logs/com.gitbutler.app
+    - ~/Library/Preferences/com.gitbutler.app.plist
+    - ~/Library/Saved Application State/com.gitbutler.app.savedState
+    - ~/Library/WebKit/com.gitbutler.app
+aliases: []
+sources:
+  homebrew: gitbutler

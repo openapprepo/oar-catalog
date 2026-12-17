@@ -1,0 +1,30 @@
+id: local
+name: Local
+vendor: WPEngine, Inc.
+bundle_id: com.getflywheel.lightning.local
+team_id: UZR22399D3
+homepage: https://localwp.com/
+description: "Local WordPress development environment for creating and testing sites on the Mac."
+category: development
+install:
+  format: dmg
+  download: https://cdn.localwp.com/stable/latest/mac-arm64
+  version_from:
+    type: redirect
+  blocking:
+    - com.getflywheel.lightning.local
+  self_updates: true
+  app: Local.app
+uninstall:
+  quit:
+    - com.getflywheel.lightning.local
+  remove:
+    - /Applications/Local.app
+  remove_user_data:
+    - ~/Library/Application Support/Local
+    - ~/Library/Logs/local-lightning.log
+    - ~/Library/Preferences/com.getflywheel.lightning.local.plist
+    - ~/Library/Saved Application State/com.getflywheel.lightning.local.savedState
+aliases: []
+sources:
+  homebrew: local

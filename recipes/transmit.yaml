@@ -1,0 +1,36 @@
+id: transmit
+name: Transmit
+vendor: Panic, Inc.
+bundle_id: com.panic.Transmit
+team_id: VE8FC488U5
+homepage: https://panic.com/transmit/
+description: "Panic's file transfer app for SFTP, FTP, WebDAV, Amazon S3, Backblaze B2 and other cloud services, with folder sync and a two-pane browser."
+category: utilities
+install:
+  format: zip
+  download: https://download.panic.com/transmit/Transmit-5-Latest.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.panic.Transmit
+  self_updates: true
+  app: Transmit.app
+uninstall:
+  quit:
+    - com.panic.Transmit
+  remove:
+    - /Applications/Transmit.app
+  remove_user_data:
+    - ~/Library/Application Support/com.panic.Transmit
+    - ~/Library/Application Support/Transmit
+    - ~/Library/Caches/com.panic.Transmit
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.panic.Transmit
+    - ~/Library/Caches/Transmit
+    - ~/Library/HTTPStorages/com.panic.Transmit
+    - ~/Library/Preferences/com.panic.Transmit.plist
+    - ~/Library/Saved Application State/com.panic.Transmit.savedState
+    - ~/Library/WebKit/com.panic.Transmit
+aliases: []
+sources:
+  installomator: transmit5
+  homebrew: transmit

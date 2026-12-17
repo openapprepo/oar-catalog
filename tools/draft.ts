@@ -84,6 +84,18 @@ export function appsOneFolderDown(dir: string): string[] {
 }
 
 /**
+ * The packages one folder down in a disk image ("Adobe Acrobat/Acrobat Installer.pkg"): a flat package is a file, an
+ * older bundle package a folder. Like appsOneFolderDown, only real folders and files are followed, never a symbolic link.
+ */
+export function pkgsOneFolderDown(dir: string): string[] {
+  const list = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => !e.name.startsWith(".")) : []);
+  return list(dir)
+    .filter((e) => e.isDirectory() && !e.name.endsWith(".app") && !e.name.endsWith(".pkg"))
+    .flatMap((e) => list(join(dir, e.name)).filter((p) => p.name.endsWith(".pkg") && (p.isFile() || p.isDirectory())).map((p) => `${e.name}/${p.name}`))
+    .sort();
+}
+
+/**
  * The app of an expanded package, for a draft, which does not know the bundle ID yet: the first *.app folder as before,
  * except that apps inside a payload folder that is itself a bundle are that bundle's helpers. Such a payload (rule P)
  * counts as the app when no other *.app is found; it is renamed to its installed name and `installed` comes from the
@@ -188,7 +200,13 @@ function open(file: string, work: string, hint?: string): { found: Found; detach
   }
   // Nothing at the top: an app one folder down ("KiCad/KiCad.app"), installed into that folder (rule F).
   const nested = appsOneFolderDown(mnt)[0];
-  if (!nested) throw new Error("no .app or .pkg at the top of the disk image, nor an .app one folder down");
+  if (!nested) {
+    // Else a package one folder down ("Adobe Acrobat/Acrobat Installer.pkg"; #367, #368): install.pkg names its path.
+    const nestedPkg = pkgsOneFolderDown(mnt)[0];
+    if (!nestedPkg) throw new Error("no .app or .pkg at the top of the disk image, nor one folder down");
+    const inside = pkgApp(join(mnt, nestedPkg));
+    return { found: { format, app: inside.app, inner: { pkg: nestedPkg }, appFile: basename(inside.app), installed: inside.installed, review: inside.review }, detach };
+  }
   return { found: { format, app: join(mnt, nested), inner: { app: nested }, appFile: basename(nested), installed: nested }, detach };
 }
 

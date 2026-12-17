@@ -1,0 +1,33 @@
+id: typeless
+name: Typeless
+vendor: Simply LLC
+bundle_id: now.typeless.desktop
+team_id: 947QKAND4W
+homepage: https://typeless.com/
+description: "AI dictation app that turns speech into polished text in any app."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: "https://typeless-static.com/desktop-release/arm64-mac.yml"
+    asset: "Typeless-*-arm64.dmg"
+  blocking:
+    - now.typeless.desktop
+  self_updates: true
+  app: Typeless.app
+uninstall:
+  quit:
+    - now.typeless.desktop
+  remove:
+    - /Applications/Typeless.app
+  remove_user_data:
+    - ~/Library/Application Support/now.typeless.desktop
+    - ~/Library/Application Support/typeless
+    - ~/Library/Caches/typeless
+    - ~/Library/Preferences/com.typeless.plist
+    - ~/Library/Preferences/now.typeless.desktop.plist
+    - ~/Library/Saved Application State/now.typeless.desktop.savedState
+aliases: []
+sources:
+  homebrew: typeless

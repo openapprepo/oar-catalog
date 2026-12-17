@@ -1,8 +1,11 @@
 // The pure parts of the MDM facts: which designated requirements are accepted, how usage descriptions map to
 // services, the entry format and assembling mdm.json. Reading apps only runs on macOS (tools/mdm.ts inspect).
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, standardRequirement, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, fileSignals, foldSignals, hasName, scanCode, standardRequirement, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -132,4 +135,95 @@ test("an install test adds launchd jobs and fills in what the recipe named", () 
   ]);
   assert.deepEqual(e.background_items!.map((b) => [b.label, b.found_in]), [["org.mozilla.updater", "install"], ["org.mozilla.agent", "install"]]);
   assert.equal(e.analysed!.method, "install");
+});
+
+// --- Privacy read from the code. The strings are as they are in real apps (TeamViewer QuickSupport 15.84, 1Password
+// 8.12, Rectangle, AppCleaner, Electron 39): an imported C function as _Name, an Objective-C class as
+// _OBJC_CLASS_$_Name, a Settings link as x-apple.systempreferences:...?Privacy_Name.
+const MACHO = Buffer.from([0xcf, 0xfa, 0xed, 0xfe, 7, 0, 0, 1]);
+const macho = (...names: string[]) => Buffer.concat([MACHO, Buffer.from(`\0${names.join("\0")}\0`, "latin1")]);
+const levels = (b: Buffer, shown = "Contents/MacOS/App") => fileSignals(b, shown, "macho").map((h) => `${h.service} ${h.level}`).sort();
+
+test("a name in code only counts as a whole word", () => {
+  assert.equal(hasName(macho("_OBJC_CLASS_$_SCStream"), "SCStream"), true);
+  assert.equal(hasName(macho("_OBJC_CLASS_$_SCStreamConfiguration"), "SCStream"), false);
+  assert.equal(hasName(macho("_AXIsProcessTrustedWithOptions"), "AXIsProcessTrusted"), false);
+  assert.equal(hasName(macho("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"), "Privacy_ScreenCapture"), true);
+  assert.equal(hasName(macho("MySCStream"), "SCStream"), false);
+});
+
+test("what the app asks for, what it uses and what is only possible", () => {
+  // TeamViewer QuickSupport's permission framework: asks for everything it needs.
+  assert.deepEqual(levels(macho("_CGRequestScreenCaptureAccess", "_AXIsProcessTrustedWithOptions", "_CGPreflightListenEventAccess", "_CGPreflightPostEventAccess", "Privacy_AllFiles")),
+    ["Accessibility requested", "ListenEvent requested", "PostEvent requested", "ScreenCapture requested", "SystemPolicyAllFiles requested"]);
+  // Rectangle: moves windows of other apps, and an event tap that may only watch the mouse.
+  assert.deepEqual(levels(macho("_AXUIElementCreateApplication", "_AXUIElementSetAttributeValue", "_CGEventTapCreate")), ["Accessibility used", "Accessibility used", "ListenEvent possible"]);
+  // AppCleaner checks for Full Disk Access by reading the TCC database.
+  assert.deepEqual(levels(macho("/Library/Application Support/com.apple.TCC/TCC.db")), ["SystemPolicyAllFiles used"]);
+  assert.deepEqual(levels(macho("_SCContentSharingPicker", "_CGWindowListCopyWindowInfo")), []);
+});
+
+test("a web engine or a bundled runtime only makes it possible", () => {
+  const electron = macho("getDisplayMedia", "_CGRequestScreenCaptureAccess", "_OBJC_CLASS_$_SCStream", "_AXIsProcessTrusted", "_IOHIDCheckAccess", "_CGEventTapCreate");
+  assert.deepEqual(fileSignals(electron, "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", "macho"), [{ service: "ScreenCapture", level: "possible", name: "CGRequestScreenCaptureAccess (web engine)" }]);
+  assert.deepEqual(levels(macho("_CGDisplayCreateImage", "_CGEventPost"), "Contents/Frameworks/QtGui.framework/Versions/A/QtGui"), ["PostEvent possible", "ScreenCapture possible"]);
+  assert.deepEqual(levels(macho("_CGDisplayCreateImage"), "Contents/Home/lib/libawt_lwawt.dylib"), ["ScreenCapture possible"]);
+  // An Electron app's own JavaScript says what it does with the engine.
+  const js = Buffer.from('const{desktopCapturer:e,systemPreferences:t}=require("electron");t.isTrustedAccessibilityClient(!1);t.getMediaAccessStatus("screen")');
+  assert.deepEqual(fileSignals(js, "Contents/Resources/app.asar", "script").map((h) => `${h.service} ${h.level} ${h.name}`).sort(),
+    ['Accessibility requested isTrustedAccessibilityClient', 'ScreenCapture requested getMediaAccessStatus("screen")', "ScreenCapture used desktopCapturer"]);
+});
+
+test("each service keeps its strongest level, with that evidence first", () => {
+  const folded = foldSignals([
+    { file: "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", service: "ScreenCapture", level: "possible", name: "SCStream (web engine)" },
+    { file: "Contents/Frameworks/index.node", service: "ScreenCapture", level: "requested", name: "CGRequestScreenCaptureAccess" },
+    { file: "Contents/MacOS/1password-mcp", service: "Accessibility", level: "requested", name: "AXIsProcessTrusted" },
+    { file: "Contents/Frameworks/index.node", service: "Accessibility", level: "used", name: "AXUIElementCreateApplication" },
+  ]);
+  assert.deepEqual(folded, [
+    { service: "Accessibility", level: "requested", evidence: ["Contents/MacOS/1password-mcp: AXIsProcessTrusted"] },
+    { service: "ScreenCapture", level: "requested", evidence: ["Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"] },
+  ]);
+});
+
+test("every Mach-O file of a bundle is read, nothing twice and no link followed", () => {
+  const app = join(mkdtempSync(join(tmpdir(), "mdm-scan-")), "Pass.app");
+  const put = (rel: string, data: Buffer | string) => {
+    mkdirSync(dirname(join(app, rel)), { recursive: true });
+    writeFileSync(join(app, rel), data);
+  };
+  put("Contents/MacOS/Pass", macho("_main"));
+  put("Contents/Frameworks/index.node", macho("_CGRequestScreenCaptureAccess", "_AXIsProcessTrustedWithOptions"));
+  put("Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", macho("getDisplayMedia", "_CGDisplayStreamCreate", "_AXIsProcessTrusted"));
+  symlinkSync("Versions/A/Electron Framework", join(app, "Contents/Frameworks/Electron Framework.framework/Electron Framework"));
+  put("Contents/XPCServices/Capture.xpc/Contents/MacOS/Capture", macho("_OBJC_CLASS_$_SCShareableContent"));
+  // Not Mach-O: a text file that names an API is no signal.
+  put("Contents/Resources/notes.txt", "CGRequestScreenCaptureAccess AXIsProcessTrusted");
+  put("Contents/Resources/app.asar", "require('electron').desktopCapturer.getSources()");
+  const folded = foldSignals(scanCode(app, (f) => relative(app, f)));
+  assert.deepEqual(folded.map((d) => [d.service, d.level, d.evidence]), [
+    ["Accessibility", "requested", ["Contents/Frameworks/index.node: AXIsProcessTrustedWithOptions"]],
+    ["ScreenCapture", "requested", ["Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"]],
+  ]);
+  const hits = scanCode(app, (f) => relative(app, f));
+  assert.equal(hits.filter((h) => h.file.includes("Electron Framework")).length, 1);
+  assert.ok(hits.some((h) => h.file === "Contents/Resources/app.asar" && h.name === "desktopCapturer"));
+  assert.ok(hits.some((h) => h.file.startsWith("Contents/XPCServices/") && h.level === "used"));
+});
+
+test("privacy read from the code is checked like every other fact, and older facts without it still pass", () => {
+  const v = analysed();
+  v.detected_privacy = [{ service: "ScreenCapture", level: "requested", evidence: ["Contents/MacOS/firefox: CGRequestScreenCaptureAccess"] }];
+  (v.analysed as Record<string, unknown>).detector = 2;
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual([e.detected_privacy, e.analysed!.detector], [v.detected_privacy, 2]);
+  assert.equal(checkMdmEntry(analysed(), firefox).detected_privacy, undefined);
+  const bad = (d: unknown, re: RegExp) => assert.throws(() => checkMdmEntry({ ...analysed(), detected_privacy: d }, firefox), re);
+  bad([{ service: "Camera", level: "used", evidence: ["x: y"] }], /unknown service/);
+  bad([{ service: "ScreenCapture", level: "certain", evidence: ["x: y"] }], /level: not valid/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: [] }], /1 to 5 lines/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: ["a\nb"] }], /not valid/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: ["x: y"] }, { service: "ScreenCapture", level: "possible", evidence: ["x: y"] }], /a service twice/);
+  assert.throws(() => checkMdmEntry({ ...analysed(), analysed: { ...(analysed().analysed as object), detector: 1.5 } }, firefox), /detector/);
 });

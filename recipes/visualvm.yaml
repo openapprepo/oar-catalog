@@ -1,0 +1,28 @@
+id: visualvm
+name: VisualVM
+vendor: Oracle America, Inc.
+bundle_id: io.visualvm.VisualVM
+team_id: VB5E2TV963
+homepage: https://visualvm.github.io/
+description: Profiler and monitor for Java applications that shows CPU, memory, threads and heap dumps of local and remote JVMs.
+category: development
+install:
+  format: dmg
+  download: https://github.com/oracle/visualvm/releases/download/*/VisualVM_*.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/oracle/visualvm/releases/latest
+  blocking:
+    - io.visualvm.VisualVM
+  app: VisualVM.app
+uninstall:
+  quit:
+    - io.visualvm.VisualVM
+  remove:
+    - /Applications/VisualVM.app
+  remove_user_data:
+    - ~/Library/Application Support/VisualVM
+    - ~/Library/Caches/VisualVM
+aliases: []
+sources:
+  homebrew: visualvm

@@ -6,15 +6,18 @@ team_id: Z6D26JE4Y4
 homepage: https://www.sublimemerge.com/
 description: "Git client for staging by line or hunk, reviewing diffs, resolving merge conflicts and searching repository history."
 category: development
+version_key: CFBundleVersion
 install:
   format: zip
   version_from:
-    type: extract
+    type: page
+    url: https://www.sublimemerge.com/download
+    version: "Build *"
   blocking:
     - com.sublimemerge
   self_updates: true
   app: Sublime Merge.app
-  download: https://download.sublimetext.com/sublime_merge_build_2136_mac.zip
+  download: https://download.sublimetext.com/sublime_merge_build_*_mac.zip
 uninstall:
   quit:
     - com.sublimemerge

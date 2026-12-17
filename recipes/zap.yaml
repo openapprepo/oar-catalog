@@ -1,0 +1,29 @@
+id: zap
+name: ZAP
+vendor: CHECKMARX LTD
+bundle_id: org.zaproxy.zap.ZAP
+team_id: Z68SAQG5BR
+homepage: https://www.zaproxy.org/
+description: "Open-source web application security scanner for finding vulnerabilities in websites and APIs."
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zaproxy/zaproxy
+    asset: ZAP_*_aarch64.dmg
+  blocking:
+    - org.zaproxy.zap.ZAP
+  app: ZAP.app
+uninstall:
+  quit:
+    - org.zaproxy.zap.ZAP
+  remove:
+    - /Applications/ZAP.app
+  remove_user_data:
+    - ~/Library/Application Support/ZAP
+    - ~/Library/Preferences/org.zaproxy.addon.plist
+    - ~/Library/Preferences/org.zaproxy.zap.plist
+aliases: []
+sources:
+  homebrew: zap
