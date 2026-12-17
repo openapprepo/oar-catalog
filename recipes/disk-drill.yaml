@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label diskdrill and Homebrew cask disk-drill. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.cleverfiles.com/releases/auto-update/dd6-newestr.xml comes from the app's Info.plist; check that it lists the newest version first
+id: disk-drill
+name: Disk Drill
+vendor: CleverFiles Inc.
+bundle_id: com.cleverfiles.DiskDrill
+team_id: Z6C22PNU8R
+homepage: https://www.cleverfiles.com/
+description: REVIEW
+category: REVIEW
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.cleverfiles.com/releases/auto-update/dd6-newestr.xml
+  blocking:
+    - com.cleverfiles.DiskDrill
+  self_updates: true
+  app: Disk Drill.app
+uninstall:
+  quit:
+    - com.cleverfiles.DiskDrill
+  remove:
+    - /Applications/Disk Drill.app
+  remove_user_data:
+    - ~/Library/Application Support/DiskDrill
+    - ~/Library/Caches/com.cleverfiles.Disk_Drill
+    - ~/Library/Containers/com.cleverfiles.DiskDrill.Media/Data/cfbackd.chief
+    - ~/Library/HTTPStorages/com.cleverfiles.DiskDrill.binarycookies
+    - ~/Library/Logs/DiskDrill.log
+    - ~/Library/Preferences/com.cleverfiles.activator.xml
+    - ~/Library/Preferences/com.cleverfiles.Disk_Drill.plist
+    - ~/Library/Preferences/com.cleverfiles.DiskDrill-setapp.plist
+    - ~/Library/Preferences/com.cleverfiles.DiskDrill.plist
+aliases: []
+sources:
+  installomator: diskdrill
+  homebrew: disk-drill
