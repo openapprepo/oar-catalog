@@ -1,0 +1,42 @@
+{
+  "id": "raspberry-pi-imager",
+  "status": "analysed",
+  "analysed": {
+    "version": "v2.1.0",
+    "at": "2026-12-17T15:57:14Z",
+    "source_sha256": "3632c03a55bf31a3d061ce344a70f4bdd5a86104e01605fae4ec2e6a8001a8b8",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.raspberrypi.rpi-imager",
+    "team_id": "8RDZTRXE62",
+    "designated_requirement": "identifier \"com.raspberrypi.rpi-imager\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8RDZTRXE62\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/rpi-imager-writer",
+      "identifier_type": "path",
+      "identifier": "com.raspberrypi.rpi-imager.writer",
+      "team_id": "8RDZTRXE62",
+      "designated_requirement": "identifier \"com.raspberrypi.rpi-imager.writer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8RDZTRXE62\""
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.raspberrypi.rpi-imager.writer",
+      "bundle_id": "com.raspberrypi.rpi-imager",
+      "program": "Contents/MacOS/rpi-imager-writer",
+      "team_id": "8RDZTRXE62"
+    }
+  ],
+  "notifications": false,
+  "advice": []
+}
