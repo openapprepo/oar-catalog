@@ -128,7 +128,10 @@ test("an asset picks the entry of the right architecture", () => {
   // No entry, an entry twice, an entry without or with two hashes: refused.
   assert.throws(() => parseElectron(MULTI, feed, "zip", "Beekeeper-Studio-*-universal-mac.zip"), /no single entry/);
   const twice = MULTI.replace("  - url: Beekeeper-Studio-6.3.5.dmg", "  - url: Beekeeper-Studio-6.3.5-arm64-mac.zip");
-  assert.throws(() => parseElectron(twice, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /no single entry/);
+  assert.throws(() => parseElectron(twice, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /no single entry/, "the same name with another hash");
+  // The same name with the same hash, as electron-builder sometimes writes it: one entry.
+  const copy = MULTI.replace("  - url: Beekeeper-Studio-6.3.5.dmg", "  - url: Beekeeper-Studio-6.3.5-arm64-mac.zip").replace(`    sha512: ${"B".repeat(86)}==`, `    sha512: ${"C".repeat(86)}==`);
+  assert.equal(parseElectron(copy, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip").sha512, "C".repeat(86) + "==");
   const bare = MULTI.replace(`    sha512: ${"C".repeat(86)}==\n`, "");
   assert.throws(() => parseElectron(bare, feed, "zip", "Beekeeper-Studio-*-arm64-mac.zip"), /sha512/);
   const double = MULTI.replace("    size: 2", `    sha512: ${"D".repeat(86)}==`);
