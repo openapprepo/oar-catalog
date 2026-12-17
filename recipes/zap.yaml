@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask zap. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: zap
+name: ZAP
+vendor: CHECKMARX LTD
+bundle_id: org.zaproxy.zap.ZAP
+team_id: Z68SAQG5BR
+homepage: https://www.zaproxy.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zaproxy/zaproxy
+    asset: ZAP_*_aarch64.dmg
+  blocking:
+    - org.zaproxy.zap.ZAP
+  app: ZAP.app
+uninstall:
+  quit:
+    - org.zaproxy.zap.ZAP
+  remove:
+    - /Applications/ZAP.app
+  remove_user_data:
+    - ~/Library/Application Support/ZAP
+    - ~/Library/Preferences/org.zaproxy.addon.plist
+    - ~/Library/Preferences/org.zaproxy.zap.plist
+aliases: []
+sources:
+  homebrew: zap
