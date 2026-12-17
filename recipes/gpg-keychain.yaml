@@ -1,0 +1,53 @@
+id: gpg-keychain
+name: GPG Keychain
+vendor: GPGTools GmbH
+bundle_id: org.gpgtools.gpgkeychain
+team_id: PKV8ZPD836
+homepage: https://gpgtools.org/
+description: OpenPGP key manager for macOS, installed as part of GPG Suite together with GnuPG, pinentry and the encryption services for Finder.
+category: security
+install:
+  format: dmg
+  download: https://releases.gpgtools.org/GPG_Suite-*.dmg
+  version_from:
+    type: page
+    url: https://gpgtools.org/releases/gpgsuite/appcast.xml
+  blocking:
+    - org.gpgtools.gpgkeychain
+  self_updates: true
+  pkg: Install.pkg
+uninstall:
+  quit:
+    - org.gpgtools.gpgkeychain
+  remove:
+    - /Applications/GPG Keychain.app
+    - /Library/Frameworks/Libmacgpg.framework
+    - /Library/PreferencePanes/GPGPreferences.prefPane
+    - /Library/Services/GPGServices.service
+    - /Library/Application Support/GPGTools
+  launchd:
+    - org.gpgtools.Libmacgpg.xpc
+    - org.gpgtools.macgpg2.fix
+    - org.gpgtools.macgpg2.shutdown-gpg-agent
+    - org.gpgtools.updater
+  pkgutil:
+    - org.gpgtools.gpgkeychain.pkg
+    - org.gpgtools.checkprivatekey.pkg
+    - org.gpgtools.pinentry.pkg
+    - org.gpgtools.libmacgpg.xpc.pkg
+    - org.gpgtools.gpgpreferences.pkg
+    - org.gpgtools.pkg.version
+    - org.gpgtools.macgpg2.1.pkg
+    - org.gpgtools.pkg.preinstall
+    - org.gpgtools.key
+    - org.gpgtools.updater.pkg
+    - org.gpgtools.gpgservices.pkg
+    - org.gpgtools.libmacgpgB.pkg
+  remove_user_data:
+    - ~/Library/Caches/org.gpgtools.gpgkeychain
+    - ~/Library/HTTPStorages/org.gpgtools.gpgkeychain
+    - ~/Library/Preferences/org.gpgtools.gpgkeychain.plist
+    - ~/Library/Saved Application State/org.gpgtools.gpgkeychain.savedState
+aliases:
+  - gpg-suite
+sources: {}
