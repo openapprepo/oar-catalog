@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label inkscape and Homebrew cask inkscape. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (1.4.4), so it is not a latest link; find the vendor's feed
 id: inkscape
 name: Inkscape
 vendor: Rene de Hesselle
 bundle_id: org.inkscape.Inkscape
 team_id: SW3D6BB6A6
 homepage: https://inkscape.org/
-description: REVIEW
-category: REVIEW
+description: "Open-source vector graphics editor for illustrations, diagrams, logos and icons, working natively with SVG files."
+category: design
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://media.inkscape.org/dl/resources/file/Inkscape-*_arm64.dmg
+  version_from:
+    type: page
+    url: "https://inkscape.org/release/"
+    version: "/release/*/mac-os-x/"
   blocking:
     - org.inkscape.Inkscape
   app: Inkscape.app
