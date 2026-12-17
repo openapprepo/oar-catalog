@@ -1,0 +1,28 @@
+id: snagit
+name: Snagit
+vendor: TechSmith Corporation
+bundle_id: com.TechSmith.Snagit
+team_id: 7TQL462TU8
+homepage: https://www.techsmith.com/screen-capture.html
+description: "TechSmith's screenshot and screen recording tool, with scrolling capture, annotations, step guides and quick sharing."
+category: productivity
+install:
+  format: dmg
+  download: https://download.techsmith.com/snagitmac/releases/Snagit.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.TechSmith.Snagit
+  app: Snagit.app
+uninstall:
+  quit:
+    - com.TechSmith.Snagit
+  remove:
+    - /Applications/Snagit.app
+  remove_user_data:
+    - ~/Library/Application Scripts/7TQL462TU8.com.techsmith.snagit
+    - ~/Library/Application Support/Snagit
+aliases: []
+sources:
+  installomator: snagit
+  homebrew: snagit
