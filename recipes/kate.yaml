@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask kate. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (26.12), so it is not a latest link; find the vendor's feed
 id: kate
-name: kate
+name: Kate
 vendor: K Desktop Environment e.V.
 bundle_id: org.kde.Kate
 team_id: 5433B4KXM8
 homepage: https://kate-editor.org/
-description: REVIEW
-category: REVIEW
+description: "KDE's programmer's text editor with tabs, split views, syntax highlighting for hundreds of languages, LSP support and a built-in terminal."
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://cdn.kde.org/ci-builds/utilities/kate/release-*/macos-arm64/kate-release_*-*-macos-clang-arm64.dmg
+  version_from:
+    type: page
+    url: "https://cdn.kde.org/ci-builds/utilities/kate/"
+    folder: "release-*/macos-arm64/"
   blocking:
     - org.kde.Kate
   app: kate.app
@@ -28,8 +26,7 @@ uninstall:
     - ~/Library/Caches/kate
     - ~/Library/Preferences/org.kde.kate.plist
     - ~/Library/Preferences/State/katestaterc
-    - ~/Library/Preferences/State/UserFeedback.org.kde.kate
-    - ~/Library/Saved Application State/org.kde.kate.savedState
+    - ~/Library/Saved Application State/org.kde.Kate.savedState
 aliases: []
 sources:
   homebrew: kate
