@@ -1,0 +1,28 @@
+id: autodesk-fusion
+name: Autodesk Fusion
+vendor: Autodesk
+bundle_id: com.autodesk.fusion
+team_id: XXKJ396S2Y
+homepage: https://www.autodesk.com/products/fusion-360/overview
+description: Autodesk's cloud-connected 3D CAD, CAM, CAE and PCB design app; this is the all-users admin package rather than the per-user streaming installer.
+category: design
+install:
+  format: pkg
+  download: https://dl.appstreaming.autodesk.com/production/installers/Autodesk%20Fusion%20Admin%20Install.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.autodesk.fusion
+  self_updates: true
+uninstall:
+  quit:
+    - com.autodesk.fusion
+  remove:
+    - /Applications/Autodesk Fusion.app
+  remove_user_data:
+    - ~/Library/Application Support/Autodesk
+    - ~/Library/Caches/com.autodesk.fusion
+    - ~/Library/Preferences/com.autodesk.fusion.plist
+    - ~/Library/Saved Application State/com.autodesk.fusion.savedState
+aliases: []
+sources: {}
