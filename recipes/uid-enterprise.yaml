@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (0.90.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.ui.uid.mac came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.ui.uid.desktop.privilegedtool came from the install test; drop any that another app of the vendor shares
+id: uid-enterprise
+name: UID Enterprise
+vendor: Ubiquiti Inc.
+bundle_id: com.ui.uid.desktop
+team_id: 4P645293E8
+homepage: https://www.ui.com/identity
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.ui.uid.desktop
+uninstall:
+  quit:
+    - com.ui.uid.desktop
+  remove:
+    - /Applications/UID Enterprise.app
+  launchd:
+    - com.ui.uid.desktop.privilegedtool
+  pkgutil:
+    - com.ui.uid.mac
+  remove_user_data:
+    - ~/Library/Caches/com.ui.uid.desktop
+    - ~/Library/HTTPStorages/com.ui.uid.desktop
+    - ~/Library/Preferences/com.ui.uid.desktop.plist
+    - ~/Library/Saved Application State/com.ui.uid.desktop.savedState
+aliases: []
+sources: {}

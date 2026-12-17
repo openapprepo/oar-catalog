@@ -1,0 +1,58 @@
+{
+  "id": "uid-enterprise",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.90.0",
+    "at": "2026-12-17T06:00:27Z",
+    "source_sha256": "bd2f1f241cdcc02d3ba4e03868aec21f2158f0516538e2380e143244e2ab4e8e",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.ui.uid.desktop",
+    "team_id": "4P645293E8",
+    "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/com.ui.uid.desktop.startup.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ui.uid.desktop.startup",
+      "team_id": "4P645293E8",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.desktop.startup\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Location"
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.ui.uid.desktop.network-extension",
+      "team_id": "4P645293E8",
+      "types": [
+        "network"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ui.uid.desktop.startup",
+      "bundle_id": "com.ui.uid.desktop.startup",
+      "program": "Contents/Library/LoginItems/com.ui.uid.desktop.startup.app",
+      "team_id": "4P645293E8"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.ui.uid.desktop.privilegedtool",
+      "program": "/Library/PrivilegedHelperTools/com.ui.uid.desktop.privilegedtool",
+      "team_id": "4P645293E8"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
