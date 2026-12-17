@@ -1,0 +1,30 @@
+id: omnidisksweeper
+name: OmniDiskSweeper
+vendor: The Omni Group
+bundle_id: com.omnigroup.OmniDiskSweeper
+team_id: 34YW5XSRB7
+homepage: https://www.omnigroup.com/more/
+description: Disk space browser that lists folders and files by size, so the largest ones can be found and moved to the Trash.
+category: utilities
+install:
+  format: dmg
+  download: https://downloads.omnigroup.com/software/macOS/*/OmniDiskSweeper-*.dmg
+  version_from:
+    type: page
+    url: https://update.omnigroup.com/appcast/com.omnigroup.OmniDiskSweeper
+  blocking:
+    - com.omnigroup.OmniDiskSweeper
+  self_updates: true
+  app: OmniDiskSweeper.app
+uninstall:
+  quit:
+    - com.omnigroup.OmniDiskSweeper
+  remove:
+    - /Applications/OmniDiskSweeper.app
+  remove_user_data:
+    - ~/Library/Caches/com.omnigroup.OmniDiskSweeper
+    - ~/Library/Preferences/com.omnigroup.OmniDiskSweeper.plist
+aliases: []
+sources:
+  installomator: omnidisksweeper
+  homebrew: omnidisksweeper

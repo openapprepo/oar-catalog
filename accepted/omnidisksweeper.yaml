@@ -1,0 +1,13 @@
+id: omnidisksweeper
+findings:
+  - finding: strict-signature
+    kinds:
+      - Disallowed xattr com.apple.FinderInfo
+      - resource fork, Finder information, or similar detritus not allowed
+    reason: >-
+      The app bundle carries Finder information (the extended attribute com.apple.FinderInfo). That is not part of what
+      the signature seals: the signature verifies without --strict, the Team ID is the recipe's (34YW5XSRB7), and the app
+      installs and is removed in the recipe check. macOS itself does not refuse an app for this.
+    accepted_by: basdeg
+    accepted_on: "2026-12-17"
+    pull_request: 738
