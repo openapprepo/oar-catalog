@@ -1,25 +1,21 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask positron. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: positron
 name: Positron
 vendor: RStudio Inc.
 bundle_id: co.posit.positron
 team_id: FYF2F5GFX4
 homepage: https://positron.posit.co/
-description: REVIEW
-category: REVIEW
+description: "Posit's data science IDE for Python and R, built on Code OSS."
+category: development
 install:
   format: zip
   version_from:
-    type: extract
+    type: json
+    url: "https://cdn.posit.co/positron/releases/mac/arm64/releases.json"
+    version: version
+    download: url
   blocking:
     - co.posit.positron
   app: Positron.app
-  download: https://cdn.posit.co/positron/releases/mac/arm64/Positron-darwin-2026.12.0-353-arm64.zip
 uninstall:
   quit:
     - co.posit.positron
