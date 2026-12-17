@@ -187,6 +187,9 @@ jobs:
     permissions:
       pull-requests: write
       issues: write
+      # Which verify jobs never got a macOS runner (the step below).
+      actions: read
+      checks: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
@@ -201,10 +204,27 @@ jobs:
           REPO: ${{ github.repository }}
           RESULT: ${{ needs.verify.result }}
           GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          MAX_ATTEMPTS: "4"
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           n=$(jq length <<< "$GROUPS_JSON")
+          # Groups that never got a macOS runner ("not acquired by Runner"), by name. retry.yml re-runs those, up to
+          # attempt MAX_ATTEMPTS (the same number as there); until then a comment would only say "did not finish" and
+          # be replaced minutes later, after its notification mail went out. So then the report stays in the summary.
+          starved=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | startswith("verify")) | select(.conclusion == "cancelled" and (.steps | length) == 0) | [.id, .name] | @tsv' || true)
+          starved_names=""
+          while IFS=$'\t' read -r job name; do
+            [ -n "$job" ] || continue
+            messages=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' 2> /dev/null || true)
+            if grep -q "not acquired by Runner" <<< "$messages"; then
+              starved_names="$starved_names$name"$'\n'
+            fi
+          done <<< "$starved"
           flagged=false
+          only_starved=true
           : > report.md
           for g in $(seq 1 "$n"); do
             dir="groups/recipe-check-$g"
@@ -217,7 +237,9 @@ jobs:
               [ "$(jq -r .flagged "$dir/report.json")" = "false" ] || flagged=true
             else
               flagged=true
-              printf '## Recipe check, group %s of %s\n\nThis group did not finish (%s): %s. See the run log.\n' "$g" "$n" "$RESULT" "$(jq -r ".[$((g - 1))].ids" <<< "$GROUPS_JSON")" >> report.md
+              ids=$(jq -r ".[$((g - 1))].ids" <<< "$GROUPS_JSON")
+              grep -qxF "verify ($g, $ids)" <<< "$starved_names" || only_starved=false
+              printf '## Recipe check, group %s of %s\n\nThis group did not finish (%s): %s. See the run log.\n' "$g" "$n" "$RESULT" "$ids" >> report.md
             fi
             printf '\n' >> report.md
           done
@@ -229,6 +251,10 @@ jobs:
           printf '\n[Run log](%s)\n' "$RUN_URL" >> report.md
           # The report is in the job summary whatever happens to the comment below.
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$starved_names" ] && [ "$only_starved" = "true" ] && [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+            echo "::warning::No macOS runner was free for a group; retry.yml runs it again, and that attempt reports on the pull request."
+            exit 0
+          fi
           jq -Rs '{body: .}' report.md > body.json
           # GitHub calls go through the REST API and through retry (issue #98): GitHub answers 5xx now and then, GraphQL
           # (which gh pr/issue commands use) more often than REST. A failed command runs again, 4 times in all, 10, 20
