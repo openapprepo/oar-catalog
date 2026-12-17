@@ -296,6 +296,12 @@ jobs:
               starved_names="$starved_names$name"$'\n'
             fi
           done <<< "$starved"
+          # download-artifact puts a lone matching artifact straight into groups/, without its own folder: since the
+          # icons of a pull request are an artifact of their own too, a run with one group gets there.
+          if [ -f groups/report.json ] && [ ! -d groups/recipe-check-1 ]; then
+            mkdir groups/recipe-check-1
+            mv groups/report.md groups/report.json groups/recipe-check-1/ 2> /dev/null || true
+          fi
           flagged=false
           only_starved=true
           : > report.md
