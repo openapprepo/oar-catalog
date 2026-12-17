@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label mindmanager and Homebrew cask mindmanager. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://www.mindmanager.com/mm-mac-dmg) differs from the requested one (https://download.mindjet.com/MindManager_Mac_26.0.111.dmg)
+#   - version_from: redirect, https://www.mindmanager.com/mm-mac-dmg redirects to MindManager_Mac_26.0.111.dmg, which names 26.0.111, the version of the downloaded app
+id: mindmanager
+name: MindManager
+vendor: Corel Corporation.
+bundle_id: com.mindjet.mindmanager.26
+team_id: ZF6ZZ779N5
+homepage: https://www.mindmanager.com/en/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  download: https://www.mindmanager.com/mm-mac-dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.mindjet.mindmanager.26
+  self_updates: true
+  app: MindManager.app
+uninstall:
+  quit:
+    - com.mindjet.mindmanager.26
+  remove:
+    - /Applications/MindManager.app
+  remove_user_data:
+    - ~/Library/Application Support/Mindjet
+    - ~/Library/Application Support/MindManager
+aliases: []
+sources:
+  installomator: mindmanager
+  homebrew: mindmanager
