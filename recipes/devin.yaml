@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label devin and Homebrew cask devin-desktop. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (3.14.30833), so it is not a latest link; find the vendor's feed
 id: devin
 name: Devin
 vendor: EXAFUNCTION, INC.
 bundle_id: com.exafunction.windsurf
 team_id: 83Z2LHX6XW
 homepage: https://devin.ai/desktop
-description: REVIEW
-category: REVIEW
+description: "Cognition's AI code editor, formerly Windsurf, with an agent that writes and changes code across a project."
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  version_from:
+    type: json
+    url: "https://windsurf-stable.codeium.com/api/update/darwin-arm64-dmg/stable/latest"
+    version: windsurfVersion
+    download: url
   blocking:
     - com.exafunction.windsurf
   self_updates: true
