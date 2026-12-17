@@ -1,0 +1,30 @@
+id: banktivity
+name: Banktivity
+vendor: IGG Software, Inc
+bundle_id: com.iggsoftware.banktivity
+team_id: YWU393RTL3
+homepage: https://www.iggsoftware.com/banktivity/
+description: "Personal and small-business finance app with bank syncing, budgets, investment tracking and reports."
+category: productivity
+install:
+  format: dmg
+  download: https://www.iggsoft.com/banktivity/Banktivity*-*.dmg
+  version_from:
+    type: page
+    url: "https://www.iggsoft.com/banktivity/banktivity10-versions-feed.json"
+  blocking:
+    - com.iggsoftware.banktivity
+  app: Banktivity.app
+uninstall:
+  quit:
+    - com.iggsoftware.banktivity
+  remove:
+    - /Applications/Banktivity.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.iggsoftware.banktivity
+    - ~/Library/Application Scripts/group.com.iggsoftware.banktivity.library
+    - ~/Library/Containers/com.iggsoftware.banktivity
+    - ~/Library/Group Containers/group.com.iggsoftware.banktivity.library
+aliases: []
+sources:
+  homebrew: banktivity
