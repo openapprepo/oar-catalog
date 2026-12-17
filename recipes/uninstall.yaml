@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says GPG Suite, the app is called Uninstall
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: uninstall
+name: Uninstall
+vendor: Lukas Pitschl
+bundle_id: org.gpgtools.Uninstall
+team_id: PKV8ZPD836
+homepage: https://gpgtools.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - org.gpgtools.Uninstall
+  app: Uninstall.app
+  download: https://releases.gpgtools.org/GPG_Suite-2023.3.dmg
+uninstall:
+  quit:
+    - org.gpgtools.Uninstall
+  remove:
+    - /Applications/Uninstall.app
+  remove_user_data:
+    - ~/Library/Caches/org.gpgtools.Uninstall
+    - ~/Library/HTTPStorages/org.gpgtools.Uninstall
+    - ~/Library/Preferences/org.gpgtools.Uninstall.plist
+    - ~/Library/Saved Application State/org.gpgtools.Uninstall.savedState
+aliases: []
+sources: {}
