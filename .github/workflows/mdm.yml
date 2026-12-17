@@ -33,16 +33,60 @@ on:
       - ".github/workflows/mdm.yml"
 permissions: {}
 # One run at a time, in order, never cancelled: each run starts from the check state the last one left. With queue: max
-# a waiting run stays in line instead of replacing the one that waited before it.
+# a waiting run stays in line instead of replacing the one that waited before it. A handoff run (below) only starts
+# the real run, so it has a line of its own and never waits for one.
 concurrency:
-  group: mdm-${{ github.event.pull_request.number || 'refresh' }}
+  group: mdm-${{ github.event.pull_request.number || (github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && 'handoff') || 'refresh' }}
   cancel-in-progress: false
   queue: max
 jobs:
+  # GitHub mails a failed run to the person who started it (for the schedule: who last edited the cron line). A run
+  # can fail for a reason nobody can act on: GitHub had no macOS runner free for an analyse job ("The job was not
+  # acquired by Runner of type hosted even after multiple attempts"), and such a job fails the run even with
+  # continue-on-error. So a scheduled run, or a run a person or the hourly heartbeat started, only starts the same
+  # workflow again with this run's token and stops. That run's actor is github-actions[bot], which gets no mail; its
+  # job outcome below opens an issue for a real failure instead, so watchers hear of real failures only, once.
+  handoff:
+    # Only from the default branch, as plan below.
+    if: >-
+      github.event_name != 'pull_request' && github.actor != 'github-actions[bot]'
+      && (github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the real run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          IDS: ${{ inputs.recipes }}
+        run: |
+          set -euo pipefail
+          # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          jq -n --arg ref "$BRANCH" --arg ids "$IDS" '{ref: $ref, inputs: {recipes: $ids}}' > "$RUNNER_TEMP/dispatch.json"
+          retry gh api "repos/$REPO/actions/workflows/mdm.yml/dispatches" --input "$RUNNER_TEMP/dispatch.json" > /dev/null
+          echo "Started mdm facts on $BRANCH as github-actions[bot]${IDS:+ for: $IDS}."
+
   plan:
     # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
-    # run always is; a run by hand is held to it here.
-    if: github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
+    # run always is; a run by hand is held to it here. Not in a handoff run (above).
+    if: >-
+      (github.event_name == 'pull_request' || github.actor == 'github-actions[bot]')
+      && (github.event_name != 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     # Room for the sources (one request each, 8 at a time) and 15 minutes of hashing.
     timeout-minutes: 40
@@ -163,7 +207,7 @@ jobs:
           retention-days: 3
 
   # Whether every analyse job that did not succeed only lacked a macOS runner: that is a warning, anything else (or a
-  # job that started and then failed) fails the run. Reads this run's jobs and their annotations, nothing else.
+  # job that started and then failed) is a failure. Reads this run's jobs and their annotations, nothing else.
   runners:
     needs: [plan, analyse]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.analyse.result != 'skipped' }}
@@ -208,6 +252,62 @@ jobs:
             fi
           done <<< "$jobs"
           exit "$bad"
+
+  # The outcome of a run on the default branch, as one issue: opened when a job failed for a real reason (not a missing
+  # macOS runner, see runners), closed by the next run where nothing did. A failure that lasts adds nothing to the open
+  # issue, so watchers get one mail per failure, not one per hour. The run itself still fails, for the run list.
+  outcome:
+    needs: [plan, analyse, runners, open-pr]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PLAN: ${{ needs.plan.result }}
+          RUNNERS: ${{ needs.runners.result }}
+          OPEN_PR: ${{ needs.open-pr.result }}
+          TITLE: "mdm facts: the hourly run fails"
+        run: |
+          set -euo pipefail
+          retry() {
+            local try err
+            err=$(mktemp)
+            for try in 1 2 3 4; do
+              if "$@" 2> "$err"; then cat "$err" >&2; rm -f "$err"; return 0; fi
+              cat "$err" >&2
+              if grep -qE 'HTTP 4([0-1][0-9]|2[0-8]|[3-9][0-9])' "$err"; then break; fi
+              if [ "$try" -lt 4 ]; then echo "Trying again in $((try * 10)) s." >&2; sleep $((try * 10)); fi
+            done
+            rm -f "$err"
+            return 1
+          }
+          # runners is skipped when nothing was analysed; open-pr when plan failed (then plan says it).
+          failed=""
+          [ "$PLAN" = "success" ] || failed="$failed plan"
+          [ "$RUNNERS" = "success" ] || [ "$RUNNERS" = "skipped" ] || failed="$failed analyse"
+          [ "$OPEN_PR" = "success" ] || [ "$PLAN" != "success" ] || failed="$failed open-pr"
+          open=$(retry gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq ".[] | select(.pull_request == null and .title == \"$TITLE\") | .number" | head -n 1)
+          if [ -n "$failed" ]; then
+            if [ -z "$open" ]; then
+              body=$(printf 'The job(s)%s failed in [this run](%s). A missing macOS runner does not count: that app is taken again in the next run. This issue is closed by the first run where nothing fails.\n' "$failed" "$RUN_URL")
+              jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body}' > "$RUNNER_TEMP/issue.json"
+              retry gh api "repos/$GH_REPO/issues" --input "$RUNNER_TEMP/issue.json" > /dev/null
+            fi
+            echo "::error::Failed:$failed."
+            exit 1
+          fi
+          if [ -n "$open" ]; then
+            jq -n --arg body "Resolved by [this run]($RUN_URL)." '{body: $body}' > "$RUNNER_TEMP/close.json"
+            retry gh api "repos/$GH_REPO/issues/$open/comments" --input "$RUNNER_TEMP/close.json" > /dev/null
+            retry gh api -X PATCH "repos/$GH_REPO/issues/$open" -f state=closed > /dev/null
+          fi
+          echo "No job failed for a real reason."
 
   open-pr:
     needs: [plan, analyse]
