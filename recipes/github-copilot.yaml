@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask github-copilot-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: github-copilot
+name: GitHub Copilot
+vendor: GitHub
+bundle_id: com.github.githubapp
+team_id: VEKTX9H2N7
+homepage: https://github.com/github/app
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: github/app
+    asset: GitHub-Copilot-darwin-arm64.dmg
+  blocking:
+    - com.github.githubapp
+  self_updates: true
+  app: GitHub Copilot.app
+uninstall:
+  quit:
+    - com.github.githubapp
+  remove:
+    - /Applications/GitHub Copilot.app
+  remove_user_data:
+    - ~/Library/Application Support/com.github.githubapp
+    - ~/Library/Caches/com.github.githubapp
+    - ~/Library/Caches/copilot
+    - ~/Library/Caches/github-copilot-sdk
+    - ~/Library/Preferences/com.github.githubapp.plist
+    - ~/Library/WebKit/com.github.githubapp
+aliases: []
+sources:
+  homebrew: github-copilot-app
