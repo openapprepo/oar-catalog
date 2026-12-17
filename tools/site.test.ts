@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, day, esc, haystack, homePage, httpsLink, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, day, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -56,7 +56,7 @@ test("the list has every app A to Z, with its version and what the search matche
   const html = homePage(data());
   assert.ok(html.indexOf(`href="apps/b-app/"`) < html.indexOf(`href="apps/x-app/"`));
   assert.match(html, /data-f="sysext bg"/);
-  assert.match(html, /data-t="2026-12-15T10:31:00Z"/);
+  assert.match(html, /data-t="2026-12-14T09:00:00Z"/);
   assert.match(html, /<span class="mono">1\.2\.3<\/span>/);
   const hay = haystack(recipe(), mdm);
   for (const w of ["x app", "x corp", "com.example.x", "abcde12345", "com.example.x.helper", "com.example.x.net", "com.example.x.daemon"]) assert.ok(hay.includes(w), w);
@@ -125,4 +125,13 @@ test("an app with a history lists its versions and MDM changes, newest first", (
   assert.match(html, /\+<\/span> <code>Privacy: Camera<\/code>/);
   assert.match(html, /−<\/span> <code>System extension: com\.example\.x\.net \(network\)<\/code>/);
   assert.match(html, /href="\.\.\/\.\.\/history\/x-app\.json"/);
+});
+
+test("the release date is the developer's signature, else the file's date on the vendor's server", () => {
+  assert.deepEqual(released({ app_signed_at: "2026-12-14T09:00:00Z", last_modified: "2026-12-15T00:00:00Z" }), { at: "2026-12-14T09:00:00Z", from: "signature" });
+  assert.deepEqual(released({ last_modified: "2026-12-15T00:00:00Z" }), { at: "2026-12-15T00:00:00Z", from: "server" });
+  assert.equal(released({}), undefined);
+  const d = data({ versions: new Map([["x-app", { version: "6.5.2", last_modified: "2026-11-20T10:00:00Z" }]]) });
+  assert.match(homePage(d), /<span class="mono">6\.5\.2<\/span><span title="Released: date of the file on the vendor&#39;s server"><time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
+  assert.match(appPage(d.recipes[0], d), /released <time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
 });

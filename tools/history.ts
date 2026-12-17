@@ -10,7 +10,11 @@
 // dist/recipes.json, from its previous file and this run's dist/versions.json and dist/mdm.json. A line is only added
 // when something happened:
 //   version  the version in versions.json is not the one the file remembers: when the catalog first saw it
-//            (first_seen) and when the developer signed it (app_signed_at)
+//            (first_seen), when the developer signed it (signed_at, from app_signed_at) and the date of the file on
+//            the vendor's server (file_date, from last_modified). A version that was out before versions.json kept
+//            first_seen gets first_seen_unknown, and its `at` is its release date (or this run, when that is unknown
+//            too), only to put it in order. A date that comes later for the newest version line (the macOS check
+//            read the signature after all) is filled in on that line.
 //   mdm      the facts in mdm.json (analysed entries only) are not the ones the file remembers: what was added and
 //            what was removed, with the version they were read from. The first line of an app has first: true and
 //            lists every fact it had when tracking started.
@@ -37,7 +41,7 @@ export type FactType = "team_id" | "requirement" | "helper" | "privacy" | "syste
 const FACT_TYPES: readonly FactType[] = ["team_id", "requirement", "helper", "privacy", "system_extension", "kernel_extension", "background", "notifications"];
 
 export type HistoryEntry =
-  | { kind: "version"; at: string; version: string; previous?: string; signed_at?: string }
+  | { kind: "version"; at: string; version: string; previous?: string; signed_at?: string; file_date?: string; first_seen_unknown?: true }
   | { kind: "mdm"; at: string; version?: string; first?: true; added: Fact[]; removed: Fact[] };
 export interface History {
   schema: string;
@@ -85,6 +89,7 @@ export function parseHistory(raw: unknown, id: string): History {
   for (const e of h.entries) {
     const ok = time(e?.at) && (e.kind === "version"
       ? text(e.version) && (e.previous === undefined || text(e.previous)) && (e.signed_at === undefined || time(e.signed_at))
+        && (e.file_date === undefined || time(e.file_date)) && (e.first_seen_unknown === undefined || e.first_seen_unknown === true)
       : e?.kind === "mdm" && checkFacts(e.added) && checkFacts(e.removed) && (e.version === undefined || text(e.version)) && (e.first === undefined || e.first === true));
     if (!ok) throw new Error(`${id}: bad entry ${JSON.stringify(e).slice(0, 200)}`);
   }
@@ -102,13 +107,28 @@ export function nextHistory(previous: History | undefined, app: { id: string; na
   const state = { ...(previous?.state ?? {}) };
   const fresh: HistoryEntry[] = [];
   const version = text(v?.version) ? v.version : undefined;
+  let earlier = previous?.entries ?? [];
   if (version !== undefined && version !== state.version) {
-    const at = time(v?.first_seen) ? v.first_seen : now;
-    const line: HistoryEntry = { kind: "version", at, version };
+    const signed = time(v?.app_signed_at) ? v.app_signed_at : undefined;
+    const fileDate = time(v?.last_modified) ? v.last_modified : undefined;
+    const known = time(v?.first_seen);
+    const line: HistoryEntry = { kind: "version", at: known ? v!.first_seen! : signed ?? fileDate ?? now, version };
     if (state.version !== undefined) line.previous = state.version;
-    if (time(v?.app_signed_at)) line.signed_at = v.app_signed_at;
+    if (signed) line.signed_at = signed;
+    if (fileDate) line.file_date = fileDate;
+    if (!known) line.first_seen_unknown = true;
     fresh.push(line);
     state.version = version;
+  } else if (version !== undefined) {
+    // The same version: fill in a date the newest line of it does not have yet.
+    const i = earlier.findIndex((e) => e.kind === "version");
+    const e = earlier[i];
+    if (e?.kind === "version" && e.version === version) {
+      const add: Partial<Extract<HistoryEntry, { kind: "version" }>> = {};
+      if (e.signed_at === undefined && time(v?.app_signed_at)) add.signed_at = v.app_signed_at;
+      if (e.file_date === undefined && time(v?.last_modified)) add.file_date = v.last_modified;
+      if (Object.keys(add).length) earlier = earlier.map((x, j) => (j === i ? { ...x, ...add } as HistoryEntry : x));
+    }
   }
   const now_facts = facts(m);
   if (now_facts) {
@@ -126,7 +146,7 @@ export function nextHistory(previous: History | undefined, app: { id: string; na
       state.mdm = now_facts;
     }
   }
-  const entries = [...fresh, ...(previous?.entries ?? [])].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const entries = [...fresh, ...earlier].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const out: History = { schema: HISTORY_SCHEMA, id: app.id, name: app.name, state: {}, entries: keep(entries, now) };
   if (state.version !== undefined) out.state.version = state.version;
   if (state.mdm !== undefined) out.state.mdm = state.mdm;

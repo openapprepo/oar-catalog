@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, entries, isUninstaller, pkgsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
 
@@ -75,6 +75,14 @@ test("an uninstaller beside the installer is never the app a draft takes (GPG Su
   assert.deepEqual(pkgsOneFolderDown(nested), ["Bar/Bar.pkg"]);
   for (const n of ["Uninstall.app", "Foo Uninstaller.app", "UninstallFoo.pkg", "x/uninstall.app"]) assert.ok(isUninstaller(n), n);
   for (const n of ["Install.pkg", "GPG Keychain.app", "Installer.app"]) assert.ok(!isUninstaller(n), n);
+});
+
+test("a package hidden at the top of a disk image, as a last resort (Jump Desktop Connect, #368)", () => {
+  const mnt = tree({ ".jdc.sparkle_guided.pkg": "", ".DS_Store": "", ".background/bg.png": "", "Visible.pkg.txt": "" });
+  mkdirSync(join(mnt, ".Old.pkg"));
+  symlinkSync("/tmp/x.pkg", join(mnt, ".Linked.pkg"));
+  assert.deepEqual(hiddenPkgs(mnt), [".Old.pkg", ".jdc.sparkle_guided.pkg"]);
+  assert.deepEqual(hiddenPkgs(join(mnt, "missing")), []);
 });
 
 test("install paths from a package's install-location: /Applications, at most two folders down", () => {
@@ -168,12 +176,44 @@ test("rule P in the draft: a payload bundle wins over its own helpers, not over 
     "tool.pkg/PackageInfo": pkgInfo("/Applications/Tool.app"),
     "tool.pkg/Payload/Contents/Info.plist": "",
   });
-  assert.deepEqual(pickPackageApp(b), { app: join(b, "app.pkg/Payload/Applications/Real.app"), installed: "Real.app" });
+  const pb = pickPackageApp(b);
+  assert.deepEqual([pb.app, pb.installed], [join(b, "app.pkg/Payload/Applications/Real.app"), "Real.app"]);
+  assert.match(pb.review?.[0] ?? "", /more than one app.*not Tool\.app/);
   const deep = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
   const picked = pickPackageApp(deep);
   assert.equal(picked.installed, "OpenVPN Connect/OpenVPN Connect.app");
   assert.match(picked.review?.[0] ?? "", /two folders down/);
   assert.throws(() => pickPackageApp(tree({ "x.pkg/PackageInfo": pkgInfo("/usr/local/bin"), "x.pkg/Payload/bin/tool": "" })), /no app found/);
+});
+
+test("a package with more than one app: the one named like the request, then the one nearest the top (#440, #190, #187)", () => {
+  const w = tree({
+    "wifiman.pkg/PackageInfo": pkgInfo("/"),
+    "wifiman.pkg/Payload/Library/WiFiman/WiFiman Companion.app/Contents/Info.plist": "",
+    "wifiman.pkg/Payload/Applications/WiFiman Desktop.app/Contents/Info.plist": "",
+  });
+  const picked = pickPackageApp(w, "WiFiman Desktop");
+  assert.equal(picked.app, join(w, "wifiman.pkg/Payload/Applications/WiFiman Desktop.app"));
+  assert.equal(picked.installed, "WiFiman Desktop.app");
+  assert.match(picked.review?.[0] ?? "", /more than one app.*WiFiman Companion\.app/);
+  // Without a name the app nearest the top of its payload wins.
+  assert.equal(pickPackageApp(w).app, join(w, "wifiman.pkg/Payload/Applications/WiFiman Desktop.app"));
+  // WiFiman as it is (run 50075930911): the app is a payload that is itself the bundle, the companion a real .app.
+  const real = tree({
+    "WiFimanNetworkHelper.pkg/PackageInfo": pkgInfo("/"),
+    "WiFimanNetworkHelper.pkg/Payload/WiFiman Companion.app/Contents/Info.plist": "",
+    "ui.wifiman.com.pkg/PackageInfo": pkgInfo("/Applications/WiFiman Desktop.app"),
+    "ui.wifiman.com.pkg/Payload/Contents/Info.plist": "",
+  });
+  const p2 = pickPackageApp(real, "WiFiman Desktop");
+  assert.deepEqual([p2.app, p2.installed], [join(real, "ui.wifiman.com.pkg/WiFiman Desktop.app"), "WiFiman Desktop.app"]);
+  assert.match(p2.review?.[0] ?? "", /took WiFiman Desktop\.app, not WiFiman Companion\.app/);
+  const x = "/x";
+  const apps = [`${x}/a.pkg/Payload/Applications/Microsoft Remote Help.app`, `${x}/b.pkg/Payload/Applications/Windows App.app`, `${x}/c.pkg/Payload/Applications/Adobe Acrobat Reader.app`];
+  assert.equal(rankPackageApps(apps, x, "Windows App")[0], apps[1]);
+  assert.equal(rankPackageApps(apps, x, "acrobat-reader")[0], apps[2]);
+  assert.deepEqual(rankPackageApps(apps, x, "Something else"), apps);
+  assert.deepEqual(rankPackageApps(apps, x), apps);
 });
 
 test("rule F: install.app with one folder installs into that folder; everything else as before", () => {
