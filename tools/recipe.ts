@@ -294,7 +294,9 @@ export function compareVersions(a: string, b: string): number {
  */
 export function findVersion(body: string, mark: string): string | null {
   if (!versionMark(mark)) return null;
-  const lit = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // A space in the mark stands for any run of white space on the page, line breaks included: Ableton's release notes
+  // put the version alone on its line between indented lines ("<h2 class=\"\"> * Release Notes", PR 756).
+  const lit = (s: string) => s.split(/ +/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   const [before, after] = mark.split("*") as [string, string];
   // A mark that ends in "*" must not stop halfway: "App-*" takes the 2.9 of "App-2.9.dmg", but not the 3.0 of
   // "App-3.0-beta.dmg" or "App-3.0rc1.dmg", nor the 3 of "App-3.0".
