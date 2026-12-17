@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask banktivity. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (10.3), so it is not a latest link; find the vendor's feed
 id: banktivity
 name: Banktivity
 vendor: IGG Software, Inc
 bundle_id: com.iggsoftware.banktivity
 team_id: YWU393RTL3
 homepage: https://www.iggsoftware.com/banktivity/
-description: REVIEW
-category: REVIEW
+description: "Personal and small-business finance app with bank syncing, budgets, investment tracking and reports."
+category: productivity
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://www.iggsoft.com/banktivity/Banktivity*-*.dmg
+  version_from:
+    type: page
+    url: "https://www.iggsoft.com/banktivity/banktivity10-versions-feed.json"
   blocking:
     - com.iggsoftware.banktivity
   app: Banktivity.app
