@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask megasync. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: megasync
+name: MEGAsync
+vendor: Mega Limited
+bundle_id: mega.mac
+team_id: T9RH74Y7L9
+homepage: https://mega.nz/sync
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - mega.mac
+  self_updates: true
+  app: MEGAsync.app
+  download: https://mega.nz/MEGAsyncSetupArm64.dmg
+uninstall:
+  quit:
+    - mega.mac
+  remove:
+    - /Applications/MEGAsync.app
+  launchd:
+    - mega.mac.megaupdater
+  remove_user_data:
+    - ~/Library/Application Scripts/mega.mac.MEGAShellExtFinder
+    - ~/Library/Application Scripts/T9RH74Y7L9.mega.mac
+    - ~/Library/Caches/mega.mac
+    - ~/Library/Containers/mega.mac.MEGAShellExtFinder
+    - ~/Library/Group Containers/T9RH74Y7L9.mega.mac
+    - ~/Library/HTTPStorages/mega.mac
+    - ~/Library/LaunchAgents/mega.mac.megaupdater.plist
+    - ~/Library/Preferences/mega.mac.plist
+aliases: []
+sources:
+  homebrew: megasync
