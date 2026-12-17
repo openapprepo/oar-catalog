@@ -1,0 +1,60 @@
+# Draft from an app request: the download, Installomator label adobereaderdc and Homebrew cask adobe-acrobat-reader. Check before merging:
+#   - install: the app in the package has no AdobeReader yet, its scripts unpack it on install; Team ID and vendor come from the package's signature (Developer ID Installer: Adobe Inc. (JQ525L2MZD)), and the install test checks the installed app's own
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - install: the package holds more than one app; the draft took Adobe Acrobat Reader.app, not RdrServicesUpdater.app, AcroInstallAlert.app, Acrobat Update Helper.app, Adobe Acrobat Updater.app, AcroInstallAlert.app, NativeMessagingHost.app: check which one the request means
+#   - uninstall.pkgutil: com.adobe.acrobat.DC.reader.app.pkg.MUI, com.adobe.acrobat.DC.reader.appsupport.pkg.MUI came from the install test; drop any that another app of the vendor shares
+id: adobe-acrobat-reader
+name: Adobe Acrobat Reader
+vendor: Adobe Inc.
+bundle_id: com.adobe.Reader
+team_id: JQ525L2MZD
+homepage: https://www.adobe.com/acrobat/pdf-reader.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.adobe.AdobeRdrCEF
+    - com.adobe.AdobeRdrCEFHelper
+    - com.adobe.Reader
+  self_updates: true
+  pkg: AcroRdrDC_2600322210_MUI.pkg
+  download: https://ardownload2.adobe.com/pub/adobe/reader/mac/AcrobatDC/2600322210/AcroRdrDC_2600322210_MUI.dmg
+uninstall:
+  quit:
+    - com.adobe.AdobeRdrCEF
+    - com.adobe.AdobeRdrCEFHelper
+    - com.adobe.Reader
+  remove:
+    - /Applications/Adobe Acrobat Reader.app
+    - /Library/Preferences/com.adobe.reader.DC.WebResource.plist
+  launchd:
+    - com.adobe.ARMDC.Communicator
+    - com.adobe.ARMDC.SMJobBlessHelper
+    - com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d
+  pkgutil:
+    - com.adobe.armdc.app.pkg
+    - com.adobe.RdrServicesUpdater
+    - com.adobe.acrobat.DC.reader.app.pkg.MUI
+    - com.adobe.acrobat.DC.reader.appsupport.pkg.MUI
+  remove_user_data:
+    - ~/Library/Application Support/Adobe/Acrobat
+    - ~/Library/Application Support/Adobe/AcroCef
+    - ~/Library/Caches/com.adobe.Reader
+    - ~/Library/HTTPStorages/com.adobe.Reader
+    - ~/Library/HTTPStorages/com.adobe.Reader.binarycookies
+    - ~/Library/Preferences/com.adobe.AdobeRdrCEFHelper.plist
+    - ~/Library/Preferences/com.adobe.crashreporter.plist
+    - ~/Library/Preferences/com.adobe.Install.Reader.plist
+    - ~/Library/Preferences/com.adobe.Reader.plist
+    - ~/Library/Saved Application State/com.adobe.Reader.savedState
+aliases: []
+sources:
+  installomator: adobereaderdc
+  homebrew: adobe-acrobat-reader
