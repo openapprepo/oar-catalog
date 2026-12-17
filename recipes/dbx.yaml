@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask dbx. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: dbx
+name: DBX
+vendor: xianbin yin
+bundle_id: com.dbx.app
+team_id: TVDM965TDL
+homepage: https://dbxio.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: t8y2/dbx
+    asset: DBX_*_arm64.dmg
+  blocking:
+    - com.dbx.app
+  self_updates: true
+  app: DBX.app
+uninstall:
+  quit:
+    - com.dbx.app
+  remove:
+    - /Applications/DBX.app
+  remove_user_data:
+    - ~/Library/Application Support/com.dbx.app
+    - ~/Library/Caches/com.dbx.app
+    - ~/Library/Logs/com.dbx.app
+    - ~/Library/Preferences/com.dbx.app.plist
+    - ~/Library/WebKit/com.dbx.app
+aliases: []
+sources:
+  homebrew: dbx
