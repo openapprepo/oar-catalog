@@ -1,0 +1,28 @@
+id: sweet-home-3d
+name: Sweet Home 3D
+vendor: AI Photo Editor Lab SRL
+bundle_id: com.eteks.sweethome3d.SweetHome3D
+team_id: 5ZL37D89B3
+homepage: https://www.sweethome3d.com/
+description: "Free interior design app for drawing floor plans, placing furniture and viewing the result in 3D."
+category: design
+install:
+  format: dmg
+  download: https://downloads.sourceforge.net/sweethome3d/SweetHome3D/SweetHome3D-*/SweetHome3D-*-macosx.dmg
+  version_from:
+    type: page
+    url: "https://www.sweethome3d.com/download.jsp"
+    version: "SweetHome3D-*-macosx.dmg"
+  blocking:
+    - com.eteks.sweethome3d.SweetHome3D
+  app: Sweet Home 3D.app
+uninstall:
+  quit:
+    - com.eteks.sweethome3d.SweetHome3D
+  remove:
+    - /Applications/Sweet Home 3D.app
+  remove_user_data:
+    - ~/Library/Preferences/com.eteks.sweethome3d.plist
+aliases: []
+sources:
+  homebrew: sweet-home3d
