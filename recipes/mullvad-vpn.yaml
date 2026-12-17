@@ -8,10 +8,9 @@ description: VPN client for Mullvad's service, using WireGuard, with an account 
 category: security
 install:
   format: pkg
+  download: https://mullvad.net/en/download/app/pkg/latest
   version_from:
-    type: github
-    repo: mullvad/mullvadvpn-app
-    asset: MullvadVPN-*.pkg
+    type: redirect
   blocking:
     - net.mullvad.vpn
   self_updates: true
