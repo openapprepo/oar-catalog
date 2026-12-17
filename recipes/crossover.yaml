@@ -1,0 +1,32 @@
+id: crossover
+name: CrossOver
+vendor: CodeWeavers Inc.
+bundle_id: com.codeweavers.CrossOver
+team_id: 9C6B7X7Z8E
+homepage: https://www.codeweavers.com/products/crossover-mac/
+description: "Runs Windows apps and games on a Mac without a Windows licence, based on Wine."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.codeweavers.com/xml/versions/cxmac.xml
+  blocking:
+    - com.codeweavers.CrossOver
+  self_updates: true
+  app: CrossOver.app
+uninstall:
+  quit:
+    - com.codeweavers.CrossOver
+  remove:
+    - /Applications/CrossOver.app
+  remove_user_data:
+    - ~/Library/Application Support/CrossOver
+    - ~/Library/Caches/Cleanup At Startup/CrossOver CD Helper.app
+    - ~/Library/Caches/com.codeweavers.CrossOver
+    - ~/Library/Caches/CrossOver
+    - ~/Library/Cookies/com.codeweavers.CrossOver.binarycookies
+    - ~/Library/Logs/CrossOver
+aliases: []
+sources:
+  homebrew: crossover

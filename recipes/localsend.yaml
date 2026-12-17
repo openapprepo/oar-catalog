@@ -1,0 +1,34 @@
+id: localsend
+name: LocalSend
+vendor: Tien Do Nam
+bundle_id: org.localsend.localsendApp
+team_id: 3W7H4PYMCV
+homepage: https://localsend.org/
+description: "Shares files and messages between nearby devices over the local network, without an internet connection."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: localsend/localsend
+    asset: LocalSend-*.dmg
+  blocking:
+    - org.localsend.localsendApp
+  app: LocalSend.app
+uninstall:
+  quit:
+    - org.localsend.localsendApp
+  remove:
+    - /Applications/LocalSend.app
+  remove_user_data:
+    - ~/Library/Application Scripts/--AppIdentifierPrefix-localsend.shared_group
+    - ~/Library/Application Scripts/org.localsend.localsendApp
+    - ~/Library/Application Scripts/org.localsend.localsendApp.ShareExtension
+    - ~/Library/Containers/org.localsend.localsendApp
+    - ~/Library/Containers/org.localsend.localsendApp.ShareExtension
+    - ~/Library/Group Containers/--AppIdentifierPrefix-localsend.shared_group
+    - ~/Library/Preferences/org.localsend.localsendApp.plist
+    - ~/Library/Saved Application State/org.localsend.localsendApp.savedState
+aliases: []
+sources:
+  homebrew: localsend

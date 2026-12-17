@@ -1,0 +1,28 @@
+id: default-folder-x
+name: Default Folder X
+vendor: St. Clair Software
+bundle_id: com.stclairsoft.DefaultFolderX5
+team_id: 7HK42V8R9D
+homepage: https://www.stclairsoft.com/DefaultFolderX/
+description: "Adds recent folders, favourites and quick navigation to the Open and Save dialogs of every app."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.stclairsoft.com/cgi-bin/sparkle.cgi?DX5
+  blocking:
+    - com.stclairsoft.DefaultFolderX5
+  self_updates: true
+  app: Default Folder X.app
+uninstall:
+  quit:
+    - com.stclairsoft.DefaultFolderX5
+  remove:
+    - /Applications/Default Folder X.app
+  remove_user_data:
+    - ~/Library/Application Support/.com.stclairsoft
+aliases: []
+sources:
+  installomator: defaultfolderx
+  homebrew: default-folder-x

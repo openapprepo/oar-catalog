@@ -1,0 +1,29 @@
+id: threema
+name: Threema
+vendor: Threema GmbH
+bundle_id: threema-consumer-web
+team_id: DL5SR3PBJC
+homepage: https://threema.ch/
+description: "Messenger from Switzerland with end-to-end encryption that works without a phone number."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - threema-consumer-web
+  app: Threema.app
+  download: https://releases.threema.ch/web-electron/v1/release/Threema-Latest.dmg
+uninstall:
+  quit:
+    - threema-consumer-web
+  remove:
+    - /Applications/Threema.app
+  remove_user_data:
+    - ~/Library/Application Support/threema-consumer-web
+    - ~/Library/Logs/threema-consumer-web
+    - ~/Library/Preferences/threema-consumer-web.plist
+    - ~/Library/Saved Application State/threema-consumer-web.savedState
+aliases: []
+sources:
+  homebrew: threema

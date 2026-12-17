@@ -1,0 +1,34 @@
+id: live-home-3d
+name: Live Home 3D
+vendor: Belight Software, ltd
+bundle_id: com.belightsoft.LiveHome3D
+team_id: 7TJZ7EZWM6
+homepage: https://www.livehome3d.com/mac/live-home-3d
+description: "Home design app for drawing floor plans and furnishing rooms in 2D and 3D."
+category: design
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://www.belightsoft.com/download/updates/appcast_lh3d.xml"
+  blocking:
+    - com.belightsoft.LiveHome3D
+  app: Live Home 3D.app
+  download: https://belightsoft.s3.amazonaws.com/updates/LiveHome3D.zip
+uninstall:
+  quit:
+    - com.belightsoft.LiveHome3D
+  remove:
+    - /Applications/Live Home 3D.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.belightsoft.LiveHome3D.ThumbnailProvider
+    - ~/Library/Application Support/Live Home 3D
+    - ~/Library/Caches/com.belightsoft.LiveHome3D
+    - ~/Library/Containers/com.belightsoft.LiveHome3D.ThumbnailProvider
+    - ~/Library/HTTPStorages/com.belightsoft.LiveHome3D
+    - ~/Library/Preferences/com.belightsoft.LiveHome3D.plist
+    - ~/Library/Saved Application State/com.belightsoft.LiveHome3D.savedState
+    - ~/Library/WebKit/com.belightsoft.LiveHome3D
+aliases: []
+sources:
+  homebrew: live-home-3d

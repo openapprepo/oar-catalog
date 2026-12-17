@@ -1,0 +1,30 @@
+id: quicken
+name: Quicken
+vendor: Quicken Inc.
+bundle_id: com.quicken.Quicken
+team_id: MQ5W46QNFN
+homepage: https://www.quicken.com/products/classic-premier-deluxe-mac/
+description: "Personal finance app for tracking bank accounts, budgets, bills and investments."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.quicken.com/mac/Quicken/001/Release/031A96D9-EFE6-4520-8B6A-7F465DDAA3E4/appcast.xml
+  blocking:
+    - com.quicken.Quicken
+  self_updates: true
+  app: Quicken.app
+uninstall:
+  quit:
+    - com.quicken.Quicken
+  remove:
+    - /Applications/Quicken.app
+  remove_user_data:
+    - ~/Library/Application Support/Quicken
+    - ~/Library/Caches/com.quicken.Quicken
+    - ~/Library/HTTPStorages/com.quicken.Quicken
+    - ~/Library/Preferences/com.quicken.Quicken.plist
+aliases: []
+sources:
+  homebrew: quicken

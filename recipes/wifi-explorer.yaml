@@ -1,0 +1,28 @@
+id: wifi-explorer
+name: WiFi Explorer
+vendor: Intuitibits LLC
+bundle_id: wifiexplorer
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/wifi-explorer/
+description: "Scans nearby Wi-Fi networks and shows channels, signal strength and interference, for troubleshooting wireless networks."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/wifiexplorercast.xml
+  blocking:
+    - wifiexplorer
+  app: WiFi Explorer.app
+uninstall:
+  quit:
+    - wifiexplorer
+  remove:
+    - /Applications/WiFi Explorer.app
+  remove_user_data:
+    - ~/Library/Caches/wifiexplorer
+    - ~/Library/HTTPStorages/wifiexplorer
+    - ~/Library/Preferences/wifiexplorer.plist
+    - ~/Library/Saved Application State/wifiexplorer.savedState
+aliases: []
+sources: {}
