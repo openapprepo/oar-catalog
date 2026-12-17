@@ -1,26 +1,19 @@
-# Draft from an app request: the download, Installomator label r and Homebrew cask (none). Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no Homebrew cask found: homepage and uninstall need a person
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
-#   - uninstall.pkgutil: org.r-project.arm64.tcltk, org.R-project.R.GUI.pkg, org.r-project.arm64.texinfo, org.R-project.R.fw.pkg came from the install test; drop any that another app of the vendor shares
 id: r
 name: R
 vendor: Simon Urbanek
 bundle_id: org.R-project.R
 team_id: VZLD955F6P
 homepage: https://www.r-project.org/
-description: REVIEW
-category: REVIEW
+description: "The R language for statistics and graphics, with the R console app, installed from CRAN's official Mac build."
+category: development
 install:
   format: pkg
+  download: https://cloud.r-project.org/bin/macosx/*/base/R-*-arm64.pkg
   version_from:
-    type: extract
+    type: page
+    url: "https://cloud.r-project.org/bin/macosx/"
   blocking:
     - org.R-project.R
-  download: https://cloud.r-project.org/bin/macosx/sonoma-arm64/base/R-4.6.2-arm64.pkg
 uninstall:
   quit:
     - org.R-project.R
