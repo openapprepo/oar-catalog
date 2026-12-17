@@ -1,0 +1,30 @@
+id: cmake
+name: CMake
+vendor: Kitware Inc.
+bundle_id: org.cmake.cmake
+team_id: W38PE5Y733
+homepage: https://cmake.org/
+description: "Cross-platform build system generator, here with its graphical interface for configuring projects."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Kitware/CMake
+    asset: "cmake-*-macos-universal.dmg"
+  blocking:
+    - org.cmake.cmake
+  app: CMake.app
+uninstall:
+  quit:
+    - org.cmake.cmake
+  remove:
+    - /Applications/CMake.app
+  remove_user_data:
+    - ~/Library/Preferences/com.kitware.CMakeSetup.plist
+    - ~/Library/Preferences/org.cmake.cmake.plist
+    - ~/Library/Saved Application State/org.cmake.cmake.savedState
+aliases: []
+sources:
+  installomator: cmake
+  homebrew: cmake-app

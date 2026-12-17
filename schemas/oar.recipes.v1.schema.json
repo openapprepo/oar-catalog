@@ -179,7 +179,7 @@
             "type": { "const": "page" },
             "url": { "$ref": "#/$defs/httpsUrl", "description": "The vendor's page that names the current download, or a fixed link that redirects to it. Only CI reads it." },
             "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*)." },
-            "folder": { "type": "string", "pattern": "^[A-Za-z0-9._+-]*\\*[A-Za-z0-9._+-]*/$", "maxLength": 100, "description": "Only when url is a listing with a folder per release: the folder's name with exactly one \"*\" where the version is and a \"/\" at the end (Blender*/). The newest folder is read next. Only CI reads it." }
+            "folder": { "type": "string", "pattern": "^[A-Za-z0-9._+-]*\\*[A-Za-z0-9._+-]*/(?:(?!\\.\\.?/)[A-Za-z0-9._+-]+/){0,3}$", "maxLength": 100, "description": "Only when url is a listing with a folder per release: the folder's name with exactly one \"*\" where the version is and a \"/\" at the end (Blender*/), optionally followed by up to three literal folders below it, each with a \"/\" at the end and never \".\" or \"..\" (release-*/macos-arm64/). The newest folder is read next, and the builds are read from the folder below it. Only CI reads it." }
           }
         }
       ]

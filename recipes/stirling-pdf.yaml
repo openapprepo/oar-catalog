@@ -1,0 +1,33 @@
+id: stirling-pdf
+name: Stirling PDF
+vendor: STIRLING PDF INC.
+bundle_id: stirling.pdf.dev
+team_id: 8RGUXHA368
+homepage: https://stirling.com/
+description: "Desktop version of Stirling PDF for merging, splitting, converting, compressing, signing and redacting PDF files on your own machine."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Stirling-Tools/Stirling-PDF
+    asset: Stirling-PDF-macos-universal.dmg
+  blocking:
+    - stirling.pdf.dev
+  self_updates: true
+  app: Stirling PDF.app
+uninstall:
+  quit:
+    - stirling.pdf.dev
+  remove:
+    - /Applications/Stirling PDF.app
+  remove_user_data:
+    - ~/Library/Application Support/Stirling-PDF
+    - ~/Library/Application Support/stirling.pdf.dev
+    - ~/Library/Caches/stirling.pdf.dev
+    - ~/Library/Logs/Stirling-PDF
+    - ~/Library/Logs/stirling.pdf.dev
+    - ~/Library/WebKit/stirling.pdf.dev
+aliases: []
+sources:
+  homebrew: stirling-pdf

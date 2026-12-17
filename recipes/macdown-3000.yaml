@@ -1,0 +1,29 @@
+id: macdown-3000
+name: MacDown 3000
+vendor: Schuyler Erle
+bundle_id: app.macdown.macdown3000
+team_id: EDUS6QCV5X
+homepage: https://macdown.app/
+description: "Open-source Markdown editor with a live preview next to the text, syntax highlighting and export to HTML and PDF."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: schuyler/macdown3000
+    asset: MacDown-*.dmg
+  blocking:
+    - app.macdown.macdown3000
+  app: MacDown 3000.app
+uninstall:
+  quit:
+    - app.macdown.macdown3000
+  remove:
+    - /Applications/MacDown 3000.app
+  remove_user_data:
+    - ~/Library/Application Support/MacDown 3000
+    - ~/Library/Caches/app.macdown.macdown3000
+    - ~/Library/Preferences/app.macdown.macdown3000.plist
+aliases: []
+sources:
+  homebrew: macdown-3000

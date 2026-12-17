@@ -1,0 +1,32 @@
+id: rex
+name: Rex
+vendor: Superlogical, Inc.
+bundle_id: com.superlogical.rex
+team_id: AG92C3PT77
+homepage: https://www.superlogical.com/rex
+description: "Terminal app that keeps shell sessions running in the background, so a closed window or restart does not end the work inside it."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://blob.superlogical.com/public/rex-app/stable-arm64/appcast.xml
+  blocking:
+    - com.superlogical.rex
+  self_updates: true
+  app: Rex.app
+uninstall:
+  quit:
+    - com.superlogical.rex
+  remove:
+    - /Applications/Rex.app
+  remove_user_data:
+    - ~/Library/Application Support/com.superlogical.rex
+    - ~/Library/Application Support/rex
+    - ~/Library/Caches/com.superlogical.rex
+    - ~/Library/HTTPStorages/com.superlogical.rex
+    - ~/Library/Preferences/com.superlogical.rex.plist
+aliases: []
+sources:
+  installomator: superlogicalrex
+  homebrew: rex-app
