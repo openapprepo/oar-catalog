@@ -1,0 +1,29 @@
+id: keycastr
+name: KeyCastr
+vendor: Andrew Kitchen
+bundle_id: io.github.keycastr
+team_id: 68TUCLNAPS
+homepage: https://github.com/keycastr/keycastr
+description: "Shows your keystrokes on screen, for screencasts and presentations."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: keycastr/keycastr
+    asset: KeyCastr.app.zip
+  blocking:
+    - io.github.keycastr
+  self_updates: true
+  app: KeyCastr.app
+uninstall:
+  quit:
+    - io.github.keycastr
+  remove:
+    - /Applications/KeyCastr.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/io.github.keycastr
+    - ~/Library/Preferences/io.github.keycastr.plist
+aliases: []
+sources:
+  homebrew: keycastr

@@ -1,0 +1,32 @@
+id: dbngin
+name: DBngin
+vendor: TablePlus Inc
+bundle_id: com.tinyapp.DBngin
+team_id: 3X57WP8E8V
+homepage: https://dbngin.com/
+description: "Runs local database servers such as MySQL, PostgreSQL and Redis side by side from one menu bar app."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://dbngin.com/osx/version.xml
+  blocking:
+    - com.tinyapp.DBngin
+  self_updates: true
+  app: DBngin.app
+uninstall:
+  quit:
+    - com.tinyapp.DBngin
+  remove:
+    - /Applications/DBngin.app
+  remove_user_data:
+    - ~/Library/Application Support/com.tinyapp.DBngin
+    - ~/Library/Caches/com.tinyapp.DBngin
+    - ~/Library/Cookies/com.tinyapp.DBngin.binarycookies
+    - ~/Library/HTTPStorages/com.tinyapp.DBngin
+    - ~/Library/Preferences/com.tinyapp.DBngin.plist
+    - ~/Library/Preferences/com.tinyapp.DBnginMenuHelper.plist
+aliases: []
+sources:
+  homebrew: dbngin

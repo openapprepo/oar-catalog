@@ -1,0 +1,30 @@
+id: emacs
+name: Emacs
+vendor: Galvanix
+bundle_id: org.gnu.Emacs
+team_id: 5BRAQAFB8B
+homepage: https://emacsformacosx.com/
+description: "Build of GNU Emacs for macOS, the extensible text editor with its own Lisp language."
+category: development
+install:
+  format: dmg
+  download: https://emacsformacosx.com/emacs-builds/Emacs-*-universal.dmg
+  version_from:
+    type: page
+    url: "https://emacsformacosx.com/"
+  blocking:
+    - org.gnu.Emacs
+  app: Emacs.app
+uninstall:
+  quit:
+    - org.gnu.Emacs
+  remove:
+    - /Applications/Emacs.app
+  remove_user_data:
+    - ~/Library/Caches/org.gnu.Emacs
+    - ~/Library/Preferences/org.gnu.Emacs.plist
+    - ~/Library/Saved Application State/org.gnu.Emacs.savedState
+aliases: []
+sources:
+  installomator: emacs
+  homebrew: emacs-app

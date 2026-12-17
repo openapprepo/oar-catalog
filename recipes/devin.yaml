@@ -1,0 +1,36 @@
+id: devin
+name: Devin
+vendor: EXAFUNCTION, INC.
+bundle_id: com.exafunction.windsurf
+team_id: 83Z2LHX6XW
+homepage: https://devin.ai/desktop
+description: "Cognition's AI code editor, formerly Windsurf, with an agent that writes and changes code across a project."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: "https://windsurf-stable.codeium.com/api/update/darwin-arm64-dmg/stable/latest"
+    version: windsurfVersion
+    download: url
+  blocking:
+    - com.exafunction.windsurf
+  self_updates: true
+  app: Devin.app
+uninstall:
+  quit:
+    - com.exafunction.windsurf
+  remove:
+    - /Applications/Devin.app
+  launchd:
+    - com.exafunction.windsurf.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/Devin
+    - ~/Library/Caches/com.exafunction.windsurf
+    - ~/Library/Caches/com.exafunction.windsurf.ShipIt
+    - ~/Library/HTTPStorages/com.exafunction.windsurf
+    - ~/Library/Preferences/com.exafunction.windsurf.plist
+aliases: []
+sources:
+  installomator: devin
+  homebrew: devin-desktop

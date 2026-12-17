@@ -1,0 +1,32 @@
+id: yaak
+name: Yaak
+vendor: Gregory Schier
+bundle_id: app.yaak.desktop
+team_id: 7PU3P6ELJ8
+homepage: https://yaak.app/
+description: "API client for testing REST, GraphQL, gRPC and WebSocket requests, with data stored locally."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mountain-loop/yaak
+    asset: Yaak_*_aarch64.dmg
+  blocking:
+    - app.yaak.desktop
+  self_updates: true
+  app: Yaak.app
+uninstall:
+  quit:
+    - app.yaak.desktop
+  remove:
+    - /Applications/Yaak.app
+  remove_user_data:
+    - ~/Library/Application Support/app.yaak.desktop
+    - ~/Library/Caches/app.yaak.desktop
+    - ~/Library/Logs/app.yaak.desktop
+    - ~/Library/Saved Application State/app.yaak.desktop.savedState
+    - ~/Library/Webkit/app.yaak.desktop
+aliases: []
+sources:
+  homebrew: yaak

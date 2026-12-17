@@ -1,0 +1,30 @@
+id: headlamp
+name: Headlamp
+vendor: LF Open Source, LLC
+bundle_id: com.microsoft.Headlamp
+team_id: 5N2JF58U87
+homepage: https://headlamp.dev/
+description: "Desktop interface for Kubernetes clusters for viewing and managing workloads, logs and resources."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kubernetes-sigs/headlamp
+    asset: "Headlamp-*-mac-arm64.dmg"
+  blocking:
+    - com.microsoft.Headlamp
+  app: Headlamp.app
+uninstall:
+  quit:
+    - com.microsoft.Headlamp
+  remove:
+    - /Applications/Headlamp.app
+  remove_user_data:
+    - ~/Library/Caches/com.microsoft.Headlamp
+    - ~/Library/HTTPStorages/com.microsoft.Headlamp
+    - ~/Library/Preferences/com.microsoft.Headlamp.plist
+    - ~/Library/Saved Application State/com.microsoft.Headlamp.savedState
+aliases: []
+sources:
+  installomator: headlamp

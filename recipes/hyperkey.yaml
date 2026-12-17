@@ -1,0 +1,34 @@
+id: hyperkey
+name: Hyperkey
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Hyperkey
+team_id: XSYZ3E4B7D
+homepage: https://hyperkey.app/
+description: "Turns the Caps Lock key into a Hyper key, a combination of modifier keys for your own shortcuts."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://hyperkey.app/downloads/updates.xml
+  blocking:
+    - com.knollsoft.Hyperkey
+  self_updates: true
+  app: Hyperkey.app
+uninstall:
+  quit:
+    - com.knollsoft.Hyperkey
+  remove:
+    - /Applications/Hyperkey.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.knollsoft.HyperkeyLauncher
+    - ~/Library/Application Support/Hyperkey
+    - ~/Library/Caches/com.knollsoft.Hyperkey
+    - ~/Library/Containers/com.knollsoft.HyperkeyLauncher
+    - ~/Library/Cookies/com.knollsoft.Hyperkey.binarycookies
+    - ~/Library/HTTPStorages/com.knollsoft.Hyperkey
+    - ~/Library/HTTPStorages/com.knollsoft.Hyperkey.binarycookies
+    - ~/Library/Preferences/com.knollsoft.Hyperkey.plist
+aliases: []
+sources:
+  homebrew: hyperkey

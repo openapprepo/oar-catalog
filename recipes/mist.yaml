@@ -1,0 +1,38 @@
+id: mist
+name: Mist
+vendor: Nindi Gill
+bundle_id: com.ninxsoft.mist
+team_id: 7K3HVCLV7Z
+homepage: https://github.com/ninxsoft/Mist
+description: "Downloads macOS installers and firmware from Apple for making bootable installers."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: ninxsoft/Mist
+    asset: Mist.*.pkg
+  blocking:
+    - com.ninxsoft.mist
+    - com.ninxsoft.mist.helper
+  self_updates: true
+uninstall:
+  quit:
+    - com.ninxsoft.mist
+    - com.ninxsoft.mist.helper
+  remove:
+    - /Applications/Mist.app
+    - /Library/LaunchDaemons/com.ninxsoft.mist.helper.plist
+    - /Library/PrivilegedHelperTools/com.ninxsoft.mist.helper
+  launchd:
+    - com.ninxsoft.mist.helper
+  pkgutil:
+    - com.ninxsoft.pkg.mist
+  remove_user_data:
+    - ~/Library/Caches/com.ninxsoft.mist
+    - ~/Library/Preferences/com.ninxsoft.mist.plist
+    - ~/Library/Saved Application State/com.ninxsoft.mist.savedState
+aliases: []
+sources:
+  installomator: mist
+  homebrew: mist

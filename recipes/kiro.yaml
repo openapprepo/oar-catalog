@@ -1,0 +1,32 @@
+id: kiro
+name: Kiro
+vendor: AMZN Mobile LLC
+bundle_id: dev.kiro.desktop
+team_id: 94KV3E626L
+homepage: https://kiro.dev/
+description: "AI-powered code editor from Amazon Web Services that plans and builds features from specifications."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: "https://prod.download.desktop.kiro.dev/stable/metadata-dmg-darwin-arm64-stable.json"
+    version: "releases[0].updateTo.version"
+    download: "releases[0].updateTo.url"
+  blocking:
+    - dev.kiro.desktop
+  self_updates: true
+  app: Kiro.app
+uninstall:
+  quit:
+    - dev.kiro.desktop
+  remove:
+    - /Applications/Kiro.app
+  remove_user_data:
+    - ~/Library/Application Support/Kiro
+    - ~/Library/Preferences/dev.kiro.desktop.plist
+    - ~/Library/Saved Application State/dev.kiro.desktop.savedState
+aliases: []
+sources:
+  installomator: kiro
+  homebrew: kiro
