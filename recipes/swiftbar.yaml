@@ -1,21 +1,16 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask swiftbar. Check before merging:
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
 id: swiftbar
 name: SwiftBar
 vendor: Ameba Labs, LLC
 bundle_id: com.ameba.SwiftBar
 team_id: X93LWC49WV
 homepage: https://swiftbar.app/
-description: REVIEW
-category: REVIEW
+description: "Menu bar tool that shows the output of your own shell scripts as menu bar items."
+category: utilities
 install:
   format: zip
   version_from:
-    type: github
-    repo: swiftbar/SwiftBar
-    asset: SwiftBar.v*.b597.zip
+    type: sparkle
+    feed: "https://swiftbar.github.io/SwiftBar/appcast.xml"
   blocking:
     - com.ameba.SwiftBar
   self_updates: true
