@@ -1,0 +1,60 @@
+id: istat-menus
+name: iStat Menus
+vendor: Bjango Pty Ltd
+bundle_id: com.bjango.istatmenus
+team_id: Y93TK974AT
+homepage: https://bjango.com/mac/istatmenus/
+description: "Menu bar system monitor for CPU, memory, disks, network, temperatures and battery."
+category: utilities
+install:
+  format: zip
+  download: https://download.bjango.com/istatmenus/
+  version_from:
+    type: redirect
+  blocking:
+    - com.bjango.istatmenus
+  self_updates: true
+  app: iStat Menus.app
+uninstall:
+  quit:
+    - com.bjango.istatmenus
+  remove:
+    - /Applications/iStat Menus.app
+    - /Library/Application Support/iStat Menus 7
+    - /Library/LaunchDaemons/com.bjango.istatmenus.fans.plist
+    - /Library/Logs/iStat Menus
+    - /Library/PrivilegedHelperTools/com.bjango.istatmenus.installer
+    - /Library/PrivilegedHelperTools/com.bjango.istatmenus.installerhelper
+  launchd:
+    - com.bjango.istatmenus.agent
+    - com.bjango.istatmenus.daemon
+    - com.bjango.istatmenus.installerhelper
+    - com.bjango.istatmenus.status
+    - com.bjango.istatmenusnotifications
+  remove_user_data:
+    - ~/Library/Application Scripts/com.bjango.istatmenus.iStat-Menus-Widget
+    - ~/Library/Caches/com.bjango.istatmenus
+    - ~/Library/Caches/com.bjango.istatmenus.agent
+    - ~/Library/Caches/com.bjango.istatmenus.status
+    - ~/Library/Caches/com.bjango.istatmenus.updater
+    - ~/Library/Caches/com.bjango.iStatMenusAgent
+    - ~/Library/Caches/iStat Menus 7
+    - ~/Library/Containers/com.bjango.istatmenus.iStat-Menus-Widget
+    - ~/Library/Cookies/com.bjango.istatmenus.binarycookies
+    - ~/Library/HTTPStorages/com.bjango.istatmenus
+    - ~/Library/HTTPStorages/com.bjango.istatmenus.agent
+    - ~/Library/HTTPStorages/com.bjango.istatmenus.status
+    - ~/Library/HTTPStorages/com.bjango.istatmenus.updater
+    - ~/Library/Logs/iStat Menus 7
+    - ~/Library/Preferences/com.bjango.istatmenus7.extras.plist
+    - ~/Library/Preferences/com.bjango.istatmenus.agent.plist
+    - ~/Library/Preferences/com.bjango.istatmenus.menubar.7.plist
+    - ~/Library/Preferences/com.bjango.istatmenus.plist
+    - ~/Library/Preferences/com.bjango.istatmenus.status.plist
+    - ~/Library/WebKit/com.bjango.istatmenus
+    - ~/Library/WebKit/com.bjango.istatmenus.agent
+    - ~/Library/WebKit/com.bjango.istatmenus.updater
+aliases: []
+sources:
+  installomator: istatmenus
+  homebrew: istat-menus

@@ -1,0 +1,32 @@
+id: http-toolkit
+name: HTTP Toolkit
+vendor: Tim Perry
+bundle_id: tech.httptoolkit.desktop
+team_id: 8LCZSXKVZY
+homepage: https://httptoolkit.tech/
+description: "Intercepts, inspects and changes HTTP traffic from browsers, apps and phones for debugging."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: httptoolkit/httptoolkit-desktop
+    asset: HttpToolkit-*-arm64.dmg
+  blocking:
+    - tech.httptoolkit.desktop
+  app: HTTP Toolkit.app
+uninstall:
+  quit:
+    - tech.httptoolkit.desktop
+  remove:
+    - /Applications/HTTP Toolkit.app
+  remove_user_data:
+    - ~/Library/Application Support/HTTP Toolkit
+    - ~/Library/Caches/httptoolkit-server
+    - ~/Library/Logs/HTTP Toolkit
+    - ~/Library/Preferences/httptoolkit
+    - ~/Library/Preferences/tech.httptoolkit.desktop.plist
+    - ~/Library/Saved Application State/tech.httptoolkit.desktop.savedState
+aliases: []
+sources:
+  homebrew: http-toolkit

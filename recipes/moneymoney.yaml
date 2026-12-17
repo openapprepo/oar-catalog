@@ -1,0 +1,31 @@
+id: moneymoney
+name: MoneyMoney
+vendor: MRH applications GmbH
+bundle_id: com.moneymoney-app.retail
+team_id: 9BE2AB75LL
+homepage: https://moneymoney-app.com/
+description: "Online banking and personal finance app for German and other European bank accounts, credit cards and PayPal."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://service.moneymoney-app.com/1/Appcast.xml
+  blocking:
+    - com.moneymoney-app.retail
+  self_updates: true
+  app: MoneyMoney.app
+uninstall:
+  quit:
+    - com.moneymoney-app.retail
+  remove:
+    - /Applications/MoneyMoney.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.moneymoney-app.retail
+    - ~/Library/Caches/com.moneymoney-app.retail
+    - ~/Library/Containers/com.moneymoney-app.retail
+    - ~/Library/Containers/MoneyMoney
+    - ~/Library/Saved Application State/com.moneymoney-app.retail.savedState
+aliases: []
+sources:
+  homebrew: moneymoney

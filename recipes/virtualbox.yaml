@@ -1,0 +1,32 @@
+id: virtualbox
+name: VirtualBox
+vendor: Oracle America, Inc.
+bundle_id: org.virtualbox.app.VirtualBox
+team_id: VB5E2TV963
+homepage: https://www.virtualbox.org/
+description: "Oracle's free virtualisation software for running other operating systems in virtual machines on a Mac."
+category: utilities
+install:
+  format: dmg
+  download: https://download.virtualbox.org/virtualbox/*/VirtualBox-*-macOSArm64.dmg
+  version_from:
+    type: page
+    url: "https://www.virtualbox.org/wiki/Downloads"
+  blocking:
+    - org.virtualbox.app.VirtualBox
+  pkg: VirtualBox.pkg
+uninstall:
+  quit:
+    - org.virtualbox.app.VirtualBox
+  remove:
+    - /Applications/VirtualBox.app
+  pkgutil:
+    - org.virtualbox.pkg.virtualbox
+    - org.virtualbox.pkg.virtualboxcli
+  remove_user_data:
+    - ~/Library/LaunchAgents/org.virtualbox.vboxwebsrv.plist
+    - ~/Library/VirtualBox
+aliases: []
+sources:
+  installomator: virtualbox
+  homebrew: virtualbox

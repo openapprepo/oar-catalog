@@ -1,0 +1,37 @@
+id: loom
+name: Loom
+vendor: Loom, Inc
+bundle_id: com.loom.desktop.native
+team_id: QGD2ZPXZZG
+homepage: https://www.loom.com/
+description: "Records the screen and camera to share short videos with a link."
+category: communication
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://packages.loom.com/mac/stable.xml
+  blocking:
+    - com.loom.desktop.native
+  self_updates: true
+  app: Loom.app
+uninstall:
+  quit:
+    - com.loom.desktop.native
+  remove:
+    - /Applications/Loom.app
+  remove_user_data:
+    - ~/Library/Application Support/com.loom.desktop.native
+    - ~/Library/Application Support/Loom
+    - ~/Library/Caches/com.loom.desktop.native
+    - ~/Library/HTTPStorages/com.loom.desktop.native
+    - ~/Library/HTTPStorages/com.loom.desktop.native.binarycookies
+    - ~/Library/Logs/Loom
+    - ~/Library/Preferences/com.loom.desktop.native.plist
+    - ~/Library/Preferences/com.loom.desktop.plist
+    - ~/Library/Saved Application State/com.loom.desktop.savedState
+    - ~/Library/WebKit/com.loom.desktop.native
+aliases: []
+sources:
+  installomator: loom
+  homebrew: loom

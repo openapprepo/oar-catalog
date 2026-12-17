@@ -1,0 +1,35 @@
+id: native-access
+name: Native Access
+vendor: Native Instruments GmbH
+bundle_id: com.native-instruments.nativeaccess2
+team_id: 83K5EG6Z9V
+homepage: https://www.native-instruments.com/en/specials/native-access-2/
+description: "Native Instruments' app for installing, activating and updating Komplete instruments and effects."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.native-instruments.nativeaccess2
+  self_updates: true
+  app: Native Access.app
+  download: https://na-update.native-instruments.com/arm64/Native-Access-arm64-mac-latest.zip
+uninstall:
+  quit:
+    - com.native-instruments.nativeaccess2
+  remove:
+    - /Applications/Native Access.app
+    - /Library/Application Support/Native Instruments
+    - /Library/Preferences/com.native-instruments.NTKDaemon.plist
+    - /Library/PrivilegedHelperTools/com.native-instruments.NativeAccess.Helper2
+  launchd:
+    - com.native-instruments.NativeAccess.Helper2
+  remove_user_data:
+    - ~/Library/Application Support/Native Access
+    - ~/Library/Application Support/Native Instruments
+    - ~/Library/Saved Application State/com.native-instruments.nativeaccess2.savedState
+aliases: []
+sources:
+  installomator: nativeaccess
+  homebrew: native-access

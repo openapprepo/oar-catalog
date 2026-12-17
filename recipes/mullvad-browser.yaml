@@ -1,0 +1,32 @@
+id: mullvad-browser
+name: Mullvad Browser
+vendor: The Tor Project, Inc
+bundle_id: net.mullvad.mullvadbrowser
+team_id: MADPSAYN6T
+homepage: https://mullvad.net/browser
+description: "Privacy-focused web browser from Mullvad and the Tor Project that reduces tracking and fingerprinting."
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: "https://cdn.mullvad.net/browser/update_responses/update_1/release/download-macos.json"
+    version: version
+    download: binary
+  blocking:
+    - net.mullvad.mullvadbrowser
+  self_updates: true
+  app: Mullvad Browser.app
+uninstall:
+  quit:
+    - net.mullvad.mullvadbrowser
+  remove:
+    - /Applications/Mullvad Browser.app
+  remove_user_data:
+    - ~/Library/Application Support/MullvadBrowser
+    - ~/Library/Caches/MullvadBrowser
+    - ~/Library/Preferences/net.mullvad.mullvadbrowser.plist
+    - ~/Library/Saved Application State/net.mullvad.mullvadbrowser.savedState
+aliases: []
+sources:
+  homebrew: mullvad-browser

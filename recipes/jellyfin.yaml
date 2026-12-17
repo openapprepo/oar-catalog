@@ -1,0 +1,28 @@
+id: jellyfin
+name: Jellyfin
+vendor: Anthony Lavado
+bundle_id: Jellyfin.Server
+team_id: 6YC6EAV7ES
+homepage: https://jellyfin.org/
+description: "Jellyfin media server, which streams your own films, series and music to devices at home and on the road."
+category: media
+install:
+  format: dmg
+  download: https://repo.jellyfin.org/files/server/macos/latest-stable/arm64/jellyfin_*-arm64.dmg
+  version_from:
+    type: page
+    url: "https://repo.jellyfin.org/files/server/macos/latest-stable/arm64/"
+  blocking:
+    - Jellyfin.Server
+  app: Jellyfin.app
+uninstall:
+  quit:
+    - Jellyfin.Server
+  remove:
+    - /Applications/Jellyfin.app
+  remove_user_data:
+    - ~/Library/Application Support/jellyfin
+    - ~/Library/Preferences/Jellyfin.Server.plist
+aliases: []
+sources:
+  homebrew: jellyfin

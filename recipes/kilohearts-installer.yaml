@@ -1,0 +1,30 @@
+id: kilohearts-installer
+name: Kilohearts Installer
+vendor: Kilohearts AB
+bundle_id: com.kiloHearts.Installer
+team_id: GKA3B8J2B5
+homepage: https://kilohearts.com/download/
+description: "Kilohearts' installer for its plug-ins such as Phase Plant and the Snapin effects."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.kiloHearts.Installer
+  self_updates: true
+  app: Kilohearts Installer.app
+  download: https://kilohearts.com/data/install/_/mac
+uninstall:
+  quit:
+    - com.kiloHearts.Installer
+  remove:
+    - /Applications/Kilohearts Installer.app
+  remove_user_data:
+    - ~/Library/Caches/com.kiloHearts.Installer
+    - ~/Library/HTTPStorages/com.kiloHearts.Installer
+    - ~/Library/Preferences/com.kiloHearts.Installer.plist
+    - ~/Library/Saved Application State/com.kiloHearts.Installer.savedState
+aliases: []
+sources:
+  homebrew: kilohearts-installer
