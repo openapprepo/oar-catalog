@@ -1,0 +1,31 @@
+id: postico-2
+name: Postico 2
+vendor: Jakob Egger
+bundle_id: at.eggerapps.Postico
+team_id: ZF84SJ5A3G
+homepage: https://eggerapps.at/postico2/
+description: "PostgreSQL client for browsing tables, editing data and running queries."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://releases.eggerapps.at/postico2/appcast.xml
+  blocking:
+    - at.eggerapps.Postico
+  self_updates: true
+  app: Postico 2.app
+uninstall:
+  quit:
+    - at.eggerapps.Postico
+  remove:
+    - /Applications/Postico 2.app
+  remove_user_data:
+    - ~/Library/Application Scripts/at.eggerapps.Postico
+    - ~/Library/Caches/at.eggerapps.Postico
+    - ~/Library/Containers/at.eggerapps.Postico
+    - ~/Library/Preferences/at.eggerapps.Postico.plist
+    - ~/Library/Saved Application State/at.eggerapps.Postico.savedState
+aliases: []
+sources:
+  homebrew: postico

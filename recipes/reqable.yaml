@@ -1,0 +1,30 @@
+id: reqable
+name: Reqable
+vendor: Shanghai Reqable Technology Co., Ltd.
+bundle_id: com.reqable.macosx
+team_id: DXY5A5J7C4
+homepage: https://reqable.com/
+description: "API debugging tool that captures HTTP traffic and tests requests, combining a proxy and an API client."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: reqable/reqable-app
+    asset: reqable-app-macos-arm64.dmg
+  blocking:
+    - com.reqable.macosx
+  self_updates: true
+  app: Reqable.app
+uninstall:
+  quit:
+    - com.reqable.macosx
+  remove:
+    - /Applications/Reqable.app
+  remove_user_data:
+    - ~/Library/Application Support/com.reqable.macosx
+    - ~/Library/Caches/Reqable
+    - ~/Library/Preferences/com.reqable.macosx.plist
+aliases: []
+sources:
+  homebrew: reqable

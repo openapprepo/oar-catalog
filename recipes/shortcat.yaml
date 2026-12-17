@@ -1,0 +1,33 @@
+id: shortcat
+name: Shortcat
+vendor: Jousting Sticks Pty Ltd
+bundle_id: com.sproutcube.Shortcat
+team_id: Q4A8V3F9CY
+homepage: https://shortcat.app/
+description: "Clicks buttons and links in any app with the keyboard by searching for their text."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.shortcat.app/appcast.xml
+  blocking:
+    - com.sproutcube.Shortcat
+  self_updates: true
+  app: Shortcat.app
+uninstall:
+  quit:
+    - com.sproutcube.Shortcat
+  remove:
+    - /Applications/Shortcat.app
+  remove_user_data:
+    - ~/Library/Application Support/Shortcat
+    - ~/Library/Caches/com.sproutcube.Shortcat
+    - ~/Library/Caches/SentryCrash/Shortcat
+    - ~/Library/Cookies/com.sproutcube.Shortcat.binarycookies
+    - ~/Library/HTTPStorages/com.sproutcube.Shortcat
+    - ~/Library/Preferences/com.sproutcube.Shortcat.plist
+    - ~/Library/WebKit/com.sproutcube.Shortcat
+aliases: []
+sources:
+  homebrew: shortcat

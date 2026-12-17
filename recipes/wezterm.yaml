@@ -1,0 +1,27 @@
+id: wezterm
+name: WezTerm
+vendor: Wesley FURLONG
+bundle_id: com.github.wez.wezterm
+team_id: P4A6FU9KZ3
+homepage: https://wezterm.org/
+description: "GPU-accelerated terminal emulator and multiplexer with tabs, panes and a Lua configuration file."
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: wezterm/wezterm
+    asset: WezTerm-macos-*.zip
+  blocking:
+    - com.github.wez.wezterm
+  app: WezTerm-macos-20240203-110809-5046fc22/WezTerm.app
+uninstall:
+  quit:
+    - com.github.wez.wezterm
+  remove:
+    - /Applications/WezTerm-macos-20240203-110809-5046fc22/WezTerm.app
+  remove_user_data:
+    - ~/Library/Saved Application State/com.github.wez.wezterm.savedState
+aliases: []
+sources:
+  homebrew: wezterm@nightly

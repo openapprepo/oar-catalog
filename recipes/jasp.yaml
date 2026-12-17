@@ -1,0 +1,31 @@
+id: jasp
+name: JASP
+vendor: Bruno Boutin
+bundle_id: org.jaspstats.jasp
+team_id: AWJJ3YVK9B
+homepage: https://jasp-stats.org/
+description: "Free statistics program with a point-and-click interface for common and Bayesian analyses."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jasp-stats/jasp-desktop
+    asset: JASP-*.0-macOS-arm64.dmg
+  blocking:
+    - org.jaspstats.jasp
+  app: JASP.app
+uninstall:
+  quit:
+    - org.jaspstats.jasp
+  remove:
+    - /Applications/JASP.app
+  remove_user_data:
+    - ~/Library/Application Support/JASP
+    - ~/Library/Caches/JASP
+    - ~/Library/Preferences/org.jasp-stats.JASP.plist
+    - ~/Library/Saved Application State/org.jasp-stats.jasp.savedState
+aliases: []
+sources:
+  installomator: jasp
+  homebrew: jasp

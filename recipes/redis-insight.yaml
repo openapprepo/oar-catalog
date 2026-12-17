@@ -1,0 +1,30 @@
+id: redis-insight
+name: Redis Insight
+vendor: Redis Labs Inc.
+bundle_id: org.RedisLabs.RedisInsight-V2
+team_id: UUK47G4BAZ
+homepage: https://redis.io/insight/
+description: "Redis's official interface for browsing data, running commands and analysing the performance of Redis databases."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: "https://s3.amazonaws.com/redisinsight.download/public/upgrades-v3/latest-mac.yml"
+    asset: Redis-Insight-mac-arm64.dmg
+  blocking:
+    - org.RedisLabs.RedisInsight-V2
+  self_updates: true
+  app: Redis Insight.app
+uninstall:
+  quit:
+    - org.RedisLabs.RedisInsight-V2
+  remove:
+    - /Applications/Redis Insight.app
+  remove_user_data:
+    - ~/Library/Application Support/RedisInsight
+    - ~/Library/Logs/RedisInsight
+aliases: []
+sources:
+  installomator: redisinsight
+  homebrew: redis-insight

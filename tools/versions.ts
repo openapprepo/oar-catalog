@@ -57,7 +57,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeF
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
-import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Recipe } from "./recipe.ts";
+import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -514,8 +514,21 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
-  const p = await page(vf.url, { ...o, stopAt: fits });
+  let p = await page(vf.url, { ...o, stopAt: fits });
   if (fits(p.finalUrl)) return p.finalUrl;
+  if (vf.folder !== undefined) {
+    // One step first: the listing names a folder per release; the newest one is read next.
+    const release = folderVersion(p.body, vf.folder);
+    if (!release) throw new Error(`page: no folder on ${vf.url} at ${vf.folder}`);
+    const folderUrl = new URL(vf.folder.replace("*", release), p.finalUrl).href;
+    p = await page(folderUrl, { ...o, stopAt: fits });
+    if (fits(p.finalUrl)) return p.finalUrl;
+    if (vf.version === undefined) {
+      const link = newestLink(p.finalUrl, p.body, r.install.download!);
+      if (!link) throw new Error(`page: no link on ${folderUrl} fits ${r.install.download}`);
+      return link;
+    }
+  }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);

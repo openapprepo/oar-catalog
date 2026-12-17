@@ -1,0 +1,27 @@
+id: anythingllm
+name: AnythingLLM
+vendor: Timothy Carambat
+bundle_id: com.anythingllm
+team_id: 35S2NMU3G4
+homepage: https://anythingllm.com/
+description: "All-in-one AI app for chatting with your documents using local or online models and agents."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.anythingllm
+  app: AnythingLLM.app
+  download: https://cdn.anythingllm.com/latest/AnythingLLMDesktop-Silicon.dmg
+uninstall:
+  quit:
+    - com.anythingllm
+  remove:
+    - /Applications/AnythingLLM.app
+  remove_user_data:
+    - ~/Library/Application Support/anythingllm-desktop
+    - ~/Library/Preferences/com.anythingllm.plist
+aliases: []
+sources:
+  homebrew: anythingllm

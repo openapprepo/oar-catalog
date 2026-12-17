@@ -1,0 +1,32 @@
+id: omnigraffle
+name: OmniGraffle
+vendor: The Omni Group
+bundle_id: com.omnigroup.OmniGraffle7
+team_id: 34YW5XSRB7
+homepage: https://www.omnigroup.com/omnigraffle/
+description: "Diagramming app for flowcharts, wireframes, org charts and page layouts."
+category: design
+install:
+  format: dmg
+  download: https://www.omnigroup.com/download/latest/omnigraffle/
+  version_from:
+    type: redirect
+  blocking:
+    - com.omnigroup.OmniGraffle7
+  self_updates: true
+  app: OmniGraffle.app
+uninstall:
+  quit:
+    - com.omnigroup.OmniGraffle7
+  remove:
+    - /Applications/OmniGraffle.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.omnigroup.OmniGraffle7
+    - ~/Library/Application Support/CloudDocs/session/containers/iCloud.com.omnigroup.OmniGraffle
+    - ~/Library/Application Support/CloudDocs/session/containers/iCloud.com.omnigroup.OmniGraffle.plist
+    - ~/Library/Containers/com.omnigroup.OmniGraffle7
+    - ~/Library/Mobile Documents/iCloud~com~omnigroup~OmniGraffle
+aliases: []
+sources:
+  installomator: omnigraffle7
+  homebrew: omnigraffle

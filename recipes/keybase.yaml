@@ -1,0 +1,33 @@
+id: keybase
+name: Keybase
+vendor: Keybase, Inc.
+bundle_id: keybase.Electron
+team_id: 99229SGT5K
+homepage: https://keybase.io/
+description: "Encrypted chat, file sharing and Git hosting tied to verified identities."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - keybase.Electron
+  self_updates: true
+  app: Keybase.app
+  download: https://prerelease.keybase.io/Keybase-arm64.dmg
+uninstall:
+  quit:
+    - keybase.Electron
+  remove:
+    - /Applications/Keybase.app
+    - /Library/PrivilegedHelperTools/keybase.Helper
+  launchd:
+    - keybase.Helper
+  remove_user_data:
+    - ~/Library/Application Support/Keybase
+    - ~/Library/Caches/Keybase
+    - ~/Library/Group Containers/keybase
+aliases: []
+sources:
+  installomator: keybase
+  homebrew: keybase
