@@ -1,0 +1,32 @@
+id: termius
+name: Termius
+vendor: Termius Corporation
+bundle_id: com.termius-dmg.mac
+team_id: 6KN952WR85
+homepage: https://www.termius.com/
+description: "Terminal and SSH app for managing servers, with hosts, keys and snippets synced across devices."
+category: development
+install:
+  format: dmg
+  download: https://termi.us/mac-download
+  version_from:
+    type: extract
+  blocking:
+    - com.termius-dmg.mac
+  self_updates: true
+  app: Termius.app
+uninstall:
+  quit:
+    - com.termius-dmg.mac
+  remove:
+    - /Applications/Termius.app
+    - /Library/Preferences/com.termius-dmg.mac.plist
+  remove_user_data:
+    - ~/Library/Application Support/Termius
+    - ~/Library/Logs/Termius
+    - ~/Library/Preferences/com.termius-dmg.mac.plist
+    - ~/Library/Saved Application State/com.termius-dmg.mac.savedState
+aliases: []
+sources:
+  installomator: termius
+  homebrew: termius

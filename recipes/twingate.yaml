@@ -1,0 +1,37 @@
+id: twingate
+name: Twingate
+vendor: Twingate Inc.
+bundle_id: com.twingate.macos
+team_id: 6GX8KVTR9H
+homepage: https://twingate.com/
+description: "Client for Twingate's zero-trust remote access, which connects users to private company resources without a traditional VPN."
+category: security
+install:
+  format: pkg
+  download: https://api.twingate.com/download/darwin?installer=pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.twingate.macos
+  self_updates: true
+uninstall:
+  quit:
+    - com.twingate.macos
+  remove:
+    - /Applications/Twingate.app
+  launchd:
+    - com.twingate.macos.launcher
+  pkgutil:
+    - com.twingate.macos
+  remove_user_data:
+    - ~/Library/Application Scripts/6GX8KVTR9H.com.twingate
+    - ~/Library/Application Scripts/group.com.twingate
+    - ~/Library/Containers/com.twingate.macos
+    - ~/Library/Containers/com.twingate.macos.tunnelprovider
+    - ~/Library/Group Containers/6GX8KVTR9H.com.twingate
+    - ~/Library/Group Containers/group.com.twingate
+    - ~/Library/Preferences/com.twingate.macos.plist
+aliases: []
+sources:
+  installomator: twingate
+  homebrew: twingate

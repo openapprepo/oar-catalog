@@ -1,0 +1,41 @@
+id: qlmarkdown
+name: QLMarkdown
+vendor: Simone Baldissini
+bundle_id: org.sbarex.QLMarkdown
+team_id: D5VMCLD3ZK
+homepage: https://github.com/sbarex/QLMarkdown
+description: "Quick Look extension that previews Markdown files in Finder with rendered formatting, tables and code highlighting."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: sbarex/QLMarkdown
+    asset: QLMarkdown.zip
+  blocking:
+    - org.sbarex.QLMarkdown
+  self_updates: true
+  app: QLMarkdown.app
+uninstall:
+  quit:
+    - org.sbarex.QLMarkdown
+  remove:
+    - /Applications/QLMarkdown.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.org.sbarex.qlmarkdown
+    - ~/Library/Application Scripts/org.sbarex.QLMarkdown
+    - ~/Library/Application Scripts/org.sbarex.QLMarkdown.QLExtension
+    - ~/Library/Application Scripts/org.sbarex.QLMarkdown.Shortcut-Extension
+    - ~/Library/Application Support/QLMarkdown
+    - ~/Library/Containers/org.sbarex.QLMarkdown
+    - ~/Library/Containers/org.sbarex.QLMarkdown.QLExtension
+    - ~/Library/Containers/org.sbarex.QLMarkdown.Shortcut-Extension
+    - ~/Library/Group Containers/group.org.sbarex.qlmarkdown
+    - ~/Library/Group Containers/org.sbarex.QLMarkdown
+    - ~/Library/Group Containers/org.sbarex.qlmarkdown
+    - ~/Library/Preferences/org.sbarex.QLMarkdown.plist
+    - ~/Library/Preferences/org.sbarex.QLMarkdownXPCHelper.plist
+    - ~/Library/QuickLook/QLMarkdown.qlgenerator
+aliases: []
+sources:
+  homebrew: qlmarkdown

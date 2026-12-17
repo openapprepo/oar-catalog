@@ -1,0 +1,33 @@
+id: latest
+name: Latest
+vendor: Max Langer
+bundle_id: com.max-langer.Latest
+team_id: VFABJ5RE5Q
+homepage: https://max.codes/latest
+description: "Shows which installed apps have updates available, for Mac App Store and Sparkle apps."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://max.codes/latest/update.xml
+  blocking:
+    - com.max-langer.Latest
+  self_updates: true
+  app: Latest.app
+uninstall:
+  quit:
+    - com.max-langer.Latest
+  remove:
+    - /Applications/Latest.app
+  remove_user_data:
+    - ~/Library/Caches/com.max-langer.Latest
+    - ~/Library/Cookies/com.max-langer.Latest.binarycookies
+    - ~/Library/HTTPStorages/com.max-langer.Latest
+    - ~/Library/HTTPStorages/com.max-langer.Latest.binarycookies
+    - ~/Library/Preferences/com.max-langer.Latest.plist
+    - ~/Library/Saved Application State/com.max-langer.Latest.savedState
+    - ~/Library/WebKit/com.max-langer.Latest
+aliases: []
+sources:
+  homebrew: latest

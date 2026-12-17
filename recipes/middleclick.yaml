@@ -1,0 +1,27 @@
+id: middleclick
+name: MiddleClick
+vendor: Arthur Ginzburg
+bundle_id: art.ginzburg.MiddleClick
+team_id: R2294BC6J8
+homepage: https://github.com/artginzburg/MiddleClick
+description: "Adds a middle click to the trackpad and Magic Mouse with a three-finger tap or click."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: artginzburg/MiddleClick
+    asset: MiddleClick.zip
+  blocking:
+    - art.ginzburg.MiddleClick
+  app: MiddleClick.app
+uninstall:
+  quit:
+    - art.ginzburg.MiddleClick
+  remove:
+    - /Applications/MiddleClick.app
+  remove_user_data:
+    - ~/Library/Preferences/art.ginzburg.MiddleClick.plist
+aliases: []
+sources:
+  homebrew: middleclick

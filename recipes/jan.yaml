@@ -1,0 +1,33 @@
+id: jan
+name: Jan
+vendor: JAN AI PTE. LTD.
+bundle_id: jan.ai.app
+team_id: F8AH6NHVY5
+homepage: https://jan.ai/
+description: "Open-source app for running AI models locally or connecting to online providers, as an alternative to ChatGPT."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: janhq/jan
+    asset: jan-mac-universal-*.zip
+  blocking:
+    - jan.ai.app
+  self_updates: true
+  app: Jan.app
+uninstall:
+  quit:
+    - jan.ai.app
+  remove:
+    - /Applications/Jan.app
+  remove_user_data:
+    - ~/Library/Application Support/Jan
+    - ~/Library/Application Support/jan.ai.app
+    - ~/Library/Caches/jan.ai.app
+    - ~/Library/Preferences/jan.ai.app.plist
+    - ~/Library/Saved Application State/jan.ai.app.savedState
+    - ~/Library/WebKit/jan.ai.app
+aliases: []
+sources:
+  homebrew: jan

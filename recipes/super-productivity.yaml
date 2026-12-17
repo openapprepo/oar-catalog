@@ -1,0 +1,31 @@
+id: super-productivity
+name: Super Productivity
+vendor: Johannes Millan
+bundle_id: com.super-productivity.app
+team_id: 363FAFK383
+homepage: https://super-productivity.com/
+description: "Task manager with built-in time tracking, timeboxing, a focus mode and integrations with Jira, GitHub and GitLab."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: super-productivity/super-productivity
+    asset: superProductivity-arm64.dmg
+  blocking:
+    - com.super-productivity.app
+  self_updates: true
+  app: Super Productivity.app
+uninstall:
+  quit:
+    - com.super-productivity.app
+  remove:
+    - /Applications/Super Productivity.app
+  remove_user_data:
+    - ~/Library/Application Support/superProductivity
+    - ~/Library/Logs/superProductivity
+    - ~/Library/Preferences/com.super-productivity.app.plist
+    - ~/Library/Saved Application State/com.super-productivity.app.savedState
+aliases: []
+sources:
+  homebrew: super-productivity

@@ -1,0 +1,32 @@
+id: launchbar
+name: LaunchBar
+vendor: Objective Development Software GmbH
+bundle_id: at.obdev.LaunchBar
+team_id: MLZF7K7B5R
+homepage: https://www.obdev.at/products/launchbar/index.html
+description: "Keyboard launcher for opening apps, files and websites and running actions by typing a few letters."
+category: productivity
+install:
+  format: dmg
+  download: https://www.obdev.at/downloads/launchbar/LaunchBar-*.dmg
+  version_from:
+    type: page
+    url: "https://www.obdev.at/products/launchbar/download.html"
+  blocking:
+    - at.obdev.LaunchBar
+  self_updates: true
+  app: LaunchBar.app
+uninstall:
+  quit:
+    - at.obdev.LaunchBar
+  remove:
+    - /Applications/LaunchBar.app
+  remove_user_data:
+    - ~/Library/Application Support/LaunchBar
+    - ~/Library/Caches/at.obdev.LaunchBar
+    - ~/Library/Preferences/at.obdev.LaunchBar.plist
+    - ~/Library/Saved Application State/at.obdev.LaunchBar.savedState
+aliases: []
+sources:
+  installomator: launchbar
+  homebrew: launchbar
