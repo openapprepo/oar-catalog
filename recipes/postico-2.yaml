@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask postico. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://releases.eggerapps.at/postico2/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
 id: postico-2
 name: Postico 2
 vendor: Jakob Egger
 bundle_id: at.eggerapps.Postico
 team_id: ZF84SJ5A3G
 homepage: https://eggerapps.at/postico2/
-description: REVIEW
-category: REVIEW
+description: "PostgreSQL client for browsing tables, editing data and running queries."
+category: development
 install:
   format: dmg
   version_from:
