@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label mattermost and Homebrew cask mattermost. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (6.4.3), so it is not a latest link; find the vendor's feed
 id: mattermost
 name: Mattermost
 vendor: Mattermost, Inc.
 bundle_id: Mattermost.Desktop
 team_id: UQ8HT4Q2XM
 homepage: https://mattermost.com/
-description: REVIEW
-category: REVIEW
+description: "Desktop app for Mattermost, the open-source team chat platform that organisations can host themselves."
+category: communication
 install:
   format: zip
-  version_from: REVIEW
+  version_from:
+    type: github
+    repo: mattermost/desktop
+    asset: "mattermost-desktop-*-mac-arm64.zip"
   blocking:
     - Mattermost.Desktop
   app: Mattermost.app
