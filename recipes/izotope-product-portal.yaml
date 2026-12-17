@@ -1,7 +1,7 @@
 id: izotope-product-portal
 name: iZotope Product Portal
 vendor: iZotope, Inc.
-bundle_id: com.izotope.audioplugins.productportal
+bundle_id: com.izotope.productportal
 team_id: QGULMAPEB2
 homepage: https://www.izotope.com/en/products/downloads.html
 description: iZotope's own app to sign in, download, install, authorise and update iZotope and Native Instruments audio plug-ins.
@@ -12,20 +12,20 @@ install:
   version_from:
     type: redirect
   blocking:
-    - com.izotope.audioplugins.productportal
+    - com.izotope.productportal
   installer:
     app: Install Product Portal.app
     kind: installbuilder
 uninstall:
   quit:
-    - com.izotope.audioplugins.productportal
+    - com.izotope.productportal
   remove:
     - /Applications/iZotope Product Portal.app
   remove_user_data:
     - ~/Library/Application Support/iZotope
-    - ~/Library/Caches/com.izotope.audioplugins.productportal
-    - ~/Library/HTTPStorages/com.izotope.audioplugins.productportal
-    - ~/Library/Preferences/com.izotope.audioplugins.productportal.plist
-    - ~/Library/Saved Application State/com.izotope.audioplugins.productportal.savedState
+    - ~/Library/Caches/com.izotope.productportal
+    - ~/Library/HTTPStorages/com.izotope.productportal
+    - ~/Library/Preferences/com.izotope.productportal.plist
+    - ~/Library/Saved Application State/com.izotope.productportal.savedState
 aliases: []
 sources: {}
