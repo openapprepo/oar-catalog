@@ -4,6 +4,25 @@
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
+
+/**
+ * The installer apps a recipe may run (install.installer), by kind: the program inside the installer app and the
+ * arguments that make it install without questions. Fixed code, the same table on every reader: a recipe names a kind,
+ * never a program or an argument, so a recipe can only start code that the vendor signed, in the one way listed here.
+ * A new kind is a change to this table, reviewed like any code. The arguments are the ones Homebrew and Installomator
+ * use for the same installers.
+ */
+export const INSTALLER_KINDS = {
+  /** InstallBuilder (VMware/Bitrock) installers, such as iZotope Product Portal. */
+  installbuilder: { program: "Contents/MacOS/installbuilder.sh", args: ["--mode", "unattended"] },
+  /** Logitech's installer for Logi Options+, online and offline. */
+  "logitech-options": { program: "Contents/MacOS/logioptionsplus_installer", args: ["--quiet"] },
+  /** Autodesk's downloader for Fusion: it fetches and installs the app itself. */
+  "autodesk-fusion": { program: "Contents/MacOS/Fusion Client Downloader", args: ["--quiet"] },
+  /** ExpressVPN's installer app, which installs without questions when it runs as root. */
+  expressvpn: { program: "Contents/MacOS/ExpressVPN", args: [] },
+} as const satisfies Record<string, { program: string; args: readonly string[] }>;
+export type InstallerKind = keyof typeof INSTALLER_KINDS;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
 export const VERSION_FROM_TYPES = ["github", "sparkle", "json", "electron", "redirect", "extract", "page"] as const;
@@ -76,6 +95,12 @@ export interface Recipe {
     app?: string;
     /** A pkg inside a dmg, installed whole. */
     pkg?: string;
+    /**
+     * A vendor's installer app inside a dmg or zip, run without questions in place of copying an app or installing a
+     * pkg. `kind` picks one entry of INSTALLER_KINDS: the program inside the installer and its fixed arguments are code,
+     * never recipe data. The app it installs is the one uninstall.remove names (see installTarget in tools/verify.ts).
+     */
+    installer?: { app: string; kind: InstallerKind };
     /**
      * A fixed URL that always serves the latest version. Required with version_from redirect, extract and
      * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
@@ -343,7 +368,8 @@ export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as cons
 export const RECIPE_FIELDS = {
   top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
-  install: ["format", "app", "pkg", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
     sparkle: ["type", "feed", "version"],
@@ -407,9 +433,21 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   const i = r.install;
   only(i, "install.", RECIPE_FIELDS.install);
   if (!FORMATS.includes(i.format as Recipe["install"]["format"])) throw bad("install.format", FORMATS.join(" | "));
-  if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
-  if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy");
-  if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app or pkg");
+  if (i.installer !== undefined) {
+    // An installer app replaces app and pkg: it is run, not copied, and it decides where the app goes.
+    if (!isObj(i.installer)) throw bad("install.installer", "a mapping with app and kind");
+    only(i.installer, "install.installer.", RECIPE_FIELDS.installer);
+    if (i.format === "pkg") throw bad("install.installer", "only in a dmg or zip; a pkg is installed whole");
+    if (i.app !== undefined || i.pkg !== undefined) throw bad("install.installer", "instead of app or pkg, never with them");
+    if (!innerPath(i.installer.app, ".app")) throw bad("install.installer.app", "the installer app: a relative path ending in .app");
+    if (typeof i.installer.kind !== "string" || !Object.hasOwn(INSTALLER_KINDS, i.installer.kind)) throw bad("install.installer.kind", Object.keys(INSTALLER_KINDS).join(" | "));
+    const installed = isObj(r.uninstall) && Array.isArray(r.uninstall.remove) ? r.uninstall.remove.find((p) => typeof p === "string" && p.startsWith("/Applications/") && p.endsWith(".app")) : undefined;
+    if (!installed) throw bad("uninstall.remove", "with an installer: the app it installs, as /Applications/<App>.app or /Applications/<folder>/<App>.app, so a reader knows what to check");
+  } else {
+    if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
+    if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
+    if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
+  }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
   const vf = i.version_from;

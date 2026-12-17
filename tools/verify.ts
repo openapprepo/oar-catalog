@@ -34,7 +34,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /** The same bound as MAX_HASH_BYTES in versions.ts: some IDEs ship a disk image over 2 GB. */
@@ -639,15 +639,22 @@ const applications = () => {
   return out;
 };
 
-function installTest(r: Recipe, payload: { app?: string; pkg?: string }, res: Result): void {
+function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer?: string }, res: Result, afterInstall?: (target: string) => void): void {
   const beforePkgs = receipts();
   const beforeLaunchd = launchdFiles();
   const beforeApps = applications();
   const target = installTarget(r);
+  const failuresBefore = res.failures.length;
   if (payload.app) run("/usr/bin/ditto", [payload.app, target], { sudo: true });
   else if (payload.pkg) run("/usr/sbin/installer", ["-pkg", payload.pkg, "-target", "/"], { sudo: true });
-  const failuresBefore = res.failures.length;
-  checkApp(r, target, res, "installed");
+  else if (payload.installer) {
+    // The vendor's installer, run the one way INSTALLER_KINDS names for its kind; nothing of it comes from the recipe.
+    const kind = INSTALLER_KINDS[r.install.installer!.kind];
+    run(join(payload.installer, kind.program), [...kind.args], { sudo: true });
+  }
+  // An installer recipe has no app before the install: the installed app is where its version is read.
+  checkApp(r, target, res, payload.installer ? "installed app" : "installed");
+  if (afterInstall && res.failures.length === failuresBefore) afterInstall(target);
   for (const p of r.uninstall?.remove ?? []) {
     if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);
   }
@@ -760,16 +767,33 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (oldHost && r.install.download && oldHost !== new URL(r.install.download).hostname) res.flags.push(`new download domain: ${oldHost} -> ${new URL(r.install.download).hostname}`);
     }
 
-    const payload: { app?: string; pkg?: string } = {};
+    const payload: { app?: string; pkg?: string; installer?: string } = {};
+    const inner = r.install.installer?.app ?? r.install.app;
     if (r.install.format === "pkg") payload.pkg = file;
     else if (r.install.format === "zip") {
       run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
-      payload.app = join(work, "zip", r.install.app!);
+      if (r.install.installer) payload.installer = join(work, "zip", inner!);
+      else payload.app = join(work, "zip", inner!);
     } else {
       const mounted = join(work, "mnt");
       disk = attachDmg(file, mounted, work);
-      if (r.install.app) payload.app = join(mounted, r.install.app);
+      if (r.install.installer) payload.installer = join(mounted, inner!);
+      else if (r.install.app) payload.app = join(mounted, r.install.app);
       else payload.pkg = join(mounted, r.install.pkg!);
+    }
+    if (payload.installer) {
+      // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.
+      if (!existsSync(join(payload.installer, "Contents/Info.plist"))) res.failures.push(`download: no installer at ${inner}`);
+      else {
+        const s = appSignature(payload.installer);
+        if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
+        if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+        if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        if (!existsSync(join(payload.installer, INSTALLER_KINDS[r.install.installer!.kind].program))) res.failures.push(`download: the installer has no ${INSTALLER_KINDS[r.install.installer!.kind].program}, so it is not of kind ${r.install.installer!.kind}`);
+        const v = plistValue(join(payload.installer, "Contents/Info.plist"), r.version_key ?? "CFBundleShortVersionString");
+        if (v) res.notes.push(`download: installer version ${v}`);
+      }
+      if (!o.install) res.failures.push("an installer recipe is only checked with the install test: the app exists only after the installer ran");
     }
 
     // The app whose MDM facts are read, and for a pkg the expanded payload around it.
@@ -809,6 +833,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!ownPath(r, p)) res.flags.push(`uninstall path does not look like this app's own: ${p}`);
     }
 
+    const facts = () => {
     // Only an app that passed every check is read: facts about an app that is not the recipe's are worth nothing.
     if (o.mdm) {
       if (res.failures.length || !looked) res.mdm = { id, status: "failed", reason: "not-verified" };
@@ -833,10 +858,23 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         res.icons = "written";
       }
     }
+    };
 
-    if (o.install) {
-      if (res.failures.length === 0) installTest(r, payload, res);
-      else res.install = "skipped";
+    if (payload.installer) {
+      // The app is only there once the installer ran: its facts and icon are read from the installed app, before removal.
+      if (o.install && res.failures.length === 0)
+        installTest(r, payload, res, (target) => {
+          looked = { app: target };
+          facts();
+        });
+      else res.install = o.install ? "skipped" : res.install;
+      if (res.install !== "passed") facts();
+    } else {
+      facts();
+      if (o.install) {
+        if (res.failures.length === 0) installTest(r, payload, res);
+        else res.install = "skipped";
+      }
     }
   } catch (e) {
     res.failures.push((e as Error).message);

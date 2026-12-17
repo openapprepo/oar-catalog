@@ -71,6 +71,34 @@ sources:                          # where the data came from; optional, to find 
 
 A recipe is **data, never code**: there is no shell in it and every field has a fixed shape. `tools/recipe.ts` checks this and refuses unknown fields, paths with `..`, removal outside `/Applications`, `/Library` or `~/Library`, and any `version_from` that is not one of the fixed types. Paths have no wildcards, with one exception for apps that keep their data in a folder per version: a `remove_user_data` entry may have the shape `~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>*`, such as `~/Library/Caches/JetBrains/GoLand20*`. It has exactly one `*`, at the end; one literal folder between the root and the name; a prefix of at least three characters that ends in a digit, so it never reaches a sibling edition with a longer name; and no `?`, `[]`, `\`, or empty, `.`, `..` or hidden path component. There is no wildcard under `Preferences`. A reader lists only that one folder, compares names as a literal prefix, skips links, removes nothing when a folder on the way is a link, and removes nothing when more than 20 entries match.
 
+### Installer apps: `install.installer`
+
+Some vendors ship only an installer app: a dmg or zip with `Install <App>.app` and no app or package to copy. Homebrew and Installomator run such an installer with a command line written in the cask or label. A recipe here holds no command line: it names the installer app and a **kind** from a fixed table in the code (`INSTALLER_KINDS` in `tools/recipe.ts`), and the kind fixes which program inside the installer runs and with which arguments:
+
+| `kind` | Program inside the installer app | Arguments | For |
+| --- | --- | --- | --- |
+| `installbuilder` | `Contents/MacOS/installbuilder.sh` | `--mode unattended` | InstallBuilder installers (iZotope Product Portal) |
+| `logitech-options` | `Contents/MacOS/logioptionsplus_installer` | `--quiet` | Logi Options+ (online and offline installer) |
+| `autodesk-fusion` | `Contents/MacOS/Fusion Client Downloader` | `--quiet` | Autodesk Fusion |
+| `expressvpn` | `Contents/MacOS/ExpressVPN` | none | ExpressVPN |
+
+```yaml
+install:
+  format: dmg
+  installer:
+    app: Install Product Portal.app
+    kind: installbuilder
+uninstall:
+  remove:
+    - /Applications/iZotope Product Portal.app   # the app the installer installs: this is what is checked
+```
+
+- **Before it runs:** the installer app must carry the recipe's Team ID and be notarised, and hold the program of its kind. Its bundle ID is not checked; it is not the app's.
+- **How it runs:** as root, without questions, only the program and arguments of its kind. Nothing of the recipe ends up on the command line, so a recipe can only start code the vendor signed, in the one way the table allows. That is the same trust as a `pkg`, whose scripts also run as root.
+- **After it ran:** the app at the first `/Applications/<App>.app` or `/Applications/<folder>/<App>.app` in `uninstall.remove` (required with an installer) is checked like any installed app: bundle ID, Team ID, notarisation, version. The recipe check reads the app's version, MDM facts and icon there, before it uninstalls again.
+- **With `extract`:** the version in `versions.json` is read from the installer app, so use `extract` only when the installer carries the app's version; otherwise use the vendor's feed.
+- **Not `app` or `pkg` with it,** and not in a `pkg` download. A new kind is a reviewed change to the table, the schema and this README, never a recipe field. A reader that does not know `installer` or a kind leaves the recipe out.
+
 ### Informative data: `info`
 
 Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. Every other field is part of the format; all of them are in the [field reference](docs/reference.md#the-recipe). A reader should read a recipe whole or not at all: a recipe with a field or a `version_from` type it does not know is best left out, never half applied.
@@ -189,7 +217,7 @@ Anything the sources do not settle is written as `REVIEW`, and the recipe check 
 
 - **`category`:** pick one from the fixed list.
 - **`description`:** rewrite it in our own words where needed.
-- **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`, `electron`). An Electron app often publishes `latest-mac.yml` (or `<name>-arm64-mac.yml`) next to its downloads; look for it before choosing `extract`. If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `extract`. If the link itself changes with every version and only a page names it, use `page` with a link pattern.
+- **`version_from`:** use the vendor's own feed where there is one (`github`, `sparkle`, `json`, `electron`). An Electron app often publishes `latest-mac.yml` (or `<name>-arm64-mac.yml`) next to its downloads; look for it before choosing `extract`. If there is none and the download redirects to a file with the version in its name, use `redirect`. If the version is nowhere but inside the app, use `extract`. If the vendor ships only an installer app, see [installer apps](#installer-apps-installinstaller): use a kind from the table, or the app inside the download when there is one (many installer dmgs also hold the app or a pkg). If the link itself changes with every version and only a page names it, use `page` with a link pattern.
 - **`remove_user_data`, `pkgutil` and `launchd`:** drop what other apps share, such as a vendor's updater. That is why Google's Keystone is not in the Chrome recipe. Add the app's own folders where the draft only has the ones macOS names.
 
 Run the commands from the root of this repository. Existing recipes are left alone unless you pass `--update`.
