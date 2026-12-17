@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label sketch and Homebrew cask sketch. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.4.2), so it is not a latest link; find the vendor's feed
+id: sketch
+name: Sketch
+vendor: Bohemian Coding
+bundle_id: com.bohemiancoding.sketch3
+team_id: WUGMZZ5K46
+homepage: https://www.sketch.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.bohemiancoding.sketch3
+  self_updates: true
+  app: Sketch.app
+uninstall:
+  quit:
+    - com.bohemiancoding.sketch3
+  remove:
+    - /Applications/Sketch.app
+  remove_user_data:
+    - ~/Library/Application Support/bugsnag-shared-com.bohemiancoding.sketch3
+    - ~/Library/Application Support/com.bohemiancoding.sketch3
+    - ~/Library/Autosave Information/com.bohemiancoding.sketch3.plist
+    - ~/Library/Caches/bugsnag-shared-com.bohemiancoding.sketch3
+    - ~/Library/Caches/com.bohemiancoding.sketch3
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.bohemiancoding.sketch3
+    - ~/Library/Cookies/com.bohemiancoding.sketch3.binarycookies
+    - ~/Library/HTTPStorages/com.bohemiancoding.sketch3
+    - ~/Library/HTTPStorages/com.bohemiancoding.sketch3.binarycookies
+    - ~/Library/Logs/com.bohemiancoding.sketch3
+    - ~/Library/Preferences/com.bohemiancoding.sketch3.LSSharedFileList.plist
+    - ~/Library/Preferences/com.bohemiancoding.sketch3.plist
+    - ~/Library/Saved Application State/com.bohemiancoding.sketch3.savedState
+aliases: []
+sources:
+  installomator: sketch
+  homebrew: sketch
