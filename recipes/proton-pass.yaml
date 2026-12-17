@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label protonpass and Homebrew cask proton-pass. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.45.0), so it is not a latest link; find the vendor's feed
+id: proton-pass
+name: Proton Pass
+vendor: Proton AG
+bundle_id: me.proton.pass.electron
+team_id: 2SB5Z68H26
+homepage: https://proton.me/pass
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - me.proton.pass.electron
+  self_updates: true
+  app: Proton Pass.app
+uninstall:
+  quit:
+    - me.proton.pass.electron
+  remove:
+    - /Applications/Proton Pass.app
+  remove_user_data:
+    - ~/Library/Application Support/Proton Pass
+    - ~/Library/Caches/me.proton.pass.electron
+    - ~/Library/Caches/me.proton.pass.electron.ShipIt
+    - ~/Library/HTTPStorages/me.proton.pass.electron
+    - ~/Library/Logs/Proton Pass
+    - ~/Library/Preferences/me.proton.pass.electron.plist
+    - ~/Library/Saved Application State/me.proton.pass.electron.savedState
+aliases: []
+sources:
+  installomator: protonpass
+  homebrew: proton-pass
