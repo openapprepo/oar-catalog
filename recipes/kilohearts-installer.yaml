@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask kilohearts-installer. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: kilohearts-installer
 name: Kilohearts Installer
 vendor: Kilohearts AB
 bundle_id: com.kiloHearts.Installer
 team_id: GKA3B8J2B5
 homepage: https://kilohearts.com/download/
-description: REVIEW
-category: REVIEW
+description: "Kilohearts' installer for its plug-ins such as Phase Plant and the Snapin effects."
+category: media
 install:
   format: dmg
   version_from:
