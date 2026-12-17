@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { changedFacts, checkChecked, collect, groups, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
+import { batchBody, changedFacts, checkChecked, collect, groups, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
 import { DETECTOR, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
@@ -61,18 +61,22 @@ test("the check state, not the analysed block, says what was last checked", asyn
   assert.deepEqual((await planRefresh([R.cot], read, { ...v721, resolve: async () => ({ url: "https://x.example/a.dmg", version: "7.3" }) })).todo[0], { id: "coteditor", why: "version 7.3, checked was 7.2.1", version: "7.3", sha256: null });
 });
 
-test("facts read with an older detection are read again, after every app with something new", async () => {
+test("facts read with an older detection wait for the backfill, which takes them oldest first and hands on the state", async () => {
   const old = (e: MdmEntry): MdmEntry => ({ ...e, analysed: { ...e.analysed!, detector: undefined } });
   const oldRead = files({ coteditor: old(E.cot), "a-better-finder-rename-11": E.abfr, fork: old(E.fork) });
+  // The hourly run opens no pull request per app for them.
   const p = await planRefresh(all, oldRead, opts());
-  assert.deepEqual(ids(p.todo), ["coteditor", "fork"]);
-  assert.match(p.todo[0]!.why, /older detection \(1, now \d+\)/);
-  // A check state from before the detection counts as old too; one with the current detection does not.
-  assert.deepEqual(ids((await planRefresh([R.cot], read, opts({ state: new Map([["coteditor", checked({ detector: undefined })]]) }))).todo), ["coteditor"]);
-  assert.deepEqual(ids((await planRefresh([R.cot], read, opts({ state: new Map([["coteditor", checked()]]) }))).todo), []);
-  // An app with a new version goes first, whatever was checked longer ago.
-  const newer = await planRefresh(all, oldRead, opts({ max: 1, versions: new Map([["a-better-finder-rename-11", { version: "11.63" }]]) }));
-  assert.deepEqual(ids(newer.todo), ["a-better-finder-rename-11"]);
+  assert.deepEqual([p.todo, p.current], [[], 3]);
+  const state = new Map([["a-better-finder-rename-11", checked({ detector: undefined, at: "2026-01-01T00:00:00Z" })]]);
+  const b = planBackfill(all, oldRead, state, 2);
+  // abfr: older in the check state, whatever its file says, and checked longest ago.
+  assert.deepEqual(ids(b.todo), ["a-better-finder-rename-11", E.cot.analysed!.at < E.fork.analysed!.at ? "coteditor" : "fork"]);
+  assert.match(b.todo[0]!.why, /older detection \(1, now \d+\)/);
+  assert.deepEqual([b.more, b.waiting.length, b.current], [1, 1, 0]);
+  assert.deepEqual(b.state["a-better-finder-rename-11"], state.get("a-better-finder-rename-11"));
+  // Read with the current detection (state or file), failed, or never analysed: not the backfill's.
+  const none = planBackfill(all, files({ coteditor: E.cot, fork: old(E.fork) }), new Map([["fork", checked({ result: "failed", detector: undefined })]]), 24);
+  assert.deepEqual([none.todo, none.more], [[], 0]);
 });
 
 test("a failed analysis is tried again after a week, or at once for a newer version", async () => {
@@ -250,4 +254,16 @@ test("privacy read from the code counts by service and level, and a newer detect
   assert.match(prBody(c.writes[0]!.change, ""), /read again at version `7\.2\.1` with a newer detection.*\*\*privacy permissions read from the code\*\*/);
   const none = collect(outDir({ "coteditor.json": fresh(E.cot, { detected_privacy: [] }, { detector: DETECTOR }) }), todo("coteditor"), recipes, files({ coteditor: before }), NOW);
   assert.deepEqual([none.writes, none.settled[0]!.checked?.detector], [[], DETECTOR]);
+});
+
+test("a batch pull request lists every app with what changed", () => {
+  const changes = [
+    { id: "teamviewer-quicksupport", from: "15.84.7", to: "15.84.7", changed: ["detected_privacy"], first: false, redetected: true },
+    { id: "fork", from: null, to: "2.73.0", changed: [], first: true },
+  ];
+  const body = batchBody(changes, "https://github.com/o/r/actions/runs/1", false);
+  assert.match(body, /one pull request instead of one per app/);
+  assert.match(body, /- `teamviewer-quicksupport` at `15\.84\.7`: privacy permissions read from the code \(newer detection\)/);
+  assert.match(body, /- `fork` at `2\.73\.0`: first facts/);
+  assert.match(batchBody(changes.slice(1), "", true), /^1 more app read again:/);
 });
