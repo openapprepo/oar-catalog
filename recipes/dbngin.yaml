@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask dbngin. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://dbngin.com/osx/version.xml comes from the app's Info.plist; check that it lists the newest version first
+id: dbngin
+name: DBngin
+vendor: TablePlus Inc
+bundle_id: com.tinyapp.DBngin
+team_id: 3X57WP8E8V
+homepage: https://dbngin.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://dbngin.com/osx/version.xml
+  blocking:
+    - com.tinyapp.DBngin
+  self_updates: true
+  app: DBngin.app
+uninstall:
+  quit:
+    - com.tinyapp.DBngin
+  remove:
+    - /Applications/DBngin.app
+  remove_user_data:
+    - ~/Library/Application Support/com.tinyapp.DBngin
+    - ~/Library/Caches/com.tinyapp.DBngin
+    - ~/Library/Cookies/com.tinyapp.DBngin.binarycookies
+    - ~/Library/HTTPStorages/com.tinyapp.DBngin
+    - ~/Library/Preferences/com.tinyapp.DBngin.plist
+    - ~/Library/Preferences/com.tinyapp.DBnginMenuHelper.plist
+aliases: []
+sources:
+  homebrew: dbngin
