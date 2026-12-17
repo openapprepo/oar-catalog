@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label redisinsight and Homebrew cask redis-insight. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.12.0), so it is not a latest link; find the vendor's feed
+id: redis-insight
+name: Redis Insight
+vendor: Redis Labs Inc.
+bundle_id: org.RedisLabs.RedisInsight-V2
+team_id: UUK47G4BAZ
+homepage: https://redis.io/insight/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.RedisLabs.RedisInsight-V2
+  self_updates: true
+  app: Redis Insight.app
+uninstall:
+  quit:
+    - org.RedisLabs.RedisInsight-V2
+  remove:
+    - /Applications/Redis Insight.app
+  remove_user_data:
+    - ~/Library/Application Support/RedisInsight
+    - ~/Library/Logs/RedisInsight
+aliases: []
+sources:
+  installomator: redisinsight
+  homebrew: redis-insight
