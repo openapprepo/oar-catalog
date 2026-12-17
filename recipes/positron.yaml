@@ -1,0 +1,31 @@
+id: positron
+name: Positron
+vendor: RStudio Inc.
+bundle_id: co.posit.positron
+team_id: FYF2F5GFX4
+homepage: https://positron.posit.co/
+description: "Posit's IDE for data science in Python and R, built on Code OSS."
+category: development
+install:
+  format: zip
+  version_from:
+    type: json
+    url: "https://cdn.posit.co/positron/releases/mac/arm64/releases.json"
+    version: version
+    download: url
+  blocking:
+    - co.posit.positron
+  app: Positron.app
+uninstall:
+  quit:
+    - co.posit.positron
+  remove:
+    - /Applications/Positron.app
+  remove_user_data:
+    - ~/Library/Application Support/Positron
+    - ~/Library/Preferences/co.posit.positron.plist
+    - ~/Library/Preferences/com.rstudio.positron.plist
+    - ~/Library/Saved Application State/com.rstudio.positron.savedState
+aliases: []
+sources:
+  homebrew: positron

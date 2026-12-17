@@ -1,0 +1,37 @@
+id: disk-drill
+name: Disk Drill
+vendor: CleverFiles Inc.
+bundle_id: com.cleverfiles.DiskDrill
+team_id: Z6C22PNU8R
+homepage: https://www.cleverfiles.com/
+description: "Data recovery tool for getting back deleted files from Mac drives, memory cards and USB sticks."
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.cleverfiles.com/releases/auto-update/dd6-newestr.xml
+    version: version
+  blocking:
+    - com.cleverfiles.DiskDrill
+  self_updates: true
+  app: Disk Drill.app
+uninstall:
+  quit:
+    - com.cleverfiles.DiskDrill
+  remove:
+    - /Applications/Disk Drill.app
+  remove_user_data:
+    - ~/Library/Application Support/DiskDrill
+    - ~/Library/Caches/com.cleverfiles.Disk_Drill
+    - ~/Library/Containers/com.cleverfiles.DiskDrill.Media/Data/cfbackd.chief
+    - ~/Library/HTTPStorages/com.cleverfiles.DiskDrill.binarycookies
+    - ~/Library/Logs/DiskDrill.log
+    - ~/Library/Preferences/com.cleverfiles.Disk_Drill.plist
+    - ~/Library/Preferences/com.cleverfiles.DiskDrill-setapp.plist
+    - ~/Library/Preferences/com.cleverfiles.DiskDrill.plist
+aliases: []
+sources:
+  installomator: diskdrill
+  homebrew: disk-drill

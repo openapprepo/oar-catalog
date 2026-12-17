@@ -1,0 +1,33 @@
+id: granola
+name: Granola
+vendor: Granola Labs Ltd
+bundle_id: com.granola.app
+team_id: QZ7DHHLN25
+homepage: https://www.granola.ai/
+description: "Meeting notepad that transcribes calls from the Mac's audio without a bot joining, and turns your rough notes into a summary."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: "https://api.granola.ai/v1/check-for-update/latest-mac.yml"
+    asset: Granola-*-mac-universal.zip
+  blocking:
+    - com.granola.app
+  self_updates: true
+  app: Granola.app
+uninstall:
+  quit:
+    - com.granola.app
+  remove:
+    - /Applications/Granola.app
+  remove_user_data:
+    - ~/Library/Application Support/Granola
+    - ~/Library/Caches/com.granola.app
+    - ~/Library/HTTPStorages/com.granola.app
+    - ~/Library/Preferences/com.granola.app.plist
+    - ~/Library/Saved Application State/com.getgranola.app.savedState
+aliases: []
+sources:
+  installomator: granola
+  homebrew: granola

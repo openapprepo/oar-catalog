@@ -1,0 +1,29 @@
+id: open-webui
+name: Open WebUI
+vendor: Open WebUI Inc.
+bundle_id: com.openwebui.desktop
+team_id: 5943X3W722
+homepage: https://openwebui.com/
+description: "Desktop app for Open WebUI, a self-hosted chat interface for local and online AI models."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: open-webui/desktop
+    asset: open-webui-arm64.dmg
+  blocking:
+    - com.openwebui.desktop
+  self_updates: true
+  app: Open WebUI.app
+uninstall:
+  quit:
+    - com.openwebui.desktop
+  remove:
+    - /Applications/Open WebUI.app
+  remove_user_data:
+    - ~/Library/Application Support/open-webui
+    - ~/Library/Preferences/com.openwebui.desktop.plist
+aliases: []
+sources:
+  homebrew: open-webui

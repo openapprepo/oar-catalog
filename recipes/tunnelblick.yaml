@@ -1,0 +1,38 @@
+id: tunnelblick
+name: Tunnelblick
+vendor: Jonathan Bullard
+bundle_id: net.tunnelblick.tunnelblick
+team_id: Z2SG5H3HC8
+homepage: https://www.tunnelblick.net/
+description: "OpenVPN client that runs from the menu bar, with per-connection settings, DNS leak protection and support for standard .ovpn configuration files."
+category: security
+version_key: CFBundleVersion
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: "https://tunnelblick.net/appcast-s.rss"
+    version: version
+  blocking:
+    - net.tunnelblick.tunnelblick
+  self_updates: true
+  app: Tunnelblick.app
+uninstall:
+  quit:
+    - net.tunnelblick.tunnelblick
+  remove:
+    - /Applications/Tunnelblick.app
+    - /Library/Application Support/Tunnelblick
+  launchd:
+    - net.tunnelblick.tunnelblick.LaunchAtLogin
+    - net.tunnelblick.tunnelblick.tunnelblickd
+  remove_user_data:
+    - ~/Library/Application Support/Tunnelblick
+    - ~/Library/Caches/net.tunnelblick.tunnelblick
+    - ~/Library/Cookies/net.tunnelblick.tunnelblick.binarycookies
+    - ~/Library/HTTPStorages/net.tunnelblick.tunnelblick
+    - ~/Library/Preferences/net.tunnelblick.tunnelblick.plist
+aliases: []
+sources:
+  installomator: tunnelblick
+  homebrew: tunnelblick

@@ -1,0 +1,32 @@
+id: dbx
+name: DBX
+vendor: xianbin yin
+bundle_id: com.dbx.app
+team_id: TVDM965TDL
+homepage: https://dbxio.com/
+description: "Database client for browsing and querying databases such as MySQL, PostgreSQL and SQLite."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: t8y2/dbx
+    asset: DBX_*_arm64.dmg
+  blocking:
+    - com.dbx.app
+  self_updates: true
+  app: DBX.app
+uninstall:
+  quit:
+    - com.dbx.app
+  remove:
+    - /Applications/DBX.app
+  remove_user_data:
+    - ~/Library/Application Support/com.dbx.app
+    - ~/Library/Caches/com.dbx.app
+    - ~/Library/Logs/com.dbx.app
+    - ~/Library/Preferences/com.dbx.app.plist
+    - ~/Library/WebKit/com.dbx.app
+aliases: []
+sources:
+  homebrew: dbx

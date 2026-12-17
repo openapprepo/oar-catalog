@@ -1,0 +1,37 @@
+id: keyclu
+name: KeyClu
+vendor: Sergii Tatarenkov
+bundle_id: com.0804Team.KeyClu
+team_id: 5G3C37344R
+homepage: https://sergii.tatarenkov.name/apps/keyclu/
+description: "Shows the keyboard shortcuts of the app in front in an overlay, searchable, when you hold a key."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Anze/KeyCluCask
+    asset: KeyClu.zip
+  blocking:
+    - com.0804Team.KeyClu
+  self_updates: true
+  app: KeyClu.app
+uninstall:
+  quit:
+    - com.0804Team.KeyClu
+  remove:
+    - /Applications/KeyClu.app
+  launchd:
+    - com.0804Team.KeyCluXPCService
+  remove_user_data:
+    - ~/Library/Application Support/KeyClu
+    - ~/Library/Caches/com.0804Team.KeyClu
+    - ~/Library/Containers/com.0804Team.KeyClu
+    - ~/Library/Group Containers/group.com.0804Team.KeyClu
+    - ~/Library/HTTPStorages/com.0804Team.KeyClu
+    - ~/Library/Preferences/com.0804Team.KeyClu.plist
+    - ~/Library/Saved Application State/com.0804Team.KeyClu.savedState
+    - ~/Library/WebKit/com.0804Team.KeyClu
+aliases: []
+sources:
+  homebrew: keyclu

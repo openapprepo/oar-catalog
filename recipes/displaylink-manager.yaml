@@ -1,0 +1,35 @@
+id: displaylink-manager
+name: DisplayLink Manager
+vendor: DisplayLink Corp
+bundle_id: com.displaylink.DisplayLinkUserAgent
+team_id: 73YQY62QM3
+homepage: https://www.synaptics.com/products/displaylink-graphics
+description: "DisplayLink's app and driver for using monitors connected through DisplayLink docks and adapters."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://www.synaptics.com/sites/default/files/displaylink_updates/macos_dlm_appcast.xml
+    version: version
+  blocking:
+    - com.displaylink.DisplayLinkUserAgent
+uninstall:
+  quit:
+    - com.displaylink.DisplayLinkUserAgent
+  remove:
+    - /Applications/DisplayLink Manager.app
+  launchd:
+    - com.displaylink.DisplayLinkUserAgent
+  pkgutil:
+    - com.displaylink.displaylinkloginscreenext
+    - com.displaylink.displaylinkmanagerapp
+  remove_user_data:
+    - ~/Library/Containers/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/Caches/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/HTTPStorages/com.displaylink.DisplayLinkUserAgent
+    - ~/Library/Preferences/com.displaylink.DisplayLinkUserAgent.plist
+    - ~/Library/Saved Application State/com.displaylink.DisplayLinkUserAgent.savedState
+aliases: []
+sources:
+  installomator: displaylinkmanager

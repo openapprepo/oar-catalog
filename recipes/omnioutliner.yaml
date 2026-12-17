@@ -1,0 +1,31 @@
+id: omnioutliner
+name: OmniOutliner
+vendor: The Omni Group
+bundle_id: com.omnigroup.OmniOutliner6
+team_id: 34YW5XSRB7
+homepage: https://www.omnigroup.com/omnioutliner/
+description: "Outliner for structuring notes, plans and documents in collapsible rows and columns."
+category: productivity
+install:
+  format: dmg
+  download: https://www.omnigroup.com/download/latest/omnioutliner/
+  version_from:
+    type: redirect
+  blocking:
+    - com.omnigroup.OmniOutliner6
+  self_updates: true
+  app: OmniOutliner.app
+uninstall:
+  quit:
+    - com.omnigroup.OmniOutliner6
+  remove:
+    - /Applications/OmniOutliner.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.omnigroup.OmniOutliner6
+    - ~/Library/Application Scripts/com.omnigroup.OmniOutliner6.Thumbnails
+    - ~/Library/Containers/com.omnigroup.OmniOutliner6
+    - ~/Library/Containers/com.omnigroup.OmniOutliner6.Thumbnails
+aliases: []
+sources:
+  installomator: omnioutliner5
+  homebrew: omnioutliner

@@ -1,0 +1,83 @@
+{
+  "id": "surfshark",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.32.0",
+    "at": "2026-12-17T05:00:26Z",
+    "source_sha256": "a7c0a7f559c2e2e1fc15438e9b3c47274edebdf45e931f3223190e13ca0f93b0",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.surfshark.vpnclient.macos.direct",
+    "team_id": "YHUG37CKN8",
+    "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.surfshark.vpnclient.macos.direct.helper",
+      "identifier_type": "path",
+      "identifier": "com.surfshark.vpnclient.macos.direct.helper",
+      "team_id": "YHUG37CKN8",
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LaunchAgent.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "team_id": "YHUG37CKN8",
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.launchAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    }
+  ],
+  "declared_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.Antivirus",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "endpoint_security"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-DNSProxy",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-Dausos",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-WireGuard",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.TransparentProxy",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "program": "Contents/Library/LoginItems/LaunchAgent.app",
+      "team_id": "YHUG37CKN8"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

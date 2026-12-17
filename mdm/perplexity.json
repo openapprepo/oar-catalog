@@ -1,0 +1,48 @@
+{
+  "id": "perplexity",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.48.0",
+    "at": "2026-12-17T05:24:05Z",
+    "source_sha256": "16a1426c41062563472dd4ecbca9a4582e31b1cd281ddeb471aef4a60b59df98",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "ai.perplexity.macv3",
+    "team_id": "7S8W4W365S",
+    "designated_requirement": "identifier \"ai.perplexity.macv3\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7S8W4W365S\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchAgents/Perplexity Helper.app/Contents/MacOS/perplexityd",
+      "identifier_type": "path",
+      "identifier": "ai.perplexity.macv3.perplexityd",
+      "team_id": "7S8W4W365S",
+      "designated_requirement": "identifier \"ai.perplexity.macv3.perplexityd\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7S8W4W365S\""
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "ai.perplexity.perplexityd",
+      "program": "Contents/Library/LaunchAgents/Perplexity Helper.app/Contents/MacOS/perplexityd",
+      "team_id": "7S8W4W365S"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

@@ -1,0 +1,35 @@
+id: tidal
+name: TIDAL
+vendor: TIDAL Music AS
+bundle_id: com.tidal.desktop
+team_id: GK2243L7KB
+homepage: https://support.tidal.com/hc/en-us
+description: "Desktop app for the TIDAL music streaming service, with high-resolution audio."
+category: media
+install:
+  format: zip
+  version_from:
+    type: json
+    url: "https://download.tidal.com/desktop/mac/update-arm64.json"
+    version: currentRelease
+    download: "releases[0].updateTo.url"
+  blocking:
+    - com.tidal.desktop
+  self_updates: true
+  app: TIDAL.app
+uninstall:
+  quit:
+    - com.tidal.desktop
+  remove:
+    - /Applications/TIDAL.app
+  remove_user_data:
+    - ~/Library/Application Support/TIDAL
+    - ~/Library/Caches/com.tidal.desktop
+    - ~/Library/Caches/com.tidal.desktop.ShipIt
+    - ~/Library/HTTPStorages/com.tidal.desktop
+    - ~/Library/Logs/TIDAL
+    - ~/Library/Saved Application State/com.tidal.desktop.savedState
+aliases: []
+sources:
+  installomator: tidal
+  homebrew: tidal

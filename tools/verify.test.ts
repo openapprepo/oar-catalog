@@ -1,9 +1,12 @@
 // The pure parts of the recipe check: JSON paths in vendor feeds, comparing download hosts, recognising an app's own
 // uninstall paths and the report. The downloads themselves only run on the macOS runner (tools/verify.ts).
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
-import { jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { checkedAsRoot, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -43,6 +46,11 @@ test("download hosts are compared by site", () => {
   assert.equal(siteOf("dl.google.com"), "google.com");
   assert.equal(siteOf("www.Google.com"), "google.com");
   assert.notEqual(siteOf("google.com.evil.example"), "google.com");
+  assert.equal(siteOf("visualvm.github.io"), "visualvm.github.io");
+  assert.notEqual(siteOf("visualvm.github.io"), siteOf("forel-app.github.io"));
+  assert.equal(siteOf("www.example.co.uk"), "example.co.uk");
+  assert.equal(siteOf("bucket.s3.amazonaws.com"), "bucket.s3.amazonaws.com");
+  assert.equal(siteOf("github.io"), "github.io");
 });
 
 test("uninstall paths are recognised as the app's own", () => {
@@ -70,4 +78,26 @@ test("the report fails, flags and passes", () => {
   const clean = report([{ ...base, id: "ok", failures: [], flags: [] }], { install: true, system: "x" });
   assert.match(clean, /Nothing for a person to look at/);
   assert.doesNotMatch(report([{ ...base, id: "bad", failures: ["x"], flags: [] }], { install: true, system: "x" }), /Nothing for a person/);
+});
+
+test("an installed app is checked as root, and Gatekeeper's verdict on an app inside a package does not count (#384, #359, #444, #440)", () => {
+  // The install test puts the app in place as root; some apps then hold files only root can read.
+  assert.ok(checkedAsRoot("installed"));
+  assert.ok(checkedAsRoot("installed app"));
+  assert.ok(!checkedAsRoot("download"));
+  assert.ok(!checkedAsRoot("package payload"));
+  // Gatekeeper refuses some apps inside an expanded package; the package's notarisation counts, as on the Mac.
+  assert.ok(!gatekeeperCounts("package payload"));
+  for (const where of ["download", "installed", "installed app"]) assert.ok(gatekeeperCounts(where), where);
+});
+
+test("--icons-missing renders only the icons a recipe does not have yet", () => {
+  const root = mkdtempSync(join(tmpdir(), "lacks-icons-"));
+  mkdirSync(join(root, "icons"));
+  writeFileSync(join(root, "icons", "both-512.avif"), "");
+  writeFileSync(join(root, "icons", "both-128.avif"), "");
+  writeFileSync(join(root, "icons", "half-512.avif"), "");
+  assert.equal(lacksIcons(root, "both"), false);
+  assert.equal(lacksIcons(root, "half"), true);
+  assert.equal(lacksIcons(root, "none"), true);
 });
