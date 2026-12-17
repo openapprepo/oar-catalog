@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Autodesk Fusion, the app is called Install Autodesk Fusion
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: install-autodesk-fusion
+name: Install Autodesk Fusion
+vendor: Autodesk
+bundle_id: com.Autodesk.streamer
+team_id: XXKJ396S2Y
+homepage: https://www.autodesk.com/products/fusion-360/overview
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.Autodesk.streamer
+  app: Install Autodesk Fusion.app
+  download: https://dl.appstreaming.autodesk.com/production/installers/Fusion%20Client%20Downloader.dmg
+uninstall:
+  quit:
+    - com.Autodesk.streamer
+  remove:
+    - /Applications/Install Autodesk Fusion.app
+  remove_user_data:
+    - ~/Library/Caches/com.Autodesk.streamer
+    - ~/Library/HTTPStorages/com.Autodesk.streamer
+    - ~/Library/Preferences/com.Autodesk.streamer.plist
+    - ~/Library/Saved Application State/com.Autodesk.streamer.savedState
+aliases: []
+sources: {}
