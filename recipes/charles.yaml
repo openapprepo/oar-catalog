@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label charles and Homebrew cask charles. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (5.2.3), so it is not a latest link; find the vendor's feed
 id: charles
 name: Charles
 vendor: XK72 Limited
 bundle_id: com.xk72.Charles
 team_id: 9A5PCU4FSD
 homepage: https://www.charlesproxy.com/
-description: REVIEW
-category: REVIEW
+description: HTTP and HTTPS debugging proxy that records the traffic between the Mac and the internet, with SSL proxying, throttling and request rewriting.
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://www.charlesproxy.com/assets/release/*/charles-proxy-*.dmg
+  version_from:
+    type: page
+    url: https://www.charlesproxy.com/download/latest-release/
+    version: value="*"
   blocking:
     - com.xk72.Charles
   app: Charles.app
