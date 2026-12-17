@@ -52,8 +52,12 @@ export type VersionFrom =
    * repository's CI reads it. A redirect to a link that fits install.download is that link. Otherwise, without `version`
    * the page names the link itself. With it the page names only the version: `version` is the text around it, with one
    * "*" where the version is ("LightBurn-v*"), and the link is install.download with that version in every "*".
+   * With `folder` there is one step first: `url` is a listing of folders, one per release, and `folder` is the name of
+   * such a folder with one "*" where the version is (as in "Blender*" followed by "/"). The folder with the highest version is read next,
+   * and the rules above apply to it, except that without `version` the link is the one that fits install.download
+   * with the highest version in its last "*" (a folder usually lists every build of its release).
    */
-  | { type: "page"; url: string; version?: string };
+  | { type: "page"; url: string; version?: string; folder?: string };
 
 export interface Recipe {
   id: string;
@@ -180,6 +184,50 @@ export function findLink(pageUrl: string, body: string, pattern: string): string
 
 /** Where a page names the version, for version_from page: literal text with exactly one "*", such as "LightBurn-v*". */
 export const versionMark = (v: unknown): v is string => typeof v === "string" && v.length >= 3 && v.length <= 100 && /^[\x20-\x7e]+$/.test(v) && v.split("*").length === 2;
+
+/**
+ * A release folder on a listing, for version_from page with `folder`: one path segment of letters, digits, ".", "_",
+ * "+" or "-" with exactly one "*", ending in "/" ("Blender*", "release-*" or a bare "*", each with its "/"). Filled in, it is a link relative to
+ * the listing, so it never leaves the listing's server or goes up a level.
+ */
+export const folderMark = (v: unknown): v is string => typeof v === "string" && v.length <= 100 && /^[A-Za-z0-9._+-]*\*[A-Za-z0-9._+-]*\/$/.test(v);
+
+/**
+ * The highest release a listing names at a folder mark: the folder must start a link, right after a quote (a relative
+ * href) or a "/" (an absolute one), so "Blender*" plus "/" never takes the tail of another name. Null when none.
+ */
+export function folderVersion(body: string, folder: string): string | null {
+  if (!folderMark(folder)) return null;
+  const found = [findVersion(body, `"${folder}`), findVersion(body, `'${folder}`), findVersion(body, `/${folder}`)].filter((v): v is string => v !== null);
+  return found.reduce<string | null>((best, v) => (best === null || compareVersions(v, best) > 0 ? v : best), null);
+}
+
+/**
+ * The newest download link on a release folder's page, for version_from page with `folder`: of the links that fit the
+ * pattern (see findLink), the one with the highest version in the pattern's last "*". Null when no link fits.
+ */
+export function newestLink(pageUrl: string, body: string, pattern: string): string | null {
+  const text = body.replaceAll("\\/", "/").replaceAll("&amp;", "&");
+  const urls: string[] = [];
+  for (const m of text.matchAll(/https:\/\/[^\s"'<>\\()]+/g)) urls.push(m[0]);
+  for (const m of text.matchAll(/href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    try {
+      urls.push(new URL(m[1] ?? m[2] ?? "", pageUrl).href);
+    } catch {
+      // Not a link.
+    }
+  }
+  const lit = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = pattern.split("*");
+  const last = new RegExp(`^${parts.slice(0, -1).map(lit).join(STAR)}(${STAR})${lit(parts.at(-1)!)}$`);
+  let best: { url: string; v: string } | null = null;
+  for (const url of urls) {
+    if (!fitsPattern(pattern, url)) continue;
+    const v = last.exec(url)?.[1];
+    if (v !== undefined && (best === null || compareVersions(v, best.v) > 0)) best = { url, v };
+  }
+  return best?.url ?? null;
+}
 
 /** -1, 0 or 1: versions compared part by part ("." "_" "-" "+" separate), numbers as numbers, so 1.10 is above 1.9. */
 // Only used to pick the newest version a vendor's page names; what is installed is compared by the app itself.
@@ -351,7 +399,7 @@ export const RECIPE_FIELDS = {
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
     extract: ["type"],
-    page: ["type", "url", "version"],
+    page: ["type", "url", "version", "folder"],
   },
   uninstall: ["quit", "remove", "launchd", "pkgutil", "remove_user_data"],
   sources: ["installomator", "homebrew"],
@@ -449,6 +497,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.page);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
       if (vf.version !== undefined && !versionMark(vf.version)) throw bad("install.version_from.version", "the text around the version on the page, with one * where the version is, such as LightBurn-v*");
+      if (vf.folder !== undefined && !folderMark(vf.folder)) throw bad("install.version_from.folder", "the name of a release folder on the url's listing, with one * where the version is and a / at the end, such as Blender*/");
       fixed = false;
       pattern = true;
     } else throw bad("install.version_from.type", VERSION_FROM_TYPES.join(" | "));
