@@ -7,6 +7,7 @@
 #   https://cdn.openapprepo.com/status.json                                                  (and status.json.sig)
 #   https://cdn.openapprepo.com/                            the catalog site: every app, searchable, a page per app (not signed)
 #   https://cdn.openapprepo.com/changes.html                a page with the last 100 changes (changes.json, not signed)
+#   https://cdn.openapprepo.com/history/<id>.json           each app's versions and MDM changes (branch history, not signed)
 #   https://cdn.openapprepo.com/schemas/                    the JSON Schemas of the published files (not signed)
 #
 # The catalog is a GitHub Release, tagged catalog-<sequence>, made only when a new catalog is published (see below).
@@ -376,6 +377,26 @@ jobs:
             404) node tools/changes.ts --first-run ;;
             *) echo "::warning::changes.json on Pages could not be read ($code): the published list of changes is kept." ;;
           esac
+      # The history of each app (tools/history.ts): a line for each new version and each change in its MDM facts, a year
+      # of lines and always the last 40, one file per app on the branch "history" (never in main). Moved on from that
+      # branch as it is now; the publish job commits what changed. A branch that cannot be read makes nothing here, so a
+      # run never writes fresh files over the history; only a branch that does not exist yet starts it.
+      - name: Per-app history
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          dir="$RUNNER_TEMP/history-branch"
+          rm -rf "$dir"
+          rc=0
+          git ls-remote --exit-code --heads "$url" history > /dev/null || rc=$?
+          case "$rc" in
+            0) git clone --quiet --depth 1 --branch history "$url" "$dir"
+               mkdir -p "$dir/history"
+               node tools/history.ts --previous "$dir/history" ;;
+            2) node tools/history.ts --first-run ;;
+            *) echo "::warning::The branch history could not be read (git ls-remote exited $rc): no history this time."; exit 0 ;;
+          esac
       # The catalog site for people (tools/site.ts): the list of apps with search, and a page per app with its version,
       # install and uninstall data and MDM facts, from this build's files. Not signed and read by no reader: a problem
       # here is a warning, and the publish job then keeps the list of changes and leaves the app pages out.
@@ -641,8 +662,50 @@ jobs:
             cmp "$chk/$f" "$out/$f" || { echo "::error::releases/latest/download/$f is not what was published."; exit 1; }
           done
 
+      # The history of each app, made by "sign", is kept on the branch "history": committed only when a file changed,
+      # which is only when an app got a new version or new MDM facts (or a line turned a year old). Files of apps that
+      # left the catalog stay. Plain git; this token may push, and its push starts no workflow. A failure here is a
+      # warning: the history then simply moves on in the next run.
+      - name: Keep the per-app history
+        id: history
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          new="$GITHUB_WORKSPACE/catalog/site/history"
+          if [ ! -d "$new" ]; then echo "::warning::No per-app history this time."; exit 0; fi
+          dir="$RUNNER_TEMP/history-branch"
+          rm -rf "$dir"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          rc=0
+          git -c http.extraheader="$auth" ls-remote --exit-code --heads "$url" history > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git -c http.extraheader="$auth" clone --quiet --depth 1 --branch history "$url" "$dir"
+          elif [ "$rc" = 2 ]; then
+            git init --quiet --initial-branch history "$dir"
+            printf '%s\n' "# History" "" "The history of each app in the catalog, one file per app, written by the publish workflow (tools/history.ts on main). Not signed; served at https://cdn.openapprepo.com/history/<id>.json. This branch is never merged into main." > "$dir/README.md"
+          else
+            echo "::warning::The branch history could not be read (git ls-remote exited $rc); it is not updated this time."
+            exit 0
+          fi
+          mkdir -p "$dir/history"
+          cp "$new"/*.json "$dir/history/"
+          cd "$dir"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The history did not change."
+          else
+            n=$(git diff --cached --name-only -- history | wc -l)
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "History: $n app(s)" -m "From $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            git -c http.extraheader="$auth" push --quiet "$url" HEAD:history
+            echo "The history of $n app(s) changed."
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - name: Prepare the Pages site
         if: steps.decide.outputs.pages == 'yes'
+        env:
+          HISTORY_DIR: ${{ steps.history.outputs.dir }}
         run: |
           set -euo pipefail
           site="$RUNNER_TEMP/site"
@@ -665,6 +728,12 @@ jobs:
             cp -R "$new/apps" "$site/apps"
           else
             echo "::warning::No catalog site this time; Pages is deployed with only the list of changes."
+          fi
+          # The history of each app: the branch as it was kept above (with the apps that left), else what "sign" made.
+          if [ -n "${HISTORY_DIR:-}" ] && [ -d "$HISTORY_DIR/history" ]; then
+            cp -R "$HISTORY_DIR/history" "$site/history"
+          elif [ -d "$new/history" ]; then
+            cp -R "$new/history" "$site/history"
           fi
           # The list of recent changes: from "sign", or else the one on Pages now, so it is never lost.
           page="changes.html changes.js site.css changes.json"

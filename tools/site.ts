@@ -12,6 +12,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
+import type { Fact, History } from "./history.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -63,6 +64,8 @@ export interface SiteData {
   versions: Map<string, VersionInfo>;
   status: Map<string, StatusInfo>;
   deprecations: Map<string, Deprecation>;
+  /** The history of each app (tools/history.ts), when this run made it. */
+  history?: Map<string, History>;
   /** When these pages were made. */
   at: string;
 }
@@ -221,6 +224,29 @@ ${advice}
 </section>`;
 }
 
+const FACT_LABELS: Readonly<Record<string, string>> = {
+  team_id: "Team ID", requirement: "Designated requirement", helper: "Helper", privacy: "Privacy", system_extension: "System extension",
+  kernel_extension: "Kernel extension", background: "Background item", notifications: "Notifications",
+};
+const factText = (f: Fact) => `${FACT_LABELS[f.type] ?? f.type}: ${f.type === "privacy" ? PRIVACY_LABELS[f.value] ?? f.value : f.value}`;
+const factList = (sign: string, list: Fact[]) => list.map((f) => `<li><span class="sign">${sign}</span> <code>${esc(factText(f))}</code></li>`).join("");
+
+/** The lines of history/<id>.json, newest first: each version, and each change in what the app needs from an MDM. */
+function historyTable(r: Recipe, h: History): string {
+  const rows = h.entries.map((e) => {
+    if (e.kind === "version") {
+      return `<tr class="hv" data-v="${esc(e.version.toLowerCase())}"><td>${timeEl(e.at, true)}</td><td><span class="mono">${esc(e.version)}</span>${e.signed_at ? ` <span class="note">signed by the developer ${timeEl(e.signed_at)}</span>` : ""}</td></tr>`;
+    }
+    const what = e.first
+      ? `<details><summary>MDM facts first recorded${e.version ? ` from version <span class="mono">${esc(e.version)}</span>` : ""} (${e.added.length})</summary><ul class="diff">${factList("·", e.added)}</ul></details>`
+      : `MDM facts changed${e.version ? ` in version <span class="mono">${esc(e.version)}</span>` : ""}<ul class="diff">${factList("+", e.added)}${factList("−", e.removed)}</ul>`;
+    return `<tr class="hm"><td>${timeEl(e.at, true)}</td><td>${what}</td></tr>`;
+  }).join("");
+  return `<div class="vfind" hidden><label for="vq">Find a version</label> <input id="vq" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. ${esc(h.state.version ?? "1.0")}"><span id="vcount" class="note" aria-live="polite"></span></div>
+<table class="history"><thead><tr><th>When</th><th>What</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="note">Versions as the catalog first saw them, at most an hour after the vendor published them. Kept for a year, and always the last 40 lines. Data: <a href="../../history/${esc(r.id)}.json">history/${esc(r.id)}.json</a>.</p>`;
+}
+
 export function appPage(r: Recipe, d: SiteData): string {
   const m = d.mdm.get(r.id);
   const v = d.versions.get(r.id);
@@ -253,7 +279,8 @@ export function appPage(r: Recipe, d: SiteData): string {
   const uninstall = [
     ["Quits", u.quit], ["Removes", u.remove], ["Unloads launchd jobs", u.launchd], ["Forgets package receipts", u.pkgutil], ["User data, only when asked", u.remove_user_data],
   ].filter(([, x]) => (x as string[] | undefined)?.length).map(([label, x]) => `<h3>${esc(label)}</h3>${list(x as string[])}`).join("");
-  const versions = v
+  const h = d.history?.get(r.id);
+  const versions = h?.entries.length ? historyTable(r, h) : v
     ? `<table class="versions"><thead><tr><th>Version</th><th>First seen by the catalog</th><th>Signed by the developer</th></tr></thead><tbody><tr><td class="mono">${esc(v.version)}</td><td>${timeEl(v.first_seen, true)}</td><td>${timeEl(v.app_signed_at)}</td></tr></tbody></table>`
     : `<p class="note">The catalog's check has not read a version yet.</p>`;
   const body = `<main class="apppage">
@@ -266,7 +293,7 @@ ${versionBox}
 </div>
 <div class="cols">
 <div class="main">
-<section><h2>Versions</h2>${versions}</section>
+<section><h2>Versions and MDM changes</h2>${versions}</section>
 <section><h2>Install and update</h2>${install}</section>
 <section><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
 </div>
@@ -287,6 +314,16 @@ function byId<T>(list: unknown, ids: Set<string>): Map<string, T> {
   return out;
 }
 
+/** history/<id>.json of each recipe that has one; a file that cannot be read is left out (the page then shows the version alone). */
+function loadHistory(dir: string, ids: Set<string>): Map<string, History> {
+  const out = new Map<string, History>();
+  for (const id of ids) {
+    const h = optionalJson(join(dir, `${id}.json`));
+    if (h?.schema === "oar.history.v1" && h.id === id && Array.isArray(h.entries)) out.set(id, h as History);
+  }
+  return out;
+}
+
 export function loadSite(dist: string, root: string, at: string): SiteData {
   const recipes = readJson(join(dist, "recipes.json")).recipes as Recipe[];
   if (!Array.isArray(recipes) || !recipes.every((r) => ID.test(r?.id))) throw new Error("recipes.json has no good recipes list");
@@ -297,6 +334,7 @@ export function loadSite(dist: string, root: string, at: string): SiteData {
     versions: byId<VersionInfo>(optionalJson(join(dist, "versions.json"))?.versions, ids),
     status: byId<StatusInfo>(optionalJson(join(dist, "status.json"))?.apps, ids),
     deprecations: loadDeprecations(root, ids),
+    history: loadHistory(join(dist, "site", "history"), ids),
     at,
   };
 }
@@ -322,7 +360,7 @@ function main(): void {
   const at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const d = loadSite(dist, root, at);
   const n = writeSite(d, join(dist, "site"), root);
-  console.log(`dist/site: index.html and ${n} app pages (${d.versions.size} with a version, ${d.mdm.size} with MDM facts)`);
+  console.log(`dist/site: index.html and ${n} app pages (${d.versions.size} with a version, ${d.mdm.size} with MDM facts, ${d.history?.size ?? 0} with a history)`);
 }
 
 if (import.meta.main) main();
