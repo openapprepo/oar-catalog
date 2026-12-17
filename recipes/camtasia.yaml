@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label camtasia and Homebrew cask camtasia. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2027.0.2), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: camtasia
+name: Camtasia
+vendor: TechSmith Corporation
+bundle_id: com.techsmith.camtasia
+team_id: 7TQL462TU8
+homepage: https://www.techsmith.com/video-editor.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.techsmith.camtasia
+  self_updates: true
+  app: Camtasia.app
+uninstall:
+  quit:
+    - com.techsmith.camtasia
+  remove:
+    - /Applications/Camtasia.app
+  launchd:
+    - com.techsmith.CamtasiaConnector.Camtasia
+    - com.techsmith.TechSmithAgent
+  remove_user_data:
+    - ~/Library/Caches/com.techsmith.camtasia
+    - ~/Library/HTTPStorages/com.techsmith.camtasia
+    - ~/Library/Preferences/com.techsmith.camtasia.plist
+    - ~/Library/Saved Application State/com.techsmith.camtasia.savedState
+aliases: []
+sources:
+  installomator: camtasia
+  homebrew: camtasia
