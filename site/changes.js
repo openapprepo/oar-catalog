@@ -34,7 +34,7 @@ function item(ev, inCatalog) {
   const title = el("div", "title");
   if (inCatalog && ID.test(ev.id)) {
     const a = el("a", "name", ev.name);
-    a.href = `https://github.com/openapprepo/oar-catalog/blob/main/recipes/${ev.id}.yaml`;
+    a.href = `apps/${ev.id}/`;
     title.append(a);
   } else {
     title.append(el("span", "name", ev.name));
