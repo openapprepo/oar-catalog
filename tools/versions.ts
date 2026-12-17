@@ -57,7 +57,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeF
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
-import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -218,6 +218,8 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   const changed = (why: string) => new RecipeChangedError(`${JSON.stringify(id)}: ${why}`);
   if (!r || !isListed(r)) throw changed("not a recipe that names a source for its version");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
+  // A reader puts versions in order by numbers only: an entry it cannot compare would tell a Mac nothing.
+  if (!comparableVersion(e.version)) throw bad(`version ${notComparable(e.version)}; set the recipe's version_key or version_from so that the app gives one`);
   if (!fitsRecipe(r, e.download)) throw changed(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : r.install.download !== undefined ? "download is not the recipe's install.download" : "download is not a link the recipe's source can name");
   if (Object.hasOwn(e, "size") && (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0)) throw bad("size is not a positive whole number");
   if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
