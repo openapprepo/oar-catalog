@@ -1,0 +1,36 @@
+id: vivaldi
+name: Vivaldi
+vendor: Vivaldi Technologies AS
+bundle_id: com.vivaldi.Vivaldi
+team_id: 4XF3XNRN6Y
+homepage: https://vivaldi.com/
+description: Chromium-based web browser with tab stacking and tiling, a built-in mail client, calendar, feed reader and notes, and a configurable interface.
+category: browsers
+install:
+  format: dmg
+  download: https://downloads.vivaldi.com/stable/Vivaldi.*.universal.dmg
+  version_from:
+    type: page
+    url: https://update.vivaldi.com/update/1.0/public/mac/appcast.xml
+    version: <sparkle:version>*</sparkle:version>
+  blocking:
+    - com.vivaldi.Vivaldi
+  self_updates: true
+  app: Vivaldi.app
+uninstall:
+  quit:
+    - com.vivaldi.Vivaldi
+  remove:
+    - /Applications/Vivaldi.app
+  remove_user_data:
+    - ~/Library/Application Support/Vivaldi
+    - ~/Library/Caches/com.vivaldi.Vivaldi
+    - ~/Library/Caches/Vivaldi
+    - ~/Library/HTTPStorages/com.vivaldi.Vivaldi
+    - ~/Library/Preferences/com.vivaldi.Vivaldi.plist
+    - ~/Library/Saved Application State/com.vivaldi.Vivaldi.savedState
+    - ~/Library/WebKit/com.vivaldi.Vivaldi
+aliases: []
+sources:
+  installomator: vivaldi
+  homebrew: vivaldi

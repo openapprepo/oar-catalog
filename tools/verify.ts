@@ -36,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, githubRelease, INSTALLER_KINDS, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -73,6 +73,8 @@ export interface Result {
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
+  /** Whether the versions were checked for being comparable (versionsComparable), which happens once. */
+  versionsChecked?: boolean;
   /** With the install test: what the install really added, so a draft can take it into its uninstall data. */
   found?: InstallFound;
 }
@@ -128,7 +130,7 @@ export function siteOf(host: string): string {
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
   for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\])?$/.exec(part);
+    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
     if (!m || cur === null || typeof cur !== "object") return undefined;
     cur = (cur as Record<string, unknown>)[m[1]!];
     if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
@@ -620,6 +622,7 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
     }
     res.appVersion ??= version;
   }
+  if (where !== "installed") versionsComparable(r, plist, res, where, version);
   const s = appSignature(app, checkedAsRoot(where));
   // Only of a signature that holds, and of the app the version was read from.
   if (s.valid && where !== "installed") res.signedAt ??= s.signedAt ?? null;
@@ -635,6 +638,21 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   if (!s.notarized && gatekeeperCounts(where)) res.failures.push(`${where}: not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
   else if (!s.notarized) res.notes.push(`${where}: Gatekeeper does not assess the app inside the package (spctl: ${s.gatekeeper}); the package's notarisation counts`);
   if (s.authority) res.notes.push(`${where}: ${s.authority}`);
+}
+
+/**
+ * A reader compares the app's version (under the recipe's version_key) with the one its source names, and only versions
+ * made of numbers can be put in order (comparableVersion). An app or a source that says "0.1.936-beta" or
+ * "2026.11.261430-latest" could be installed, but never updated: a failure, once per recipe. The failure names both
+ * keys of the app, because the other one is often the way out (version_key).
+ */
+function versionsComparable(r: Recipe, plist: string, res: Result, where: string, version: string | null): void {
+  if (res.versionsChecked) return;
+  res.versionsChecked = true;
+  const key = r.version_key ?? "CFBundleShortVersionString";
+  const both = `the app says CFBundleShortVersionString ${JSON.stringify(plistValue(plist, "CFBundleShortVersionString"))}, CFBundleVersion ${JSON.stringify(plistValue(plist, "CFBundleVersion"))}`;
+  if (version && !comparableVersion(version)) res.failures.push(`${where}: the app's ${key} ${notComparable(version)} (${both})`);
+  if (res.version && !comparableVersion(res.version)) res.failures.push(`the source's version ${notComparable(res.version)} (${both})`);
 }
 
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */

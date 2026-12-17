@@ -110,3 +110,9 @@ test("the GitHub API token is taken out of the environment before anything runs 
   });
   assert.equal(out.trim().split("\n").pop(), "null");
 });
+
+test("a JSON path field name may hold a hyphen (Autodesk's build-version)", () => {
+  assert.equal(jsonPath({ "build-version": "2707.1.23", "build-info": [{ "x-y": 1 }] }, "build-version"), "2707.1.23");
+  assert.equal(jsonPath({ "build-info": [{ "x-y": 1 }] }, "build-info[0].x-y"), 1);
+  assert.equal(jsonPath({ "-x": 1 }, "-x"), undefined);
+});

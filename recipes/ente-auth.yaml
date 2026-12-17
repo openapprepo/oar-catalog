@@ -1,0 +1,29 @@
+id: ente-auth
+name: Ente Auth
+vendor: Ente Technologies, Inc.
+bundle_id: io.ente.auth.mac
+team_id: 6Z68YJY9Q2
+homepage: https://ente.com/auth/
+description: Open-source two-factor authenticator that keeps one-time codes end-to-end encrypted and synced across devices.
+category: security
+install:
+  format: dmg
+  download: https://github.com/ente/ente/releases/download/auth-v*/ente-auth-v*.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/ente/ente/releases
+  blocking:
+    - io.ente.auth.mac
+  app: Ente Auth.app
+uninstall:
+  quit:
+    - io.ente.auth.mac
+  remove:
+    - /Applications/Ente Auth.app
+  remove_user_data:
+    - ~/Library/Application Scripts/io.ente.auth.mac
+    - ~/Library/Containers/io.ente.auth.mac
+aliases: []
+sources:
+  installomator: enteauth
+  homebrew: ente-auth
