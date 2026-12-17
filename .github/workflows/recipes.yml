@@ -165,7 +165,7 @@ jobs:
   verify:
     needs: plan
     if: needs.plan.outputs.ids != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     permissions:
       contents: read
