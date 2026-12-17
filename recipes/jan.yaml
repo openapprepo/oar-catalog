@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask jan. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: jan
+name: Jan
+vendor: JAN AI PTE. LTD.
+bundle_id: jan.ai.app
+team_id: F8AH6NHVY5
+homepage: https://jan.ai/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: janhq/jan
+    asset: jan-mac-universal-*.zip
+  blocking:
+    - jan.ai.app
+  self_updates: true
+  app: Jan.app
+uninstall:
+  quit:
+    - jan.ai.app
+  remove:
+    - /Applications/Jan.app
+  remove_user_data:
+    - ~/Library/Application Support/Jan
+    - ~/Library/Application Support/jan.ai.app
+    - ~/Library/Caches/jan.ai.app
+    - ~/Library/Preferences/jan.ai.app.plist
+    - ~/Library/Saved Application State/jan.ai.app.savedState
+    - ~/Library/WebKit/jan.ai.app
+aliases: []
+sources:
+  homebrew: jan
