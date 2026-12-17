@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask musicbrainz-picard. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (3.0.6), so it is not a latest link; find the vendor's feed
 id: musicbrainz-picard
 name: MusicBrainz Picard
 vendor: MetaBrainz Foundation Inc.
 bundle_id: org.musicbrainz.Picard
 team_id: 8D89TSJ88H
 homepage: https://picard.musicbrainz.org/
-description: REVIEW
-category: REVIEW
+description: "Music tagger that identifies audio files and fills in their tags from the MusicBrainz database."
+category: media
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://data.musicbrainz.org/pub/musicbrainz/picard/MusicBrainz-Picard-*-macOS-*-arm64.dmg
+  version_from:
+    type: page
+    url: "https://picard.musicbrainz.org/downloads/"
   blocking:
     - org.musicbrainz.Picard
   app: MusicBrainz Picard.app
