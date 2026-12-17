@@ -119,8 +119,9 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
 | `format` | `dmg`, `pkg` or `zip` | yes | What the download is | A `pkg` is installed whole by macOS's installer; from a `dmg` or `zip` the app is copied out |
-| `app` | relative path ending in `.app` | `zip`: yes; `dmg`: this or `pkg`; `pkg`: never | The app to copy out of the image or archive | Without a folder (`Google Chrome.app`) install to `/Applications/<App>.app`; with exactly one folder (`KiCad/KiCad.app`) into that folder of `/Applications` |
+| `app` | relative path ending in `.app` | `zip`: this or `installer`; `dmg`: this, `pkg` or `installer`; `pkg`: never | The app to copy out of the image or archive | Without a folder (`Google Chrome.app`) install to `/Applications/<App>.app`; with exactly one folder (`KiCad/KiCad.app`) into that folder of `/Applications` |
 | `pkg` | relative path ending in `.pkg` | `dmg` only, instead of `app` | An installer package inside the disk image | Install that package whole |
+| `installer` | `app` (relative path ending in `.app`) and `kind` (`installbuilder`, `logitech-options`, `autodesk-fusion` or `expressvpn`) | `dmg` or `zip` only, instead of `app` or `pkg` | The vendor's installer app, run as root without questions | Check that the installer has the recipe's Team ID and is notarised and holds the program of its kind; run that program with the kind's fixed arguments (README, "Installer apps"); then check the app that `uninstall.remove` names like any installed app. Leave the recipe out when the field or the kind is unknown |
 | `download` | https URL, or a link pattern | depends on `version_from`, see below | Where the file is | See below |
 | `version_from` | a mapping with a `type` | yes | How the latest version is found without downloading the app | See [`version_from`](#version_from) |
 | `blocking` | list of bundle IDs | no | Apps that must not be running during an install | Ask the user to quit these first |
@@ -148,7 +149,7 @@ Seven ways, and no other, each a mapping with a `type`. All but `extract` and `p
 | `electron` | `feed` (URL of the update file, ends in `.yml`), optional `asset` (file name with a `*`) | The update file's top-level `version` line | The file its `path` line names, or with `asset` the entry of its `files` list with that name; in the update file's own folder, and it must have the `sha512` the file names |
 | `redirect` | none | The file name `install.download` redirects to (one HEAD request): the first run of numbers joined by `.`, `_` or `-` | `install.download` |
 | `extract` | none | `versions.json` | `install.download` |
-| `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
+| `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`), optional `folder` (when `url` lists one folder per release: the folder's name with one `*` and a trailing `/`, such as `Blender*/`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
 
 A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. It is not JSONPath and has no wildcards. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
 

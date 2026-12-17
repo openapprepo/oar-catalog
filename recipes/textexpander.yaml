@@ -1,0 +1,33 @@
+id: textexpander
+name: TextExpander
+vendor: SmileOnMyMac, LLC
+bundle_id: com.smileonmymac.textexpander
+team_id: 7PKJ6G4DXL
+homepage: https://textexpander.com/
+description: "Expands short abbreviations into longer text, snippets and templates as you type."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://cgi.textexpander.com/appcast/TextExpander-macOS.xml"
+  blocking:
+    - com.smileonmymac.textexpander
+  self_updates: true
+  app: TextExpander.app
+uninstall:
+  quit:
+    - com.smileonmymac.textexpander
+  remove:
+    - /Applications/TextExpander.app
+  remove_user_data:
+    - ~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.smileonmymac.textexpander.json
+    - ~/Library/Application Support/TextExpander
+    - ~/Library/Caches/com.smileonmymac.textexpander
+    - ~/Library/Preferences/com.smileonmymac.textexpander.plist
+    - ~/Library/Saved Application State/com.smileonmymac.textexpander.savedState
+    - ~/Library/Webkit/com.smileonmymac.textexpander
+aliases: []
+sources:
+  installomator: textexpander
+  homebrew: textexpander

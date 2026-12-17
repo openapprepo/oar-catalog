@@ -1,0 +1,31 @@
+id: input-source-pro
+name: Input Source Pro
+vendor: Runju Huang
+bundle_id: com.runjuu.Input-Source-Pro
+team_id: 468WY4C4MA
+homepage: https://inputsource.pro/
+description: "Switches the keyboard input source automatically per app or website and shows which one is active."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://inputsource.pro/stable/appcast.xml
+  blocking:
+    - com.runjuu.Input-Source-Pro
+  self_updates: true
+  app: Input Source Pro.app
+uninstall:
+  quit:
+    - com.runjuu.Input-Source-Pro
+  remove:
+    - /Applications/Input Source Pro.app
+  remove_user_data:
+    - ~/Library/Application Support/Input Source Pro
+    - ~/Library/Caches/com.runjuu.Input-Source-Pro
+    - ~/Library/HTTPStorages/com.runjuu.Input-Source-Pro
+    - ~/Library/Preferences/com.runjuu.Input-Source-Pro.plist
+    - ~/Library/WebKit/com.runjuu.Input-Source-Pro
+aliases: []
+sources:
+  homebrew: input-source-pro

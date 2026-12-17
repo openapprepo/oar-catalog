@@ -1,0 +1,31 @@
+id: syncthing
+name: Syncthing
+vendor: Kastelo AB
+bundle_id: com.github.xor-gate.syncthing-macosx
+team_id: LQE5SYM783
+homepage: https://syncthing.net/
+description: "Menu bar app that runs Syncthing, which keeps folders in sync between devices directly, without a cloud service."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: syncthing/syncthing-macos
+    asset: Syncthing-*.dmg
+  blocking:
+    - com.github.xor-gate.syncthing-macosx
+  self_updates: true
+  app: Syncthing.app
+uninstall:
+  quit:
+    - com.github.xor-gate.syncthing-macosx
+  remove:
+    - /Applications/Syncthing.app
+  remove_user_data:
+    - ~/Library/Caches/com.github.xor-gate.syncthing-macosx
+    - ~/Library/Cookies/com.github.xor-gate.syncthing-macosx.binarycookies
+    - ~/Library/HTTPStorages/com.github.xor-gate.syncthing-macosx
+    - ~/Library/Preferences/com.github.xor-gate.syncthing-macosx.plist
+aliases: []
+sources:
+  homebrew: syncthing-app

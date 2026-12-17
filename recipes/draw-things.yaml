@@ -1,0 +1,28 @@
+id: draw-things
+name: Draw Things
+vendor: Liu Liu
+bundle_id: com.liuliu.draw-things
+team_id: 6HP3U6Z7P6
+homepage: https://drawthings.ai/
+description: "Generates and edits images with AI models such as Stable Diffusion and FLUX, running locally on the Mac."
+category: design
+install:
+  format: zip
+  download: https://static.drawthings.ai/DrawThings-*.zip
+  version_from:
+    type: page
+    url: "https://drawthings.ai/downloads/"
+  blocking:
+    - com.liuliu.draw-things
+  app: Draw Things.app
+uninstall:
+  quit:
+    - com.liuliu.draw-things
+  remove:
+    - /Applications/Draw Things.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.liuliu.draw-things
+    - ~/Library/Containers/com.liuliu.draw-things
+aliases: []
+sources:
+  homebrew: draw-things

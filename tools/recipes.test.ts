@@ -134,7 +134,25 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.install.version_from = { type: "github", repo: "x/x", asset: "X-*.dmg" }), /install\.download.*not with this version_from/);
   refuse((r) => (r.install.download = "http://x.example/x.dmg"), /install\.download/);
   refuse((r) => (r.install.app = "../../etc/x.app"), /install\.app/);
-  refuse((r) => (r.install.pkg = "X.pkg"), /either app or pkg/);
+  refuse((r) => (r.install.pkg = "X.pkg"), /either app, pkg or installer/);
+  refuse((r) => (r.install.installer = { app: "Install X.app", kind: "installbuilder" }), /install\.installer.*instead of app or pkg/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "shell" };
+  }, /install\.installer\.kind/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "installbuilder", args: ["--evil"] };
+  }, /install\.installer\.args.*unknown field/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "../Install X.app", kind: "installbuilder" };
+  }, /install\.installer\.app/);
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Install X.app", kind: "installbuilder" };
+    r.uninstall.remove = ["/Library/Application Support/X"];
+  }, /uninstall\.remove.*installer/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);

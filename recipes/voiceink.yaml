@@ -1,0 +1,33 @@
+id: voiceink
+name: VoiceInk
+vendor: Prakash Joshi
+bundle_id: com.prakashjoshipax.VoiceInk
+team_id: V6J6A3VWY2
+homepage: https://tryvoiceink.com/
+description: "Dictation app that converts speech to text with models running locally on the Mac."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Beingpax/VoiceInk
+    asset: VoiceInk.dmg
+  blocking:
+    - com.prakashjoshipax.VoiceInk
+  self_updates: true
+  app: VoiceInk.app
+uninstall:
+  quit:
+    - com.prakashjoshipax.VoiceInk
+  remove:
+    - /Applications/VoiceInk.app
+  remove_user_data:
+    - ~/Library/Application Support/com.prakashjoshipax.VoiceInk
+    - ~/Library/Application Support/VoiceInk
+    - ~/Library/Caches/com.prakashjoshipax.VoiceInk
+    - ~/Library/HTTPStorages/com.prakashjoshipax.VoiceInk
+    - ~/Library/Preferences/com.prakashjoshipax.VoiceInk.plist
+    - ~/Library/Saved Application State/com.prakashjoshipax.VoiceInk.savedState
+aliases: []
+sources:
+  homebrew: voiceink
