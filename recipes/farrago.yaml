@@ -1,0 +1,32 @@
+id: farrago
+name: Farrago
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.farrago
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/farrago/
+description: "Soundboard for playing sound effects, music and jingles live, for podcasts, theatre and streams."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.farrago
+  self_updates: true
+  app: Farrago.app
+  download: https://cdn.rogueamoeba.com/farrago/download/Farrago.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.farrago
+  remove:
+    - /Applications/Farrago.app
+  remove_user_data:
+    - ~/Library/Application Support/Farrago 2
+    - ~/Library/Caches/com.rogueamoeba.farrago
+    - ~/Library/HTTPStorages/com.rogueamoeba.farrago
+    - ~/Library/Preferences/com.rogueamoeba.farrago.plist
+    - ~/Library/Saved Application State/com.rogueamoeba.farrago.savedState
+    - ~/Library/WebKit/com.rogueamoeba.farrago
+aliases: []
+sources:
+  homebrew: farrago
