@@ -1,25 +1,20 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask winbox. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: winbox
 name: WinBox
 vendor: Mikrotikls SIA
 bundle_id: com.mikrotik.winbox
 team_id: SV69C8EQQ8
 homepage: https://mikrotik.com/
-description: REVIEW
-category: REVIEW
+description: "MikroTik's app for configuring and managing RouterOS routers and switches."
+category: utilities
 install:
   format: dmg
+  download: https://download.mikrotik.com/routeros/winbox/*/WinBox.dmg
   version_from:
-    type: extract
+    type: page
+    url: "https://mikrotik.com/download"
   blocking:
     - com.mikrotik.winbox
   app: WinBox.app
-  download: https://download.mikrotik.com/routeros/winbox/4.5/WinBox.dmg
 uninstall:
   quit:
     - com.mikrotik.winbox
