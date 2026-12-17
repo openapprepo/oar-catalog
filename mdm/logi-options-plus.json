@@ -1,0 +1,56 @@
+{
+  "id": "logi-options-plus",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.1033036",
+    "at": "2026-12-17T14:45:07Z",
+    "source_sha256": "6be261afbddf1f2e7e6fbb23f08eedc4c29b60d280b9cfaee3173d962e09afcc",
+    "method": "install"
+  },
+  "code": {
+    "identifier": "com.logi.optionsplus",
+    "team_id": "QED4VVPZWA",
+    "designated_requirement": "identifier \"com.logi.optionsplus\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QED4VVPZWA",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.logi.cp-dev-mgr",
+      "bundle_id": "com.logi.cp-dev-mgr",
+      "program": "/Library/Application Support/Logitech.localized/LogiOptionsPlus/logioptionsplus_agent.app/Contents/MacOS/logioptionsplus_agent",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.logi.optionsplus"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.logi.optionsplus.updater",
+      "bundle_id": "com.logi.cp-dev-mgr",
+      "program": "/Library/Application Support/Logitech.localized/LogiOptionsPlus/logioptionsplus_agent.app/Contents/Frameworks/logioptionsplus_updater.app/Contents/MacOS/logioptionsplus_updater",
+      "team_id": "QED4VVPZWA"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.logitech.LogiRightSight.Agent",
+      "program": "/Library/Application Support/Logitech.localized/LogiRightSightForWebcams/LogiRightSight.app/Contents/MacOS/LogiRightSight",
+      "team_id": "QED4VVPZWA"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
