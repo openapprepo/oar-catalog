@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label twingate and Homebrew cask twingate. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://api.twingate.com/versions/appcast/darwin comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (HTTP 400); settle version_from by hand
+id: twingate
+name: Twingate
+vendor: Twingate Inc.
+bundle_id: com.twingate.macos
+team_id: 6GX8KVTR9H
+homepage: https://twingate.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.twingate.macos
+  self_updates: true
+uninstall:
+  quit:
+    - com.twingate.macos
+  remove:
+    - /Applications/Twingate.app
+  launchd:
+    - com.twingate.macos.launcher
+  pkgutil:
+    - com.twingate.macos
+  remove_user_data:
+    - ~/Library/Application Scripts/6GX8KVTR9H.com.twingate
+    - ~/Library/Application Scripts/group.com.twingate
+    - ~/Library/Containers/com.twingate.macos
+    - ~/Library/Containers/com.twingate.macos.tunnelprovider
+    - ~/Library/Group Containers/6GX8KVTR9H.com.twingate
+    - ~/Library/Group Containers/group.com.twingate
+    - ~/Library/Preferences/com.twingate.macos.plist
+aliases: []
+sources:
+  installomator: twingate
+  homebrew: twingate
