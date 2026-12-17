@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label transmit5 and Homebrew cask transmit. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.panic.com/updates/update.php comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (HTTP 400); settle version_from by hand
+id: transmit
+name: Transmit
+vendor: Panic, Inc.
+bundle_id: com.panic.Transmit
+team_id: VE8FC488U5
+homepage: https://panic.com/transmit/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.panic.Transmit
+  self_updates: true
+  app: Transmit.app
+uninstall:
+  quit:
+    - com.panic.Transmit
+  remove:
+    - /Applications/Transmit.app
+  remove_user_data:
+    - ~/Library/Application Support/com.panic.Transmit
+    - ~/Library/Application Support/Transmit
+    - ~/Library/Caches/com.panic.Transmit
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.panic.Transmit
+    - ~/Library/Caches/Transmit
+    - ~/Library/HTTPStorages/com.panic.Transmit
+    - ~/Library/Preferences/com.panic.Transmit.plist
+    - ~/Library/Saved Application State/com.panic.Transmit.savedState
+    - ~/Library/WebKit/com.panic.Transmit
+aliases: []
+sources:
+  installomator: transmit5
+  homebrew: transmit
