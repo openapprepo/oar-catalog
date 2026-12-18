@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.0.10",
-    "at": "2026-12-09T09:11:41Z",
+    "at": "2026-12-18T09:12:22Z",
     "source_sha256": "ce9e1196eaa30d904ae71e327a3b107a5a222cf27d3728bdd994317e89d49fdf",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.deezer.deezer-desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.deezer.deezer-desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }
