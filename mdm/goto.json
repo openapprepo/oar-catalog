@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.21.0",
-    "at": "2026-12-09T12:46:19Z",
+    "at": "2026-12-18T12:36:30Z",
     "source_sha256": "86d4bab611c2571790d7715e764ef80b6a14c6f545d71510a1ddce5bec62d20e",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.logmein.goto",
@@ -27,9 +28,45 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/@getgo/nutils/lib/binding/napi-v4/nutils.node: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@getgo/nutils/lib/binding/napi-v4/nutils.node: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@getgo/nutils/lib/binding/napi-v4/nutils.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.logmein.goto"
+  ],
+  "app_extensions": [],
   "advice": []
 }

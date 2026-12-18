@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "25.15.0",
-    "at": "2026-12-09T13:03:29Z",
+    "at": "2026-12-18T12:59:12Z",
     "source_sha256": "824c9a2c9b6466c3b0ab9b3979d039451efb1b657226996fd8403ecb2eb01ddc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.sdm",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.sdm"
+  ],
+  "app_extensions": [],
   "advice": []
 }
