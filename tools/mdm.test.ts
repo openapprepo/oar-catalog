@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, fileSignals, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -98,6 +98,39 @@ test("an entry is refused when it does not fit its recipe", () => {
   const y = analysed();
   y.background_items = [{ kind: "agent", found_in: "app" }];
   assert.throws(() => checkMdmEntry(y, firefox), /label or a bundle_id/);
+});
+
+const FILTER = 'identifier "org.mozilla.firefox.filter" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "43AQ936H96"';
+
+test("facts of DETECTOR 4: app extensions, the requirement and providers of a system extension, notification senders", () => {
+  const v = analysed();
+  v.system_extensions = [{ bundle_id: "org.mozilla.firefox.filter", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER, network_providers: ["filter-data", "filter-packet"] }];
+  v.app_extensions = [{ bundle_id: "org.mozilla.firefox.share", team_id: "43AQ936H96", extension_point: "com.apple.share-services", path: "Contents/PlugIns/Share.appex" }];
+  v.notification_senders = ["org.mozilla.firefox"];
+  v.declared_privacy = ["MediaLibrary"];
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual(e.system_extensions![0]!.network_providers, ["filter-data", "filter-packet"]);
+  assert.equal(e.app_extensions![0]!.extension_point, "com.apple.share-services");
+  assert.deepEqual(e.notification_senders, ["org.mozilla.firefox"]);
+  // Facts read before DETECTOR 4 do not have them, and are still valid.
+  assert.equal("app_extensions" in checkMdmEntry(analysed(), firefox), false);
+  // notifications says the same as its senders.
+  assert.throws(() => checkMdmEntry({ ...v, notification_senders: [] }, firefox), /exactly when/);
+  // A requirement that does not name the extension is refused.
+  const w = analysed();
+  w.system_extensions = [{ bundle_id: "org.mozilla.firefox.other", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER }];
+  assert.throws(() => checkMdmEntry(w, firefox));
+  assert.throws(() => checkMdmEntry({ ...analysed(), app_extensions: [{ bundle_id: "x.y", team_id: "43AQ936H96", path: "Contents/PlugIns/X.appex" }] }, firefox), /extension_point/);
+});
+
+test("the extension point of an app extension and the providers of a network extension come from their Info.plist", () => {
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "com.apple.FinderSync" } }), "com.apple.FinderSync");
+  assert.equal(extensionPoint({ EXAppExtensionAttributes: { EXExtensionPointIdentifier: "com.apple.fileprovider-nonui" } }), "com.apple.fileprovider-nonui");
+  assert.equal(extensionPoint({}), null);
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "bad point\n" } }), null);
+  assert.deepEqual(networkProviders({ NetworkExtension: { NEProviderClasses: { "com.apple.networkextension.packet-tunnel": "A", "com.apple.networkextension.filter-data": "B" } } }), ["filter-data", "packet-tunnel"]);
+  assert.deepEqual(networkProviders(null), []);
+  assert.deepEqual(declaredPrivacy(["NSAppleMusicUsageDescription"]), ["MediaLibrary"]);
 });
 
 test("pending and failed entries carry nothing else", () => {

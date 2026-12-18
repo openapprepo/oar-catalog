@@ -48,6 +48,7 @@ const MAX_TEXT = 2000;
 // are read from the app's code instead (CODE_SIGNALS below, detected_privacy).
 export const USAGE_KEYS: Readonly<Record<string, string>> = {
   NSAppleEventsUsageDescription: "AppleEvents",
+  NSAppleMusicUsageDescription: "MediaLibrary",
   NSBluetoothAlwaysUsageDescription: "Bluetooth",
   NSBluetoothPeripheralUsageDescription: "Bluetooth",
   NSCalendarsUsageDescription: "Calendar",
@@ -104,9 +105,9 @@ export const PRIVACY_LEVELS = ["requested", "used", "possible"] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 /**
  * Raise this when the detection changes in a way that can change its result: tools/mdm-refresh.ts then reads every
- * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component.
+ * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component; 4 added app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles of the app post notifications, also from dylibs and helper apps.
  */
-export const DETECTOR = 3;
+export const DETECTOR = 4;
 
 /** [name as it is in the file, service, level]. A name only counts as a whole word: SCStream is not SCStreamConfig. */
 export const CODE_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel])[] = [
@@ -443,6 +444,20 @@ export interface SystemExtension {
   bundle_id: string;
   team_id: string;
   types: (typeof EXTENSION_TYPES)[number][];
+  /** DETECTOR 4 and later, when it has an accepted shape: what a content filter or VPN payload matches the provider by. */
+  designated_requirement?: string;
+  /** DETECTOR 4 and later: the network extension providers it has, from NEProviderClasses (packet-tunnel, app-proxy, filter-data ...). */
+  network_providers?: string[];
+}
+/** An app extension (.appex): what NSExtension, File Provider and single sign-on payloads name. DETECTOR 4 and later. */
+export interface AppExtension {
+  bundle_id: string;
+  team_id: string;
+  /** NSExtensionPointIdentifier (com.apple.FinderSync, com.apple.fileprovider-nonui ...), or EXExtensionPointIdentifier. */
+  extension_point: string;
+  /** Relative to the app bundle, or for a pkg recipe an absolute path where the package puts it. */
+  path: string;
+  designated_requirement?: string;
 }
 export interface Advice {
   service: string;
@@ -463,6 +478,10 @@ export interface MdmEntry {
   kernel_extensions?: { bundle_id: string; team_id: string }[];
   background_items?: BackgroundItem[];
   notifications?: boolean;
+  /** DETECTOR 4 and later: the bundle IDs, of the app and of helper apps inside it, whose code can post notifications. */
+  notification_senders?: string[];
+  /** DETECTOR 4 and later. */
+  app_extensions?: AppExtension[];
   advice?: Advice[];
 }
 
@@ -476,7 +495,9 @@ const SHA_RE = /^[0-9a-f]{64}$/;
 const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 export const ANALYSED_KEYS = ["id", "status", "analysed", "code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"] as const;
 /** Fields an analysed entry may have on top: facts read before they existed do not. */
-export const OPTIONAL_ANALYSED_KEYS = ["detected_privacy"] as const;
+export const OPTIONAL_ANALYSED_KEYS = ["detected_privacy", "app_extensions", "notification_senders"] as const;
+/** An extension point or NEProviderClasses role, as Apple names them. */
+const POINT_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const EVIDENCE_RE = /^[^\0\n]{1,1200}$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -570,13 +591,32 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
 
   const system_extensions = list(v.system_extensions, `${where}.system_extensions`, (x, w) => {
     if (!isObj(x)) throw new Error(`${w}: not an object`);
-    keysOnly(x, ["bundle_id", "team_id", "types"], w);
+    keysOnly(x, ["bundle_id", "team_id", "types", "designated_requirement", "network_providers"], w);
     const types = list(x.types, `${w}.types`, (t, tw) => {
       if (!EXTENSION_TYPES.includes(t as never)) throw new Error(`${tw}: not valid`);
       return t as SystemExtension["types"][number];
     });
     if (!types.length) throw new Error(`${w}.types: empty`);
-    return { bundle_id: str(x.bundle_id, BUNDLE_RE, `${w}.bundle_id`), team_id: str(x.team_id, TEAM_RE, `${w}.team_id`), types };
+    const ext: SystemExtension = { bundle_id: str(x.bundle_id, BUNDLE_RE, `${w}.bundle_id`), team_id: str(x.team_id, TEAM_RE, `${w}.team_id`), types };
+    if (x.designated_requirement !== undefined) {
+      if (typeof x.designated_requirement !== "string") throw new Error(`${w}.designated_requirement: not valid`);
+      checkRequirement(x.designated_requirement, ext.bundle_id, ext.team_id);
+      ext.designated_requirement = x.designated_requirement;
+    }
+    if (x.network_providers !== undefined) ext.network_providers = list(x.network_providers, `${w}.network_providers`, (n, nw) => str(n, POINT_RE, nw));
+    return ext;
+  });
+
+  const app_extensions = v.app_extensions === undefined ? undefined : list(v.app_extensions, `${where}.app_extensions`, (x, w) => {
+    if (!isObj(x)) throw new Error(`${w}: not an object`);
+    keysOnly(x, ["bundle_id", "team_id", "extension_point", "path", "designated_requirement"], w);
+    const ext: AppExtension = { bundle_id: str(x.bundle_id, BUNDLE_RE, `${w}.bundle_id`), team_id: str(x.team_id, TEAM_RE, `${w}.team_id`), extension_point: str(x.extension_point, POINT_RE, `${w}.extension_point`), path: str(x.path, PATH_RE, `${w}.path`) };
+    if (x.designated_requirement !== undefined) {
+      if (typeof x.designated_requirement !== "string") throw new Error(`${w}.designated_requirement: not valid`);
+      checkRequirement(x.designated_requirement, ext.bundle_id, ext.team_id);
+      ext.designated_requirement = x.designated_requirement;
+    }
+    return ext;
   });
 
   const kernel_extensions = list(v.kernel_extensions, `${where}.kernel_extensions`, (x, w) => {
@@ -600,6 +640,8 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
   });
 
   if (typeof v.notifications !== "boolean") throw new Error(`${where}.notifications: not true or false`);
+  const notification_senders = v.notification_senders === undefined ? undefined : list(v.notification_senders, `${where}.notification_senders`, (x, w) => str(x, BUNDLE_RE, w));
+  if (notification_senders && notification_senders.length > 0 !== v.notifications) throw new Error(`${where}.notification_senders: notifications must be true exactly when a bundle posts them`);
 
   const advice = list(v.advice, `${where}.advice`, (x, w) => {
     if (!isObj(x)) throw new Error(`${w}: not an object`);
@@ -609,7 +651,7 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
     return { service: x.service, target: str(x.target, /^(app|[^\0\n]{1,1000})$/, `${w}.target`), reason: x.reason };
   });
 
-  return { id: r.id, status: "analysed", analysed, code, helpers, declared_privacy, ...(detected_privacy && { detected_privacy }), system_extensions, kernel_extensions, background_items, notifications: v.notifications, advice };
+  return { id: r.id, status: "analysed", analysed, code, helpers, declared_privacy, ...(detected_privacy && { detected_privacy }), system_extensions, kernel_extensions, background_items, notifications: v.notifications, ...(notification_senders && { notification_senders }), ...(app_extensions && { app_extensions }), advice };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -863,6 +905,7 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     if (!background.some((b) => (it.label && b.label === it.label) || (!it.label && it.bundle_id && b.bundle_id === it.bundle_id))) background.push(it);
   };
   const system_extensions: SystemExtension[] = [];
+  const app_extensions: AppExtension[] = [];
   const kernel_extensions: { bundle_id: string; team_id: string }[] = [];
   const addKexts = (dir: string) => {
     for (const k of dirs(dir, ".kext")) {
@@ -934,7 +977,22 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
       const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : s.identifier;
       if (!bid || !BUNDLE_RE.test(bid) || !s.team || system_extensions.some((e) => e.bundle_id === bid)) continue;
       const types = extensionTypes(entitlements(x), info);
-      system_extensions.push({ bundle_id: bid, team_id: s.team, types: x.endsWith(".dext") && types.includes("other") ? ["driver"] : types });
+      const ext: SystemExtension = { bundle_id: bid, team_id: s.team, types: x.endsWith(".dext") && types.includes("other") ? ["driver"] : types };
+      if (s.requirement && accepted(s.requirement, bid, s.team)) ext.designated_requirement = s.requirement;
+      const providers = networkProviders(info);
+      if (providers.length) ext.network_providers = providers;
+      system_extensions.push(ext);
+    }
+    // App extensions: in PlugIns (NSExtension) and Extensions (ExtensionKit).
+    for (const x of [...dirs(join(c, "PlugIns"), ".appex"), ...dirs(join(c, "Extensions"), ".appex")]) {
+      const info = readPlist(join(x, "Contents/Info.plist"));
+      const s = signing(x);
+      const bid = typeof info?.CFBundleIdentifier === "string" ? info.CFBundleIdentifier : s.identifier;
+      const point = extensionPoint(info);
+      if (!bid || !BUNDLE_RE.test(bid) || !s.team || !point || app_extensions.some((e) => e.bundle_id === bid)) continue;
+      const ext: AppExtension = { bundle_id: bid, team_id: s.team, extension_point: point, path: show(x) };
+      if (s.requirement && accepted(s.requirement, bid, s.team)) ext.designated_requirement = s.requirement;
+      app_extensions.push(ext);
     }
     addKexts(join(c, "Library/Extensions"));
   };
@@ -975,6 +1033,7 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
   const hits = scanCode(app, (f) => relative(app, f), scanned);
   for (const root of roots) hits.push(...scanCode(root, installedPath, scanned));
 
+  const senders = notificationSenders(app, info);
   return {
     id: r.id,
     status: "analysed",
@@ -986,7 +1045,9 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
     system_extensions,
     kernel_extensions,
     background_items: background,
-    notifications: postsNotifications(app, info),
+    notifications: senders.length > 0,
+    notification_senders: senders,
+    app_extensions,
     advice: [],
   };
 }
@@ -1096,14 +1157,52 @@ export function templatePlists(bundle: string, max = 50_000): string[] {
   return out.sort();
 }
 
+/** Whether a requirement has the accepted shape for this code: only those are published. */
+function accepted(requirement: string, identifier: string, team: string): boolean {
+  try {
+    checkRequirement(requirement, identifier, team);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The extension point of an .appex: NSExtension.NSExtensionPointIdentifier, or ExtensionKit's EXAppExtensionAttributes. */
+export function extensionPoint(info: Record<string, unknown> | null): string | null {
+  const ns = info && isObj(info.NSExtension) ? info.NSExtension : null;
+  const ex = info && isObj(info.EXAppExtensionAttributes) ? info.EXAppExtensionAttributes : null;
+  const p = (ns && ns.NSExtensionPointIdentifier) ?? (ex && ex.EXExtensionPointIdentifier);
+  return typeof p === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(p) ? p : null;
+}
+
+/** The network extension providers of a system extension, from NetworkExtension.NEProviderClasses, without the com.apple.networkextension. prefix. */
+export function networkProviders(info: Record<string, unknown> | null): string[] {
+  const ne = info && isObj(info.NetworkExtension) ? info.NetworkExtension : null;
+  const classes = ne && isObj(ne.NEProviderClasses) ? Object.keys(ne.NEProviderClasses) : [];
+  return [...new Set(classes.map((k) => k.replace(/^com\.apple\.networkextension\./, "")).filter((k) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(k)))].sort();
+}
+
 /**
- * Whether the app can post notifications: it declares an alert style, links UserNotifications, or names one of
- * the notification classes in its own binaries or the frameworks it ships (Electron's, Firefox's XUL). A guess from
- * the binaries that errs towards true.
+ * The bundle IDs whose code can post notifications: the app and every helper app inside it, each by its own Info.plist
+ * (an alert style) or by its own executables, frameworks and dylibs linking UserNotifications or naming one of the
+ * notification classes (Electron's, Firefox's XUL and Qt's live in frameworks and dylibs). A guess from the binaries
+ * that errs towards true: a profile turns notifications on per bundle ID, so each one that may post is listed.
  */
-function postsNotifications(app: string, info: Record<string, unknown>): boolean {
+function notificationSenders(app: string, info: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  for (const bundle of [app, ...nestedBundles(app)]) {
+    const own = bundle === app ? info : readPlist(join(bundle, "Contents/Info.plist")) ?? {};
+    const bid = typeof own.CFBundleIdentifier === "string" && BUNDLE_RE.test(own.CFBundleIdentifier) ? own.CFBundleIdentifier : null;
+    if (!bid || out.includes(bid)) continue;
+    if (postsNotifications(bundle, own)) out.push(bid);
+  }
+  return out;
+}
+
+function postsNotifications(bundle: string, info: Record<string, unknown>): boolean {
   if (typeof info.NSUserNotificationAlertStyle === "string") return true;
-  const binaries = [...dirs(join(app, "Contents/MacOS"), ""), ...dirs(join(app, "Contents/Frameworks"), ".framework").map((f) => join(f, basename(f, ".framework")))].filter((b) => existsSync(b) && statSync(b).isFile());
+  const fw = join(bundle, "Contents/Frameworks");
+  const binaries = [...dirs(join(bundle, "Contents/MacOS"), ""), ...dirs(fw, ".framework").map((f) => join(f, basename(f, ".framework"))), ...dirs(fw, ".dylib")].filter((b) => existsSync(b) && statSync(b).isFile());
   if (binaries.some((b) => /UserNotifications\.framework/.test(sh("/usr/bin/otool", ["-L", b])))) return true;
   return binaries.some((b) => {
     try {
