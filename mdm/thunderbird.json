@@ -2,10 +2,11 @@
   "id": "thunderbird",
   "status": "analysed",
   "analysed": {
-    "version": "161.0",
-    "at": "2026-12-08T03:19:04Z",
-    "source_sha256": "bbeb4b6682efcc8164c1f5d6795e9793839e106bdfd0a8d13ab4e8d8af9f98f4",
-    "method": "install"
+    "version": "162.0",
+    "at": "2026-12-18T15:09:12Z",
+    "source_sha256": "99a10e67ac44332e05f3a199965e1fc05e07b9584a251bc75b55b1c2b2a38832",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.mozilla.thunderbird",
@@ -35,9 +36,22 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.mozilla.thunderbird"
+  ],
+  "app_extensions": [],
   "advice": []
 }

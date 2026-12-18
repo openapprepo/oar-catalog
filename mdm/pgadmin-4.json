@@ -2,10 +2,11 @@
   "id": "pgadmin-4",
   "status": "analysed",
   "analysed": {
-    "version": "9.19",
-    "at": "2026-12-08T03:15:47Z",
-    "source_sha256": "8827d9444752497602f15cb01bd4014378510a2fdd118902686da3f36713b8ed",
-    "method": "install"
+    "version": "9.20",
+    "at": "2026-12-18T14:58:33Z",
+    "source_sha256": "746d4a3b216769baf435b83b8bdc7986a22aa61a7c014aceecd8194f07aef1aa",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.pgadmin.pgadmin4",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.pgadmin.pgadmin4"
+  ],
+  "app_extensions": [],
   "advice": []
 }

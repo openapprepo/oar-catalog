@@ -2,10 +2,11 @@
   "id": "rustdesk",
   "status": "analysed",
   "analysed": {
-    "version": "1.5.4",
-    "at": "2026-12-08T03:17:22Z",
-    "source_sha256": "efac60042299af7e924c2fb0f1139cfee94bce05bd5e073a2e7cbc423af598ab",
-    "method": "install"
+    "version": "1.5.5",
+    "at": "2026-12-18T14:47:06Z",
+    "source_sha256": "9ba7e31579d205f8e45aa2701f476f0bd42800f816a98167adec51202c98eb0a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.carriez.rustdesk",
@@ -18,9 +19,46 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/liblibrustdesk.dylib: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/liblibrustdesk.dylib: IOHIDCheckAccess",
+        "Contents/Frameworks/liblibrustdesk.dylib: IOHIDRequestAccess",
+        "Contents/Frameworks/liblibrustdesk.dylib: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/liblibrustdesk.dylib: CGEventPost",
+        "Contents/MacOS/service: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/App.framework/Versions/A/App: Privacy_ScreenCapture",
+        "Contents/Frameworks/liblibrustdesk.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/liblibrustdesk.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
