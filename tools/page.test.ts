@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, folderMark, linkPattern, newestLink, RecipeError, versionMark, type Recipe } from "./recipe.ts";
-import { assemble, checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, currentLink, DAILY, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const PATTERN = "https://cdn.example.com/releases/*/App-*.dmg";
 const PAGE = "https://example.com/download";
@@ -336,4 +336,24 @@ test("a page with a folder step reads the listing, then the newest release folde
   assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
 
   assert.equal(newestLink("https://x.example/", `<a href="https://x.example/a/App-1.dmg">`, "https://x.example/b/App-*.dmg"), null);
+});
+
+test("a recipe with a link rule is asked at most once a day", async () => {
+  const t = Date.parse("2026-12-18T12:00:00Z");
+  const at = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  let asked = 0;
+  const link = async () => (asked++, LINK);
+  const head = async () => headOf(entry());
+  const run = (lastSeen: string, rule: boolean, now = t) => plan([recipe], { versions: [entry({ last_seen: lastSeen })] }, head, () => {}, link, undefined, 0, () => now, { hasLinkRule: () => rule });
+  // Confirmed an hour ago: the vendor is not asked, and the entry stays as it is, with its last_seen.
+  const hourAgo = at(t - 3600_000);
+  assert.deepEqual(await run(hourAgo, true), { keep: [], todo: [], seen: [{ id: "x-app", version: "4.2.1" }], stale: [entry({ last_seen: hourAgo })] });
+  assert.equal(asked, 0);
+  // A day later it is asked again, and kept when the file is the same.
+  assert.deepEqual((await run(at(t - DAILY), true)).keep, [entry({ last_seen: at(t - DAILY) })]);
+  assert.equal(asked, 1);
+  // Without a link rule a recipe is asked every run; a last_seen after now (a clock that is off) does not hold it back.
+  await run(hourAgo, false);
+  await run(at(t + 3600_000), true);
+  assert.equal(asked, 3);
 });

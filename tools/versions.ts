@@ -608,7 +608,17 @@ export interface PlanOptions {
   signedAtPerRun?: number;
   /** See PARALLEL. */
   parallel?: number;
+  /** Whether a recipe has a link rule (links/<id>.yaml); see DAILY. By default the file in this repository decides. */
+  hasLinkRule?: (id: string) => boolean;
 }
+
+/**
+ * A recipe with a link rule (links/<id>.yaml) is a vendor that asked to be checked at most once a day: its entry,
+ * once confirmed, is not asked about again for this long. It is handed on as a stale entry with the last_seen it has,
+ * so the next run after that asks again. A little under a day, so an hourly run checks it once a day and not every
+ * other day.
+ */
+export const DAILY = 23 * 3600_000;
 
 export interface Plan {
   /** Entries of the previous file whose download is still the file they describe. */
@@ -663,7 +673,20 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const toRead: { r: Recipe; entry: VersionEntry; h: Head }[] = [];
   // Asking the vendors is the slow part, so a few are asked at a time; what is decided from the answers is decided in
   // the order of the recipes, so the plan and its warnings do not depend on who answered first.
-  const listed = recipes.filter(isListed).sort((a, b) => (a.id < b.id ? -1 : 1));
+  // A vendor checked at most once a day (DAILY) whose entry was confirmed within that time is not asked at all.
+  const hasRule = o.hasLinkRule ?? ((id: string) => linkRule(ROOT, id) !== null);
+  const waits: string[] = [];
+  const listed = recipes
+    .filter(isListed)
+    .filter((r) => {
+      const was = lastOf(r.id);
+      const recent = was?.last_seen !== undefined && Date.parse(was.last_seen) <= now() && now() - Date.parse(was.last_seen) < DAILY;
+      if (!recent || !hasRule(r.id)) return true;
+      record("plan", r.id, "daily", 0, 0);
+      waits.push(r.id);
+      return false;
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
   const asked: ({ link: string; h: Head } | { error: Error })[] = new Array(listed.length);
   const took: number[] = new Array(listed.length).fill(0);
   let next = 0;
@@ -745,7 +768,7 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   // And for a recipe that is not reached at all this run, or was not when that file was made (its remembered lines), so
   // that a version does not count as new only because its download was away for a build or two.
   const said = seenOf(isObj(previous) ? [...list(previous.versions), ...list(previous.seen)] : undefined);
-  for (const id of [...out.todo, ...unreached].sort()) {
+  for (const id of [...out.todo, ...unreached, ...waits].sort()) {
     if (said.has(id)) out.seen.push(said.get(id)!);
     const was = lastOf(id);
     if (was) out.stale.push(was);
