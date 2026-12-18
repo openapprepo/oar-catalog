@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Cap – Permissions v1 (schema 27.3, 2026-12-18)</string>
+	<key>PayloadDescription</key>
+	<string>What Cap (so.cap.desktop, Team ID 47B7FCLL43) may need, from its facts read at version 0.7.1, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.cap</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>8A0BEE77-8DC6-5CBD-B4BF-19B5E0270C6C</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Cap: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.cap.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>AA597F7B-A0F5-5C40-AF46-3C33B34A9CEC</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>Calendar</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>so.cap.desktop</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "so.cap.desktop" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "47B7FCLL43"</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Cap: notifications</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.cap.notifications</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>0A8B690A-321C-5E02-BC3F-13FBC04BF5F9</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>BundleIdentifier</key>
+					<string>so.cap.desktop</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<true/>
+					<key>AlertType</key>
+					<integer>1</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
