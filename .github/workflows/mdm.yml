@@ -433,8 +433,10 @@ jobs:
   # github-actions[bot]. It waits in line behind the hourly runs (concurrency above).
   next:
     needs: [plan, open-pr]
+    # !cancelled(): without it GitHub adds success(), which is false when one analyse job of the matrix found no macOS
+    # runner (that job counts as cancelled), and then no next run would start.
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.backfill && needs.open-pr.result == 'success'
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.backfill && needs.open-pr.result == 'success'
       && needs.plan.outputs.more != '0' && needs.plan.outputs.more != '' && needs.open-pr.outputs.progress != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 5
