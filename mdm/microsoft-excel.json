@@ -2,10 +2,11 @@
   "id": "microsoft-excel",
   "status": "analysed",
   "analysed": {
-    "version": "16.115.26112915",
-    "at": "2026-12-08T03:35:37Z",
-    "source_sha256": "ac76af6e6872c2c0260e3af461c41ec34706b6a3f65789437beb6ebcf2dbbd4a",
-    "method": "install"
+    "version": "16.118.26121439",
+    "at": "2026-12-18T03:36:45Z",
+    "source_sha256": "b19af29a07e67b46ad27a8379cc6f8003dd824b9dce4e14084b203a79ea676f3",
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.microsoft.Excel",
@@ -17,9 +18,35 @@
   "declared_privacy": [
     "AddressBook",
     "AppleEvents",
+    "Camera",
     "Microphone",
     "Photos",
     "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WLMUser.framework/Versions/A/WLMUser: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/Microsoft Excel: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
