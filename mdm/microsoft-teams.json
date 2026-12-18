@@ -2,10 +2,11 @@
   "id": "microsoft-teams",
   "status": "analysed",
   "analysed": {
-    "version": "26304.1206.5384.1209",
-    "at": "2026-12-08T03:40:17Z",
-    "source_sha256": "523c173942f1375df8c28fe9721711313cb56456257a180253a80bf27748be83",
-    "method": "install"
+    "version": "26334.2006.5488.1498",
+    "at": "2026-12-18T05:27:11Z",
+    "source_sha256": "0088ff00180a60ea9d6f55e00eb38031aff0407dd9aaf332b53e31fe1f889328",
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.microsoft.teams2",
@@ -20,13 +21,6 @@
       "identifier": "com.microsoft.teams2.agent",
       "team_id": "UBF8T346G9",
       "designated_requirement": "identifier \"com.microsoft.teams2.agent\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
-    },
-    {
-      "path": "Contents/Library/LaunchAgents/com.microsoft.teams2.respawn",
-      "identifier_type": "path",
-      "identifier": "com.microsoft.teams2.respawn",
-      "team_id": "UBF8T346G9",
-      "designated_requirement": "identifier \"com.microsoft.teams2.respawn\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
     }
   ],
   "declared_privacy": [
@@ -37,6 +31,41 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libRtmMediaStack.dylib: AXIsProcessTrusted",
+        "Contents/Frameworks/libSlimCoreWebview2.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libRtmControl.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libRtmControl.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libSlimCoreWebview2.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/Microsoft Teams ModuleHost.app/Contents/MacOS/Microsoft Teams ModuleHost: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/Microsoft Teams ModuleHost.app/Contents/MacOS/Microsoft Teams ModuleHost: CGRequestScreenCaptureAccess",
+        "Contents/Helpers/com.microsoft.teams2.respawn: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/com.microsoft.teams2.respawn: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -45,13 +74,6 @@
       "found_in": "app",
       "label": "com.microsoft.teams2.agent",
       "program": "Contents/Library/LaunchAgents/com.microsoft.teams2.agent",
-      "team_id": "UBF8T346G9"
-    },
-    {
-      "kind": "agent",
-      "found_in": "app",
-      "label": "com.microsoft.teams2.respawn",
-      "program": "Contents/Library/LaunchAgents/com.microsoft.teams2.respawn",
       "team_id": "UBF8T346G9"
     },
     {
@@ -68,8 +90,8 @@
     },
     {
       "kind": "unknown",
-      "label": "com.microsoft.teams.TeamsUpdaterDaemon",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.microsoft.teams.TeamsUpdaterDaemon"
     }
   ],
   "notifications": true,
