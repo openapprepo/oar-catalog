@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.0.24",
-    "at": "2026-12-08T03:49:53Z",
+    "at": "2026-12-18T08:09:31Z",
     "source_sha256": "2c8e89f7f42e53c2fb0e87b6dfa39b49f1364b25080aaa2e476ac74c0d7beb3c",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "org.videolan.vlc",
@@ -23,6 +24,22 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/plugins/libmacosx_plugin.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/libscreen_plugin.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

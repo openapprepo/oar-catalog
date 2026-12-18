@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.5.2",
-    "at": "2026-12-08T03:47:36Z",
+    "at": "2026-12-18T08:02:46Z",
     "source_sha256": "59f72c0ce3d70f929ced4e4343124705db55fb2aa1acf46d7c8dd1e5b7134b17",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.colliderli.iina",
@@ -15,6 +16,15 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureScreenInput"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

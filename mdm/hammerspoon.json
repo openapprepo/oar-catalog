@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.1.1",
-    "at": "2026-12-08T03:24:55Z",
+    "at": "2026-12-18T07:54:51Z",
     "source_sha256": "11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "org.hammerspoon.Hammerspoon",
@@ -19,6 +20,42 @@
     "Camera",
     "Location",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hammerspoon: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/hs/libeventtap.dylib: CGEventTapCreate",
+        "Contents/Frameworks/hs/librazer.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/hs/libeventtap.dylib: CGEventPost",
+        "Contents/Frameworks/hs/libeventtap.dylib: CGEventPostToPSN",
+        "Contents/Frameworks/hs/libeventtapevent.dylib: CGEventPost",
+        "Contents/Frameworks/hs/libeventtapevent.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/hs/libscreen.dylib: CGDisplayCreateImageForRect",
+        "Contents/MacOS/Hammerspoon: CGDisplayStreamCreate",
+        "Contents/MacOS/Hammerspoon: CGWindowListCreateImage"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

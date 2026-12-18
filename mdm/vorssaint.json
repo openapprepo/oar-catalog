@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.4.6",
-    "at": "2026-12-08T03:49:21Z",
+    "at": "2026-12-18T08:06:42Z",
     "source_sha256": "38adcdfd768502cf14b926eff73c5be1b8c41b5c008ef9f0ce086204f86169de",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.vorssaint.utils",
@@ -33,6 +34,54 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: AXIsProcessTrusted",
+        "Contents/MacOS/Vorssaint: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Vorssaint: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Vorssaint: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Vorssaint: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Vorssaint: Privacy_AppBundles"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

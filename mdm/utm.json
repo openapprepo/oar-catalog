@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.0.9",
-    "at": "2026-12-08T03:41:09Z",
+    "at": "2026-12-18T07:58:38Z",
     "source_sha256": "1a76ddcf61ab424a5ae1d1b68a16a9b2e84b748716afce905ee77740d8e86127",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.utmapp.UTM",
@@ -16,6 +17,15 @@
   "helpers": [],
   "declared_privacy": [
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/UTM: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
