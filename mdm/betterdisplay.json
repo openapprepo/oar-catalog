@@ -2,10 +2,11 @@
   "id": "betterdisplay",
   "status": "analysed",
   "analysed": {
-    "version": "5.3.3",
-    "at": "2026-12-08T03:11:04Z",
-    "source_sha256": "856cd8a0f5fa78d270aa9b71960789d58175e7c70df8de9ec5b6d267ee7eb1c9",
-    "method": "install"
+    "version": "5.4.1",
+    "at": "2026-12-18T20:07:02Z",
+    "source_sha256": "1fc9a4b5d6622e93e3cecfffb37d7389c44e05d4c55a4872d62051b1db1c4030",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "pro.betterdisplay.BetterDisplay",
@@ -25,6 +26,41 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterDisplay: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/BetterDisplay: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterDisplay: CGPreflightListenEventAccess",
+        "Contents/MacOS/BetterDisplay: CGRequestListenEventAccess",
+        "Contents/MacOS/BetterDisplay: IOHIDRequestAccess",
+        "Contents/MacOS/BetterDisplay: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BetterDisplay: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterDisplay: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/BetterDisplay: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -38,5 +74,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "pro.betterdisplay.BetterDisplay"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "pro.betterdisplay.BetterDisplay.OSD",
+      "team_id": "299YSU96J7",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/BetterDisplayWidget.appex",
+      "designated_requirement": "anchor apple generic and identifier \"pro.betterdisplay.BetterDisplay.OSD\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"299YSU96J7\")"
+    }
+  ],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "google-chrome-canary",
   "status": "analysed",
   "analysed": {
-    "version": "161.0.8210.0",
-    "at": "2026-12-09T12:23:15Z",
-    "source_sha256": "8a45406ea84edec0af5a00c49362b26f2f236354a5930df1efe49674701eac60",
-    "method": "install"
+    "version": "162.0.8225.0",
+    "at": "2026-12-18T20:21:39Z",
+    "source_sha256": "b444ac1d4f3eff39b3301cd41f7cdc1c274b352d90f51f17bed9aa793c9d2240",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.google.Chrome.canary",
@@ -23,9 +24,23 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Google Chrome Framework.framework/Versions/162.0.8225.0/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.google.Chrome.canary",
+    "com.google.Chrome.canary.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
   "advice": []
 }
