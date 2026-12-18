@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.0.1",
-    "at": "2026-12-16T22:24:44Z",
+    "at": "2026-12-18T22:04:30Z",
     "source_sha256": "9f2eb88e41793003f82b72774d0bfaa5626a37b0a740175722559d054cc2e53b",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.wireshark.Wireshark",
@@ -17,6 +18,39 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCStream",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -27,5 +61,7 @@
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

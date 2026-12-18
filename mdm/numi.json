@@ -2,10 +2,11 @@
   "id": "numi",
   "status": "analysed",
   "analysed": {
-    "version": "3.35",
-    "at": "2026-12-09T09:29:02Z",
-    "source_sha256": "db98a692c1b6fa73aa8bdb77548144afc55cda888896248f7781d4ec83fc69d3",
-    "method": "install"
+    "version": "3.37",
+    "at": "2026-12-18T22:05:45Z",
+    "source_sha256": "bc55335348917b07dfa51cfa0db983de0b321aa89c899bce87054484b51563a7",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.dmitrynikolaev.numi",
@@ -23,18 +24,39 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.dmitrynikolaev.numi3helper",
       "bundle_id": "com.dmitrynikolaev.numi3helper",
       "program": "Contents/Library/LoginItems/NumiHelper.app",
-      "team_id": "4BT8G3UCSZ",
-      "found_in": "app"
+      "team_id": "4BT8G3UCSZ"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.dmitrynikolaev.numi"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.dmitrynikolaev.numi.NumiExtension",
+      "team_id": "4BT8G3UCSZ",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/NumiExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.dmitrynikolaev.numi.NumiExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4BT8G3UCSZ\")"
+    }
+  ],
   "advice": []
 }
