@@ -2,10 +2,11 @@
   "id": "microsoft-word",
   "status": "analysed",
   "analysed": {
-    "version": "16.115.26112915",
-    "at": "2026-12-08T03:45:39Z",
-    "source_sha256": "f2dc3db649e32e9bc21117165a756215773ed912b79adfd0b246473ae0a37e46",
-    "method": "install"
+    "version": "16.118.26121439",
+    "at": "2026-12-18T05:35:57Z",
+    "source_sha256": "6dff7cede4b95457b3fe0a4cd2cae45a84e58eae0dd0781011759cff06bfecf9",
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.microsoft.Word",
@@ -20,6 +21,32 @@
     "Microphone",
     "Photos",
     "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WLMUser.framework/Versions/A/WLMUser: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/Microsoft Word: addGlobalMonitorForEventsMatchingMask",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
