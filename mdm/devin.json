@@ -2,10 +2,11 @@
   "id": "devin",
   "status": "analysed",
   "analysed": {
-    "version": "3.14.30833",
-    "at": "2026-12-17T04:29:01Z",
-    "source_sha256": "153c1be68404ae2c53164018733824643b797737b4a75b9943bd9ee10ae968e4",
-    "method": "install"
+    "version": "3.17.22",
+    "at": "2026-12-18T23:33:07Z",
+    "source_sha256": "3f91ae3618c9e4e0de2fd1ba36180e50bb2d5105e57686a1465d5eaf9ab82a42",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.exafunction.windsurf",
@@ -21,6 +22,18 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -31,5 +44,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.exafunction.windsurf"
+  ],
+  "app_extensions": [],
   "advice": []
 }
