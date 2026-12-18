@@ -17,8 +17,8 @@
 //
 // The workflow .github/workflows/mdm-capabilities.yml runs build on Apple's release branch every day and, with pr, opens
 // a pull request (branch mdm-capabilities/apple) when the result differs from the file on the default branch.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkBotPrs, type Api } from "./bot-pr.ts";
 
@@ -389,7 +389,9 @@ async function main(): Promise<void> {
   if (cmd === "build") {
     const mapping = readMapping(readFileSync(join(ROOT, "mdm-capabilities/mapping.yaml"), "utf8"));
     const out = build(arg(a, "--apple"), mapping, arg(a, "--commit"));
-    writeFileSync(arg(a, "--out") || join(ROOT, "mdm-capabilities/capabilities.json"), toJson(out));
+    const file = arg(a, "--out") || join(ROOT, "mdm-capabilities/capabilities.json");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, toJson(out));
     console.log(`${out.capabilities.length} capabilities from Apple's schemas of ${out.apple.version} (${out.apple.commit.slice(0, 7)})`);
     return;
   }
