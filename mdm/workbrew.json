@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.0",
-    "at": "2026-12-09T13:08:31Z",
-    "source_sha256": "3b8d13ae17e3dfe745a0688081eaa27434036425b0f382f52f65f84ca9899ff4",
-    "method": "install"
+    "at": "2026-12-18T13:08:05Z",
+    "source_sha256": "fd1261f922d89cdf4216c74bc7b9847103c94e3651ce566e0febdd4c2c55c8e9",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.workbrew.desktop",
@@ -23,6 +24,15 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "/opt/workbrew/libexec/osqueryd: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -49,5 +59,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.workbrew.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }
