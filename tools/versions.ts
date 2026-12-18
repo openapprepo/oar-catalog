@@ -58,6 +58,7 @@ import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
 import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
+import { buildLink, linkRule, type LinkRule } from "./links.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -512,7 +513,7 @@ async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number
  * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
  * pattern gives that link: the file itself is never fetched.
  */
-export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string } = {}): Promise<string> {
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string; linkRule?: (id: string) => LinkRule | null } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
@@ -531,11 +532,21 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
       return link;
     }
   }
+  // A vendor that names its download nowhere: links/<id>.yaml builds the link from the version (tools/links.ts). Without
+  // a version mark the page is the version alone (Adobe's current_version.txt: "26.003.22210").
+  const rule = (o.linkRule ?? ((id: string) => linkRule(ROOT, id)))(r.id);
+  if (rule && vf.version === undefined) {
+    const version = p.body.trim();
+    if (!/^[0-9]+(?:[._-][0-9]+){0,19}$/.test(version)) throw new Error(`page: ${vf.url} is not a version alone`);
+    const built = buildLink(rule.link, version);
+    if (!built || !fits(built)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    return built;
+  }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
-    const filled = fillPattern(r.install.download!, version);
-    if (!filled) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    const filled = rule ? buildLink(rule.link, version) : fillPattern(r.install.download!, version);
+    if (!filled || !fitsPattern(r.install.download!, filled)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
     return filled;
   }
   const link = findLink(p.finalUrl, p.body, r.install.download!);
