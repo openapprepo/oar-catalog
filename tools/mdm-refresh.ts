@@ -370,7 +370,7 @@ export function planTodo(raw: unknown, recipes: Map<string, Recipe>): Todo[] {
 // open-pr
 
 /** The fields that say what an app needs, in the order a reviewer reads them. */
-const FACTS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications"] as const;
+const FACTS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "app_extensions", "kernel_extensions", "background_items", "notifications", "notification_senders"] as const;
 
 /**
  * A fact in a form where order does not count: lists sorted by their JSON. An app read twice may list its background
@@ -384,9 +384,15 @@ function canonical(v: unknown): unknown {
 /**
  * A fact as it is compared. Privacy read from the code counts by service and level only: its evidence names paths
  * that change with every version (Versions/159.0.8154.60/...), and facts read before the code was read count as
- * nothing found, so a new detection that finds nothing opens no pull request.
+ * nothing found, so a new detection that finds nothing opens no pull request. So do app extensions and notification
+ * senders, which came with DETECTOR 4.
  */
-const comparable = (e: MdmEntry, k: (typeof FACTS)[number]): unknown => (k === "detected_privacy" ? (e.detected_privacy ?? []).map((d) => `${d.service} ${d.level}`) : e[k]);
+const comparable = (e: MdmEntry, k: (typeof FACTS)[number]): unknown => {
+  if (k === "detected_privacy") return (e.detected_privacy ?? []).map((d) => `${d.service} ${d.level}`);
+  // Facts that came with a later detection: absent counts as nothing found, as for detected_privacy.
+  if (k === "app_extensions" || k === "notification_senders") return e[k] ?? [];
+  return e[k];
+};
 /** The facts that differ between two analysed entries, order of lists ignored. */
 export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(comparable(a, k)), canonical(comparable(b, k))));
 
@@ -474,9 +480,11 @@ const LABELS: Record<(typeof FACTS)[number], string> = {
   declared_privacy: "privacy permissions",
   detected_privacy: "privacy permissions read from the code",
   system_extensions: "system extensions",
+  app_extensions: "app extensions",
   kernel_extensions: "kernel extensions",
   background_items: "background items",
   notifications: "notifications",
+  notification_senders: "bundles that post notifications",
 };
 
 /** The pull request text of one app. Everything in it comes from a checked entry (id, versions) and fixed text. */

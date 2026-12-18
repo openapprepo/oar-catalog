@@ -192,6 +192,9 @@ test("a new version with the same facts writes nothing, also when lists come in 
   const items = [{ kind: "agent" as const, label: "b.x", found_in: "app" as const }, { kind: "daemon" as const, label: "a.x", found_in: "install" as const }];
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: [...items].reverse() }), []);
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: items.slice(1) }), ["background_items"]);
+  // Facts of DETECTOR 4 that find nothing are no change against facts read before them.
+  assert.deepEqual(changedFacts(E.cot, { ...E.cot, app_extensions: [], notification_senders: [] }), []);
+  assert.deepEqual(changedFacts(E.cot, { ...E.cot, app_extensions: [{ bundle_id: "a.b", team_id: "ABCDE12345", extension_point: "com.apple.FinderSync", path: "Contents/PlugIns/A.appex" }] }), ["app_extensions"]);
 });
 
 test("changed facts are written as the checked entry, with what changed and the advice of a person", () => {

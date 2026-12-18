@@ -260,7 +260,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `analysed.at` | time | When that was |
 | `analysed.source_sha256` | SHA-256 or null | The downloaded file that was read |
 | `analysed.method` | `static` or `install` | `static`: read from the download without installing. `install`: also installed on a throwaway Mac, so the launchd jobs the install added are included |
-| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's `install-location`. Facts read with an older detection are read again, also without a new version |
+| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's `install-location`. 4 and later also read app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (`MediaLibrary`), and which bundles post notifications. Facts read with an older detection are read again, also without a new version |
 | `code.identifier` | bundle ID | The app's bundle ID, always the recipe's |
 | `code.team_id` | Team ID | Always the recipe's |
 | `code.designated_requirement` | text | The designated requirement, as `codesign -d -r-` prints it |
@@ -273,6 +273,9 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `declared_privacy[]` | list of [services](#privacy-services) | The permissions the app declares through usage descriptions in its Info.plist: what it may ask for |
 | `detected_privacy[]` | list of `{ service, level, evidence }`, optional | Permissions without a usage description, [read from the code](#privacy-read-from-the-code). Absent in facts read before this detection, which then say nothing about these permissions |
 | `system_extensions[]` | list of `{ bundle_id, team_id, types }` | System extensions the app brings; `types` holds one or more of `network`, `endpoint_security`, `driver`, `other` |
+| `system_extensions[].designated_requirement` | text, optional | Detector 4 and later, when it has an accepted shape: the extension's own requirement, which a content filter or VPN payload matches the provider by |
+| `system_extensions[].network_providers` | list of text, optional | Detector 4 and later: the providers from `NEProviderClasses`, without `com.apple.networkextension.`: `packet-tunnel`, `app-proxy`, `filter-data`, `filter-packet`, `dns-proxy` and so on |
+| `app_extensions[]` | list of `{ bundle_id, team_id, extension_point, path, designated_requirement? }`, optional | App extensions (`.appex` in `Contents/PlugIns` or `Contents/Extensions` of the app and its helper apps), with their `NSExtensionPointIdentifier` (or ExtensionKit's `EXExtensionPointIdentifier`): what NSExtension, File Provider and single sign-on payloads name. Absent in facts read before detector 4 |
 | `kernel_extensions[]` | list of `{ bundle_id, team_id }` | Kernel extensions the app brings |
 | `background_items[]` | list | Everything found that runs in the background |
 | `background_items[].kind` | `agent`, `daemon`, `login_item` or `unknown` | `unknown`: a launchd label only the recipe names, made by a package script or by the app at run time |
@@ -282,15 +285,16 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `background_items[].team_id` | Team ID, optional | Who signed that program, when it could be read |
 | `background_items[].found_in` | `app`, `package`, `template`, `install` or `recipe` | In the app bundle or a helper app inside it, in the installer package (at its component's `install-location`), as a launchd property list the app carries elsewhere and writes itself when it runs, on the Mac after the install test, or only in the recipe's `uninstall.launchd`. A `recipe` label was not found anywhere else: the app may make it later on, or it is left from an older version. The site lists those apart and does not count them as running in the background |
 | `notifications` | true or false | Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true |
+| `notification_senders[]` | list of bundle IDs, optional | Detector 4 and later: the bundles, the app and helper apps inside it, whose own executables, frameworks or dylibs can post notifications. A notifications profile is per bundle ID. `notifications` is true exactly when this list is not empty. Absent in facts read before detector 4 |
 | `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
 
 The file holds facts, never a profile: which of them go into a privacy, system extension, background item or notification profile, and how broad a rule is, stays the administrator's choice.
 
 ### Privacy services
 
-`declared_privacy` holds only these, each the service name of the privacy profile (`com.apple.TCC.configuration-profile-policy`):
+`declared_privacy` holds only these, each the service name of the privacy profile (`com.apple.TCC.configuration-profile-policy`) or, for `Bluetooth`, `LocalNetwork` and `Location`, of the app settings declaration of macOS 27 (`com.apple.configuration.app.settings`, `Privacy.PermissionDefaults`); in the privacy profile `Bluetooth` is `BluetoothAlways`:
 
-`AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
+`AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `MediaLibrary`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
 
 Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description in an app, so they never show up in `declared_privacy`: macOS asks for them when the app calls a guarded API. They are read from the code instead, in `detected_privacy`.
 

@@ -70,7 +70,7 @@
             "at": { "$ref": "#/$defs/time", "description": "When it was read (UTC)." },
             "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the downloaded file that was read; null when unknown." },
             "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." },
-            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's install-location." }
+            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's install-location. 4 and later also read app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles post notifications (notification_senders)." }
           }
         },
         "code": {
@@ -106,7 +106,7 @@
           "type": "array",
           "maxItems": 100,
           "description": "The privacy permissions the app declares through usage descriptions in its Info.plist, by the service name of the privacy profile (com.apple.TCC.configuration-profile-policy). It is what the app may ask for, not what it should get. Full Disk Access, Accessibility, Screen Recording, Input Monitoring and App Management have no usage description, so they never show up here: see detected_privacy.",
-          "items": { "enum": ["AddressBook", "AppleEvents", "Bluetooth", "Calendar", "Camera", "LocalNetwork", "Location", "Microphone", "Photos", "Reminders", "SpeechRecognition", "SystemPolicyDesktopFolder", "SystemPolicyDocumentsFolder", "SystemPolicyDownloadsFolder", "SystemPolicyNetworkVolumes", "SystemPolicyRemovableVolumes"] }
+          "items": { "enum": ["AddressBook", "AppleEvents", "Bluetooth", "Calendar", "Camera", "LocalNetwork", "Location", "MediaLibrary", "Microphone", "Photos", "Reminders", "SpeechRecognition", "SystemPolicyDesktopFolder", "SystemPolicyDocumentsFolder", "SystemPolicyDownloadsFolder", "SystemPolicyNetworkVolumes", "SystemPolicyRemovableVolumes"] }
         },
         "detected_privacy": {
           "type": "array",
@@ -134,7 +134,26 @@
             "properties": {
               "bundle_id": { "$ref": "#/$defs/identifier" },
               "team_id": { "$ref": "#/$defs/teamId" },
-              "types": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "enum": ["network", "endpoint_security", "driver", "other"] }, "description": "What kind of extension it is." }
+              "types": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "enum": ["network", "endpoint_security", "driver", "other"] }, "description": "What kind of extension it is." },
+              "designated_requirement": { "$ref": "#/$defs/requirement", "description": "DETECTOR 4 and later, when it has an accepted shape: the extension's own designated requirement, which a content filter or VPN payload matches the provider by." },
+              "network_providers": { "type": "array", "maxItems": 100, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" }, "description": "DETECTOR 4 and later: the network extension providers it has, from NEProviderClasses without the com.apple.networkextension. prefix, such as packet-tunnel, app-proxy, filter-data, filter-packet or dns-proxy." }
+            }
+          }
+        },
+        "app_extensions": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "App extensions (.appex in Contents/PlugIns or Contents/Extensions of the app and its helper apps): what NSExtension, File Provider and single sign-on payloads name. Absent in facts read before DETECTOR 4.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bundle_id", "team_id", "extension_point", "path"],
+            "properties": {
+              "bundle_id": { "$ref": "#/$defs/identifier" },
+              "team_id": { "$ref": "#/$defs/teamId" },
+              "extension_point": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", "description": "NSExtensionPointIdentifier, such as com.apple.FinderSync or com.apple.fileprovider-nonui, or ExtensionKit's EXExtensionPointIdentifier." },
+              "path": { "$ref": "#/$defs/path", "description": "Relative to the app bundle, or for a pkg recipe an absolute path where the package puts it." },
+              "designated_requirement": { "$ref": "#/$defs/requirement", "description": "The extension's own designated requirement, when it has an accepted shape." }
             }
           }
         },
@@ -172,6 +191,7 @@
           }
         },
         "notifications": { "type": "boolean", "description": "Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true." },
+        "notification_senders": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/identifier" }, "description": "The bundle IDs, of the app and of helper apps inside it, whose code can post notifications: a notifications profile is per bundle ID. notifications is true exactly when this list is not empty. Absent in facts read before DETECTOR 4." },
         "advice": {
           "type": "array",
           "maxItems": 100,
