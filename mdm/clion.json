@@ -2,10 +2,11 @@
   "id": "clion",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.0.3",
-    "at": "2026-12-09T09:31:27Z",
-    "source_sha256": "676c5cd7c9a8adf51023926ed5185f87fd96fa1bb4e21c2fca83df41b971a3d5",
-    "method": "install"
+    "version": "2026.3.2",
+    "at": "2026-12-18T15:30:42Z",
+    "source_sha256": "f73f7e8c72318acf4f5cc9f81de3d94a2375515dcc0c9bb7dd84886d52d993ae",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.CLion",
@@ -27,9 +28,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
   "advice": []
 }
