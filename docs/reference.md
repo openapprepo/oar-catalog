@@ -260,7 +260,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `analysed.at` | time | When that was |
 | `analysed.source_sha256` | SHA-256 or null | The downloaded file that was read |
 | `analysed.method` | `static` or `install` | `static`: read from the download without installing. `install`: also installed on a throwaway Mac, so the launchd jobs the install added are included |
-| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). Facts read with an older detection are read again, also without a new version |
+| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's `install-location`. Facts read with an older detection are read again, also without a new version |
 | `code.identifier` | bundle ID | The app's bundle ID, always the recipe's |
 | `code.team_id` | Team ID | Always the recipe's |
 | `code.designated_requirement` | text | The designated requirement, as `codesign -d -r-` prints it |
@@ -280,7 +280,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `background_items[].bundle_id` | bundle ID, optional | The item's bundle ID, when it has one |
 | `background_items[].program` | path, optional | The program the item runs, as its property list names it |
 | `background_items[].team_id` | Team ID, optional | Who signed that program, when it could be read |
-| `background_items[].found_in` | `app`, `package`, `install` or `recipe` | In the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's `uninstall.launchd` |
+| `background_items[].found_in` | `app`, `package`, `template`, `install` or `recipe` | In the app bundle or a helper app inside it, in the installer package (at its component's `install-location`), as a launchd property list the app carries elsewhere and writes itself when it runs, on the Mac after the install test, or only in the recipe's `uninstall.launchd`. A `recipe` label was not found anywhere else: the app may make it later on, or it is left from an older version. The site lists those apart and does not count them as running in the background |
 | `notifications` | true or false | Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true |
 | `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
 
