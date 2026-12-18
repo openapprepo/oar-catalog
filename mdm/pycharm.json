@@ -2,10 +2,11 @@
   "id": "pycharm",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.1",
-    "at": "2026-12-08T03:38:48Z",
-    "source_sha256": "529743d6577e3a5b687f16c1251c17c955796283c1240c60a01b6cbbb4a75925",
-    "method": "install"
+    "version": "2026.3.2",
+    "at": "2026-12-18T04:31:28Z",
+    "source_sha256": "8c024cd408c37b6d2921547165e92c734c961dc4938599383791e3b8d6497319",
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.jetbrains.pycharm",
@@ -26,6 +27,23 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
