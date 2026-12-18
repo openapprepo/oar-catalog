@@ -59,9 +59,8 @@ capabilities:
   - id: pppc.MediaLibrary
     file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
     key: Services.MediaLibrary
-    fact: null
+    fact: declared_privacy:MediaLibrary
     values: [Allow, Deny]
-    gap: "NSAppleMusicUsageDescription is not read from the Info.plist."
   - id: pppc.Microphone
     file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
     key: Services.Microphone
@@ -208,8 +207,7 @@ capabilities:
   - id: notifications.settings
     file: mdm/profiles/com.apple.notificationsettings.yaml
     key: NotificationSettings
-    fact: notifications
-    gap: "Only the app itself: helpers and agents that post notifications under their own bundle ID are not listed, and dylibs are not searched."
+    fact: notification_senders
   - id: firewall.applications
     file: mdm/profiles/com.apple.security.firewall.yaml
     key: Applications
@@ -219,32 +217,26 @@ capabilities:
     file: mdm/profiles/com.apple.webcontent-filter.yaml
     key: FilterDataProviderDesignatedRequirement
     fact: system_extensions
-    gap: "The designated requirement and the provider type of a network extension are not read."
   - id: web-content-filter.packet-provider
     file: mdm/profiles/com.apple.webcontent-filter.yaml
     key: FilterPacketProviderDesignatedRequirement
     fact: system_extensions
-    gap: "The designated requirement and the provider type of a network extension are not read."
   - id: vpn.provider
     file: mdm/profiles/com.apple.vpn.managed.yaml
     key: VPN.ProviderDesignatedRequirement
     fact: system_extensions
-    gap: "The designated requirement and the provider type of a network extension are not read."
   - id: app-extensions.allowed
     file: mdm/profiles/com.apple.NSExtension.yaml
     key: AllowedExtensions
-    fact: null
-    gap: "App extensions (.appex in Contents/PlugIns) are not read."
+    fact: app_extensions
   - id: app-extensions.denied
     file: mdm/profiles/com.apple.NSExtension.yaml
     key: DeniedExtensions
-    fact: null
-    gap: "App extensions (.appex in Contents/PlugIns) are not read."
+    fact: app_extensions
   - id: file-provider.known-folder-syncing
     file: mdm/profiles/com.apple.fileproviderd.yaml
     key: ManagementKnownFolderSyncingAllowList
-    fact: null
-    gap: "Whether the app has a File Provider extension (.appex) is not read."
+    fact: app_extensions:com.apple.fileprovider-nonui
   - id: associated-domains
     file: mdm/profiles/com.apple.associated-domains.yaml
     key: Configuration

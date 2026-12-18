@@ -29,7 +29,7 @@ const FILE_RE = /^(mdm\/profiles|declarative\/declarations\/configurations)\/[A-
 const KEY_RE = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/;
 const VERSION_RE = /^\d+(\.\d+){0,2}$/;
 /** The fields of mdm/<id>.json a capability can take its facts from (tools/mdm.ts ANALYSED_KEYS, less the bookkeeping). */
-export const FACT_FIELDS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications", "advice"] as const;
+export const FACT_FIELDS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "app_extensions", "kernel_extensions", "background_items", "notifications", "notification_senders", "advice"] as const;
 
 export interface MappingEntry {
   id: string;
