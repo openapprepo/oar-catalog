@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.3.1",
-    "at": "2026-12-09T12:03:12Z",
+    "at": "2026-12-18T12:14:09Z",
     "source_sha256": "14db2d1e825d7e68df5aaf0c8899b840bc694130fc5549ba6000f8ca0c329116",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.catonetworks.mac.CatoClient",
@@ -15,12 +16,25 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CatoClient: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.catonetworks.mac.CatoClient.CatoClientSysExtension",
       "team_id": "CKGSB8CH43",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.catonetworks.mac.CatoClient.CatoClientSysExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKGSB8CH43)",
+      "network_providers": [
+        "packet-tunnel"
       ]
     },
     {
@@ -28,6 +42,10 @@
       "team_id": "CKGSB8CH43",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.catonetworks.mac.CatoClient.CatoDNSRelaySysExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKGSB8CH43)",
+      "network_providers": [
+        "dns-proxy"
       ]
     },
     {
@@ -35,11 +53,19 @@
       "team_id": "CKGSB8CH43",
       "types": [
         "endpoint_security"
-      ]
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.catonetworks.mac.CatoClient.ProtectionSysExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKGSB8CH43)"
     }
   ],
   "kernel_extensions": [],
   "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.catonetworks.mac.UserAgent",
+      "program": "/Library/Application Support/CatoNetworks/CatoNetworksUserAgent.app/Contents/MacOS/CatoNetworksUserAgent",
+      "team_id": "CKGSB8CH43"
+    },
     {
       "kind": "daemon",
       "found_in": "install",
@@ -60,15 +86,14 @@
       "label": "com.catonetworks.mac.dem-app",
       "program": "/Library/Application Support/CatoNetworks/DemService.app/Contents/MacOS/DemService",
       "team_id": "CKGSB8CH43"
-    },
-    {
-      "kind": "agent",
-      "found_in": "install",
-      "label": "com.catonetworks.mac.UserAgent",
-      "program": "/Library/Application Support/CatoNetworks/CatoNetworksUserAgent.app/Contents/MacOS/CatoNetworksUserAgent",
-      "team_id": "CKGSB8CH43"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.catonetworks.mac.CatoClient",
+    "com.catonetworks.mac.CatoClient.UserAgent",
+    "com.catonetworks.mac.CatoClient.helper"
+  ],
+  "app_extensions": [],
   "advice": []
 }
