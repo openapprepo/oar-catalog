@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.1.4",
-    "at": "2026-12-17T04:38:53Z",
+    "at": "2026-12-18T23:47:04Z",
     "source_sha256": "91265013455cc699f94adc4d8f91167ca411a770ff88e1e0792c19b50c2b4af3",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.openwebui.desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.openwebui.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }
