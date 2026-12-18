@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "26.11.23117384962",
-    "at": "2026-12-09T08:00:23Z",
+    "at": "2026-12-18T08:33:24Z",
     "source_sha256": "dfa27ea2700e02ef8cc84fcc9c62386b7a6f70766dea6e7a85b72fc6f90245b0",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.linguee.DeepLCopyTranslator",
@@ -33,24 +34,58 @@
     "Microphone",
     "SystemPolicyDocumentsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Applications/DeepLNativeHost.app/Contents/MacOS/DeepLNativeHost: AXIsProcessTrusted",
+        "Contents/Applications/DeepLNativeHost.app/Contents/MacOS/DeepLNativeHost: Privacy_Accessibility",
+        "Contents/Library/LoginItems/DeepLLauncher.app/Contents/MacOS/DeepLLauncher: AXIsProcessTrusted",
+        "Contents/Library/LoginItems/DeepLLauncher.app/Contents/MacOS/DeepLLauncher: Privacy_Accessibility",
+        "Contents/Library/LoginItems/DeepLUninstall.app/Contents/MacOS/DeepLUninstall: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Applications/DeepLNativeHost.app/Contents/MacOS/DeepLNativeHost: CGEventPostToPid",
+        "Contents/Library/LoginItems/DeepLLauncher.app/Contents/MacOS/DeepLLauncher: CGEventPostToPid",
+        "Contents/Library/LoginItems/DeepLUninstall.app/Contents/MacOS/DeepLUninstall: CGEventPostToPid",
+        "Contents/MacOS/DeepL: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Applications/DeepLNativeHost.app/Contents/MacOS/DeepLNativeHost: Privacy_ScreenCapture",
+        "Contents/Library/LoginItems/DeepLLauncher.app/Contents/MacOS/DeepLLauncher: Privacy_ScreenCapture",
+        "Contents/Library/LoginItems/DeepLUninstall.app/Contents/MacOS/DeepLUninstall: Privacy_ScreenCapture",
+        "Contents/MacOS/DeepL: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/DeepL: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.linguee.DeepLLauncher",
       "bundle_id": "com.linguee.DeepLLauncher",
       "program": "Contents/Library/LoginItems/DeepLLauncher.app",
-      "team_id": "4N8BGCG336",
-      "found_in": "app"
+      "team_id": "4N8BGCG336"
     },
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.linguee.DeepLUninstall",
       "bundle_id": "com.linguee.DeepLUninstall",
       "program": "Contents/Library/LoginItems/DeepLUninstall.app",
-      "team_id": "4N8BGCG336",
-      "found_in": "app"
+      "team_id": "4N8BGCG336"
     }
   ],
   "notifications": true,

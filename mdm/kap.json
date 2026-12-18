@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.6.0",
-    "at": "2026-12-09T07:59:05Z",
+    "at": "2026-12-18T08:31:40Z",
     "source_sha256": "0f4b69d5fd4ec59da7b6e153722314c93dc263db2b81c0d0191e256360473ce3",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.wulkano.kap",
@@ -18,6 +19,16 @@
     "Bluetooth",
     "Camera",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/mac-screen-capture-permissions/index.js: Privacy_ScreenCapture"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
