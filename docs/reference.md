@@ -329,6 +329,15 @@ The facts in `mdm.json` say what an app may need. Whether a configuration profil
 | `capabilities[].gap` | What an administrator still has to know that the facts do not hold |
 | `payloads.<type>` | Per followed payload its schema file, its macOS support, every key that exists on macOS and those deprecated there, to compare with the next release |
 
+## A profile per app: `tools/profile.ts`
+
+`node tools/profile.ts <id> --version <n> --date <YYYY-MM-DD> --out <dir>` makes the configuration profile of one app from its facts (`mdm/<id>.json`) and `mdm-capabilities/capabilities.json`, for the release Apple's schemas are at: only the newest macOS is supported. Publishing the profiles, with the last 10 versions per app, is *(coming)*.
+
+- **What goes in.** Every capability whose fact the app has and that exists on that release, deprecated ones included (they still work, also on a Mac that is not supervised). Privacy: what the app declares, or what its code requests or uses, with the most a profile can give (`Allow`, or `AllowStandardUserToSetSystemService` for Screen Recording and Input Monitoring). A service the code only possibly uses is left out, and so are services a profile can only deny (`Camera`, `Microphone`) and `AppleEvents`, which needs the receiving app. System and kernel extensions by Team ID and bundle ID. Managed login items: a `TeamIdentifier` rule per Team ID that signed a background item, a `Label` rule for an item whose signer is unknown; labels only the recipe names are left out. Notifications, as banners, for each bundle in `notification_senders`.
+- **The app settings declaration.** The macOS 27 privacy defaults (`Camera`, `Microphone`, `Location`, `LocalNetwork`, `Bluetooth`, `Dictation`, `Accessibility`) are a declaration, not part of a `.mobileconfig`: it is written next to it as `<name>.app-settings.json`, for an MDM that sends declarations to supervised Macs.
+- **Names.** File `<App-Name>_Permissions_v<n>.mobileconfig`; `PayloadDisplayName` `<App Name> – Permissions v<n> (schema <Apple's version>, <date>)`; `PayloadIdentifier` `com.openapprepo.profile.<id>`, the same for every version so a new one replaces the old on the Mac, with `.privacy`, `.system-extensions`, `.kernel-extensions`, `.login-items` and `.notifications` per payload. Every `PayloadUUID` is derived from the identifier and the version, so the same input gives the same file byte for byte.
+- **`hash`.** SHA-256 of what the profile grants, without version, date or UUIDs: it changes exactly when the profile does, whether through the app's facts or through Apple's schemas.
+
 ## The other files
 
 | File | Schema id | What it is | Described in |
