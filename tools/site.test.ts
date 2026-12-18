@@ -135,3 +135,18 @@ test("the release date is the developer's signature, else the file's date on the
   assert.match(homePage(d), /<span class="mono">6\.5\.2<\/span><span title="Released: date of the file on the vendor&#39;s server"><time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
   assert.match(appPage(d.recipes[0], d), /released <time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
 });
+
+test("labels only the uninstall recipe names are listed apart and do not count as running in the background", () => {
+  const only = { ...mdm, background_items: [{ kind: "unknown", label: "com.example.x.old", found_in: "recipe" }] };
+  const d = data({ mdm: new Map([["x-app", only]]) });
+  assert.doesNotMatch(homePage(d), /data-f="[^"]*\bbg\b/);
+  const html = appPage(d.recipes[0], d);
+  assert.match(html, /Nothing found in the app, its package or after installing it\./);
+  assert.match(html, /<details class="named"><summary>1 more label the uninstall recipe removes<\/summary>/);
+  const both = { ...mdm, background_items: [...mdm.background_items!, { kind: "unknown", label: "com.example.x.late", found_in: "template" }, ...only.background_items] };
+  const d2 = data({ mdm: new Map([["x-app", both]]) });
+  const page = appPage(d2.recipes[0], d2);
+  assert.match(page, /<span class="bk">daemon<\/span><code>com\.example\.x\.daemon<\/code><span class="found">on a Mac after installing<\/span>/);
+  assert.match(page, /<span class="bk">launchd job<\/span><code>com\.example\.x\.late<\/code><span class="found">written by the app when it runs<\/span>/);
+  assert.match(homePage(d2), /data-f="sysext bg"/);
+});

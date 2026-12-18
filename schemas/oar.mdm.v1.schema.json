@@ -70,7 +70,7 @@
             "at": { "$ref": "#/$defs/time", "description": "When it was read (UTC)." },
             "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the downloaded file that was read; null when unknown." },
             "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." },
-            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy)." }
+            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's install-location." }
           }
         },
         "code": {
@@ -167,7 +167,7 @@
               "bundle_id": { "$ref": "#/$defs/identifier" },
               "program": { "$ref": "#/$defs/path", "description": "The program the item runs, as its property list names it." },
               "team_id": { "$ref": "#/$defs/teamId", "description": "The Team ID that signed that program, when it could be read." },
-              "found_in": { "enum": ["app", "package", "install", "recipe"], "description": "Where it was found: in the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's uninstall.launchd." }
+              "found_in": { "enum": ["app", "package", "template", "install", "recipe"], "description": "Where it was found: in the app bundle or a helper app inside it, in the installer package, as a launchd property list the app carries elsewhere and writes itself when it runs, on the Mac after the install test, or only in the recipe's uninstall.launchd (made later on or left from an older version; not shown as running)." }
             }
           }
         },

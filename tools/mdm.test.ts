@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, fileSignals, foldSignals, hasName, scanCode, standardRequirement, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, fileSignals, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -135,6 +135,58 @@ test("an install test adds launchd jobs and fills in what the recipe named", () 
   ]);
   assert.deepEqual(e.background_items!.map((b) => [b.label, b.found_in]), [["org.mozilla.updater", "install"], ["org.mozilla.agent", "install"]]);
   assert.equal(e.analysed!.method, "install");
+});
+
+test("an install test also replaces a launchd job the app writes itself", () => {
+  const e = checkMdmEntry(analysed(), firefox) as MdmEntry;
+  e.background_items!.push({ kind: "unknown", label: "org.mozilla.late", found_in: "template" });
+  addInstalled(e, [{ kind: "agent", label: "org.mozilla.late", found_in: "install" }]);
+  assert.deepEqual(e.background_items!.map((b) => [b.kind, b.found_in]), [["agent", "install"]]);
+});
+
+// --- Background items. Folders shaped like real apps: TeamViewer's package puts its uninstaller in
+// /Library/Application Support/TeamViewer, Setapp keeps launchd property lists in the Resources of a helper app.
+
+const put = (root: string, files: Record<string, string>) => {
+  for (const [f, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), body);
+  }
+};
+const job = (label: string) => `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Label</key><string>${label}</string><key>ProgramArguments</key><array><string>/x</string></array></dict></plist>`;
+
+test("each payload of a package stands for its component's install-location", () => {
+  const d = mkdtempSync(join(tmpdir(), "pkg-"));
+  put(d, {
+    "TeamViewer.pkg/PackageInfo": `<pkg-info format-version="2" identifier="com.teamviewer.app" install-location="/Applications">`,
+    "TeamViewer.pkg/Payload/TeamViewer.app/Contents/Info.plist": "x",
+    "Uninstaller.pkg/PackageInfo": `<pkg-info identifier="com.teamviewer.uninstaller" install-location="/Library/Application Support/TeamViewer/">`,
+    "Uninstaller.pkg/Payload/TeamViewerUninstaller.app/Contents/Info.plist": "x",
+    "Root.pkg/Payload/Library/LaunchDaemons/a.plist": "x",
+  });
+  assert.deepEqual(payloadRoots(d).map((p) => [relative(d, p.root), p.location]).sort(), [
+    ["Root.pkg/Payload", "/"],
+    ["TeamViewer.pkg/Payload", "/Applications"],
+    ["Uninstaller.pkg/Payload", "/Library/Application Support/TeamViewer"],
+  ]);
+  writeFileSync(join(d, "bad"), `<pkg-info install-location="../../etc">`);
+  assert.equal(installLocation(join(d, "bad")), "/");
+  assert.equal(installLocation(join(d, "missing")), "/");
+});
+
+test("helper apps inside a bundle and the launchd jobs it writes itself are found", () => {
+  const app = join(mkdtempSync(join(tmpdir(), "app-")), "Setapp.app");
+  const helper = "Contents/Library/LaunchServices/Setapp.app";
+  put(app, {
+    "Contents/Info.plist": "<plist><dict><key>Label</key><key>Program</key></dict></plist>",
+    [`${helper}/Contents/Info.plist`]: "x",
+    [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]: job("com.setapp.DesktopClient.SetappAgent"),
+    [`${helper}/Contents/Resources/Settings.plist`]: "<plist><dict><key>Theme</key></dict></plist>",
+    "Contents/Library/LaunchAgents/com.setapp.Own.plist": job("com.setapp.Own"),
+    "Contents/Resources/Updater.app/Contents/Info.plist": "x",
+  });
+  assert.deepEqual(nestedBundles(app).map((b) => relative(app, b)), [helper, "Contents/Resources/Updater.app"]);
+  assert.deepEqual(templatePlists(app).map((f) => relative(app, f)), [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]);
 });
 
 // --- Privacy read from the code. The strings are as they are in real apps (TeamViewer QuickSupport 15.84, 1Password
