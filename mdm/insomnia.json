@@ -1,0 +1,38 @@
+{
+  "id": "insomnia",
+  "status": "analysed",
+  "analysed": {
+    "version": "13.5.0",
+    "at": "2026-12-18T01:02:07Z",
+    "source_sha256": "bf10dc8e0bd59636938b9122fc957632f74e5a8843b6f511101c9083c3a73337",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.insomnia.app",
+    "team_id": "FX44YY62GV",
+    "designated_requirement": "identifier \"com.insomnia.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FX44YY62GV",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "advice": []
+}
