@@ -1,0 +1,1861 @@
+{
+  "schema": "oar.mdm-capabilities.v1",
+  "apple": {
+    "version": "27.3",
+    "commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c"
+  },
+  "capabilities": [
+    {
+      "id": "pppc.Accessibility",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Accessibility",
+      "macos": {
+        "introduced": "10.14",
+        "deprecated": "27.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "detected_privacy:Accessibility"
+    },
+    {
+      "id": "pppc.AddressBook",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.AddressBook",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:AddressBook"
+    },
+    {
+      "id": "pppc.AppleEvents",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.AppleEvents",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:AppleEvents",
+      "gap": "The receiving app and its code requirement (AEReceiverIdentifier, AEReceiverCodeRequirement) are not read from the app."
+    },
+    {
+      "id": "pppc.BluetoothAlways",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.BluetoothAlways",
+      "macos": {
+        "introduced": "11.0",
+        "deprecated": "27.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:Bluetooth"
+    },
+    {
+      "id": "pppc.Calendar",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Calendar",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:Calendar"
+    },
+    {
+      "id": "pppc.Camera",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Camera",
+      "macos": {
+        "introduced": "10.14",
+        "deprecated": "27.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Deny"
+      ],
+      "fact": "declared_privacy:Camera"
+    },
+    {
+      "id": "pppc.FileProviderPresence",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.FileProviderPresence",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": null,
+      "gap": "Not read from the app."
+    },
+    {
+      "id": "pppc.ListenEvent",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.ListenEvent",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Deny",
+        "AllowStandardUserToSetSystemService"
+      ],
+      "fact": "detected_privacy:ListenEvent"
+    },
+    {
+      "id": "pppc.MediaLibrary",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.MediaLibrary",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": null,
+      "gap": "NSAppleMusicUsageDescription is not read from the Info.plist."
+    },
+    {
+      "id": "pppc.Microphone",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Microphone",
+      "macos": {
+        "introduced": "10.14",
+        "deprecated": "27.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Deny"
+      ],
+      "fact": "declared_privacy:Microphone"
+    },
+    {
+      "id": "pppc.Photos",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Photos",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:Photos"
+    },
+    {
+      "id": "pppc.PostEvent",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.PostEvent",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "detected_privacy:PostEvent"
+    },
+    {
+      "id": "pppc.Reminders",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.Reminders",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:Reminders"
+    },
+    {
+      "id": "pppc.ScreenCapture",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.ScreenCapture",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Deny",
+        "AllowStandardUserToSetSystemService"
+      ],
+      "fact": "detected_privacy:ScreenCapture"
+    },
+    {
+      "id": "pppc.SpeechRecognition",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SpeechRecognition",
+      "macos": {
+        "introduced": "10.15",
+        "deprecated": "27.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SpeechRecognition"
+    },
+    {
+      "id": "pppc.SystemPolicyAllFiles",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyAllFiles",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "detected_privacy:SystemPolicyAllFiles"
+    },
+    {
+      "id": "pppc.SystemPolicyAppBundles",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyAppBundles",
+      "macos": {
+        "introduced": "13.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "detected_privacy:SystemPolicyAppBundles"
+    },
+    {
+      "id": "pppc.SystemPolicyAppData",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyAppData",
+      "macos": {
+        "introduced": "14.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": null,
+      "gap": "Not read from the app."
+    },
+    {
+      "id": "pppc.SystemPolicyDesktopFolder",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyDesktopFolder",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SystemPolicyDesktopFolder"
+    },
+    {
+      "id": "pppc.SystemPolicyDocumentsFolder",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyDocumentsFolder",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SystemPolicyDocumentsFolder"
+    },
+    {
+      "id": "pppc.SystemPolicyDownloadsFolder",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyDownloadsFolder",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SystemPolicyDownloadsFolder"
+    },
+    {
+      "id": "pppc.SystemPolicyNetworkVolumes",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyNetworkVolumes",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SystemPolicyNetworkVolumes"
+    },
+    {
+      "id": "pppc.SystemPolicyRemovableVolumes",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicyRemovableVolumes",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": "declared_privacy:SystemPolicyRemovableVolumes"
+    },
+    {
+      "id": "pppc.SystemPolicySysAdminFiles",
+      "kind": "profile",
+      "type": "com.apple.TCC.configuration-profile-policy",
+      "key": "Services.SystemPolicySysAdminFiles",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "Allow",
+        "Deny"
+      ],
+      "fact": null,
+      "gap": "Not read from the app."
+    },
+    {
+      "id": "app-settings.privacy.Accessibility",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Accessibility",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "detected_privacy:Accessibility"
+    },
+    {
+      "id": "app-settings.privacy.Bluetooth",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Bluetooth",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "declared_privacy:Bluetooth"
+    },
+    {
+      "id": "app-settings.privacy.Camera",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Camera",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "declared_privacy:Camera"
+    },
+    {
+      "id": "app-settings.privacy.Dictation",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Dictation",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "declared_privacy:SpeechRecognition"
+    },
+    {
+      "id": "app-settings.privacy.LocalNetwork",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.LocalNetwork",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "declared_privacy:LocalNetwork"
+    },
+    {
+      "id": "app-settings.privacy.Location",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Location",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "WhileUsing",
+        "Always"
+      ],
+      "fact": "declared_privacy:Location"
+    },
+    {
+      "id": "app-settings.privacy.Microphone",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Privacy.PermissionDefaults.ANY.Microphone",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "user"
+        ]
+      },
+      "values": [
+        "None",
+        "Allow"
+      ],
+      "fact": "declared_privacy:Microphone"
+    },
+    {
+      "id": "app-settings.allowed-binaries",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Allowed.AllowedBinaries",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "system"
+        ]
+      },
+      "fact": "code",
+      "gap": "Code the app starts that another Team ID signed is only known when it is in the bundle or the package (helpers)."
+    },
+    {
+      "id": "app-settings.denied-binaries",
+      "kind": "declaration",
+      "type": "com.apple.configuration.app.settings",
+      "key": "Allowed.DeniedBinaries",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "requires": {
+        "supervised": true,
+        "channels": [
+          "system"
+        ]
+      },
+      "fact": "code"
+    },
+    {
+      "id": "system-extensions.allowed",
+      "kind": "profile",
+      "type": "com.apple.system-extension-policy",
+      "key": "AllowedSystemExtensions",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions"
+    },
+    {
+      "id": "system-extensions.types",
+      "kind": "profile",
+      "type": "com.apple.system-extension-policy",
+      "key": "AllowedSystemExtensionTypes",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions"
+    },
+    {
+      "id": "system-extensions.removable",
+      "kind": "profile",
+      "type": "com.apple.system-extension-policy",
+      "key": "RemovableSystemExtensions",
+      "macos": {
+        "introduced": "12.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions"
+    },
+    {
+      "id": "system-extensions.non-removable",
+      "kind": "profile",
+      "type": "com.apple.system-extension-policy",
+      "key": "NonRemovableSystemExtensions",
+      "macos": {
+        "introduced": "15.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions"
+    },
+    {
+      "id": "system-extensions.non-removable-from-ui",
+      "kind": "profile",
+      "type": "com.apple.system-extension-policy",
+      "key": "NonRemovableFromUISystemExtensions",
+      "macos": {
+        "introduced": "15.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions"
+    },
+    {
+      "id": "kernel-extensions.allowed",
+      "kind": "profile",
+      "type": "com.apple.syspolicy.kernel-extension-policy",
+      "key": "AllowedKernelExtensions",
+      "macos": {
+        "introduced": "10.13.2"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "kernel_extensions"
+    },
+    {
+      "id": "login-items.rules",
+      "kind": "profile",
+      "type": "com.apple.servicemanagement",
+      "key": "Rules.Rule.RuleType",
+      "macos": {
+        "introduced": "13.0"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "values": [
+        "BundleIdentifier",
+        "BundleIdentifierPrefix",
+        "Label",
+        "LabelPrefix",
+        "TeamIdentifier"
+      ],
+      "fact": "background_items",
+      "gap": "Items an app only makes the first time it runs are not seen by the install test."
+    },
+    {
+      "id": "notifications.settings",
+      "kind": "profile",
+      "type": "com.apple.notificationsettings",
+      "key": "NotificationSettings",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": "notifications",
+      "gap": "Only the app itself: helpers and agents that post notifications under their own bundle ID are not listed, and dylibs are not searched."
+    },
+    {
+      "id": "firewall.applications",
+      "kind": "profile",
+      "type": "com.apple.security.firewall",
+      "key": "Applications",
+      "macos": {
+        "introduced": "10.12"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "code",
+      "gap": "Whether the app accepts incoming connections is not read."
+    },
+    {
+      "id": "web-content-filter.data-provider",
+      "kind": "profile",
+      "type": "com.apple.webcontent-filter",
+      "key": "FilterDataProviderDesignatedRequirement",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions",
+      "gap": "The designated requirement and the provider type of a network extension are not read."
+    },
+    {
+      "id": "web-content-filter.packet-provider",
+      "kind": "profile",
+      "type": "com.apple.webcontent-filter",
+      "key": "FilterPacketProviderDesignatedRequirement",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": "system_extensions",
+      "gap": "The designated requirement and the provider type of a network extension are not read."
+    },
+    {
+      "id": "vpn.provider",
+      "kind": "profile",
+      "type": "com.apple.vpn.managed",
+      "key": "VPN.ProviderDesignatedRequirement",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": "system_extensions",
+      "gap": "The designated requirement and the provider type of a network extension are not read."
+    },
+    {
+      "id": "app-extensions.allowed",
+      "kind": "profile",
+      "type": "com.apple.NSExtension",
+      "key": "AllowedExtensions",
+      "macos": {
+        "introduced": "10.13"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": null,
+      "gap": "App extensions (.appex in Contents/PlugIns) are not read."
+    },
+    {
+      "id": "app-extensions.denied",
+      "kind": "profile",
+      "type": "com.apple.NSExtension",
+      "key": "DeniedExtensions",
+      "macos": {
+        "introduced": "10.13"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": null,
+      "gap": "App extensions (.appex in Contents/PlugIns) are not read."
+    },
+    {
+      "id": "file-provider.known-folder-syncing",
+      "kind": "profile",
+      "type": "com.apple.fileproviderd",
+      "key": "ManagementKnownFolderSyncingAllowList",
+      "macos": {
+        "introduced": "15.2"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device"
+        ]
+      },
+      "fact": null,
+      "gap": "Whether the app has a File Provider extension (.appex) is not read."
+    },
+    {
+      "id": "associated-domains",
+      "kind": "profile",
+      "type": "com.apple.associated-domains",
+      "key": "Configuration",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": true,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": "code",
+      "gap": "The domains, from the com.apple.developer.associated-domains entitlement, are not read."
+    },
+    {
+      "id": "login-window.open-at-login",
+      "kind": "profile",
+      "type": "com.apple.loginitems.managed",
+      "key": "AutoLaunchedApplicationDictionary-managed",
+      "macos": {
+        "introduced": "10.13"
+      },
+      "requires": {
+        "supervised": false,
+        "user_approved_mdm": false,
+        "channels": [
+          "device",
+          "user"
+        ]
+      },
+      "fact": "code"
+    }
+  ],
+  "payloads": {
+    "com.apple.NSExtension": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.NSExtension.yaml",
+      "macos": {
+        "introduced": "10.13"
+      },
+      "keys": [
+        "AllowedExtensions",
+        "AllowedExtensions.AllowedExtensionsItem",
+        "DeniedExtensionPoints",
+        "DeniedExtensionPoints.DeniedExtensionPointsItem",
+        "DeniedExtensions",
+        "DeniedExtensions.DeniedExtensionsItem"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.TCC.configuration-profile-policy": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml",
+      "macos": {
+        "introduced": "10.14"
+      },
+      "keys": [
+        "Services",
+        "Services.Accessibility",
+        "Services.Accessibility.IdentityDict",
+        "Services.Accessibility.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Accessibility.IdentityDict.AEReceiverIdentifier",
+        "Services.Accessibility.IdentityDict.AEReceiverIdentifierType",
+        "Services.Accessibility.IdentityDict.Allowed",
+        "Services.Accessibility.IdentityDict.Authorization",
+        "Services.Accessibility.IdentityDict.CodeRequirement",
+        "Services.Accessibility.IdentityDict.Comment",
+        "Services.Accessibility.IdentityDict.Identifier",
+        "Services.Accessibility.IdentityDict.IdentifierType",
+        "Services.Accessibility.IdentityDict.StaticCode",
+        "Services.AddressBook",
+        "Services.AddressBook.IdentityDict",
+        "Services.AddressBook.IdentityDict.AEReceiverCodeRequirement",
+        "Services.AddressBook.IdentityDict.AEReceiverIdentifier",
+        "Services.AddressBook.IdentityDict.AEReceiverIdentifierType",
+        "Services.AddressBook.IdentityDict.Allowed",
+        "Services.AddressBook.IdentityDict.Authorization",
+        "Services.AddressBook.IdentityDict.CodeRequirement",
+        "Services.AddressBook.IdentityDict.Comment",
+        "Services.AddressBook.IdentityDict.Identifier",
+        "Services.AddressBook.IdentityDict.IdentifierType",
+        "Services.AddressBook.IdentityDict.StaticCode",
+        "Services.AppleEvents",
+        "Services.AppleEvents.IdentityDict",
+        "Services.AppleEvents.IdentityDict.AEReceiverCodeRequirement",
+        "Services.AppleEvents.IdentityDict.AEReceiverIdentifier",
+        "Services.AppleEvents.IdentityDict.AEReceiverIdentifierType",
+        "Services.AppleEvents.IdentityDict.Allowed",
+        "Services.AppleEvents.IdentityDict.Authorization",
+        "Services.AppleEvents.IdentityDict.CodeRequirement",
+        "Services.AppleEvents.IdentityDict.Comment",
+        "Services.AppleEvents.IdentityDict.Identifier",
+        "Services.AppleEvents.IdentityDict.IdentifierType",
+        "Services.AppleEvents.IdentityDict.StaticCode",
+        "Services.BluetoothAlways",
+        "Services.BluetoothAlways.IdentityDict",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverCodeRequirement",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverIdentifier",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverIdentifierType",
+        "Services.BluetoothAlways.IdentityDict.Allowed",
+        "Services.BluetoothAlways.IdentityDict.Authorization",
+        "Services.BluetoothAlways.IdentityDict.CodeRequirement",
+        "Services.BluetoothAlways.IdentityDict.Comment",
+        "Services.BluetoothAlways.IdentityDict.Identifier",
+        "Services.BluetoothAlways.IdentityDict.IdentifierType",
+        "Services.BluetoothAlways.IdentityDict.StaticCode",
+        "Services.Calendar",
+        "Services.Calendar.IdentityDict",
+        "Services.Calendar.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Calendar.IdentityDict.AEReceiverIdentifier",
+        "Services.Calendar.IdentityDict.AEReceiverIdentifierType",
+        "Services.Calendar.IdentityDict.Allowed",
+        "Services.Calendar.IdentityDict.Authorization",
+        "Services.Calendar.IdentityDict.CodeRequirement",
+        "Services.Calendar.IdentityDict.Comment",
+        "Services.Calendar.IdentityDict.Identifier",
+        "Services.Calendar.IdentityDict.IdentifierType",
+        "Services.Calendar.IdentityDict.StaticCode",
+        "Services.Camera",
+        "Services.Camera.IdentityDict",
+        "Services.Camera.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Camera.IdentityDict.AEReceiverIdentifier",
+        "Services.Camera.IdentityDict.AEReceiverIdentifierType",
+        "Services.Camera.IdentityDict.Allowed",
+        "Services.Camera.IdentityDict.Authorization",
+        "Services.Camera.IdentityDict.CodeRequirement",
+        "Services.Camera.IdentityDict.Comment",
+        "Services.Camera.IdentityDict.Identifier",
+        "Services.Camera.IdentityDict.IdentifierType",
+        "Services.Camera.IdentityDict.StaticCode",
+        "Services.FileProviderPresence",
+        "Services.FileProviderPresence.IdentityDict",
+        "Services.FileProviderPresence.IdentityDict.AEReceiverCodeRequirement",
+        "Services.FileProviderPresence.IdentityDict.AEReceiverIdentifier",
+        "Services.FileProviderPresence.IdentityDict.AEReceiverIdentifierType",
+        "Services.FileProviderPresence.IdentityDict.Allowed",
+        "Services.FileProviderPresence.IdentityDict.Authorization",
+        "Services.FileProviderPresence.IdentityDict.CodeRequirement",
+        "Services.FileProviderPresence.IdentityDict.Comment",
+        "Services.FileProviderPresence.IdentityDict.Identifier",
+        "Services.FileProviderPresence.IdentityDict.IdentifierType",
+        "Services.FileProviderPresence.IdentityDict.StaticCode",
+        "Services.ListenEvent",
+        "Services.ListenEvent.IdentityDict",
+        "Services.ListenEvent.IdentityDict.AEReceiverCodeRequirement",
+        "Services.ListenEvent.IdentityDict.AEReceiverIdentifier",
+        "Services.ListenEvent.IdentityDict.AEReceiverIdentifierType",
+        "Services.ListenEvent.IdentityDict.Allowed",
+        "Services.ListenEvent.IdentityDict.Authorization",
+        "Services.ListenEvent.IdentityDict.CodeRequirement",
+        "Services.ListenEvent.IdentityDict.Comment",
+        "Services.ListenEvent.IdentityDict.Identifier",
+        "Services.ListenEvent.IdentityDict.IdentifierType",
+        "Services.ListenEvent.IdentityDict.StaticCode",
+        "Services.MediaLibrary",
+        "Services.MediaLibrary.IdentityDict",
+        "Services.MediaLibrary.IdentityDict.AEReceiverCodeRequirement",
+        "Services.MediaLibrary.IdentityDict.AEReceiverIdentifier",
+        "Services.MediaLibrary.IdentityDict.AEReceiverIdentifierType",
+        "Services.MediaLibrary.IdentityDict.Allowed",
+        "Services.MediaLibrary.IdentityDict.Authorization",
+        "Services.MediaLibrary.IdentityDict.CodeRequirement",
+        "Services.MediaLibrary.IdentityDict.Comment",
+        "Services.MediaLibrary.IdentityDict.Identifier",
+        "Services.MediaLibrary.IdentityDict.IdentifierType",
+        "Services.MediaLibrary.IdentityDict.StaticCode",
+        "Services.Microphone",
+        "Services.Microphone.IdentityDict",
+        "Services.Microphone.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Microphone.IdentityDict.AEReceiverIdentifier",
+        "Services.Microphone.IdentityDict.AEReceiverIdentifierType",
+        "Services.Microphone.IdentityDict.Allowed",
+        "Services.Microphone.IdentityDict.Authorization",
+        "Services.Microphone.IdentityDict.CodeRequirement",
+        "Services.Microphone.IdentityDict.Comment",
+        "Services.Microphone.IdentityDict.Identifier",
+        "Services.Microphone.IdentityDict.IdentifierType",
+        "Services.Microphone.IdentityDict.StaticCode",
+        "Services.Photos",
+        "Services.Photos.IdentityDict",
+        "Services.Photos.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Photos.IdentityDict.AEReceiverIdentifier",
+        "Services.Photos.IdentityDict.AEReceiverIdentifierType",
+        "Services.Photos.IdentityDict.Allowed",
+        "Services.Photos.IdentityDict.Authorization",
+        "Services.Photos.IdentityDict.CodeRequirement",
+        "Services.Photos.IdentityDict.Comment",
+        "Services.Photos.IdentityDict.Identifier",
+        "Services.Photos.IdentityDict.IdentifierType",
+        "Services.Photos.IdentityDict.StaticCode",
+        "Services.PostEvent",
+        "Services.PostEvent.IdentityDict",
+        "Services.PostEvent.IdentityDict.AEReceiverCodeRequirement",
+        "Services.PostEvent.IdentityDict.AEReceiverIdentifier",
+        "Services.PostEvent.IdentityDict.AEReceiverIdentifierType",
+        "Services.PostEvent.IdentityDict.Allowed",
+        "Services.PostEvent.IdentityDict.Authorization",
+        "Services.PostEvent.IdentityDict.CodeRequirement",
+        "Services.PostEvent.IdentityDict.Comment",
+        "Services.PostEvent.IdentityDict.Identifier",
+        "Services.PostEvent.IdentityDict.IdentifierType",
+        "Services.PostEvent.IdentityDict.StaticCode",
+        "Services.Reminders",
+        "Services.Reminders.IdentityDict",
+        "Services.Reminders.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Reminders.IdentityDict.AEReceiverIdentifier",
+        "Services.Reminders.IdentityDict.AEReceiverIdentifierType",
+        "Services.Reminders.IdentityDict.Allowed",
+        "Services.Reminders.IdentityDict.Authorization",
+        "Services.Reminders.IdentityDict.CodeRequirement",
+        "Services.Reminders.IdentityDict.Comment",
+        "Services.Reminders.IdentityDict.Identifier",
+        "Services.Reminders.IdentityDict.IdentifierType",
+        "Services.Reminders.IdentityDict.StaticCode",
+        "Services.ScreenCapture",
+        "Services.ScreenCapture.IdentityDict",
+        "Services.ScreenCapture.IdentityDict.AEReceiverCodeRequirement",
+        "Services.ScreenCapture.IdentityDict.AEReceiverIdentifier",
+        "Services.ScreenCapture.IdentityDict.AEReceiverIdentifierType",
+        "Services.ScreenCapture.IdentityDict.Allowed",
+        "Services.ScreenCapture.IdentityDict.Authorization",
+        "Services.ScreenCapture.IdentityDict.CodeRequirement",
+        "Services.ScreenCapture.IdentityDict.Comment",
+        "Services.ScreenCapture.IdentityDict.Identifier",
+        "Services.ScreenCapture.IdentityDict.IdentifierType",
+        "Services.ScreenCapture.IdentityDict.StaticCode",
+        "Services.SpeechRecognition",
+        "Services.SpeechRecognition.IdentityDict",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverIdentifier",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverIdentifierType",
+        "Services.SpeechRecognition.IdentityDict.Allowed",
+        "Services.SpeechRecognition.IdentityDict.Authorization",
+        "Services.SpeechRecognition.IdentityDict.CodeRequirement",
+        "Services.SpeechRecognition.IdentityDict.Comment",
+        "Services.SpeechRecognition.IdentityDict.Identifier",
+        "Services.SpeechRecognition.IdentityDict.IdentifierType",
+        "Services.SpeechRecognition.IdentityDict.StaticCode",
+        "Services.SystemPolicyAllFiles",
+        "Services.SystemPolicyAllFiles.IdentityDict",
+        "Services.SystemPolicyAllFiles.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyAllFiles.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyAllFiles.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyAllFiles.IdentityDict.Allowed",
+        "Services.SystemPolicyAllFiles.IdentityDict.Authorization",
+        "Services.SystemPolicyAllFiles.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyAllFiles.IdentityDict.Comment",
+        "Services.SystemPolicyAllFiles.IdentityDict.Identifier",
+        "Services.SystemPolicyAllFiles.IdentityDict.IdentifierType",
+        "Services.SystemPolicyAllFiles.IdentityDict.StaticCode",
+        "Services.SystemPolicyAppBundles",
+        "Services.SystemPolicyAppBundles.IdentityDict",
+        "Services.SystemPolicyAppBundles.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyAppBundles.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyAppBundles.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyAppBundles.IdentityDict.Allowed",
+        "Services.SystemPolicyAppBundles.IdentityDict.Authorization",
+        "Services.SystemPolicyAppBundles.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyAppBundles.IdentityDict.Comment",
+        "Services.SystemPolicyAppBundles.IdentityDict.Identifier",
+        "Services.SystemPolicyAppBundles.IdentityDict.IdentifierType",
+        "Services.SystemPolicyAppBundles.IdentityDict.StaticCode",
+        "Services.SystemPolicyAppData",
+        "Services.SystemPolicyAppData.IdentityDict",
+        "Services.SystemPolicyAppData.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyAppData.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyAppData.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyAppData.IdentityDict.Allowed",
+        "Services.SystemPolicyAppData.IdentityDict.Authorization",
+        "Services.SystemPolicyAppData.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyAppData.IdentityDict.Comment",
+        "Services.SystemPolicyAppData.IdentityDict.Identifier",
+        "Services.SystemPolicyAppData.IdentityDict.IdentifierType",
+        "Services.SystemPolicyAppData.IdentityDict.StaticCode",
+        "Services.SystemPolicyDesktopFolder",
+        "Services.SystemPolicyDesktopFolder.IdentityDict",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.Allowed",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.Authorization",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.Comment",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.Identifier",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.IdentifierType",
+        "Services.SystemPolicyDesktopFolder.IdentityDict.StaticCode",
+        "Services.SystemPolicyDocumentsFolder",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.Allowed",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.Authorization",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.Comment",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.Identifier",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.IdentifierType",
+        "Services.SystemPolicyDocumentsFolder.IdentityDict.StaticCode",
+        "Services.SystemPolicyDownloadsFolder",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.Allowed",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.Authorization",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.Comment",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.Identifier",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.IdentifierType",
+        "Services.SystemPolicyDownloadsFolder.IdentityDict.StaticCode",
+        "Services.SystemPolicyNetworkVolumes",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.Allowed",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.Authorization",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.Comment",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.Identifier",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.IdentifierType",
+        "Services.SystemPolicyNetworkVolumes.IdentityDict.StaticCode",
+        "Services.SystemPolicyRemovableVolumes",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.Allowed",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.Authorization",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.CodeRequirement",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.Comment",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.Identifier",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.IdentifierType",
+        "Services.SystemPolicyRemovableVolumes.IdentityDict.StaticCode",
+        "Services.SystemPolicySysAdminFiles",
+        "Services.SystemPolicySysAdminFiles.IdentityDict",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.AEReceiverIdentifier",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.AEReceiverIdentifierType",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.Allowed",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.Authorization",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.CodeRequirement",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.Comment",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.Identifier",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.IdentifierType",
+        "Services.SystemPolicySysAdminFiles.IdentityDict.StaticCode"
+      ],
+      "deprecated_keys": [
+        "Services.Accessibility",
+        "Services.Accessibility.IdentityDict",
+        "Services.Accessibility.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Accessibility.IdentityDict.AEReceiverIdentifier",
+        "Services.Accessibility.IdentityDict.AEReceiverIdentifierType",
+        "Services.Accessibility.IdentityDict.Allowed",
+        "Services.Accessibility.IdentityDict.Authorization",
+        "Services.Accessibility.IdentityDict.CodeRequirement",
+        "Services.Accessibility.IdentityDict.Comment",
+        "Services.Accessibility.IdentityDict.Identifier",
+        "Services.Accessibility.IdentityDict.IdentifierType",
+        "Services.Accessibility.IdentityDict.StaticCode",
+        "Services.BluetoothAlways",
+        "Services.BluetoothAlways.IdentityDict",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverCodeRequirement",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverIdentifier",
+        "Services.BluetoothAlways.IdentityDict.AEReceiverIdentifierType",
+        "Services.BluetoothAlways.IdentityDict.Allowed",
+        "Services.BluetoothAlways.IdentityDict.Authorization",
+        "Services.BluetoothAlways.IdentityDict.CodeRequirement",
+        "Services.BluetoothAlways.IdentityDict.Comment",
+        "Services.BluetoothAlways.IdentityDict.Identifier",
+        "Services.BluetoothAlways.IdentityDict.IdentifierType",
+        "Services.BluetoothAlways.IdentityDict.StaticCode",
+        "Services.Camera",
+        "Services.Camera.IdentityDict",
+        "Services.Camera.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Camera.IdentityDict.AEReceiverIdentifier",
+        "Services.Camera.IdentityDict.AEReceiverIdentifierType",
+        "Services.Camera.IdentityDict.Allowed",
+        "Services.Camera.IdentityDict.Authorization",
+        "Services.Camera.IdentityDict.CodeRequirement",
+        "Services.Camera.IdentityDict.Comment",
+        "Services.Camera.IdentityDict.Identifier",
+        "Services.Camera.IdentityDict.IdentifierType",
+        "Services.Camera.IdentityDict.StaticCode",
+        "Services.Microphone",
+        "Services.Microphone.IdentityDict",
+        "Services.Microphone.IdentityDict.AEReceiverCodeRequirement",
+        "Services.Microphone.IdentityDict.AEReceiverIdentifier",
+        "Services.Microphone.IdentityDict.AEReceiverIdentifierType",
+        "Services.Microphone.IdentityDict.Allowed",
+        "Services.Microphone.IdentityDict.Authorization",
+        "Services.Microphone.IdentityDict.CodeRequirement",
+        "Services.Microphone.IdentityDict.Comment",
+        "Services.Microphone.IdentityDict.Identifier",
+        "Services.Microphone.IdentityDict.IdentifierType",
+        "Services.Microphone.IdentityDict.StaticCode",
+        "Services.SpeechRecognition",
+        "Services.SpeechRecognition.IdentityDict",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverCodeRequirement",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverIdentifier",
+        "Services.SpeechRecognition.IdentityDict.AEReceiverIdentifierType",
+        "Services.SpeechRecognition.IdentityDict.Allowed",
+        "Services.SpeechRecognition.IdentityDict.Authorization",
+        "Services.SpeechRecognition.IdentityDict.CodeRequirement",
+        "Services.SpeechRecognition.IdentityDict.Comment",
+        "Services.SpeechRecognition.IdentityDict.Identifier",
+        "Services.SpeechRecognition.IdentityDict.IdentifierType",
+        "Services.SpeechRecognition.IdentityDict.StaticCode"
+      ]
+    },
+    "com.apple.associated-domains": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.associated-domains.yaml",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "keys": [
+        "Configuration",
+        "Configuration.ConfigurationItem",
+        "Configuration.ConfigurationItem.ApplicationIdentifier",
+        "Configuration.ConfigurationItem.AssociatedDomains",
+        "Configuration.ConfigurationItem.AssociatedDomains.AssociatedDomain",
+        "Configuration.ConfigurationItem.EnableDirectDownloads"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.configuration.app.settings": {
+      "kind": "declaration",
+      "file": "declarative/declarations/configurations/app.settings.yaml",
+      "macos": {
+        "introduced": "27.0"
+      },
+      "keys": [
+        "Allowed",
+        "Allowed.AllowedBinaries",
+        "Allowed.AllowedBinaries.BinaryIdentifier",
+        "Allowed.AllowedBinaries.BinaryIdentifier.CDHash",
+        "Allowed.AllowedBinaries.BinaryIdentifier.PathPrefix",
+        "Allowed.AllowedBinaries.BinaryIdentifier.SigningID",
+        "Allowed.AllowedBinaries.BinaryIdentifier.SigningState",
+        "Allowed.AllowedBinaries.BinaryIdentifier.TeamID",
+        "Allowed.AlwaysAllowManagedApps",
+        "Allowed.DeniedBinaries",
+        "Allowed.DeniedBinaries.BinaryIdentifier",
+        "Allowed.DeniedBinaries.BinaryIdentifier.CDHash",
+        "Allowed.DeniedBinaries.BinaryIdentifier.PathPrefix",
+        "Allowed.DeniedBinaries.BinaryIdentifier.SigningID",
+        "Allowed.DeniedBinaries.BinaryIdentifier.SigningState",
+        "Allowed.DeniedBinaries.BinaryIdentifier.TeamID",
+        "Privacy",
+        "Privacy.PermissionDefaults",
+        "Privacy.PermissionDefaults.ANY",
+        "Privacy.PermissionDefaults.ANY.Accessibility",
+        "Privacy.PermissionDefaults.ANY.Bluetooth",
+        "Privacy.PermissionDefaults.ANY.Camera",
+        "Privacy.PermissionDefaults.ANY.Dictation",
+        "Privacy.PermissionDefaults.ANY.LocalNetwork",
+        "Privacy.PermissionDefaults.ANY.Location",
+        "Privacy.PermissionDefaults.ANY.Microphone",
+        "Privacy.PermissionDefaults.ANY.OrganizationJustification"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.fileproviderd": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.fileproviderd.yaml",
+      "macos": {
+        "introduced": "11.0"
+      },
+      "keys": [
+        "AllowManagedFileProvidersToRequestAttribution",
+        "ManagementAllowsExternalVolumeSyncing",
+        "ManagementAllowsKnownFolderSyncing",
+        "ManagementAllowsRemoteSyncing",
+        "ManagementDomainAutoEnablementList",
+        "ManagementDomainAutoEnablementList.AllowListItem",
+        "ManagementExternalVolumeSyncingAllowList",
+        "ManagementExternalVolumeSyncingAllowList.AllowListItem",
+        "ManagementKnownFolderSyncingAllowList",
+        "ManagementKnownFolderSyncingAllowList.AllowListItem",
+        "ManagementRemoteSyncingAllowList",
+        "ManagementRemoteSyncingAllowList.AllowListItem"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.loginitems.managed": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.loginitems.managed.yaml",
+      "macos": {
+        "introduced": "10.13"
+      },
+      "keys": [
+        "AutoLaunchedApplicationDictionary-managed",
+        "AutoLaunchedApplicationDictionary-managed.LoginItem",
+        "AutoLaunchedApplicationDictionary-managed.LoginItem.Hide",
+        "AutoLaunchedApplicationDictionary-managed.LoginItem.Path"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.notificationsettings": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.notificationsettings.yaml",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "keys": [
+        "NotificationSettings",
+        "NotificationSettings.NotificationSettingsItem",
+        "NotificationSettings.NotificationSettingsItem.AlertType",
+        "NotificationSettings.NotificationSettingsItem.BadgesEnabled",
+        "NotificationSettings.NotificationSettingsItem.BundleIdentifier",
+        "NotificationSettings.NotificationSettingsItem.CriticalAlertEnabled",
+        "NotificationSettings.NotificationSettingsItem.NotificationsEnabled",
+        "NotificationSettings.NotificationSettingsItem.ShowInLockScreen",
+        "NotificationSettings.NotificationSettingsItem.ShowInNotificationCenter",
+        "NotificationSettings.NotificationSettingsItem.SoundsEnabled"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.security.firewall": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.security.firewall.yaml",
+      "macos": {
+        "introduced": "10.12"
+      },
+      "keys": [
+        "AllowSigned",
+        "AllowSignedApp",
+        "Applications",
+        "Applications.ApplicationsItem",
+        "Applications.ApplicationsItem.Allowed",
+        "Applications.ApplicationsItem.BundleID",
+        "BlockAllIncoming",
+        "EnableFirewall",
+        "EnableStealthMode"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.servicemanagement": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.servicemanagement.yaml",
+      "macos": {
+        "introduced": "13.0"
+      },
+      "keys": [
+        "Rules",
+        "Rules.Rule",
+        "Rules.Rule.Comment",
+        "Rules.Rule.RuleType",
+        "Rules.Rule.RuleValue",
+        "Rules.Rule.TeamIdentifier"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.syspolicy.kernel-extension-policy": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.syspolicy.kernel-extension-policy.yaml",
+      "macos": {
+        "introduced": "10.13.2"
+      },
+      "keys": [
+        "AllowNonAdminUserApprovals",
+        "AllowUserOverrides",
+        "AllowedKernelExtensions",
+        "AllowedKernelExtensions.ANY",
+        "AllowedKernelExtensions.ANY.AllowedKernelExtensionsItems",
+        "AllowedTeamIdentifiers",
+        "AllowedTeamIdentifiers.AllowedTeamIdentifiersItem"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.system-extension-policy": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.system-extension-policy.yaml",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "keys": [
+        "AllowUserOverrides",
+        "AllowedSystemExtensionTypes",
+        "AllowedSystemExtensionTypes.ANY",
+        "AllowedSystemExtensionTypes.ANY.AllowedSystemExtensionTypesItems",
+        "AllowedSystemExtensions",
+        "AllowedSystemExtensions.ANY",
+        "AllowedSystemExtensions.ANY.AllowedSystemExtensionsItems",
+        "AllowedTeamIdentifiers",
+        "AllowedTeamIdentifiers.AllowedTeamIdentifiersItem",
+        "NonRemovableFromUISystemExtensions",
+        "NonRemovableFromUISystemExtensions.ANY",
+        "NonRemovableFromUISystemExtensions.ANY.NonRemovableFromUISystemExtensionsItems",
+        "NonRemovableSystemExtensions",
+        "NonRemovableSystemExtensions.ANY",
+        "NonRemovableSystemExtensions.ANY.NonRemovableSystemExtensionsItems",
+        "RemovableSystemExtensions",
+        "RemovableSystemExtensions.ANY",
+        "RemovableSystemExtensions.ANY.RemovableSystemExtensionsItems"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.vpn.managed": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.vpn.managed.yaml",
+      "macos": {
+        "introduced": "10.7"
+      },
+      "keys": [
+        "DNS",
+        "DNS.DNSProtocol",
+        "DNS.DomainName",
+        "DNS.PayloadCertificateUUID",
+        "DNS.SearchDomains",
+        "DNS.SearchDomains.SearchDomainsElement",
+        "DNS.ServerAddresses",
+        "DNS.ServerAddresses.ServerAddressesElement",
+        "DNS.ServerName",
+        "DNS.ServerURL",
+        "DNS.SupplementalMatchDomains",
+        "DNS.SupplementalMatchDomains.SupplementalMatchDomainsElement",
+        "DNS.SupplementalMatchDomainsNoSearch",
+        "IKEv2",
+        "IKEv2.AllowPostQuantumKeyExchangeFallback",
+        "IKEv2.AuthName",
+        "IKEv2.AuthPassword",
+        "IKEv2.AuthenticationMethod",
+        "IKEv2.CertificateType",
+        "IKEv2.ChildSecurityAssociationParameters",
+        "IKEv2.ChildSecurityAssociationParameters.DiffieHellmanGroup",
+        "IKEv2.ChildSecurityAssociationParameters.EncryptionAlgorithm",
+        "IKEv2.ChildSecurityAssociationParameters.IntegrityAlgorithm",
+        "IKEv2.ChildSecurityAssociationParameters.LifeTimeInMinutes",
+        "IKEv2.ChildSecurityAssociationParameters.PostQuantumKeyExchangeMethods",
+        "IKEv2.ChildSecurityAssociationParameters.PostQuantumKeyExchangeMethods.PostQuantumKeyExchangeMethod",
+        "IKEv2.DeadPeerDetectionRate",
+        "IKEv2.DisableMOBIKE",
+        "IKEv2.DisableRedirect",
+        "IKEv2.DisconnectOnIdle",
+        "IKEv2.DisconnectOnIdleTimer",
+        "IKEv2.EnableCertificateRevocationCheck",
+        "IKEv2.EnablePFS",
+        "IKEv2.EnforceRoutes",
+        "IKEv2.EnforceStrictAlgorithmSelection",
+        "IKEv2.ExcludeAPNs",
+        "IKEv2.ExcludeCellularServices",
+        "IKEv2.ExcludeDeviceCommunication",
+        "IKEv2.ExcludeLocalNetworks",
+        "IKEv2.ExtendedAuthEnabled",
+        "IKEv2.IKESecurityAssociationParameters",
+        "IKEv2.IKESecurityAssociationParameters.DiffieHellmanGroup",
+        "IKEv2.IKESecurityAssociationParameters.EncryptionAlgorithm",
+        "IKEv2.IKESecurityAssociationParameters.IntegrityAlgorithm",
+        "IKEv2.IKESecurityAssociationParameters.LifeTimeInMinutes",
+        "IKEv2.IKESecurityAssociationParameters.PostQuantumKeyExchangeMethods",
+        "IKEv2.IKESecurityAssociationParameters.PostQuantumKeyExchangeMethods.PostQuantumKeyExchangeMethod",
+        "IKEv2.IncludeAllNetworks",
+        "IKEv2.LocalIdentifier",
+        "IKEv2.MTU",
+        "IKEv2.NATKeepAliveInterval",
+        "IKEv2.NATKeepAliveOffloadEnable",
+        "IKEv2.OnDemandEnabled",
+        "IKEv2.OnDemandRules",
+        "IKEv2.OnDemandRules.OnDemandRulesElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.Action",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.DomainAction",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains.DomainsElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers.RequiredDNSServersElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredURLStringProbe",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.DNSDomainMatch",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.DNSDomainMatch.DNSDomainMatchElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch.DNSServerAddressMatchElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.InterfaceTypeMatch",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.SSIDMatch",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.SSIDMatch.SSIDMatchElement",
+        "IKEv2.OnDemandRules.OnDemandRulesElement.URLStringProbe",
+        "IKEv2.PPK",
+        "IKEv2.PPKIdentifier",
+        "IKEv2.PPKMandatory",
+        "IKEv2.Password",
+        "IKEv2.PayloadCertificateUUID",
+        "IKEv2.ProviderBundleIdentifier",
+        "IKEv2.ProviderDesignatedRequirement",
+        "IKEv2.ProviderType",
+        "IKEv2.RemoteAddress",
+        "IKEv2.RemoteIdentifier",
+        "IKEv2.ServerCertificateCommonName",
+        "IKEv2.ServerCertificateIssuerCommonName",
+        "IKEv2.SharedSecret",
+        "IKEv2.TLSMaximumVersion",
+        "IKEv2.TLSMinimumVersion",
+        "IKEv2.UseConfigurationAttributeInternalIPSubnet",
+        "IPSec",
+        "IPSec.AuthenticationMethod",
+        "IPSec.DisconnectOnIdle",
+        "IPSec.DisconnectOnIdleTimer",
+        "IPSec.LocalIdentifier",
+        "IPSec.LocalIdentifierType",
+        "IPSec.OnDemandEnabled",
+        "IPSec.OnDemandMatchDomainsAlways",
+        "IPSec.OnDemandMatchDomainsAlways.MatchDomainAlwaysElement",
+        "IPSec.OnDemandMatchDomainsNever",
+        "IPSec.OnDemandMatchDomainsNever.MatchDomainNeverElement",
+        "IPSec.OnDemandMatchDomainsOnRetry",
+        "IPSec.OnDemandMatchDomainsOnRetry.MatchDomainOnRetryElement",
+        "IPSec.OnDemandRules",
+        "IPSec.OnDemandRules.OnDemandRulesElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.Action",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.DomainAction",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains.DomainsElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers.RequiredDNSServersElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredURLStringProbe",
+        "IPSec.OnDemandRules.OnDemandRulesElement.DNSDomainMatch",
+        "IPSec.OnDemandRules.OnDemandRulesElement.DNSDomainMatch.DNSDomainMatchElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch",
+        "IPSec.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch.DNSServerAddressMatchElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.InterfaceTypeMatch",
+        "IPSec.OnDemandRules.OnDemandRulesElement.SSIDMatch",
+        "IPSec.OnDemandRules.OnDemandRulesElement.SSIDMatch.SSIDMatchElement",
+        "IPSec.OnDemandRules.OnDemandRulesElement.URLStringProbe",
+        "IPSec.PayloadCertificateUUID",
+        "IPSec.PromptForVPNPIN",
+        "IPSec.RemoteAddress",
+        "IPSec.SharedSecret",
+        "IPSec.XAuthEnabled",
+        "IPSec.XAuthName",
+        "IPSec.XAuthPassword",
+        "IPSec.XAuthPasswordEncryption",
+        "IPv4",
+        "IPv4.OverridePrimary",
+        "PPP",
+        "PPP.AuthEAPPlugins",
+        "PPP.AuthEAPPlugins.EAPPluginElement",
+        "PPP.AuthName",
+        "PPP.AuthPassword",
+        "PPP.AuthProtocol",
+        "PPP.AuthProtocol.AuthProtocolElement",
+        "PPP.CCPEnabled",
+        "PPP.CCPMPPE128Enabled",
+        "PPP.CCPMPPE40Enabled",
+        "PPP.CommRemoteAddress",
+        "PPP.DisconnectOnIdle",
+        "PPP.DisconnectOnIdleTimer",
+        "PPP.TokenCard",
+        "Proxies",
+        "Proxies.HTTPEnable",
+        "Proxies.HTTPPort",
+        "Proxies.HTTPProxy",
+        "Proxies.HTTPProxyPassword",
+        "Proxies.HTTPProxyUsername",
+        "Proxies.HTTPSEnable",
+        "Proxies.HTTPSPort",
+        "Proxies.HTTPSProxy",
+        "Proxies.ProxyAutoConfigEnable",
+        "Proxies.ProxyAutoConfigURLString",
+        "Proxies.ProxyAutoDiscoveryEnable",
+        "Proxies.SupplementalMatchDomains",
+        "Proxies.SupplementalMatchDomains.SupplementalMatchDomainsElement",
+        "TransparentProxy",
+        "TransparentProxy.AuthenticationMethod",
+        "TransparentProxy.DisconnectOnIdle",
+        "TransparentProxy.DisconnectOnIdleTimer",
+        "TransparentProxy.EnforceRoutes",
+        "TransparentProxy.OnDemandEnabled",
+        "TransparentProxy.OnDemandRules",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.Action",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.DomainAction",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains.DomainsElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers.RequiredDNSServersElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredURLStringProbe",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.DNSDomainMatch",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.DNSDomainMatch.DNSDomainMatchElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch.DNSServerAddressMatchElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.InterfaceTypeMatch",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.SSIDMatch",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.SSIDMatch.SSIDMatchElement",
+        "TransparentProxy.OnDemandRules.OnDemandRulesElement.URLStringProbe",
+        "TransparentProxy.Order",
+        "TransparentProxy.Password",
+        "TransparentProxy.PayloadCertificateUUID",
+        "TransparentProxy.ProviderBundleIdentifier",
+        "TransparentProxy.ProviderDesignatedRequirement",
+        "TransparentProxy.ProviderType",
+        "UserDefinedName",
+        "VPN",
+        "VPN.AuthName",
+        "VPN.AuthPassword",
+        "VPN.AuthenticationMethod",
+        "VPN.DisconnectOnIdle",
+        "VPN.DisconnectOnIdleTimer",
+        "VPN.EnforceRoutes",
+        "VPN.ExcludeAPNs",
+        "VPN.ExcludeCellularServices",
+        "VPN.ExcludeDeviceCommunication",
+        "VPN.ExcludeLocalNetworks",
+        "VPN.IncludeAllNetworks",
+        "VPN.OnDemandEnabled",
+        "VPN.OnDemandMatchDomainsAlways",
+        "VPN.OnDemandMatchDomainsAlways.MatchDomainAlwaysElement",
+        "VPN.OnDemandMatchDomainsNever",
+        "VPN.OnDemandMatchDomainsNever.MatchDomainNeverElement",
+        "VPN.OnDemandMatchDomainsOnRetry",
+        "VPN.OnDemandMatchDomainsOnRetry.MatchDomainOnRetryElement",
+        "VPN.OnDemandRules",
+        "VPN.OnDemandRules.OnDemandRulesElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.Action",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.DomainAction",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.Domains.DomainsElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredDNSServers.RequiredDNSServersElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.ActionParameters.ActionParameter.RequiredURLStringProbe",
+        "VPN.OnDemandRules.OnDemandRulesElement.DNSDomainMatch",
+        "VPN.OnDemandRules.OnDemandRulesElement.DNSDomainMatch.DNSDomainMatchElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch",
+        "VPN.OnDemandRules.OnDemandRulesElement.DNSServerAddressMatch.DNSServerAddressMatchElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.InterfaceTypeMatch",
+        "VPN.OnDemandRules.OnDemandRulesElement.SSIDMatch",
+        "VPN.OnDemandRules.OnDemandRulesElement.SSIDMatch.SSIDMatchElement",
+        "VPN.OnDemandRules.OnDemandRulesElement.URLStringProbe",
+        "VPN.PayloadCertificateUUID",
+        "VPN.ProviderBundleIdentifier",
+        "VPN.ProviderDesignatedRequirement",
+        "VPN.ProviderType",
+        "VPN.RemoteAddress",
+        "VPNSubType",
+        "VPNType",
+        "VendorConfig",
+        "VendorConfig.Group",
+        "VendorConfig.LoginGroupOrDomain",
+        "VendorConfig.Realm",
+        "VendorConfig.Role"
+      ],
+      "deprecated_keys": []
+    },
+    "com.apple.webcontent-filter": {
+      "kind": "profile",
+      "file": "mdm/profiles/com.apple.webcontent-filter.yaml",
+      "macos": {
+        "introduced": "10.15"
+      },
+      "keys": [
+        "FilterDataProviderBundleIdentifier",
+        "FilterDataProviderDesignatedRequirement",
+        "FilterGrade",
+        "FilterPacketProviderBundleIdentifier",
+        "FilterPacketProviderDesignatedRequirement",
+        "FilterPackets",
+        "FilterSockets",
+        "FilterType",
+        "FilterURLs",
+        "Organization",
+        "Password",
+        "PayloadCertificateUUID",
+        "PluginBundleID",
+        "SafariHistoryRetentionEnabled",
+        "ServerAddress",
+        "URLFilterParameters",
+        "URLFilterParameters.PIRAuthenticationToken",
+        "URLFilterParameters.PIRPrivacyPassIssuerURL",
+        "URLFilterParameters.PIRServerURL",
+        "URLFilterParameters.URLFilterControlProviderBundleIdentifier",
+        "URLFilterParameters.URLFilterControlProviderDesignatedRequirement",
+        "URLFilterParameters.URLFilterFailClosed",
+        "URLFilterParameters.URLPrefilterFetchFrequency",
+        "UserDefinedName",
+        "UserName",
+        "VendorConfig",
+        "VendorConfig.ANY"
+      ],
+      "deprecated_keys": []
+    }
+  }
+}
