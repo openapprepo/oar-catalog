@@ -2,10 +2,11 @@
   "id": "tuple",
   "status": "analysed",
   "analysed": {
-    "version": "3.4.6",
-    "at": "2026-12-09T09:17:01Z",
-    "source_sha256": "4620f480c14a38e84e1669038cb0898f2a822eb639677a4ca6deda0c9ab13313",
-    "method": "install"
+    "version": "4.0.6",
+    "at": "2026-12-18T20:42:45Z",
+    "source_sha256": "3dbbf93e9d50be1f5977674240b936ae6c41457401729844f93a9e18e24ccdf1",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.tuple.app",
@@ -13,22 +14,83 @@
     "designated_requirement": "anchor apple generic and identifier \"app.tuple.app\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DQYU7DR9Q7)",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/Helpers/TupleTriggers.app/Contents/Helpers/TupleTriggersAgent",
+      "identifier_type": "path",
+      "identifier": "TupleTriggersAgent",
+      "team_id": "DQYU7DR9Q7",
+      "designated_requirement": "anchor apple generic and identifier TupleTriggersAgent and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DQYU7DR9Q7)"
+    }
+  ],
   "declared_privacy": [
     "Camera",
     "LocalNetwork",
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tuple: AXIsProcessTrusted",
+        "Contents/MacOS/Tuple: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Tuple: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Tuple: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tuple: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tuple: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Tuple: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Tuple: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "app.tuple.app.triggers",
+      "program": "Contents/Helpers/TupleTriggersAgent",
+      "team_id": "DQYU7DR9Q7"
+    },
+    {
       "kind": "unknown",
-      "label": "app.tuple.app-LaunchAtLoginHelper",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "app.tuple.app-LaunchAtLoginHelper"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "app.tuple.app"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.tuple.app.calendarex",
+      "team_id": "DQYU7DR9Q7",
+      "extension_point": "com.apple.calendar.virtualconference",
+      "path": "Contents/PlugIns/TupleCalendar.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.tuple.app.calendarex\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DQYU7DR9Q7)"
+    }
+  ],
   "advice": []
 }

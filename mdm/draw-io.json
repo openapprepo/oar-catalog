@@ -2,10 +2,11 @@
   "id": "draw-io",
   "status": "analysed",
   "analysed": {
-    "version": "32.8.0",
-    "at": "2026-12-08T03:43:38Z",
-    "source_sha256": "8281abc30a2c7d02ce116b4339e5d542a51a81595f29c415d89e937c63de5303",
-    "method": "install"
+    "version": "32.8.8",
+    "at": "2026-12-18T21:03:36Z",
+    "source_sha256": "a805769fcf5bf8a219dc2b042b960f12c7beef1f5c0f8ff9ed28c67d28698260",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jgraph.drawio.desktop",
@@ -19,9 +20,30 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.jgraph.drawio.desktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.jgraph.drawio.desktop.PreviewExtension",
+      "team_id": "UZEUFB4N53",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/PreviewExtension.appex",
+      "designated_requirement": "identifier \"com.jgraph.drawio.desktop.PreviewExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UZEUFB4N53"
+    }
+  ],
   "advice": []
 }
