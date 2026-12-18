@@ -2,10 +2,11 @@
   "id": "kiro",
   "status": "analysed",
   "analysed": {
-    "version": "1.7.43",
-    "at": "2026-12-17T04:22:26Z",
-    "source_sha256": "91d6e1507d5c1197e87dc4f88e8ee1fe771541cf73122a9cc08b317db74a4ffe",
-    "method": "install"
+    "version": "1.7.61",
+    "at": "2026-12-18T23:21:08Z",
+    "source_sha256": "0bfe5c1771a709032bdda8417d1589af06744ccdff40d21d7a410772b53b3d41",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dev.kiro.desktop",
@@ -19,9 +20,26 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/mainImpl.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dev.kiro.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }
