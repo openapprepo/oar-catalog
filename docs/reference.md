@@ -310,6 +310,25 @@ Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Mana
 
 `evidence` lists up to five places that showed that level, as `<path>: <name>`, so an administrator can check them. A name only counts as a whole word, and a name in a file is not proof the code runs: these are what the app may need at most, like `declared_privacy`. A person can still add what the code does not show in `advice`.
 
+## What a profile can manage: `mdm-capabilities/capabilities.json`
+
+The facts in `mdm.json` say what an app may need. Whether a configuration profile can grant it, and how, depends on the macOS version: Apple adds payload keys, deprecates them (in macOS 27 the privacy profile's `Camera`, `Microphone`, `Accessibility`, `BluetoothAlways` and `SpeechRecognition`, in favour of the `com.apple.configuration.app.settings` declaration) and limits some to a few values. `mdm-capabilities/capabilities.json` holds that half, read from Apple's own schemas ([apple/device-management](https://github.com/apple/device-management), branch `release`) for the keys `mdm-capabilities/mapping.yaml` names. A profile for an app follows from the two together. The file is in this repository and not published yet; it is not signed.
+
+`.github/workflows/mdm-capabilities.yml` reads Apple's schemas every day and opens a pull request (branch `mdm-capabilities/apple`) when the file changes. The pull request lists the capabilities that changed, and the keys Apple added, deprecated or removed in a payload the mapping follows, so a person decides whether the mapping needs a line for them.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | `oar.mdm-capabilities.v1` |
+| `apple.version`, `apple.commit` | The release Apple's schemas were at (from the first heading of their `CHANGES.md`) and its commit |
+| `capabilities[].id` | Stable name, for example `pppc.ScreenCapture` or `app-settings.privacy.Camera` |
+| `capabilities[].kind`, `.type`, `.key` | `profile` with its `PayloadType`, or `declaration` with its `Type`, and the key as a dotted path below the payload (`ANY` for a dictionary keyed by app) |
+| `capabilities[].macos` | `introduced`, and when present `deprecated` and `removed`: the key's own, else its payload's |
+| `capabilities[].requires` | `supervised`, `user_approved_mdm` (profiles), and `channels`: `device`/`user` for a profile, `system`/`user` scope for a declaration |
+| `capabilities[].values` | The values a profile can give. For the privacy profile these come from the mapping where Apple only says it in prose: `Camera` and `Microphone` only `Deny`, `ScreenCapture` and `ListenEvent` only `Deny` or `AllowStandardUserToSetSystemService`, the others `Allow` or `Deny` |
+| `capabilities[].fact` | The field of `mdm/<id>.json` that says whether an app needs it, as `<field>` or `<field>:<value>`; `null` when the facts hold nothing for it yet |
+| `capabilities[].gap` | What an administrator still has to know that the facts do not hold |
+| `payloads.<type>` | Per followed payload its schema file, its macOS support, every key that exists on macOS and those deprecated there, to compare with the next release |
+
 ## The other files
 
 | File | Schema id | What it is | Described in |

@@ -1,0 +1,248 @@
+# Which keys of Apple's MDM schemas (github.com/apple/device-management) an app's facts in mdm/<id>.json can fill, and
+# from which fact. Kept by hand; tools/mdm-capabilities.ts reads each key's macOS support from the schemas of one
+# Apple release into mdm-capabilities/capabilities.json. A key Apple adds to, deprecates in or removes from a payload listed here since
+# the last build, is reported in the pull request, so a new macOS release never adds something to manage without a
+# person seeing it.
+#
+#   id      stable name of the capability
+#   file    the schema, relative to the root of apple/device-management
+#   key     the key, its path below the payload as names joined by dots; a dictionary with any key name is ANY
+#   fact    the field of mdm/<id>.json that says whether an app needs it: <field> or <field>:<value>; null when the
+#           facts hold nothing for it yet (then `gap` says what is missing)
+#   values  the values a profile can give for this app, when the schema's own list is wider than what is allowed for
+#           this key. Apple says so only in prose: a profile can only deny the camera, and AllowStandardUserToSetSystemService
+#           is only valid for ListenEvent and ScreenCapture
+#   gap     what an administrator still has to know that the facts do not hold
+capabilities:
+  - id: pppc.Accessibility
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Accessibility
+    fact: detected_privacy:Accessibility
+    values: [Allow, Deny]
+  - id: pppc.AddressBook
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.AddressBook
+    fact: declared_privacy:AddressBook
+    values: [Allow, Deny]
+  - id: pppc.AppleEvents
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.AppleEvents
+    fact: declared_privacy:AppleEvents
+    values: [Allow, Deny]
+    gap: "The receiving app and its code requirement (AEReceiverIdentifier, AEReceiverCodeRequirement) are not read from the app."
+  - id: pppc.BluetoothAlways
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.BluetoothAlways
+    fact: declared_privacy:Bluetooth
+    values: [Allow, Deny]
+  - id: pppc.Calendar
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Calendar
+    fact: declared_privacy:Calendar
+    values: [Allow, Deny]
+  - id: pppc.Camera
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Camera
+    fact: declared_privacy:Camera
+    values: [Deny]
+  - id: pppc.FileProviderPresence
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.FileProviderPresence
+    fact: null
+    values: [Allow, Deny]
+    gap: "Not read from the app."
+  - id: pppc.ListenEvent
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.ListenEvent
+    fact: detected_privacy:ListenEvent
+    values: [Deny, AllowStandardUserToSetSystemService]
+  - id: pppc.MediaLibrary
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.MediaLibrary
+    fact: declared_privacy:MediaLibrary
+    values: [Allow, Deny]
+  - id: pppc.Microphone
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Microphone
+    fact: declared_privacy:Microphone
+    values: [Deny]
+  - id: pppc.Photos
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Photos
+    fact: declared_privacy:Photos
+    values: [Allow, Deny]
+  - id: pppc.PostEvent
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.PostEvent
+    fact: detected_privacy:PostEvent
+    values: [Allow, Deny]
+  - id: pppc.Reminders
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.Reminders
+    fact: declared_privacy:Reminders
+    values: [Allow, Deny]
+  - id: pppc.ScreenCapture
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.ScreenCapture
+    fact: detected_privacy:ScreenCapture
+    values: [Deny, AllowStandardUserToSetSystemService]
+  - id: pppc.SpeechRecognition
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SpeechRecognition
+    fact: declared_privacy:SpeechRecognition
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyAllFiles
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyAllFiles
+    fact: detected_privacy:SystemPolicyAllFiles
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyAppBundles
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyAppBundles
+    fact: detected_privacy:SystemPolicyAppBundles
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyAppData
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyAppData
+    fact: null
+    values: [Allow, Deny]
+    gap: "Not read from the app."
+  - id: pppc.SystemPolicyDesktopFolder
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyDesktopFolder
+    fact: declared_privacy:SystemPolicyDesktopFolder
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyDocumentsFolder
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyDocumentsFolder
+    fact: declared_privacy:SystemPolicyDocumentsFolder
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyDownloadsFolder
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyDownloadsFolder
+    fact: declared_privacy:SystemPolicyDownloadsFolder
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyNetworkVolumes
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyNetworkVolumes
+    fact: declared_privacy:SystemPolicyNetworkVolumes
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicyRemovableVolumes
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicyRemovableVolumes
+    fact: declared_privacy:SystemPolicyRemovableVolumes
+    values: [Allow, Deny]
+  - id: pppc.SystemPolicySysAdminFiles
+    file: mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml
+    key: Services.SystemPolicySysAdminFiles
+    fact: null
+    values: [Allow, Deny]
+    gap: "Not read from the app."
+  - id: app-settings.privacy.Accessibility
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Accessibility
+    fact: detected_privacy:Accessibility
+  - id: app-settings.privacy.Bluetooth
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Bluetooth
+    fact: declared_privacy:Bluetooth
+  - id: app-settings.privacy.Camera
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Camera
+    fact: declared_privacy:Camera
+  - id: app-settings.privacy.Dictation
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Dictation
+    fact: declared_privacy:SpeechRecognition
+  - id: app-settings.privacy.LocalNetwork
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.LocalNetwork
+    fact: declared_privacy:LocalNetwork
+  - id: app-settings.privacy.Location
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Location
+    fact: declared_privacy:Location
+  - id: app-settings.privacy.Microphone
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Privacy.PermissionDefaults.ANY.Microphone
+    fact: declared_privacy:Microphone
+  - id: app-settings.allowed-binaries
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Allowed.AllowedBinaries
+    fact: code
+    gap: "Code the app starts that another Team ID signed is only known when it is in the bundle or the package (helpers)."
+  - id: app-settings.denied-binaries
+    file: declarative/declarations/configurations/app.settings.yaml
+    key: Allowed.DeniedBinaries
+    fact: code
+  - id: system-extensions.allowed
+    file: mdm/profiles/com.apple.system-extension-policy.yaml
+    key: AllowedSystemExtensions
+    fact: system_extensions
+  - id: system-extensions.types
+    file: mdm/profiles/com.apple.system-extension-policy.yaml
+    key: AllowedSystemExtensionTypes
+    fact: system_extensions
+  - id: system-extensions.removable
+    file: mdm/profiles/com.apple.system-extension-policy.yaml
+    key: RemovableSystemExtensions
+    fact: system_extensions
+  - id: system-extensions.non-removable
+    file: mdm/profiles/com.apple.system-extension-policy.yaml
+    key: NonRemovableSystemExtensions
+    fact: system_extensions
+  - id: system-extensions.non-removable-from-ui
+    file: mdm/profiles/com.apple.system-extension-policy.yaml
+    key: NonRemovableFromUISystemExtensions
+    fact: system_extensions
+  - id: kernel-extensions.allowed
+    file: mdm/profiles/com.apple.syspolicy.kernel-extension-policy.yaml
+    key: AllowedKernelExtensions
+    fact: kernel_extensions
+  - id: login-items.rules
+    file: mdm/profiles/com.apple.servicemanagement.yaml
+    key: Rules.Rule.RuleType
+    fact: background_items
+    gap: "Items an app only makes the first time it runs are not seen by the install test."
+  - id: notifications.settings
+    file: mdm/profiles/com.apple.notificationsettings.yaml
+    key: NotificationSettings
+    fact: notification_senders
+  - id: firewall.applications
+    file: mdm/profiles/com.apple.security.firewall.yaml
+    key: Applications
+    fact: code
+    gap: "Whether the app accepts incoming connections is not read."
+  - id: web-content-filter.data-provider
+    file: mdm/profiles/com.apple.webcontent-filter.yaml
+    key: FilterDataProviderDesignatedRequirement
+    fact: system_extensions
+  - id: web-content-filter.packet-provider
+    file: mdm/profiles/com.apple.webcontent-filter.yaml
+    key: FilterPacketProviderDesignatedRequirement
+    fact: system_extensions
+  - id: vpn.provider
+    file: mdm/profiles/com.apple.vpn.managed.yaml
+    key: VPN.ProviderDesignatedRequirement
+    fact: system_extensions
+  - id: app-extensions.allowed
+    file: mdm/profiles/com.apple.NSExtension.yaml
+    key: AllowedExtensions
+    fact: app_extensions
+  - id: app-extensions.denied
+    file: mdm/profiles/com.apple.NSExtension.yaml
+    key: DeniedExtensions
+    fact: app_extensions
+  - id: file-provider.known-folder-syncing
+    file: mdm/profiles/com.apple.fileproviderd.yaml
+    key: ManagementKnownFolderSyncingAllowList
+    fact: app_extensions:com.apple.fileprovider-nonui
+  - id: associated-domains
+    file: mdm/profiles/com.apple.associated-domains.yaml
+    key: Configuration
+    fact: code
+    gap: "The domains, from the com.apple.developer.associated-domains entitlement, are not read."
+  - id: login-window.open-at-login
+    file: mdm/profiles/com.apple.loginitems.managed.yaml
+    key: AutoLaunchedApplicationDictionary-managed
+    fact: code
