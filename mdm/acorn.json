@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.7.3",
-    "at": "2026-12-09T10:11:10Z",
+    "at": "2026-12-18T10:46:33Z",
     "source_sha256": "d5d366ea61f67398a49c2303a07e7c0bd87e0790820f6521896e72ba87bd6952",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.flyingmeat.Acorn8",
@@ -19,9 +20,51 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Acorn: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Acorn: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.flyingmeat.Acorn8"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.flyingmeat.Acorn8.Acornappex",
+      "team_id": "WZCN9HJ4VP",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/CopyToAcornShareExtension.appex",
+      "designated_requirement": "identifier \"com.flyingmeat.Acorn8.Acornappex\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WZCN9HJ4VP"
+    },
+    {
+      "bundle_id": "com.flyingmeat.Acorn8.QLPreview",
+      "team_id": "WZCN9HJ4VP",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QLPreview.appex",
+      "designated_requirement": "identifier \"com.flyingmeat.Acorn8.QLPreview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WZCN9HJ4VP"
+    },
+    {
+      "bundle_id": "com.flyingmeat.Acorn8.QLThumbnail",
+      "team_id": "WZCN9HJ4VP",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/QLThumbnail.appex",
+      "designated_requirement": "identifier \"com.flyingmeat.Acorn8.QLThumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WZCN9HJ4VP"
+    }
+  ],
   "advice": []
 }

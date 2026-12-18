@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.6.0",
-    "at": "2026-12-09T10:01:54Z",
+    "at": "2026-12-18T10:42:15Z",
     "source_sha256": "614fad7ba57aec2e59b36c14e3838980f5c264b3d7e557c9f4bf08900d3a010c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.nonstrict.Bezel-direct",
@@ -19,9 +20,22 @@
     "Camera",
     "LocalNetwork"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.nonstrict.Bezel-direct"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.nonstrict.Bezel-direct.Thumbnail",
+      "team_id": "WT5N9FK54M",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/Bezel Thumbnail Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.nonstrict.Bezel-direct.Thumbnail\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WT5N9FK54M)"
+    }
+  ],
   "advice": []
 }
