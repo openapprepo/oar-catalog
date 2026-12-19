@@ -2,10 +2,11 @@
   "id": "spokenly",
   "status": "analysed",
   "analysed": {
-    "version": "2.36.9",
-    "at": "2026-12-17T05:08:32Z",
-    "source_sha256": "b8c3e615a016a2c911cd26923db0669028197bca85e30e5abaf0cba814d3f197",
-    "method": "install"
+    "version": "2.36.11",
+    "at": "2026-12-19T16:25:56Z",
+    "source_sha256": "dff32badef83ad3c834a8f9fdf97543256aed93a40bd3439c62956b64d48d8af",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.spokenly",
@@ -27,6 +28,39 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spokenly: AXIsProcessTrusted",
+        "Contents/MacOS/Spokenly: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Spokenly: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Spokenly: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spokenly: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Spokenly: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Spokenly: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -40,5 +74,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "app.spokenly"
+  ],
+  "app_extensions": [],
   "advice": []
 }
