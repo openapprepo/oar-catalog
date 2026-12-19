@@ -150,9 +150,10 @@ jobs:
           set -euo pipefail
           groups=$(printf '%s\n' $TODO | jq -Rn --argjson n "$SIZE" '[inputs | select(length > 0)] | [range(0; length; $n) as $i | {group: ($i / $n + 1), ids: (.[$i:$i + $n] | join(" "))}]' -c)
           count=$(echo "$groups" | jq length)
-          # Each group's share of the hour's budget, at least 1.5 GB so the largest disk images still fit; when many files
+          # Each group's share of the hour's budget, at least 2.5 GB so the largest disk images still fit (JetBrains Rider is
+          # 2.3 GB, CLion 2.0 GB: with 1.5 GB they never got an entry while four or more groups ran); when many files
           # changed at once the run reads more than 5 GB in all.
-          share=$(jq -n --argjson b "$BUDGET_GB" --argjson n "$count" 'if $n == 0 then $b else ([$b / $n, 1.5] | max) end')
+          share=$(jq -n --argjson b "$BUDGET_GB" --argjson n "$count" 'if $n == 0 then $b else ([$b / $n, 2.5] | max) end')
           groups=$(echo "$groups" | jq -c --argjson s "$share" 'map(. + {budget_gb: $s})')
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           echo "$count group(s) of at most $SIZE, $share GB of whole downloads each"
