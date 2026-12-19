@@ -186,6 +186,15 @@ install:
 - **Check what the rule picks before you propose a recipe:** the recipe check downloads the link it finds and reports the app's version, but it has nothing to compare that with. A `*` also takes `-`, so a pattern can fit an older release, a beta or a build for another processor. Look at the reported version yourself.
 - **What the rules cover:** tried on the download pages of 56 apps whose current link is only found by reading a version from the page, with the `version` text guessed from the file name, they gave a link that exists for 16 (8 named on the page, 8 through the version). A person who picks the `version` text gets further; a page that only shows the version after running JavaScript, or a link with two different numbers in it, is out of reach.
 
+### Adobe: the one vendor that works differently
+
+Adobe is an exception, on purpose and only in this repository's CI. Keep it in mind before you change a recipe of Adobe or the tools around it.
+
+- **Only two Adobe apps have a recipe:** Adobe Acrobat Reader and Adobe Creative Cloud. Every other Adobe app (Photoshop, Illustrator, Premiere Pro, and so on) is installed and updated through Creative Cloud and gets no recipe of its own: Creative Cloud updates them, and a reader such as AppToDate leaves them to it.
+- **No page names the download:** Adobe publishes only the version (`current_version.txt` for Reader, `ccdConfig.json` for Creative Cloud) and its own tools build the link from it. Here a file `links/<id>.yaml` does the same; see "A vendor that names its download nowhere" above. It is the only vendor that needs it so far, and every `links/` file says in its `reason` why it is needed.
+- **Checked once a day, not every hour:** a recipe with a `links/` file is asked again only 23 hours after its entry was last confirmed (`DAILY` in `tools/versions.ts`). The maintainers chose this: Adobe's version rarely changes more than once a day, and it keeps the requests to Adobe's servers down. Its `last_seen` in `versions.json` can be up to a day old, which is normal for these two.
+- **Nothing else is different:** the recipes are ordinary `page` recipes and their versions are numbers only, as for every app. A Mac (and so an MDM that reads the catalog) sees the recipe and the entry in `versions.json` and nothing of `links/`, and checks the download (pattern, Team ID, notarisation, version) as for every other app.
+
 ## MDM facts
 
 Administrators who deploy apps through an MDM need, per app, what to allow in configuration profiles: the app's designated requirement, the privacy permissions it may ask for, its system and kernel extensions, its background items and whether it posts notifications. `mdm/<id>.json` holds those facts for one recipe. They are optional help: they never hold back a recipe or a release, and they say what an app may need at most, never what an organisation should grant.
