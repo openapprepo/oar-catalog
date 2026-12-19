@@ -3,10 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "16.115.26112915",
-    "at": "2026-12-18T08:39:59Z",
+    "at": "2026-12-19T04:05:31Z",
     "source_sha256": "2a2fd7390ce68d3c03b767f4371da97dccdc9060cfc36e0342e669f1bdd76e2b",
     "method": "install",
-    "detector": 3
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.Powerpoint",
@@ -106,5 +106,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.Powerpoint"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.Powerpoint.widgetextension",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/PowerPointWidget_mac.appex",
+      "designated_requirement": "identifier \"com.microsoft.Powerpoint.widgetextension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "advice": []
 }

@@ -3,10 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "26.11.23117384962",
-    "at": "2026-12-18T08:33:24Z",
+    "at": "2026-12-19T03:51:12Z",
     "source_sha256": "dfa27ea2700e02ef8cc84fcc9c62386b7a6f70766dea6e7a85b72fc6f90245b0",
     "method": "install",
-    "detector": 3
+    "detector": 4
   },
   "code": {
     "identifier": "com.linguee.DeepLCopyTranslator",
@@ -89,5 +89,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.linguee.DeepLCopyTranslator"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.linguee.DeepLCopyTranslator.DeepLTranslatorFinderExt",
+      "team_id": "4N8BGCG336",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/DeepLTranslatorFinderExt.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.linguee.DeepLCopyTranslator.DeepLTranslatorFinderExt\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4N8BGCG336\")"
+    }
+  ],
   "advice": []
 }
