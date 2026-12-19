@@ -2,10 +2,11 @@
   "id": "lovable",
   "status": "analysed",
   "analysed": {
-    "version": "1.10.34",
-    "at": "2026-12-09T11:49:11Z",
-    "source_sha256": "ac17cd24b3f25148757aebb0d411d3040f149ab53dd353ac9ac615fc2ff0bd2c",
-    "method": "install"
+    "version": "1.10.38",
+    "at": "2026-12-19T13:26:09Z",
+    "source_sha256": "82c2da2cfd2dd29317885266fdb216971a02e1a4353e7ff9c858c428f865e1ff",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dev.lovable.build",
@@ -20,9 +21,60 @@
     "Location",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/connected-computer/cua-driver: AXIsProcessTrusted",
+        "Contents/Resources/connected-computer/cua-driver: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/connected-computer/cua-driver: CGEventTapCreateForPid",
+        "Contents/Resources/connected-computer/lovable-computer-helper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/connected-computer/cua-driver: CGEventPost",
+        "Contents/Resources/connected-computer/cua-driver: CGEventPostToPid",
+        "Contents/Resources/connected-computer/lovable-computer-helper: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/connected-computer/cua-driver: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/connected-computer/cua-driver: CGRequestScreenCaptureAccess",
+        "Contents/Resources/connected-computer/cua-driver: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/connected-computer/cua-driver: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dev.lovable.build"
+  ],
+  "app_extensions": [],
   "advice": []
 }
