@@ -16,6 +16,7 @@ install:
     - com.adobe.AdobeRdrCEFHelper
     - com.adobe.Reader
   self_updates: true
+  # The app in this package is packed (Contents/MacOS.7z) until its scripts unpack it: icons and MDM facts come from the installed app.
   pkg: AcroRdrDC_*_MUI.pkg
   download: https://ardownload2.adobe.com/pub/adobe/reader/mac/AcrobatDC/*/AcroRdrDC_*_MUI.dmg
 uninstall:
