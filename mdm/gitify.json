@@ -2,10 +2,11 @@
   "id": "gitify",
   "status": "analysed",
   "analysed": {
-    "version": "8.3.0",
-    "at": "2026-12-17T05:13:37Z",
-    "source_sha256": "e6d6dd6cdbf09050a414e108658b067cdf42dfacaad774d9625599fb03e8aead",
-    "method": "install"
+    "version": "8.4.0",
+    "at": "2026-12-19T17:26:41Z",
+    "source_sha256": "8638d60eefc0e4a280cc7452adc83045d1b3155ad2fb37cd0226ea00dbae376d",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.gitify",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.gitify"
+  ],
+  "app_extensions": [],
   "advice": []
 }
