@@ -2,10 +2,11 @@
   "id": "netron",
   "status": "analysed",
   "analysed": {
-    "version": "9.4.0",
-    "at": "2026-12-17T05:31:44Z",
-    "source_sha256": "9993789150d33d735851421492c0134e438b68ec0849ddd07e3079cfc3c38944",
-    "method": "install"
+    "version": "9.4.1",
+    "at": "2026-12-19T00:43:05Z",
+    "source_sha256": "9b3bacf31427e3fd17d57b51612c204762cd30ab0b3adaec482aa62a5409b74f",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lutzroeder.netron",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.lutzroeder.netron"
+  ],
+  "app_extensions": [],
   "advice": []
 }
