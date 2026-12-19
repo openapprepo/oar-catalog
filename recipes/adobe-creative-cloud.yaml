@@ -1,0 +1,37 @@
+id: adobe-creative-cloud
+name: Adobe Creative Cloud
+vendor: Adobe Inc.
+bundle_id: com.adobe.acc.AdobeCreativeCloud
+team_id: JQ525L2MZD
+homepage: https://www.adobe.com/creativecloud/desktop-app.html
+description: Adobe's desktop app that installs, updates and signs in to the Creative Cloud apps such as Photoshop and Illustrator.
+category: design
+install:
+  format: dmg
+  download: https://ccmdls.adobe.com/AdobeProducts/StandaloneBuilds/ACCC/ESD/*/*/macarm64/ACCCx*.dmg
+  version_from:
+    type: page
+    url: https://ffc-static-cdn.oobesaas.adobe.com/init/v1/macarm64/ccdConfig.json
+    version: '\"version\": \"*\"'
+  blocking:
+    - com.adobe.acc.AdobeCreativeCloud
+  self_updates: true
+  self_updates_when: background
+  installer:
+    app: Creative Cloud/Install.app
+    kind: adobe-creative-cloud
+uninstall:
+  quit:
+    - com.adobe.acc.AdobeCreativeCloud
+  remove:
+    - /Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app
+    - /Applications/Utilities/Adobe Creative Cloud
+    - /Applications/Utilities/Adobe Sync
+  launchd:
+    - com.adobe.acc.installer.v2
+    - com.adobe.AdobeCreativeCloud
+    - com.adobe.AdobeDesktopService
+    - com.adobe.ccxprocess
+aliases: []
+sources:
+  homebrew: adobe-creative-cloud
