@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "10.2.0",
-    "at": "2026-12-17T06:31:57Z",
+    "at": "2026-12-19T01:49:19Z",
     "source_sha256": "845d161115b5d52b9c25fc9c7f0ff0518cf3bb05dd805b9639421283cfb5fb5d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.getflywheel.lightning.local",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.getflywheel.lightning.local"
+  ],
+  "app_extensions": [],
   "advice": []
 }

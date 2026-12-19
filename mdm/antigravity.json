@@ -2,10 +2,11 @@
   "id": "antigravity",
   "status": "analysed",
   "analysed": {
-    "version": "2.39.0",
-    "at": "2026-12-08T03:30:43Z",
-    "source_sha256": "214f72fd8735ee604a47c3d3a26046dbb34794cbf13681fa7fbd7afa27edf727",
-    "method": "install"
+    "version": "2.42.0",
+    "at": "2026-12-19T01:43:53Z",
+    "source_sha256": "b09381027574fc6a62a7fe1c4ea626007212fbe8084797116469e3c7701f1f58",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.google.antigravity",
@@ -19,9 +20,55 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/bin/agy-desktop-helper: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/bin/agy-desktop-helper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/agy-desktop-helper: CGEventPost",
+        "Contents/Resources/bin/agy-desktop-helper: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus('screen')",
+        "Contents/Resources/bin/agy-desktop-helper: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/agy-desktop-helper: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.google.antigravity"
+  ],
+  "app_extensions": [],
   "advice": []
 }

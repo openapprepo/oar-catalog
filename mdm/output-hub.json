@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.1.1.680",
-    "at": "2026-12-17T06:18:15Z",
-    "source_sha256": "c6dfd54d3fde10ef0979aeb50457faaab425a1b2257cc6274b47a3391cbee5bb",
-    "method": "install"
+    "at": "2026-12-19T01:36:53Z",
+    "source_sha256": "a49a41759dcb3413c85e63631995f381f0549c5abdfd0212c6fe49909e32b947",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.output.hub",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGDisplayStreamCreate (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.output.hub"
+  ],
+  "app_extensions": [],
   "advice": []
 }
