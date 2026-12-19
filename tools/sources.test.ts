@@ -73,6 +73,15 @@ test("a source whose version a Mac cannot compare is a problem", async () => {
   assert.match(warnings[0]!, /^beta: the source's version "0\.1\.936-beta" is not a version a reader can compare/);
 });
 
+test("with version_number: leading only the number at the start of the source's version counts", async () => {
+  const warnings: string[] = [];
+  const leading = (id: string) => ({ ...recipe(id, { type: "redirect" }), version_number: "leading" as const });
+  const said: Record<string, string> = { zen: "1.27.1b", tag: "v2.1.7-beta", word: "Build 2136" };
+  await checkSources([leading("zen"), leading("tag"), leading("word")], async (r) => ({ url: "https://dl.example/x.dmg", version: said[r.id]! }), async () => {}, (m) => warnings.push(m));
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0]!, /^word: the source's version "Build 2136" is not a version a reader can compare/);
+});
+
 /** What fetch throws when the connection drops: a TypeError "fetch failed" with the system error as its cause. */
 const dropped = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
 

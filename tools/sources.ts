@@ -19,7 +19,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
-import { checkRecipe, comparableVersion, notComparable, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, notComparable, readerVersion, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const USER_AGENT = "oar-catalog-sources";
@@ -112,7 +112,8 @@ export async function checkSources(recipes: Recipe[], resolveFn: Resolve, exists
     }
     if (found.version === null) throw new Error("the source gives no version");
     // A Mac compares this version with the installed app's, by numbers only (comparableVersion).
-    if (!comparableVersion(found.version)) throw new Error(`the source's version ${notComparable(found.version)}`);
+    // With version_number: leading only the number at its start counts (readerVersion), as on the Mac.
+    if (!comparableVersion(readerVersion(r, found.version))) throw new Error(`the source's version ${notComparable(found.version)}`);
     try {
       await existsFn(found.url);
     } catch (e) {

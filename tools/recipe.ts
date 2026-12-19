@@ -99,6 +99,8 @@ export interface Recipe {
   description: string;
   category: (typeof CATEGORIES)[number];
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
+  /** "leading": only the number at the start of the version counts (see leadingNumber). */
+  version_number?: "leading";
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -469,6 +471,33 @@ export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPA
 export const notComparable = (v: string): string =>
   `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
 
+/**
+ * With `version_number: leading` a recipe says that only the number at the start of a version counts, for an app whose
+ * version always carries a word, a letter or a build tag (`1.27.1b`, `v2.1.0`, `7.86.0_f6d0464u`, `0.1.939-beta`,
+ * `2026.12.180832-latest`). The number is numbers joined by "." only: at most 12, each of 1 to 12 digits, after at most
+ * one leading "v" or "V". What follows it must start with "-", "_", "+" or a letter, and the whole version is at most
+ * 60 characters of letters, digits, ".", "-", "_" and "+". Anything else gives null: no version, so no update, never a
+ * guess. Applying it twice gives the same answer, so a version that versions.json already carries in this form stays as
+ * it is. A reader applies exactly this rule to the installed app's version and to the source's, and a reader that does
+ * not know the field leaves the recipe out.
+ */
+export const LEADING_NUMBER_RE = /^[vV]?([0-9]{1,12}(?:\.[0-9]{1,12}){0,11})(?:[-_+A-Za-z][A-Za-z0-9._+-]*)?$/;
+
+/** The number at the start of `v` (see LEADING_NUMBER_RE), or null. */
+export function leadingNumber(v: string): string | null {
+  if (v.length > 60) return null;
+  return LEADING_NUMBER_RE.exec(v)?.[1] ?? null;
+}
+
+/**
+ * The version a reader compares, from what an app or a source says: as it is, or with `version_number: leading` its
+ * leading number. When that rule finds no number the version is returned as it is, so the check that follows
+ * (comparableVersion) fails on it and names it.
+ */
+export function readerVersion(r: Pick<Recipe, "version_number">, v: string): string {
+  return r.version_number === "leading" ? (leadingNumber(v) ?? v) : v;
+}
+
 /** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
 export function sameVersion(a: string, b: string): boolean {
   const parts = (v: string) => v.trim().split(/[._-]/).join(".");
@@ -484,7 +513,7 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -538,6 +567,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (typeof r.description !== "string" || r.description.length < 20 || r.description.length > 200) throw bad("description", "20 to 200 characters");
   if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
   if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
+  if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
