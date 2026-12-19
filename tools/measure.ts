@@ -392,7 +392,7 @@ export function listPaths(file: string): string[] {
 }
 
 /**
- * One file of an archive or disk image, cut to the size 7-Zip lists for it. 7-Zip 23.01 (Ubuntu's package "7zip")
+ * One file of an archive or disk image, cut to the size 7-Zip lists for it. 7-Zip (23.01 as Ubuntu packages it, and 25.01)
  * writes some files of an APFS or HFS+ volume with bytes after their end: BBEdit's binary Info.plist came out 11 bytes
  * too long, so the trailer at its end was not found and the version not read. The listed size is the file's own.
  */
