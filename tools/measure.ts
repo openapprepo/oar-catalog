@@ -27,7 +27,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip, inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
-import { checkRecipe, readerVersion, type Recipe } from "./recipe.ts";
+import { checkRecipe, fitsPkgPattern, readerVersion, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -408,12 +408,28 @@ export function pickInfoPlist(paths: string[], app: string | undefined): string 
   return own.sort((a, b) => a.split("/").length - b.split("/").length)[0];
 }
 
+/**
+ * The path of the recipe's install.pkg among the paths 7-Zip lists in a disk image, which may start with the volume's
+ * own folder. The pkg fits when its last segments fit install.pkg, with a `*` where the vendor puts the version (Adobe
+ * Acrobat Reader: `AcroRdrDC_*_MUI.pkg`), as findPkg in tools/verify.ts does on a Mac. With a `*`, more than one fitting
+ * package is an error, as on a Mac; a literal name takes the one nearest the top. undefined when none fits.
+ */
+export function pkgInImage(paths: string[], pattern: string): string | undefined {
+  const depth = pattern.split("/").length;
+  const fits = paths.filter((p) => {
+    const segs = p.split("/");
+    return segs.length >= depth && fitsPkgPattern(pattern, segs.slice(-depth).join("/"));
+  }).sort((a, b) => a.length - b.length);
+  if (pattern.includes("*") && fits.length > 1) throw new Error(`dmg: ${fits.length} packages fit ${pattern} (${fits.slice(0, 3).join(", ")})`);
+  return fits[0];
+}
+
 /** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
 async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
   const entries = listEntries(file);
   const paths = entries.map((e) => e.path);
   const sizeOf = (p: string) => entries.find((e) => e.path === p)?.size;
-  const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
+  const pkg = r.install.pkg && pkgInImage(paths, r.install.pkg);
   if (pkg) {
     const bytes = extractFile(file, pkg, sizeOf(pkg), 4 * 1024 * 1024 * 1024);
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
