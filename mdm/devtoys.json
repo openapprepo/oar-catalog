@@ -1,0 +1,40 @@
+{
+  "id": "devtoys",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.9",
+    "at": "2026-12-19T03:07:06Z",
+    "source_sha256": "49d1910e24cecd1709086e47fcf0ece09080f1b93056a3bd2c874de0a0b77a82",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.devtoys",
+    "team_id": "V6QF45RK9R",
+    "designated_requirement": "identifier \"com.devtoys\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V6QF45RK9R",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: AVCaptureScreenInput",
+        "Contents/MacOS/DevToys: SCScreenshotManager",
+        "Contents/MacOS/DevToys: SCShareableContent",
+        "Contents/MacOS/DevToys: SCStream"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.devtoys"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
