@@ -1,0 +1,59 @@
+{
+  "id": "adobe-creative-cloud",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.11.0.479",
+    "at": "2026-12-19T17:27:06Z",
+    "source_sha256": "b863dd8bedf952e8bea7b4dbf7c8414aa81e8c5dfe17d154e0fec97f17af2280",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.adobe.acc.AdobeCreativeCloud",
+    "team_id": "JQ525L2MZD",
+    "designated_requirement": "identifier \"com.adobe.acc.AdobeCreativeCloud\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"JQ525L2MZD\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Microphone"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.adobe.AdobeCreativeCloud",
+      "program": "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app/Contents/MacOS/Creative Cloud",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adobe.acc.installer.v2",
+      "program": "/Library/PrivilegedHelperTools/com.adobe.acc.installer.v2",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.adobe.AdobeDesktopService",
+      "program": "/Library/Application Support/Adobe/Adobe Desktop Common/ADS/Adobe Desktop Service.app/Contents/MacOS/Adobe Desktop Service",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.adobe.ccxprocess"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.adobe.acc.AdobeCreativeCloud"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
