@@ -361,6 +361,36 @@ export function fillPattern(pattern: string, version: string): string | null {
 /** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
+/**
+ * install.pkg: a relative path to a package inside the disk image, like innerPath, but a vendor that puts the version in
+ * the package's name and folder (Adobe Acrobat Reader: `AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg`) may
+ * write a `*` for it: at most one per path segment and four in all, each next to at least three literal characters in
+ * its segment. A `*` stands for 1 to 100 letters, digits, ".", "_", "+" or "-" inside one segment, as in a link
+ * pattern. A reader installs the package only when exactly one path in the image fits (findPkg).
+ */
+export const pkgPattern = (v: unknown): v is string => {
+  if (typeof v !== "string" || !v.endsWith(".pkg") || v.startsWith("/") || v.length > 300 || /[?[\]\n\\]/.test(v)) return false;
+  const segs = v.split("/");
+  if (segs.some((g) => g === "" || g === "." || g === "..")) return false;
+  const stars = segs.map((g) => g.split("*").length - 1);
+  return stars.every((n, k) => n <= 1 && (n === 0 || segs[k]!.length - 1 >= 3)) && stars.reduce((a, b) => a + b, 0) <= 4;
+};
+
+/** Whether a relative path in a disk image fits an install.pkg (pkgPattern), segment by segment. */
+export function fitsPkgPattern(pattern: string, path: string): boolean {
+  if (!pkgPattern(pattern)) return false;
+  const want = pattern.split("/");
+  const have = path.split("/");
+  if (want.length !== have.length) return false;
+  return want.every((w, n) => fitsPkgSegment(w, have[n]!));
+}
+
+/** Whether one name fits one segment of an install.pkg: the same text, or with a `*` where 1 to 100 allowed characters are. */
+export function fitsPkgSegment(w: string, h: string): boolean {
+  if (!w.includes("*")) return w === h;
+  return h !== "." && h !== ".." && new RegExp(`^${w.split("*").map((lit) => lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(STAR)}$`).test(h);
+}
+
 /** An absolute path to remove: only under the given roots, never with wildcards or "..". */
 const removable = (v: unknown, roots: string[]): v is string =>
   typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
@@ -527,7 +557,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
-  if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
+  if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
   const vf = i.version_from;
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;
