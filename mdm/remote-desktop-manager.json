@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2027.1.0.6",
-    "at": "2026-12-17T05:10:33Z",
+    "at": "2026-12-19T00:25:16Z",
     "source_sha256": "ab71d047f88941f424469b812e2c5a77b59011819c066d3a42ab89fd0de89231",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.devolutions.remotedesktopmanager",
@@ -19,9 +20,33 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MonoBundle/libNativeHelper.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MMTabBarView.framework/Versions/A/MMTabBarView: CGWindowListCreateImage",
+        "Contents/MacOS/RemoteDesktopManager: AVCaptureScreenInput",
+        "Contents/MacOS/RemoteDesktopManager: SCScreenshotManager",
+        "Contents/MacOS/RemoteDesktopManager: SCShareableContent",
+        "Contents/MacOS/RemoteDesktopManager: SCStream"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.devolutions.remotedesktopmanager"
+  ],
+  "app_extensions": [],
   "advice": []
 }

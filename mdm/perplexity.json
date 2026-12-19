@@ -2,10 +2,11 @@
   "id": "perplexity",
   "status": "analysed",
   "analysed": {
-    "version": "26.48.0",
-    "at": "2026-12-17T05:24:05Z",
-    "source_sha256": "16a1426c41062563472dd4ecbca9a4582e31b1cd281ddeb471aef4a60b59df98",
-    "method": "install"
+    "version": "26.50.0",
+    "at": "2026-12-19T00:32:49Z",
+    "source_sha256": "b38de0dcad68b28ac74f37f81232c20d55715cd59c3f759b5ada8ade207e0459",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ai.perplexity.macv3",
@@ -32,6 +33,49 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/MacUtils.framework/Versions/A/MacUtils: AXIsProcessTrusted",
+        "Contents/MacOS/Perplexity: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LaunchAgents/Perplexity Helper.app/Contents/MacOS/perplexityd: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/KeyframeMac.framework/Versions/A/KeyframeMac: CGEventPost",
+        "Contents/Library/LaunchAgents/Perplexity Helper.app/Contents/MacOS/perplexityd: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PerplexityUtils.framework/Versions/A/PerplexityUtils: Privacy_ScreenCapture",
+        "Contents/Frameworks/StatusBarComponents.framework/Versions/A/StatusBarComponents: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Perplexity: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Perplexity: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Perplexity: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Perplexity: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -44,5 +88,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "ai.perplexity.macv3"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "ai.perplexity.macv3.PerplexityRichNotification",
+      "team_id": "7S8W4W365S",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/PerplexityRichNotification.appex",
+      "designated_requirement": "identifier \"ai.perplexity.macv3.PerplexityRichNotification\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7S8W4W365S\""
+    }
+  ],
   "advice": []
 }
