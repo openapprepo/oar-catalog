@@ -36,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -639,8 +639,11 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
  * ("KiCad/KiCad.app") installs into that folder of /Applications; or else the first /Applications/*.app in
  * uninstall.remove, when it is /Applications/<App>.app or /Applications/<folder>/<App>.app and, with install.app set,
  * names the same <App>.app. A folder may not start with "." or end in ".app". Otherwise /Applications/<App>.app.
+ * An installer kind with a fixed place (`installs` in INSTALLER_KINDS) puts the app there, and the recipe names it.
  */
 export function installTarget(r: Recipe): string {
+  const fixed = r.install.installer ? kindInstalls(r.install.installer.kind) : undefined;
+  if (fixed !== undefined) return fixed;
   const goodFolder = (f: string) => f !== "" && !f.startsWith(".") && !f.endsWith(".app");
   const app = r.install.app;
   const parts = app?.split("/") ?? [];
