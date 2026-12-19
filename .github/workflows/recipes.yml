@@ -18,6 +18,7 @@ on:
     paths:
       - "recipes/**"
       - "accepted/**"
+      - "ci-overrides/**"
       - "tools/recipe.ts"
       - "tools/verify.ts"
       - "tools/accepted.ts"
@@ -101,8 +102,8 @@ jobs:
             # shellcheck disable=SC2086
             ids=$(printf '%s\n' $all | jq -Rrn --argjson n "$SAMPLE" --argjson pr "${PR:-0}" '[inputs | select(length > 0)] | (($pr * $n) % length) as $s | (.[$s:] + .[:$s])[:$n] | join(" ")')
           else
-            # A recipe that changed, and a recipe whose accepted findings (accepted/<id>.yaml) changed or were removed.
-            ids=$( { git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml'; git diff --name-only "origin/$BASE_REF...HEAD" -- 'accepted/*.yaml'; } | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | sort -u | while read -r id; do [ -f "recipes/$id.yaml" ] && echo "$id"; done | tr '\n' ' ')
+            # A recipe that changed, and a recipe whose accepted findings (accepted/<id>.yaml) or CI overrides (ci-overrides/<id>.yaml) changed or were removed.
+            ids=$( { git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml'; git diff --name-only "origin/$BASE_REF...HEAD" -- 'accepted/*.yaml' 'ci-overrides/*.yaml'; } | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | sort -u | while read -r id; do [ -f "recipes/$id.yaml" ] && echo "$id"; done | tr '\n' ' ')
           fi
           for id in $ids; do
             echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
