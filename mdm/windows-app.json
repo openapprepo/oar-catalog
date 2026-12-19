@@ -1,0 +1,51 @@
+{
+  "id": "windows-app",
+  "status": "analysed",
+  "analysed": {
+    "version": "11.4.5",
+    "at": "2026-12-17T22:17:15Z",
+    "source_sha256": "bc7ed3e01cc207c095fdaac8adf328d4d92f47c43ba980a9d5850ddab44688ba",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.microsoft.rdc.macos",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.rdc.macos\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Windows App: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}
