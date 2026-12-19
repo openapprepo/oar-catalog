@@ -39,7 +39,7 @@ export const readOnMac = (r: Recipe): boolean => {
 };
 
 /**
- * Throws unless `url` answers a HEAD (or, when HEAD is refused, a GET whose body is never read) with 2xx, over https
+ * Throws unless `url` answers a HEAD (or, when HEAD is refused with 403, 404, 405 or 501, a GET whose body is never read) with 2xx, over https
  * on every hop and in at most 10 redirects.
  */
 export async function exists(url: string, o: { fetch?: typeof fetch; timeout?: number } = {}): Promise<void> {
@@ -61,8 +61,9 @@ export async function exists(url: string, o: { fetch?: typeof fetch; timeout?: n
     }
     if (status >= 200 && status <= 299) return;
     if (status >= 300 && status <= 399) throw new Error("download: more than 10 redirects");
-    // Some CDNs refuse HEAD (403, 405) but serve the file: then once more with GET.
-    if (method === "HEAD" && (status === 403 || status === 405 || status === 501)) continue;
+    // Some servers refuse HEAD (403, 404, 405, 501) but serve the file all the same: then once more with GET, as
+    // tools/versions.ts and tools/verify.ts do. Ubiquiti's redirector answers HEAD with 404 and GET with a redirect.
+    if (method === "HEAD" && [403, 404, 405, 501].includes(status)) continue;
     throw new Error(`download: HTTP ${status}`);
   }
 }

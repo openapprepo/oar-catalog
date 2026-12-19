@@ -33,10 +33,14 @@ test("a download exists after https redirects, and a HEAD that is refused is ask
   assert.deepEqual(ok.asked, ["HEAD https://a.example/f", "HEAD https://cdn.example/f.dmg"]);
   const noHead = fake({ "HEAD https://a.example/f": () => answer(405), "GET https://a.example/f": () => answer(200) });
   await exists("https://a.example/f", { fetch: noHead.fn });
+  // Ubiquiti: the redirector answers HEAD with 404 and GET with a redirect to the file.
+  const notFoundForHead = fake({ "HEAD https://a.example/f": () => answer(404), "GET https://a.example/f": () => answer(302, "https://cdn.example/f.pkg"), "GET https://cdn.example/f.pkg": () => answer(200) });
+  await exists("https://a.example/f", { fetch: notFoundForHead.fn });
+  assert.deepEqual(notFoundForHead.asked, ["HEAD https://a.example/f", "GET https://a.example/f", "GET https://cdn.example/f.pkg"]);
 });
 
 test("a missing file, an http hop or endless redirects is a problem", async () => {
-  await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(404) }).fn }), /HTTP 404/);
+  await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(404), "GET https://a.example/f": () => answer(404) }).fn }), /HTTP 404/);
   await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(302, "http://mirror.example/f") }).fn }), /non-https/);
   await assert.rejects(exists("http://a.example/f", { fetch: fake({}).fn }), /not an https URL/);
   await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(302, "https://a.example/f") }).fn }), /more than 10 redirects/);
