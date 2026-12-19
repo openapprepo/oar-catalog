@@ -150,3 +150,19 @@ test("labels only the uninstall recipe names are listed apart and do not count a
   assert.match(page, /<span class="bk">launchd job<\/span><code>com\.example\.x\.late<\/code><span class="found">written by the app when it runs<\/span>/);
   assert.match(homePage(d2), /data-f="sysext bg"/);
 });
+
+test("an installer that installs another app shows its version as the installer's, never as the app's", () => {
+  const cc = recipe({ install: { ...recipe().install, app: undefined, installer: { app: "Install.app", kind: "adobe-creative-cloud" } } as Recipe["install"] });
+  const d = data({ recipes: [cc] });
+  const page = appPage(cc, d);
+  assert.match(page, /Latest installer version/);
+  assert.match(page, /the version of Install\.app in the download, not of the app it installs, which updates itself/);
+  assert.match(homePage(d), /<span class="note">installer<\/span> <span class="mono">1\.2\.3<\/span>/);
+  // An installer kind without a fixed place (the installer is the app's own) and an app keep "Latest version".
+  const own = recipe({ install: { ...recipe().install, app: undefined, installer: { app: "Install.app", kind: "expressvpn" } } as Recipe["install"] });
+  for (const r of [own, recipe()]) {
+    const html = appPage(r, data({ recipes: [r] }));
+    assert.match(html, />Latest version</);
+    assert.doesNotMatch(html, /installer version/);
+  }
+});
