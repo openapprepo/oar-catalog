@@ -2,10 +2,11 @@
   "id": "whatsapp",
   "status": "analysed",
   "analysed": {
-    "version": "26.48.23",
-    "at": "2026-12-08T03:28:51Z",
-    "source_sha256": "5355a970640b98c319498de0935708773870048e04ce0af6bdc2186cf478b6c2",
-    "method": "install"
+    "version": "27.1.19",
+    "at": "2026-12-18T20:54:47Z",
+    "source_sha256": "c6080ae4b4a87ca27a79aa2c52cadf0bc51510cbc9c00ad78ef7bf7475213e58",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.whatsapp.WhatsApp",
@@ -26,9 +27,39 @@
     "Reminders",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WhatsApp: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/WhatsApp: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/WhatsApp: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "net.whatsapp.WhatsApp"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "net.whatsapp.WhatsApp.Intents",
+      "team_id": "57T9237FN3",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/Intents.appex",
+      "designated_requirement": "identifier \"net.whatsapp.WhatsApp.Intents\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"57T9237FN3\""
+    },
+    {
+      "bundle_id": "net.whatsapp.WhatsApp.ServiceExtension",
+      "team_id": "57T9237FN3",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/ServiceExtension.appex",
+      "designated_requirement": "identifier \"net.whatsapp.WhatsApp.ServiceExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"57T9237FN3\""
+    }
+  ],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.6.0",
-    "at": "2026-12-09T09:06:12Z",
+    "at": "2026-12-18T09:03:10Z",
     "source_sha256": "9677eb4c035368bea3fcc26a10fe7e5044920c9fcba750760ae20ec8f2c49009",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "corp.sap.privileges",
@@ -44,7 +45,17 @@
     }
   ],
   "declared_privacy": [],
-  "system_extensions": [],
+  "detected_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "corp.sap.privileges.extension",
+      "team_id": "7R5ZEU67FQ",
+      "types": [
+        "endpoint_security"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"corp.sap.privileges.extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7R5ZEU67FQ\")"
+    }
+  ],
   "kernel_extensions": [],
   "background_items": [
     {
@@ -80,6 +91,10 @@
       "team_id": "7R5ZEU67FQ"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "corp.sap.privileges.agent"
+  ],
+  "app_extensions": [],
   "advice": []
 }

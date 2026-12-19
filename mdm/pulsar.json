@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.133.1",
-    "at": "2026-12-09T09:26:02Z",
+    "at": "2026-12-18T09:33:26Z",
     "source_sha256": "93f42641b58669a1aba5b306a26a6043cf8e3ec12b7813133db511df33e9338c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dev.pulsar-edit.pulsar",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dev.pulsar-edit.pulsar"
+  ],
+  "app_extensions": [],
   "advice": []
 }

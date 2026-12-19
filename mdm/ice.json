@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.11.12",
-    "at": "2026-12-08T03:44:10Z",
+    "at": "2026-12-19T03:34:26Z",
     "source_sha256": "d770e81597566dd2d2363feb350f808c7a92e363df95c51e48140eb30e452cc9",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jordanbaird.Ice",
@@ -15,9 +16,47 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Ice: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Ice: CGEventTapCreate",
+        "Contents/MacOS/Ice: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Ice: CGEventPost",
+        "Contents/MacOS/Ice: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Ice: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Ice: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Ice: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.jordanbaird.Ice"
+  ],
+  "app_extensions": [],
   "advice": []
 }

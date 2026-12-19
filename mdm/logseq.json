@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.0.4",
-    "at": "2026-12-09T13:42:19Z",
+    "at": "2026-12-18T14:02:20Z",
     "source_sha256": "6e91d3d1d6a4700319453cf9e91c641fbda841ed556e111a1d8c7f6a37540693",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.logseq.logseq",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.logseq.logseq"
+  ],
+  "app_extensions": [],
   "advice": []
 }

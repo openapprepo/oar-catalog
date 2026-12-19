@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.4.2",
-    "at": "2026-12-09T08:45:20Z",
+    "at": "2026-12-18T08:55:32Z",
     "source_sha256": "1eaa6076c11d31e3427f775c12b7afdbdd14dedf96828390cf365376adc225a2",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.clipy-app.Clipy",
@@ -15,9 +16,28 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clipy: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Clipy: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clipy: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

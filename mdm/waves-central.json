@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "17.1.8",
-    "at": "2026-12-09T10:23:55Z",
+    "at": "2026-12-18T10:54:41Z",
     "source_sha256": "69a66540fb65c06cb0de37a7d3fb891ebc89dd5d1a6a6b413caf1168cb3da22c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.WavesAudio.central",
@@ -13,7 +14,15 @@
     "designated_requirement": "identifier \"com.WavesAudio.central\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GT6E3XD798",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/Resources/res/external/bin/InstlHelperApplication.app/Contents/Library/LaunchServices/com.waves.central.InstlHelper",
+      "identifier_type": "path",
+      "identifier": "com.waves.central.InstlHelper",
+      "team_id": "GT6E3XD798",
+      "designated_requirement": "identifier \"com.waves.central.InstlHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GT6E3XD798"
+    }
+  ],
   "declared_privacy": [
     "Bluetooth",
     "Camera",
@@ -23,9 +32,22 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.WavesAudio.central"
+  ],
+  "app_extensions": [],
   "advice": []
 }

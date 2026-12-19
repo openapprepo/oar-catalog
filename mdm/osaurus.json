@@ -2,10 +2,11 @@
   "id": "osaurus",
   "status": "analysed",
   "analysed": {
-    "version": "1.0.22",
-    "at": "2026-12-17T06:39:32Z",
-    "source_sha256": "ae93e75cadca8a7580a5ab5297072f645d82b3cab60e12b3d0b7ffdce9499a9a",
-    "method": "install"
+    "version": "1.0.23",
+    "at": "2026-12-19T01:59:27Z",
+    "source_sha256": "a4bee51bae20895765e957a72eee85020fffd840ca3f380d73fe320607e6f805",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.dinoki.osaurus",
@@ -23,9 +24,54 @@
     "Microphone",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: AXIsProcessTrusted",
+        "Contents/MacOS/osaurus: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/osaurus: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/osaurus: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/osaurus: CGEventPost",
+        "Contents/MacOS/osaurus: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/osaurus: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.dinoki.osaurus"
+  ],
+  "app_extensions": [],
   "advice": []
 }

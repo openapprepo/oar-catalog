@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.1",
-    "at": "2026-12-09T08:08:04Z",
+    "at": "2026-12-18T08:34:42Z",
     "source_sha256": "5f43ae9e2c80ad75d1247f50b68c443cb647df791642c457d3f448ce424699ed",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.superhighfives.Pika",
@@ -23,16 +24,42 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pika: AXIsProcessTrusted",
+        "Contents/MacOS/Pika: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Pika: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pika: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Pika: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Pika: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.superhighfives.Pika-LaunchAtLoginHelper",
       "bundle_id": "com.superhighfives.Pika-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "TGHU37N6EX",
-      "found_in": "app"
+      "team_id": "TGHU37N6EX"
     }
   ],
   "notifications": false,

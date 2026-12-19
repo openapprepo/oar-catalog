@@ -2,10 +2,11 @@
   "id": "lm-studio",
   "status": "analysed",
   "analysed": {
-    "version": "0.4.30+2",
-    "at": "2026-12-08T03:20:19Z",
-    "source_sha256": "01469936fcd393196c1b8a83b2cf5b220b4f668c0e5ee8fc99f5a02cf37ce666",
-    "method": "install"
+    "version": "0.4.31+1",
+    "at": "2026-12-18T15:45:55Z",
+    "source_sha256": "605a45463eec13c1229b2ec044f4a09f8a9f0b0d4fd250693207ceb9a7c2c3cd",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ai.elementlabs.lmstudio",
@@ -19,9 +20,29 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/index.js: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "ai.elementlabs.lmstudio"
+  ],
+  "app_extensions": [],
   "advice": []
 }

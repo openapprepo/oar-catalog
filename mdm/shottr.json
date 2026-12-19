@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.10.0",
-    "at": "2026-12-08T03:39:42Z",
+    "at": "2026-12-19T03:44:05Z",
     "source_sha256": "226c921efed1e35b427322fc38ce14f4df8567d3e91f4e590cc287523c2216c5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "cc.ffitch.shottr",
@@ -23,18 +24,48 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Shottr: AXIsProcessTrusted",
+        "Contents/MacOS/Shottr: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Shottr: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Shottr: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Shottr: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Shottr: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "cc.ffitch.shottr-LaunchAtLoginHelper",
       "bundle_id": "cc.ffitch.shottr-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "2Y683PRQWN",
-      "found_in": "app"
+      "team_id": "2Y683PRQWN"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "cc.ffitch.shottr"
+  ],
+  "app_extensions": [],
   "advice": []
 }

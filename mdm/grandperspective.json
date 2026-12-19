@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.8.2",
-    "at": "2026-12-09T08:33:41Z",
+    "at": "2026-12-18T08:53:40Z",
     "source_sha256": "e941bb109266cd91864259cdd0d746bb3a68c713160040b960e6e66f3ea71585",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.sourceforge.grandperspectiv",
@@ -21,9 +22,20 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/GrandPerspective: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

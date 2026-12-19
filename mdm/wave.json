@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.14.5",
-    "at": "2026-12-17T04:28:18Z",
-    "source_sha256": "8d72ae31bd2c3a81356d55ec86e70ea284a65bde117b52834529da3e2e40ff39",
-    "method": "install"
+    "at": "2026-12-18T23:37:11Z",
+    "source_sha256": "f38294f0b28ab84ca975084909fc5b208fb0d6a561601626b1087d246bb1cc0f",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dev.commandline.waveterm",
@@ -24,9 +25,22 @@
     "Microphone",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dev.commandline.waveterm"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "16.115.26112915",
-    "at": "2026-12-09T08:31:01Z",
+    "at": "2026-12-19T04:05:31Z",
     "source_sha256": "2a2fd7390ce68d3c03b767f4371da97dccdc9060cfc36e0342e669f1bdd76e2b",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.Powerpoint",
@@ -14,6 +15,13 @@
     "requirement_from": "app"
   },
   "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
     {
       "path": "Contents/Library/LoginItems/WindowDocumentResolverBroker.app",
       "identifier_type": "bundleID",
@@ -37,6 +45,35 @@
     "Photos",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WLMUser.framework/Versions/A/WLMUser: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/Microsoft PowerPoint: addGlobalMonitorForEventsMatchingMask",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeArt.framework/Versions/A/OfficeArt: SCScreenshotManager",
+        "Contents/Frameworks/OfficeArt.framework/Versions/A/OfficeArt: SCShareableContent",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: SCScreenshotManager",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: SCShareableContent",
+        "Contents/MacOS/Microsoft PowerPoint: SCScreenshotManager"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -51,7 +88,8 @@
       "kind": "agent",
       "found_in": "package",
       "label": "com.microsoft.update.agent",
-      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
     },
     {
       "kind": "daemon",
@@ -60,18 +98,25 @@
       "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
     },
     {
-      "kind": "unknown",
-      "label": "com.microsoft.office.licensingV2.helper",
-      "found_in": "recipe"
-    },
-    {
       "kind": "daemon",
-      "label": "com.microsoft.office.licensingV3.helper",
       "found_in": "install",
+      "label": "com.microsoft.office.licensingV3.helper",
       "program": "/Library/PrivilegedHelperTools/com.microsoft.office.licensingV3.helper",
       "team_id": "UBF8T346G9"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.Powerpoint"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.Powerpoint.widgetextension",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/PowerPointWidget_mac.appex",
+      "designated_requirement": "identifier \"com.microsoft.Powerpoint.widgetextension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "advice": []
 }

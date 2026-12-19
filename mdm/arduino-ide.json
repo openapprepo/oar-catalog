@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.3.11",
-    "at": "2026-12-09T08:46:25Z",
+    "at": "2026-12-18T08:56:22Z",
     "source_sha256": "bd70d36e125943855c27308c97702d69a7017041741a6f123734300424390bf7",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "cc.arduino.IDE2",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "cc.arduino.IDE2"
+  ],
+  "app_extensions": [],
   "advice": []
 }

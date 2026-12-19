@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.2",
-    "at": "2026-12-09T11:05:22Z",
+    "at": "2026-12-18T11:09:47Z",
     "source_sha256": "482341d649c72d13c8ee266456325e74e498bc848c7f6af03609549d022aaff3",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ttinc.sc-menu",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SC Menu: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.ttinc.sc-menu"
+  ],
+  "app_extensions": [],
   "advice": []
 }

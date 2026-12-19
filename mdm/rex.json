@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.0.1",
-    "at": "2026-12-17T05:20:06Z",
+    "at": "2026-12-19T00:28:37Z",
     "source_sha256": "cc238bab7283b756937d3af2b960f61fd894b4ac36c20d9b585e3a0cc0c07f05",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.superlogical.rex",
@@ -34,6 +35,29 @@
     "Photos",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rex: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rex: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rex: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -47,5 +71,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.superlogical.rex"
+  ],
+  "app_extensions": [],
   "advice": []
 }

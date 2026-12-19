@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.1250.0.0",
-    "at": "2026-12-17T05:52:48Z",
+    "at": "2026-12-19T01:06:33Z",
     "source_sha256": "00c7bae100a99fc2ab8a0a7072baa0cbc06af42ef12d82025a4adb3cc55dfc37",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.focusrite.control",
@@ -15,6 +16,15 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Focusrite Control 2: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -25,5 +35,7 @@
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

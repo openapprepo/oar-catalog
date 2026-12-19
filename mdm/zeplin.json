@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "10.33.1",
-    "at": "2026-12-09T11:17:14Z",
+    "at": "2026-12-18T11:26:08Z",
     "source_sha256": "5ebfa057f6207a485208be7b0573974773ea79c788e68126aedddfa4c34bd2fd",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "io.zeplin.osx",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "io.zeplin.osx"
+  ],
+  "app_extensions": [],
   "advice": []
 }

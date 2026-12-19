@@ -2,10 +2,11 @@
   "id": "jetbrains-toolbox",
   "status": "analysed",
   "analysed": {
-    "version": "3.10.0.90010",
-    "at": "2026-12-08T03:30:27Z",
-    "source_sha256": "03ec5a0ce108040c786aef44e5ec5f51b78dacd1b5153a7846af29bc72a582ab",
-    "method": "install"
+    "version": "3.10.1.90348",
+    "at": "2026-12-18T20:23:52Z",
+    "source_sha256": "d062487994410b3e822b3854a586e546166fdf8e82b0adb27d9eef1c0cf16100",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.toolbox",
@@ -17,15 +18,42 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/libjetbrains-toolbox-interop.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "unknown",
-      "label": "com.jetbrains.toolbox",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.jetbrains.toolbox"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.toolbox"
+  ],
+  "app_extensions": [],
   "advice": []
 }

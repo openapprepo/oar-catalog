@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.9.0",
-    "at": "2026-12-09T13:33:51Z",
+    "at": "2026-12-18T13:43:28Z",
     "source_sha256": "9f507379073777d7269a05a88fea39079fb6322a2164bf1120f3f5da0fb2df9d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.etresoft.EtreCheck4",
@@ -23,9 +24,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/EtreCheckPro: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.etresoft.EtreCheck4"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.etresoft.EtreCheck4.EtreCheckQuickLook",
+      "team_id": "U87NE528LC",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/EtreCheckQuickLook.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.etresoft.EtreCheck4.EtreCheckQuickLook\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U87NE528LC)"
+    }
+  ],
   "advice": []
 }

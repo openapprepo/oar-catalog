@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.7.1",
-    "at": "2026-12-17T04:30:18Z",
+    "at": "2026-12-18T23:38:22Z",
     "source_sha256": "a84c59aa792e24651448e19893df68b364a36ce29113b9b081491daebfa10240",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "pl.maketheweb.cleanshotx",
@@ -26,6 +27,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CleanShot X: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/CleanShot X: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CleanShot X: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -39,5 +57,24 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "pl.maketheweb.cleanshotx"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "pl.maketheweb.cleanshotx.AnnotateShareExtension",
+      "team_id": "AFJU4P8ZV4",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/AnnotateShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.cleanshotx.AnnotateShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
+    },
+    {
+      "bundle_id": "pl.maketheweb.cleanshotx.PinShareExtension",
+      "team_id": "AFJU4P8ZV4",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/PinShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.cleanshotx.PinShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
+    }
+  ],
   "advice": []
 }
