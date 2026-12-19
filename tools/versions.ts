@@ -58,7 +58,7 @@ import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
 import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
-import { buildLink, linkRule, type LinkRule } from "./links.ts";
+import { buildLink, ciOverride, type CiOverride } from "./ci-overrides.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -513,7 +513,7 @@ async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number
  * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
  * pattern gives that link: the file itself is never fetched.
  */
-export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string; linkRule?: (id: string) => LinkRule | null } = {}): Promise<string> {
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string; override?: (id: string) => CiOverride | null } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
@@ -532,20 +532,20 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
       return link;
     }
   }
-  // A vendor that names its download nowhere: links/<id>.yaml builds the link from the version (tools/links.ts). Without
+  // A vendor that names its download nowhere: the download_template of ci-overrides/<id>.yaml builds the link from the version (tools/ci-overrides.ts). Without
   // a version mark the page is the version alone (Adobe's current_version.txt: "26.003.22210").
-  const rule = (o.linkRule ?? ((id: string) => linkRule(ROOT, id)))(r.id);
-  if (rule && vf.version === undefined) {
+  const template = (o.override ?? ((id: string) => ciOverride(ROOT, id)))(r.id)?.download_template;
+  if (template && vf.version === undefined) {
     const version = p.body.trim();
     if (!/^[0-9]+(?:[._-][0-9]+){0,19}$/.test(version)) throw new Error(`page: ${vf.url} is not a version alone`);
-    const built = buildLink(rule.link, version);
+    const built = buildLink(template, version);
     if (!built || !fits(built)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
     return built;
   }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
-    const filled = rule ? buildLink(rule.link, version) : fillPattern(r.install.download!, version);
+    const filled = template ? buildLink(template, version) : fillPattern(r.install.download!, version);
     if (!filled || !fitsPattern(r.install.download!, filled)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
     return filled;
   }
@@ -608,12 +608,12 @@ export interface PlanOptions {
   signedAtPerRun?: number;
   /** See PARALLEL. */
   parallel?: number;
-  /** Whether a recipe has a link rule (links/<id>.yaml); see DAILY. By default the file in this repository decides. */
-  hasLinkRule?: (id: string) => boolean;
+  /** Whether a recipe is checked at most once a day (`check: daily` in ci-overrides/<id>.yaml); see DAILY. By default the file in this repository decides. */
+  checksDaily?: (id: string) => boolean;
 }
 
 /**
- * A recipe with a link rule (links/<id>.yaml) is a vendor that asked to be checked at most once a day: its entry,
+ * A recipe with `check: daily` in ci-overrides/<id>.yaml is checked at most once a day, to keep the requests to its vendor down: its entry,
  * once confirmed, is not asked about again for this long. It is handed on as a stale entry with the last_seen it has,
  * so the next run after that asks again. A little under a day, so an hourly run checks it once a day and not every
  * other day.
@@ -674,14 +674,14 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   // Asking the vendors is the slow part, so a few are asked at a time; what is decided from the answers is decided in
   // the order of the recipes, so the plan and its warnings do not depend on who answered first.
   // A vendor checked at most once a day (DAILY) whose entry was confirmed within that time is not asked at all.
-  const hasRule = o.hasLinkRule ?? ((id: string) => linkRule(ROOT, id) !== null);
+  const daily = o.checksDaily ?? ((id: string) => ciOverride(ROOT, id)?.check === "daily");
   const waits: string[] = [];
   const listed = recipes
     .filter(isListed)
     .filter((r) => {
       const was = lastOf(r.id);
       const recent = was?.last_seen !== undefined && Date.parse(was.last_seen) <= now() && now() - Date.parse(was.last_seen) < DAILY;
-      if (!recent || !hasRule(r.id)) return true;
+      if (!recent || !daily(r.id)) return true;
       record("plan", r.id, "daily", 0, 0);
       waits.push(r.id);
       return false;

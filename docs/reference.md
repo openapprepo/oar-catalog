@@ -181,7 +181,7 @@ What this repository's own check last saw of every app: the version the app itse
 | `etag` | text, a strong ETag | no | The server's `ETag` of that file | Recognises the file when `size` and `last_modified` are not both there |
 | `app_signed_at` | time | no | When the vendor signed the app (Apple's timestamp in its signature) | Show it; the nearest thing to a release date |
 | `first_seen` | time | no | The `generated_at` of the build that first published this version | Show it |
-| `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since. A `page` recipe whose link is built from the version (a CI-only `links/<id>.yaml`, such as Adobe's) is checked at most once a day, so up to a day old is normal there |
+| `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since. A recipe with `check: daily` in its CI-only `ci-overrides/<id>.yaml` (such as Adobe's) is checked at most once a day, so up to a day old is normal there |
 
 - **Only a `page` entry decides what is installed.** Every other entry is something to show and report, never a reason to install: an install takes the link from the recipe's own source, checks the app, reads the version from the app itself and installs only when that is newer than what is there.
 - **A `page` entry names the file to install**, so its link must fit the recipe's pattern and the app in the download must be at least the entry's `version`, also for a new install. That stops a server from handing out an older build the developer once signed. A `page` recipe without an entry has no version and cannot be installed yet.
@@ -362,7 +362,7 @@ Folders next to `recipes/` that only this repository's CI reads. They are never 
 | --- | --- | --- | --- |
 | `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated` | `tools/deprecated.ts` |
 | `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked | `tools/accepted.ts` |
-| `links/<id>.yaml` | `id`, `reason`, `link` (with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) | The `download` of the recipe's entry in `versions.json` is built from the version; the vendor is asked at most once a day | `tools/links.ts` |
+| `ci-overrides/<id>.yaml` | `id`, `reason`, and at least one of `download_template` (an https link with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) and `check` (`daily`) | `download_template`: the `download` of the recipe's entry in `versions.json` is built from the version. `check: daily`: the entry is confirmed at most once a day | `tools/ci-overrides.ts` |
 
 ## The other files
 
