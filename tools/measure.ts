@@ -27,7 +27,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
-import { checkRecipe, type Recipe } from "./recipe.ts";
+import { checkRecipe, readerVersion, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -368,6 +368,12 @@ const readBudget = { left: READ_WHOLE_BYTES };
  * serves ranges, else the whole file (a dmg always), within what this process may still download.
  */
 export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
+  // What a reader compares: with version_number: leading only the number at the start of what the app says.
+  const got = await readRawVersion(r, link, size);
+  return { ...got, version: readerVersion(r, got.version) };
+}
+
+async function readRawVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
   if (r.install.format !== "dmg" && size !== undefined && (await rangeGet(link, 0, 0).catch(() => null)) !== null) {
     const read: Reader = async (s, e) => {
       const b = await rangeGet(link, s, e);
