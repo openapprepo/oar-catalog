@@ -354,6 +354,16 @@ Every hourly run of the publish workflow moves the profiles on from the branch `
 - **Kept:** the last 10 versions per app, whatever macOS release they were made for, since only the newest is supported. An app whose facts are pending or failed keeps what it has, and so does an app that left the catalog. An app with nothing to grant has no profile.
 - **Not signed.** An MDM signs a profile when it sends it; an administrator reviews a profile before uploading it.
 
+## Exceptions: files only CI reads
+
+Folders next to `recipes/` that only this repository's CI reads. They are never published and a reader never needs them: what they decide shows up in the published files as ordinary data. Why they exist and how to add a new kind: [README](../README.md#exceptions-files-only-this-repositorys-ci-reads).
+
+| Folder | Keys | Effect on the published files | Checked by |
+| --- | --- | --- | --- |
+| `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated` | `tools/deprecated.ts` |
+| `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked | `tools/accepted.ts` |
+| `links/<id>.yaml` | `id`, `reason`, `link` (with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) | The `download` of the recipe's entry in `versions.json` is built from the version; the vendor is asked at most once a day | `tools/links.ts` |
+
 ## The other files
 
 | File | Schema id | What it is | Described in |

@@ -186,15 +186,6 @@ install:
 - **Check what the rule picks before you propose a recipe:** the recipe check downloads the link it finds and reports the app's version, but it has nothing to compare that with. A `*` also takes `-`, so a pattern can fit an older release, a beta or a build for another processor. Look at the reported version yourself.
 - **What the rules cover:** tried on the download pages of 56 apps whose current link is only found by reading a version from the page, with the `version` text guessed from the file name, they gave a link that exists for 16 (8 named on the page, 8 through the version). A person who picks the `version` text gets further; a page that only shows the version after running JavaScript, or a link with two different numbers in it, is out of reach.
 
-### Adobe: the one vendor that works differently
-
-Adobe is an exception, on purpose and only in this repository's CI. Keep it in mind before you change a recipe of Adobe or the tools around it.
-
-- **Only two Adobe apps have a recipe:** Adobe Acrobat Reader and Adobe Creative Cloud. Every other Adobe app (Photoshop, Illustrator, Premiere Pro, and so on) is installed and updated through Creative Cloud and gets no recipe of its own: Creative Cloud updates them, and a reader such as AppToDate leaves them to it.
-- **No page names the download:** Adobe publishes only the version (`current_version.txt` for Reader, `ccdConfig.json` for Creative Cloud) and its own tools build the link from it. Here a file `links/<id>.yaml` does the same; see "A vendor that names its download nowhere" above. It is the only vendor that needs it so far, and every `links/` file says in its `reason` why it is needed.
-- **Checked once a day, not every hour:** a recipe with a `links/` file is asked again only 23 hours after its entry was last confirmed (`DAILY` in `tools/versions.ts`). The maintainers chose this, to keep the requests to Adobe's servers down. Its `last_seen` in `versions.json` can be up to a day old, which is normal for these two.
-- **Nothing else is different:** the recipes are ordinary `page` recipes and their versions are numbers only, as for every app. A Mac (and so an MDM that reads the catalog) sees the recipe and the entry in `versions.json` and nothing of `links/`, and checks the download (pattern, Team ID, notarisation, version) as for every other app.
-
 ## MDM facts
 
 Administrators who deploy apps through an MDM need, per app, what to allow in configuration profiles: the app's designated requirement, the privacy permissions it may ask for, its system and kernel extensions, its background items and whether it posts notifications. `mdm/<id>.json` holds those facts for one recipe. They are optional help: they never hold back a recipe or a release, and they say what an app may need at most, never what an organisation should grant.
@@ -272,6 +263,33 @@ findings:
 - **Nobody accepts a finding unseen.** A pull request that adds, changes or removes a file in `accepted/` is checked for that recipe and gets the point "changed: accepted/&lt;id&gt;.yaml", which itself cannot be accepted. The merge by a maintainer is the acceptance; the file's history says who and when.
 
 `npm test` checks every file in `accepted/` (`tools/accepted.ts`).
+
+## Exceptions: files only this repository's CI reads
+
+Some apps need handling that the recipe format does not have, and should not get, because every reader of the catalog would then have to learn it. Such an exception lives next to the recipe in a folder of its own, one file per app, and only this repository's CI reads it. A Mac, an MDM or any other reader sees ordinary recipes and entries, so an exception never needs a schema change or a new version of a reader.
+
+| Folder | What it does | Read by | Apps now |
+| --- | --- | --- | --- |
+| [`deprecated/<id>.yaml`](deprecated) | A maintainer took the app out of the catalog, with a reason from the [app policy](app-policy.md) | `tools/deprecated.ts` | See the folder |
+| [`accepted/<id>.yaml`](accepted) | A maintainer accepted a finding of the recipe check that would otherwise come back every time | `tools/accepted.ts` | See the folder |
+| `links/<id>.yaml` | The vendor publishes only the version; the download link is built from it, and the vendor is checked once a day instead of every hour | `tools/links.ts`, `tools/versions.ts` | Adobe Acrobat Reader, Adobe Creative Cloud |
+
+**Adding a new kind of exception.** Keep the same shape, so the next one is as easy to find and to review:
+
+- One folder `<kind>/`, one file `<id>.yaml` per app, named after the recipe it belongs to, with a `reason` of one line that says why this app needs it.
+- One module `tools/<kind>.ts` that checks every file (unknown keys refused, the recipe must exist and fit), with a test, run by `npm test`.
+- A row in the table above and in [docs/reference.md](docs/reference.md#exceptions-files-only-ci-reads), and a short subsection below for the vendor when it needs explaining.
+- A pull request that adds or changes such a file is reviewed and merged by a maintainer, like a recipe.
+- Only when a reader really cannot do without it does it become a recipe field, with a schema change and a matching change in the readers.
+
+### Adobe
+
+Adobe is the only vendor with a `links/` file so far.
+
+- **Only two Adobe apps have a recipe:** Adobe Acrobat Reader and Adobe Creative Cloud. Every other Adobe app (Photoshop, Illustrator, Premiere Pro, and so on) is installed and updated through Creative Cloud and gets no recipe of its own: a reader such as AppToDate leaves them to Creative Cloud.
+- **No page names the download:** Adobe publishes only the version (`current_version.txt` for Reader, `ccdConfig.json` for Creative Cloud), and its own tools build the link from it. `links/<id>.yaml` does the same; see "A vendor that names its download nowhere" above.
+- **Checked once a day, not every hour:** a recipe with a `links/` file is asked again only 23 hours after its entry was last confirmed (`DAILY` in `tools/versions.ts`). The maintainers chose this, to keep the requests to Adobe's servers down. Its `last_seen` in `versions.json` can be up to a day old, which is normal for these two.
+- **Nothing else is different:** the versions are numbers only, as for every app, and a Mac checks the download (pattern, Team ID, notarisation, version) as for every other `page` recipe.
 
 ## Build and sign
 
