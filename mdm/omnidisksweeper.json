@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.16",
-    "at": "2026-12-17T14:33:11Z",
+    "at": "2026-12-19T02:14:18Z",
     "source_sha256": "cea5153769290a17c11c58696ac9e32423e4128cec6565ef9a9b5f2c73b0df5c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.omnigroup.OmniDiskSweeper",
@@ -18,6 +19,7 @@
     "AddressBook",
     "AppleEvents",
     "Calendar",
+    "MediaLibrary",
     "Photos",
     "Reminders",
     "SystemPolicyDesktopFolder",
@@ -26,9 +28,20 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniDiskSweeper: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
