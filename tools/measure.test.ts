@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { randomBytes } from "node:crypto";
 import { brotliDecompressSync, deflateRawSync, deflateSync, gzipSync } from "node:zlib";
 import type { Recipe } from "./recipe.ts";
-import { pkgVersion, plistString, zipVersion } from "./measure.ts";
+import { pkgInImage, pkgVersion, plistString, zipVersion } from "./measure.ts";
 
 const recipe = (install: Partial<Recipe["install"]>): Recipe => ({ id: "x", bundle_id: "com.x.app", install: { format: "zip", version_from: { type: "extract" }, ...install } }) as Recipe;
 const reader = (b: Buffer) => async (s: number, e: number) => b.subarray(s, e + 1);
@@ -285,4 +285,17 @@ test("run7z extracts from a dmg whose HFS+ partition is shorter than its volume,
   assert.deepEqual(listPaths(file), ["WhatsApp Installer"]);
   run7z(["x", "-y", `-o${join(dir, "out")}`, file], 64 * 1024 * 1024);
   assert.ok(existsSync(join(dir, "out", "WhatsApp Installer")));
+});
+
+test("pkgInImage finds install.pkg in a disk image's listing, also with a * where the version is", () => {
+  // As 7-Zip lists Adobe Acrobat Reader's dmg: the volume's own folder first.
+  const reader = ["AcroRdrDC_2600322210_MUI", "AcroRdrDC_2600322210_MUI/.HFS+ Private Directory Data\r", "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"];
+  assert.equal(pkgInImage(reader, "AcroRdrDC_*_MUI.pkg"), "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg");
+  assert.equal(pkgInImage(reader, "AcroRdrDC_2600322210_MUI.pkg"), "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg");
+  assert.equal(pkgInImage(reader, "Other_*_MUI.pkg"), undefined);
+  // The * stays inside one segment.
+  assert.equal(pkgInImage(["Vol/AcroRdrDC_26/x_MUI.pkg"], "AcroRdrDC_*_MUI.pkg"), undefined);
+  // A literal name takes the one nearest the top; a pattern that fits two packages is an error, as on a Mac.
+  assert.equal(pkgInImage(["Vol/Extras/Install.pkg", "Vol/Install.pkg"], "Install.pkg"), "Vol/Install.pkg");
+  assert.throws(() => pkgInImage(["Vol/App_1.0_x.pkg", "Vol/App_2.0_x.pkg"], "App_*_x.pkg"), /2 packages fit/);
 });
