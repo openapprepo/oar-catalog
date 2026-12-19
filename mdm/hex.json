@@ -2,10 +2,11 @@
   "id": "hex",
   "status": "analysed",
   "analysed": {
-    "version": "3.8.1",
-    "at": "2026-12-17T05:13:10Z",
-    "source_sha256": "6241d7bba6169257c976c7f01a5d292b45a529664a6d2d20321d8548ac62e27d",
-    "method": "install"
+    "version": "3.9.1",
+    "at": "2026-12-19T14:40:36Z",
+    "source_sha256": "f5b8b9ea991d14a2d23e3df613ea1f73983e5f59642463fa598a1a4c4f8010e5",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "anomaly.hex",
@@ -20,9 +21,50 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: AXIsProcessTrusted",
+        "Contents/MacOS/hex: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/hex: Privacy_Accessibility",
+        "Contents/MacOS/scrawl-helper: AXIsProcessTrusted",
+        "Contents/MacOS/scrawl-helper: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: CGPreflightPostEventAccess",
+        "Contents/MacOS/hex: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/hex: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/hex: Privacy_ScreenCapture",
+        "Contents/MacOS/scrawl-helper: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/scrawl-helper: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
