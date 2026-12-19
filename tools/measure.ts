@@ -25,7 +25,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { inflateRawSync, inflateSync } from "node:zlib";
+import { createGunzip, inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
 import { checkRecipe, readerVersion, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
@@ -239,8 +239,103 @@ export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
       if (v) return v;
     }
   }
+  // PackageInfo lists the bundles inside a component's payload, but not one at the root of what it installs: a
+  // component installed at "/Applications/Garmin Express.app" (Garmin Express, Jabra Direct) or one whose PackageInfo
+  // lists no bundles at all (RealVNC Connect Viewer) names the app nowhere. Then the app's own Info.plist is read from
+  // the component's Payload, as Installer would put it in place.
+  for (const f of infos) {
+    const dir = f.name.slice(0, -"PackageInfo".length);
+    const payload = files.find((p) => p.name === `${dir}Payload`);
+    if (!payload || !(payload.length > 0)) continue;
+    const raw = await read(heap + f.offset, heap + f.offset + f.length - 1);
+    const info = /<pkg-info\b[^>]*>/.exec(xarDecode(raw, f.encoding, f.name).toString("utf8"))?.[0] ?? "";
+    const location = /\binstall-location="([^"]*)"/.exec(info)?.[1] ?? "/";
+    const v = await payloadVersion(r, location, (s, e) => read(heap + payload.offset + s, heap + payload.offset + Math.min(e, payload.length - 1)), payload.length, payload.encoding);
+    if (v) return v;
+  }
   // Not the version of the <pkg-info>: a vendor may set it to anything (one sets it to 0), so it is not the app's.
-  throw new Error(`pkg: no bundle ${r.bundle_id} with ${versionKey(r)} in PackageInfo`);
+  throw new Error(`pkg: no bundle ${r.bundle_id} with ${versionKey(r)} in PackageInfo or the app's Info.plist in its Payload`);
+}
+
+/** The most of a Payload that is read to find the app's Info.plist: a big app's Info.plist can come after its frameworks. */
+const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024 * 1024;
+
+/**
+ * The version in the Info.plist of the recipe's app in a component's Payload: a gzip'd cpio archive in the "odc"
+ * format, as pkgbuild writes it, read from the start in pieces until that file. Only an Info.plist of an app that is
+ * not inside another app (one ".app" in the path where Installer puts it) and that has the recipe's bundle ID counts.
+ * undefined when the Payload holds no such app.
+ */
+export async function payloadVersion(r: Recipe, location: string, read: Reader, length: number, encoding: string): Promise<string | undefined> {
+  if (encoding !== "application/octet-stream") throw new Error(`pkg: a Payload with encoding ${encoding} is not supported`);
+  if (length > MAX_PAYLOAD_BYTES) throw new Error("pkg: Payload larger than 2 GB");
+  const magic = await read(0, 3);
+  if (magic.subarray(0, 4).toString("latin1") === "pbzx") throw new Error("pkg: the Payload is pbzx (xz), which is not read on Linux");
+  if (magic[0] !== 0x1f || magic[1] !== 0x8b) throw new Error("pkg: the Payload is not gzip");
+  let pending = Buffer.alloc(0);
+  let skip = 0; // bytes of a file's data that are not wanted, still to come
+  let want: { name: string; size: number } | undefined; // the file whose data is being collected
+  let found: string | undefined;
+  let done = false;
+  const isAppPlist = (name: string) => {
+    const full = `${location.replace(/\/+$/, "")}/${name.replace(/^\.\//, "")}`;
+    return /^(\/[^/]+)*\/[^/]+\.app\/Contents\/Info\.plist$/.test(full) && (full.match(/\.app\//g) ?? []).length === 1;
+  };
+  const take = (chunk: Buffer) => {
+    pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
+    for (;;) {
+      if (skip > 0) {
+        const n = Math.min(skip, pending.length);
+        (skip -= n), (pending = pending.subarray(n));
+        if (skip > 0) return;
+      }
+      if (want) {
+        if (pending.length < want.size) return;
+        const data = pending.subarray(0, want.size);
+        pending = pending.subarray(want.size);
+        if (plistString(data, "CFBundleIdentifier") === r.bundle_id) {
+          found = plistString(data, versionKey(r));
+          if (!found) throw new Error(`pkg: no ${versionKey(r)} in ${want.name} of the Payload`);
+          done = true;
+          return;
+        }
+        want = undefined;
+      }
+      if (pending.length < 76) return;
+      if (pending.subarray(0, 6).toString("latin1") !== "070707") throw new Error("pkg: the Payload is not a cpio archive in the odc format");
+      const field = (at: number, n: number) => parseInt(pending.subarray(at, at + n).toString("latin1"), 8);
+      const nameSize = field(59, 6);
+      const fileSize = field(65, 11);
+      if (!(nameSize > 0) || !(fileSize >= 0)) throw new Error("pkg: a cpio header in the Payload does not parse");
+      if (pending.length < 76 + nameSize) return;
+      const name = pending.subarray(76, 76 + nameSize - 1).toString("utf8");
+      pending = pending.subarray(76 + nameSize);
+      if (name === "TRAILER!!!") {
+        done = true;
+        return;
+      }
+      if (fileSize > 0 && fileSize < 4 * 1024 * 1024 && isAppPlist(name)) want = { name, size: fileSize };
+      else skip = fileSize;
+    }
+  };
+  const STEP = 8 * 1024 * 1024;
+  async function* pieces() {
+    for (let at = 0; at < length; at += STEP) yield await read(at, Math.min(at + STEP, length) - 1);
+  }
+  const source = Readable.from(pieces());
+  const gunzip = createGunzip();
+  source.on("error", (e) => gunzip.destroy(e));
+  source.pipe(gunzip);
+  try {
+    for await (const c of gunzip) {
+      take(c as Buffer);
+      if (done) break;
+    }
+  } finally {
+    source.destroy();
+    gunzip.destroy();
+  }
+  return found;
 }
 
 /** The 7-Zip program: 7zz (the upstream build) or 7z (what Debian and Ubuntu's package "7zip" install). */
@@ -280,10 +375,30 @@ export function run7z(args: string[], maxBuffer: number): Buffer {
   throw new Error(`Command failed: 7z ${args.join(" ")} (exit ${r.status ?? r.signal})${why ? `: ${why}` : ""}`);
 }
 
+/** The paths in an archive or disk image, as 7-Zip lists them, each with the size 7-Zip gives for it (when it gives one). */
+export function listEntries(file: string): { path: string; size?: number }[] {
+  const out = run7z(["l", "-ba", "-slt", file], 256 * 1024 * 1024).toString("utf8");
+  const entries: { path: string; size?: number }[] = [];
+  for (const l of out.split("\n")) {
+    if (l.startsWith("Path = ")) entries.push({ path: l.slice(7) });
+    else if (l.startsWith("Size = ") && entries.length && entries[entries.length - 1]!.size === undefined && /^\d+$/.test(l.slice(7).trim())) entries[entries.length - 1]!.size = Number(l.slice(7).trim());
+  }
+  return entries;
+}
+
 /** The paths in an archive or disk image, as 7-Zip lists them. */
 export function listPaths(file: string): string[] {
-  const out = run7z(["l", "-ba", "-slt", file], 256 * 1024 * 1024).toString("utf8");
-  return out.split("\n").filter((l) => l.startsWith("Path = ")).map((l) => l.slice(7));
+  return listEntries(file).map((e) => e.path);
+}
+
+/**
+ * One file of an archive or disk image, cut to the size 7-Zip lists for it. 7-Zip (23.01 as Ubuntu packages it, and 25.01)
+ * writes some files of an APFS or HFS+ volume with bytes after their end: BBEdit's binary Info.plist came out 11 bytes
+ * too long, so the trailer at its end was not found and the version not read. The listed size is the file's own.
+ */
+export function extractFile(file: string, path: string, size: number | undefined, maxBuffer: number): Buffer {
+  const out = run7z(["e", "-so", file, path], maxBuffer);
+  return size !== undefined && out.length > size ? out.subarray(0, size) : out;
 }
 
 /** The app's Info.plist on a disk image. A dmg often holds one partition image (APFS, HFS+) that 7-Zip opens in a second step. */
@@ -295,14 +410,16 @@ export function pickInfoPlist(paths: string[], app: string | undefined): string 
 
 /** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
 async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
-  const paths = listPaths(file);
+  const entries = listEntries(file);
+  const paths = entries.map((e) => e.path);
+  const sizeOf = (p: string) => entries.find((e) => e.path === p)?.size;
   const pkg = r.install.pkg && paths.filter((p) => p === r.install.pkg || p.endsWith(`/${r.install.pkg}`)).sort((a, b) => a.length - b.length)[0];
   if (pkg) {
-    const bytes = run7z(["e", "-so", file, pkg], 4 * 1024 * 1024 * 1024);
+    const bytes = extractFile(file, pkg, sizeOf(pkg), 4 * 1024 * 1024 * 1024);
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
   }
   const plist = pickInfoPlist(paths, r.install.installer?.app ?? r.install.app);
-  if (plist) return run7z(["e", "-so", file, plist], 8 * 1024 * 1024);
+  if (plist) return extractFile(file, plist, sizeOf(plist), 8 * 1024 * 1024);
   // No app at this level: open the largest partition image inside, once.
   const part = paths.filter((p) => /\.(apfs|hfs|hfsx|img)$/i.test(p) && !p.includes("/"))[0];
   if (depth > 0 || !part) throw new Error(`dmg: no Info.plist of ${r.install.app ?? "an app"} found (${paths.length} paths${paths.length ? `, such as ${paths.slice(0, 3).join(", ")}` : ""})`);
