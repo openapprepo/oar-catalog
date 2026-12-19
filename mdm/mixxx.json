@@ -2,10 +2,11 @@
   "id": "mixxx",
   "status": "analysed",
   "analysed": {
-    "version": "2.5.6",
-    "at": "2026-12-17T05:54:30Z",
-    "source_sha256": "f724cd8b0048a60963f11694acbffb2438a89c1cf732117559ac3031f8486e27",
-    "method": "install"
+    "version": "2.5.7",
+    "at": "2026-12-19T22:32:11Z",
+    "source_sha256": "1b29d72d7cce0848c39291ecd492e26a24dbeabe658d7e04caabdad2aef8fd59",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.mixxx.mixxx",
@@ -17,9 +18,43 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Mixxx: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Mixxx: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Mixxx: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Mixxx: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.mixxx.mixxx"
+  ],
+  "app_extensions": [],
   "advice": []
 }
