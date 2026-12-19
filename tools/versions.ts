@@ -58,6 +58,7 @@ import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
 import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
+import { buildLink, linkRule, type LinkRule } from "./links.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -512,7 +513,7 @@ async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number
  * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
  * pattern gives that link: the file itself is never fetched.
  */
-export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string } = {}): Promise<string> {
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string; linkRule?: (id: string) => LinkRule | null } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
@@ -531,11 +532,21 @@ export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubTo
       return link;
     }
   }
+  // A vendor that names its download nowhere: links/<id>.yaml builds the link from the version (tools/links.ts). Without
+  // a version mark the page is the version alone (Adobe's current_version.txt: "26.003.22210").
+  const rule = (o.linkRule ?? ((id: string) => linkRule(ROOT, id)))(r.id);
+  if (rule && vf.version === undefined) {
+    const version = p.body.trim();
+    if (!/^[0-9]+(?:[._-][0-9]+){0,19}$/.test(version)) throw new Error(`page: ${vf.url} is not a version alone`);
+    const built = buildLink(rule.link, version);
+    if (!built || !fits(built)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    return built;
+  }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
-    const filled = fillPattern(r.install.download!, version);
-    if (!filled) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    const filled = rule ? buildLink(rule.link, version) : fillPattern(r.install.download!, version);
+    if (!filled || !fitsPattern(r.install.download!, filled)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
     return filled;
   }
   const link = findLink(p.finalUrl, p.body, r.install.download!);
@@ -597,7 +608,17 @@ export interface PlanOptions {
   signedAtPerRun?: number;
   /** See PARALLEL. */
   parallel?: number;
+  /** Whether a recipe has a link rule (links/<id>.yaml); see DAILY. By default the file in this repository decides. */
+  hasLinkRule?: (id: string) => boolean;
 }
+
+/**
+ * A recipe with a link rule (links/<id>.yaml) is a vendor that asked to be checked at most once a day: its entry,
+ * once confirmed, is not asked about again for this long. It is handed on as a stale entry with the last_seen it has,
+ * so the next run after that asks again. A little under a day, so an hourly run checks it once a day and not every
+ * other day.
+ */
+export const DAILY = 23 * 3600_000;
 
 export interface Plan {
   /** Entries of the previous file whose download is still the file they describe. */
@@ -652,7 +673,20 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const toRead: { r: Recipe; entry: VersionEntry; h: Head }[] = [];
   // Asking the vendors is the slow part, so a few are asked at a time; what is decided from the answers is decided in
   // the order of the recipes, so the plan and its warnings do not depend on who answered first.
-  const listed = recipes.filter(isListed).sort((a, b) => (a.id < b.id ? -1 : 1));
+  // A vendor checked at most once a day (DAILY) whose entry was confirmed within that time is not asked at all.
+  const hasRule = o.hasLinkRule ?? ((id: string) => linkRule(ROOT, id) !== null);
+  const waits: string[] = [];
+  const listed = recipes
+    .filter(isListed)
+    .filter((r) => {
+      const was = lastOf(r.id);
+      const recent = was?.last_seen !== undefined && Date.parse(was.last_seen) <= now() && now() - Date.parse(was.last_seen) < DAILY;
+      if (!recent || !hasRule(r.id)) return true;
+      record("plan", r.id, "daily", 0, 0);
+      waits.push(r.id);
+      return false;
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
   const asked: ({ link: string; h: Head } | { error: Error })[] = new Array(listed.length);
   const took: number[] = new Array(listed.length).fill(0);
   let next = 0;
@@ -734,7 +768,7 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   // And for a recipe that is not reached at all this run, or was not when that file was made (its remembered lines), so
   // that a version does not count as new only because its download was away for a build or two.
   const said = seenOf(isObj(previous) ? [...list(previous.versions), ...list(previous.seen)] : undefined);
-  for (const id of [...out.todo, ...unreached].sort()) {
+  for (const id of [...out.todo, ...unreached, ...waits].sort()) {
     if (said.has(id)) out.seen.push(said.get(id)!);
     const was = lastOf(id);
     if (was) out.stale.push(was);
