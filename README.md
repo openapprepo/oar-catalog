@@ -81,6 +81,7 @@ Some vendors ship only an installer app: a dmg or zip with `Install <App>.app` a
 | `logitech-options` | `Contents/MacOS/logioptionsplus_installer` | `--quiet` | Logi Options+ (online and offline installer) |
 | `autodesk-fusion` | `Contents/MacOS/Fusion Client Downloader` | `--quiet` | Autodesk Fusion |
 | `expressvpn` | `Contents/MacOS/ExpressVPN` | none | ExpressVPN |
+| `adobe-creative-cloud` | `Contents/MacOS/Install` | `--mode=silent` | Adobe Creative Cloud (`Creative Cloud/Install.app` in the offline disk image); always installs `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app` |
 
 ```yaml
 install:
@@ -95,8 +96,9 @@ uninstall:
 
 - **Before it runs:** the installer app must carry the recipe's Team ID and be notarised, and hold the program of its kind. Its bundle ID is not checked; it is not the app's.
 - **How it runs:** as root, without questions, only the program and arguments of its kind. Nothing of the recipe ends up on the command line, so a recipe can only start code the vendor signed, in the one way the table allows. That is the same trust as a `pkg`, whose scripts also run as root.
-- **After it ran:** the app at the first `/Applications/<App>.app` or `/Applications/<folder>/<App>.app` in `uninstall.remove` (required with an installer) is checked like any installed app: bundle ID, Team ID, notarisation, version. The recipe check reads the app's version, MDM facts and icon there, before it uninstalls again.
+- **After it ran:** the app at the first `/Applications/<App>.app` or `/Applications/<folder>/<App>.app` in `uninstall.remove` (required with an installer) is checked like any installed app (for a kind with a fixed place, that place; see below): bundle ID, Team ID, notarisation, version. The recipe check reads the app's version, MDM facts and icon there, before it uninstalls again.
 - **With `extract`:** the version in `versions.json` is read from the installer app, so use `extract` only when the installer carries the app's version; otherwise use the vendor's feed.
+- **A kind with a fixed place:** Adobe's Creative Cloud installer always puts the app three folders down, at `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app`, deeper than the one folder a recipe may otherwise name. That place belongs to the kind in the code, not to the recipe: a recipe of the kind must name exactly it in `uninstall.remove`, and a reader checks the app there. It opens no deeper paths for any other recipe.
 - **Not `app` or `pkg` with it,** and not in a `pkg` download. A new kind is a reviewed change to the table, the schema and this README, never a recipe field. A reader that does not know `installer` or a kind leaves the recipe out.
 
 ### Informative data: `info`

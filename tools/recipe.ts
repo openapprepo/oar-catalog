@@ -11,6 +11,11 @@ export const FORMATS = ["dmg", "pkg", "zip"] as const;
  * never a program or an argument, so a recipe can only start code that the vendor signed, in the one way listed here.
  * A new kind is a change to this table, reviewed like any code. The arguments are the ones Homebrew and Installomator
  * use for the same installers.
+ *
+ * `installs`, only where the vendor's installer always puts the app in one fixed place deeper than the one folder below
+ * /Applications that a recipe may otherwise name (Adobe Creative Cloud: three folders down). That place is part of the
+ * kind, so it is code like the program: a recipe of the kind must name exactly it as the app in uninstall.remove, and a
+ * reader checks the app there. It never opens deeper paths to other recipes.
  */
 export const INSTALLER_KINDS = {
   /** InstallBuilder (VMware/Bitrock) installers, such as iZotope Product Portal. */
@@ -21,7 +26,12 @@ export const INSTALLER_KINDS = {
   "autodesk-fusion": { program: "Contents/MacOS/Fusion Client Downloader", args: ["--quiet"] },
   /** ExpressVPN's installer app, which installs without questions when it runs as root. */
   expressvpn: { program: "Contents/MacOS/ExpressVPN", args: [] },
-} as const satisfies Record<string, { program: string; args: readonly string[] }>;
+  /** Adobe's Creative Cloud installer (Install.app in the offline disk image), which always installs into Utilities. */
+  "adobe-creative-cloud": { program: "Contents/MacOS/Install", args: ["--mode=silent"], installs: "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app" },
+} as const satisfies Record<string, { program: string; args: readonly string[]; installs?: string }>;
+
+/** The fixed place an installer kind puts its app, when the kind has one (see `installs`). */
+export const kindInstalls = (kind: string): string | undefined => (Object.hasOwn(INSTALLER_KINDS, kind) ? (INSTALLER_KINDS[kind as InstallerKind] as { installs?: string }).installs : undefined);
 export type InstallerKind = keyof typeof INSTALLER_KINDS;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
@@ -521,6 +531,8 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (typeof i.installer.kind !== "string" || !Object.hasOwn(INSTALLER_KINDS, i.installer.kind)) throw bad("install.installer.kind", Object.keys(INSTALLER_KINDS).join(" | "));
     const installed = isObj(r.uninstall) && Array.isArray(r.uninstall.remove) ? r.uninstall.remove.find((p) => typeof p === "string" && p.startsWith("/Applications/") && p.endsWith(".app")) : undefined;
     if (!installed) throw bad("uninstall.remove", "with an installer: the app it installs, as /Applications/<App>.app or /Applications/<folder>/<App>.app, so a reader knows what to check");
+    const fixed = kindInstalls(i.installer.kind);
+    if (fixed !== undefined && installed !== fixed) throw bad("uninstall.remove", `the installer of kind ${i.installer.kind} always installs ${fixed}: name exactly that as the app`);
   } else {
     if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
     if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");

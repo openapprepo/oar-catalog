@@ -164,6 +164,19 @@ test("the format refuses what does not fit", () => {
     r.install.installer = { app: "Install X.app", kind: "installbuilder" };
     r.uninstall.remove = ["/Library/Application Support/X"];
   }, /uninstall\.remove.*installer/);
+  {
+    const cc = structuredClone(good()) as Record<string, any>;
+    delete cc.install.app;
+    cc.install.installer = { app: "Creative Cloud/Install.app", kind: "adobe-creative-cloud" };
+    cc.uninstall.remove = ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"];
+    assert.equal(checkRecipe("x-app.yaml", cc).install.installer?.kind, "adobe-creative-cloud");
+  }
+  // A kind with a fixed place: the recipe names exactly that place, and nothing deeper is open to other kinds.
+  refuse((r) => {
+    delete r.install.app;
+    r.install.installer = { app: "Creative Cloud/Install.app", kind: "adobe-creative-cloud" };
+    r.uninstall.remove = ["/Applications/Creative Cloud.app"];
+  }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);
