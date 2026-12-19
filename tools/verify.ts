@@ -36,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -500,6 +500,29 @@ export function appsIn(dir: string, depth = 4): string[] {
  * on install (Adobe Acrobat Reader: Contents/MacOS.7z and a postinstall that unpacks it; #187, #367); null when the
  * app has its executable. Such an app has no code signature to check until it is installed.
  */
+/**
+ * The paths in `root` (a mounted disk image) that fit install.pkg, which may hold a `*` per segment (pkgPattern). Only
+ * names that are listed are followed, never a symbolic link, so nothing outside the image is looked at. A flat package
+ * is a file, a bundle package a folder; both count.
+ */
+export function findPkg(root: string, pattern: string): string[] {
+  const segs = pattern.split("/");
+  let found = [""];
+  for (const [n, seg] of segs.entries()) {
+    const last = n === segs.length - 1;
+    found = found.flatMap((dir) => {
+      let names: string[];
+      try {
+        names = readdirSync(join(root, dir), { withFileTypes: true }).filter((e) => (last ? e.isFile() || e.isDirectory() : e.isDirectory())).map((e) => e.name);
+      } catch {
+        return [];
+      }
+      return names.filter((name) => fitsPkgSegment(seg, name)).map((name) => (dir ? `${dir}/${name}` : name));
+    });
+  }
+  return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
+}
+
 export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
   const exe = executableOf(app);
   if (!exe || exe.includes("/")) return null;
@@ -866,7 +889,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       disk = attachDmg(file, mounted, work);
       if (r.install.installer) payload.installer = join(mounted, inner!);
       else if (r.install.app) payload.app = join(mounted, r.install.app);
-      else payload.pkg = join(mounted, r.install.pkg!);
+      else {
+        // install.pkg may hold a `*` where the version is: exactly one package in the image must fit it.
+        const pkgs = findPkg(mounted, r.install.pkg!);
+        if (pkgs.length === 1) payload.pkg = join(mounted, pkgs[0]!);
+        else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
+        else payload.pkg = join(mounted, r.install.pkg!);
+        if (pkgs.length === 1 && pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
+      }
     }
     if (payload.installer) {
       // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.

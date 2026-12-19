@@ -6,8 +6,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Recipe } from "./recipe.ts";
-import { checkedAsRoot, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
+import { checkedAsRoot, findPkg, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -119,4 +119,27 @@ test("a JSON path field name may hold a hyphen (Autodesk's build-version)", () =
   assert.equal(jsonPath({ "build-version": "2707.1.23", "build-info": [{ "x-y": 1 }] }, "build-version"), "2707.1.23");
   assert.equal(jsonPath({ "build-info": [{ "x-y": 1 }] }, "build-info[0].x-y"), 1);
   assert.equal(jsonPath({ "-x": 1 }, "-x"), undefined);
+});
+
+test("install.pkg may hold a * where the version is, and exactly one package must fit", () => {
+  const READER = "AcroRdrDC_*_MUI/AcroRdrDC_*_MUI.pkg";
+  for (const ok of ["Install.pkg", "Acrobat/Acrobat DC Installer.pkg", ".jdc.sparkle_guided.pkg", READER, "App-*.pkg"]) assert.ok(pkgPattern(ok), ok);
+  for (const bad of ["/Install.pkg", "../Install.pkg", "a//b.pkg", "Install.app", "*/x.pkg", "A*B*C.pkg", "aaa-*/bbb-*/ccc-*/ddd-*/eee-*.pkg", "App-?.pkg", "App-[1].pkg", "x\\y.pkg"]) assert.ok(!pkgPattern(bad), bad);
+  assert.ok(fitsPkgPattern(READER, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"));
+  // A * stays inside one folder or name and takes only the characters of a version.
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC_26/x_MUI/AcroRdrDC_26_MUI.pkg"));
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC_2600 322210_MUI/AcroRdrDC_2600322210_MUI.pkg"));
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC__MUI/AcroRdrDC__MUI.pkg"));
+
+  const dmg = mkdtempSync(join(tmpdir(), "pkg-"));
+  mkdirSync(join(dmg, "AcroRdrDC_2600322210_MUI"));
+  writeFileSync(join(dmg, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"), "");
+  writeFileSync(join(dmg, "AcroRdrDC_2600322210_MUI/Uninstall.pkg"), "");
+  assert.deepEqual(findPkg(dmg, READER), ["AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"]);
+  assert.deepEqual(findPkg(dmg, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"), ["AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"]);
+  assert.deepEqual(findPkg(dmg, "Install.pkg"), []);
+  // Two that fit: the caller refuses to choose.
+  mkdirSync(join(dmg, "AcroRdrDC_2500000000_MUI"));
+  writeFileSync(join(dmg, "AcroRdrDC_2500000000_MUI/AcroRdrDC_2500000000_MUI.pkg"), "");
+  assert.equal(findPkg(dmg, READER).length, 2);
 });
