@@ -81,7 +81,7 @@ Some vendors ship only an installer app: a dmg or zip with `Install <App>.app` a
 | `logitech-options` | `Contents/MacOS/logioptionsplus_installer` | `--quiet` | Logi Options+ (online and offline installer) |
 | `autodesk-fusion` | `Contents/MacOS/Fusion Client Downloader` | `--quiet` | Autodesk Fusion |
 | `expressvpn` | `Contents/MacOS/ExpressVPN` | none | ExpressVPN |
-| `adobe-creative-cloud` | `Contents/MacOS/Install` | `--mode=silent` | Adobe Creative Cloud (`Creative Cloud/Install.app` in the offline disk image); always installs `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app` |
+| `adobe-creative-cloud` | `Contents/MacOS/Install` | `--mode=silent` | Adobe Creative Cloud (`Install.app` in the offline disk image); always installs `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app` |
 
 ```yaml
 install:
