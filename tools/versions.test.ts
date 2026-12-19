@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, page, plan as planAll, readExtracted, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, largestFirst, page, plan as planAll, readExtracted, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -857,4 +857,20 @@ test("a build whose plan failed keeps the published entries, also from a file fr
   assert.deepEqual(doc.versions.map((e) => e.id), ["a-drive", "b-viewer"]);
   assert.ok(doc.versions.every((e) => !Object.hasOwn(e, "sha256")));
   assert.deepEqual(checkVersions(doc, recipes), doc);
+});
+
+test("largestFirst: the largest download first, so it fits the group's budget whatever comes before it in the list", async () => {
+  const big = [recipe("adobe", { type: "extract" }), recipe("clion", { type: "extract" }), recipe("small", { type: "extract" }), recipe("chrome", noSource), recipe("gone", { type: "extract" })];
+  const sizes: Record<string, number> = { adobe: 1.7e9, clion: 2.0e9, small: 3e7, chrome: 5e9 };
+  const asked: string[] = [];
+  const headFn = async (url: string): Promise<Head> => {
+    asked.push(url);
+    const id = url.split("/").pop()!.replace(".dmg", "");
+    if (id === "gone") throw new Error("HTTP 404");
+    return { finalUrl: url, size: sizes[id] };
+  };
+  // A recipe without version_from extract gets no HEAD here (its link comes from a source) and keeps its place among
+  // the ones of size 0, like a failed HEAD and an id that is no recipe.
+  assert.deepEqual(await largestFirst(["adobe", "chrome", "clion", "gone", "small", "nope", "adobe"], big, headFn), ["clion", "adobe", "small", "chrome", "gone", "nope"]);
+  assert.ok(!asked.some((u) => u.includes("chrome")));
 });

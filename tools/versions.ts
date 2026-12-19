@@ -823,6 +823,25 @@ interface Checked {
 }
 
 /**
+ * `ids` with the largest downloads first, as their HEAD says: the order the Linux extract step reads them in. A group
+ * shares one budget of whole downloads that always fits the largest file, so the largest is read first and the smaller
+ * ones fill what is left. In the order of the ids, a large file after other large ones could miss the budget in every
+ * run (CLion after Adobe Acrobat). Only recipes with version_from extract get a HEAD here, of their fixed download link;
+ * the rest, and any HEAD that fails or gives no size, count as 0 and keep their order.
+ */
+export async function largestFirst(ids: string[], recipes: Recipe[], headFn: HeadFn): Promise<string[]> {
+  const sized = await Promise.all(
+    [...new Set(ids)].map(async (id, i) => {
+      const r = recipes.find((x) => x.id === id);
+      const vf = r?.install.version_from;
+      const size = r && typeof vf === "object" && vf.type === "extract" && r.install.download ? ((await headFn(r.install.download).catch(() => null))?.size ?? 0) : 0;
+      return { id, i, size };
+    }),
+  );
+  return sized.sort((a, b) => b.size - a.size || a.i - b.i).map((x) => x.id);
+}
+
+/**
  * Entries for `ids`, from the real downloads. An entry is only made when the check has no failures and the file did
  * not change underneath us, as far as the server tells: a HEAD before and after the download agree, and the download
  * had exactly the size it gives. The entry describes the file with what that HEAD gave, and nothing it did not.
@@ -1039,7 +1058,10 @@ async function main(): Promise<void> {
           const { verifyRecipe } = await import("./verify.ts");
           return (r, link) => verifyRecipe(r, { base: null, install: false, link });
         })();
-    const entries = await extract(ids, loadRecipes(), (url) => head(url), check, warn, (r) => sourceLink(r));
+    const recipes = loadRecipes();
+    // On Linux the group's budget of whole downloads is shared: the largest file first, so it always gets read.
+    const order = linux ? await largestFirst(ids, recipes, (url) => head(url)) : ids;
+    const entries = await extract(order, recipes, (url) => head(url), check, warn, (r) => sourceLink(r));
     write(opts.out, { entries });
     for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
     console.log(`${entries.length} of ${new Set(ids).size} extracted`);
