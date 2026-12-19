@@ -2,10 +2,11 @@
   "id": "super-productivity",
   "status": "analysed",
   "analysed": {
-    "version": "20.3.2",
-    "at": "2026-12-17T05:02:42Z",
-    "source_sha256": "40141028ad844ecf24836584bfcad7595b99bec3e4db174f8b062cc7db50103d",
-    "method": "install"
+    "version": "20.4.0",
+    "at": "2026-12-19T00:18:07Z",
+    "source_sha256": "b18c923e4253a509e6bafff8910dc13874ead8d5c7dff60c447efe9feb251041",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.super-productivity.app",
@@ -20,9 +21,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.super-productivity.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }
