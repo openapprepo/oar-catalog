@@ -2,10 +2,11 @@
   "id": "microsoft-outlook",
   "status": "analysed",
   "analysed": {
-    "version": "16.115.3",
-    "at": "2026-12-09T11:49:56Z",
-    "source_sha256": "dfd4cec7b02e856566aac1989d3f503f0c85dc89e08e121a21b31dda5922ae60",
-    "method": "install"
+    "version": "16.118",
+    "at": "2026-12-18T12:01:07Z",
+    "source_sha256": "331909afb39f285afaebf9059cae8408d314bcef92d2c2c3ae55f92ce882400c",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.Outlook",
@@ -21,20 +22,45 @@
     "Microphone",
     "Photos"
   ],
-  "system_extensions": [],
-  "kernel_extensions": [],
-  "background_items": [
+  "detected_privacy": [
     {
-      "kind": "unknown",
-      "label": "com.microsoft.office.licensingV2.helper",
-      "found_in": "recipe"
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WordMail.framework/Versions/A/WordMail: addGlobalMonitorForEventsMatchingMask"
+      ]
     },
     {
-      "kind": "unknown",
-      "label": "com.microsoft.office.licensingV3.helper",
-      "found_in": "recipe"
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
     }
   ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.Outlook"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.Outlook.CalendarWidget",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/CalendarWidgetExtension.appex",
+      "designated_requirement": "identifier \"com.microsoft.Outlook.CalendarWidget\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "advice": []
 }

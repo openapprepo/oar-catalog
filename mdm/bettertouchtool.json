@@ -2,10 +2,11 @@
   "id": "bettertouchtool",
   "status": "analysed",
   "analysed": {
-    "version": "6.1225",
-    "at": "2026-12-09T08:32:10Z",
-    "source_sha256": "5119e2cdb34fb64767a9e1af35195cfd4b564fed2a31fbbc9deb14ed8a94b3d9",
-    "method": "install"
+    "version": "6.1230",
+    "at": "2026-12-18T15:55:20Z",
+    "source_sha256": "bc74ebfd92de70c2558db0475aa9047e50202057b6fbd9731af35276e2256931",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.hegenberg.BetterTouchTool",
@@ -22,6 +23,7 @@
     "Camera",
     "LocalNetwork",
     "Location",
+    "MediaLibrary",
     "Microphone",
     "Photos",
     "Reminders",
@@ -32,9 +34,86 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: AXIsProcessTrusted",
+        "Contents/MacOS/BetterTouchTool: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/BetterTouchTool: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: IOHIDCheckAccess",
+        "Contents/MacOS/BetterTouchTool: IOHIDRequestAccess",
+        "Contents/MacOS/BetterTouchTool: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: CGEventPost",
+        "Contents/MacOS/BetterTouchTool: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/BetterTouchTool: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/BetterTouchTool: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.hegenberg.BetterTouchProcessPrioWatcher",
+      "program": "/Library/Application Support/BetterTouchTool/BetterTouchProcessPrioWatcher.app/Contents/MacOS/BetterTouchProcessPrioWatcher"
+    }
+  ],
   "notifications": true,
+  "notification_senders": [
+    "com.hegenberg.BetterTouchTool"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.hegenberg.BetterTouchTool.BTTFinderContextMenu",
+      "team_id": "DAFVSXZ82P",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/BTTFinderContextMenu.appex",
+      "designated_requirement": "identifier \"com.hegenberg.BetterTouchTool.BTTFinderContextMenu\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DAFVSXZ82P"
+    },
+    {
+      "bundle_id": "com.hegenberg.BetterTouchTool.SafariWebExtension",
+      "team_id": "DAFVSXZ82P",
+      "extension_point": "com.apple.Safari.web-extension",
+      "path": "Contents/PlugIns/BetterTouchTool Safari Extension.appex",
+      "designated_requirement": "identifier \"com.hegenberg.BetterTouchTool.SafariWebExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DAFVSXZ82P"
+    },
+    {
+      "bundle_id": "com.hegenberg.BetterTouchTool.BetterTouchTool-Widgets",
+      "team_id": "DAFVSXZ82P",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/BetterTouchTool WidgetsExtension.appex",
+      "designated_requirement": "identifier \"com.hegenberg.BetterTouchTool.BetterTouchTool-Widgets\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DAFVSXZ82P"
+    }
+  ],
   "advice": []
 }

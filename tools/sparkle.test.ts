@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { sparkleFeed } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { appcastVersion, parseAppcast, resolveDownload, xmlText } from "./verify.ts";
+import { answerSummary, appcastVersion, parseAppcast, resolveDownload, xmlText } from "./verify.ts";
 
 const FIXTURES = resolve(import.meta.dirname, "fixtures");
 
@@ -140,4 +140,13 @@ test("rule G: resolveDownload passes the tag prefix to the GitHub redirect", asy
   await assert.rejects(withFetch(redirect("https://github.com/Kong/insomnia/releases/tag/lib@1.0.0"), () => resolveDownload(recipe(vf))), /does not start with core@/);
   const { tag_prefix: _, ...plain } = vf;
   await assert.rejects(withFetch(redirect("https://github.com/Kong/insomnia/releases/tag/core@13.5.0"), () => resolveDownload(recipe(plain))), /not a version/);
+});
+
+test("a warning about an appcast says what came back", () => {
+  assert.equal(
+    answerSummary(200, "text/html; charset=UTF-8", null, '<!DOCTYPE html>\n<html lang="en">\n  <head><title>Just a moment...</title>'),
+    "HTTP 200, text/html; charset=UTF-8, 72 bytes, starts with: <!DOCTYPE html> <html lang=en> <head><title>Just a moment...</title>",
+  );
+  assert.equal(answerSummary(200, null, "https://example.com/other.xml", ""), "HTTP 200, no Content-Type, 0 bytes, redirected to https://example.com/other.xml, empty body");
+  assert.ok(!/[`"']/.test(answerSummary(200, "application/xml", null, "`a` \"b\" 'c'")));
 });

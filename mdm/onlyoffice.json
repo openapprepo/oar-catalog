@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "10.0.0",
-    "at": "2026-12-09T13:26:16Z",
+    "at": "2026-12-18T13:21:01Z",
     "source_sha256": "4d7f6aafe8d99ddefeb00e831d73187dcdbb8cec2f680ac1df1e9efb4b10bded",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "asc.onlyoffice.ONLYOFFICE",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ONLYOFFICE: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "asc.onlyoffice.ONLYOFFICE"
+  ],
+  "app_extensions": [],
   "advice": []
 }

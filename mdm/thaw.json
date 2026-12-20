@@ -2,10 +2,11 @@
   "id": "thaw",
   "status": "analysed",
   "analysed": {
-    "version": "3.0.0",
-    "at": "2026-12-12T15:08:51Z",
-    "source_sha256": "31d4fba5c88406abbb807a01f69115b96b431f823920d0dd1ea6bd54f49f1cf4",
-    "method": "install"
+    "version": "3.0.1",
+    "at": "2026-12-18T18:30:33Z",
+    "source_sha256": "618110c1cce4508544d2599a4e16c89e273804ea912ecb2a5321f069459fcc7b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.stonerl.Thaw",
@@ -17,9 +18,67 @@
   "declared_privacy": [
     "Bluetooth"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/ThawAXHelper: AXIsProcessTrusted",
+        "Contents/MacOS/Thaw: AXIsProcessTrusted",
+        "Contents/MacOS/Thaw: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Thaw: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Thaw: CGEventTapCreate",
+        "Contents/MacOS/Thaw: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Thaw: CGEventPost",
+        "Contents/MacOS/Thaw: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Thaw: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Thaw: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Thaw: Privacy_ScreenCapture",
+        "Contents/XPCServices/MenuBarCaptureService.xpc/Contents/MacOS/MenuBarCaptureService: CGPreflightScreenCaptureAccess",
+        "Contents/XPCServices/MenuBarCaptureService.xpc/Contents/MacOS/MenuBarCaptureService: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Thaw: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.stonerl.Thaw"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.stonerl.Thaw.ThawControls",
+      "team_id": "456BPWQ6U5",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/ThawControls.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.stonerl.Thaw.ThawControls\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"456BPWQ6U5\")"
+    }
+  ],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.8",
-    "at": "2026-12-17T06:31:28Z",
+    "at": "2026-12-19T01:47:49Z",
     "source_sha256": "cbe17b1a1c1d6137e8f36443622863773709d415c0aeec68e41b29ce3fad297f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mothersruin.SuspiciousPackageApp",
@@ -20,9 +21,20 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mothersruin.SuspiciousPackageApp.QLPreview",
+      "team_id": "936EB786NH",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/SuspiciousPackagePreviewExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mothersruin.SuspiciousPackageApp.QLPreview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"936EB786NH\")"
+    }
+  ],
   "advice": []
 }

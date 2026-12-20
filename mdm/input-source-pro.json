@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.14.0",
-    "at": "2026-12-17T04:47:52Z",
+    "at": "2026-12-19T00:01:36Z",
     "source_sha256": "cf2c76e3f18d5c2659a31079a8dc614504dca27879fa9df19cd4bb2ccfe319d8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.runjuu.Input-Source-Pro",
@@ -25,6 +26,33 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: AXIsProcessTrusted",
+        "Contents/MacOS/Input Source Pro: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Input Source Pro: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: IOHIDCheckAccess",
+        "Contents/MacOS/Input Source Pro: IOHIDRequestAccess",
+        "Contents/MacOS/Input Source Pro: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -38,5 +66,7 @@
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

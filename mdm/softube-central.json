@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.2.0",
-    "at": "2026-12-17T06:08:15Z",
-    "source_sha256": "9aa7713784878c62d58c5a90b72e29a8af64f3d148532a960f91466e0ef59b17",
-    "method": "install"
+    "at": "2026-12-19T01:20:54Z",
+    "source_sha256": "d3010da056aa5e3d0b69464cc1c6b7f382b38a7e7379dcd12f596db474c672d0",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.softube.com.softubecentral",
@@ -19,33 +20,39 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app-arm64.asar: desktopCapturer",
+        "Contents/Resources/app-x64.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
-      "kind": "daemon",
-      "found_in": "install",
-      "label": "com.softube.installerdaemon.helper",
-      "program": "/Library/PrivilegedHelperTools/Installer Helper.app/Contents/MacOS/InstallerDaemon_APP_Protect",
-      "team_id": "MQ5XL2PNWK"
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.softube.installerdaemon.helper"
     },
     {
-      "kind": "daemon",
-      "found_in": "install",
-      "label": "com.paceap.eden.licensed",
-      "bundle_id": "com.paceap.eden.iLokLicenseManager",
-      "program": "/Library/PrivilegedHelperTools/licenseDaemon.app/Contents/MacOS/licenseDaemon",
-      "team_id": "TFZ8226T6X"
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.paceap.eden.licensed"
     },
     {
-      "kind": "agent",
-      "found_in": "install",
-      "label": "com.paceap.eden.licensed.agent",
-      "bundle_id": "com.paceap.eden.iLokLicenseManager",
-      "program": "/Library/Frameworks/PACEEdenExperience.framework/Versions/Current/Software Activation",
-      "team_id": "TFZ8226T6X"
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.paceap.eden.licensed.agent"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "org.softube.com.softubecentral"
+  ],
+  "app_extensions": [],
   "advice": []
 }

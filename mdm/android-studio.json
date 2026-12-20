@@ -2,10 +2,11 @@
   "id": "android-studio",
   "status": "analysed",
   "analysed": {
-    "version": "AI-262.10968.63.2623.17128235",
-    "at": "2026-12-08T03:28:14Z",
+    "version": "2026.2",
+    "at": "2026-12-17T23:32:25Z",
     "source_sha256": "7516e96e286a2b8921f3b8626fd2737cdae74bb046f9118515988b3d071d5d14",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.google.android.studio",
@@ -26,6 +27,22 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

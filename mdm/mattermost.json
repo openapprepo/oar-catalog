@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.4.3",
-    "at": "2026-12-17T04:44:51Z",
+    "at": "2026-12-18T23:51:17Z",
     "source_sha256": "1b105e576438a5c04bc12579ef02e9ca56942be9cd67d2c95377f98eae26f4d3",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "Mattermost.Desktop",
@@ -19,9 +20,30 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "Mattermost.Desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

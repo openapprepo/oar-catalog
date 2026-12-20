@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.34.0",
-    "at": "2026-12-17T06:24:23Z",
-    "source_sha256": "263b75871aebfa10cd3f42d461e20042cd1314b18c42b7e483ac36d2dc4a231a",
-    "method": "install"
+    "at": "2026-12-19T01:41:08Z",
+    "source_sha256": "e6a9088eb22433dfd61ff10a84547b03c4c520aaec1b72763c6c959b121ce942",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.readdle.SparkDesktop",
@@ -21,9 +22,33 @@
     "Microphone",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.readdle.SparkDesktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.readdle.SparkDesktop.share",
+      "team_id": "3L68KQB4HG",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/SparkDesktopShareExtension.appex",
+      "designated_requirement": "identifier \"com.readdle.SparkDesktop.share\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3L68KQB4HG\""
+    }
+  ],
   "advice": []
 }

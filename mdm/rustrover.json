@@ -2,10 +2,11 @@
   "id": "rustrover",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.2",
-    "at": "2026-12-17T05:37:32Z",
-    "source_sha256": "00004e44eb6e18888c75a05698a1c91bf4b67505687aaa9475634b05d6228b1c",
-    "method": "install"
+    "version": "2026.3.3",
+    "at": "2026-12-19T00:51:44Z",
+    "source_sha256": "2de099f0ab085ae9ce0306f690fabd6625cbac5f0b6c14e945969634e297febc",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.rustrover",
@@ -27,9 +28,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
   "advice": []
 }

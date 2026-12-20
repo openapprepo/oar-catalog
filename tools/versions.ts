@@ -441,15 +441,22 @@ function described(h: Headers): Omit<Head, "finalUrl"> {
 const dated = (h: Omit<Head, "finalUrl">) => h.size !== undefined && h.lastModified !== undefined;
 
 /**
- * The fields of an entry that describe the file, from a HEAD: only what the server gave. The ETag only when the HEAD
- * has no size and Last-Modified: a server with both gets the entry it always got, and an ETag that differs per node of
- * a CDN cannot make such an entry look like another file.
+ * The fields of an entry that describe the file, from a HEAD: only what the server gave, the ETag included. With a size
+ * and a Last-Modified the ETag is a second way to recognise the same file (sameFile): a CDN whose nodes give two dates
+ * for one file (Google Drive's does) keeps the ETag, and one whose nodes give two ETags keeps the date.
  */
 const fileFields = (h: Omit<Head, "finalUrl">) => ({
   ...(h.size !== undefined && { size: h.size }),
   ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
-  ...(h.etag !== undefined && !dated(h) && { etag: h.etag }),
+  ...(h.etag !== undefined && { etag: h.etag }),
 });
+
+/**
+ * Whether two HEADs of one link describe the same file: the same size, and the same Last-Modified or the same strong
+ * ETag. Without a size and a Last-Modified on both, the ETag alone decides, as it always did.
+ */
+const sameHead = (a: Omit<Head, "finalUrl">, b: Omit<Head, "finalUrl">) =>
+  dated(a) && dated(b) ? a.size === b.size && (a.lastModified === b.lastModified || (a.etag !== undefined && a.etag === b.etag)) : a.size === b.size && a.lastModified === b.lastModified && a.etag === b.etag;
 
 type HeadFn = (url: string) => Promise<Head>;
 /**
@@ -723,7 +730,8 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
     // A recipe whose file is read below gets its line there.
     if (outcome !== "to-read") record("plan", r.id, outcome, 0, took[i]!);
     if (outcome === "new") fresh.push(r.id);
-    else if (outcome === "kept") out.keep.push(entry!);
+    // A kept entry from before the ETag was kept with a date gets it now, from a HEAD that showed the same file.
+    else if (outcome === "kept") out.keep.push(entry!.etag === undefined && h.etag !== undefined && entry!.size !== undefined && entry!.size === h.size && entry!.last_modified === h.lastModified ? { ...entry!, etag: h.etag } : entry!);
     else if (outcome === "to-read") toRead.push({ r, entry: entry!, h });
     else out.todo.push(r.id);
   }
@@ -790,7 +798,8 @@ const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined
 
 /** Whether the HEAD shows the very file the entry describes, without downloading it. */
 function sameFile(entry: VersionEntry, h: Head): boolean {
-  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && entry.last_modified === h.lastModified;
+  // A size, and the date or the ETag: two nodes of a CDN that disagree on the date of one file still give its ETag.
+  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && (entry.last_modified === h.lastModified || (entry.etag !== undefined && entry.etag === h.etag));
   return entry.etag !== undefined && entry.etag === h.etag && (entry.size === undefined || entry.size === h.size);
 }
 
@@ -866,7 +875,7 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       if (!isExtract(r) && (await linkFn(r)) !== link) throw new Error("the source named another download while it was checked; the next run takes it");
       if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
       if (!res.appVersion) throw new Error("the check gave no version");
-      if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
+      if (!sameHead(before, after)) throw new Error("the download changed while it was checked; the next run takes it");
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
       // first_seen is not for this step to say: assemble sets it.
       entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), ...(utcTime(res.signedAt) && { app_signed_at: res.signedAt }) }, recipes));

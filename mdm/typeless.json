@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.16.0",
-    "at": "2026-12-17T05:04:51Z",
+    "at": "2026-12-19T00:19:33Z",
     "source_sha256": "5e3c3577edafc9b3e3dcf3bbab45badd88024c58c8c721148da1003a8eab3c3b",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "now.typeless.desktop",
@@ -19,9 +20,47 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/lib/child-process-helper/bin/macos/macosCheckAccessibility: AXIsProcessTrusted",
+        "Contents/Resources/lib/context-helper/build/libContextHelper.dylib: AXIsProcessTrusted",
+        "Contents/Resources/lib/input-helper/build/libInputHelper.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/lib/keyboard-helper/build/libKeyboardHelper.dylib: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/input-helper/build/libInputHelper.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "now.typeless.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

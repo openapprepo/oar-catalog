@@ -2,10 +2,11 @@
   "id": "alttab",
   "status": "analysed",
   "analysed": {
-    "version": "11.11.0",
-    "at": "2026-12-08T03:22:17Z",
-    "source_sha256": "deebb047acfdddba0a7c2e4e395a2436ef7025ef1ef32bee0307103099844b0d",
-    "method": "install"
+    "version": "11.12.0",
+    "at": "2026-12-18T21:02:13Z",
+    "source_sha256": "9df3000ad4e423267c3207f7cee51f4d09b13626d11231ae9578dcb609def26e",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lwouis.alt-tab-macos",
@@ -15,9 +16,37 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AltTab: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/AltTab: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/AltTab: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AltTab: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AltTab: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/AltTab: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

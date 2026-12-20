@@ -2,10 +2,11 @@
   "id": "claude",
   "status": "analysed",
   "analysed": {
-    "version": "18.35363.2",
-    "at": "2026-12-08T03:43:18Z",
-    "source_sha256": "ca154fdcc5547f2520c9a6235fb994d2f4cc259207fcbe350f319b1289eb23ae",
-    "method": "install"
+    "version": "19.39161.4",
+    "at": "2026-12-18T22:14:07Z",
+    "source_sha256": "8cc99938dbd1f247a3be4ba34b5f264b33d8656a12e4126a0ecfbd7fb454dee2",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.anthropic.claudefordesktop",
@@ -26,9 +27,63 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libScriptText.dylib: Privacy_Accessibility",
+        "Contents/Helpers/app-cu-helper: AXIsProcessTrusted",
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/swift_addon.node: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/app-cu-helper: CGEventPostToPid",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node: CGEventPostToPid",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/swift_addon.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/swift_addon.node: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libScriptText.dylib: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/ion-dist.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.anthropic.claudefordesktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

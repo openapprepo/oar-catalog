@@ -2,10 +2,11 @@
   "id": "soundsource",
   "status": "analysed",
   "analysed": {
-    "version": "6.2.0",
-    "at": "2026-12-09T08:08:47Z",
-    "source_sha256": "e0d63ca156d1606127b2cda84e6a47702830859712b48ccce5395172c00663bf",
-    "method": "install"
+    "version": "6.3.1",
+    "at": "2026-12-18T22:28:44Z",
+    "source_sha256": "92e7f7bea1930fa06c6a4340c3f346ef5495c81dc68701b40fa2cb8a4d079ea1",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.rogueamoeba.soundsource",
@@ -19,9 +20,48 @@
     "Bluetooth",
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/APEnabler.framework/Versions/A/APEnabler: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_Accessibility",
+        "Contents/Frameworks/SSAudio.framework/Versions/A/SSAudio: AXIsProcessTrusted",
+        "Contents/Frameworks/SSAudio.framework/Versions/A/SSAudio: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/SSAudio.framework/Versions/A/SSAudio: CGEventTapCreate",
+        "Contents/Frameworks/SSAudio.framework/Versions/A/SSAudio: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.rogueamoeba.soundsource"
+  ],
+  "app_extensions": [],
   "advice": []
 }

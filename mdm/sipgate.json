@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.46.2",
-    "at": "2026-12-09T11:19:15Z",
+    "at": "2026-12-18T11:32:06Z",
     "source_sha256": "d9aecfb598a6d936d74e1f560b0995c70ffab7fecd1e07dacf53dd7da9546fd8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sipgate.desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.sipgate.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

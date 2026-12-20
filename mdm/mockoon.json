@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "9.11.0",
-    "at": "2026-12-09T13:32:22Z",
+    "at": "2026-12-18T13:25:20Z",
     "source_sha256": "0f1a41b56d7b67474854c2f65fed638f6975a84535db469225da84aa3dadad8f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mockoon.app",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.mockoon.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

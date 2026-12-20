@@ -2,10 +2,11 @@
   "id": "realvnc-connect-viewer",
   "status": "analysed",
   "analysed": {
-    "version": "8.6.2",
-    "at": "2026-12-17T06:37:52Z",
-    "source_sha256": "e9c70f5ec60c1f70b847a859cb4988b07b15184013106fc5622ae4d15ddcef66",
-    "method": "install"
+    "version": "8.7.0",
+    "at": "2026-12-19T01:57:17Z",
+    "source_sha256": "d918ad593171b686645adf3440024df2a5f8a4cc45e67ad5e60fd9dc97e553b4",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.realvnc.rvncconnect",
@@ -15,9 +16,45 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/rvncconnect: AXIsProcessTrusted",
+        "Contents/MacOS/rvncconnect: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/rvncconnect: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/rvncconnect: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/rvncconnect: CGDisplayCreateImageForRect",
+        "Contents/MacOS/rvncconnect: CGDisplayStreamCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.realvnc.rvncconnect"
+  ],
+  "app_extensions": [],
   "advice": []
 }

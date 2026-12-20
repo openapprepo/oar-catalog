@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.6.6",
-    "at": "2026-12-17T04:52:21Z",
+    "at": "2026-12-19T00:04:48Z",
     "source_sha256": "f56a0e16d86561ddad0cfedae04889e17197830c014b241b64f21c7014ea89c4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.electerm.electerm",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.electerm.electerm"
+  ],
+  "app_extensions": [],
   "advice": []
 }

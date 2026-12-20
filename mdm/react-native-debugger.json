@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.14.0",
-    "at": "2026-12-17T05:32:09Z",
+    "at": "2026-12-19T00:43:54Z",
     "source_sha256": "3be2e2b0d0fdac91f77905bbdcb835316ef8995aec1de91f55838cf0a8da6625",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.react-native-debugger",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.react-native-debugger"
+  ],
+  "app_extensions": [],
   "advice": []
 }

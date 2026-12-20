@@ -2,10 +2,11 @@
   "id": "proton-pass",
   "status": "analysed",
   "analysed": {
-    "version": "1.45.0",
-    "at": "2026-12-17T04:37:08Z",
-    "source_sha256": "c51c3eade4be5f0f5dbd7cf3ba70fadff711a8cb4a617246a278bf91bd8e01ef",
-    "method": "install"
+    "version": "1.46.0",
+    "at": "2026-12-18T23:47:31Z",
+    "source_sha256": "dd2b7bcc62eb508a8e8c3087dbfe5467c00f85f9126392a22ec1d9bd57734a45",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "me.proton.pass.electron",
@@ -19,9 +20,48 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-arm64.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-universal.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-x64.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-arm64.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-universal.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/.webpack/main/native_modules/native.darwin-x64.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "me.proton.pass.electron"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "me.proton.pass.electron.autofill",
+      "team_id": "2SB5Z68H26",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/PlugIns/Proton Pass AutoFill.appex",
+      "designated_requirement": "anchor apple generic and identifier \"me.proton.pass.electron.autofill\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\")"
+    }
+  ],
   "advice": []
 }
