@@ -179,6 +179,12 @@ test("an app's configuration profile can be downloaded, and each version is plac
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.mobileconfig" download="X-App_Permissions_v3\.mobileconfig"/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.app-settings\.json"/);
   assert.match(card, /2 older versions/);
+  // What each version was made from: the app version of its facts and the macOS release of Apple's schemas.
+  assert.match(card, /<dt>App version<\/dt><dd><code>1\.2\.3<\/code>/);
+  assert.match(card, /<dt>macOS<\/dt><dd>27\.3 /);
+  assert.match(card, /v2, 10 Dec 2026<\/span> <span class="based">app <code>1\.2\.2<\/code> · macOS 27\.3<\/span>/);
+  // The facts on the page are from version 1.0, read before v3 was made: no "still holds for".
+  assert.ok(!card.includes("Still holds for"));
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/index\.json"/);
   // v3 came with the MDM change of 16 Dec; v2 (Apple's schemas) and v1 (the first) have lines of their own, by date.
   const table = html.slice(html.indexOf(`<table class="history">`), html.indexOf("</table>"));
@@ -189,6 +195,10 @@ test("an app's configuration profile can be downloaded, and each version is plac
   assert.ok(!/X-App_Permissions_v2\.app-settings\.json/.test(html));
   assert.ok(table.indexOf("<strong>v2</strong>") < table.indexOf("First configuration profile"));
   assert.ok(table.indexOf("First configuration profile") < table.indexOf(`data-v="1.2.2"`));
+  assert.match(mdmRow, /<span class="based">app <code>1\.2\.3<\/code> · macOS 27\.3<\/span>/);
+  // Facts read later from a newer version that gave the same profile: the current version still holds for it.
+  const later = data({ profiles: d.profiles, mdm: new Map([["x-app", { ...mdm, analysed: { version: "1.2.4", at: "2026-12-18T08:00:00Z", method: "install" } }]]) });
+  assert.match(appPage(later.recipes[0], later), /<dt>Still holds for<\/dt><dd><code>1\.2\.4<\/code>/);
   // Without profiles, nothing about them.
   const none = data();
   assert.ok(!appPage(none.recipes[0], none).includes("Configuration profile"));

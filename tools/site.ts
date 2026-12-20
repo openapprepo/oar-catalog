@@ -239,15 +239,22 @@ const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => 
 const grantCount = (v: ProfileVersion) => v.added.length + v.removed.length;
 
 /** The app's configuration profile in the MDM facts card: the current version to download, and the older ones kept. */
-function profileBlock(r: Recipe, p: AppProfiles | undefined): string {
+/** What a profile version was made from, in short: "app 1.2.3 · macOS 27.3". */
+const basedOn = (v: ProfileVersion) => `<span class="based">app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span>`;
+
+function profileBlock(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo): string {
   const cur = p?.versions[0];
   if (!p || !cur) return "";
   const older = p.versions.slice(1);
+  // Facts read from a newer app version that gave the same profile: this version covers that one too.
+  const read = m?.status === "analysed" ? m.analysed?.version : undefined;
+  const still = read && cur.app_version && read !== cur.app_version && (m!.analysed!.at.slice(0, 10) >= cur.date) ? read : undefined;
   const olderList = older.length
-    ? `<details class="named"><summary>${older.length} older ${older.length === 1 ? "version" : "versions"}</summary><ul class="pv">${older.map((v) => `<li><span>v${esc(v.version)}, ${esc(day(v.date))}</span> ${profileLinks(r.id, v)}</li>`).join("")}</ul></details>`
+    ? `<details class="named"><summary>${older.length} older ${older.length === 1 ? "version" : "versions"}</summary><ul class="pv">${older.map((v) => `<li><span>v${esc(v.version)}, ${esc(day(v.date))}</span> ${basedOn(v)} ${profileLinks(r.id, v)}</li>`).join("")}</ul></details>`
     : "";
   return `<div class="profile"><h3 id="profile">Configuration profile</h3>
-<div class="pdl"><div><strong>v${esc(cur.version)}</strong> <span class="note">made ${esc(day(cur.date))} from version ${code(cur.app_version ?? "unknown")}, for Apple's schemas of macOS ${esc(cur.schema)}</span></div><div class="actions">${profileLinks(r.id, cur)}</div></div>
+<div class="pdl"><div><strong>v${esc(cur.version)}</strong> <span class="note">made ${esc(day(cur.date))}</span></div><div class="actions">${profileLinks(r.id, cur)}</div></div>
+<dl class="facts pbase"><dt>App version</dt><dd>${code(cur.app_version ?? "unknown")} <span class="note">the MDM facts it was made from</span></dd><dt>macOS</dt><dd>${esc(cur.schema)} <span class="note">Apple's device management schemas it was made for</span></dd>${still ? `<dt>Still holds for</dt><dd>${code(still)} <span class="note">its facts, read ${timeEl(m?.analysed?.at)}, give the same profile</span></dd>` : ""}</dl>
 ${olderList}
 <p class="note">Grants everything in these facts that a profile can give. Not signed: review it, then upload it to your MDM, which signs it when it sends it. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
 }
@@ -255,7 +262,7 @@ ${olderList}
 function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles): string {
   if (!m || m.status !== "analysed") {
     const why = m?.status === "failed" ? `The analysis did not succeed (${esc(m.reason)}).` : "Not analysed yet.";
-    return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${profileBlock(r, p)}<p class="note">${why}</p></section>`;
+    return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${profileBlock(r, p, m)}<p class="note">${why}</p></section>`;
   }
   const helpers = (m.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
   const declared = m.declared_privacy?.length
@@ -278,7 +285,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles): string 
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";
   const an = m.analysed;
   return `<section class="card mdm"><h2>MDM facts</h2>
-${profileBlock(r, p)}
+${profileBlock(r, p, m)}
 ${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${helpers}
 <h3>Designated requirement</h3><pre>${esc(m.code?.designated_requirement)}</pre>${m.code?.requirement_from === "catalog" ? `<p class="note">The app's own requirement is weaker; this is the standard Developer ID requirement, checked to hold.</p>` : ""}
 <h3>Privacy the app may ask for</h3>${privacy}
@@ -322,7 +329,7 @@ function profileRow(id: string, v: ProfileVersion, first: boolean): string {
   const why = v.causes.map((c) => CAUSE_TEXT[c] ?? c).join(" and ");
   const what = `${first ? "First configuration profile" : "Configuration profile"} <strong>v${esc(v.version)}</strong>${first ? "" : `: ${esc(why)}`}${v.causes.includes("schema") && !first ? ` (macOS ${esc(v.schema)})` : ""}`;
   const diff = grantCount(v) ? `<details><summary>What it grants${first ? "" : " differently"} (${grantCount(v)})</summary>${grantList(v)}</details>` : "";
-  return `<tr class="hp"><td><time datetime="${esc(v.date)}">${esc(day(v.date))}</time></td><td>${what} ${profileLinks(id, v)}${diff}</td></tr>`;
+  return `<tr class="hp"><td><time datetime="${esc(v.date)}">${esc(day(v.date))}</time></td><td>${what} ${profileLinks(id, v)}<div>${basedOn(v)}</div>${diff}</td></tr>`;
 }
 
 /** The lines of history/<id>.json, newest first: each version, and each change in what the app needs from an MDM. */
@@ -336,7 +343,7 @@ function historyTable(r: Recipe, h: History, p?: AppProfiles): string {
     }
     const pv = byEntry.get(i);
     const prof = pv
-      ? `<div class="pline">Configuration profile <strong>v${esc(pv.version)}</strong> ${profileLinks(r.id, pv)}${grantCount(pv) ? `<details><summary>What it grants${pv.version === 1 ? "" : " differently"} (${grantCount(pv)})</summary>${grantList(pv)}</details>` : ""}</div>`
+      ? `<div class="pline">Configuration profile <strong>v${esc(pv.version)}</strong> ${profileLinks(r.id, pv)}<div>${basedOn(pv)}</div>${grantCount(pv) ? `<details><summary>What it grants${pv.version === 1 ? "" : " differently"} (${grantCount(pv)})</summary>${grantList(pv)}</details>` : ""}</div>`
       : "";
     const what = e.first
       ? `<details><summary>MDM facts first recorded${e.version ? ` from version <span class="mono">${esc(e.version)}</span>` : ""} (${e.added.length})</summary><ul class="diff">${factList("·", e.added)}</ul></details>`
