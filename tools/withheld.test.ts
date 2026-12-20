@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { checkWithholding, checkWithholdings, loadWithholdings } from "./withheld.ts";
+import { CI_BY, checkWithholding, checkWithholdings, loadWithholdings, withholdReason } from "./withheld.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ok = { id: "app", version: "2.4.1", reason: "not-notarised", withheld_by: "someone", withheld_on: "2027-01-31" };
@@ -43,4 +43,18 @@ test("the app is a recipe", () => {
 test("every file in withheld/ fits the recipes of this repository", () => {
   const ids = readdirSync(join(ROOT, "recipes")).filter((f) => f.endsWith(".yaml")).map((f) => (parse(readFileSync(join(ROOT, "recipes", f), "utf8")) as { id: string }).id);
   assert.doesNotThrow(() => loadWithholdings(ROOT, ids));
+});
+
+test("the failures of the check that withhold a version: the signature first, then the notarisation", () => {
+  assert.equal(withholdReason(["download: the package is not notarised (spctl: rejected)"]), "not-notarised");
+  assert.equal(withholdReason(["installed: not accepted as notarised by Gatekeeper (spctl: rejected)"]), "not-notarised");
+  assert.equal(withholdReason(["download: package signed by Team ID ABCDE12345, the recipe says QMQYCKL255", "download: the package is not notarised (spctl: x)"]), "signature");
+  assert.equal(withholdReason(["download: the app's signature does not verify (codesign: a sealed resource is missing or invalid)"]), "signature");
+  assert.equal(withholdReason(["download: the package is not signed with an Apple-issued certificate"]), "signature");
+  for (const other of [[], ["download: bundle ID is x, the recipe says y"], ["uninstall: /Applications/X.app is still there"], ["download: HTTP 503"]]) assert.equal(withholdReason(other), null, other.join());
+});
+
+test("a file the MDM check wrote names it as withheld_by; a maintainer's names a login", () => {
+  assert.equal(checkWithholding("app.yaml", { ...ok, withheld_by: CI_BY }).withheld_by, CI_BY);
+  assert.throws(() => checkWithholding("app.yaml", { ...ok, withheld_by: "other[bot]" }), /GitHub login/);
 });

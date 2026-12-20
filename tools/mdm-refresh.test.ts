@@ -6,9 +6,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { batchBody, changedFacts, commitMessage, checkChecked, collect, groups, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
+import { batchBody, changedFacts, checkHold, commitMessage, checkChecked, collect, decideHolds, groups, holdBody, holdTitle, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, withholdingYaml, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
 import { DETECTOR, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
+import { CI_BY, checkWithholding } from "./withheld.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const recipe = (id: string): Recipe => checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
@@ -290,4 +291,56 @@ test("a direct commit names the apps in its subject and what changed per app in 
   const big = commitMessage(many, "");
   assert.match(big.split("\n")[0]!, /^MDM facts of 65 apps: app-0, app-1, app-2, app-3, app-4, \.\.\.$/);
   assert.match(big, /- and 5 more$/);
+});
+
+test("a failed check names the version to withhold, and an analysis that passed names its versions", () => {
+  const failed = { id: "fork", status: "failed", reason: "not-verified" };
+  const c = collect(outDir({ "fork.json": failed, "fork.withhold.json": { id: "fork", version: "2.60", reason: "not-notarised" }, "coteditor.json": fresh(E.cot) }), todo("fork", "coteditor"), recipes, read, NOW);
+  assert.deepEqual(c.unexpected, []);
+  // The source's version wins: that is the one a reader compares with.
+  assert.deepEqual(c.holds, [{ id: "fork", version: "9.9", reason: "not-notarised" }]);
+  assert.deepEqual(c.passed, [{ id: "coteditor", versions: ["9.9", "7.2.1"] }]);
+  const noSource = collect(outDir({ "fork.json": failed, "fork.withhold.json": { id: "fork", version: "2.60", reason: "signature" } }), [{ id: "fork", why: "", version: null, sha256: null }], recipes, read, NOW);
+  assert.deepEqual(noSource.holds, [{ id: "fork", version: "2.60", reason: "signature" }]);
+  for (const bad of [{ id: "coteditor", version: "2.60", reason: "signature" }, { id: "fork", version: "2.60", reason: "broken" }, { id: "fork", version: "2 / 3", reason: "signature" }, { id: "fork", version: "2.60", reason: "signature", note: "x" }]) {
+    assert.deepEqual(collect(outDir({ "fork.json": failed, "fork.withhold.json": bad }), todo("fork"), recipes, read, NOW).holds, [], JSON.stringify(bad));
+  }
+  // An app whose analysis passed is never withheld, whatever the macOS run wrote next to it.
+  assert.deepEqual(collect(outDir({ "coteditor.json": fresh(E.cot), "coteditor.withhold.json": { id: "coteditor", version: "9.9", reason: "signature" } }), todo("coteditor"), recipes, read, NOW).holds, []);
+  assert.equal(checkHold({ id: "fork", version: "1.0", reason: "signature" }, "fork")?.version, "1.0");
+});
+
+test("a version is withheld once, only for an app that passed before, and not when a person accepted it or a file is there", () => {
+  const hold = { id: "fork", version: "2.60", reason: "not-notarised" as const };
+  const base = { withheld: new Map(), accepted: new Map(), before: new Map(), analysedBefore: () => true, today: "2026-12-21" };
+  const got = decideHolds({ holds: [hold], passed: [] }, base);
+  assert.deepEqual(got.add.map((w) => [w.id, w.version, w.reason, w.withheld_by, w.withheld_on]), [["fork", "2.60", "not-notarised", CI_BY, "2026-12-21"]]);
+  const none = (o: Partial<typeof base>) => decideHolds({ holds: [hold], passed: [] }, { ...base, ...o }).add.length;
+  assert.equal(none({ analysedBefore: () => false }), 0, "a recipe that never passed");
+  assert.equal(none({ accepted: new Map([["fork", new Set(["not-notarised 2.60"])]]) }), 0, "accepted by a person");
+  assert.equal(none({ accepted: new Map([["fork", new Set(["not-notarised 2.59", "signature 2.60"])]]) }), 1, "another version or finding accepted");
+  assert.equal(none({ withheld: new Map([["fork", { ...hold, withheld_by: "octocat", withheld_on: "2026-12-01" }]]) }), 0, "a file is there");
+  assert.equal(none({ before: new Map([["fork", checked({ version: "2.60", result: "failed" })]]) }), 0, "seen failing before: a person may have lifted it");
+  assert.equal(none({ before: new Map([["fork", checked({ version: "2.59", result: "failed" })]]) }), 1, "an earlier version failed");
+  assert.equal(none({ before: new Map([["fork", checked({ version: "2.60", result: "analysed" })]]) }), 1);
+});
+
+test("the check lifts only its own hold, once another version passed", () => {
+  const own = { id: "fork", version: "2.60", reason: "signature" as const, withheld_by: CI_BY, withheld_on: "2026-12-01", issue: 7 };
+  const base = { accepted: new Map(), before: new Map(), analysedBefore: () => true, today: "2026-12-21" };
+  assert.deepEqual(decideHolds({ holds: [], passed: [{ id: "fork", versions: ["2.61"] }] }, { ...base, withheld: new Map([["fork", own]]) }).lift, [own]);
+  assert.deepEqual(decideHolds({ holds: [], passed: [{ id: "fork", versions: ["2.60"] }] }, { ...base, withheld: new Map([["fork", own]]) }).lift, [], "the same version passing is no reason");
+  assert.deepEqual(decideHolds({ holds: [], passed: [{ id: "fork", versions: ["2.61"] }] }, { ...base, withheld: new Map([["fork", { ...own, withheld_by: "octocat" }]]) }).lift, [], "a maintainer's file stays");
+});
+
+test("the file the check writes passes the check of withheld/, and its issue says how to lift it", () => {
+  const w = { id: "fork", version: "2.60 (1)", reason: "not-notarised" as const, note: "The MDM check found that this version is not notarised by Apple.", withheld_by: CI_BY, withheld_on: "2026-12-21", issue: 12 };
+  assert.deepEqual(checkWithholding("fork.yaml", parse(withholdingYaml(w))), w);
+  const { issue: _, ...noIssue } = w;
+  assert.deepEqual(checkWithholding("fork.yaml", parse(withholdingYaml(noIssue))), noIssue);
+  assert.equal(holdTitle("fork", "2.60"), "Withheld: fork 2.60");
+  const body = holdBody(w, "https://example.com/run");
+  assert.match(body, /accepted\/fork\.yaml/);
+  assert.match(body, /- finding: not-notarised\n  version: "2\.60 \(1\)"/);
+  assert.match(body, /\[run log\]\(https:\/\/example\.com\/run\)/);
 });

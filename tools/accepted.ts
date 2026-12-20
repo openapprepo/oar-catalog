@@ -3,28 +3,53 @@
 // accepted it and when. The check then reports such a finding as accepted and does not ask for a person again, until
 // what it sees is no longer what was accepted.
 //
-// Only a finding with a stable description can be accepted. Today that is one: a signature that is valid but fails
-// codesign --strict. It is described by the kinds of complaint codesign makes, not by the files it names: those differ
-// per version and per run. A complaint this file does not recognise is a kind of its own that can not be accepted, so
+// Only a finding with a stable description can be accepted. One is a signature that is valid but fails codesign
+// --strict. It is described by the kinds of complaint codesign makes, not by the files it names: those differ per
+// version and per run. A complaint this file does not recognise is a kind of its own that can not be accepted, so
 // anything new asks for a person.
+//
+// The others are the findings for which the hourly MDM check withholds a version by itself (tools/withheld.ts,
+// CI_REASONS: the signature or the notarisation of a new version did not check out). Such a finding is accepted only
+// for the one `version` it names, so accepting it never lets a later bad version through: the check then does not
+// withhold that version again. `kinds` is optional for them, and `reference_url` says where it is explained (the
+// issue the check opened).
 //
 // A pull request that adds, changes or removes one of these files is itself marked for a person by the check, and
 // that mark can not be accepted: nobody accepts a finding without a maintainer seeing it.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { VERSION_RE } from "./recipe.ts";
+import { CI_REASONS } from "./withheld.ts";
 
+/** The findings for which the MDM check withholds a version itself; each is accepted for one version only. */
+export const VERSION_FINDINGS = CI_REASONS;
+export type VersionFinding = (typeof VERSION_FINDINGS)[number];
 /** The findings that can be accepted. */
-export const FINDINGS = ["strict-signature"] as const;
+export const FINDINGS = ["strict-signature", ...VERSION_FINDINGS] as const;
 export type Finding = (typeof FINDINGS)[number];
+export const isVersionFinding = (f: unknown): f is VersionFinding => (VERSION_FINDINGS as readonly unknown[]).includes(f);
+
+/** An https link without user name, password or port, of at most 300 characters. */
+export function httpsUrl(v: unknown): v is string {
+  if (typeof v !== "string" || v.length > 300 || /\s/.test(v)) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !u.username && !u.password && !u.port && u.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
 
 /** A complaint of codesign --strict that this file does not know: never accepted. */
 export const UNRECOGNISED = "unrecognised: ";
 
 export interface AcceptedFinding {
   finding: Finding;
-  /** What was seen and accepted: for strict-signature the kinds of complaint of codesign --strict. */
-  kinds: string[];
+  /** For not-notarised and signature: the one version it is accepted for. */
+  version?: string;
+  /** What was seen and accepted: for strict-signature the kinds of complaint of codesign --strict (required there). */
+  kinds?: string[];
   /** Why it is accepted, as checked fact. */
   reason: string;
   /** The GitHub login of the maintainer who accepted it. */
@@ -33,6 +58,8 @@ export interface AcceptedFinding {
   accepted_on: string;
   /** The pull request in this repository where it was accepted. */
   pull_request?: number;
+  /** Where it is explained: the issue of this repository the check opened. */
+  reference_url?: string;
 }
 
 export interface AcceptedFile {
@@ -75,17 +102,27 @@ export function checkAccepted(file: string, doc: unknown): AcceptedFile {
   doc.findings.forEach((f: unknown, i: number) => {
     const at = `findings[${i}]`;
     if (!isObj(f)) throw bad(file, `${at} is not a mapping`);
-    for (const k of Object.keys(f)) if (!["finding", "kinds", "reason", "accepted_by", "accepted_on", "pull_request"].includes(k)) throw bad(file, `${at}: unknown field ${k}`);
+    for (const k of Object.keys(f)) if (!["finding", "version", "kinds", "reason", "accepted_by", "accepted_on", "pull_request", "reference_url"].includes(k)) throw bad(file, `${at}: unknown field ${k}`);
     if (!FINDINGS.includes(f.finding as Finding)) throw bad(file, `${at}.finding must be one of: ${FINDINGS.join(", ")}`);
-    if (seen.has(f.finding as string)) throw bad(file, `${at}: ${f.finding as string} is there twice`);
-    seen.add(f.finding as string);
-    if (!Array.isArray(f.kinds) || f.kinds.length === 0 || f.kinds.some((k) => typeof k !== "string" || k.trim() !== k || k === "")) throw bad(file, `${at}.kinds must be a list of what was seen`);
-    if (new Set(f.kinds).size !== f.kinds.length) throw bad(file, `${at}.kinds names something twice`);
-    if ((f.kinds as string[]).some((k) => k.startsWith(UNRECOGNISED))) throw bad(file, `${at}.kinds: a complaint the check does not recognise can not be accepted`);
+    const perVersion = isVersionFinding(f.finding);
+    if (perVersion) {
+      if (typeof f.version !== "string" || !VERSION_RE.test(f.version)) throw bad(file, `${at}.version must name the one version that is accepted, in quotes, as the app's source gives it`);
+    } else if (f.version !== undefined) {
+      throw bad(file, `${at}.version only comes with ${VERSION_FINDINGS.join(", ")}`);
+    }
+    const key = perVersion ? `${f.finding as string} ${f.version as string}` : (f.finding as string);
+    if (seen.has(key)) throw bad(file, `${at}: ${key} is there twice`);
+    seen.add(key);
+    if (f.kinds !== undefined || !perVersion) {
+      if (!Array.isArray(f.kinds) || f.kinds.length === 0 || f.kinds.some((k) => typeof k !== "string" || k.trim() !== k || k === "")) throw bad(file, `${at}.kinds must be a list of what was seen`);
+      if (new Set(f.kinds).size !== f.kinds.length) throw bad(file, `${at}.kinds names something twice`);
+      if ((f.kinds as string[]).some((k) => k.startsWith(UNRECOGNISED))) throw bad(file, `${at}.kinds: a complaint the check does not recognise can not be accepted`);
+    }
     if (typeof f.reason !== "string" || f.reason.trim().length < 20) throw bad(file, `${at}.reason must say why it is accepted`);
     if (typeof f.accepted_by !== "string" || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(f.accepted_by)) throw bad(file, `${at}.accepted_by must be a GitHub login`);
     if (typeof f.accepted_on !== "string" || !realDate(f.accepted_on)) throw bad(file, `${at}.accepted_on must be a date as "YYYY-MM-DD"`);
     if (f.pull_request !== undefined && !(Number.isInteger(f.pull_request) && (f.pull_request as number) > 0)) throw bad(file, `${at}.pull_request must be the number of a pull request`);
+    if (f.reference_url !== undefined && !httpsUrl(f.reference_url)) throw bad(file, `${at}.reference_url must be an https link of at most 300 characters`);
   });
   return doc as unknown as AcceptedFile;
 }
@@ -99,6 +136,18 @@ export function readAccepted(root: string, id: string): AcceptedFile | null {
     return null;
   }
   return checkAccepted(`${id}.yaml`, parse(text));
+}
+
+/**
+ * The versions a person accepted per app despite a finding for which the MDM check withholds a version: for each id,
+ * "finding version" strings, such as "not-notarised 4.2.0". Throws when a file does not fit.
+ */
+export function acceptedVersions(root: string): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const id of acceptedIds(root)) {
+    for (const f of readAccepted(root, id)?.findings ?? []) if (isVersionFinding(f.finding) && f.version) (out.get(id) ?? out.set(id, new Set()).get(id)!).add(`${f.finding} ${f.version}`);
+  }
+  return out;
 }
 
 /** The ids that have a file in accepted/. */
@@ -148,9 +197,9 @@ export const strictFlag = (where: string): string => `${where}: the signature is
  */
 export function applyAccepted<R extends { flags: string[]; strict?: StrictSeen[]; accepted?: AcceptedFlag[] }>(res: R, file: AcceptedFile | null): R {
   const record = file?.findings.find((f) => f.finding === "strict-signature");
-  if (!record) return res;
+  if (!record?.kinds) return res;
   for (const s of res.strict ?? []) {
-    if (s.kinds.length === 0 || !s.kinds.every((k) => record.kinds.includes(k))) continue;
+    if (s.kinds.length === 0 || !s.kinds.every((k) => record.kinds!.includes(k))) continue;
     const at = res.flags.findIndex((f) => f.startsWith(strictFlag(s.where)));
     if (at < 0) continue;
     res.flags.splice(at, 1);

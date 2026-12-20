@@ -264,7 +264,7 @@ Every macOS job runs on GitHub's hosted image `xcode-27`: macOS 27 on Apple Sili
 
 ### What a person accepted
 
-The recipe check marks some points for a person. Most are about the pull request itself (a new recipe, changed install data) and are asked every time. One is about the app, and would come back unchanged with every check of that recipe: a signature that is valid, but that `codesign --strict` refuses. When a maintainer has looked at it and accepts it, that is written down in [`accepted/<id>.yaml`](accepted):
+The recipe check marks some points for a person. Most are about the pull request itself (a new recipe, changed install data) and are asked every time. Some are about the app, and would come back unchanged with every check of that recipe: a signature that is valid, but that `codesign --strict` refuses, or one version that the MDM check withheld because its signature or notarisation did not check out. When a maintainer has looked at it and accepts it, that is written down in [`accepted/<id>.yaml`](accepted):
 
 ```yaml
 id: xmplify
@@ -277,11 +277,18 @@ findings:
     accepted_by: a-maintainer    # GitHub login
     accepted_on: "2026-12-11"
     pull_request: 111            # optional: where it was accepted
+  - finding: not-notarised       # or signature
+    version: "4.2.0"             # the one version that is accepted, in quotes
+    reason: Why this version is fine after all, as checked fact.
+    accepted_by: a-maintainer
+    accepted_on: "2026-12-21"
+    reference_url: https://github.com/openapprepo/oar-catalog/issues/1234   # optional: the issue the check opened
 ```
 
 - **What is accepted is the kind of complaint, not the files.** `kinds` are `codesign`'s own words without paths. The files it names differ per version and per run; the report says how many there are.
 - **The check then reports the point as "Accepted before"**, with the reason and who accepted it, and does not ask for a person. It asks again as soon as `codesign` complains about anything that is not in `kinds`, and for every complaint the check does not recognise.
-- **Only this finding can be accepted** (`strict-signature`). A hard failure (wrong Team ID, signature does not verify, not notarised) can never be.
+- **A withheld version is accepted for that version only** (`not-notarised`, `signature`, with `version`). The MDM check then does not withhold it again, and the maintainer removes `withheld/<id>.yaml` in the same pull request ([reference](docs/reference.md#when-one-version-is-withheld)). The recipe check itself still fails such a version: a reader refuses it anyway.
+- **Only these findings can be accepted** (`strict-signature`, and `not-notarised` or `signature` for one version). Any other hard failure (wrong bundle ID, an install that fails) can never be.
 - **Nobody accepts a finding unseen.** A pull request that adds, changes or removes a file in `accepted/` is checked for that recipe and gets the point "changed: accepted/&lt;id&gt;.yaml", which itself cannot be accepted. The merge by a maintainer is the acceptance; the file's history says who and when.
 
 `npm test` checks every file in `accepted/` (`tools/accepted.ts`).
@@ -293,7 +300,7 @@ Some apps need handling that the recipe format does not have, and should not get
 | Folder | In one sentence | What it does | Read by | Apps now |
 | --- | --- | --- | --- | --- |
 | [`deprecated/<id>.yaml`](deprecated) | "This app goes out." | A maintainer took the app out of the catalog, with a reason from the [app policy](app-policy.md); `status.json` marks it `deprecated` | `tools/deprecated.ts` | See the folder |
-| `withheld/<id>.yaml` | "Do not install this one version." | A maintainer withholds one version of an app that fails Apple's notarisation, its signature check or its install, or is broken in use, while the versions before it were fine; `status.json` marks it `withheld`, and a reader neither installs nor updates to that version until the vendor publishes another one or the file is taken away. Fields: [reference](docs/reference.md#when-one-version-is-withheld) | `tools/withheld.ts` | None now |
+| `withheld/<id>.yaml` | "Do not install this one version." | The MDM check (for a bad signature or notarisation) or a maintainer withholds one version of an app that fails Apple's notarisation, its signature check or its install, or is broken in use, while the versions before it were fine; `status.json` marks it `withheld`, and a reader neither installs nor updates to that version until the vendor publishes another one or the file is taken away. Fields: [reference](docs/reference.md#when-one-version-is-withheld) | `tools/withheld.ts` | None now |
 | [`declined/<id>.yaml`](declined) | "This app does not get in, for now." | A maintainer decided not to add an app that was requested, with why, what would change it and where it was discussed (`issue`, `pull_request`, and `upstream` when the vendor was asked); a new request for the same app (id, name or homepage) is not drafted on its own but waits for a maintainer, with that reason in its comment | `tools/declined.ts`, `tools/precheck.ts` | See the folder |
 | [`accepted/<id>.yaml`](accepted) | "We looked at this warning and it is fine." | A maintainer accepted a finding of the recipe check (such as a valid signature that `codesign --strict` refuses), so it does not come back with every check | `tools/accepted.ts` | See the folder |
 | `ci-overrides/<id>.yaml` | "Our CI handles this app differently." | Each difference is a field of its own, with the file's `reason` saying why; see the list below | `tools/ci-overrides.ts`, `tools/versions.ts` | Adobe Acrobat Reader, Adobe Creative Cloud (once their recipes are in) |

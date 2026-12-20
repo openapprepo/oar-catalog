@@ -229,7 +229,7 @@ Sometimes an app that was fine publishes a version that is not: Apple's notarisa
 | `version` | yes | The version that is withheld, exactly as the recipe's source gives it (and `versions.json` lists it), in quotes |
 | `reason` | yes | `not-notarised`, `signature`, `install-failing` or `broken`, as in [`status.json`](#statusjson) |
 | `note` | no | One line of at most 300 characters on what is wrong, for maintainers. Not published: a reader words the reason itself |
-| `withheld_by` | yes | The maintainer's GitHub login |
+| `withheld_by` | yes | The maintainer's GitHub login, or `oar-catalog[bot]` when the MDM check set it |
 | `withheld_on` | yes | `YYYY-MM-DD` |
 | `issue` | no | The issue in this repository about it; published, so a reader can link to it |
 | `pull_request` | no | The pull request that added the file |
@@ -237,6 +237,13 @@ Sometimes an app that was fine publishes a version that is not: Apple's notarisa
 `status.json` marks the app `withheld` from the next hourly publish, with that version, the reason and since when; `since` stays as long as version and reason stay the same. The mark names one version only: when the vendor publishes another, a reader installs and updates to that one again without waiting for the catalog, and the weekly maintenance report says the file can go. Taking the file away ends the mark. The app stays in the catalog and stays removable; a withheld version is not a reason to deprecate an app, though a version that keeps failing to install for 14 days can be.
 
 For a reason under "It is not safe" in the [app policy](app-policy.md) a maintainer adds the file at once, without an issue first.
+
+**The check withholds a version itself** when it can see what is wrong. The hourly MDM check (`.github/workflows/mdm.yml`, `tools/mdm-refresh.ts`) downloads, checks and installs every new version on macOS. When a version of an app that passed before fails on its signature (another Team ID, or a signature that does not verify) or on Apple's notarisation, it opens the issue "Withheld: &lt;id&gt; &lt;version&gt;" and commits `withheld/<id>.yaml` with `withheld_by: "oar-catalog[bot]"`, the reason `signature` or `not-notarised`, and that issue, straight on the default branch. A version that does not install, or is broken in use, still needs a maintainer: the check cannot tell that from a problem of its own runner.
+
+- **It lifts its own hold** once a later version of the app passes the check: it removes the file and closes the issue. A file a maintainer wrote is never changed or removed by it.
+- **A person makes the exception.** If the version is fine after all (Apple's notary service was down, say), a maintainer removes the file and accepts that one version in [`accepted/<id>.yaml`](../README.md#what-a-person-accepted), in one pull request. The check then does not withhold that version again; any other version it still does.
+- **Once is enough.** A version the check already saw fail is not withheld again, so a hold a person removed does not come back an hour later.
+- **Not** when a `withheld/<id>.yaml` is already there, for a recipe that never passed the check (that is a failing check, not a bad version), or for an app whose check failed for another reason (the download, the bundle ID, the install).
 
 **What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so that a new version within those 90 days ends the mark. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
 
@@ -257,7 +264,7 @@ What the checks of this repository know about the state of each app, beyond its 
 | `deprecated.reason` | `no-update`, `install-failing` or `maintainer` | yes | Why: no new version within `min_update_frequency`, no version that installs within 14 days, or a maintainer's decision | Show it |
 | `deprecated.removed_after` | time | yes | 90 days after `since`: from then the recipe may be gone | Keep the `uninstall` data of an installed app if it should still be removable after this date |
 | `deprecated.successor` | recipe ID | no, only with reason `maintainer` | The recipe that replaces this app, such as a later major version or the vendor's new app | Offer it to the user in place of this app, when the trusted `recipes.json` lists it |
-| `withheld` | mapping | no | One version of the app is withheld by a maintainer (see [When one version is withheld](#when-one-version-is-withheld)) | Neither install nor update to that version; keep the version that is installed; tell the user why and since when. Another version is not withheld |
+| `withheld` | mapping | no | One version of the app is withheld by a maintainer or by the MDM check (see [When one version is withheld](#when-one-version-is-withheld)) | Neither install nor update to that version; keep the version that is installed; tell the user why and since when. Another version is not withheld |
 | `withheld.version` | version | yes | The version that is withheld, as the recipe's source gives it | Compare it with the version the source gives, as versions are compared (`.`, `_` and `-` count as the same separator); only that version is withheld. When the installed app is that version, say so too |
 | `withheld.since` | time | yes | When it was marked | Show it |
 | `withheld.reason` | `not-notarised`, `signature`, `install-failing` or `broken` | yes | Apple's notarisation of the download is missing or was revoked; the download is not signed by the recipe's Team ID or its signature is broken; the version does not install or start on a current macOS; or it installs but is broken in use | Show it, in your own words. A reason you do not know still withholds the version |

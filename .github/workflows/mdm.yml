@@ -395,6 +395,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # The issue "Withheld: <app> <version>" of a version this job withholds, and closing it when it is lifted
+      # (tools/mdm-refresh.ts, withheld/). The file itself is committed with the token of the catalog's GitHub App.
+      issues: write
       # Start check.yml on the new branch and remove its pull_request runs GitHub holds for approval (tools/bot-pr.ts).
       actions: write
     outputs:

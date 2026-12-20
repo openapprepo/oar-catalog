@@ -15,7 +15,9 @@
 // accepted for this app before (accepted/<id>.yaml, tools/accepted.ts) is reported as accepted and is not a flag again.
 //
 // With --mdm <dir> it also reads what an administrator needs to allow the app through MDM (tools/mdm.ts) and writes
-// <dir>/<id>.json per recipe; with --install the launchd jobs the install added are part of that.
+// <dir>/<id>.json per recipe; with --install the launchd jobs the install added are part of that. When the check failed
+// on the signature or the notarisation of the version (withholdReason in tools/withheld.ts), it also writes
+// <dir>/<id>.withhold.json with that version and the reason, for tools/mdm-refresh.ts to withhold it.
 //
 // With --icons <dir> it renders the icon of the app with tools/icon.swift and writes <dir>/<id>-512.avif and
 // <dir>/<id>-128.avif, only for an app that passed every check, and checks both files like the build does.
@@ -33,6 +35,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
 import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
@@ -1126,6 +1129,9 @@ async function main(): Promise<void> {
     if (mdmDir && r.mdm) {
       mkdirSync(mdmDir, { recursive: true });
       writeFileSync(join(mdmDir, `${id}.json`), JSON.stringify(r.mdm, null, 2) + "\n");
+      const reason = withholdReason(r.failures);
+      const version = r.version ?? r.appVersion;
+      if (reason && version) writeFileSync(join(mdmDir, `${id}.withhold.json`), JSON.stringify({ id, version, reason }, null, 2) + "\n");
     }
     console.log(JSON.stringify(r, null, 2));
     console.log("::endgroup::");

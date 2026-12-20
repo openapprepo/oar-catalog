@@ -10,11 +10,17 @@
 // The decision lives here and not in the recipe: recipes.json is read by tools on the Mac that leave out a recipe with
 // a field they do not know, and an app with a withheld version must stay removable and installable once it is fixed.
 //
+// The hourly MDM check (tools/mdm-refresh.ts, .github/workflows/mdm.yml) writes such a file itself, with withheld_by
+// CI_BY, when a new version of an app that had passed fails its signature or notarisation check (withholdReason), and
+// opens an issue for it. A person lifts that hold by removing the file and, so that the check does not set it again,
+// accepting that one version in accepted/<id>.yaml (tools/accepted.ts). The check removes its own file once a later
+// version passes. A file a maintainer wrote is never touched by it.
+//
 // Rules: docs/reference.md ("How the catalog keeps itself current" and "status.json").
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { VERSION_RE } from "./versions.ts";
+import { VERSION_RE } from "./recipe.ts";
 
 export const WITHHELD_DIR = "withheld";
 /**
@@ -26,6 +32,25 @@ export const WITHHELD_DIR = "withheld";
  */
 export const WITHHELD_REASONS = ["not-notarised", "signature", "install-failing", "broken"] as const;
 export type WithheldReason = (typeof WITHHELD_REASONS)[number];
+
+/** The reasons the hourly MDM check can see itself, and so sets on its own. */
+export const CI_REASONS = ["not-notarised", "signature"] as const satisfies readonly WithheldReason[];
+/** withheld_by of a file the hourly MDM check wrote: not a GitHub login, so never mistaken for a maintainer. */
+export const CI_BY = "oar-catalog[bot]";
+
+/**
+ * Why the check's failures withhold a version, or null when none of them does. Only the failures verify.ts reports for a
+ * signature that is not the recipe's or does not verify, and for a missing notarisation, count: a download that does
+ * not answer, a wrong bundle ID or an install that fails say nothing certain about the version itself. The signature
+ * comes first, because it is the stronger finding.
+ */
+export function withholdReason(failures: readonly string[]): (typeof CI_REASONS)[number] | null {
+  const signature = /(signed by Team ID \S+, the recipe says|signature does not verify|not signed with an Apple-issued certificate)/;
+  const notarised = /(not notarised|not accepted as notarised by Gatekeeper)/;
+  if (failures.some((f) => signature.test(f))) return "signature";
+  if (failures.some((f) => notarised.test(f))) return "not-notarised";
+  return null;
+}
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -40,7 +65,7 @@ export interface Withholding {
   reason: WithheldReason;
   /** What is wrong, in one line, for maintainers and the issue. Not published: a reader words the reason itself. */
   note?: string;
-  /** The GitHub login of the maintainer who decided. */
+  /** The GitHub login of the maintainer who decided, or CI_BY when the hourly MDM check set it. */
   withheld_by: string;
   /** YYYY-MM-DD. */
   withheld_on: string;
@@ -67,7 +92,7 @@ export function checkWithholding(file: string, doc: unknown): Withholding {
   if (Object.hasOwn(doc, "note") && (typeof doc.note !== "string" || doc.note.trim() !== doc.note || doc.note.length === 0 || doc.note.length > MAX_NOTE || /[\n\r]/.test(doc.note))) {
     throw bad(file, `note must be one line of at most ${MAX_NOTE} characters, without leading or trailing space`);
   }
-  if (typeof doc.withheld_by !== "string" || !LOGIN_RE.test(doc.withheld_by)) throw bad(file, "withheld_by is not a GitHub login");
+  if (typeof doc.withheld_by !== "string" || !(LOGIN_RE.test(doc.withheld_by) || doc.withheld_by === CI_BY)) throw bad(file, `withheld_by is not a GitHub login or ${CI_BY}`);
   if (!realDate(doc.withheld_on)) throw bad(file, "withheld_on is not a date YYYY-MM-DD");
   for (const k of ["issue", "pull_request"] as const) if (Object.hasOwn(doc, k) && !number(doc[k])) throw bad(file, `${k} is not a number`);
   const out: Withholding = { id: doc.id, version: doc.version, reason: doc.reason as WithheldReason, withheld_by: doc.withheld_by, withheld_on: doc.withheld_on };
