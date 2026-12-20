@@ -159,6 +159,9 @@ test("the check state from an artifact keeps only entries that fit, of existing 
   assert.equal(checkChecked({ ...checked(), version: "1\n2" }), null);
   assert.equal(checkChecked({ ...checked(), result: "maybe" }), null);
   assert.equal(checkChecked({ ...checked(), etag: 'W/"weak"' }), null);
+  assert.deepEqual(checkChecked({ ...checked(), facts: "same" })?.facts, "same");
+  assert.equal(checkChecked({ ...checked(), facts: "maybe" }), null);
+  assert.equal(checkChecked({ ...checked(), result: "failed", facts: "new" }), null);
   assert.deepEqual(readState("junk", recipes), new Map());
   assert.deepEqual(JSON.parse(stateJson(s)), { coteditor: checked({ etag: '"abc"' }) });
 });
@@ -188,7 +191,7 @@ test("a new version with the same facts writes nothing, also when lists come in 
   const shuffled = fresh(E.cot, { background_items: [...E.cot.background_items!].reverse(), helpers: [...E.cot.helpers!].reverse() });
   const c = collect(outDir({ "coteditor.json": shuffled }), todo("coteditor"), recipes, read, NOW);
   assert.deepEqual(c.writes, []);
-  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR } }]);
+  assert.deepEqual(c.settled, [{ id: "coteditor", why: "facts unchanged at 7.2.1", checked: { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR, facts: "same" } }]);
   const items = [{ kind: "agent" as const, label: "b.x", found_in: "app" as const }, { kind: "daemon" as const, label: "a.x", found_in: "install" as const }];
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: [...items].reverse() }), []);
   assert.deepEqual(changedFacts({ ...E.cot, background_items: items }, { ...E.cot, background_items: items.slice(1) }), ["background_items"]);
@@ -206,7 +209,7 @@ test("changed facts are written as the checked entry, with what changed and the 
   assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["declared_privacy"], first: false });
   assert.deepEqual(JSON.parse(c.writes[0]!.data.toString()), { ...added, advice });
   // What plan compared with is recorded: here the source said 9.9 (todo), whatever the app calls itself.
-  assert.deepEqual(c.writes[0]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR });
+  assert.deepEqual(c.writes[0]!.checked, { version: "9.9", sha256: SHA("9"), at: "2026-12-14T06:00:00Z", result: "analysed", detector: DETECTOR, facts: "new" });
   const byHand = collect(outDir({ "coteditor.json": added }), [{ id: "coteditor", why: "", version: null, sha256: null }], recipes, read, NOW);
   assert.deepEqual([byHand.writes[0]!.checked.version, byHand.writes[0]!.checked.sha256], ["7.2.1", SHA("a")]);
   // Against the file on an open pull request that already has these facts: nothing more to write.
