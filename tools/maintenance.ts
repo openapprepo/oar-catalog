@@ -6,6 +6,8 @@
 //   - Open issues of the hourly runs ("run warning"), with their age.
 //   - Apps that status.json marks deprecated or install-failing, and apps that will be deprecated within 30 days because
 //     no new version came within min_update_frequency.
+//   - Apps with a withheld version (withheld/<id>.yaml), and whether versions.json still names that version: when it no
+//     longer does, the vendor moved on and the file can go.
 //   - The last 7 days of stats.jsonl (tools/stats.ts), when the workflow found one.
 //
 // The published files are read as data for a report, not trusted for anything else: a field that does not fit is left out.
@@ -100,6 +102,25 @@ export function report(recipes: Recipe[], input: Inputs, now = Date.now()): stri
   } else out.push("None.");
   out.push("", `## Install failing (${failing.length})`, "");
   out.push(failing.length ? failing.map((a) => `- \`${a.id}\` since ${a.failing} (${age(a.failing!, now)})`).join("\n") : "None.");
+  // Withheld versions: still the current one, or can the file go?
+  const current = new Map(entries.filter((e) => typeof e.id === "string" && typeof e.version === "string").map((e) => [e.id as string, e.version as string]));
+  const sep = (v: string) => v.replace(/[._-]/g, ".");
+  const withheld = apps
+    .map((a) => {
+      const w = isObj(a.withheld) ? a.withheld : undefined;
+      const id = typeof a.id === "string" && byId.has(a.id) ? a.id : "";
+      return w && id && typeof w.version === "string" ? { id, version: w.version, reason: typeof w.reason === "string" ? w.reason : "?", since: time(w.since) ?? "?", now: current.get(id) } : undefined;
+    })
+    .filter((x) => x !== undefined)
+    .sort((a, b) => (a.since < b.since ? -1 : 1));
+  out.push("", `## Withheld versions (${withheld.length})`, "");
+  if (withheld.length) {
+    out.push("| App | Version | Why | Since | Now |", "| --- | --- | --- | --- | --- |");
+    for (const w of withheld) {
+      const state = w.now === undefined ? "no entry" : sep(w.now) === sep(w.version) ? "still the current version" : `${cell(w.now)}: the file can go`;
+      out.push(`| \`${w.id}\` | ${cell(w.version)} | ${cell(w.reason)} | ${w.since} | ${state} |`);
+    }
+  } else out.push("None.");
   out.push("", `## Deprecated within ${SOON_DAYS} days without a new version (${soon.length})`, "");
   if (soon.length) {
     out.push("| App | Version | Since | Deprecated on |", "| --- | --- | --- | --- |");

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
 import type { Deprecation } from "./deprecated.ts";
+import type { Withholding } from "./withheld.ts";
 import { buildStatus, checkStatus, type StatusFile } from "./status.ts";
 
 const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
@@ -84,4 +85,37 @@ test("the check refuses what does not fit", () => {
     ["a successor that is no recipe", dep({ reason: "maintainer", successor: "x" }), /not another recipe/],
     ["an app as its own successor", dep({ reason: "maintainer", successor: "a" }), /not another recipe/],
   ] as const) assert.throws(() => checkStatus(doc, recipes), why, what);
+});
+
+test("a withheld version is marked for as long as its file is there, and keeps its since", () => {
+  const hold = (version: string, reason: "not-notarised" | "broken" = "not-notarised") =>
+    new Map<string, Withholding>([["c", { id: "c", version, reason, withheld_by: "someone", withheld_on: "2027-06-30", issue: 42 }]]);
+  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ c: "2027-06-30T00:00:00Z" }), null, new Map(), hold("2.4.1"));
+  assert.deepEqual(first.apps, [{ id: "c", withheld: { version: "2.4.1", since: "2027-07-01T00:00:00Z", reason: "not-notarised", issue: 42 } }]);
+  assert.deepEqual(checkStatus(first, recipes), first);
+  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), first, new Map(), hold("2.4.1"));
+  assert.equal(later.apps[0]!.withheld!.since, "2027-07-01T00:00:00Z");
+  // Another version or another reason is a new mark.
+  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later, new Map(), hold("2.4.2")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
+  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later, new Map(), hold("2.4.1", "broken")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
+  // Without the file the mark is gone.
+  assert.deepEqual(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later).apps, []);
+});
+
+test("the check refuses a withheld mark that does not fit", () => {
+  const ok = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z" };
+  const held = (w: Record<string, unknown>) => ({ ...ok, apps: [{ id: "a", withheld: { version: "1.2", since: "2027-06-01T00:00:00Z", reason: "signature", ...w } }] });
+  assert.doesNotThrow(() => checkStatus(held({}), recipes));
+  assert.doesNotThrow(() => checkStatus(held({ issue: 3 }), recipes));
+  for (const [what, doc, why] of [
+    ["no version", held({ version: undefined }), /withheld must have/],
+    ["a version that is no version", held({ version: "../1" }), /withheld.version/],
+    ["an unknown reason", held({ reason: "boredom" }), /withheld.reason/],
+    ["a since after the build", held({ since: "2027-08-01T00:00:00Z" }), /withheld.since/],
+    ["an issue that is no number", held({ issue: "3" }), /withheld.issue/],
+    ["an extra field", held({ note: "x" }), /nothing else/],
+  ] as const) {
+    const clean = JSON.parse(JSON.stringify(doc));
+    assert.throws(() => checkStatus(clean, recipes), why, what);
+  }
 });

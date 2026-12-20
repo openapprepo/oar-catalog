@@ -219,11 +219,30 @@ This is what the checks of this repository do, written down so that a reader can
 
 3. **A maintainer decided it**, for a reason in the [app policy](app-policy.md). The decision is a file `deprecated/<id>.yaml` (`tools/deprecated.ts`): `id` (the file name), `reason` (one line of at most 300 characters, saying which reason of the policy applies), optionally `successor` (the recipe that replaces the app: a later major version or the vendor's new app; it must be a recipe that is not deprecated itself), `deprecated_by` (the maintainer's GitHub login), `deprecated_on` (`YYYY-MM-DD`), and optionally `issue` (the `Removal: <app>` issue) and `pull_request`. Such a mark comes before the other two, and taking the file away ends it. It is not in the recipe on purpose: a reader leaves out a recipe with a field it does not know, and a deprecated app must stay removable by its recipe.
 
+### When one version is withheld
+
+Sometimes an app that was fine publishes a version that is not: Apple's notarisation is missing or was revoked, the download is signed by another Team ID or its signature is broken, it does not install, or it installs and is broken in use. A reader refuses a download that fails its checks anyway, but it would try again at every check and could not say why. A maintainer then withholds that one version, in a file `withheld/<id>.yaml` (`tools/withheld.ts`):
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | The recipe's ID, also the file name |
+| `version` | yes | The version that is withheld, exactly as the recipe's source gives it (and `versions.json` lists it), in quotes |
+| `reason` | yes | `not-notarised`, `signature`, `install-failing` or `broken`, as in [`status.json`](#statusjson) |
+| `note` | no | One line of at most 300 characters on what is wrong, for maintainers. Not published: a reader words the reason itself |
+| `withheld_by` | yes | The maintainer's GitHub login |
+| `withheld_on` | yes | `YYYY-MM-DD` |
+| `issue` | no | The issue in this repository about it; published, so a reader can link to it |
+| `pull_request` | no | The pull request that added the file |
+
+`status.json` marks the app `withheld` from the next hourly publish, with that version, the reason and since when; `since` stays as long as version and reason stay the same. The mark names one version only: when the vendor publishes another, a reader installs and updates to that one again without waiting for the catalog, and the weekly maintenance report says the file can go. Taking the file away ends the mark. The app stays in the catalog and stays removable; a withheld version is not a reason to deprecate an app, though a version that keeps failing to install for 14 days can be.
+
+For a reason under "It is not safe" in the [app policy](app-policy.md) a maintainer adds the file at once, without an issue first.
+
 **What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so that a new version within those 90 days ends the mark. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
-**When something breaks.** A source that fails, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. Every Monday one issue, "Maintenance report" (`.github/workflows/maintenance.yml`, `tools/maintenance.ts`), is written again: the apps whose version was not confirmed for 24 hours, the open run warnings with their age, the apps that are deprecated, fail to install or will be deprecated within 30 days, and the last 7 days of `stats.jsonl`, each list oldest first.
+**When something breaks.** A source that fails, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. Every Monday one issue, "Maintenance report" (`.github/workflows/maintenance.yml`, `tools/maintenance.ts`), is written again: the apps whose version was not confirmed for 24 hours, the open run warnings with their age, the apps that are deprecated, fail to install, have a withheld version (and whether that is still the current one) or will be deprecated within 30 days, and the last 7 days of `stats.jsonl`, each list oldest first.
 
 ## `status.json`
 
@@ -238,6 +257,11 @@ What the checks of this repository know about the state of each app, beyond its 
 | `deprecated.reason` | `no-update`, `install-failing` or `maintainer` | yes | Why: no new version within `min_update_frequency`, no version that installs within 14 days, or a maintainer's decision | Show it |
 | `deprecated.removed_after` | time | yes | 90 days after `since`: from then the recipe may be gone | Keep the `uninstall` data of an installed app if it should still be removable after this date |
 | `deprecated.successor` | recipe ID | no, only with reason `maintainer` | The recipe that replaces this app, such as a later major version or the vendor's new app | Offer it to the user in place of this app, when the trusted `recipes.json` lists it |
+| `withheld` | mapping | no | One version of the app is withheld by a maintainer (see [When one version is withheld](#when-one-version-is-withheld)) | Neither install nor update to that version; keep the version that is installed; tell the user why and since when. Another version is not withheld |
+| `withheld.version` | version | yes | The version that is withheld, as the recipe's source gives it | Compare it with the version the source gives, as versions are compared (`.`, `_` and `-` count as the same separator); only that version is withheld. When the installed app is that version, say so too |
+| `withheld.since` | time | yes | When it was marked | Show it |
+| `withheld.reason` | `not-notarised`, `signature`, `install-failing` or `broken` | yes | Apple's notarisation of the download is missing or was revoked; the download is not signed by the recipe's Team ID or its signature is broken; the version does not install or start on a current macOS; or it installs but is broken in use | Show it, in your own words. A reason you do not know still withholds the version |
+| `withheld.issue` | whole number | no | The issue in this repository about it | Link to `https://github.com/openapprepo/oar-catalog/issues/<issue>` |
 
 ## `mdm.json`
 
