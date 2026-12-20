@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.117.0",
-    "at": "2026-12-09T09:55:33Z",
+    "at": "2026-12-18T10:34:34Z",
     "source_sha256": "6a74ed0749a5089f1303d99fa257cc28e05be1a82c26d7b9fcf37a13902fe199",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.motion",
@@ -27,18 +28,31 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.github.Electron.loginhelper",
       "bundle_id": "com.github.Electron.loginhelper",
       "program": "Contents/Library/LoginItems/Electron Login Helper.app",
-      "team_id": "6J5V225MV6",
-      "found_in": "app"
+      "team_id": "6J5V225MV6"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.motion"
+  ],
+  "app_extensions": [],
   "advice": []
 }

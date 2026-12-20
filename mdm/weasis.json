@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.8.1",
-    "at": "2026-12-09T09:30:39Z",
+    "at": "2026-12-18T09:46:14Z",
     "source_sha256": "2e9425de62acb63cf2447f8aa9a022cbeadbd415d6869060800099b9dfd551be",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.weasis.launcher",
@@ -17,9 +18,27 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

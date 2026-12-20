@@ -2,10 +2,11 @@
   "id": "google-chrome",
   "status": "analysed",
   "analysed": {
-    "version": "158.0.8127.108",
-    "at": "2026-12-08T03:47:11Z",
-    "source_sha256": "3ac723865e954d488bb7ea8c1d6eb313ca8edce9346b61f942ca4fccaa0649a7",
-    "method": "install"
+    "version": "159.0.8154.113",
+    "at": "2026-12-18T22:19:33Z",
+    "source_sha256": "670a56bce0c974532c5f4e73052cf2bfe966568c0c9b9f6e632434c4ff61feb8",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.google.Chrome",
@@ -23,9 +24,23 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.google.Chrome",
+    "com.google.Chrome.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
   "advice": []
 }

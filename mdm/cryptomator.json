@@ -2,10 +2,11 @@
   "id": "cryptomator",
   "status": "analysed",
   "analysed": {
-    "version": "1.19.7",
-    "at": "2026-12-09T13:28:51Z",
-    "source_sha256": "c4818d38cb3f9919bfe276c812714596cc50da4d01a82ac2f22bf2e64b441677",
-    "method": "install"
+    "version": "1.20.0",
+    "at": "2026-12-18T13:22:13Z",
+    "source_sha256": "64a264f4b3f313f793170e655bcc28309664eff1005ba81f6baeac1fb113ed4b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.cryptomator",
@@ -15,9 +16,43 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libglass.dylib: AXUIElementCreateSystemWide"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libglass.dylib: CGEventPost",
+        "Contents/runtime/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libglass.dylib: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.cryptomator.fskit",
+      "team_id": "YZQJQUHA3L",
+      "extension_point": "com.apple.fskit.fsmodule",
+      "path": "Contents/Extensions/FSKitNioExtension.appex",
+      "designated_requirement": "identifier \"org.cryptomator.fskit\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YZQJQUHA3L"
+    }
+  ],
   "advice": []
 }

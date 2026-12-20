@@ -2,10 +2,11 @@
   "id": "google-drive",
   "status": "analysed",
   "analysed": {
-    "version": "134.0.1",
-    "at": "2026-12-08T03:11:43Z",
-    "source_sha256": "81133901d4dc794c5f736e862af69a89a34b5d79feab975e0b13fbd09fc1dcc0",
-    "method": "install"
+    "version": "135.0.1",
+    "at": "2026-12-18T20:21:22Z",
+    "source_sha256": "89e918044e3060ce26b42d029f5c998a22f0dbd75ce64d0f60dc6873a15b4092",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.google.drivefs",
@@ -23,6 +24,18 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Google Drive.app/Contents/MacOS/Google Drive: AXIsProcessTrustedWithOptions",
+        "/Applications/Google Drive.app/Contents/MacOS/Google Drive: Privacy_Accessibility",
+        "Contents/MacOS/Google Drive: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Google Drive: Privacy_Accessibility"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -36,5 +49,22 @@
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.google.drivefs.fpext",
+      "team_id": "EQHXZ8M8AV",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/DFSFileProviderExtension.appex",
+      "designated_requirement": "identifier \"com.google.drivefs.fpext\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
+    },
+    {
+      "bundle_id": "com.google.drivefs.finderhelper.findersync",
+      "team_id": "EQHXZ8M8AV",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/Applications/FinderHelper.app/Contents/PlugIns/FinderSyncExtension.appex",
+      "designated_requirement": "identifier \"com.google.drivefs.finderhelper.findersync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
+    }
+  ],
   "advice": []
 }

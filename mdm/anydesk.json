@@ -2,10 +2,11 @@
   "id": "anydesk",
   "status": "analysed",
   "analysed": {
-    "version": "9.8.1",
-    "at": "2026-12-08T03:35:03Z",
-    "source_sha256": "b2ce747fc441e4d4331c26c0d0b562b22090d6fd08fa86db6d086dc8b5197db1",
-    "method": "install"
+    "version": "9.8.2",
+    "at": "2026-12-18T14:29:44Z",
+    "source_sha256": "9a78613aa69626b3e586624b9e10aa681ea8cf407bb4e9a7d64f5e8b77fd14c7",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.philandro.anydesk",
@@ -27,9 +28,54 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AnyDesk: AXIsProcessTrusted",
+        "Contents/MacOS/AnyDesk: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/AnyDesk: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/AnyDesk: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/AnyDesk: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AnyDesk: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AnyDesk: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/AnyDesk: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AnyDesk: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.philandro.anydesk"
+  ],
+  "app_extensions": [],
   "advice": []
 }

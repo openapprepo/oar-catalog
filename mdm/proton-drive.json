@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.2.0",
-    "at": "2026-12-17T04:44:34Z",
+    "at": "2026-12-18T23:54:16Z",
     "source_sha256": "aa8b13c9b4085e90106017b55dd0195073961fc01b2ffe58b308820327a9818c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ch.protonmail.drive",
@@ -32,6 +33,15 @@
   "declared_privacy": [
     "SystemPolicyDocumentsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Proton Drive: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -52,5 +62,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "ch.protonmail.drive"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "ch.protonmail.drive.fileprovider",
+      "team_id": "2SB5Z68H26",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/ProtonDriveFileProviderMac.appex",
+      "designated_requirement": "identifier \"ch.protonmail.drive.fileprovider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\""
+    }
+  ],
   "advice": []
 }

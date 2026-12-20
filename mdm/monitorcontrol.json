@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.4.0",
-    "at": "2026-12-08T03:12:13Z",
+    "at": "2026-12-17T23:00:51Z",
     "source_sha256": "e058da598b92f6ca674f4398c0b6fa49b3b5567ccfddccf6c6a5b23c5c625612",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "app.monitorcontrol.MonitorControl",
@@ -23,16 +24,32 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MonitorControl: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MonitorControl: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "app.monitorcontrol.MonitorControlHelper",
       "bundle_id": "app.monitorcontrol.MonitorControlHelper",
       "program": "Contents/Library/LoginItems/MonitorControlHelper.app",
-      "team_id": "299YSU96J7",
-      "found_in": "app"
+      "team_id": "299YSU96J7"
     }
   ],
   "notifications": false,

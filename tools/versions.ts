@@ -441,15 +441,22 @@ function described(h: Headers): Omit<Head, "finalUrl"> {
 const dated = (h: Omit<Head, "finalUrl">) => h.size !== undefined && h.lastModified !== undefined;
 
 /**
- * The fields of an entry that describe the file, from a HEAD: only what the server gave. The ETag only when the HEAD
- * has no size and Last-Modified: a server with both gets the entry it always got, and an ETag that differs per node of
- * a CDN cannot make such an entry look like another file.
+ * The fields of an entry that describe the file, from a HEAD: only what the server gave, the ETag included. With a size
+ * and a Last-Modified the ETag is a second way to recognise the same file (sameFile): a CDN whose nodes give two dates
+ * for one file (Google Drive's does) keeps the ETag, and one whose nodes give two ETags keeps the date.
  */
 const fileFields = (h: Omit<Head, "finalUrl">) => ({
   ...(h.size !== undefined && { size: h.size }),
   ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
-  ...(h.etag !== undefined && !dated(h) && { etag: h.etag }),
+  ...(h.etag !== undefined && { etag: h.etag }),
 });
+
+/**
+ * Whether two HEADs of one link describe the same file: the same size, and the same Last-Modified or the same strong
+ * ETag. Without a size and a Last-Modified on both, the ETag alone decides, as it always did.
+ */
+const sameHead = (a: Omit<Head, "finalUrl">, b: Omit<Head, "finalUrl">) =>
+  dated(a) && dated(b) ? a.size === b.size && (a.lastModified === b.lastModified || (a.etag !== undefined && a.etag === b.etag)) : a.size === b.size && a.lastModified === b.lastModified && a.etag === b.etag;
 
 type HeadFn = (url: string) => Promise<Head>;
 /**
@@ -723,7 +730,8 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
     // A recipe whose file is read below gets its line there.
     if (outcome !== "to-read") record("plan", r.id, outcome, 0, took[i]!);
     if (outcome === "new") fresh.push(r.id);
-    else if (outcome === "kept") out.keep.push(entry!);
+    // A kept entry from before the ETag was kept with a date gets it now, from a HEAD that showed the same file.
+    else if (outcome === "kept") out.keep.push(entry!.etag === undefined && h.etag !== undefined && entry!.size !== undefined && entry!.size === h.size && entry!.last_modified === h.lastModified ? { ...entry!, etag: h.etag } : entry!);
     else if (outcome === "to-read") toRead.push({ r, entry: entry!, h });
     else out.todo.push(r.id);
   }
@@ -790,7 +798,8 @@ const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined
 
 /** Whether the HEAD shows the very file the entry describes, without downloading it. */
 function sameFile(entry: VersionEntry, h: Head): boolean {
-  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && entry.last_modified === h.lastModified;
+  // A size, and the date or the ETag: two nodes of a CDN that disagree on the date of one file still give its ETag.
+  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && (entry.last_modified === h.lastModified || (entry.etag !== undefined && entry.etag === h.etag));
   return entry.etag !== undefined && entry.etag === h.etag && (entry.size === undefined || entry.size === h.size);
 }
 
@@ -823,6 +832,25 @@ interface Checked {
 }
 
 /**
+ * `ids` with the largest downloads first, as their HEAD says: the order the Linux extract step reads them in. A group
+ * shares one budget of whole downloads that always fits the largest file, so the largest is read first and the smaller
+ * ones fill what is left. In the order of the ids, a large file after other large ones could miss the budget in every
+ * run (CLion after Adobe Acrobat). Only recipes with version_from extract get a HEAD here, of their fixed download link;
+ * the rest, and any HEAD that fails or gives no size, count as 0 and keep their order.
+ */
+export async function largestFirst(ids: string[], recipes: Recipe[], headFn: HeadFn): Promise<string[]> {
+  const sized = await Promise.all(
+    [...new Set(ids)].map(async (id, i) => {
+      const r = recipes.find((x) => x.id === id);
+      const vf = r?.install.version_from;
+      const size = r && typeof vf === "object" && vf.type === "extract" && r.install.download ? ((await headFn(r.install.download).catch(() => null))?.size ?? 0) : 0;
+      return { id, i, size };
+    }),
+  );
+  return sized.sort((a, b) => b.size - a.size || a.i - b.i).map((x) => x.id);
+}
+
+/**
  * Entries for `ids`, from the real downloads. An entry is only made when the check has no failures and the file did
  * not change underneath us, as far as the server tells: a HEAD before and after the download agree, and the download
  * had exactly the size it gives. The entry describes the file with what that HEAD gave, and nothing it did not.
@@ -847,7 +875,7 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       if (!isExtract(r) && (await linkFn(r)) !== link) throw new Error("the source named another download while it was checked; the next run takes it");
       if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
       if (!res.appVersion) throw new Error("the check gave no version");
-      if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
+      if (!sameHead(before, after)) throw new Error("the download changed while it was checked; the next run takes it");
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
       // first_seen is not for this step to say: assemble sets it.
       entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), ...(utcTime(res.signedAt) && { app_signed_at: res.signedAt }) }, recipes));
@@ -1039,7 +1067,10 @@ async function main(): Promise<void> {
           const { verifyRecipe } = await import("./verify.ts");
           return (r, link) => verifyRecipe(r, { base: null, install: false, link });
         })();
-    const entries = await extract(ids, loadRecipes(), (url) => head(url), check, warn, (r) => sourceLink(r));
+    const recipes = loadRecipes();
+    // On Linux the group's budget of whole downloads is shared: the largest file first, so it always gets read.
+    const order = linux ? await largestFirst(ids, recipes, (url) => head(url)) : ids;
+    const entries = await extract(order, recipes, (url) => head(url), check, warn, (r) => sourceLink(r));
     write(opts.out, { entries });
     for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
     console.log(`${entries.length} of ${new Set(ids).size} extracted`);

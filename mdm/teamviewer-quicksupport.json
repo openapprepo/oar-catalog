@@ -2,10 +2,11 @@
   "id": "teamviewer-quicksupport",
   "status": "analysed",
   "analysed": {
-    "version": "15.84.7",
-    "at": "2026-12-10T10:17:29Z",
-    "source_sha256": "57726e3f5a9b9d1626aae2e280711e1dce7ccbfc19af57523587c629d50f3c5c",
-    "method": "install"
+    "version": "15.85.3",
+    "at": "2026-12-18T19:00:40Z",
+    "source_sha256": "24c87f3486e8ea1d6e7ef46873d15904c3a11dc6dfa53d797165399be55e0843",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.teamviewer.TeamViewerQS",
@@ -15,9 +16,62 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: AXIsProcessTrusted",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_Accessibility",
+        "Contents/Frameworks/TVOSPermissionsViewModels.framework/Versions/A/TVOSPermissionsViewModels: AXIsProcessTrusted",
+        "Contents/Frameworks/TVOSPermissionsViewModels.framework/Versions/A/TVOSPermissionsViewModels: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightListenEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightPostEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightPostEventAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_ScreenCapture",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGPreflightScreenCaptureAccess",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles",
+        "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.teamviewer.TeamViewerQS"
+  ],
+  "app_extensions": [],
   "advice": []
 }
