@@ -242,12 +242,15 @@ export const releaseFolder = (folder: string): string => folder.slice(0, folder.
 
 /**
  * The highest release a listing names at a folder mark: the folder must start a link, right after a quote (a relative
- * href) or a "/" (an absolute one), so "Blender*" plus "/" never takes the tail of another name. Null when none.
+ * href) or a "/" (an absolute one), so "Blender*" plus "/" never takes the tail of another name. A bare "*" counts only
+ * right after a quote: after a "/" it would take any number in any link's path, such as the footer's
+ * "https://www.linkedin.com/company/29561/" on KDE's listings. Null when none.
  */
 export function folderVersion(body: string, folder: string): string | null {
   if (!folderMark(folder)) return null;
   const mark = releaseFolder(folder);
-  const found = [findVersion(body, `"${mark}`), findVersion(body, `'${mark}`), findVersion(body, `/${mark}`)].filter((v): v is string => v !== null);
+  const starts = mark.startsWith("*") ? ['"', "'"] : ['"', "'", "/"];
+  const found = starts.map((q) => findVersion(body, `${q}${mark}`)).filter((v): v is string => v !== null);
   return found.reduce<string | null>((best, v) => (best === null || compareVersions(v, best) > 0 ? v : best), null);
 }
 

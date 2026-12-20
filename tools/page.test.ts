@@ -317,6 +317,10 @@ test("a page with a folder step reads the listing, then the newest release folde
   routes[LISTING] = `<a href="1.9/">1.9/</a><a href="2.0/">2.0/</a>`;
   routes[`${LISTING}2.0/`] = "Download App-2.0.dmg";
   assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
+  // A bare "*" counts only as a relative link: a number in another link's path is no release (KDE's listings link
+  // https://www.linkedin.com/company/29561/ in their footer).
+  routes[LISTING] = `<a href="1.9/">1.9/</a><a href="2.0/">2.0/</a><a href="https://www.linkedin.com/company/29561/">in</a><a href='/release/7.0/'>x</a>`;
+  assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
 
   r.install.version_from = { type: "page", url: LISTING, folder: "../*/" };
   assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
