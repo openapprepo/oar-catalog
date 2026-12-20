@@ -10,7 +10,7 @@ import { build } from "./build.ts";
 import { ANALYSED_KEYS, CODE_SERVICES, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
-import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
+import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_FILE_KEYS as OPTIONAL_STATUS_FILE_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
 
 const recipesSchema = readSchema(SCHEMA_FILES["recipes.json"]);
@@ -133,7 +133,7 @@ test("the versions schema names exactly the fields of the versions check", () =>
 });
 
 test("the status schema names exactly the fields and reasons of the status check, and a full status file fits it", () => {
-  assert.deepEqual(fields(statusSchema as Obj), sorted(STATUS_FILE_KEYS));
+  assert.deepEqual(fields(statusSchema as Obj), sorted([...STATUS_FILE_KEYS, ...OPTIONAL_STATUS_FILE_KEYS]));
   assert.deepEqual(sorted(statusSchema.required as string[]), sorted(STATUS_FILE_KEYS));
   const entry = (statusSchema.properties as Obj).apps.items;
   assert.deepEqual(fields(entry), sorted([...APP_KEYS, ...OPTIONAL_APP_KEYS]));

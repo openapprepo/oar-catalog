@@ -11,6 +11,7 @@
     "catalog": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The name of the catalog: \"oar\". Refuse any other." },
     "sequence": { "type": "integer", "minimum": 1, "description": "The same as that of the versions.json of the same build. It never goes down: refuse a file with a lower sequence than the last status.json you accepted." },
     "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC). The file has no expires_at." },
+    "issues_url": { "type": "string", "format": "uri", "pattern": "^https://[^/?#@:\\s]+(/[^?#\\s]*[^/?#\\s])?$", "maxLength": 300, "description": "Optional: where the catalog's issues are, without a trailing slash. A reader links the issue of an entry as <issues_url>/<issue>, and only when this is there; without it, an issue number is not shown as a link. OpenAppRepo's catalog sets https://github.com/openapprepo/oar-catalog/issues; any other catalog names its own or leaves it out." },
     "apps": {
       "type": "array",
       "maxItems": 5000,
@@ -44,7 +45,7 @@
               "version": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$", "description": "The version that is withheld, as the recipe's source gives it." },
               "since": { "$ref": "#/$defs/time", "description": "When it was marked." },
               "reason": { "enum": ["not-notarised", "signature", "install-failing", "broken"], "description": "not-notarised: Apple's notarisation of the download is missing or was revoked. signature: the download is not signed by the recipe's Team ID, or its signature is broken. install-failing: the version does not install or start on a current macOS. broken: it installs but is broken in use." },
-              "issue": { "type": "integer", "minimum": 1, "description": "The issue in this repository about it, when there is one: https://github.com/openapprepo/oar-catalog/issues/<issue>." }
+              "issue": { "type": "integer", "minimum": 1, "description": "The issue about it in the catalog's issues, when there is one. Link it as <issues_url>/<issue> only when the file has issues_url." }
             }
           }
         }

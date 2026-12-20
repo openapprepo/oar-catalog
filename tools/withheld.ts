@@ -119,7 +119,8 @@ export function loadWithholdings(root: string, recipeIds: Iterable<string>): Map
   if (!existsSync(dir)) return new Map();
   const list: Withholding[] = [];
   for (const file of readdirSync(dir).sort()) {
-    if (file === ".gitkeep") continue;
+    // A dotfile (.gitkeep, .DS_Store) is no decision.
+    if (file.startsWith(".")) continue;
     if (!file.endsWith(".yaml")) throw bad(file, "only <id>.yaml files belong here");
     list.push(checkWithholding(file, parse(readFileSync(join(dir, file), "utf8"))));
   }

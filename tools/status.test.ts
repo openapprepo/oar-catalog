@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
-import type { Deprecation } from "./deprecated.ts";
-import type { Withholding } from "./withheld.ts";
-import { buildStatus, checkStatus, type StatusFile } from "./status.ts";
+import { loadDeprecations, type Deprecation } from "./deprecated.ts";
+import { loadWithholdings, type Withholding } from "./withheld.ts";
+import { buildStatus, checkStatus, issuesUrl, type StatusFile } from "./status.ts";
 
 const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
 const recipes = [recipe("a"), recipe("b", 365), recipe("c"), recipe("d")];
@@ -118,4 +120,32 @@ test("the check refuses a withheld mark that does not fit", () => {
     const clean = JSON.parse(JSON.stringify(doc));
     assert.throws(() => checkStatus(clean, recipes), why, what);
   }
+});
+
+// The conformance cases every catalog tool runs (tests/status-fixtures/README.md).
+const FIXTURES = join(import.meta.dirname, "..", "tests", "status-fixtures");
+for (const name of readdirSync(FIXTURES).filter((n) => !n.includes("."))) {
+  test(`status-fixtures/${name}`, () => {
+    const dir = join(FIXTURES, name);
+    const c = JSON.parse(readFileSync(join(dir, "case.json"), "utf8")) as { recipes: string[]; catalog: string; sequence: number; generated_at: string; issues_url?: string; error?: string };
+    const recipes = c.recipes.map((id) => ({ id }) as Recipe);
+    const prevFile = join(dir, "previous.json");
+    const previous = existsSync(prevFile) ? JSON.parse(readFileSync(prevFile, "utf8")) : null;
+    const run = () => {
+      const doc = buildStatus({ catalog: c.catalog, sequence: c.sequence, generated_at: c.generated_at, recipes }, null, previous, loadDeprecations(dir, c.recipes), loadWithholdings(dir, c.recipes), c.issues_url);
+      // What is written must also pass the reader's check.
+      return checkStatus(JSON.parse(JSON.stringify(doc)), recipes);
+    };
+    if (c.error) {
+      assert.throws(run, (e: Error) => e.message.includes(c.error!), `refused with "${c.error}"`);
+      assert.ok(!existsSync(join(dir, "expected.json")), "a refused case has no expected.json");
+    } else {
+      assert.deepEqual(run(), JSON.parse(readFileSync(join(dir, "expected.json"), "utf8")));
+    }
+  });
+}
+
+test("issues_url is an https link to a folder of issues, and nothing else", () => {
+  for (const ok of ["https://github.com/openapprepo/oar-catalog/issues", "https://example.com/acme/issues"]) assert.ok(issuesUrl(ok), ok);
+  for (const no of ["http://example.com/issues", "https://example.com/issues/", "https://u:p@example.com/issues", "https://example.com:8443/issues", "https://example.com/issues?x=1", "https://example.com/issues#a", "https://localhost/issues", `https://example.com/${"x".repeat(300)}`, 12]) assert.ok(!issuesUrl(no), String(no));
 });
