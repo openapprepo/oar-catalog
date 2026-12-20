@@ -45,6 +45,8 @@ The download is gone, the signature or notarisation no longer passes, or the sou
 
 This is a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. A recipe that stays broken gives no new version, so it runs into the term below like any other app.
 
+When the recipe is fine and only one new version is bad (the versions before it passed, and this one is not notarised, is signed by someone else, does not install or is broken in use), the app does not leave: a maintainer withholds that version in `withheld/<id>.yaml` ([reference](reference.md#when-one-version-is-withheld)). Readers then keep the version that is installed and install nothing until the vendor publishes another version.
+
 ### 3. The app is no longer maintained
 
 Two things are checked by the tools, every day, for every app. Either makes the app **deprecated** in `status.json`, without a vote:

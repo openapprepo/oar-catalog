@@ -91,7 +91,7 @@ export const ENTRY_KEYS = ["id", "version", "download"] as const;
 export const OPTIONAL_KEYS = ["size", "last_modified", "etag", "app_signed_at", "first_seen", "last_seen"] as const;
 const DATE_KEYS = ["app_signed_at", "first_seen", "last_seen"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "versions"] as const;
-const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
+export const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const CATALOG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 /** A strong ETag: printable ASCII without spaces, at most 200 characters. A weak one (W/) names no exact bytes. */

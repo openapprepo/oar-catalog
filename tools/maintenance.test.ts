@@ -33,3 +33,22 @@ test("the report lists what needs work, oldest first, and leaves out what does n
   assert.match(md, /within 30 days without a new version \(1\)[\s\S]*`c-app` \| 3\.0 \| 2026-11-20 \| 2026-12-20/);
   assert.match(md, /## Deprecated \(0\)/);
 });
+
+test("the report lists withheld versions and says when the file can go", () => {
+  const md = report(
+    [r("a-app"), r("b-app"), r("c-app")],
+    {
+      versions: { versions: [{ id: "a-app", version: "2.4.1" }, { id: "b-app", version: "3.1" }] },
+      status: {
+        apps: [
+          { id: "b-app", withheld: { version: "3.0", since: "2026-12-02T00:00:00Z", reason: "signature" } },
+          { id: "a-app", withheld: { version: "2-4-1", since: "2026-12-01T00:00:00Z", reason: "not-notarised" } },
+          { id: "c-app", withheld: { version: "1.0", since: "2026-12-03T00:00:00Z", reason: "broken" } },
+        ],
+      },
+    },
+    now,
+  );
+  assert.match(md, /## Withheld versions \(3\)/);
+  assert.match(md, /`a-app` \| 2-4-1 \| not-notarised \| 2026-12-01T00:00:00Z \| still the current version \|\n\| `b-app` \| 3\.0 \| signature \| 2026-12-02T00:00:00Z \| 3\.1: the file can go \|\n\| `c-app` \| 1\.0 \| broken \| 2026-12-03T00:00:00Z \| no entry \|/);
+});

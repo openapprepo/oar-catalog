@@ -13,6 +13,10 @@
 //                         "no-update"; taking the file away ends the mark.
 //   install_failing_since since when the install test of the current version fails. Nothing sets it yet; it is kept
 //                         from the published status.json so the file already has its final form.
+//   withheld              one version of the app is withheld: a maintainer decided it in withheld/<id>.yaml
+//                         (tools/withheld.ts), because that version fails what a Mac checks, does not install or is
+//                         broken. A reader neither installs nor updates to that version and keeps the one installed.
+//                         `since` is kept while version and reason stay the same; taking the file away ends the mark.
 //
 // `since` is kept from the published status.json, which is used only when its signature checks out with this
 // repository's keys. Without it (the first run, or Pages cannot be read) every mark starts again at this build's time,
@@ -23,8 +27,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
-import { VERSIONS_FILE } from "./versions.ts";
+import { VERSION_RE, VERSIONS_FILE } from "./versions.ts";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
+import { loadWithholdings, WITHHELD_REASONS, type Withholding, type WithheldReason } from "./withheld.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const STATUS_FILE = "status.json";
@@ -35,15 +40,19 @@ export const REMOVED_AFTER_DAYS = 90;
 export const REASONS = ["no-update", "install-failing", "maintainer"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "apps"] as const;
 export const APP_KEYS = ["id"] as const;
-export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated"] as const;
+export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated", "withheld"] as const;
 export const DEPRECATED_KEYS = ["since", "reason", "removed_after"] as const;
 export const OPTIONAL_DEPRECATED_KEYS = ["successor"] as const;
+export const WITHHELD_KEYS = ["version", "since", "reason"] as const;
+export const OPTIONAL_WITHHELD_KEYS = ["issue"] as const;
+export { WITHHELD_REASONS };
 
 export type Reason = (typeof REASONS)[number];
 export interface StatusEntry {
   id: string;
   install_failing_since?: string;
   deprecated?: { since: string; reason: Reason; removed_after: string; successor?: string };
+  withheld?: { version: string; since: string; reason: WithheldReason; issue?: number };
 }
 export interface StatusFile {
   schema: "oar.status.v1";
@@ -81,7 +90,7 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
     if (seen.has(e.id)) throw bad("more than one entry");
     seen.add(e.id);
     if (!exactKeys(e, APP_KEYS, OPTIONAL_APP_KEYS)) throw bad(`must have id, may have ${OPTIONAL_APP_KEYS.join(", ")}, and nothing else`);
-    if (!Object.hasOwn(e, "install_failing_since") && !Object.hasOwn(e, "deprecated")) throw bad("an entry with nothing to say");
+    if (!OPTIONAL_APP_KEYS.some((k) => Object.hasOwn(e, k))) throw bad("an entry with nothing to say");
     const out: StatusEntry = { id: e.id };
     if (Object.hasOwn(e, "install_failing_since")) {
       if (!utcTime(e.install_failing_since) || e.install_failing_since > at) throw bad("install_failing_since is not a time before generated_at");
@@ -98,6 +107,18 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
         if (d.reason !== "maintainer") throw bad("deprecated.successor only comes with reason maintainer");
         if (typeof d.successor !== "string" || !ids.has(d.successor) || d.successor === e.id) throw bad("deprecated.successor is not another recipe");
         out.deprecated.successor = d.successor;
+      }
+    }
+    if (Object.hasOwn(e, "withheld")) {
+      const w = e.withheld;
+      if (!isObj(w) || !exactKeys(w, WITHHELD_KEYS, OPTIONAL_WITHHELD_KEYS)) throw bad(`withheld must have ${WITHHELD_KEYS.join(", ")}, may have ${OPTIONAL_WITHHELD_KEYS.join(", ")}, and nothing else`);
+      if (typeof w.version !== "string" || !VERSION_RE.test(w.version)) throw bad("withheld.version is not a version of at most 60 characters");
+      if (!utcTime(w.since) || w.since > at) throw bad("withheld.since is not a time before generated_at");
+      if (!WITHHELD_REASONS.includes(w.reason as WithheldReason)) throw bad(`withheld.reason is not one of ${WITHHELD_REASONS.join(", ")}`);
+      out.withheld = { version: w.version, since: w.since, reason: w.reason as WithheldReason };
+      if (Object.hasOwn(w, "issue")) {
+        if (typeof w.issue !== "number" || !Number.isSafeInteger(w.issue) || w.issue <= 0) throw bad("withheld.issue is not an issue number");
+        out.withheld.issue = w.issue;
       }
     }
     return out;
@@ -119,13 +140,14 @@ function firstSeen(versions: unknown): Map<string, string> {
 /**
  * The status file of a build. `build` is the recipes.json of the same build; `versions` its versions.json (already
  * checked); `previous` the published status.json, only when its signature checks out, else null; `decisions` the
- * maintainers' decisions of deprecated/ (already checked against these recipes).
+ * maintainers' decisions of deprecated/ and `withheld` those of withheld/ (both already checked against these recipes).
  */
 export function buildStatus(
   build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] },
   versions: unknown,
   previous: unknown,
   decisions: Map<string, Deprecation> = new Map(),
+  withheld: Map<string, Withholding> = new Map(),
 ): StatusFile {
   const now = Date.parse(build.generated_at);
   let prev = new Map<string, StatusEntry>();
@@ -166,7 +188,14 @@ export function buildStatus(
       entry.deprecated = { since, reason, removed_after: iso(Date.parse(since) + REMOVED_AFTER_DAYS * DAY) };
       if (decision?.successor) entry.deprecated.successor = decision.successor;
     }
-    if (entry.install_failing_since || entry.deprecated) apps.push(entry);
+    // A withheld version holds for as long as its file is there; since is kept while version and reason stay the same.
+    const hold = withheld.get(r.id);
+    if (hold) {
+      const kept = was?.withheld && was.withheld.version === hold.version && was.withheld.reason === hold.reason && was.withheld.since <= build.generated_at;
+      entry.withheld = { version: hold.version, since: kept ? was.withheld!.since : build.generated_at, reason: hold.reason };
+      if (hold.issue) entry.withheld.issue = hold.issue;
+    }
+    if (entry.install_failing_since || entry.deprecated || entry.withheld) apps.push(entry);
   }
   return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, apps };
 }
@@ -210,10 +239,12 @@ async function main(): Promise<void> {
       warn(`the published ${STATUS_FILE} is not used: ${(e as Error).message}`);
     }
   }
-  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, recipes.recipes.map((r) => r.id)));
+  const ids = recipes.recipes.map((r) => r.id);
+  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids));
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
-  console.log(`dist/${STATUS_FILE}: ${doc.apps.length} entries, ${dep.length} deprecated${dep.length ? ` (${dep.map((e) => `${e.id} ${e.deprecated!.reason}${e.deprecated!.successor ? ` (successor ${e.deprecated!.successor})` : ""} since ${e.deprecated!.since}`).join(", ")})` : ""}`);
+  const held = doc.apps.filter((e) => e.withheld);
+  console.log(`dist/${STATUS_FILE}: ${doc.apps.length} entries, ${dep.length} deprecated${dep.length ? ` (${dep.map((e) => `${e.id} ${e.deprecated!.reason}${e.deprecated!.successor ? ` (successor ${e.deprecated!.successor})` : ""} since ${e.deprecated!.since}`).join(", ")})` : ""}, ${held.length} withheld${held.length ? ` (${held.map((e) => `${e.id} ${e.withheld!.version} ${e.withheld!.reason} since ${e.withheld!.since}`).join(", ")})` : ""}`);
 }
 
 if (import.meta.main) await main();

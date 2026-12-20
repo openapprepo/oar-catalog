@@ -293,11 +293,12 @@ Some apps need handling that the recipe format does not have, and should not get
 | Folder | In one sentence | What it does | Read by | Apps now |
 | --- | --- | --- | --- | --- |
 | [`deprecated/<id>.yaml`](deprecated) | "This app goes out." | A maintainer took the app out of the catalog, with a reason from the [app policy](app-policy.md); `status.json` marks it `deprecated` | `tools/deprecated.ts` | See the folder |
+| `withheld/<id>.yaml` | "Do not install this one version." | A maintainer withholds one version of an app that fails Apple's notarisation, its signature check or its install, or is broken in use, while the versions before it were fine; `status.json` marks it `withheld`, and a reader neither installs nor updates to that version until the vendor publishes another one or the file is taken away. Fields: [reference](docs/reference.md#when-one-version-is-withheld) | `tools/withheld.ts` | None now |
 | [`declined/<id>.yaml`](declined) | "This app does not get in, for now." | A maintainer decided not to add an app that was requested, with why, what would change it and where it was discussed (`issue`, `pull_request`, and `upstream` when the vendor was asked); a new request for the same app (id, name or homepage) is not drafted on its own but waits for a maintainer, with that reason in its comment | `tools/declined.ts`, `tools/precheck.ts` | See the folder |
 | [`accepted/<id>.yaml`](accepted) | "We looked at this warning and it is fine." | A maintainer accepted a finding of the recipe check (such as a valid signature that `codesign --strict` refuses), so it does not come back with every check | `tools/accepted.ts` | See the folder |
 | `ci-overrides/<id>.yaml` | "Our CI handles this app differently." | Each difference is a field of its own, with the file's `reason` saying why; see the list below | `tools/ci-overrides.ts`, `tools/versions.ts` | Adobe Acrobat Reader, Adobe Creative Cloud (once their recipes are in) |
 
-They are kept apart on purpose. `deprecated/`, `declined/` and `accepted/` record a maintainer's decision about the app or a finding; `ci-overrides/` changes how the CI works for the app.
+They are kept apart on purpose. `deprecated/`, `withheld/`, `declined/` and `accepted/` record a maintainer's decision about the app or a finding; `ci-overrides/` changes how the CI works for the app.
 
 **What a CI override can change.** A file has `id` (the recipe's ID, also the file name), `reason` (one line: why this app needs it) and at least one of these:
 
