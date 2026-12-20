@@ -1,0 +1,91 @@
+{
+  "id": "home-assistant",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.12.0",
+    "at": "2026-12-20T19:25:14Z",
+    "source_sha256": "64aa2762e2092e339f153c0d3dc4bedbee11cc76e382d2140fd5599891b503fb",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "io.robbie.HomeAssistant",
+    "team_id": "QMQYCKL255",
+    "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Home Assistant Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "io.robbie.HomeAssistant.Launcher",
+      "team_id": "QMQYCKL255",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.Launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "io.robbie.HomeAssistant.Launcher",
+      "bundle_id": "io.robbie.HomeAssistant.Launcher",
+      "program": "Contents/Library/LoginItems/Home Assistant Launcher.app",
+      "team_id": "QMQYCKL255"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "io.robbie.HomeAssistant"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "io.robbie.HomeAssistant.Intents",
+      "team_id": "QMQYCKL255",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/HomeAssistant-Extensions-Intents.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.Intents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    },
+    {
+      "bundle_id": "io.robbie.HomeAssistant.NotificationContentExtension",
+      "team_id": "QMQYCKL255",
+      "extension_point": "com.apple.usernotifications.content-extension",
+      "path": "Contents/PlugIns/HomeAssistant-Extensions-NotificationContent.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.NotificationContentExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    },
+    {
+      "bundle_id": "io.robbie.HomeAssistant.APNSAttachmentService",
+      "team_id": "QMQYCKL255",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/HomeAssistant-Extensions-NotificationService.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.APNSAttachmentService\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    },
+    {
+      "bundle_id": "io.robbie.HomeAssistant.ShareExtension",
+      "team_id": "QMQYCKL255",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/HomeAssistant-Extensions-Share.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.ShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    },
+    {
+      "bundle_id": "io.robbie.HomeAssistant.Widgets",
+      "team_id": "QMQYCKL255",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/HomeAssistant-Extensions-Widgets.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.robbie.HomeAssistant.Widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMQYCKL255)"
+    }
+  ],
+  "advice": []
+}
