@@ -465,6 +465,8 @@ export function versionInFileName(url: string): string | null {
  * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
+/** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */
+export const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
 export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$/;
 
 /** Whether a reader can compare `v` with another version (see COMPARABLE_VERSION_RE). */

@@ -41,6 +41,15 @@
 //        node tools/mdm-refresh.ts plan --backfill --out plan.json [--state <mdm-checked.json>] [--max 24]
 //        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--direct | --batch] [--repo <owner/name> --base main | --dry-run]
 //
+// Withholding (open-pr --direct only): when a new version of an app whose facts were analysed before fails its signature
+// or notarisation check, the analyse step also writes <id>.withhold.json (tools/verify.ts). open-pr then withholds that
+// version: it opens the issue "Withheld: <id> <version>" (or finds the open one) and commits withheld/<id>.yaml with
+// withheld_by CI_BY and that issue, straight on the default branch, so status.json marks the version for every reader
+// (tools/withheld.ts). Not when a withheld/<id>.yaml is there already, when a person accepted that version in
+// accepted/<id>.yaml (tools/accepted.ts), or when the check state already saw that version fail: a hold a person lifted
+// by removing the file does not come back an hour later. Once a later analysis of the app passes at another version,
+// open-pr removes its own file and closes the issue; a file a maintainer wrote stays.
+//
 // The backfill (plan --backfill, open-pr --batch): when the detection gets better (mdm.ts DETECTOR), the apps whose facts
 // were read with an older one are read again, MAX_BY_HAND per run, the ones read longest ago first, and every app whose
 // facts changed goes into one pull request (BATCH_BRANCH) instead of one per app. The workflow starts the next run until
@@ -53,6 +62,8 @@ import { parse } from "yaml";
 import { checkMdmEntry, DETECTOR, readEntry, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
 import { checkBotPrs, type Pushed } from "./bot-pr.ts";
+import { CI_BY, CI_REASONS, loadWithholdings, type Withholding } from "./withheld.ts";
+import { acceptedVersions } from "./accepted.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -427,6 +438,23 @@ export interface Collected {
   /** Apps whose facts stay as they are: checked now (equal facts, or a failed analysis), with why. */
   settled: { id: string; why: string; checked: Checked | null }[];
   unexpected: string[];
+  /** Versions whose check failed on the signature or the notarisation (<id>.withhold.json), already checked. */
+  holds: Hold[];
+  /** Apps whose analysis passed, with the version it passed at (the source's where it gave one, and the app's). */
+  passed: { id: string; versions: string[] }[];
+}
+export interface Hold {
+  id: string;
+  version: string;
+  reason: (typeof CI_REASONS)[number];
+}
+
+/** One <id>.withhold.json of the analyse step, untrusted: only an id, a version and a reason, each as it must be. */
+export function checkHold(v: unknown, id: string): Hold | null {
+  if (!isObj(v) || Object.keys(v).some((k) => !["id", "version", "reason"].includes(k))) return null;
+  if (v.id !== id || typeof v.version !== "string" || !VERSION_RE.test(v.version)) return null;
+  if (!(CI_REASONS as readonly unknown[]).includes(v.reason)) return null;
+  return { id, version: v.version, reason: v.reason as Hold["reason"] };
 }
 
 /**
@@ -437,10 +465,10 @@ export interface Collected {
  * failed analysis or by one whose install test did not finish. Advice a person added to the base entry is kept.
  */
 export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>, base: (id: string) => unknown, now: number): Collected {
-  const out: Collected = { writes: [], settled: [], unexpected: [] };
+  const out: Collected = { writes: [], settled: [], unexpected: [], holds: [], passed: [] };
   const at = iso(now);
   const names = existsSync(dir) ? readdirSync(dir) : [];
-  out.unexpected = names.filter((n) => !todo.some((t) => n === `${t.id}.json`)).sort();
+  out.unexpected = names.filter((n) => !todo.some((t) => n === `${t.id}.json` || n === `${t.id}.withhold.json`)).sort();
   for (const t of todo) {
     const r = recipes.get(t.id)!;
     const failed = (why: string) => void out.settled.push({ id: t.id, why, checked: { version: t.version, sha256: t.sha256, at, result: "failed" } });
@@ -462,8 +490,20 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     }
     if (entry.status !== "analysed") {
       failed(entry.status === "failed" ? `the analysis failed (${entry.reason})` : "the macOS run did not analyse it");
+      if (entry.status === "failed") {
+        const holdFile = join(dir, `${t.id}.withhold.json`);
+        try {
+          const st = lstatSync(holdFile);
+          const hold = st.isFile() && st.size <= MAX_FILE ? checkHold(JSON.parse(readFileSync(holdFile, "utf8")), t.id) : null;
+          // The source's version where it gave one: that is the version a reader compares with.
+          if (hold) out.holds.push(t.version ? { ...hold, version: t.version } : hold);
+        } catch {
+          // no hold
+        }
+      }
       continue;
     }
+    out.passed.push({ id: t.id, versions: [...new Set([t.version, entry.analysed!.version].filter((v): v is string => typeof v === "string"))] });
     const a = analysedEntry(r, base);
     const old = "entry" in a ? a.entry : null;
     if (old?.analysed!.method === "install" && entry.analysed!.method !== "install") {
@@ -487,6 +527,74 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     }
   }
   return out;
+}
+
+/** What open-pr does with withheld/: the files it writes (each with its issue still to find) and the ones it removes. */
+export interface HoldPlan {
+  add: Withholding[];
+  lift: Withholding[];
+}
+
+/**
+ * Which versions to withhold and which of its own holds to lift, from what this run found. `withheld` is withheld/ on the
+ * default branch, `accepted` the versions people accepted (acceptedVersions), `before` the check state before this run,
+ * and `analysedBefore` whether an app has analysed facts on the default branch: only an app that passed before is
+ * withheld, so a recipe that never passed does not get a hold but stays a failing check.
+ */
+export function decideHolds(c: Pick<Collected, "holds" | "passed">, o: { withheld: Map<string, Withholding>; accepted: Map<string, Set<string>>; before: CheckState; analysedBefore: (id: string) => boolean; today: string }): HoldPlan {
+  const out: HoldPlan = { add: [], lift: [] };
+  for (const h of c.holds) {
+    if (o.withheld.has(h.id) || o.accepted.get(h.id)?.has(`${h.reason} ${h.version}`) || !o.analysedBefore(h.id)) continue;
+    // Seen failing before: either the hold is there, or a person removed it. Either way, not again.
+    const b = o.before.get(h.id);
+    if (b?.result === "failed" && (b.version === h.version || b.version === null)) continue;
+    const note = h.reason === "signature" ? "The MDM check found that this version is not signed by the recipe's Team ID, or that its signature does not verify." : "The MDM check found that this version is not notarised by Apple.";
+    out.add.push({ id: h.id, version: h.version, reason: h.reason, note, withheld_by: CI_BY, withheld_on: o.today });
+  }
+  for (const p of c.passed) {
+    const w = o.withheld.get(p.id);
+    if (w?.withheld_by === CI_BY && !p.versions.includes(w.version)) out.lift.push(w);
+  }
+  return out;
+}
+
+/** withheld/<id>.yaml as the MDM check writes it; every text in double quotes (JSON's are YAML's). */
+export function withholdingYaml(w: Withholding): string {
+  const q = (v: string) => JSON.stringify(v);
+  return [
+    `# Set by the hourly MDM check (tools/mdm-refresh.ts). To lift it: remove this file and accept the version in accepted/${w.id}.yaml.`,
+    `id: ${w.id}`,
+    `version: ${q(w.version)}`,
+    `reason: ${w.reason}`,
+    ...(w.note ? [`note: ${q(w.note)}`] : []),
+    `withheld_by: ${q(w.withheld_by)}`,
+    `withheld_on: ${q(w.withheld_on)}`,
+    ...(w.issue ? [`issue: ${w.issue}`] : []),
+    "",
+  ].join("\n");
+}
+
+/** The title of the issue of a hold the check set. */
+export const holdTitle = (id: string, version: string) => `Withheld: ${id} ${version}`;
+
+/** The body of that issue: what was found, what a reader does, and how a person lifts it. */
+export function holdBody(w: Withholding, runUrl: string): string {
+  return [
+    `The hourly MDM check withheld version \`${w.version}\` of \`${w.id}\`: ${w.note ?? w.reason}${runUrl ? ` ([run log](${runUrl}))` : ""}`,
+    "",
+    `\`withheld/${w.id}.yaml\` marks it in \`status.json\` (reason \`${w.reason}\`): a reader neither installs nor updates to this version and keeps the version that is installed. Another version is not withheld, so a fix from the vendor comes through on its own; the check then removes the file and closes this issue.`,
+    "",
+    `If this version is fine after all, a maintainer removes \`withheld/${w.id}.yaml\` and adds to \`accepted/${w.id}.yaml\`, in one pull request:`,
+    "",
+    "```yaml",
+    `- finding: ${w.reason}`,
+    `  version: ${JSON.stringify(w.version)}`,
+    `  reason: <why this version is fine, as checked fact>`,
+    `  accepted_by: <your GitHub login>`,
+    `  accepted_on: "<YYYY-MM-DD>"`,
+    `  reference_url: <the link of this issue>`,
+    "```",
+  ].join("\n");
 }
 
 const LABELS: Record<(typeof FACTS)[number], string> = {
@@ -809,12 +917,16 @@ async function writeBatch(api: Api, repo: string, base: string, writes: Collecte
  * the branch moved between reading and writing, it tries once more on the new head.
  */
 async function writeDirect(api: Api, base: string, writes: Collected["writes"], runUrl: string): Promise<{ sha: string }> {
-  const blobs: { path: string; mode: string; type: string; sha: string }[] = [];
-  for (const w of writes) {
-    const blob = await api("POST", "/git/blobs", { content: w.data.toString("base64"), encoding: "base64" });
-    blobs.push({ path: `mdm/${w.id}.json`, mode: "100644", type: "blob", sha: blob.sha });
+  return writeFiles(api, base, writes.map((w) => ({ path: `mdm/${w.id}.json`, data: w.data })), commitMessage(writes.map((w) => w.change), runUrl));
+}
+
+/** writeDirect for any files: each written, or removed when its data is null, in one commit on the default branch. */
+async function writeFiles(api: Api, base: string, files: { path: string; data: Buffer | null }[], message: string): Promise<{ sha: string }> {
+  const blobs: { path: string; mode: string; type: string; sha: string | null }[] = [];
+  for (const f of files) {
+    const blob = f.data ? await api("POST", "/git/blobs", { content: f.data.toString("base64"), encoding: "base64" }) : null;
+    blobs.push({ path: f.path, mode: "100644", type: "blob", sha: blob ? blob.sha : null });
   }
-  const message = commitMessage(writes.map((w) => w.change), runUrl);
   for (let attempt = 1; ; attempt++) {
     const parent = (await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string;
     const parentTree = (await api("GET", `/git/commits/${parent}`)).tree.sha as string;
@@ -826,6 +938,66 @@ async function writeDirect(api: Api, base: string, writes: Collected["writes"], 
     } catch (e) {
       // 422 "Update is not a fast forward" is a branch that moved; a rule that refuses the push is final.
       if (attempt >= 2 || !/HTTP 422 .*fast forward/i.test((e as Error).message)) throw e;
+    }
+  }
+}
+
+/** An open issue of this repository with exactly this title, or null. Looked up, never searched for. */
+async function openIssue(api: Api, title: string): Promise<number | null> {
+  for (let page = 1; page <= 10; page++) {
+    const list = (await api("GET", `/issues?state=open&per_page=100&page=${page}`)) as { number: number; title: string; pull_request?: unknown }[];
+    const hit = list.find((i) => !i.pull_request && i.title === title);
+    if (hit) return hit.number;
+    if (list.length < 100) return null;
+  }
+  return null;
+}
+
+/**
+ * Withholds the versions decideHolds names and lifts the check's own holds that a passing version ended, in one commit on
+ * the default branch with the App's token (`push`), with the issue of each hold opened or closed with the workflow's
+ * token (`api`). A problem is a warning: the hold then waits for a later run in which the app is checked again.
+ */
+async function withhold(api: Api, push: Api, base: string, c: Collected, before: CheckState, recipes: Map<string, Recipe>, main: (id: string) => unknown, runUrl: string): Promise<void> {
+  const plan = decideHolds(c, {
+    withheld: loadWithholdings(ROOT, recipes.keys()),
+    accepted: acceptedVersions(ROOT),
+    before,
+    analysedBefore: (id) => "entry" in analysedEntry(recipes.get(id)!, main),
+    today: iso(Date.now()).slice(0, 10),
+  });
+  if (!plan.add.length && !plan.lift.length) return;
+  const files: { path: string; data: Buffer | null }[] = [];
+  for (const w of plan.add) {
+    try {
+      const title = holdTitle(w.id, w.version);
+      w.issue = (await openIssue(api, title)) ?? ((await api("POST", "/issues", { title, body: holdBody(w, runUrl) })).number as number);
+    } catch (e) {
+      warnLine(`${w.id}: no issue for the withheld version ${w.version}: ${(e as Error).message}`);
+    }
+    files.push({ path: `withheld/${w.id}.yaml`, data: Buffer.from(withholdingYaml(w)) });
+  }
+  for (const w of plan.lift) files.push({ path: `withheld/${w.id}.yaml`, data: null });
+  const what = [...plan.add.map((w) => `withhold ${w.id} ${w.version} (${w.reason})`), ...plan.lift.map((w) => `release ${w.id} ${w.version}`)];
+  try {
+    const { sha } = await writeFiles(push, base, files, `Withheld versions: ${what.join(", ")}\n\nSet and lifted by the hourly MDM check (tools/mdm-refresh.ts).${runUrl ? `\n\n${runUrl}` : ""}`);
+    for (const line of what) summary(`- ${line}`);
+    summary(`  committed on ${base}: ${sha}`);
+  } catch (e) {
+    warnLine(`withheld/ could not be committed on ${base}: ${(e as Error).message}`);
+    // Not withheld after all: the state must not keep this run's failure, or the next check would not withhold it.
+    const ids = new Set(plan.add.map((w) => w.id));
+    for (let i = c.settled.length - 1; i >= 0; i--) if (ids.has(c.settled[i]!.id)) c.settled.splice(i, 1);
+    for (const id of ids) c.settled.push({ id, why: "its version fails the check, but the hold could not be committed: checked again in a later run", checked: before.get(id) ?? null });
+    return;
+  }
+  for (const w of plan.lift) {
+    if (!w.issue) continue;
+    try {
+      await api("POST", `/issues/${w.issue}/comments`, { body: `A later version of \`${w.id}\` passed the MDM check, so \`withheld/${w.id}.yaml\` was removed${runUrl ? ` ([run log](${runUrl}))` : ""}. Version \`${w.version}\` is no longer marked.` });
+      await api("PATCH", `/issues/${w.issue}`, { state: "closed" });
+    } catch (e) {
+      warnLine(`${w.id}: issue #${w.issue} could not be closed: ${(e as Error).message}`);
     }
   }
 }
@@ -864,6 +1036,12 @@ async function mainOpenPr(a: string[]): Promise<void> {
   }
   const c = collect(arg(a, "--dir"), todo, recipes, (id) => (onBranch.has(id) ? onBranch.get(id) : main(id)), Date.now());
   if (c.unexpected.length) warnLine(`ignored files in the macOS output: ${c.unexpected.slice(0, 10).join(", ")}`);
+  // Before the state learns of this run's failures: a version it already saw fail is not withheld again.
+  const before = new Map(state);
+  if (wantDirect && !dry && (c.holds.length || c.passed.length)) {
+    if (!pushToken) warnLine("no token of the catalog's GitHub App (PUSH_TOKEN): no version is withheld or released");
+    else await withhold(ctx!.api, github(ctx!.repo, pushToken), base, c, before, recipes, main, process.env.RUN_URL ?? "");
+  }
   for (const s of c.settled) {
     summary(`- \`${s.id}\`: ${s.why}`);
     if (s.checked) state.set(s.id, s.checked);

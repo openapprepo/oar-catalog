@@ -39,7 +39,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["version", "since", "reason"],
-            "description": "One version of the app is withheld: a maintainer's decision in withheld/<id>.yaml. A reader neither installs nor updates to this version (compared as versions are: '.', '_' and '-' count as the same separator), keeps the version that is installed, and tells the user why and since when. Another version is not withheld: a newer one from the vendor ends the hold for that Mac without waiting for the catalog.",
+            "description": "One version of the app is withheld in withheld/<id>.yaml: by a maintainer, or by this catalog's MDM check when the version's signature or notarisation fails. A reader neither installs nor updates to this version (compared as versions are: '.', '_' and '-' count as the same separator), keeps the version that is installed, and tells the user why and since when. Another version is not withheld: a newer one from the vendor ends the hold for that Mac without waiting for the catalog.",
             "properties": {
               "version": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$", "description": "The version that is withheld, as the recipe's source gives it." },
               "since": { "$ref": "#/$defs/time", "description": "When it was marked." },

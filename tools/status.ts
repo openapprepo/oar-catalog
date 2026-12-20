@@ -13,7 +13,7 @@
 //                         "no-update"; taking the file away ends the mark.
 //   install_failing_since since when the install test of the current version fails. Nothing sets it yet; it is kept
 //                         from the published status.json so the file already has its final form.
-//   withheld              one version of the app is withheld: a maintainer decided it in withheld/<id>.yaml
+//   withheld              one version of the app is withheld in withheld/<id>.yaml, by a maintainer or by the MDM check
 //                         (tools/withheld.ts), because that version fails what a Mac checks, does not install or is
 //                         broken. A reader neither installs nor updates to that version and keeps the one installed.
 //                         `since` is kept while version and reason stay the same; taking the file away ends the mark.
