@@ -1,0 +1,68 @@
+{
+  "id": "sketchup-2027",
+  "status": "analysed",
+  "analysed": {
+    "version": "27.0",
+    "at": "2026-12-20T18:39:51Z",
+    "source_sha256": "b014e2286ce7198dfc470c8da3ff67c691bffff2c4ae4c1bdbea3c0081fa5c2c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.sketchup.SketchUp.2027",
+    "team_id": "J8PVMCY7KL",
+    "designated_requirement": "identifier \"com.sketchup.SketchUp.2027\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J8PVMCY7KL",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ALAppKit.framework/Versions/A/ALAppKit: addGlobalMonitorForEventsMatchingMask",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libosgViewer.131.dylib: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.sketchup.SketchUp.2027"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.sketchup.SketchUp.2027.SketchUpThumbnailExtension",
+      "team_id": "J8PVMCY7KL",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/SketchUpThumbnailExtension.appex",
+      "designated_requirement": "identifier \"com.sketchup.SketchUp.2027.SketchUpThumbnailExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J8PVMCY7KL"
+    }
+  ],
+  "advice": []
+}
