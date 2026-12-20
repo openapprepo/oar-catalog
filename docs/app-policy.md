@@ -29,7 +29,7 @@ For an app without a track record, the maintainers judge two things:
 
 This is a judgement and not a count. The maintainers say in the request why they accept or decline, so that the next request is judged the same way. A decline is also written down in `declined/<id>.yaml` (`id`, `name`, `homepage`, a one-line `reason` that says what would change it, `declined_by`, `declined_on`, and optionally `issue`, `pull_request` and `upstream`, where the vendor was asked): a new request for the same app then waits for a maintainer, with the earlier reason in its comment, instead of being drafted again. Taking the file away ends the decision.
 
-**Not added.** Apps that need Gatekeeper or System Integrity Protection switched off, builds that the developer did not publish or endorse, apps that only exist in the Mac App Store, and server software that hosts a service for a whole network or team (such as UniFi OS Server), because the catalog is for apps on users' Macs.
+**Not added.** Apps that need Gatekeeper or System Integrity Protection switched off, builds that the developer did not publish or endorse, apps that only exist in the Mac App Store, and server software that hosts a service for a whole network or team (such as UniFi OS Server or Home Assistant itself), because the catalog is for apps on users' Macs. A client or admin app for such a service, such as a companion app, can be added.
 
 ## Staying in
 
