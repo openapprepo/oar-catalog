@@ -356,8 +356,9 @@ jobs:
           previous=()
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then previous=(--previous "$RUNNER_TEMP/previous.json" --previous-sig "$RUNNER_TEMP/previous.json.sig"); fi
           node tools/versions.ts assemble --plan "$RUNNER_TEMP/versions-plan/plan.json" --extracted "$RUNNER_TEMP/versions-extracted" "${previous[@]}"
-      # status.json from this build's recipes.json and versions.json (tools/status.ts). The published one is used only
-      # when its signature checks out, to keep the dates marks started; without it every mark starts at this build.
+      # status.json from this build's recipes.json and versions.json, and the maintainers' files in deprecated/ and
+      # withheld/ (tools/status.ts). The published one is used only when its signature checks out, to keep the dates
+      # marks started; without it every mark starts at this build.
       - name: Build status.json
         run: |
           previous=()

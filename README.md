@@ -288,7 +288,7 @@ findings:
 
 ## Exceptions: files only this repository's CI reads
 
-Some apps need handling that the recipe format does not have, and should not get, because every reader of the catalog would then have to learn it. Such an exception lives next to the recipe in a folder of its own, one file per app, and only this repository's CI reads it. A Mac, an MDM or any other reader sees ordinary recipes and entries, so an exception never needs a schema change or a new version of a reader.
+Some apps need handling that the recipe format does not have, and should not get, because every reader of the catalog would then have to learn it. Such an exception lives next to the recipe in a folder of its own, one file per app, and only this repository's CI reads it. A Mac, an MDM or any other reader sees ordinary recipes and entries, so an exception never needs a schema change or a new version of a reader. The two exceptions a reader does notice, `deprecated/` and `withheld/`, reach it only as a mark in `status.json`, which a reader that does not know a mark ignores.
 
 | Folder | In one sentence | What it does | Read by | Apps now |
 | --- | --- | --- | --- | --- |

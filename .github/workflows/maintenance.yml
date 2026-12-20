@@ -1,7 +1,7 @@
 # Maintenance report (tools/maintenance.ts): one issue, "Maintenance report", written again every Monday and by hand.
 # It lists what the other checks already know, oldest first: apps whose version was not confirmed for 24 hours, the open
-# run warnings with their age, apps deprecated, failing to install or about to be deprecated, and the last 7 days of
-# stats.jsonl. The issue is edited in place, so it keeps one number and one place to look.
+# run warnings with their age, apps deprecated, failing to install or about to be deprecated, apps with a withheld
+# version (and whether that file can go), and the last 7 days of stats.jsonl. The issue is edited in place, so it keeps one number and one place to look.
 #
 # Reads the published versions.json and status.json as data for a report only. The job that writes the issue runs no
 # code from a pull request: only the default branch, by schedule or by hand.
