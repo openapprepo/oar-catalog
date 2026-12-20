@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { batchBody, changedFacts, checkChecked, collect, groups, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
+import { batchBody, changedFacts, commitMessage, checkChecked, collect, groups, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
 import { DETECTOR, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 
@@ -269,4 +269,22 @@ test("a batch pull request lists every app with what changed", () => {
   assert.match(body, /- `teamviewer-quicksupport` at `15\.84\.7`: privacy permissions read from the code \(newer detection\)/);
   assert.match(body, /- `fork` at `2\.73\.0`: first facts/);
   assert.match(batchBody(changes.slice(1), "", true), /^1 more app read again:/);
+});
+
+test("a direct commit names the apps in its subject and what changed per app in its body", () => {
+  const changes = [
+    { id: "teamviewer-quicksupport", from: "15.84.7", to: "15.84.7", changed: ["detected_privacy"], first: false, redetected: true },
+    { id: "fork", from: null, to: "2.73.0", changed: [], first: true },
+  ];
+  const msg = commitMessage(changes, "https://github.com/o/r/actions/runs/1");
+  const [subject, blank, ...rest] = msg.split("\n");
+  assert.equal(subject, "MDM facts of 2 apps: teamviewer-quicksupport, fork");
+  assert.equal(blank, "");
+  assert.ok(rest.includes("- teamviewer-quicksupport at 15.84.7: privacy permissions read from the code (newer detection)"));
+  assert.ok(rest.includes("- fork at 2.73.0: first facts"));
+  assert.equal(rest.at(-1), "https://github.com/o/r/actions/runs/1");
+  const many = Array.from({ length: 65 }, (_, i) => ({ id: `app-${i}`, from: "1", to: "2", changed: ["helpers"], first: false }));
+  const big = commitMessage(many, "");
+  assert.match(big.split("\n")[0]!, /^MDM facts of 65 apps: app-0, app-1, app-2, app-3, app-4, \.\.\.$/);
+  assert.match(big, /- and 5 more$/);
 });

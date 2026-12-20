@@ -1,5 +1,7 @@
 // Re-analysis of the MDM facts on every app update (.github/workflows/mdm.yml, every hour): an app with a new
-// version is read again, and mdm/<id>.json is only rewritten, through a pull request of its own, when its facts change.
+// version is read again, and mdm/<id>.json is only rewritten when its facts change: straight on the default branch, in one
+// commit per run, so the catalog publishes what it detected. The history on the site (tools/history.ts) shows per app
+// what changed and from which version, so an administrator sees when a profile has to change.
 //
 // Why only then: mdm.json shares its sequence with recipes.json, so every change in mdm/ makes a new catalog release and
 // every Mac fetches recipes.json again. A new version whose facts are the same changes nothing in mdm/. `analysed` in an
@@ -28,13 +30,16 @@
 //            node tools/verify.ts --install --mdm per group, the same check and install test as for a new recipe.
 //   open-pr  Linux, the only step that may write: every file from analyse goes through checkMdmEntry against the recipe
 //            on the default branch. Facts equal to the current ones (order of lists ignored) only count as checked.
-//            Other facts go to the branch mdm/<id> and its pull request, written again from the checked entry. Then the
-//            check state for the next run.
+//            Other facts are written again from the checked entry and committed straight on the default branch, all
+//            apps of the run in one commit, with the token of the catalog's GitHub App (PUSH_TOKEN), the one actor the
+//            rules of that branch let past them. Without that token, when the push is refused, or while the batch pull
+//            request is open, they go to the batch pull request (BATCH_BRANCH) instead. Then the check state for the
+//            next run. Without --direct or --batch each app gets a pull request of its own on mdm/<id>, as before.
 //
 // Usage: node tools/mdm-refresh.ts find-state --repo <owner/name>          (prints the artifact id of the check state)
 //        node tools/mdm-refresh.ts plan --out plan.json [--state <mdm-checked.json>] [--versions <versions.json>] [--ids "a b"]
 //        node tools/mdm-refresh.ts plan --backfill --out plan.json [--state <mdm-checked.json>] [--max 24]
-//        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--batch] [--repo <owner/name> --base main | --dry-run]
+//        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--direct | --batch] [--repo <owner/name> --base main | --dry-run]
 //
 // The backfill (plan --backfill, open-pr --batch): when the detection gets better (mdm.ts DETECTOR), the apps whose facts
 // were read with an older one are read again, MAX_BY_HAND per run, the ones read longest ago first, and every app whose
@@ -512,7 +517,7 @@ export function batchBody(changes: Change[], runUrl: string, more: boolean): str
   const head = more
     ? `${changes.length} more app${changes.length === 1 ? "" : "s"} read again${runUrl ? ` ([run log](${runUrl}))` : ""}:`
     : [
-        "MDM facts read again on a throwaway macOS runner (`tools/verify.ts --install --mdm`), collected in one pull request instead of one per app. Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed are in it.",
+        "MDM facts read again on a throwaway macOS runner (`tools/verify.ts --install --mdm`), collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed are in it. While this pull request is open, later runs add their apps here instead of committing them.",
         "",
         "Where it says newer detection, the app did not necessarily change: the catalog now reads more of it (privacy permissions read from the code). An administrator may have to change a profile for these apps.",
         "",
@@ -522,6 +527,24 @@ export function batchBody(changes: Change[], runUrl: string, more: boolean): str
       ].join("\n");
   const body = `${head}\n\n${changes.map(line).join("\n")}\n`;
   return body.length > PR_BODY_MAX ? body.slice(0, PR_BODY_MAX) : body;
+}
+
+/** Most changed apps a direct commit names one by one; the rest are counted. */
+const COMMIT_LIST_MAX = 60;
+
+/**
+ * The message of the one commit that puts a run's changed facts straight on the default branch. Only checked values.
+ * The subject names the apps, the body one line per app with what changed, so `git log -- mdm/<id>.json` reads like
+ * the app's history on the site.
+ */
+export function commitMessage(changes: Change[], runUrl: string): string {
+  const v = (s: string | null) => s ?? "?";
+  const ids = changes.map((c) => c.id);
+  const subject = `MDM facts of ${changes.length} app${changes.length === 1 ? "" : "s"}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ", ..." : ""}`;
+  const line = (c: Change) => `- ${c.id} at ${v(c.to)}: ${c.first ? "first facts" : c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}`;
+  const shown = changes.slice(0, COMMIT_LIST_MAX).map(line);
+  if (changes.length > COMMIT_LIST_MAX) shown.push(`- and ${changes.length - COMMIT_LIST_MAX} more`);
+  return [subject, "", "Read again on a throwaway macOS runner; every entry passed checkMdmEntry against its recipe.", "", ...shown, ...(runUrl ? ["", runUrl] : [])].join("\n");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -764,13 +787,45 @@ async function writeBatch(api: Api, repo: string, base: string, writes: Collecte
     await api("POST", `/issues/${pr.number}/comments`, { body: batchBody(changes, runUrl, true) });
     return { url: pr.html_url, branch, sha: commit.sha };
   }
-  const opened = await api("POST", "/pulls", { title: "MDM facts: read again with the current detection", head: branch, base, body: batchBody(changes, runUrl, false), maintainer_can_modify: true });
+  const opened = await api("POST", "/pulls", { title: "MDM facts: changed facts to publish", head: branch, base, body: batchBody(changes, runUrl, false), maintainer_can_modify: true });
   return { url: opened.html_url, branch, sha: commit.sha };
+}
+
+/**
+ * Every changed app of a run in one commit straight on the default branch, so the catalog publishes the facts without
+ * a pull request. Made with the token of the catalog's own GitHub App, the one actor the rules of the default branch
+ * let past them. One commit through the API (GitHub signs it): the tree of the branch as it is now with only these
+ * files replaced, and the branch moved on without force, so a commit that landed in the meantime is never lost. When
+ * the branch moved between reading and writing, it tries once more on the new head.
+ */
+async function writeDirect(api: Api, base: string, writes: Collected["writes"], runUrl: string): Promise<{ sha: string }> {
+  const blobs: { path: string; mode: string; type: string; sha: string }[] = [];
+  for (const w of writes) {
+    const blob = await api("POST", "/git/blobs", { content: w.data.toString("base64"), encoding: "base64" });
+    blobs.push({ path: `mdm/${w.id}.json`, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const message = commitMessage(writes.map((w) => w.change), runUrl);
+  for (let attempt = 1; ; attempt++) {
+    const parent = (await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string;
+    const parentTree = (await api("GET", `/git/commits/${parent}`)).tree.sha as string;
+    const tree = await api("POST", "/git/trees", { base_tree: parentTree, tree: blobs });
+    const commit = await api("POST", "/git/commits", { message, tree: tree.sha, parents: [parent] });
+    try {
+      await api("PATCH", `/git/refs/heads/${encodeURIComponent(base)}`, { sha: commit.sha, force: false });
+      return { sha: commit.sha };
+    } catch (e) {
+      // 422 "Update is not a fast forward" is a branch that moved; a rule that refuses the push is final.
+      if (attempt >= 2 || !/HTTP 422 .*fast forward/i.test((e as Error).message)) throw e;
+    }
+  }
 }
 
 async function mainOpenPr(a: string[]): Promise<void> {
   const dry = a.includes("--dry-run");
-  const batch = a.includes("--batch");
+  // --direct: straight on the default branch with PUSH_TOKEN (the catalog's GitHub App), else one batch pull request.
+  const pushToken = process.env.PUSH_TOKEN ?? "";
+  const wantDirect = a.includes("--direct");
+  const batch = a.includes("--batch") || wantDirect;
   const base = arg(a, "--base") || "main";
   const stateOut = arg(a, "--state-out");
   const recipes = new Map(loadRecipes().map((r) => [r.id, r]));
@@ -805,8 +860,26 @@ async function mainOpenPr(a: string[]): Promise<void> {
   }
   const pushed: Pushed[] = [];
   let progress = c.settled.filter((x) => x.checked).length;
-  if (batch && !dry && c.writes.length) {
+  // Straight on the default branch, unless a batch pull request is still open: it would undo these facts when merged
+  // later, so its apps keep going there until it is merged or closed.
+  let written = false;
+  if (wantDirect && !dry && c.writes.length && !batchPr) {
     for (const w of c.writes) summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
+    if (!pushToken) warnLine("no token of the catalog's GitHub App (PUSH_TOKEN): the changed facts go to the batch pull request");
+    else {
+      try {
+        const { sha } = await writeDirect(github(ctx!.repo, pushToken), base, c.writes, process.env.RUN_URL ?? "");
+        for (const w of c.writes) state.set(w.id, w.checked);
+        progress += c.writes.length;
+        written = true;
+        summary(`  committed on ${base}: ${sha}`);
+      } catch (e) {
+        warnLine(`the facts could not be committed on ${base}, so they go to the batch pull request: ${(e as Error).message}`);
+      }
+    }
+  }
+  if (batch && !dry && c.writes.length && !written) {
+    if (!wantDirect || batchPr) for (const w of c.writes) summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
     try {
       const { url, branch, sha } = await writeBatch(ctx!.api, ctx!.repo, base, c.writes, batchPr, process.env.RUN_URL ?? "");
       for (const w of c.writes) state.set(w.id, w.checked);
