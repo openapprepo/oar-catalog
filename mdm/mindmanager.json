@@ -1,0 +1,77 @@
+{
+  "id": "mindmanager",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.0.111",
+    "at": "2026-12-19T01:07:23Z",
+    "source_sha256": "e87745a0890d69c67a4b34ea7e6900e3fa610431a83df7ce1f3b240ffe68e397",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.mindjet.mindmanager.26",
+    "team_id": "ZF6ZZ779N5",
+    "designated_requirement": "identifier \"com.mindjet.mindmanager.26\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZF6ZZ779N5",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/LocalTransformations/rt/Home/lib/libawt_lwawt.dylib: AXUIElementCreateSystemWide (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/Resources/LocalTransformations/rt/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mindjet.mindmanager.26.Quick-Look-Extension",
+      "team_id": "ZF6ZZ779N5",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Quick Look Extension.appex",
+      "designated_requirement": "identifier \"com.mindjet.mindmanager.26.Quick-Look-Extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZF6ZZ779N5"
+    },
+    {
+      "bundle_id": "com.mindjet.mindmanager.26.Thumbnail-Extension",
+      "team_id": "ZF6ZZ779N5",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/Thumbnail Extension.appex",
+      "designated_requirement": "identifier \"com.mindjet.mindmanager.26.Thumbnail-Extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZF6ZZ779N5"
+    }
+  ],
+  "advice": []
+}

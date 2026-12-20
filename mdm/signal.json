@@ -2,10 +2,11 @@
   "id": "signal",
   "status": "analysed",
   "analysed": {
-    "version": "8.37.0",
-    "at": "2026-12-08T03:41:56Z",
-    "source_sha256": "8f9491e6285393475b442fbec409b9126e8248a926853f8cc7d9a3c31cf80fd9",
-    "method": "install"
+    "version": "8.39.3",
+    "at": "2026-12-19T08:39:47Z",
+    "source_sha256": "e5becc905ee2072bdbe8150a175865575126d6337eadecbb4ca5deaa0238d9f0",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.whispersystems.signal-desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.whispersystems.signal-desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

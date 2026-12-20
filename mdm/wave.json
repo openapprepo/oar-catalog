@@ -1,0 +1,46 @@
+{
+  "id": "wave",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.14.5",
+    "at": "2026-12-18T23:37:11Z",
+    "source_sha256": "f38294f0b28ab84ca975084909fc5b208fb0d6a561601626b1087d246bb1cc0f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "dev.commandline.waveterm",
+    "team_id": "M4LA8V687Y",
+    "designated_requirement": "identifier \"dev.commandline.waveterm\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M4LA8V687Y",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.commandline.waveterm"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

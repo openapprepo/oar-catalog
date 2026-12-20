@@ -1,0 +1,56 @@
+{
+  "id": "charles",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.2.4",
+    "at": "2026-12-19T02:20:41Z",
+    "source_sha256": "e8a6a54b60fdd9fd8b60adae8007487edd98bcdb51c90e97d07694ff84a29e8d",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.xk72.Charles",
+    "team_id": "9A5PCU4FSD",
+    "designated_requirement": "identifier \"com.xk72.Charles\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9A5PCU4FSD\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.xk72.charles.ProxyHelper",
+      "identifier_type": "path",
+      "identifier": "com.xk72.charles.ProxyHelper",
+      "team_id": "9A5PCU4FSD",
+      "designated_requirement": "anchor apple generic and identifier \"com.xk72.charles.ProxyHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9A5PCU4FSD\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/jdk-25.0.6_7.jdk/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/jdk-25.0.6_7.jdk/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.xk72.Charles.ProxyHelper"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

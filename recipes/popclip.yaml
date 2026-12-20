@@ -1,0 +1,33 @@
+id: popclip
+name: PopClip
+vendor: Nicholas Moore
+bundle_id: com.pilotmoon.popclip
+team_id: 6W6K75YWQ9
+homepage: https://www.popclip.app/
+description: "Shows a menu of actions such as copy, search and translate when you select text in any app."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://softwareupdate.pilotmoon.com/update/popclip/appcast.xml
+  blocking:
+    - com.pilotmoon.popclip
+  self_updates: true
+  app: PopClip.app
+uninstall:
+  quit:
+    - com.pilotmoon.popclip
+  remove:
+    - /Applications/PopClip.app
+  remove_user_data:
+    - ~/Library/Application Support/com.pilotmoon.popclip
+    - ~/Library/Application Support/PopClip
+    - ~/Library/Caches/CloudKit/com.pilotmoon.popclip
+    - ~/Library/Caches/com.pilotmoon.popclip
+    - ~/Library/HTTPStorages/com.pilotmoon.popclip
+    - ~/Library/Preferences/com.pilotmoon.popclip.plist
+    - ~/Library/SyncedPreferences/com.apple.kvs/ChangeTokens/NoEncryption/PopClip
+aliases: []
+sources:
+  homebrew: popclip

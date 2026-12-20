@@ -1,0 +1,43 @@
+{
+  "id": "keycastr",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.11.1",
+    "at": "2026-12-18T23:18:55Z",
+    "source_sha256": "71fb7dd90a9bb96de2990499da280ce03e13cbd559a77477515191864977a65c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "io.github.keycastr",
+    "team_id": "68TUCLNAPS",
+    "designated_requirement": "anchor apple generic and identifier \"io.github.keycastr\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"68TUCLNAPS\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KeyCastr: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate",
+        "Contents/MacOS/KeyCastr: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

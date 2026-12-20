@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.2610.2101",
-    "at": "2026-12-09T11:36:55Z",
+    "at": "2026-12-18T11:47:44Z",
     "source_sha256": "d9e1771b14684aac31d6090de6b8d153f22fb31e35fab07b9c39cafa2647fe35",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.m365copilot",
@@ -13,11 +14,41 @@
     "designated_requirement": "identifier \"com.microsoft.m365copilot\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "declared_privacy": [
     "Bluetooth",
     "Location",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: AXUIElementCreateApplication",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: AXUIElementPerformAction",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: AXUIElementSetAttributeValue"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: CGDisplayCreateImage",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: CGDisplayStreamCreate",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: CGWindowListCreateImage",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: CGWindowListCreateImageFromArray",
+        "Contents/Helpers/Microsoft 365 Copilot WebView.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions/146.0.3856.97/Libraries/libEmbeddedBrowserWebView.dylib: SCScreenshotManager"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -26,7 +57,8 @@
       "kind": "agent",
       "found_in": "package",
       "label": "com.microsoft.update.agent",
-      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
     },
     {
       "kind": "daemon",
@@ -35,6 +67,10 @@
       "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.microsoft.m365copilot.helper"
+  ],
+  "app_extensions": [],
   "advice": []
 }

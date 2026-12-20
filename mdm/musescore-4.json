@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.7.8",
-    "at": "2026-12-09T13:34:58Z",
+    "at": "2026-12-18T13:46:45Z",
     "source_sha256": "9d6f24d9cdf7293a1c6e9c5486e8f281ea18c91bf6794c48bc20ded255e63207",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.musescore.MuseScore",
@@ -15,9 +16,53 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.musescore.MuseScore.QuickLookPreviewExtension",
+      "team_id": "6EPAF2X3PR",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex",
+      "designated_requirement": "identifier \"org.musescore.MuseScore.QuickLookPreviewExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6EPAF2X3PR\""
+    }
+  ],
   "advice": []
 }

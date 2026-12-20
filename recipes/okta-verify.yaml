@@ -1,0 +1,44 @@
+id: okta-verify
+name: Okta Verify
+vendor: Okta, Inc.
+bundle_id: com.okta.mobile
+team_id: B7F62B65BN
+homepage: https://help.okta.com/eu/en-us/content/topics/end-user/ov-overview-macos.htm
+description: Okta's authenticator for the Mac, with push and code verification for Okta sign-ins and device checks for Okta FastPass.
+category: security
+install:
+  format: pkg
+  download: https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/download?releaseChannel=GA&packageType=PKG
+  version_from:
+    type: json
+    url: https://okta.okta.com/api/v1/artifacts/OKTA_VERIFY_MACOS/latest?releaseChannel=GA
+    version: version
+  blocking:
+    - com.okta.mobile
+uninstall:
+  quit:
+    - com.okta.mobile
+  remove:
+    - /Applications/Okta Verify.app
+    - /Library/Application Support/com.okta.deviceaccess.servicedaemon
+    - /Library/LaunchDaemons/com.okta.authentication.service.plist
+    - /Library/LaunchDaemons/com.okta.autoupdate.daemon.plist
+    - /Library/LaunchDaemons/com.okta.deviceaccess.servicedaemon.plist
+    - /Library/Security/SecurityAgentPlugins/OktaDAAuthPlugin.bundle
+  launchd:
+    - com.okta.authentication.service
+    - com.okta.autoupdate.daemon
+    - com.okta.deviceaccess.servicedaemon
+  pkgutil:
+    - com.okta.mobile
+  remove_user_data:
+    - ~/Library/Application Scripts/com.okta.mobile.auth-service-extension
+    - ~/Library/Containers/com.okta.mobile
+    - ~/Library/Containers/com.okta.mobile.auth-service-extension
+    - ~/Library/Preferences/B7F62B65BN.group.okta.verify.shared.plist
+    - ~/Library/Preferences/com.okta.mobile.plist
+    - ~/Library/Preferences/group.com.okta.mobile.firebase.plist
+aliases: []
+sources:
+  installomator: oktaverify
+  homebrew: okta-verify

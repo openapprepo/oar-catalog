@@ -1,0 +1,78 @@
+{
+  "id": "sketch",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.4.2",
+    "at": "2026-12-19T00:48:36Z",
+    "source_sha256": "55a641523add7a1829a05d7ac956a101abd35ce0f82c8d8f67ec18e0b23d1648",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.bohemiancoding.sketch3",
+    "team_id": "WUGMZZ5K46",
+    "designated_requirement": "anchor apple generic and identifier \"com.bohemiancoding.sketch3\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WUGMZZ5K46)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CocoaScript.framework/Versions/A/CocoaScript: AXUIElementCreateSystemWide",
+        "Contents/Frameworks/CocoaScript.framework/Versions/A/CocoaScript: AXUIElementSetAttributeValue"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CocoaScript.framework/Versions/A/CocoaScript: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sketch: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Sketch: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Sketch: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.bohemiancoding.sketch3.QuickLook-Preview",
+      "team_id": "WUGMZZ5K46",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuickLook-Preview.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.bohemiancoding.sketch3.QuickLook-Preview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WUGMZZ5K46)"
+    },
+    {
+      "bundle_id": "com.bohemiancoding.sketch3.QuickLook-Thumbnail",
+      "team_id": "WUGMZZ5K46",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/QuickLook-Thumbnail.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.bohemiancoding.sketch3.QuickLook-Thumbnail\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WUGMZZ5K46)"
+    }
+  ],
+  "advice": []
+}

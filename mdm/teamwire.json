@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.1.0",
-    "at": "2026-12-09T13:04:41Z",
+    "at": "2026-12-18T13:00:45Z",
     "source_sha256": "919ae27b17f4f72ff8fcbb9243529e59e5d37e0a4f568fc5d71195bfc72a0e71",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "eu.teamwire.app",
@@ -19,9 +20,29 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/robotjs/prebuilds/darwin-x64+arm64/@jitsi+robotjs.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/electron-sdk/screensharing/main.js: getMediaAccessStatus('screen')"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "eu.teamwire.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

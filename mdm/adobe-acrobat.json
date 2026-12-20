@@ -1,0 +1,59 @@
+{
+  "id": "adobe-acrobat",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.003.22210",
+    "at": "2026-12-17T22:22:18Z",
+    "source_sha256": "4a7f7cbb2d0fc2b8f0f76b400d396eec4df468026d516dfe76faa17fdd268ed0",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.adobe.Acrobat.Pro",
+    "team_id": "JQ525L2MZD",
+    "designated_requirement": "identifier \"com.adobe.Acrobat.Pro\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"JQ525L2MZD\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Plugins/Preflight.acroplugin/Contents/Frameworks/PreflightLib.framework/Versions/A/PreflightLib: CGDisplayCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adobe.ARMDC.Communicator",
+      "program": "/Library/PrivilegedHelperTools/com.adobe.ARMDC.Communicator",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adobe.ARMDC.SMJobBlessHelper",
+      "program": "/Library/PrivilegedHelperTools/com.adobe.ARMDC.SMJobBlessHelper",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d",
+      "program": "/Library/Application Support/Adobe/ARMDC/Application/Acrobat Update Helper.app/Contents/MacOS/Acrobat Update Helper",
+      "team_id": "JQ525L2MZD"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

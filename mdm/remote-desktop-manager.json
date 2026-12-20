@@ -1,0 +1,52 @@
+{
+  "id": "remote-desktop-manager",
+  "status": "analysed",
+  "analysed": {
+    "version": "2027.1.0.6",
+    "at": "2026-12-19T00:25:16Z",
+    "source_sha256": "ab71d047f88941f424469b812e2c5a77b59011819c066d3a42ab89fd0de89231",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.devolutions.remotedesktopmanager",
+    "team_id": "N592S9ASDB",
+    "designated_requirement": "identifier \"com.devolutions.remotedesktopmanager\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N592S9ASDB",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MonoBundle/libNativeHelper.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MMTabBarView.framework/Versions/A/MMTabBarView: CGWindowListCreateImage",
+        "Contents/MacOS/RemoteDesktopManager: AVCaptureScreenInput",
+        "Contents/MacOS/RemoteDesktopManager: SCScreenshotManager",
+        "Contents/MacOS/RemoteDesktopManager: SCShareableContent",
+        "Contents/MacOS/RemoteDesktopManager: SCStream"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.devolutions.remotedesktopmanager"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

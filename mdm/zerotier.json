@@ -1,0 +1,38 @@
+{
+  "id": "zerotier",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.16.1",
+    "at": "2026-12-19T00:02:23Z",
+    "source_sha256": "13b5054c0b51e337970e83da6f32bd245a70a5dd92421b08dadbefcaadf2f37f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.zerotier.ZeroTier-UI",
+    "team_id": "8ZD9JUCZ4V",
+    "designated_requirement": "identifier \"com.zerotier.ZeroTier-UI\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8ZD9JUCZ4V\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.zerotier.one",
+      "program": "/Library/Application Support/ZeroTier/One/launch.sh"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.zerotier.ZeroTier-UI"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

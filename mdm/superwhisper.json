@@ -2,10 +2,11 @@
   "id": "superwhisper",
   "status": "analysed",
   "analysed": {
-    "version": "3.6.1",
-    "at": "2026-12-09T13:28:59Z",
-    "source_sha256": "72b5bda83931774f998e059e097a573f630048812412768bf9c8297664d92f58",
-    "method": "install"
+    "version": "3.9.1",
+    "at": "2026-12-19T20:26:00Z",
+    "source_sha256": "203f3e8491146cedc85e5a6264a98d6c24d93cbd49a9a9a03d4243d0451e7559",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.superduper.superwhisper",
@@ -19,9 +20,45 @@
     "Calendar",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/superwhisper: AXIsProcessTrusted",
+        "Contents/MacOS/superwhisper: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/superwhisper: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/superwhisper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/superwhisper: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/superwhisper: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/superwhisper: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/superwhisper: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

@@ -1,0 +1,60 @@
+{
+  "id": "qt-creator",
+  "status": "analysed",
+  "analysed": {
+    "version": "21.0.1",
+    "at": "2026-12-19T00:13:37Z",
+    "source_sha256": "3545e07be1178e9a32bf848e9fca74bc433b557903ac85504857fa6209757fb2",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.qt-project.qtcreator",
+    "team_id": "A5GTH44LYL",
+    "designated_requirement": "identifier \"org.qt-project.qtcreator\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = A5GTH44LYL",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions",
+        "Contents/PlugIns/qtcreator/libQmlDesigner.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

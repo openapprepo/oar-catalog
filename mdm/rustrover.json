@@ -1,0 +1,57 @@
+{
+  "id": "rustrover",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.3.3",
+    "at": "2026-12-19T00:51:44Z",
+    "source_sha256": "2de099f0ab085ae9ce0306f690fabd6625cbac5f0b6c14e945969634e297febc",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.jetbrains.rustrover",
+    "team_id": "2ZEFAR8TH3",
+    "designated_requirement": "identifier \"com.jetbrains.rustrover\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2ZEFAR8TH3\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,63 @@
+{
+  "id": "voiceink",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.30",
+    "at": "2026-12-18T23:36:54Z",
+    "source_sha256": "c18ee000e3d1fd3c3fc2bef7d3cbd25a9553816f66baa439364063e3b00f5c4d",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.prakashjoshipax.VoiceInk",
+    "team_id": "V6J6A3VWY2",
+    "designated_requirement": "anchor apple generic and identifier \"com.prakashjoshipax.VoiceInk\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V6J6A3VWY2)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: AXIsProcessTrusted",
+        "Contents/MacOS/VoiceInk: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/VoiceInk: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/VoiceInk: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/VoiceInk: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

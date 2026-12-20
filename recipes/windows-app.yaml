@@ -1,0 +1,32 @@
+id: windows-app
+name: Windows App
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.rdc.macos
+team_id: UBF8T346G9
+homepage: https://aka.ms/WindowsApp
+description: Microsoft client for Windows 365, Azure Virtual Desktop, Remote Desktop Services and remote Windows PCs.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/0409MSRD10.xml
+    version: <string>Windows App *</string>
+  blocking:
+    - com.microsoft.rdc.macos
+  download: https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Windows_App_*_installer.pkg
+uninstall:
+  quit:
+    - com.microsoft.rdc.macos
+  remove:
+    - /Applications/Windows App.app
+  pkgutil:
+    - com.microsoft.rdc.macos
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.rdc.macos
+    - ~/Library/Containers/com.microsoft.rdc.macos
+    - ~/Library/Group Containers/UBF8T346G9.com.microsoft.rdc
+aliases: []
+sources:
+  installomator: microsoftwindowsapp
+  homebrew: windows-app

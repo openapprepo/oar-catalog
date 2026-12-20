@@ -1,0 +1,30 @@
+id: modern-csv
+name: Modern CSV
+vendor: MPQV Group LLC
+bundle_id: net.galliumdigital.Modern-CSV
+team_id: YZ85PK6LNM
+homepage: https://www.moderncsv.com/
+description: Spreadsheet-style editor and viewer for CSV and other delimited files that opens large files quickly and edits rows and columns in bulk.
+category: productivity
+install:
+  format: dmg
+  download: https://www.moderncsv.com/download-mac
+  version_from:
+    type: redirect
+  blocking:
+    - net.galliumdigital.Modern-CSV
+  app: Modern CSV.app
+uninstall:
+  quit:
+    - net.galliumdigital.Modern-CSV
+  remove:
+    - /Applications/Modern CSV.app
+  remove_user_data:
+    - ~/Library/Application Support/Modern CSV
+    - ~/Library/Caches/Modern CSV
+    - ~/Library/Preferences/Modern CSV
+    - ~/Library/Saved Application State/net.galliumdigital.Modern-CSV.savedState
+aliases: []
+sources:
+  installomator: moderncsv
+  homebrew: modern-csv

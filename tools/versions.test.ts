@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import type { Recipe } from "./recipe.ts";
-import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, page, plan as planAll, readExtracted, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { assemble, checkEntry, checkVersions, checkVersionsIn, extract, fitsRecipe, head, largestFirst, page, plan as planAll, readExtracted, sourceLink, validEntries, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const recipe = (id: string, version_from: Recipe["install"]["version_from"]) =>
   ({ id, version_key: "CFBundleVersion", install: { format: "dmg", app: "X.app", download: `https://dl.example/${id}.dmg`, version_from } }) as Recipe;
@@ -34,7 +34,7 @@ const collect = () => {
 };
 
 test("the check accepts a versions file and gives it back with exactly its fields", () => {
-  const doc = file([entry("b-viewer", { version: "15.72.5 (a1+b)" }), entry()]);
+  const doc = file([entry("b-viewer", { version: "15.72.5 (12+3)" }), entry()]);
   assert.deepEqual(checkVersions(doc, recipes), doc);
   assert.deepEqual(Object.keys(checkVersions(doc, recipes)), ["schema", "catalog", "sequence", "generated_at", "versions"]);
   assert.deepEqual(Object.keys(checkVersions(doc, recipes).versions[0]!), ["id", "version", "download", "size", "last_modified"]);
@@ -67,7 +67,10 @@ test("the check refuses anything but a version number bound to an extract recipe
   refuse(file([entry(), entry()]), /more than one entry/);
 
   for (const version of ["", " 1.0", "-1.0", "1.0\n", "1.0; rm -rf /", "1.0<script>", "1.0/2", "$(id)", "1".repeat(61), "1.0 é", 1.5, null, ["1.0"]]) refuse(with_({ version }), /version is not a version number/);
-  assert.ok(checkVersions(with_({ version: "1".repeat(60) }), recipes));
+  assert.ok(checkVersions(with_({ version: "1.2.3.4.5.6.7.8.9.10.11.12" }), recipes));
+  assert.ok(checkVersions(with_({ version: "123456789012.1 (92169)" }), recipes));
+  // A version a reader cannot put in order tells a Mac nothing (a reader such as AppToDate compares by the same rule).
+  for (const version of ["0.1.936-beta", "2026.11.261430-latest", "R 4.6.2 GUI 1.84 High Sierra build", "1.26b", "7.0.0b57", "v2.1.7-beta", "Build 2136", "AI-262.10968.63", "6.6.3-20260603142618+f60f2ff97e", "1".repeat(60), "1.2.3.4.5.6.7.8.9.10.11.12.13"]) refuse(with_({ version }), /not a version a reader can compare/);
 
   refuse(with_({ download: "https://dl.example/b-viewer.dmg" }), /download is not the recipe's/);
   refuse(with_({ download: "https://dl.example/a-drive.dmg?x" }), /download is not the recipe's/);
@@ -240,15 +243,35 @@ test("a plan for a server without Last-Modified: an ETag keeps the entry, otherw
   assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
 });
 
-test("where a size and a Last-Modified are given, they decide and an ETag is ignored", async () => {
-  // A CDN whose nodes give different ETags for the same file (seen on several vendors): the entry stays as it always was.
+test("with a size and a Last-Modified, a flipping ETag is no change, and the ETag that came first is kept", async () => {
+  // A CDN whose nodes give different ETags for the same file (seen on several vendors): the date still recognises it.
   const previous = file([entry()]);
   let n = 0;
   const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: `"node-${n++}"` });
-  assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: previous.versions, todo: [] });
+  assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: [{ ...entry(), etag: '"node-0"' }], todo: [] }, "an entry from before gets the ETag of a HEAD that showed the same file");
+  assert.deepEqual(await plan(recipes.slice(0, 1), file([{ ...entry(), etag: '"node-0"' }]), flipping), { keep: [{ ...entry(), etag: '"node-0"' }], todo: [] });
   const e = entry();
   const ok = { failures: [], appVersion: e.version, size: e.size };
-  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [e], "no etag in the entry, and a flip is no change");
+  n = 0;
+  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [{ ...e, etag: '"node-0"' }], "a flip while it was checked is no change");
+});
+
+test("with a size and a Last-Modified, a flipping Last-Modified with the same ETag is the same file", async () => {
+  // Google Drive's CDN since 2026-12-19: one file, one size and ETag, and two dates depending on the node that answers.
+  const tagged = { ...entry(), etag: '"73f4e24"' };
+  let n = 0;
+  const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: '"73f4e24"', ...(n++ % 2 && { lastModified: "2026-12-19T00:11:34Z" }) });
+  assert.deepEqual(await plan(recipes.slice(0, 1), file([tagged]), async () => (n = 1, flipping())), { keep: [tagged], todo: [] }, "the other date, the same ETag: kept, nothing read");
+  const ok = { failures: [], appVersion: tagged.version, size: tagged.size };
+  n = 0;
+  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [tagged], "a date that flipped while it was checked is no change");
+  // The other date and another ETag, or another size: another file.
+  const other = async (): Promise<Head> => ({ ...headOf(entry()), etag: '"other"', lastModified: "2026-12-19T00:11:34Z" });
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([tagged]), other)).todo, ["a-drive"]);
+  const bigger = async (): Promise<Head> => ({ ...headOf(entry()), size: tagged.size! + 1, etag: '"73f4e24"' });
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([tagged]), bigger)).todo, ["a-drive"]);
+  // An entry without an ETag is not given one by a HEAD that shows another date.
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([entry()]), other)).todo, ["a-drive"]);
 });
 
 test("an entry describes the file only with what the HEAD gave", async () => {
@@ -769,6 +792,27 @@ test("a plan opens only so many apps without a published version per run, anothe
   assert.deepEqual(later.warnings, []);
 });
 
+test("a plan sends a few kept versions without a signing time back to the macOS step, another few every hour", async () => {
+  const many = Array.from({ length: 5 }, (_, i) => feedRecipe(`s-${i}`, { type: "json", url: "https://x.example/j", version: "v" }, `https://dl.example/s-${i}.dmg`));
+  const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 5, lastModified: "2026-12-01T00:00:00Z" });
+  const kept = (i: number, more: object = {}) => ({ id: `s-${i}`, version: "1", download: `https://dl.example/s-${i}.dmg`, size: 5, last_modified: "2026-12-01T00:00:00Z", ...more });
+  // s-0 was signed, s-1 was first seen after signing times were read (its signature names none), the others not.
+  const previous = file([kept(0, { app_signed_at: "2026-11-30T00:00:00Z" }), kept(1, { first_seen: "2026-12-12T00:00:00Z" }), kept(2, { first_seen: "2026-12-01T00:00:00Z" }), kept(3), kept(4)]);
+  const run = async (at: number, signedAtPerRun?: number) => {
+    const { warnings, warn } = collect();
+    const p = await planAll(many, previous, headFn, warn, undefined, undefined, undefined, () => at, signedAtPerRun === undefined ? {} : { signedAtPerRun });
+    return { keep: p.keep.map((e) => e.id), todo: p.todo, seen: p.seen, warnings };
+  };
+  // Not asked for: everything is kept.
+  assert.deepEqual((await run(0)).todo, []);
+  const first = await run(0, 2);
+  assert.deepEqual([first.keep, first.todo], [["s-0", "s-1", "s-4"], ["s-2", "s-3"]]);
+  assert.deepEqual(first.warnings, ["3 kept versions have no signing time yet; 2 of them are opened again this run to read it"]);
+  // The same version keeps its first_seen, and none when it had none.
+  assert.deepEqual(first.seen, [{ id: "s-2", version: "1", first_seen: "2026-12-01T00:00:00Z" }, { id: "s-3", version: "1" }]);
+  assert.deepEqual((await run(3600_000, 2)).todo, ["s-2", "s-4"]);
+});
+
 test("the macOS step makes an entry for a recipe a Mac reads itself, unless its source named another download meanwhile", async () => {
   const headFn = async (url: string): Promise<Head> => ({ finalUrl: url, size: 10, lastModified: "2026-12-01T00:00:00Z" });
   const ok = { failures: [], appVersion: "0.87", size: 10, signedAt: "2026-11-30T09:00:00Z" };
@@ -833,4 +877,20 @@ test("a build whose plan failed keeps the published entries, also from a file fr
   assert.deepEqual(doc.versions.map((e) => e.id), ["a-drive", "b-viewer"]);
   assert.ok(doc.versions.every((e) => !Object.hasOwn(e, "sha256")));
   assert.deepEqual(checkVersions(doc, recipes), doc);
+});
+
+test("largestFirst: the largest download first, so it fits the group's budget whatever comes before it in the list", async () => {
+  const big = [recipe("adobe", { type: "extract" }), recipe("clion", { type: "extract" }), recipe("small", { type: "extract" }), recipe("chrome", noSource), recipe("gone", { type: "extract" })];
+  const sizes: Record<string, number> = { adobe: 1.7e9, clion: 2.0e9, small: 3e7, chrome: 5e9 };
+  const asked: string[] = [];
+  const headFn = async (url: string): Promise<Head> => {
+    asked.push(url);
+    const id = url.split("/").pop()!.replace(".dmg", "");
+    if (id === "gone") throw new Error("HTTP 404");
+    return { finalUrl: url, size: sizes[id] };
+  };
+  // A recipe without version_from extract gets no HEAD here (its link comes from a source) and keeps its place among
+  // the ones of size 0, like a failed HEAD and an id that is no recipe.
+  assert.deepEqual(await largestFirst(["adobe", "chrome", "clion", "gone", "small", "nope", "adobe"], big, headFn), ["clion", "adobe", "small", "chrome", "gone", "nope"]);
+  assert.ok(!asked.some((u) => u.includes("chrome")));
 });

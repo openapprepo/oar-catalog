@@ -2,10 +2,11 @@
   "id": "enreach-contact",
   "status": "analysed",
   "analysed": {
-    "version": "2.5.16",
-    "at": "2026-12-08T07:35:22Z",
-    "source_sha256": "7fbcfc6d8c07ee582eae41fee0f11d78137ff322894a89e45ff53fe51b41fc26",
-    "method": "install"
+    "version": "2.5.17",
+    "at": "2026-12-19T02:33:22Z",
+    "source_sha256": "a4fb3de66874039c350b6d46a922bc5e10be137e593d96b3e6e25356ce50292a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.enreach.contact",
@@ -19,9 +20,40 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-arm64.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-arm64.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-x64.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-x64.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-arm64.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@enreach/selectedtext/addon-darwin-x64.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.enreach.contact"
+  ],
+  "app_extensions": [],
   "advice": []
 }

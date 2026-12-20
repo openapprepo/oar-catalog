@@ -1,0 +1,42 @@
+{
+  "id": "chatbox",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.25.1",
+    "at": "2026-12-19T00:02:03Z",
+    "source_sha256": "2a83e93705fe281ac8366b627cf12cbac8b83cea17ce26bc503ca24810ac4897",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "xyz.chatboxapp.app",
+    "team_id": "YJ5GSB3AMW",
+    "designated_requirement": "identifier \"xyz.chatboxapp.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YJ5GSB3AMW",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "xyz.chatboxapp.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

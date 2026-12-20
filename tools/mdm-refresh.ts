@@ -1,5 +1,7 @@
 // Re-analysis of the MDM facts on every app update (.github/workflows/mdm.yml, every hour): an app with a new
-// version is read again, and mdm/<id>.json is only rewritten, through a pull request of its own, when its facts change.
+// version is read again, and mdm/<id>.json is only rewritten when its facts change: straight on the default branch, in one
+// commit per run, so the catalog publishes what it detected. The history on the site (tools/history.ts) shows per app
+// what changed and from which version, so an administrator sees when a profile has to change.
 //
 // Why only then: mdm.json shares its sequence with recipes.json, so every change in mdm/ makes a new catalog release and
 // every Mac fetches recipes.json again. A new version whose facts are the same changes nothing in mdm/. `analysed` in an
@@ -28,17 +30,27 @@
 //            node tools/verify.ts --install --mdm per group, the same check and install test as for a new recipe.
 //   open-pr  Linux, the only step that may write: every file from analyse goes through checkMdmEntry against the recipe
 //            on the default branch. Facts equal to the current ones (order of lists ignored) only count as checked.
-//            Other facts go to the branch mdm/<id> and its pull request, written again from the checked entry. Then the
-//            check state for the next run.
+//            Other facts are written again from the checked entry and committed straight on the default branch, all
+//            apps of the run in one commit, with the token of the catalog's GitHub App (PUSH_TOKEN), the one actor the
+//            rules of that branch let past them. Without that token, when the push is refused, or while the batch pull
+//            request is open, they go to the batch pull request (BATCH_BRANCH) instead. Then the check state for the
+//            next run. Without --direct or --batch each app gets a pull request of its own on mdm/<id>, as before.
 //
 // Usage: node tools/mdm-refresh.ts find-state --repo <owner/name>          (prints the artifact id of the check state)
 //        node tools/mdm-refresh.ts plan --out plan.json [--state <mdm-checked.json>] [--versions <versions.json>] [--ids "a b"]
-//        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--repo <owner/name> --base main | --dry-run]
+//        node tools/mdm-refresh.ts plan --backfill --out plan.json [--state <mdm-checked.json>] [--max 24]
+//        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--direct | --batch] [--repo <owner/name> --base main | --dry-run]
+//
+// The backfill (plan --backfill, open-pr --batch): when the detection gets better (mdm.ts DETECTOR), the apps whose facts
+// were read with an older one are read again, MAX_BY_HAND per run, the ones read longest ago first, and every app whose
+// facts changed goes into one pull request (BATCH_BRANCH) instead of one per app. The workflow starts the next run until
+// none is left. The hourly runs leave these apps to it; an app with a new version is read with the current detection
+// there anyway, and its check then counts for the backfill too.
 import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
-import { checkMdmEntry, readEntry, type MdmEntry } from "./mdm.ts";
+import { checkMdmEntry, DETECTOR, readEntry, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
 import { checkBotPrs, type Pushed } from "./bot-pr.ts";
 
@@ -56,6 +68,8 @@ export const RETRY_FAILED = 7 * 86400_000;
 export const STATE_ARTIFACT = "mdm-checked";
 export const WORKFLOW_FILE = "mdm.yml";
 export const branchOf = (id: string) => `mdm/${id}`;
+/** The one branch of a batch run (--batch): no recipe id has an underscore, so it is never an app's branch. */
+export const BATCH_BRANCH = "mdm/_backfill";
 /** How long plan may spend hashing downloads in all. */
 const HASH_BUDGET = 15 * 60_000;
 const PARALLEL = 8;
@@ -81,6 +95,8 @@ export interface Checked {
   size?: number;
   last_modified?: string;
   etag?: string;
+  /** The detection an analysis read the facts with (mdm.ts DETECTOR); absent: 1, the Info.plist only. */
+  detector?: number;
 }
 export type CheckState = Map<string, Checked>;
 
@@ -90,7 +106,7 @@ const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z")
 /** One entry of the state, rebuilt from known fields only; null when anything does not fit. */
 export function checkChecked(v: unknown): Checked | null {
   if (!isObj(v)) return null;
-  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag"].includes(k))) return null;
+  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag", "detector"].includes(k))) return null;
   if (!(v.version === null || (typeof v.version === "string" && VERSION_RE.test(v.version)))) return null;
   if (!(v.sha256 === null || (typeof v.sha256 === "string" && SHA_RE.test(v.sha256)))) return null;
   if (typeof v.at !== "string" || !TIME_RE.test(v.at) || Number.isNaN(Date.parse(v.at))) return null;
@@ -107,6 +123,10 @@ export function checkChecked(v: unknown): Checked | null {
   if (v.etag !== undefined) {
     if (typeof v.etag !== "string" || !ETAG_RE.test(v.etag)) return null;
     c.etag = v.etag;
+  }
+  if (v.detector !== undefined) {
+    if (!Number.isInteger(v.detector) || (v.detector as number) < 1 || (v.detector as number) > 1000) return null;
+    c.detector = v.detector as number;
   }
   return c;
 }
@@ -226,13 +246,15 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
       else out.waiting.push({ id: r.id, why: "its last analysis failed less than a week ago" });
       return;
     }
+    // Nothing new. Facts read with an older detection are read again by the backfill (planBackfill), all in one pull
+    // request, not here one pull request per app.
     out.current++;
   };
 
   const checkOne = async (r: Recipe) => {
     const a = analysedEntry(r, read);
     if (wanted) return void due.push({ id: r.id, why: "asked for by hand", version: null, sha256: null, at: "" });
-    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed" } : null;
+    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed", ...(a.entry.analysed!.detector !== undefined && { detector: a.entry.analysed!.detector }) } : null;
     const last = state.get(r.id) ?? fromFile;
     // Never analysed and never tried: first in line.
     if (!last) return void due.push({ id: r.id, why: "why" in a ? a.why : "never checked", version: null, sha256: null, at: "" });
@@ -284,7 +306,7 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
       if (!SHA_RE.test(sha)) throw new Error("not a SHA-256");
       if (last && sha === last.sha256) {
         // The same file: remember what the HEAD says now, so next time no hash is needed.
-        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h) });
+        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h), ...(last.detector !== undefined && { detector: last.detector }) });
         decide(r, last, false, "", version, sha);
       } else decide(r, last, true, `${why}; the download is another file than the one checked for ${last?.version ?? "?"}`, version, sha);
     } catch (e) {
@@ -302,6 +324,31 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
   out.waiting.sort((a, b) => (a.id < b.id ? -1 : 1));
   out.state = Object.fromEntries([...state].sort(([a], [b]) => (a < b ? -1 : 1)));
   return out;
+}
+
+/**
+ * The backfill: only apps whose facts were read with an older detection than DETECTOR (in the check state, or else in
+ * their mdm file), the ones read longest ago first, at most `max`. No source is asked: the analysis reads whatever the
+ * vendor serves now. Apps that are pending or failed are left to the hourly runs. The check state is handed on as it is.
+ */
+export function planBackfill(recipes: Recipe[], read: (id: string) => unknown, state: CheckState, max: number): RefreshPlan & { more: number } {
+  const due: { id: string; at: string; detector: number }[] = [];
+  for (const r of recipes) {
+    const a = analysedEntry(r, read);
+    if (!("entry" in a)) continue;
+    const last = state.get(r.id) ?? { result: "analysed", at: a.entry.analysed!.at, detector: a.entry.analysed!.detector };
+    if (last.result !== "analysed" || (last.detector ?? 1) >= DETECTOR) continue;
+    due.push({ id: r.id, at: last.at, detector: last.detector ?? 1 });
+  }
+  due.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
+  const why = (d: { detector: number }) => `its facts were read with an older detection (${d.detector}, now ${DETECTOR})`;
+  return {
+    todo: due.slice(0, max).map((d) => ({ id: d.id, why: why(d), version: null, sha256: null })),
+    waiting: due.slice(max).map((d) => ({ id: d.id, why: `${why(d)}; more than ${max} apps in this run` })).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    current: recipes.length - due.length,
+    state: Object.fromEntries([...state].sort(([a], [b]) => (a < b ? -1 : 1))),
+    more: Math.max(0, due.length - max),
+  };
 }
 
 /** The todo list in groups of GROUP_SIZE, as the workflow's matrix: [{group: 1, ids: "a b c"}, ...]. */
@@ -328,7 +375,7 @@ export function planTodo(raw: unknown, recipes: Map<string, Recipe>): Todo[] {
 // open-pr
 
 /** The fields that say what an app needs, in the order a reviewer reads them. */
-const FACTS = ["code", "helpers", "declared_privacy", "system_extensions", "kernel_extensions", "background_items", "notifications"] as const;
+const FACTS = ["code", "helpers", "declared_privacy", "detected_privacy", "system_extensions", "app_extensions", "kernel_extensions", "background_items", "notifications", "notification_senders"] as const;
 
 /**
  * A fact in a form where order does not count: lists sorted by their JSON. An app read twice may list its background
@@ -339,8 +386,20 @@ function canonical(v: unknown): unknown {
   if (isObj(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
   return v;
 }
+/**
+ * A fact as it is compared. Privacy read from the code counts by service and level only: its evidence names paths
+ * that change with every version (Versions/159.0.8154.60/...), and facts read before the code was read count as
+ * nothing found, so a new detection that finds nothing opens no pull request. So do app extensions and notification
+ * senders, which came with DETECTOR 4.
+ */
+const comparable = (e: MdmEntry, k: (typeof FACTS)[number]): unknown => {
+  if (k === "detected_privacy") return (e.detected_privacy ?? []).map((d) => `${d.service} ${d.level}`);
+  // Facts that came with a later detection: absent counts as nothing found, as for detected_privacy.
+  if (k === "app_extensions" || k === "notification_senders") return e[k] ?? [];
+  return e[k];
+};
 /** The facts that differ between two analysed entries, order of lists ignored. */
-export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(a[k]), canonical(b[k])));
+export const changedFacts = (a: MdmEntry, b: MdmEntry): string[] => FACTS.filter((k) => !isDeepStrictEqual(canonical(comparable(a, k)), canonical(comparable(b, k))));
 
 export interface Change {
   id: string;
@@ -349,6 +408,8 @@ export interface Change {
   /** The facts that differ; empty for a first analysis. */
   changed: string[];
   first: boolean;
+  /** Read again with a newer detection than the facts it replaces (mdm.ts DETECTOR). */
+  redetected?: boolean;
 }
 export interface Collected {
   /** mdm/<id>.json to write, per app, with what changed. Their check is recorded once the pull request is there. */
@@ -401,7 +462,7 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     }
     // What plan compared with is what is recorded: the source's version where it gave one (a feed may number otherwise
     // than the app, and must then not look new every run), else the app's; the same for the file.
-    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed" };
+    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed", ...(entry.analysed!.detector !== undefined && { detector: entry.analysed!.detector }) };
     if (old) {
       const changed = changedFacts(old, entry);
       if (!changed.length) {
@@ -410,7 +471,7 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
       }
       // Advice is written by a person, never by inspect(): it stays.
       entry.advice = old.advice;
-      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false }, checked });
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...((old.analysed!.detector ?? 1) < (entry.analysed!.detector ?? 1) && { redetected: true }) }, checked });
     } else {
       out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked });
     }
@@ -422,10 +483,13 @@ const LABELS: Record<(typeof FACTS)[number], string> = {
   code: "designated requirement",
   helpers: "helpers",
   declared_privacy: "privacy permissions",
+  detected_privacy: "privacy permissions read from the code",
   system_extensions: "system extensions",
+  app_extensions: "app extensions",
   kernel_extensions: "kernel extensions",
   background_items: "background items",
   notifications: "notifications",
+  notification_senders: "bundles that post notifications",
 };
 
 /** The pull request text of one app. Everything in it comes from a checked entry (id, versions) and fixed text. */
@@ -434,6 +498,8 @@ export function prBody(c: Change, runUrl: string): string {
   const lines = [
     c.first
       ? `First MDM facts for \`${c.id}\`, read at version ${v(c.to)}.`
+      : c.redetected
+      ? `The MDM facts of \`${c.id}\` were read again at version ${v(c.to)} with a newer detection, and it found more than before: **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. The app did not necessarily change; the catalog now reads more of it. An administrator may have to change a profile for this app.`
       : `The MDM facts of \`${c.id}\` changed with version ${v(c.to)} (they were read at ${v(c.from)}): **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. An administrator may have to change a profile for this app.`,
     "",
     `Read on a throwaway macOS runner after the app was downloaded, checked and installed (\`tools/verify.ts --install --mdm\`)${runUrl ? `, [run log](${runUrl})` : ""}. The file passed \`checkMdmEntry\` against the recipe and was written again from the checked entry.`,
@@ -442,6 +508,43 @@ export function prBody(c: Change, runUrl: string): string {
   ];
   const body = lines.join("\n") + "\n";
   return body.length > PR_BODY_MAX ? body.slice(0, PR_BODY_MAX) : body;
+}
+
+/** The text of the one pull request of a batch run, or of a comment that adds a run to it. Only checked values. */
+export function batchBody(changes: Change[], runUrl: string, more: boolean): string {
+  const v = (s: string | null) => (s === null ? "?" : `\`${s}\``);
+  const line = (c: Change) => `- \`${c.id}\` at ${v(c.to)}: ${c.first ? "first facts" : c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}`;
+  const head = more
+    ? `${changes.length} more app${changes.length === 1 ? "" : "s"} read again${runUrl ? ` ([run log](${runUrl}))` : ""}:`
+    : [
+        "MDM facts read again on a throwaway macOS runner (`tools/verify.ts --install --mdm`), collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed are in it. While this pull request is open, later runs add their apps here instead of committing them.",
+        "",
+        "Where it says newer detection, the app did not necessarily change: the catalog now reads more of it (privacy permissions read from the code). An administrator may have to change a profile for these apps.",
+        "",
+        "Merging this makes a new catalog release. A pull request opened by a workflow does not start the other workflows; close and reopen it to run the checks. Later runs add their apps to this branch until it is merged.",
+        "",
+        `${changes.length} app${changes.length === 1 ? "" : "s"}${runUrl ? ` ([run log](${runUrl}))` : ""}:`,
+      ].join("\n");
+  const body = `${head}\n\n${changes.map(line).join("\n")}\n`;
+  return body.length > PR_BODY_MAX ? body.slice(0, PR_BODY_MAX) : body;
+}
+
+/** Most changed apps a direct commit names one by one; the rest are counted. */
+const COMMIT_LIST_MAX = 60;
+
+/**
+ * The message of the one commit that puts a run's changed facts straight on the default branch. Only checked values.
+ * The subject names the apps, the body one line per app with what changed, so `git log -- mdm/<id>.json` reads like
+ * the app's history on the site.
+ */
+export function commitMessage(changes: Change[], runUrl: string): string {
+  const v = (s: string | null) => s ?? "?";
+  const ids = changes.map((c) => c.id);
+  const subject = `MDM facts of ${changes.length} app${changes.length === 1 ? "" : "s"}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ", ..." : ""}`;
+  const line = (c: Change) => `- ${c.id} at ${v(c.to)}: ${c.first ? "first facts" : c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}`;
+  const shown = changes.slice(0, COMMIT_LIST_MAX).map(line);
+  if (changes.length > COMMIT_LIST_MAX) shown.push(`- and ${changes.length - COMMIT_LIST_MAX} more`);
+  return [subject, "", "Read again on a throwaway macOS runner; every entry passed checkMdmEntry against its recipe.", "", ...shown, ...(runUrl ? ["", runUrl] : [])].join("\n");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -574,6 +677,15 @@ async function mainPlan(a: string[]): Promise<void> {
   const maxArg = maxText ? Number(maxText) : 0;
   if (maxText && !(Number.isInteger(maxArg) && maxArg >= 1 && maxArg <= MAX_BY_HAND)) throw new Error(`--max: a number from 1 to ${MAX_BY_HAND}`);
   const recipes = loadRecipes();
+  if (a.includes("--backfill")) {
+    const p = planBackfill(recipes, (id) => readEntry(join(ROOT, "mdm"), id), readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))), maxArg || MAX_BY_HAND);
+    const { more, ...plan } = p;
+    writeFileSync(out, JSON.stringify(plan, null, 2) + "\n");
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo))}\nmore=${more}\n`);
+    summary(`## MDM facts backfill (detection ${DETECTOR})\n\n${p.todo.length} to read again now, ${more} after this run.\n`);
+    for (const t of p.todo) summary(`- \`${t.id}\`: ${oneLine(t.why)}`);
+    return;
+  }
   const { resolveDownload } = await import("./verify.ts");
   const { head } = await import("./versions.ts");
   const p = await planRefresh(recipes, (id) => readEntry(join(ROOT, "mdm"), id), {
@@ -597,7 +709,7 @@ async function mainPlan(a: string[]): Promise<void> {
     warn: warnLine,
   });
   writeFileSync(out, JSON.stringify(p, null, 2) + "\n");
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo))}\n`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo))}\nmore=0\n`);
   summary(`## MDM facts\n\n${p.todo.length} to analyse again, ${p.current} unchanged since their last check, ${p.waiting.length} waiting.\n`);
   for (const t of p.todo) summary(`- \`${t.id}\`: ${oneLine(t.why)}`);
   const byWhy = new Map<string, string[]>();
@@ -608,11 +720,13 @@ async function mainPlan(a: string[]): Promise<void> {
   for (const [why, ids] of byWhy) summary(`- Waiting, ${oneLine(why)}: ${ids.length} (${ids.slice(0, 20).join(", ")}${ids.length > 20 ? ", ..." : ""})`);
 }
 
-/** The open pull request from an app's branch, or null. */
-async function openPr(api: Api, repo: string, id: string): Promise<{ number: number; html_url: string } | null> {
-  const prs = await api("GET", `/pulls?state=open&head=${encodeURIComponent(`${repo.split("/")[0]}:${branchOf(id)}`)}`);
+/** The open pull request from a branch, or null. */
+async function openPrOf(api: Api, repo: string, branch: string): Promise<{ number: number; html_url: string } | null> {
+  const prs = await api("GET", `/pulls?state=open&head=${encodeURIComponent(`${repo.split("/")[0]}:${branch}`)}`);
   return Array.isArray(prs) && prs[0] ? prs[0] : null;
 }
+/** The open pull request from an app's branch, or null. */
+const openPr = (api: Api, repo: string, id: string) => openPrOf(api, repo, branchOf(id));
 
 /** mdm/<id>.json on a branch, as the entry it holds (untrusted, checked by collect), or undefined. */
 async function fileOn(api: Api, branch: string, id: string): Promise<unknown> {
@@ -649,8 +763,69 @@ async function writeApp(api: Api, repo: string, base: string, w: Collected["writ
   return { url: opened.html_url, branch, sha: commit.sha };
 }
 
+/**
+ * Every changed app of a batch run in one commit on BATCH_BRANCH: on top of its open pull request, or else on the
+ * default branch (a branch left by a closed or merged pull request is moved), and one pull request for all of them.
+ */
+async function writeBatch(api: Api, repo: string, base: string, writes: Collected["writes"], pr: { number: number; html_url: string } | null, runUrl: string): Promise<{ url: string; branch: string; sha: string }> {
+  const branch = BATCH_BRANCH;
+  const existing = (await api("GET", `/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]))?.object?.sha as string | undefined;
+  const parent = pr && existing ? existing : ((await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string);
+  const parentTree = (await api("GET", `/git/commits/${parent}`)).tree.sha as string;
+  const tree: { path: string; mode: string; type: string; sha: string }[] = [];
+  for (const w of writes) {
+    const blob = await api("POST", "/git/blobs", { content: w.data.toString("base64"), encoding: "base64" });
+    tree.push({ path: `mdm/${w.id}.json`, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const t = await api("POST", "/git/trees", { base_tree: parentTree, tree });
+  const ids = writes.map((w) => w.id);
+  const commit = await api("POST", "/git/commits", { message: `MDM facts of ${writes.length} app${writes.length === 1 ? "" : "s"} read again: ${ids.slice(0, 10).join(", ")}${ids.length > 10 ? ", ..." : ""}\n\nRead again by the MDM job in one batch; every entry passed checkMdmEntry.`, tree: t.sha, parents: [parent] });
+  if (existing) await api("PATCH", `/git/refs/heads/${branch}`, { sha: commit.sha, force: !pr });
+  else await api("POST", "/git/refs", { ref: `refs/heads/${branch}`, sha: commit.sha });
+  const changes = writes.map((w) => w.change);
+  if (pr) {
+    await api("POST", `/issues/${pr.number}/comments`, { body: batchBody(changes, runUrl, true) });
+    return { url: pr.html_url, branch, sha: commit.sha };
+  }
+  const opened = await api("POST", "/pulls", { title: "MDM facts: changed facts to publish", head: branch, base, body: batchBody(changes, runUrl, false), maintainer_can_modify: true });
+  return { url: opened.html_url, branch, sha: commit.sha };
+}
+
+/**
+ * Every changed app of a run in one commit straight on the default branch, so the catalog publishes the facts without
+ * a pull request. Made with the token of the catalog's own GitHub App, the one actor the rules of the default branch
+ * let past them. One commit through the API (GitHub signs it): the tree of the branch as it is now with only these
+ * files replaced, and the branch moved on without force, so a commit that landed in the meantime is never lost. When
+ * the branch moved between reading and writing, it tries once more on the new head.
+ */
+async function writeDirect(api: Api, base: string, writes: Collected["writes"], runUrl: string): Promise<{ sha: string }> {
+  const blobs: { path: string; mode: string; type: string; sha: string }[] = [];
+  for (const w of writes) {
+    const blob = await api("POST", "/git/blobs", { content: w.data.toString("base64"), encoding: "base64" });
+    blobs.push({ path: `mdm/${w.id}.json`, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const message = commitMessage(writes.map((w) => w.change), runUrl);
+  for (let attempt = 1; ; attempt++) {
+    const parent = (await api("GET", `/git/ref/heads/${encodeURIComponent(base)}`)).object.sha as string;
+    const parentTree = (await api("GET", `/git/commits/${parent}`)).tree.sha as string;
+    const tree = await api("POST", "/git/trees", { base_tree: parentTree, tree: blobs });
+    const commit = await api("POST", "/git/commits", { message, tree: tree.sha, parents: [parent] });
+    try {
+      await api("PATCH", `/git/refs/heads/${encodeURIComponent(base)}`, { sha: commit.sha, force: false });
+      return { sha: commit.sha };
+    } catch (e) {
+      // 422 "Update is not a fast forward" is a branch that moved; a rule that refuses the push is final.
+      if (attempt >= 2 || !/HTTP 422 .*fast forward/i.test((e as Error).message)) throw e;
+    }
+  }
+}
+
 async function mainOpenPr(a: string[]): Promise<void> {
   const dry = a.includes("--dry-run");
+  // --direct: straight on the default branch with PUSH_TOKEN (the catalog's GitHub App), else one batch pull request.
+  const pushToken = process.env.PUSH_TOKEN ?? "";
+  const wantDirect = a.includes("--direct");
+  const batch = a.includes("--batch") || wantDirect;
   const base = arg(a, "--base") || "main";
   const stateOut = arg(a, "--state-out");
   const recipes = new Map(loadRecipes().map((r) => [r.id, r]));
@@ -664,8 +839,14 @@ async function mainOpenPr(a: string[]): Promise<void> {
   // The base of each app: its open pull request's file when there is one, else the default branch.
   const prs = new Map<string, { number: number; html_url: string } | null>();
   const onBranch = new Map<string, unknown>();
+  // A batch compares with its own open pull request where it has one, never with an app's own pull request.
+  const batchPr = ctx && batch ? await openPrOf(ctx.api, ctx.repo, BATCH_BRANCH) : null;
   if (ctx) {
     for (const t of todo) {
+      if (batch) {
+        if (batchPr) onBranch.set(t.id, (await fileOn(ctx.api, BATCH_BRANCH, t.id)) ?? main(t.id));
+        continue;
+      }
       const pr = await openPr(ctx.api, ctx.repo, t.id);
       prs.set(t.id, pr);
       if (pr) onBranch.set(t.id, await fileOn(ctx.api, branchOf(t.id), t.id));
@@ -678,7 +859,39 @@ async function mainOpenPr(a: string[]): Promise<void> {
     if (s.checked) state.set(s.id, s.checked);
   }
   const pushed: Pushed[] = [];
-  for (const w of c.writes) {
+  let progress = c.settled.filter((x) => x.checked).length;
+  // Straight on the default branch, unless a batch pull request is still open: it would undo these facts when merged
+  // later, so its apps keep going there until it is merged or closed.
+  let written = false;
+  if (wantDirect && !dry && c.writes.length && !batchPr) {
+    for (const w of c.writes) summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
+    if (!pushToken) warnLine("no token of the catalog's GitHub App (PUSH_TOKEN): the changed facts go to the batch pull request");
+    else {
+      try {
+        const { sha } = await writeDirect(github(ctx!.repo, pushToken), base, c.writes, process.env.RUN_URL ?? "");
+        for (const w of c.writes) state.set(w.id, w.checked);
+        progress += c.writes.length;
+        written = true;
+        summary(`  committed on ${base}: ${sha}`);
+      } catch (e) {
+        warnLine(`the facts could not be committed on ${base}, so they go to the batch pull request: ${(e as Error).message}`);
+      }
+    }
+  }
+  if (batch && !dry && c.writes.length && !written) {
+    if (!wantDirect || batchPr) for (const w of c.writes) summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
+    try {
+      const { url, branch, sha } = await writeBatch(ctx!.api, ctx!.repo, base, c.writes, batchPr, process.env.RUN_URL ?? "");
+      for (const w of c.writes) state.set(w.id, w.checked);
+      progress += c.writes.length;
+      pushed.push({ branch, sha });
+      summary(`  ${url}`);
+    } catch (e) {
+      // Not recorded as checked: the next run tries these apps again.
+      warnLine(`the batch pull request could not be written: ${(e as Error).message}`);
+    }
+  }
+  for (const w of batch && !dry ? [] : c.writes) {
     summary(`- \`${w.id}\`: ${w.change.first ? "first facts" : `${w.change.from ?? "?"} → ${w.change.to ?? "?"}, changed: ${w.change.changed.join(", ")}`}`);
     if (dry) {
       console.log(`mdm/${w.id}.json\n${prBody(w.change, "")}`);
@@ -687,6 +900,7 @@ async function mainOpenPr(a: string[]): Promise<void> {
     try {
       const { url, branch, sha } = await writeApp(ctx!.api, ctx!.repo, base, w, prs.get(w.id) ?? null, process.env.RUN_URL ?? "");
       state.set(w.id, w.checked);
+      progress++;
       pushed.push({ branch, sha });
       summary(`  ${url}`);
     } catch (e) {
@@ -695,6 +909,8 @@ async function mainOpenPr(a: string[]): Promise<void> {
     }
   }
   if (stateOut) writeFileSync(stateOut, stateJson(state));
+  // How many apps this run recorded as checked: a backfill only starts its next run when this one got somewhere.
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `progress=${progress}\n`);
   // Pushed by the bot: its pull_request runs wait for approval and would fail at the merge (tools/bot-pr.ts).
   if (ctx) await checkBotPrs(ctx.api, pushed, { warn: warnLine });
 }

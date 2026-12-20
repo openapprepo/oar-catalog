@@ -1,0 +1,67 @@
+{
+  "id": "cap",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.7.1",
+    "at": "2026-12-19T02:15:59Z",
+    "source_sha256": "aceaec9f1fdcda7ab1a16574b58db0ce29ab90c64481c09263cd8c4fb9a07366",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "so.cap.desktop",
+    "team_id": "47B7FCLL43",
+    "designated_requirement": "identifier \"so.cap.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"47B7FCLL43\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Calendar",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cap: AXIsProcessTrusted",
+        "Contents/MacOS/Cap: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cap: IOHIDCheckAccess",
+        "Contents/MacOS/Cap: IOHIDRequestAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cap: CGPreflightPostEventAccess",
+        "Contents/MacOS/Cap: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cap: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Cap: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/cap-cli: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "so.cap.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

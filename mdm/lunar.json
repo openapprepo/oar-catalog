@@ -1,0 +1,49 @@
+{
+  "id": "lunar",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.11.3",
+    "at": "2026-12-18T23:25:04Z",
+    "source_sha256": "2fd0961e4d58ad95ee5529f2c6e05d6999cd3fb2d511b77d3cbcbfbdbb74d686",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "fyi.lunar.Lunar",
+    "team_id": "RDDXV84A73",
+    "designated_requirement": "identifier \"fyi.lunar.Lunar\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RDDXV84A73",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Lunar: AXIsProcessTrusted",
+        "Contents/MacOS/Lunar: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Lunar: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "fyi.lunar.Lunar"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

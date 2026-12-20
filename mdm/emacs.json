@@ -1,0 +1,44 @@
+{
+  "id": "emacs",
+  "status": "analysed",
+  "analysed": {
+    "version": "31.1",
+    "at": "2026-12-18T22:47:46Z",
+    "source_sha256": "a6eae8148d804d5f594c1b7f6eec7c25c559cd5bd3dbf82c56a979dd65a0d472",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.gnu.Emacs",
+    "team_id": "5BRAQAFB8B",
+    "designated_requirement": "identifier \"org.gnu.Emacs\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5BRAQAFB8B\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Emacs-arm64-11: AXIsProcessTrusted",
+        "Contents/MacOS/Emacs-x86_64-10_12: AXIsProcessTrusted",
+        "Contents/MacOS/Emacs-x86_64-11: AXIsProcessTrusted"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

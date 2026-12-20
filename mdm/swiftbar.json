@@ -1,0 +1,58 @@
+{
+  "id": "swiftbar",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.1",
+    "at": "2026-12-18T22:31:52Z",
+    "source_sha256": "fcdec490782d6587046304044951c63de49ac422fc63892a6fab2dd7bc70c0cd",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ameba.SwiftBar",
+    "team_id": "X93LWC49WV",
+    "designated_requirement": "anchor apple generic and identifier \"com.ameba.SwiftBar\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = X93LWC49WV)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ameba.SwiftBar-LaunchAtLoginHelper",
+      "team_id": "X93LWC49WV",
+      "designated_requirement": "anchor apple generic and identifier \"com.ameba.SwiftBar-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = X93LWC49WV)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Calendar",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SwiftBar: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ameba.SwiftBar-LaunchAtLoginHelper",
+      "bundle_id": "com.ameba.SwiftBar-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "X93LWC49WV"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.ameba.SwiftBar"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

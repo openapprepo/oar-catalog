@@ -1,0 +1,41 @@
+{
+  "id": "react-native-debugger",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.14.0",
+    "at": "2026-12-19T00:43:54Z",
+    "source_sha256": "3be2e2b0d0fdac91f77905bbdcb835316ef8995aec1de91f55838cf0a8da6625",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.electron.react-native-debugger",
+    "team_id": "Q5AB6DLD5L",
+    "designated_requirement": "identifier \"com.electron.react-native-debugger\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q5AB6DLD5L",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.electron.react-native-debugger"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

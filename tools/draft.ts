@@ -10,7 +10,7 @@
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -18,7 +18,7 @@ import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./i
 import { attachDmg } from "./dmg.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
-import { adoptPayload, download, parseAppcast, parseElectron, payloadBundles, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
+import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -39,11 +39,30 @@ const plist = (app: string, key: string): string | null => {
     return null;
   }
 };
-const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".")) : []);
+/** The items of one kind at the top of an opened download, by name: hidden names and uninstallers are skipped. */
+export const entries = (dir: string, ext: string) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(ext) && !n.startsWith(".") && !isUninstaller(n)) : []);
 
-/** The format from the file's first bytes; a dmg has no magic at the start, the attach decides. */
-function formatOf(file: string): "dmg" | "pkg" | "zip" {
-  const head = readFileSync(file).subarray(0, 4).toString("latin1");
+/**
+ * An uninstaller that a disk image or archive carries next to the real installer ("Uninstall.app" beside "Install.pkg"
+ * in GPG Suite, #544; "Foo Uninstaller.app"). It is never the app a request asks for, so a draft looks past it.
+ */
+export function isUninstaller(name: string): boolean {
+  return /uninstall/i.test(basename(name));
+}
+
+/**
+ * The format from the file's first bytes; a dmg has no magic at the start, the attach decides. Only those bytes are
+ * read: a download over 2 GiB cannot be read whole into a Buffer (Ableton Live, Rider; #432, #286).
+ */
+export function formatOf(file: string): "dmg" | "pkg" | "zip" {
+  const buf = Buffer.alloc(4);
+  const fd = openSync(file, "r");
+  try {
+    readSync(fd, buf, 0, 4, 0);
+  } finally {
+    closeSync(fd);
+  }
+  const head = buf.toString("latin1");
   return head === "PK\u0003\u0004" ? "zip" : head === "xar!" ? "pkg" : "dmg";
 }
 
@@ -63,13 +82,37 @@ interface Found {
 
 /**
  * Real folders (never a symbolic link, such as the Applications link in almost every disk image) one level below `dir`
- * that hold a real <App>.app folder, as "<folder>/<App>.app", sorted. Hidden names are skipped.
+ * that hold a real <App>.app folder, as "<folder>/<App>.app", sorted. Hidden names and uninstallers are skipped.
  */
 export function appsOneFolderDown(dir: string): string[] {
   const real = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")) : []);
   return real(dir)
     .filter((e) => !e.name.endsWith(".app"))
-    .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app")).map((a) => `${e.name}/${a.name}`))
+    .flatMap((e) => real(join(dir, e.name)).filter((a) => a.name.endsWith(".app") && !isUninstaller(a.name)).map((a) => `${e.name}/${a.name}`))
+    .sort();
+}
+
+/**
+ * The packages one folder down in a disk image ("Adobe Acrobat/Acrobat Installer.pkg"): a flat package is a file, an
+ * older bundle package a folder. Like appsOneFolderDown, only real folders and files are followed, never a symbolic link.
+ */
+export function pkgsOneFolderDown(dir: string): string[] {
+  const list = (d: string) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => !e.name.startsWith(".")) : []);
+  return list(dir)
+    .filter((e) => e.isDirectory() && !e.name.endsWith(".app") && !e.name.endsWith(".pkg"))
+    .flatMap((e) => list(join(dir, e.name)).filter((p) => p.name.endsWith(".pkg") && !isUninstaller(p.name) && (p.isFile() || p.isDirectory())).map((p) => `${e.name}/${p.name}`))
+    .sort();
+}
+
+/**
+ * Packages at the top of a disk image whose names start with "." (Jump Desktop Connect's `.jdc.sparkle_guided.pkg`,
+ * #368): Finder hides them, but they are the installer when nothing else is there. Only real files or folders.
+ */
+export function hiddenPkgs(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.name.startsWith(".") && e.name.endsWith(".pkg") && !isUninstaller(e.name) && (e.isFile() || e.isDirectory()))
+    .map((e) => e.name)
     .sort();
 }
 
@@ -79,8 +122,12 @@ export function appsOneFolderDown(dir: string): string[] {
  * counts as the app when no other *.app is found; it is renamed to its installed name and `installed` comes from the
  * package's install-location. An install-location two folders down ("OpenVPN Connect/tmp/OpenVPN Connect.app") is
  * one the package's scripts move away from: the draft guesses the first folder and asks the reviewer to check.
+ *
+ * A package with more than one app (WiFiman Desktop next to WiFiman Companion, #440; Windows App, #190; Acrobat Reader,
+ * #187): the app named like the request (`hint`) comes first, then the app nearest the top of its payload, then the
+ * first found as before. More than one candidate is a point for the reviewer.
  */
-export function pickPackageApp(expanded: string): { app: string; installed: string; review?: string[] } {
+export function pickPackageApp(expanded: string, hint?: string): { app: string; installed: string; review?: string[] } {
   const bundles = payloadBundles(expanded);
   const apps: string[] = [];
   const walk = (d: string, depth: number) => {
@@ -92,27 +139,63 @@ export function pickPackageApp(expanded: string): { app: string; installed: stri
     }
   };
   walk(expanded, 4);
-  const app = apps.find((a) => existsSync(join(a, "Contents/Info.plist")) && !bundles.some((b) => a.startsWith(b.payload + "/")));
-  if (app) return { app, installed: basename(app) };
-  const bundle = bundles[0];
+  const candidates = apps.filter((a) => existsSync(join(a, "Contents/Info.plist")) && !bundles.some((b) => a.startsWith(b.payload + "/")));
+  const ranked = rankPackageApps(candidates, expanded, hint)[0];
+  // A payload that is itself an app (rule P) named like the request beats an app named less like it: WiFiman's own app
+  // is such a payload, next to "WiFiman Companion.app" in a helper's package (#440).
+  const better = hint ? bundles.filter((b) => nameScore(basename(b.location), hint) < (ranked ? nameScore(basename(ranked), hint) : 3)).sort((x, y) => nameScore(basename(x.location), hint) - nameScore(basename(y.location), hint))[0] : undefined;
+  const app = better ? undefined : ranked;
+  const names = [...candidates.map((a) => basename(a)), ...bundles.map((b) => basename(b.location))];
+  if (app) {
+    const others = names.filter((n) => n !== basename(app));
+    return {
+      app,
+      installed: basename(app),
+      ...(others.length ? { review: [`install: the package holds more than one app; the draft took ${basename(app)}, not ${others.join(", ")}: check which one the request means`] } : {}),
+    };
+  }
+  const bundle = better ?? bundles[0];
   if (!bundle) throw new Error("no app found in the package payload");
   const segs = bundle.location.slice("/Applications/".length).split("/");
-  if (segs.length <= 2) return { app: adoptPayload(bundle), installed: segs.join("/") };
+  const others = names.filter((n) => n !== basename(bundle.location));
+  const more = others.length ? [`install: the package holds more than one app; the draft took ${basename(bundle.location)}, not ${others.join(", ")}: check which one the request means`] : [];
+  if (segs.length <= 2) return { app: adoptPayload(bundle), installed: segs.join("/"), ...(more.length ? { review: more } : {}) };
   const installed = `${segs[0]}/${segs.at(-1)}`;
   return {
     app: adoptPayload(bundle),
     installed,
-    review: [`install: the package's install-location is ${bundle.location}, two folders down; its scripts likely move the app. The draft assumes /Applications/${installed}: check where it ends up and fix uninstall.remove`],
+    review: [`install: the package's install-location is ${bundle.location}, two folders down; its scripts likely move the app. The draft assumes /Applications/${installed}: check where it ends up and fix uninstall.remove`, ...more],
   };
 }
 
-function open(file: string, work: string): { found: Found; detach: () => void } {
+/** Letters and digits only, lower case: "WiFiman Desktop.app" and "wifiman-desktop" compare equal. */
+const nameKey = (s: string): string => s.replace(/\.app$/i, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** How well an app's name fits the request's: 0 the same, 1 one holds the other, 2 not. */
+export function nameScore(app: string, hint: string): number {
+  const k = nameKey(app);
+  const want = nameKey(hint);
+  if (!k || !want) return 2;
+  if (k === want) return 0;
+  return k.includes(want) || want.includes(k) ? 1 : 2;
+}
+
+/**
+ * The apps of a package, best first: named like the request (the same name, else one name holding the other), then
+ * fewest folders below the expanded package, then the order they were found in. Without a hint only the depth counts.
+ */
+export function rankPackageApps(apps: string[], expanded: string, hint?: string): string[] {
+  const score = (a: string): number => (hint ? nameScore(basename(a), hint) : 0);
+  const depth = (a: string): number => a.slice(expanded.length).split("/").filter(Boolean).length;
+  return apps.map((a, i) => ({ a, i })).sort((x, y) => score(x.a) - score(y.a) || depth(x.a) - depth(y.a) || x.i - y.i).map((x) => x.a);
+}
+
+function open(file: string, work: string, hint?: string): { found: Found; detach: () => void } {
   const format = formatOf(file);
   let detach = () => {};
   const pkgApp = (pkg: string): { app: string; installed: string; review?: string[] } => {
     const out = join(work, "pkg");
     sh("/usr/sbin/pkgutil", ["--expand-full", pkg, out]);
-    return pickPackageApp(out);
+    return pickPackageApp(out, hint);
   };
   if (format === "zip") {
     const dir = join(work, "zip");
@@ -138,7 +221,16 @@ function open(file: string, work: string): { found: Found; detach: () => void } 
   }
   // Nothing at the top: an app one folder down ("KiCad/KiCad.app"), installed into that folder (rule F).
   const nested = appsOneFolderDown(mnt)[0];
-  if (!nested) throw new Error("no .app or .pkg at the top of the disk image, nor an .app one folder down");
+  if (!nested) {
+    // Else a package one folder down ("Adobe Acrobat/Acrobat Installer.pkg"; #367, #368): install.pkg names its path.
+    // Last, a package hidden at the top (".jdc.sparkle_guided.pkg"; #368): install.pkg may name it, and the report says so.
+    const hidden = hiddenPkgs(mnt)[0];
+    const nestedPkg = pkgsOneFolderDown(mnt)[0] ?? hidden;
+    if (!nestedPkg) throw new Error("no .app or .pkg at the top of the disk image, nor one folder down, nor a hidden one at the top");
+    const inside = pkgApp(join(mnt, nestedPkg));
+    const review = [...(inside.review ?? []), ...(nestedPkg === hidden ? [`install.pkg: the only package is hidden (${hidden}); check that the vendor means it to be installed`] : [])];
+    return { found: { format, app: inside.app, inner: { pkg: nestedPkg }, appFile: basename(inside.app), installed: inside.installed, review: review.length ? review : undefined }, detach };
+  }
   return { found: { format, app: join(mnt, nested), inner: { app: nested }, appFile: basename(nested), installed: nested }, detach };
 }
 
@@ -358,16 +450,36 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
   try {
     const file = join(work, "download");
     await download(req.download, file);
-    const opened = open(file, work);
+    const opened = open(file, work, req.name);
     detach = opened.detach;
     const f = opened.found;
 
     const bundleId = plist(f.app, "CFBundleIdentifier");
     const version = plist(f.app, "CFBundleShortVersionString");
-    const sig = both("/usr/bin/codesign", ["-dv", "--verbose=2", f.app]);
-    const team = /TeamIdentifier=([A-Z0-9]{10})/.exec(sig)?.[1] ?? null;
-    const vendor = /Authority=Developer ID Application: (.+) \([A-Z0-9]{10}\)/.exec(sig)?.[1] ?? null;
     if (!bundleId) throw new Error("the app has no bundle ID");
+    let team: string | null;
+    let vendor: string | null;
+    // A package whose app is packed (its scripts unpack the code on install; Acrobat Reader, #187): the app has no
+    // signature yet, so Team ID and vendor come from the package's Developer ID Installer certificate, and the install
+    // test checks the installed app's own signature. PackageInfo names the app as it is installed.
+    const pkgFile = f.format === "pkg" ? file : f.inner.pkg ? join(work, "mnt", f.inner.pkg) : null;
+    const packedExe = pkgFile ? packedApp(f.app) : null;
+    if (pkgFile && packedExe) {
+      const s = pkgSignature(pkgFile);
+      team = s.team;
+      vendor = /Developer ID Installer: (.+) \([A-Z0-9]{10}\)/.exec(s.authority ?? "")?.[1] ?? null;
+      if (!team || !vendor || !s.valid) throw new Error("the app in the package is packed, and the package is not signed with a Developer ID Installer certificate");
+      const named = packageInfoAppName(join(work, "pkg"), bundleId);
+      if (named && named !== f.appFile) {
+        f.installed = f.installed.includes("/") ? `${f.installed.slice(0, f.installed.lastIndexOf("/"))}/${named}` : named;
+        f.appFile = named;
+      }
+      d.review.push(`install: the app in the package has no ${packedExe} yet, its scripts unpack it on install; Team ID and vendor come from the package's signature (${s.authority}), and the install test checks the installed app's own`);
+    } else {
+      const sig = both("/usr/bin/codesign", ["-dv", "--verbose=2", f.app]);
+      team = /TeamIdentifier=([A-Z0-9]{10})/.exec(sig)?.[1] ?? null;
+      vendor = /Authority=Developer ID Application: (.+) \([A-Z0-9]{10}\)/.exec(sig)?.[1] ?? null;
+    }
     if (!team || !vendor) throw new Error("the app is not signed with a Developer ID");
     if (req.team && req.team !== team) throw new Error(`the request says Team ID ${req.team}, the app is signed by ${team}`);
 
@@ -428,7 +540,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
           await download(enclosure!, zipFile);
           const zipWork = join(work, "appcast");
           mkdirSync(zipWork);
-          const z = open(zipFile, zipWork).found;
+          const z = open(zipFile, zipWork, req.name).found;
           if (z.format !== "zip") throw new Error("the appcast's .zip is not a zip");
           install.format = "zip";
           delete install.pkg;
@@ -581,10 +693,28 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
   } catch (e) {
     d.error = (e as Error).message;
   } finally {
-    detach();
-    rmSync(work, { recursive: true, force: true });
+    // Cleaning up must never hide what happened: a dmg that macOS still holds, or files that appear while the folder
+    // is removed, make rmSync throw ENOTEMPTY, and that error used to replace the real one (#367, #368).
+    try {
+      detach();
+    } catch {
+      // detach is best effort; the runner is thrown away after the job.
+    }
+    cleanUp(work, d);
   }
   return d;
+}
+
+/**
+ * Removes the draft's work folder, a few times when the system still holds it. A folder that stays is noted in the
+ * draft's review, never as its error, so an earlier error is kept and a good draft stays good.
+ */
+export function cleanUp(work: string, d: { review: string[] }, rm: (path: string) => void = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })): void {
+  try {
+    rm(work);
+  } catch (e) {
+    d.review.push(`runner: the work folder could not be removed (${(e as Error).message}); this does not affect the draft`);
+  }
 }
 
 async function main(): Promise<void> {

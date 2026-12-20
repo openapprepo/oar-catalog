@@ -1,0 +1,33 @@
+id: lens
+name: Lens
+vendor: Kontena Oy
+bundle_id: com.electron.kontena-lens
+team_id: JJ22T2W355
+homepage: https://lenshq.io/
+description: "Desktop app for working with Kubernetes clusters: browse workloads, read logs, open shells and watch metrics across contexts in one window."
+category: development
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.electron.kontena-lens
+  self_updates: true
+  app: Lens.app
+  download: https://api.k8slens.dev/binaries/latest-arm64.dmg
+uninstall:
+  quit:
+    - com.electron.kontena-lens
+  remove:
+    - /Applications/Lens.app
+  remove_user_data:
+    - ~/Library/Application Support/Lens
+    - ~/Library/Caches/Lens
+    - ~/Library/Logs/Lens
+    - ~/Library/Preferences/com.electron.kontena-lens.plist
+    - ~/Library/Saved Application State/com.electron.kontena-lens.savedState
+aliases: []
+sources:
+  installomator: lens
+  homebrew: lens

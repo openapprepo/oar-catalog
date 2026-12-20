@@ -1,0 +1,37 @@
+id: herd
+name: Herd
+vendor: Beyond Code GmbH
+bundle_id: de.beyondco.herd
+team_id: 8Z259RPWAC
+homepage: https://herd.laravel.com/
+description: "Local PHP and Laravel development environment with PHP versions, nginx and DNS set up from one app."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://herd.laravel.com/api/versions?build=9999"
+  blocking:
+    - Herd.app
+  self_updates: true
+  app: Herd.app
+uninstall:
+  quit:
+    - Herd.app
+  remove:
+    - /Applications/Herd.app
+    - /Library/PrivilegedHelperTools/de.beyondco.herd.helper
+  launchd:
+    - de.beyondco.herd.helper
+  remove_user_data:
+    - ~/Library/Application Support/Herd
+    - ~/Library/Caches/de.beyondco.herd
+    - ~/Library/Caches/SentryCrash/Herd
+    - ~/Library/HTTPStorages/de.beyondco.herd
+    - ~/Library/HTTPStorages/de.beyondco.herd.binarycookies
+    - ~/Library/Preferences/de.beyondco.herd.plist
+    - ~/Library/Saved Application State/de.beyondco.herd.savedState
+    - ~/Library/WebKit/de.beyondco.herd
+aliases: []
+sources:
+  homebrew: herd

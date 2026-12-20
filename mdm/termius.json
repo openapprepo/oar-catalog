@@ -1,0 +1,41 @@
+{
+  "id": "termius",
+  "status": "analysed",
+  "analysed": {
+    "version": "10.4.1",
+    "at": "2026-12-18T23:18:10Z",
+    "source_sha256": "637c97623e3ccaf30e615b6fb6be597d8c367854d1cf6a9df746c290412a5c6c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.termius-dmg.mac",
+    "team_id": "6KN952WR85",
+    "designated_requirement": "identifier \"com.termius-dmg.mac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6KN952WR85\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.termius-dmg.mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

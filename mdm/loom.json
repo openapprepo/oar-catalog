@@ -1,0 +1,66 @@
+{
+  "id": "loom",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.85",
+    "at": "2026-12-18T23:49:32Z",
+    "source_sha256": "14323f64c82a4806d5dbe9834c12e9e6b44470ce86141039fe4417a549c7cc14",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.loom.desktop.native",
+    "team_id": "QGD2ZPXZZG",
+    "designated_requirement": "anchor apple generic and identifier \"com.loom.desktop.native\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QGD2ZPXZZG)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Loom: AXIsProcessTrusted",
+        "Contents/MacOS/Loom: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Loom: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Loom: CGEventTapCreate",
+        "Contents/Resources/loom-recorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Loom: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Loom: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Loom: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Loom: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.loom.desktop.native"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -2,10 +2,11 @@
   "id": "dropbox",
   "status": "analysed",
   "analysed": {
-    "version": "281.4.5455",
-    "at": "2026-12-08T03:46:12Z",
-    "source_sha256": "b7e6bbf26578f0cd16273252e6df54746a45b28c51df3dc5bca9094d5cb6f750",
-    "method": "install"
+    "version": "283.4.6250",
+    "at": "2026-12-20T12:25:51Z",
+    "source_sha256": "56c01b33f7f686cec5b3c496760801ce7e1ab8b6fbdc4d6bd39d3feda5582cff",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.getdropbox.dropbox",
@@ -35,9 +36,61 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/python-pyext/macffi_native.abi3.so: AXIsProcessTrusted",
+        "Contents/Resources/python-pyext/macffi_native.abi3.so: AXIsProcessTrustedWithOptions",
+        "Contents/XPCServices/DropboxActivityProvider.xpc/Contents/MacOS/DropboxActivityProvider: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/python-pyext/Quartz.CoreGraphics._callbacks.cpython-311-darwin.so: CGEventTapCreate",
+        "Contents/Resources/python-pyext/Quartz.CoreGraphics._callbacks.cpython-311-darwin.so: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.getdropbox.dropbox"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.getdropbox.dropbox.fileprovider",
+      "team_id": "G7HH3F8CAK",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/DropboxFileProvider.appex",
+      "designated_requirement": "identifier \"com.getdropbox.dropbox.fileprovider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G7HH3F8CAK"
+    },
+    {
+      "bundle_id": "com.getdropbox.dropbox.TransferExtension",
+      "team_id": "G7HH3F8CAK",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/DropboxTransferExtension.appex",
+      "designated_requirement": "identifier \"com.getdropbox.dropbox.TransferExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G7HH3F8CAK"
+    },
+    {
+      "bundle_id": "com.getdropbox.dropbox.garcon",
+      "team_id": "G7HH3F8CAK",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/garcon.appex",
+      "designated_requirement": "identifier \"com.getdropbox.dropbox.garcon\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G7HH3F8CAK"
+    }
+  ],
   "advice": []
 }

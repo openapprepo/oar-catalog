@@ -1,0 +1,122 @@
+{
+  "id": "surfshark",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.32.0",
+    "at": "2026-12-19T00:16:23Z",
+    "source_sha256": "a7c0a7f559c2e2e1fc15438e9b3c47274edebdf45e931f3223190e13ca0f93b0",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.surfshark.vpnclient.macos.direct",
+    "team_id": "YHUG37CKN8",
+    "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.surfshark.vpnclient.macos.direct.helper",
+      "identifier_type": "path",
+      "identifier": "com.surfshark.vpnclient.macos.direct.helper",
+      "team_id": "YHUG37CKN8",
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LaunchAgent.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "team_id": "YHUG37CKN8",
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.launchAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Surfshark: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.Antivirus",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "endpoint_security"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.Antivirus\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-DNSProxy",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.PacketTunnel-DNSProxy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-Dausos",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.PacketTunnel-Dausos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.PacketTunnel-WireGuard",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.PacketTunnel-WireGuard\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    },
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.TransparentProxy",
+      "team_id": "YHUG37CKN8",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.TransparentProxy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.launchAgent",
+      "program": "Contents/Library/LoginItems/LaunchAgent.app",
+      "team_id": "YHUG37CKN8"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.surfshark.vpnclient.macos.direct"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.surfshark.vpnclient.macos.direct.SurfsharkFinderExtension",
+      "team_id": "YHUG37CKN8",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/Surfshark Finder Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.surfshark.vpnclient.macos.direct.SurfsharkFinderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHUG37CKN8)"
+    }
+  ],
+  "advice": []
+}

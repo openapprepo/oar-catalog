@@ -2,10 +2,11 @@
   "id": "forel",
   "status": "analysed",
   "analysed": {
-    "version": "1.2.2",
-    "at": "2026-12-09T10:16:07Z",
-    "source_sha256": "005dbf9a4c08eee19f0d55cecf144d82e80f7a6e3bedd218a1be3aee7a13ef58",
-    "method": "install"
+    "version": "1.3.0",
+    "at": "2026-12-19T02:29:28Z",
+    "source_sha256": "d9c2f0f3aed819a89fce0769dd27c2978d7bd6ac5ef9998ead3936b772b114d1",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lab421.forel",
@@ -18,9 +19,22 @@
     "AppleEvents",
     "Photos"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ForelApp: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.lab421.forel"
+  ],
+  "app_extensions": [],
   "advice": []
 }

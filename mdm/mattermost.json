@@ -1,0 +1,49 @@
+{
+  "id": "mattermost",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.4.3",
+    "at": "2026-12-18T23:51:17Z",
+    "source_sha256": "1b105e576438a5c04bc12579ef02e9ca56942be9cd67d2c95377f98eae26f4d3",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "Mattermost.Desktop",
+    "team_id": "UQ8HT4Q2XM",
+    "designated_requirement": "identifier \"Mattermost.Desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UQ8HT4Q2XM",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "Mattermost.Desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

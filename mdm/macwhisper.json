@@ -1,0 +1,80 @@
+{
+  "id": "macwhisper",
+  "status": "analysed",
+  "analysed": {
+    "version": "16.4",
+    "at": "2026-12-19T01:58:02Z",
+    "source_sha256": "da0f7c54922b15c15dcf8a57e8eac3be2fa2d814a0669f2e6ed7c964eba5b3e8",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.goodsnooze.MacWhisper",
+    "team_id": "8Q7TMPA46J",
+    "designated_requirement": "anchor apple generic and identifier \"com.goodsnooze.MacWhisper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8Q7TMPA46J\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Calendar",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: AXIsProcessTrusted",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_Accessibility",
+        "Contents/MacOS/MacWhisper: AXIsProcessTrusted",
+        "Contents/MacOS/MacWhisper: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGPreflightListenEventAccess",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGRequestListenEventAccess",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGPreflightPostEventAccess",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_ScreenCapture",
+        "Contents/MacOS/MacWhisper: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/MacWhisper: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.goodsnooze.MacWhisper"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.goodsnooze.MacWhisper.ShareExtension",
+      "team_id": "8Q7TMPA46J",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/MacWhisper-ShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.goodsnooze.MacWhisper.ShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8Q7TMPA46J\")"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "sweet-home-3d",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.5",
+    "at": "2026-12-19T00:32:36Z",
+    "source_sha256": "1533f3106842b66da782639626d371797fd52ab8406f3a54017f8f44dd215e1a",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.eteks.sweethome3d.SweetHome3D",
+    "team_id": "5ZL37D89B3",
+    "designated_requirement": "identifier \"com.eteks.sweethome3d.SweetHome3D\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5ZL37D89B3\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

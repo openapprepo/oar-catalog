@@ -1,0 +1,53 @@
+{
+  "id": "popclip",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.11",
+    "at": "2026-12-19T00:27:56Z",
+    "source_sha256": "dd8e039dd1048a81048ecaa4eafeae1b4ae08b9546ae4912c93b078da9629eaf",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.pilotmoon.popclip",
+    "team_id": "6W6K75YWQ9",
+    "designated_requirement": "anchor apple generic and identifier \"com.pilotmoon.popclip\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6W6K75YWQ9\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/PopClip: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/PopClip: CGEventPost",
+        "Contents/MacOS/PopClip: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

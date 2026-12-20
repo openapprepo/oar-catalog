@@ -1,0 +1,62 @@
+{
+  "id": "kate",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.12",
+    "at": "2026-12-19T01:43:12Z",
+    "source_sha256": "bcd0434a9b54654b17443ebb578fe905447e78bfd89429cd85a0a8a1013a445f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.kde.Kate",
+    "team_id": "5433B4KXM8",
+    "designated_requirement": "identifier \"org.kde.Kate\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5433B4KXM8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.63.5.100.dylib: AVCaptureScreenInput",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCStream",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.kde.Kate"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

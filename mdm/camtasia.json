@@ -1,0 +1,77 @@
+{
+  "id": "camtasia",
+  "status": "analysed",
+  "analysed": {
+    "version": "2027.0.3",
+    "at": "2026-12-19T01:03:15Z",
+    "source_sha256": "edec6254ab6c703c191a839207a92a71a8b96a40f28b9b5c28e0ee2a9eee2234",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.techsmith.camtasia",
+    "team_id": "7TQL462TU8",
+    "designated_requirement": "identifier \"com.techsmith.camtasia\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Resources/CamtasiaConnector",
+      "identifier_type": "path",
+      "identifier": "CamtasiaConnector",
+      "team_id": "7TQL462TU8",
+      "designated_requirement": "identifier CamtasiaConnector and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\""
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TSCRegionSelection.framework/Versions/A/TSCRegionSelection: AXIsProcessTrusted",
+        "Contents/Frameworks/TSCSharing.framework/Versions/A/TSCSharing: AXIsProcessTrusted",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: AXIsProcessTrusted",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.techsmith.CamtasiaConnector.Camtasia",
+      "program": "Contents/Resources/CamtasiaConnector",
+      "team_id": "7TQL462TU8"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.techsmith.TechSmithAgent",
+      "program": "Contents/Resources/TechSmithAgent"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.techsmith.camtasia"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

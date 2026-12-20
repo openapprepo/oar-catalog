@@ -1,0 +1,114 @@
+{
+  "id": "devonthink",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.5",
+    "at": "2026-12-19T00:53:34Z",
+    "source_sha256": "b7c6990ce7cad9e69071a8c7e0c2f9d6c18348cc11b839049163d73adcc3add7",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.devon-technologies.think",
+    "team_id": "679S2QUWR8",
+    "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/DEVONthink MCP.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.devon-technologies.think.mcp-server",
+      "team_id": "679S2QUWR8",
+      "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think.mcp-server\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Reminders",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DEVONthink: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/DEVONappkit.framework/Versions/A/DEVONappkit: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.devon-technologies.think.mcp-server",
+      "bundle_id": "com.devon-technologies.think.mcp-server",
+      "program": "Contents/Library/LoginItems/DEVONthink MCP.app",
+      "team_id": "679S2QUWR8"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.devon-technologies.think"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.devon-technologies.think.clipper",
+      "team_id": "679S2QUWR8",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/Clip to DEVONthink.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think.clipper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")"
+    },
+    {
+      "bundle_id": "com.devon-technologies.think.quicklook.extension",
+      "team_id": "679S2QUWR8",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/DEVONthink Quick Look Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think.quicklook.extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")"
+    },
+    {
+      "bundle_id": "com.devon-technologies.think.share",
+      "team_id": "679S2QUWR8",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/DEVONthink Sharing.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think.share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")"
+    },
+    {
+      "bundle_id": "com.devon-technologies.think.widgets",
+      "team_id": "679S2QUWR8",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/DEVONthinkWidgetsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.devon-technologies.think.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"679S2QUWR8\")"
+    }
+  ],
+  "advice": []
+}

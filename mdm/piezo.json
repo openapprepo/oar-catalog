@@ -1,0 +1,52 @@
+{
+  "id": "piezo",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.10",
+    "at": "2026-12-19T01:56:17Z",
+    "source_sha256": "1a13a4ce72ee3eb06b3ead78197db613662c662ca7493e4d8f46f9b2e0706684",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.rogueamoeba.Piezo",
+    "team_id": "7266XEXAPM",
+    "designated_requirement": "anchor apple generic and identifier \"com.rogueamoeba.Piezo\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7266XEXAPM\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

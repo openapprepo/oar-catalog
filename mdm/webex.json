@@ -1,0 +1,70 @@
+{
+  "id": "webex",
+  "status": "analysed",
+  "analysed": {
+    "version": "46.12.0.36362",
+    "at": "2026-12-18T23:55:34Z",
+    "source_sha256": "b3f05160c3c382712a7217bf29d8370ec2fcdede1c63a14e513446ae151094cf",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "Cisco-Systems.Spark",
+    "team_id": "DE8Y96K9QP",
+    "designated_requirement": "identifier \"Cisco-Systems.Spark\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DE8Y96K9QP",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/libscf.dylib: AXIsProcessTrusted",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: AXIsProcessTrusted",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: AXIsProcessTrustedWithOptions",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/Cisco3rdPartyPlugin.dylib: IOHIDCheckAccess",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/Cisco3rdPartyPlugin.dylib: IOHIDRequestAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CGPreflightScreenCaptureAccess",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CGRequestScreenCaptureAccess",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

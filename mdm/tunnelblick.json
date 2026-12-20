@@ -1,0 +1,67 @@
+{
+  "id": "tunnelblick",
+  "status": "analysed",
+  "analysed": {
+    "version": "6610",
+    "at": "2026-12-18T23:11:43Z",
+    "source_sha256": "335e2aee54dbb7f5ae5f0082d57e320ceba7b281c682c666c09078635d90f680",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.tunnelblick.tunnelblick",
+    "team_id": "Z2SG5H3HC8",
+    "designated_requirement": "identifier \"net.tunnelblick.tunnelblick\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"Z2SG5H3HC8\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "net.tunnelblick.launcher",
+      "bundle_id": "net.tunnelblick.launcher",
+      "program": "Contents/Library/LoginItems/Tunnelblick Launcher.app",
+      "team_id": "Z2SG5H3HC8"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.leasewatch",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/leasewatch"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.leasewatch3",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/leasewatch3"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.process-network-changes",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/process-network-changes"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.tunnelblick.tunnelblickd",
+      "program": "/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources/tunnelblickd"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "net.tunnelblick.tunnelblick.LaunchAtLogin"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "net.tunnelblick.tunnelblick"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

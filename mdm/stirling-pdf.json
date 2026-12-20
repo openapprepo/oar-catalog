@@ -1,0 +1,46 @@
+{
+  "id": "stirling-pdf",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.6.2",
+    "at": "2026-12-19T02:06:37Z",
+    "source_sha256": "85934b9c98b0197eadc49f2780e4249b6223b23f4e1ad6c3fcea0668495a1e9c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "stirling.pdf.dev",
+    "team_id": "8RGUXHA368",
+    "designated_requirement": "identifier \"stirling.pdf.dev\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8RGUXHA368\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/runtime/jre/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/runtime/jre/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "stirling.pdf.dev"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

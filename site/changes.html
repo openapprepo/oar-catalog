@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Changes: OAR Catalog</title>
+<link rel="stylesheet" href="site.css">
+<script src="changes.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">OAR Catalog</a>
+  <nav>
+    <a href="./">Apps</a>
+    <a href="changes.html">Changes</a>
+    <a href="https://github.com/openapprepo/oar-catalog/blob/main/docs/reference.md">Docs</a>
+    <a href="https://github.com/openapprepo/oar-catalog">Repository</a>
+    <a href="https://github.com/openapprepo/oar-catalog/releases/latest">Signed files</a>
+  </nav>
+</header>
+<h1>Changes</h1>
+<p class="lead">The last 100 changes: apps added to the catalog, apps removed, and new versions. <a href="versions.json">versions.json</a></p>
+<p id="lastrun">Last successful version check: loading…</p>
+<main>
+  <p id="status">Loading…</p>
+  <ol id="changes"></ol>
+  <p class="note">New versions are listed for the apps in <code>versions.json</code>: the version the catalog's own check read from the app, at most 6 hours after the vendor published it. An app that was just added gets its version here once that check has read it. This list is for people and is not signed: software should use the signed <code>catalog.json</code>, <code>recipes.json</code> and <code>versions.json</code>.</p>
+</main>
+<noscript><p>This list needs JavaScript; the data is in <a href="changes.json">changes.json</a>.</p></noscript>
+</body>
+</html>

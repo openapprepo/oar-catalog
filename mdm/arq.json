@@ -2,10 +2,11 @@
   "id": "arq",
   "status": "analysed",
   "analysed": {
-    "version": "7.53",
-    "at": "2026-12-09T11:58:00Z",
-    "source_sha256": "6a463fe1d43f2b0020256274a326374c549508e00321d9295574c870d2737dc6",
-    "method": "install"
+    "version": "7.54",
+    "at": "2026-12-18T23:39:03Z",
+    "source_sha256": "991498b893f51e2f0af8da8307b66553fd013d5b49ff2223f1de27bba65e4ffc",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.haystacksoftware.Arq",
@@ -32,6 +33,15 @@
   "declared_privacy": [
     "Location"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Arq: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -50,6 +60,10 @@
       "team_id": "48ZCSDVL96"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.haystacksoftware.ArqMonitor"
+  ],
+  "app_extensions": [],
   "advice": []
 }

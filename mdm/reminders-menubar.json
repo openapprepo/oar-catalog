@@ -1,0 +1,54 @@
+{
+  "id": "reminders-menubar",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.0",
+    "at": "2026-12-19T00:35:11Z",
+    "source_sha256": "2187c4bac005359fcca53f599ce45bb6ef20b62196ada4cf5fdf62aee203c907",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "br.com.damascenorafael.reminders-menubar",
+    "team_id": "3398VKLH28",
+    "designated_requirement": "anchor apple generic and identifier \"br.com.damascenorafael.reminders-menubar\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3398VKLH28\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Reminders MenuBar Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "br.com.damascenorafael.reminders-menubar-launcher",
+      "team_id": "3398VKLH28",
+      "designated_requirement": "anchor apple generic and identifier \"br.com.damascenorafael.reminders-menubar-launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3398VKLH28\")"
+    }
+  ],
+  "declared_privacy": [
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Reminders MenuBar: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "br.com.damascenorafael.reminders-menubar-launcher",
+      "bundle_id": "br.com.damascenorafael.reminders-menubar-launcher",
+      "program": "Contents/Library/LoginItems/Reminders MenuBar Launcher.app",
+      "team_id": "3398VKLH28"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

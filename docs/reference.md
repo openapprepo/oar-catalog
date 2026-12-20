@@ -102,6 +102,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `description` | text, 20 to 200 | yes | What the app is | Show it |
 | `category` | one of the [categories](#categories) | yes | For grouping | Show it |
 | `version_key` | `CFBundleShortVersionString` or `CFBundleVersion` | no | Which Info.plist key holds the version that counts. Default `CFBundleShortVersionString` | Read the installed app's version under this key and compare that with what the source says |
+| `version_number` | `leading` | no | Only the number at the start of a version counts, for an app whose version always carries a word, a letter or a build tag (`1.27.1b`, `v2.1.0`, `7.86.0_f6d0464u`, `0.1.939-beta`). That number is numbers joined by `.` only, at most 12 of at most 12 digits, after at most one leading `v` or `V`; what follows must start with `-`, `_`, `+` or a letter, and the whole version is at most 60 characters of letters, digits, `.`, `-`, `_` and `+`. The recipe check, the source check and `versions.json` use that number. Set by a person, for an app whose app and source both say such a version; a change to it is marked for a person in the recipe check | Apply the same rule to the installed app's version (under `version_key`) and to the source's, and compare the numbers. A version the rule does not fit gives no version, so no update. A reader that does not know the field leaves the recipe out |
 | `min_macos` | `15`, `15.4` or `15.4.1` | no | The lowest macOS the app runs on. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it there is no known lower limit. No recipe sets it yet | Do not install or update the app on an older macOS, and say why |
 | `min_update_frequency` | whole number of days, 30 to 1825 | no | Within how many days the app is expected to have a new version. Default 180; longer for a stable, widely used app that releases rarely | Nothing by itself. When the term has passed without a new version, `status.json` marks the app `deprecated`: see [How the catalog keeps itself current](#how-the-catalog-keeps-itself-current) |
 | `info` | mapping, at most 2000 characters as JSON | no | Informative data, free contents | Never act on it; accept any contents |
@@ -119,8 +120,9 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
 | `format` | `dmg`, `pkg` or `zip` | yes | What the download is | A `pkg` is installed whole by macOS's installer; from a `dmg` or `zip` the app is copied out |
-| `app` | relative path ending in `.app` | `zip`: yes; `dmg`: this or `pkg`; `pkg`: never | The app to copy out of the image or archive | Without a folder (`Google Chrome.app`) install to `/Applications/<App>.app`; with exactly one folder (`KiCad/KiCad.app`) into that folder of `/Applications` |
-| `pkg` | relative path ending in `.pkg` | `dmg` only, instead of `app` | An installer package inside the disk image | Install that package whole |
+| `app` | relative path ending in `.app` | `zip`: this or `installer`; `dmg`: this, `pkg` or `installer`; `pkg`: never | The app to copy out of the image or archive | Without a folder (`Google Chrome.app`) install to `/Applications/<App>.app`; with exactly one folder (`KiCad/KiCad.app`) into that folder of `/Applications` |
+| `pkg` | relative path ending in `.pkg`, with at most one `*` per folder or name (four in all), each next to at least three other characters | `dmg` only, instead of `app` | An installer package inside the disk image. A `*` stands where the vendor puts the version (`AcroRdrDC_*_MUI/AcroRdrDC_*_MUI.pkg`) and matches 1 to 100 letters, digits, `.`, `_`, `+` or `-` inside one folder or name | Find the paths in the mounted image that fit, following no symbolic links. Install the package only when exactly one fits, else refuse. Without a `*` it is the one path as written |
+| `installer` | `app` (relative path ending in `.app`) and `kind` (`installbuilder`, `logitech-options`, `autodesk-fusion`, `expressvpn` or `adobe-creative-cloud`) | `dmg` or `zip` only, instead of `app` or `pkg` | The vendor's installer app, run as root without questions | Check that the installer has the recipe's Team ID and is notarised and holds the program of its kind; run that program with the kind's fixed arguments (README, "Installer apps"); then check the app that `uninstall.remove` names like any installed app. For `adobe-creative-cloud` that app is always `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app`, fixed by the kind; a recipe of that kind names exactly it. Leave the recipe out when the field or the kind is unknown |
 | `download` | https URL, or a link pattern | depends on `version_from`, see below | Where the file is | See below |
 | `version_from` | a mapping with a `type` | yes | How the latest version is found without downloading the app | See [`version_from`](#version_from) |
 | `blocking` | list of bundle IDs | no | Apps that must not be running during an install | Ask the user to quit these first |
@@ -146,11 +148,11 @@ Seven ways, and no other, each a mapping with a `type`. All but `extract` and `p
 | `sparkle` | `feed` (the appcast URL), optional `version`: `shortVersionString` (default) or `version` | The first item of the appcast: `sparkle:shortVersionString`, or with `version: version` the `sparkle:version` (usually the build number) | That item, or `install.download` when the recipe has one |
 | `json` | `url`, `version` (a path such as `releases[0].version`), optional `download` (a path) | The value at the `version` path of the JSON at `url` | The value at the `download` path, or `install.download` |
 | `electron` | `feed` (URL of the update file, ends in `.yml`), optional `asset` (file name with a `*`) | The update file's top-level `version` line | The file its `path` line names, or with `asset` the entry of its `files` list with that name; in the update file's own folder, and it must have the `sha512` the file names |
-| `redirect` | none | The file name `install.download` redirects to (one HEAD request): the first run of numbers joined by `.`, `_` or `-` | `install.download` |
+| `redirect` | none | The file name `install.download` redirects to (one HEAD request; when HEAD is refused with 403, 404, 405 or 501, one GET whose body is never read): the first run of numbers joined by `.`, `_` or `-` | `install.download` |
 | `extract` | none | `versions.json` | `install.download` |
-| `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
+| `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`; a space stands for any run of white space), optional `folder` (when `url` lists one folder per release: the folder's name with one `*` and a trailing `/`, such as `Blender*/`, optionally followed by up to three literal folders below it, each with a trailing `/`, such as `release-*/macos-arm64/`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
 
-A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. It is not JSONPath and has no wildcards. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
+A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. A field name starts with a letter or `_` and then holds letters, digits, `_` and `-` (`build-version`); other field names cannot be reached. It is not JSONPath and has no wildcards. Every version is numbers only, at most 12 of them of at most 12 digits each, joined by `.`, `_`, `-`, `+`, a space, `(` or `)`; compare them number by number, a missing one counting as 0. A recipe whose app or source says anything else (`0.1.936-beta`, `1.26b`) fails the recipe check and has no entry in `versions.json`. Unless the recipe sets `version_number: leading`: then only the number at the start counts (`1.26b` is `1.26`), see the field above. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
 
 ### `uninstall`
 
@@ -173,14 +175,14 @@ What this repository's own check last saw of every app: the version the app itse
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
 | `id` | recipe ID | yes | The recipe this entry is for | Use the entry only when the trusted `recipes.json` has this `id` |
-| `version` | text, at most 60 | yes | The version the app itself says, under the recipe's `version_key`. It may be written differently from the version in the vendor's feed | `page`: the version that is installed from `download`. Every other type: show it |
+| `version` | text, at most 60 | yes | The version the app itself says, under the recipe's `version_key`: always the app with the recipe's bundle ID, also for a recipe with an installer app (never the installer's own version). It may be written differently from the version in the vendor's feed | `page`: the version that is installed from `download`. Every other type: show it |
 | `download` | https URL | yes | The link of the file the check saw, always one the recipe's source can name: the recipe's fixed `install.download`; for `page` a link that fits its pattern; for `github` a release file of the recipe's own repository with its `asset` name; for `electron` a file in the update file's own folder. Only for `sparkle` without `install.download` and `json` with a `download` path is it any https link | `page`: refuse it unless it fits the pattern in the recipe's `install.download`, then download it. Every other type: never take the link to install from here; use the recipe's own source |
 | `size` | whole number, bytes | no | The server's `Content-Length` of that file | With `last_modified`: a HEAD request that shows the same two means the server still serves this file |
 | `last_modified` | time | no | The server's `Last-Modified` of that file | See `size` |
-| `etag` | text, a strong ETag | no | The server's `ETag` of that file | Recognises the file when `size` and `last_modified` are not both there |
+| `etag` | text, a strong ETag | no | The server's `ETag` of that file | Recognises the file when `size` and `last_modified` are not both there; with both, the same `size` and the same `etag` are also the same file when the date differs (a CDN whose nodes disagree on the date of one file) |
 | `app_signed_at` | time | no | When the vendor signed the app (Apple's timestamp in its signature) | Show it; the nearest thing to a release date |
 | `first_seen` | time | no | The `generated_at` of the build that first published this version | Show it |
-| `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since |
+| `last_seen` | time | no | The `generated_at` of the last build that confirmed the entry | Show it; older than the file's `generated_at` means nobody confirmed the entry since. A recipe with `check: daily` in its CI-only `ci-overrides/<id>.yaml` (such as Adobe's) is checked at most once a day, so up to a day old is normal there |
 
 - **Only a `page` entry decides what is installed.** Every other entry is something to show and report, never a reason to install: an install takes the link from the recipe's own source, checks the app, reads the version from the app itself and installs only when that is newer than what is there.
 - **A `page` entry names the file to install**, so its link must fit the recipe's pattern and the app in the download must be at least the entry's `version`, also for a new install. That stops a server from handing out an older build the developer once signed. A `page` recipe without an entry has no version and cannot be installed yet.
@@ -205,10 +207,10 @@ This is what the checks of this repository do, written down so that a reader can
 **How a version is read.** Never by installing the app. A recipe whose version cannot be read from a source or from the vendor's file without installing it is not added (see the [app policy](app-policy.md)).
 
 - For every type except `extract`, the source the recipe names is read every hour, as a Mac would read it.
-- For `extract`, every hour one HEAD request per download is compared with the published entry (ETag, `Last-Modified`, size). Only a file that changed is downloaded and opened, on Linux: of a `pkg` or `zip` only the parts that hold the version, of a `dmg` the whole file. About 5 GB is downloaded whole per run to read new versions (at least 1.5 GB per group of 8 apps, so more when many files changed at once), and at most 5 GB more to confirm that a file whose date moved still holds the same version; what does not fit waits for the next run. A file that cannot be read keeps the entry as it was, with its `last_seen`, and is tried again the next run. CI does not check the signature of what it reads: that is for the reader, on the download it installs.
+- For `extract`, every hour one HEAD request per download is compared with the published entry (ETag, `Last-Modified`, size). Only a file that changed is downloaded and opened, on Linux: of a `pkg` or `zip` only the parts that hold the version, of a `dmg` the whole file (for a recipe with `install.pkg`, the version in the package that fits it, a `*` included). About 5 GB is downloaded whole per run to read new versions (at least 2.5 GB per group of 8 apps, so more when many files changed at once; the largest download of a group is read first, so it always fits), and at most 5 GB more to confirm that a file whose date moved still holds the same version; what does not fit waits for the next run. A file that cannot be read keeps the entry as it was, with its `last_seen`, and is tried again the next run. CI does not check the signature of what it reads: that is for the reader, on the download it installs.
 - Whatever these steps produce is checked again (`checkVersions`) before it is signed: they open vendor files and have no key.
 
-**When a new version is tested on macOS.** Every hour at most 2 apps with a new version or file are installed on a macOS runner, one job each, the ones waiting longest first: about 48 a day. That reads the install itself and the MDM facts (`mdm.json`); when the facts changed, that becomes a pull request for that app. Checking the icon of every new version, and testing apps without a new version again in turn with what is left of the day, is *(coming)*.
+**When a new version is tested on macOS.** Every hour at most 2 apps with a new version or file are installed on a macOS runner, one job each, the ones waiting longest first: about 48 a day. That reads the install itself and the MDM facts (`mdm.json`); when the facts changed, they are committed on the default branch and published with the next daily catalog; the app's history shows what changed. Checking the icon of every new version, and testing apps without a new version again in turn with what is left of the day, is *(coming)*.
 
 **When an app is deprecated.** One of these:
 
@@ -259,6 +261,7 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `analysed.at` | time | When that was |
 | `analysed.source_sha256` | SHA-256 or null | The downloaded file that was read |
 | `analysed.method` | `static` or `install` | `static`: read from the download without installing. `install`: also installed on a throwaway Mac, so the launchd jobs the install added are included |
+| `analysed.detector` | number, optional | Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (`detected_privacy`). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's `install-location`. 4 and later also read app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (`MediaLibrary`), and which bundles post notifications. Facts read with an older detection are read again, also without a new version |
 | `code.identifier` | bundle ID | The app's bundle ID, always the recipe's |
 | `code.team_id` | Team ID | Always the recipe's |
 | `code.designated_requirement` | text | The designated requirement, as `codesign -d -r-` prints it |
@@ -269,7 +272,11 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `helpers[].identifier` | text | The helper's signing identifier |
 | `helpers[].team_id`, `helpers[].designated_requirement` | Team ID, text | The helper's own, as for `code` |
 | `declared_privacy[]` | list of [services](#privacy-services) | The permissions the app declares through usage descriptions in its Info.plist: what it may ask for |
+| `detected_privacy[]` | list of `{ service, level, evidence }`, optional | Permissions without a usage description, [read from the code](#privacy-read-from-the-code). Absent in facts read before this detection, which then say nothing about these permissions |
 | `system_extensions[]` | list of `{ bundle_id, team_id, types }` | System extensions the app brings; `types` holds one or more of `network`, `endpoint_security`, `driver`, `other` |
+| `system_extensions[].designated_requirement` | text, optional | Detector 4 and later, when it has an accepted shape: the extension's own requirement, which a content filter or VPN payload matches the provider by |
+| `system_extensions[].network_providers` | list of text, optional | Detector 4 and later: the providers from `NEProviderClasses`, without `com.apple.networkextension.`: `packet-tunnel`, `app-proxy`, `filter-data`, `filter-packet`, `dns-proxy` and so on |
+| `app_extensions[]` | list of `{ bundle_id, team_id, extension_point, path, designated_requirement? }`, optional | App extensions (`.appex` in `Contents/PlugIns` or `Contents/Extensions` of the app and its helper apps), with their `NSExtensionPointIdentifier` (or ExtensionKit's `EXExtensionPointIdentifier`): what NSExtension, File Provider and single sign-on payloads name. Absent in facts read before detector 4 |
 | `kernel_extensions[]` | list of `{ bundle_id, team_id }` | Kernel extensions the app brings |
 | `background_items[]` | list | Everything found that runs in the background |
 | `background_items[].kind` | `agent`, `daemon`, `login_item` or `unknown` | `unknown`: a launchd label only the recipe names, made by a package script or by the app at run time |
@@ -277,19 +284,86 @@ Every entry has `id` and `status`, and `status` decides the rest:
 | `background_items[].bundle_id` | bundle ID, optional | The item's bundle ID, when it has one |
 | `background_items[].program` | path, optional | The program the item runs, as its property list names it |
 | `background_items[].team_id` | Team ID, optional | Who signed that program, when it could be read |
-| `background_items[].found_in` | `app`, `package`, `install` or `recipe` | In the app bundle, in the installer package, on the Mac after the install test, or only in the recipe's `uninstall.launchd` |
+| `background_items[].found_in` | `app`, `package`, `template`, `install` or `recipe` | In the app bundle or a helper app inside it, in the installer package (at its component's `install-location`), as a launchd property list the app carries elsewhere and writes itself when it runs, on the Mac after the install test, or only in the recipe's `uninstall.launchd`. A `recipe` label was not found anywhere else: the app may make it later on, or it is left from an older version. The site lists those apart and does not count them as running in the background |
 | `notifications` | true or false | Whether the app can post notifications: a guess from its Info.plist and binaries that errs towards true |
-| `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app, such as Accessibility. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
+| `notification_senders[]` | list of bundle IDs, optional | Detector 4 and later: the bundles, the app and helper apps inside it, whose own executables, frameworks or dylibs can post notifications. A notifications profile is per bundle ID. `notifications` is true exactly when this list is not empty. Absent in facts read before detector 4 |
+| `advice[]` | list of `{ service, target, reason }` | Notes a person added about a permission that cannot be read from the app. The analysis never writes these. `service` is the name of the permission (letters only), `target` is the word `app` or the path of a helper, `reason` is one sentence |
 
 The file holds facts, never a profile: which of them go into a privacy, system extension, background item or notification profile, and how broad a rule is, stays the administrator's choice.
 
 ### Privacy services
 
-`declared_privacy` holds only these, each the service name of the privacy profile (`com.apple.TCC.configuration-profile-policy`):
+`declared_privacy` holds only these, each the service name of the privacy profile (`com.apple.TCC.configuration-profile-policy`) or, for `Bluetooth`, `LocalNetwork` and `Location`, of the app settings declaration of macOS 27 (`com.apple.configuration.app.settings`, `Privacy.PermissionDefaults`); in the privacy profile `Bluetooth` is `BluetoothAlways`:
 
-`AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
+`AddressBook`, `AppleEvents`, `Bluetooth`, `Calendar`, `Camera`, `LocalNetwork`, `Location`, `MediaLibrary`, `Microphone`, `Photos`, `Reminders`, `SpeechRecognition`, `SystemPolicyDesktopFolder`, `SystemPolicyDocumentsFolder`, `SystemPolicyDownloadsFolder`, `SystemPolicyNetworkVolumes`, `SystemPolicyRemovableVolumes`.
 
-Full Disk Access, Accessibility and Screen Recording have no usage description in an app, so they never show up in `declared_privacy`; a person can name them in `advice`.
+Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description in an app, so they never show up in `declared_privacy`: macOS asks for them when the app calls a guarded API. They are read from the code instead, in `detected_privacy`.
+
+### Privacy read from the code
+
+`detected_privacy` comes from every Mach-O file of the app (main executable, helpers, XPC services, login items, frameworks, Node and Python modules) and of everything its package installs, and from the JavaScript of an Electron app (`app.asar`). Nothing is run. Each item has one of these services: `Accessibility`, `ListenEvent` (Input Monitoring), `PostEvent`, `ScreenCapture` (Screen Recording), `SystemPolicyAllFiles` (Full Disk Access), `SystemPolicyAppBundles` (App Management), at the strongest of these levels found for it:
+
+| Level | Meaning | Examples |
+| --- | --- | --- |
+| `requested` | The app's own code checks or asks for the permission, or opens its pane in Privacy & Security. An app does that only when it means to use it | `CGRequestScreenCaptureAccess`, `CGPreflightScreenCaptureAccess`, `AXIsProcessTrusted`, `IOHIDRequestAccess`, `CGPreflightPostEventAccess`, `x-apple.systempreferences:…?Privacy_AllFiles`, Electron's `isTrustedAccessibilityClient` |
+| `used` | The app's own code calls an API that macOS only allows with the permission | ScreenCaptureKit (`SCShareableContent`, `SCStream`, `SCScreenshotManager`), `CGDisplayStreamCreate`, `CGWindowListCreateImage`, `AXUIElementSetAttributeValue`, `CGEventPost`, reading `com.apple.TCC/TCC.db`, Electron's `desktopCapturer` |
+| `possible` | An API that needs the permission only for some uses, or a hit only inside a bundled runtime the app may not use that part of: a web engine (Electron, Chromium, CEF, Firefox, where a web page can ask to share the screen), Qt, a Java runtime, WebRTC | `CGEventTapCreate` (Input Monitoring only when it listens to keys), `addGlobalMonitorForEventsMatchingMask`, `SCStream` in `Electron Framework` |
+
+`evidence` lists up to five places that showed that level, as `<path>: <name>`, so an administrator can check them. A name only counts as a whole word, and a name in a file is not proof the code runs: these are what the app may need at most, like `declared_privacy`. A person can still add what the code does not show in `advice`.
+
+## What a profile can manage: `mdm-capabilities/capabilities.json`
+
+The facts in `mdm.json` say what an app may need. Whether a configuration profile can grant it, and how, depends on the macOS version: Apple adds payload keys, deprecates them (in macOS 27 the privacy profile's `Camera`, `Microphone`, `Accessibility`, `BluetoothAlways` and `SpeechRecognition`, in favour of the `com.apple.configuration.app.settings` declaration) and limits some to a few values. `mdm-capabilities/capabilities.json` holds that half, read from Apple's own schemas ([apple/device-management](https://github.com/apple/device-management), branch `release`) for the keys `mdm-capabilities/mapping.yaml` names. A profile for an app follows from the two together. The file is in this repository and not published yet; it is not signed.
+
+`.github/workflows/mdm-capabilities.yml` reads Apple's schemas every day and opens a pull request (branch `mdm-capabilities/apple`) when the file changes. The pull request lists the capabilities that changed, and the keys Apple added, deprecated or removed in a payload the mapping follows, so a person decides whether the mapping needs a line for them.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | `oar.mdm-capabilities.v1` |
+| `apple.version`, `apple.commit` | The release Apple's schemas were at (from the first heading of their `CHANGES.md`) and its commit |
+| `capabilities[].id` | Stable name, for example `pppc.ScreenCapture` or `app-settings.privacy.Camera` |
+| `capabilities[].kind`, `.type`, `.key` | `profile` with its `PayloadType`, or `declaration` with its `Type`, and the key as a dotted path below the payload (`ANY` for a dictionary keyed by app) |
+| `capabilities[].macos` | `introduced`, and when present `deprecated` and `removed`: the key's own, else its payload's |
+| `capabilities[].requires` | `supervised`, `user_approved_mdm` (profiles), and `channels`: `device`/`user` for a profile, `system`/`user` scope for a declaration |
+| `capabilities[].values` | The values a profile can give. For the privacy profile these come from the mapping where Apple only says it in prose: `Camera` and `Microphone` only `Deny`, `ScreenCapture` and `ListenEvent` only `Deny` or `AllowStandardUserToSetSystemService`, the others `Allow` or `Deny` |
+| `capabilities[].fact` | The field of `mdm/<id>.json` that says whether an app needs it, as `<field>` or `<field>:<value>`; `null` when the facts hold nothing for it yet |
+| `capabilities[].gap` | What an administrator still has to know that the facts do not hold |
+| `payloads.<type>` | Per followed payload its schema file, its macOS support, every key that exists on macOS and those deprecated there, to compare with the next release |
+
+## A profile per app: `tools/profile.ts`
+
+`node tools/profile.ts <id> --version <n> --date <YYYY-MM-DD> --out <dir>` makes the configuration profile of one app from its facts (`mdm/<id>.json`) and `mdm-capabilities/capabilities.json`, for the release Apple's schemas are at: only the newest macOS is supported. The publish workflow publishes them with `tools/profiles.ts`, below.
+
+- **What goes in.** Every capability whose fact the app has and that exists on that release, deprecated ones included (they still work, also on a Mac that is not supervised). Privacy: what the app declares, or what its code requests or uses, with the most a profile can give (`Allow`, or `AllowStandardUserToSetSystemService` for Screen Recording and Input Monitoring). A service the code only possibly uses is left out, and so are services a profile can only deny (`Camera`, `Microphone`) and `AppleEvents`, which needs the receiving app. System and kernel extensions by Team ID and bundle ID. Managed login items: a `TeamIdentifier` rule per Team ID that signed a background item, a `Label` rule for an item whose signer is unknown; labels only the recipe names are left out. Notifications, as banners, for each bundle in `notification_senders`.
+- **The app settings declaration.** The macOS 27 privacy defaults (`Camera`, `Microphone`, `Location`, `LocalNetwork`, `Bluetooth`, `Dictation`, `Accessibility`) are a declaration, not part of a `.mobileconfig`: it is written next to it as `<name>.app-settings.json`, for an MDM that sends declarations to supervised Macs.
+- **Names.** File `<App-Name>_Permissions_v<n>.mobileconfig`; `PayloadDisplayName` `<App Name> – Permissions v<n> (schema <Apple's version>, <date>)`; `PayloadIdentifier` `com.openapprepo.profile.<id>`, the same for every version so a new one replaces the old on the Mac, with `.privacy`, `.system-extensions`, `.kernel-extensions`, `.login-items` and `.notifications` per payload. Every `PayloadUUID` is derived from the identifier and the version, so the same input gives the same file byte for byte.
+- **`hash`.** SHA-256 of what the profile grants, without version, date or UUIDs: it changes exactly when the profile does, whether through the app's facts or through Apple's schemas.
+
+### Publishing them: `tools/profiles.ts`
+
+Every hourly run of the publish workflow moves the profiles on from the branch `profiles` (never merged into main) and serves them on Pages:
+
+| URL | Schema id | What it is |
+| --- | --- | --- |
+| `https://cdn.openapprepo.com/profiles/index.json` | `oar.profiles-index.v1` | Every app with a profile: `id`, `name`, `current` version, its `date` and `file`, and the Apple schema version |
+| `https://cdn.openapprepo.com/profiles/<id>/index.json` | `oar.profiles.v1` | The app's last 10 versions, newest first |
+| `https://cdn.openapprepo.com/profiles/<id>/<file>` | | A version's `.mobileconfig` and `.app-settings.json`, never changed once published |
+
+- **A new version** comes only when the `hash` changed. A run with the same facts and the same grants, also for a new app version or a new release of Apple's schemas that changes nothing for this app, keeps the current one.
+- **Per version:** `version`, `date`, `file`, `declaration` (either `null` when there is nothing for it), `schema` (Apple's version), `app_version` (the version the facts were read from), `causes`, `added` and `removed` (grants, as `<capability> <value>`), `grants`, `hash`, and `facts_sha256` and `schema_commit` to tell the cause next time.
+- **`causes`:** `app` when the app's facts changed, `schema` when Apple's schemas did, both, or `generator` when only how profiles are made changed.
+- **Kept:** the last 10 versions per app, whatever macOS release they were made for, since only the newest is supported. An app whose facts are pending or failed keeps what it has, and so does an app that left the catalog. An app with nothing to grant has no profile.
+- **Not signed.** An MDM signs a profile when it sends it; an administrator reviews a profile before uploading it.
+
+## Exceptions: files only CI reads
+
+Folders next to `recipes/` that only this repository's CI reads. They are never published and a reader never needs them: what they decide shows up in the published files as ordinary data. Why they exist and how to add a new kind: [README](../README.md#exceptions-files-only-this-repositorys-ci-reads).
+
+| Folder | Keys | Effect on the published files | Checked by |
+| --- | --- | --- | --- |
+| `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated` | `tools/deprecated.ts` |
+| `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked | `tools/accepted.ts` |
+| `ci-overrides/<id>.yaml` | `id`, `reason`, and at least one of `download_template` (an https link with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) and `check` (`daily`) | `download_template`: the `download` of the recipe's entry in `versions.json` is built from the version. `check: daily`: the entry is confirmed at most once a day | `tools/ci-overrides.ts` |
 
 ## The other files
 

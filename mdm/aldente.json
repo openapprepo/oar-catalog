@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.40.3",
-    "at": "2026-12-08T03:14:47Z",
+    "at": "2026-12-17T22:50:52Z",
     "source_sha256": "47ef3b30415a049173ca564ec4d34bcedf22806934e613d1f9bf0723c88d7cdb",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.apphousekitchen.aldente-pro",
@@ -30,21 +31,30 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/AlDente: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.apphousekitchen.aldente-pro-LaunchAtLoginHelper",
       "bundle_id": "com.apphousekitchen.aldente-pro-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "3WVC84GB99",
-      "found_in": "app"
+      "team_id": "3WVC84GB99"
     },
     {
       "kind": "unknown",
-      "label": "com.apphousekitchen.aldente-pro.helper",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.apphousekitchen.aldente-pro.helper"
     }
   ],
   "notifications": false,

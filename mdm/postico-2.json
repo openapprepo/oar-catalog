@@ -1,0 +1,37 @@
+{
+  "id": "postico-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3.6",
+    "at": "2026-12-19T00:18:08Z",
+    "source_sha256": "8843d9cf44201004adc3f5bc05d85ae60741bc5978afe53520922205e4066995",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "at.eggerapps.Postico",
+    "team_id": "ZF84SJ5A3G",
+    "designated_requirement": "anchor apple generic and identifier \"at.eggerapps.Postico\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZF84SJ5A3G)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Postico: CGWindowListCreateImageFromArray"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "at.eggerapps.Postico"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

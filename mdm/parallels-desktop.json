@@ -1,0 +1,74 @@
+{
+  "id": "parallels-desktop",
+  "status": "analysed",
+  "analysed": {
+    "version": "27.1.0",
+    "at": "2026-12-18T02:26:08Z",
+    "source_sha256": "dec875f18bad3ea6e92e02cd5c87b9a6bf60306c76cfa46759eeffdd126aed57",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.parallels.desktop.console",
+    "team_id": "4C6364ACXT",
+    "designated_requirement": "identifier \"com.parallels.desktop.console\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4C6364ACXT\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libPrlGui.3.dylib: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/prl_client_app: AXIsProcessTrusted",
+        "Contents/MacOS/prl_client_app: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtPlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/MacOS/prl_client_app: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtPlugIns/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/Frameworks/libPrlGui.3.dylib: CGEventPost",
+        "Contents/MacOS/prl_client_app: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/ParallelsVirtualizationSDK.framework/Versions/11/ParallelsVirtualizationSDK: CGDisplayCreateImage",
+        "Contents/Frameworks/ProxyAppCore.framework/Versions/1/ProxyAppCore: CGWindowListCreateImage",
+        "Contents/Frameworks/ProxyAppCore.framework/Versions/1/ProxyAppCore: CGWindowListCreateImageFromArray",
+        "Contents/Frameworks/QtPlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/libPrlGui.3.dylib: CGDisplayCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "advice": []
+}

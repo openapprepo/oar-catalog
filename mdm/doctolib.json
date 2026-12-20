@@ -1,0 +1,77 @@
+{
+  "id": "doctolib",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.134.0",
+    "at": "2026-12-19T01:50:57Z",
+    "source_sha256": "f464cbdeee18ab3d1159f8b55148d36fb9cf3ba1dfe29c76ecb7134f4b12a8d1",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.doctolib.pro.desktop",
+    "team_id": "84K7XVJ72Q",
+    "designated_requirement": "identifier \"com.doctolib.pro.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"84K7XVJ72Q\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-x64/napi.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-x64/napi.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: Privacy_ListenEvent",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-x64/napi.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-x64/napi.node: IOHIDRequestAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-arm64/napi.node: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/darwin-x64/napi.node: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/@doctolib/native-utils/prebuilds/napi.node: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.doctolib.pro.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

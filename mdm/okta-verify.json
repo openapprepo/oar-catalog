@@ -1,0 +1,91 @@
+{
+  "id": "okta-verify",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.76.1",
+    "at": "2026-12-19T02:21:47Z",
+    "source_sha256": "8e8d3be25bb9134c667bfe671332faf98fb68a446091c98d3506c9e3894346d7",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.okta.mobile",
+    "team_id": "B7F62B65BN",
+    "designated_requirement": "anchor apple generic and identifier \"com.okta.mobile\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7F62B65BN)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/XPCServices/OktaAuthenticationService.xpc/Contents/MacOS/OktaAuthenticationService",
+      "identifier_type": "path",
+      "identifier": "com.okta.authentication.service",
+      "team_id": "B7F62B65BN",
+      "designated_requirement": "anchor apple generic and identifier \"com.okta.authentication.service\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7F62B65BN)"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/OktaDADMFAAgent.app/Contents/MacOS/OktaDADMFAAgent: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Helpers/OktaDADMFAAgent.app/Contents/MacOS/OktaDADMFAAgent: CGEventTapCreate",
+        "Contents/XPCServices/OktaAuthenticationService.xpc/Contents/Helpers/osquery.app/Contents/MacOS/osqueryd: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/OktaDADMFAAgent.app/Contents/MacOS/OktaDADMFAAgent: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.okta.authentication.service",
+      "program": "/Applications/Okta Verify.app/Contents/XPCServices/OktaAuthenticationService.xpc/Contents/MacOS/OktaAuthenticationService",
+      "team_id": "B7F62B65BN"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.okta.autoupdate.daemon",
+      "program": "/Applications/Okta Verify.app/Contents/Helpers/AutoUpdateDaemon",
+      "team_id": "B7F62B65BN"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.okta.deviceaccess.servicedaemon",
+      "program": "/Applications/Okta Verify.app/Contents/Helpers/OktaDAServiceDaemon"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.okta.mobile"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.okta.mobile.auth-service-extension",
+      "team_id": "B7F62B65BN",
+      "extension_point": "com.apple.AppSSO.idp-extension",
+      "path": "Contents/PlugIns/AuthServiceExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.okta.mobile.auth-service-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7F62B65BN)"
+    }
+  ],
+  "advice": []
+}

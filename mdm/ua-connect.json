@@ -1,0 +1,81 @@
+{
+  "id": "ua-connect",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.11.2",
+    "at": "2026-12-19T01:07:36Z",
+    "source_sha256": "2e0b1721efbaac421c308610abd5bdf9056ccadf788e7912a85afc35094dd7a0",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.uaudio.ua-connect",
+    "team_id": "4KAC9AX6CG",
+    "designated_requirement": "identifier \"com.uaudio.ua-connect\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4KAC9AX6CG\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Helpers/UA Cloud Helper.app/Contents/Library/LaunchServices/com.uaudio.bsd.helper",
+      "identifier_type": "path",
+      "identifier": "com.uaudio.bsd.helper",
+      "team_id": "4KAC9AX6CG",
+      "designated_requirement": "identifier \"com.uaudio.bsd.helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4KAC9AX6CG\""
+    },
+    {
+      "path": "Contents/Library/LoginItems/UA Connect Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.uaudio.uac.launch-helper",
+      "team_id": "4KAC9AX6CG",
+      "designated_requirement": "identifier \"com.uaudio.uac.launch-helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4KAC9AX6CG\""
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: CGRequestScreenCaptureAccess",
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.uaudio.uac.launch-helper",
+      "bundle_id": "com.uaudio.uac.launch-helper",
+      "program": "Contents/Library/LoginItems/UA Connect Launcher.app",
+      "team_id": "4KAC9AX6CG"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.uaudio.bsd.helper",
+      "program": "/Library/PrivilegedHelperTools/com.uaudio.bsd.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.uaudio.ua-connect",
+    "com.uaudio.ua-cloud-helper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

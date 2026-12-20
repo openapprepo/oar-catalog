@@ -1,0 +1,100 @@
+{
+  "id": "nordvpn",
+  "status": "analysed",
+  "analysed": {
+    "version": "10.17.1",
+    "at": "2026-12-19T01:58:27Z",
+    "source_sha256": "7d865d64ba1dea8e78f1f4eb385447fde178d2ccdf83c6be03f6e455df7afe27",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.nordvpn.macos",
+    "team_id": "W5W395V82Y",
+    "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.nordvpn.macos.helper",
+      "identifier_type": "path",
+      "identifier": "com.nordvpn.macos.helper",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.nordvpn.macos.updater",
+      "identifier_type": "path",
+      "identifier": "com.nordvpn.macos.updater",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.updater\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/NordVPNLauncher Sideload.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.nordvpn.macos.NordVPNLauncher",
+      "team_id": "W5W395V82Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.NordVPNLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/CommonModule.framework/Versions/A/CommonModule: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Library/SystemExtensions/com.nordvpn.macos.Shield.systemextension/Contents/Frameworks/CommonModule.framework/Versions/A/CommonModule: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/NordVPN: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/NordVPN: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.nordvpn.macos.Shield",
+      "team_id": "W5W395V82Y",
+      "types": [
+        "endpoint_security",
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.nordvpn.macos.Shield\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5W395V82Y)",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.nordvpn.macos.NordVPNLauncher",
+      "bundle_id": "com.nordvpn.macos.NordVPNLauncher",
+      "program": "Contents/Library/LoginItems/NordVPNLauncher Sideload.app",
+      "team_id": "W5W395V82Y"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.nordvpn.macos.helper"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.nordvpn.NordVPN.Helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.nordvpn.macos"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

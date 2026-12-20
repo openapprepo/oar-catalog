@@ -1,0 +1,41 @@
+{
+  "id": "anytype",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.58.0",
+    "at": "2026-12-19T00:40:49Z",
+    "source_sha256": "11f3fd841eff37b850262eb03407ee6c4f07abb88588e2547cb1852dafd668b0",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.anytype.anytype",
+    "team_id": "J3NXTX3T5S",
+    "designated_requirement": "identifier \"com.anytype.anytype\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J3NXTX3T5S",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.anytype.anytype"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

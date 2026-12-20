@@ -3,8 +3,8 @@
 // name a link that fits the pattern of its recipe. No network: pages and HEAD are stand-ins.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, linkPattern, RecipeError, versionMark, type Recipe } from "./recipe.ts";
-import { assemble, checkEntry, currentLink, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
+import { checkRecipe, compareVersions, fillPattern, findLink, findVersion, fitsPattern, folderMark, linkPattern, newestLink, RecipeError, versionMark, type Recipe } from "./recipe.ts";
+import { assemble, checkEntry, currentLink, DAILY, extract, page, plan, VersionsError, type Head, type VersionEntry } from "./versions.ts";
 
 const PATTERN = "https://cdn.example.com/releases/*/App-*.dmg";
 const PAGE = "https://example.com/download";
@@ -254,6 +254,13 @@ test("a page that names only the version: the highest one at the mark, filled in
   assert.equal(findVersion("App-3.0-beta2.dmg", "App-*"), null);
   assert.equal(findVersion(`<a href="131.0.5856.59/">x</a><a href="99.0.1.2/">y</a><a href="../">up</a>`, `href="*/"`), "131.0.5856.59");
   assert.equal(findVersion("Version 4.2.1 (build 7)", "Version * ("), "4.2.1");
+  // A space in the mark stands for any run of white space, line breaks included (Ableton's release notes, PR 756).
+  const ableton = `<div class="release-notes" id="live-12417"><div class="body-text"><h2 class="">\n      12.4.17\n      Release Notes</h2>\n<h2 class="">\n  12.4.9\n  Release Notes</h2>`;
+  assert.equal(findVersion(ableton, `<h2 class=""> * Release Notes`), "12.4.17");
+  assert.equal(findVersion("Version\t\t4.2.1  (build 7)", "Version * ("), "4.2.1");
+  // White space is never made up where the mark has none, and letters still have to match.
+  assert.equal(findVersion("Version4.2.1", "Version *"), null);
+  assert.equal(findVersion(ableton, `<h2 class=""> * Release Note `), null);
   assert.equal(findVersion("Version four", "Version *"), null);
   assert.equal(findVersion(listing, "v(.*)"), null, "a mark is text, not an expression");
   assert.equal(findVersion(listing, "*"), null);
@@ -276,4 +283,81 @@ test("a page that names only the version: the highest one at the mark, filled in
   await assert.rejects(currentLink(marked, { fetch: respond("<p>Coming soon</p>") }), /no version on .* at LightBurn-v\*/);
   r.install.version_from.version = "v(.*)*x*";
   assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.version/);
+});
+
+test("a page with a folder step reads the listing, then the newest release folder, and takes the newest build there", async () => {
+  for (const ok of ["Blender*/", "*/", "release-*/", "v*.x/", "release-*/macos-arm64/", "*/a/b/c/"]) assert.ok(folderMark(ok), ok);
+  const bad = ["Blender*", "*/x", "*/x*/", "*/../", "*/./", "*//", "*/a/b/c/d/", "x/*/", "../*/", "a*b*/", "/*/", "Blen der*/", "x".repeat(100) + "*/", 7, null];
+  for (const b of bad) assert.ok(!folderMark(b), String(b));
+
+  const LISTING = "https://download.example.org/release/";
+  const r = good();
+  r.install.download = "https://download.example.org/release/Blender*/blender-*-macos-arm64.dmg";
+  r.install.version_from = { type: "page", url: LISTING, folder: "Blender*/" };
+  const foldered = checkRecipe("x-app.yaml", r);
+  const listing = `<a href="Blender4.5/">Blender4.5/</a><a href="Blender5.10/">Blender5.10/</a><a href="Blender5.9/">Blender5.9/</a><a href="../">up</a>`;
+  const builds = `<a href="blender-5.10.0-macos-arm64.dmg">x</a><a href="blender-5.10.2-macos-arm64.dmg">x</a><a href="blender-5.10.1-macos-arm64.dmg">x</a><a href="blender-5.10.2-macos-x64.dmg">x</a>`;
+  const seen: string[] = [];
+  const routes: Record<string, string> = { [LISTING]: listing, [`${LISTING}Blender5.10/`]: builds };
+  const fetchFn = (async (url: string | URL | Request) => {
+    seen.push(String(url));
+    return routes[String(url)] === undefined ? new Response("no", { status: 404 }) : new Response(routes[String(url)]);
+  }) as typeof fetch;
+  // 5.10 is above 5.9, and in the folder the highest build wins, not the first one listed.
+  assert.equal(await currentLink(foldered, { fetch: fetchFn }), "https://download.example.org/release/Blender5.10/blender-5.10.2-macos-arm64.dmg");
+  assert.deepEqual(seen, [LISTING, `${LISTING}Blender5.10/`]);
+  await assert.rejects(currentLink(foldered, { fetch: (async () => new Response("<p>empty</p>")) as unknown as typeof fetch }), /no folder on .* at Blender\*\//);
+  routes[`${LISTING}Blender5.10/`] = "<p>nothing yet</p>";
+  await assert.rejects(currentLink(foldered, { fetch: fetchFn }), /no link on .*Blender5\.10\/ fits/);
+
+  // With a version mark the folder's page names only the version, as on a page without a folder step.
+  r.install.download = "https://download.example.org/release/v*/App-*.dmg";
+  r.install.version_from = { type: "page", url: LISTING, folder: "*/", version: "App-*.dmg" };
+  const marked = checkRecipe("x-app.yaml", r);
+  routes[LISTING] = `<a href="1.9/">1.9/</a><a href="2.0/">2.0/</a>`;
+  routes[`${LISTING}2.0/`] = "Download App-2.0.dmg";
+  assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
+  // A bare "*" counts only as a relative link: a number in another link's path is no release (KDE's listings link
+  // https://www.linkedin.com/company/29561/ in their footer).
+  routes[LISTING] = `<a href="1.9/">1.9/</a><a href="2.0/">2.0/</a><a href="https://www.linkedin.com/company/29561/">in</a><a href='/release/7.0/'>x</a>`;
+  assert.equal(await currentLink(marked, { fetch: fetchFn }), "https://download.example.org/release/v2.0/App-2.0.dmg");
+
+  r.install.version_from = { type: "page", url: LISTING, folder: "../*/" };
+  assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
+
+  // A release folder that keeps its builds one level down (KDE's CI builds: release-26.12/macos-arm64/): the listing
+  // names only the release folder, and the builds are read from the literal folder below it.
+  const KDE = "https://cdn.example.org/ci-builds/kate/";
+  r.install.download = "https://cdn.example.org/ci-builds/kate/release-*/macos-arm64/kate-release_*-*-macos-clang-arm64.dmg";
+  r.install.version_from = { type: "page", url: KDE, folder: "release-*/macos-arm64/" };
+  const nested = checkRecipe("x-app.yaml", r);
+  routes[KDE] = `<a href="master/">master/</a><a href="release-26.08/">release-26.08/</a><a href="release-26.12/">release-26.12/</a><a href="release-25.12/">x</a>`;
+  routes[`${KDE}release-26.12/macos-arm64/`] = `<a href="kate-release_26.12-13100-macos-clang-arm64.dmg">a</a><a href="kate-release_26.12-13186-macos-clang-arm64.dmg">b</a>`;
+  seen.length = 0;
+  assert.equal(await currentLink(nested, { fetch: fetchFn }), "https://cdn.example.org/ci-builds/kate/release-26.12/macos-arm64/kate-release_26.12-13186-macos-clang-arm64.dmg");
+  assert.deepEqual(seen, [KDE, `${KDE}release-26.12/macos-arm64/`]);
+  r.install.version_from = { type: "page", url: KDE, folder: "release-*/../" };
+  assert.throws(() => checkRecipe("x-app.yaml", r), /version_from\.folder/);
+
+  assert.equal(newestLink("https://x.example/", `<a href="https://x.example/a/App-1.dmg">`, "https://x.example/b/App-*.dmg"), null);
+});
+
+test("a recipe with check: daily is asked at most once a day", async () => {
+  const t = Date.parse("2026-12-18T12:00:00Z");
+  const at = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  let asked = 0;
+  const link = async () => (asked++, LINK);
+  const head = async () => headOf(entry());
+  const run = (lastSeen: string, rule: boolean, now = t) => plan([recipe], { versions: [entry({ last_seen: lastSeen })] }, head, () => {}, link, undefined, 0, () => now, { checksDaily: () => rule });
+  // Confirmed an hour ago: the vendor is not asked, and the entry stays as it is, with its last_seen.
+  const hourAgo = at(t - 3600_000);
+  assert.deepEqual(await run(hourAgo, true), { keep: [], todo: [], seen: [{ id: "x-app", version: "4.2.1" }], stale: [entry({ last_seen: hourAgo })] });
+  assert.equal(asked, 0);
+  // A day later it is asked again, and kept when the file is the same.
+  assert.deepEqual((await run(at(t - DAILY), true)).keep, [entry({ last_seen: at(t - DAILY) })]);
+  assert.equal(asked, 1);
+  // Without check: daily a recipe is asked every run; a last_seen after now (a clock that is off) does not hold it back.
+  await run(hourAgo, false);
+  await run(at(t + 3600_000), true);
+  assert.equal(asked, 3);
 });

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.10.5.9143",
-    "at": "2026-12-09T12:08:55Z",
+    "at": "2026-12-18T12:21:08Z",
     "source_sha256": "74a10914855594a2b772858a8a55c0f761339ce7e8070c2a5772133b84282c6c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.telepo.softphone",
@@ -19,9 +20,22 @@
     "Bluetooth",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Softphone: CGDisplayCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.telepo.softphone"
+  ],
+  "app_extensions": [],
   "advice": []
 }

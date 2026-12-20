@@ -2,10 +2,11 @@
   "id": "recordist",
   "status": "analysed",
   "analysed": {
-    "version": "1.1.6",
-    "at": "2026-12-09T12:58:03Z",
-    "source_sha256": "5a21e145bbdb602e34f0258a544a84c6e5157f7711fad53910b753ad057d4575",
-    "method": "install"
+    "version": "1.1.9",
+    "at": "2026-12-18T20:40:26Z",
+    "source_sha256": "802d99fbf6fe941082fc668d4796391a39b4b8ad0641d5b49493839570d9b80d",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.recordist.desktop",
@@ -18,9 +19,37 @@
     "Calendar",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/recordist: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/recordist: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/recordist: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/recordist: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "app.recordist.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

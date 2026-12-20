@@ -1,0 +1,206 @@
+{
+  "id": "citrix-workspace",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.11.0",
+    "at": "2026-12-19T00:06:11Z",
+    "source_sha256": "6c3183955b8b8d2030fce4c61f3051239c026cfd68b170f7320552bd72397076",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.citrix.receiver.nomas",
+    "team_id": "S272Y5R93J",
+    "designated_requirement": "anchor apple generic and identifier \"com.citrix.receiver.nomas\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Library/LoginItems/HDXCastHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.citrix.HDXCastHelper",
+      "team_id": "S272Y5R93J",
+      "designated_requirement": "identifier \"com.citrix.HDXCastHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J"
+    },
+    {
+      "path": "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Uninstall Citrix Workspace.app/Contents/Library/LaunchServices/com.citrix.ReceiverUninstallHelper",
+      "identifier_type": "path",
+      "identifier": "com.citrix.UninstallReceiver.mac",
+      "team_id": "S272Y5R93J",
+      "designated_requirement": "anchor apple generic and identifier \"com.citrix.UninstallReceiver.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Frameworks/CWAMacPreferences.framework/Versions/A/CWAMacPreferences: AXIsProcessTrusted",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Frameworks/ICAServices.framework/Versions/A/ICAServices: Privacy_Accessibility",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/Frameworks/CWAMacPreferences.framework/Versions/A/CWAMacPreferences: AXIsProcessTrusted",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/Frameworks/ICAServices.framework/Versions/A/ICAServices: Privacy_Accessibility",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/MacOS/Citrix Viewer: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/MacOS/Citrix Viewer: CGEventTapCreate",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/HdxRtcEngine.bundle/Contents/Resources/libRtmControl.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Frameworks/HubKit.framework/Versions/A/HubKit: CGEventPost",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/MacOS/Citrix Viewer: CGEventPost",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/HdxRtcEngine.bundle/Contents/Resources/libRtmControl.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Frameworks/HubKit.framework/Versions/A/HubKit: AVCaptureScreenInput",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/MacOS/Citrix Viewer: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.citrix.HDXCastHelper",
+      "bundle_id": "com.citrix.HDXCastHelper",
+      "program": "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Library/LoginItems/HDXCastHelper.app",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.AuthManager_Mac",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/AuthManager_Mac.app/Contents/MacOS/AuthManager_Mac",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.PluginBroker",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/Citrix Plugin Broker.app/Contents/MacOS/Citrix Plugin Broker",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.ReceiverHelper",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/Citrix Workspace Helper.app/Contents/MacOS/Citrix Workspace Helper",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.CtxWorkspaceHelperDaemon",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/CtxWorkspaceHelperDaemon.app/Contents/MacOS/CtxWorkspaceHelperDaemon",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.safariadapter",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/SafariAdapter.app/Contents/MacOS/SafariAdapter",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.ServiceRecords",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ServiceRecords.app/Contents/MacOS/ServiceRecords",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ReceiverUninstallHelper",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Library/Citrix Workspace/Uninstaller/Uninstall Citrix Workspace.app/Contents/Library/LaunchServices/com.citrix.ReceiverUninstallHelper",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.UninstallMonitor",
+      "bundle_id": "com.citrix.receiver.nomas",
+      "program": "/Library/Citrix Workspace/Uninstaller/Uninstall Citrix Workspace.app/Contents/MacOS/Uninstall Citrix Workspace",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.citrix.CitrixEpaAgent"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ctxusbd",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ctxusbd.app/Contents/MacOS/ctxusbd",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.citrix.ctxworkspaceupdater",
+      "program": "/Applications/Citrix Workspace.app/Contents/CitrixWorkspaceApps/ctxworkspaceupdater.app/Contents/MacOS/ctxworkspaceupdater",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.citrix.devicetrust.launchagent",
+      "program": "/Library/Application Support/deviceTRUST/ICA Client/Bin/deviceTRUST Location.app/Contents/MacOS/deviceTRUST Location",
+      "team_id": "S272Y5R93J"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.citrix.ReceiverUpdaterHelper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.citrix.receiver.nomas",
+    "com.citrix.HDXCast",
+    "com.citrix.PluginBroker",
+    "com.citrix.PluginHost",
+    "com.citrix.receiver.icaviewer.mac",
+    "com.citrix.receiver.helper",
+    "com.citrix.ReceiverUpdater",
+    "com.citrix.receiver.nativemessaginghost",
+    "com.citrix.ResetCitrix.mac",
+    "com.citrix.receiver.safariadapter",
+    "com.citrix.UninstallReceiver.mac",
+    "com.citrix.receiver.sessionmanager"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.citrix.receiver.nomas.QuickAccessExtension",
+      "team_id": "S272Y5R93J",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/QuickAccessWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.citrix.receiver.nomas.QuickAccessExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J)"
+    }
+  ],
+  "advice": []
+}

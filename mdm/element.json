@@ -1,0 +1,42 @@
+{
+  "id": "element",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.12.38",
+    "at": "2026-12-19T02:10:26Z",
+    "source_sha256": "6643274fb0962d8515fda744290a85e5efc2d76d31ba587f366295d05ec65866",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "im.riot.app",
+    "team_id": "7J4U792NQT",
+    "designated_requirement": "identifier \"im.riot.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7J4U792NQT\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer",
+        "Contents/Resources/webapp.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "im.riot.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

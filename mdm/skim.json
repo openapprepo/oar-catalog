@@ -1,0 +1,53 @@
+{
+  "id": "skim",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.20",
+    "at": "2026-12-18T23:09:51Z",
+    "source_sha256": "52f38dd90f975dfa20c77f7e09f6deb9a85db02d8271cd7c792ccd376ad3da4b",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.sourceforge.skim-app.skim",
+    "team_id": "J33JTA7SY9",
+    "designated_requirement": "identifier \"net.sourceforge.skim-app.skim\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Skim: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "net.sourceforge.skim-app.skim.quicklook-preview",
+      "team_id": "J33JTA7SY9",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/SkimQuickLookPreview.appex",
+      "designated_requirement": "identifier \"net.sourceforge.skim-app.skim.quicklook-preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9"
+    },
+    {
+      "bundle_id": "net.sourceforge.skim-app.skim.quicklook-thumbnails",
+      "team_id": "J33JTA7SY9",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/SkimQuickLookThumbnails.appex",
+      "designated_requirement": "identifier \"net.sourceforge.skim-app.skim.quicklook-thumbnails\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9"
+    }
+  ],
+  "advice": []
+}

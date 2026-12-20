@@ -1,0 +1,52 @@
+{
+  "id": "devin",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.17.22",
+    "at": "2026-12-18T23:33:07Z",
+    "source_sha256": "3f91ae3618c9e4e0de2fd1ba36180e50bb2d5105e57686a1465d5eaf9ab82a42",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.exafunction.windsurf",
+    "team_id": "83Z2LHX6XW",
+    "designated_requirement": "identifier \"com.exafunction.windsurf\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"83Z2LHX6XW\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.exafunction.windsurf.ShipIt"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.exafunction.windsurf"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

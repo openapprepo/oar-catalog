@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.6.0",
-    "at": "2026-12-09T10:00:52Z",
+    "at": "2026-12-18T10:37:48Z",
     "source_sha256": "5db3122d35dba0722ed9c44dee6acff2993cc3e72f38743ad54db8f38d910992",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.criminalbird.typeface.standalone",
@@ -17,9 +18,30 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Typeface: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Typeface: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Typeface: CGEventPostToPid"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.criminalbird.typeface.standalone"
+  ],
+  "app_extensions": [],
   "advice": []
 }

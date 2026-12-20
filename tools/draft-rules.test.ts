@@ -6,9 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { installTarget, packageApp, packageInstallLocation, payloadBundles } from "./verify.ts";
+import { installTarget, packageApp, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
 const tree = (files: Record<string, string>): string => {
   const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
@@ -55,6 +55,56 @@ test("an app one folder down in a disk image, never through a symbolic link", ()
   symlinkSync(join(mnt, "KiCad/KiCad.app"), join(mnt, "Links/Linked.app"));
   assert.deepEqual(appsOneFolderDown(mnt), ["KiCad/KiCad.app"]);
   assert.deepEqual(appsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("a package one folder down in a disk image, flat or bundle, never through a symbolic link (#367, #368)", () => {
+  const mnt = tree({ "Adobe Acrobat/Acrobat Installer.pkg": "", "Jump/Old.pkg/Contents/Info.plist": "", "Jump/readme.txt": "", ".hidden/Evil.pkg": "", "Top.pkg": "", "X.app/Contents/Inner.pkg": "" });
+  mkdirSync(join(mnt, "Links"));
+  symlinkSync(join(mnt, "Adobe Acrobat/Acrobat Installer.pkg"), join(mnt, "Links/Linked.pkg"));
+  assert.deepEqual(pkgsOneFolderDown(mnt), ["Adobe Acrobat/Acrobat Installer.pkg", "Jump/Old.pkg"]);
+  assert.deepEqual(pkgsOneFolderDown(join(mnt, "missing")), []);
+});
+
+test("an uninstaller beside the installer is never the app a draft takes (GPG Suite, #544)", () => {
+  // GPG Suite 2023.3's disk image: Install.pkg and Uninstall.app at its top.
+  const mnt = tree({ "Install.pkg": "", "Uninstall.app/Contents/Info.plist": "", "GPGSuite-dmg.png": "", ".VolumeIcon.icns": "" });
+  assert.deepEqual(entries(mnt, ".app"), []);
+  assert.deepEqual(entries(mnt, ".pkg"), ["Install.pkg"]);
+  const nested = tree({ "Foo/Foo.app/Contents/Info.plist": "", "Foo/Foo Uninstaller.app/Contents/Info.plist": "", "Bar/Uninstall Bar.pkg": "", "Bar/Bar.pkg": "" });
+  assert.deepEqual(appsOneFolderDown(nested), ["Foo/Foo.app"]);
+  assert.deepEqual(pkgsOneFolderDown(nested), ["Bar/Bar.pkg"]);
+  for (const n of ["Uninstall.app", "Foo Uninstaller.app", "UninstallFoo.pkg", "x/uninstall.app"]) assert.ok(isUninstaller(n), n);
+  for (const n of ["Install.pkg", "GPG Keychain.app", "Installer.app"]) assert.ok(!isUninstaller(n), n);
+});
+
+test("a package hidden at the top of a disk image, as a last resort (Jump Desktop Connect, #368)", () => {
+  const mnt = tree({ ".jdc.sparkle_guided.pkg": "", ".DS_Store": "", ".background/bg.png": "", "Visible.pkg.txt": "" });
+  mkdirSync(join(mnt, ".Old.pkg"));
+  symlinkSync("/tmp/x.pkg", join(mnt, ".Linked.pkg"));
+  assert.deepEqual(hiddenPkgs(mnt), [".Old.pkg", ".jdc.sparkle_guided.pkg"]);
+  assert.deepEqual(hiddenPkgs(join(mnt, "missing")), []);
+});
+
+test("an app the package ships packed, unpacked by its scripts on install (Acrobat Reader, #187)", () => {
+  // Acrobat Reader's application.pkg: Reader.app with Contents/MacOS.7z instead of Contents/MacOS, and a PackageInfo that
+  // names the installed bundle "Adobe Acrobat Reader.app".
+  const pkg = tree({
+    "application.pkg/Payload/Reader.app/Contents/Info.plist": "",
+    "application.pkg/Payload/Reader.app/Contents/MacOS.7z": "",
+    "application.pkg/PackageInfo": '<pkg-info install-location="/Applications" identifier="com.adobe.acrobat.DC.reader.app.pkg.MUI"><bundle path="./Adobe Acrobat Reader.app" id="com.adobe.Reader" CFBundleShortVersionString="25.001.20937"/><bundle path="./Adobe Acrobat Reader.app/Contents/Helpers/Updater.app" id="com.adobe.Updater"/></pkg-info>',
+    "Distribution": "",
+    "Whole.app/Contents/Info.plist": "",
+    "Whole.app/Contents/MacOS/Whole": "",
+  });
+  const exe = (name: string | null) => () => name;
+  assert.equal(packedApp(join(pkg, "application.pkg/Payload/Reader.app"), exe("AdobeReader")), "AdobeReader");
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe("Whole")), null);
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe(null)), null);
+  assert.equal(packedApp(join(pkg, "Whole.app"), exe("../MacOS.7z")), null);
+  assert.equal(packageInfoAppName(pkg, "com.adobe.Reader"), "Adobe Acrobat Reader.app");
+  assert.equal(packageInfoAppName(pkg, "com.adobe.Updater"), "Updater.app");
+  assert.equal(packageInfoAppName(pkg, "com.example.none"), null);
+  assert.equal(packageInfoAppName(join(pkg, "missing"), "com.adobe.Reader"), null);
 });
 
 test("install paths from a package's install-location: /Applications, at most two folders down", () => {
@@ -148,12 +198,44 @@ test("rule P in the draft: a payload bundle wins over its own helpers, not over 
     "tool.pkg/PackageInfo": pkgInfo("/Applications/Tool.app"),
     "tool.pkg/Payload/Contents/Info.plist": "",
   });
-  assert.deepEqual(pickPackageApp(b), { app: join(b, "app.pkg/Payload/Applications/Real.app"), installed: "Real.app" });
+  const pb = pickPackageApp(b);
+  assert.deepEqual([pb.app, pb.installed], [join(b, "app.pkg/Payload/Applications/Real.app"), "Real.app"]);
+  assert.match(pb.review?.[0] ?? "", /more than one app.*not Tool\.app/);
   const deep = tree({ "org.openvpn.client.pkg/PackageInfo": pkgInfo("/Applications/OpenVPN Connect/tmp/OpenVPN Connect.app"), "org.openvpn.client.pkg/Payload/Contents/Info.plist": "" });
   const picked = pickPackageApp(deep);
   assert.equal(picked.installed, "OpenVPN Connect/OpenVPN Connect.app");
   assert.match(picked.review?.[0] ?? "", /two folders down/);
   assert.throws(() => pickPackageApp(tree({ "x.pkg/PackageInfo": pkgInfo("/usr/local/bin"), "x.pkg/Payload/bin/tool": "" })), /no app found/);
+});
+
+test("a package with more than one app: the one named like the request, then the one nearest the top (#440, #190, #187)", () => {
+  const w = tree({
+    "wifiman.pkg/PackageInfo": pkgInfo("/"),
+    "wifiman.pkg/Payload/Library/WiFiman/WiFiman Companion.app/Contents/Info.plist": "",
+    "wifiman.pkg/Payload/Applications/WiFiman Desktop.app/Contents/Info.plist": "",
+  });
+  const picked = pickPackageApp(w, "WiFiman Desktop");
+  assert.equal(picked.app, join(w, "wifiman.pkg/Payload/Applications/WiFiman Desktop.app"));
+  assert.equal(picked.installed, "WiFiman Desktop.app");
+  assert.match(picked.review?.[0] ?? "", /more than one app.*WiFiman Companion\.app/);
+  // Without a name the app nearest the top of its payload wins.
+  assert.equal(pickPackageApp(w).app, join(w, "wifiman.pkg/Payload/Applications/WiFiman Desktop.app"));
+  // WiFiman as it is (run 50075930911): the app is a payload that is itself the bundle, the companion a real .app.
+  const real = tree({
+    "WiFimanNetworkHelper.pkg/PackageInfo": pkgInfo("/"),
+    "WiFimanNetworkHelper.pkg/Payload/WiFiman Companion.app/Contents/Info.plist": "",
+    "ui.wifiman.com.pkg/PackageInfo": pkgInfo("/Applications/WiFiman Desktop.app"),
+    "ui.wifiman.com.pkg/Payload/Contents/Info.plist": "",
+  });
+  const p2 = pickPackageApp(real, "WiFiman Desktop");
+  assert.deepEqual([p2.app, p2.installed], [join(real, "ui.wifiman.com.pkg/WiFiman Desktop.app"), "WiFiman Desktop.app"]);
+  assert.match(p2.review?.[0] ?? "", /took WiFiman Desktop\.app, not WiFiman Companion\.app/);
+  const x = "/x";
+  const apps = [`${x}/a.pkg/Payload/Applications/Microsoft Remote Help.app`, `${x}/b.pkg/Payload/Applications/Windows App.app`, `${x}/c.pkg/Payload/Applications/Adobe Acrobat Reader.app`];
+  assert.equal(rankPackageApps(apps, x, "Windows App")[0], apps[1]);
+  assert.equal(rankPackageApps(apps, x, "acrobat-reader")[0], apps[2]);
+  assert.deepEqual(rankPackageApps(apps, x, "Something else"), apps);
+  assert.deepEqual(rankPackageApps(apps, x), apps);
 });
 
 test("rule F: install.app with one folder installs into that folder; everything else as before", () => {
@@ -173,6 +255,10 @@ test("rule F: install.app with one folder installs into that folder; everything 
   assert.equal(installTarget(r("X.app", ["/Applications/.hidden/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Outer.app/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Utilities/XQuartz.app"])), "/Applications/Utilities/XQuartz.app");
+  // An installer kind with a fixed place puts the app there, three folders down; other recipes stay at one folder.
+  const cc = { name: "Adobe Creative Cloud", install: { format: "dmg", installer: { app: "Install.app", kind: "adobe-creative-cloud" } }, uninstall: { remove: ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"] } } as unknown as Recipe;
+  assert.equal(installTarget(cc), "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app");
+  assert.equal(installTarget(r(undefined, ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"])), "/Applications/X.app");
 });
 
 test("a draft takes the receipts, launchd jobs and app place the install test saw into its uninstall data", () => {
@@ -222,4 +308,31 @@ test("user data a draft proposes is only what macOS names after the bundle ID", 
     "~/Library/Saved Application State/com.x.app.savedState",
   ]);
   assert.equal(systemUserData("com.x.app", true)[0], "~/Library/Containers/com.x.app");
+});
+
+test("a work folder that cannot be removed is a note, never the draft's error (#367, #368)", () => {
+  const d = { review: [] as string[] };
+  cleanUp("/tmp/draft-x", d, () => {
+    throw Object.assign(new Error("ENOTEMPTY: directory not empty, rmdir '/tmp/draft-x/mnt'"), { code: "ENOTEMPTY" });
+  });
+  assert.equal(d.review.length, 1);
+  assert.match(d.review[0]!, /could not be removed .*ENOTEMPTY.*does not affect the draft/);
+  const ok = { review: [] as string[] };
+  let removed = "";
+  cleanUp("/tmp/draft-y", ok, (p) => void (removed = p));
+  assert.equal(removed, "/tmp/draft-y");
+  assert.deepEqual(ok.review, []);
+});
+
+test("the format is read from the first four bytes only, so a download over 2 GiB is fine (#432, #286)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "fmt-"));
+  const f = (name: string, head: string) => {
+    const p = join(dir, name);
+    writeFileSync(p, Buffer.concat([Buffer.from(head, "latin1"), Buffer.alloc(16)]));
+    return p;
+  };
+  assert.equal(formatOf(f("a", "PK\u0003\u0004")), "zip");
+  assert.equal(formatOf(f("b", "xar!")), "pkg");
+  assert.equal(formatOf(f("c", "koly")), "dmg");
+  assert.equal(formatOf(f("d", "")), "dmg");
 });

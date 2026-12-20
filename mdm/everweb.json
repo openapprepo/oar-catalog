@@ -2,10 +2,11 @@
   "id": "everweb",
   "status": "analysed",
   "analysed": {
-    "version": "4.6",
-    "at": "2026-12-09T12:18:11Z",
-    "source_sha256": "1319067f8bb5edab9a129580168e31c0e3d85d6b44d6af2b94a59e066e7a843e",
-    "method": "install"
+    "version": "4.6.1",
+    "at": "2026-12-19T00:48:23Z",
+    "source_sha256": "38c37f12b1f99245be756f69a4c805bb7572bd306dcde923cd5cb365bea5b6fb",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ragesw.everweb",
@@ -17,9 +18,36 @@
   "declared_privacy": [
     "Camera"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/MBS_MacFrameworks_MacFrameworks_Plugin_21311.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureScreenInput"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.ragesw.everweb"
+  ],
+  "app_extensions": [],
   "advice": []
 }

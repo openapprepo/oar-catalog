@@ -30,7 +30,7 @@
 //   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
 //       Linux. Per recipe the link it downloads from now (sourceLink) and one HEAD of it, a few vendors at a time. An
 //       entry of the published versions.json that still matches is kept; the other recipes go on the todo list, of the
-//       apps that have no published entry at all only NEW_PER_RUN per run (extract and page recipes always). When the HEAD cannot show that (only the Last-Modified moved, as vendors and
+//       apps that have no published entry at all only NEW_PER_RUN per run (extract and page recipes always). A few kept entries without app_signed_at go back on it too (SIGNED_AT_PER_RUN), to read when the app was signed. When the HEAD cannot show that (only the Last-Modified moved, as vendors and
 //       CDNs do without changing the file, or the server gives neither a Last-Modified nor an ETag), plan reads
 //       the version from the file here (tools/measure.ts: a few kilobytes of a zip or pkg, a whole dmg): the same
 //       version was already checked on macOS, so the entry is kept with what the HEAD says now. Writes {keep, todo, seen}, and todo=<ids> to $GITHUB_OUTPUT. `seen` is what the published file said of
@@ -57,7 +57,8 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeF
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { record, startApp } from "./stats.ts";
-import { checkRecipe, fillPattern, findLink, findVersion, fitsPattern, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fillPattern, findLink, findVersion, fitsPattern, folderVersion, newestLink, notComparable, type Recipe } from "./recipe.ts";
+import { buildLink, ciOverride, type CiOverride } from "./ci-overrides.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const VERSIONS_FILE = "versions.json";
@@ -218,6 +219,8 @@ export function checkEntry(e: unknown, recipes: Recipe[]): VersionEntry {
   const changed = (why: string) => new RecipeChangedError(`${JSON.stringify(id)}: ${why}`);
   if (!r || !isListed(r)) throw changed("not a recipe that names a source for its version");
   if (typeof e.version !== "string" || !VERSION_RE.test(e.version)) throw bad("version is not a version number of at most 60 characters");
+  // A reader puts versions in order by numbers only: an entry it cannot compare would tell a Mac nothing.
+  if (!comparableVersion(e.version)) throw bad(`version ${notComparable(e.version)}; set the recipe's version_key or version_from so that the app gives one`);
   if (!fitsRecipe(r, e.download)) throw changed(isPage(r) ? "download does not fit the pattern in the recipe's install.download" : r.install.download !== undefined ? "download is not the recipe's install.download" : "download is not a link the recipe's source can name");
   if (Object.hasOwn(e, "size") && (typeof e.size !== "number" || !Number.isSafeInteger(e.size) || e.size <= 0)) throw bad("size is not a positive whole number");
   if (Object.hasOwn(e, "last_modified") && !utcTime(e.last_modified)) throw bad("last_modified is not YYYY-MM-DDTHH:MM:SSZ");
@@ -438,15 +441,22 @@ function described(h: Headers): Omit<Head, "finalUrl"> {
 const dated = (h: Omit<Head, "finalUrl">) => h.size !== undefined && h.lastModified !== undefined;
 
 /**
- * The fields of an entry that describe the file, from a HEAD: only what the server gave. The ETag only when the HEAD
- * has no size and Last-Modified: a server with both gets the entry it always got, and an ETag that differs per node of
- * a CDN cannot make such an entry look like another file.
+ * The fields of an entry that describe the file, from a HEAD: only what the server gave, the ETag included. With a size
+ * and a Last-Modified the ETag is a second way to recognise the same file (sameFile): a CDN whose nodes give two dates
+ * for one file (Google Drive's does) keeps the ETag, and one whose nodes give two ETags keeps the date.
  */
 const fileFields = (h: Omit<Head, "finalUrl">) => ({
   ...(h.size !== undefined && { size: h.size }),
   ...(h.lastModified !== undefined && { last_modified: h.lastModified }),
-  ...(h.etag !== undefined && !dated(h) && { etag: h.etag }),
+  ...(h.etag !== undefined && { etag: h.etag }),
 });
+
+/**
+ * Whether two HEADs of one link describe the same file: the same size, and the same Last-Modified or the same strong
+ * ETag. Without a size and a Last-Modified on both, the ETag alone decides, as it always did.
+ */
+const sameHead = (a: Omit<Head, "finalUrl">, b: Omit<Head, "finalUrl">) =>
+  dated(a) && dated(b) ? a.size === b.size && (a.lastModified === b.lastModified || (a.etag !== undefined && a.etag === b.etag)) : a.size === b.size && a.lastModified === b.lastModified && a.etag === b.etag;
 
 type HeadFn = (url: string) => Promise<Head>;
 /**
@@ -510,17 +520,40 @@ async function pageOnce(url: string, o: { fetch?: typeof fetch; timeout?: number
  * pattern with the highest version on the page filled in. A "latest" link that redirects to a link that fits the
  * pattern gives that link: the file itself is never fetched.
  */
-export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string } = {}): Promise<string> {
+export async function currentLink(r: Recipe, o: { fetch?: typeof fetch; githubToken?: string; override?: (id: string) => CiOverride | null } = {}): Promise<string> {
   const vf = r.install.version_from;
   if (typeof vf !== "object" || vf.type !== "page") return r.install.download!;
   const fits = (u: string) => fitsPattern(r.install.download!, u);
-  const p = await page(vf.url, { ...o, stopAt: fits });
+  let p = await page(vf.url, { ...o, stopAt: fits });
   if (fits(p.finalUrl)) return p.finalUrl;
+  if (vf.folder !== undefined) {
+    // One step first: the listing names a folder per release; the newest one is read next.
+    const release = folderVersion(p.body, vf.folder);
+    if (!release) throw new Error(`page: no folder on ${vf.url} at ${vf.folder}`);
+    const folderUrl = new URL(vf.folder.replace("*", release), p.finalUrl).href;
+    p = await page(folderUrl, { ...o, stopAt: fits });
+    if (fits(p.finalUrl)) return p.finalUrl;
+    if (vf.version === undefined) {
+      const link = newestLink(p.finalUrl, p.body, r.install.download!);
+      if (!link) throw new Error(`page: no link on ${folderUrl} fits ${r.install.download}`);
+      return link;
+    }
+  }
+  // A vendor that names its download nowhere: the download_template of ci-overrides/<id>.yaml builds the link from the version (tools/ci-overrides.ts). Without
+  // a version mark the page is the version alone (Adobe's current_version.txt: "26.003.22210").
+  const template = (o.override ?? ((id: string) => ciOverride(ROOT, id)))(r.id)?.download_template;
+  if (template && vf.version === undefined) {
+    const version = p.body.trim();
+    if (!/^[0-9]+(?:[._-][0-9]+){0,19}$/.test(version)) throw new Error(`page: ${vf.url} is not a version alone`);
+    const built = buildLink(template, version);
+    if (!built || !fits(built)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    return built;
+  }
   if (vf.version !== undefined) {
     const version = findVersion(p.body, vf.version);
     if (!version) throw new Error(`page: no version on ${vf.url} at ${vf.version}`);
-    const filled = fillPattern(r.install.download!, version);
-    if (!filled) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
+    const filled = template ? buildLink(template, version) : fillPattern(r.install.download!, version);
+    if (!filled || !fitsPattern(r.install.download!, filled)) throw new Error(`page: version ${version} does not make a link that fits ${r.install.download}`);
     return filled;
   }
   const link = findLink(p.finalUrl, p.body, r.install.download!);
@@ -566,13 +599,33 @@ const PARALLEL = 8;
  * their first check over a few runs, so a publish run is not held up for hours by one macOS job per 8 of them.
  */
 const NEW_PER_RUN = 40;
+/**
+ * How many kept entries without `app_signed_at` plan sends back to the macOS step per run, to read the signing time
+ * the file holds. The macOS step only began reading it at SIGNED_AT_SINCE, so the versions it checked before then were
+ * never asked. A version first seen later was read with it, and has none because its signature names none: it is not
+ * sent again. A version that still gives none stays in the turn, at this many per run, until a new version replaces it.
+ */
+const SIGNED_AT_PER_RUN = 10;
+const SIGNED_AT_SINCE = "2026-12-10T14:00:00Z";
 
 export interface PlanOptions {
   /** See NEW_PER_RUN. */
   newPerRun?: number;
+  /** See SIGNED_AT_PER_RUN; none when not given. */
+  signedAtPerRun?: number;
   /** See PARALLEL. */
   parallel?: number;
+  /** Whether a recipe is checked at most once a day (`check: daily` in ci-overrides/<id>.yaml); see DAILY. By default the file in this repository decides. */
+  checksDaily?: (id: string) => boolean;
 }
+
+/**
+ * A recipe with `check: daily` in ci-overrides/<id>.yaml is checked at most once a day, to keep the requests to its vendor down: its entry,
+ * once confirmed, is not asked about again for this long. It is handed on as a stale entry with the last_seen it has,
+ * so the next run after that asks again. A little under a day, so an hourly run checks it once a day and not every
+ * other day.
+ */
+export const DAILY = 23 * 3600_000;
 
 export interface Plan {
   /** Entries of the previous file whose download is still the file they describe. */
@@ -627,7 +680,20 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const toRead: { r: Recipe; entry: VersionEntry; h: Head }[] = [];
   // Asking the vendors is the slow part, so a few are asked at a time; what is decided from the answers is decided in
   // the order of the recipes, so the plan and its warnings do not depend on who answered first.
-  const listed = recipes.filter(isListed).sort((a, b) => (a.id < b.id ? -1 : 1));
+  // A vendor checked at most once a day (DAILY) whose entry was confirmed within that time is not asked at all.
+  const daily = o.checksDaily ?? ((id: string) => ciOverride(ROOT, id)?.check === "daily");
+  const waits: string[] = [];
+  const listed = recipes
+    .filter(isListed)
+    .filter((r) => {
+      const was = lastOf(r.id);
+      const recent = was?.last_seen !== undefined && Date.parse(was.last_seen) <= now() && now() - Date.parse(was.last_seen) < DAILY;
+      if (!recent || !daily(r.id)) return true;
+      record("plan", r.id, "daily", 0, 0);
+      waits.push(r.id);
+      return false;
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
   const asked: ({ link: string; h: Head } | { error: Error })[] = new Array(listed.length);
   const took: number[] = new Array(listed.length).fill(0);
   let next = 0;
@@ -664,7 +730,8 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
     // A recipe whose file is read below gets its line there.
     if (outcome !== "to-read") record("plan", r.id, outcome, 0, took[i]!);
     if (outcome === "new") fresh.push(r.id);
-    else if (outcome === "kept") out.keep.push(entry!);
+    // A kept entry from before the ETag was kept with a date gets it now, from a HEAD that showed the same file.
+    else if (outcome === "kept") out.keep.push(entry!.etag === undefined && h.etag !== undefined && entry!.size !== undefined && entry!.size === h.size && entry!.last_modified === h.lastModified ? { ...entry!, etag: h.etag } : entry!);
     else if (outcome === "to-read") toRead.push({ r, entry: entry!, h });
     else out.todo.push(r.id);
   }
@@ -690,6 +757,18 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   const turn = [...fresh.slice(first), ...fresh.slice(0, first)];
   out.todo.push(...turn.slice(0, newPerRun));
   if (turn.length > newPerRun) warn(`${turn.length - newPerRun} apps without a published version wait for a later run: at most ${newPerRun} of them are opened per run`, "notice");
+  // Kept entries of versions the macOS step checked before it read signing times: a few per run go back to it, so the
+  // site can show when the developer signed them. A different few every hour, so one whose signature names no time
+  // does not hold up the others.
+  const unsigned = out.keep.filter((e) => e.app_signed_at === undefined && (e.first_seen === undefined || e.first_seen < SIGNED_AT_SINCE));
+  const signedAtPerRun = Math.min(o.signedAtPerRun ?? 0, unsigned.length);
+  if (signedAtPerRun > 0) {
+    const from = (Math.floor(now() / 3600_000) * signedAtPerRun) % unsigned.length;
+    const again = new Set([...unsigned.slice(from), ...unsigned.slice(0, from)].slice(0, signedAtPerRun).map((e) => e.id));
+    out.keep = out.keep.filter((e) => !again.has(e.id));
+    out.todo.push(...again);
+    warn(`${unsigned.length} kept versions have no signing time yet; ${again.size} of them are opened again this run to read it`, "notice");
+  }
   out.keep.sort((a, b) => (a.id < b.id ? -1 : 1));
   out.todo.sort();
   // From the published file as it is, not from `old`: an entry that no longer fits its recipe (the recipe got another
@@ -697,7 +776,7 @@ export async function plan(recipes: Recipe[], previous: unknown, headFn: HeadFn,
   // And for a recipe that is not reached at all this run, or was not when that file was made (its remembered lines), so
   // that a version does not count as new only because its download was away for a build or two.
   const said = seenOf(isObj(previous) ? [...list(previous.versions), ...list(previous.seen)] : undefined);
-  for (const id of [...out.todo, ...unreached].sort()) {
+  for (const id of [...out.todo, ...unreached, ...waits].sort()) {
     if (said.has(id)) out.seen.push(said.get(id)!);
     const was = lastOf(id);
     if (was) out.stale.push(was);
@@ -719,7 +798,8 @@ const recognisable = (h: Omit<Head, "finalUrl">) => h.lastModified !== undefined
 
 /** Whether the HEAD shows the very file the entry describes, without downloading it. */
 function sameFile(entry: VersionEntry, h: Head): boolean {
-  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && entry.last_modified === h.lastModified;
+  // A size, and the date or the ETag: two nodes of a CDN that disagree on the date of one file still give its ETag.
+  if (entry.size !== undefined && entry.last_modified !== undefined) return entry.size === h.size && (entry.last_modified === h.lastModified || (entry.etag !== undefined && entry.etag === h.etag));
   return entry.etag !== undefined && entry.etag === h.etag && (entry.size === undefined || entry.size === h.size);
 }
 
@@ -752,6 +832,25 @@ interface Checked {
 }
 
 /**
+ * `ids` with the largest downloads first, as their HEAD says: the order the Linux extract step reads them in. A group
+ * shares one budget of whole downloads that always fits the largest file, so the largest is read first and the smaller
+ * ones fill what is left. In the order of the ids, a large file after other large ones could miss the budget in every
+ * run (CLion after Adobe Acrobat). Only recipes with version_from extract get a HEAD here, of their fixed download link;
+ * the rest, and any HEAD that fails or gives no size, count as 0 and keep their order.
+ */
+export async function largestFirst(ids: string[], recipes: Recipe[], headFn: HeadFn): Promise<string[]> {
+  const sized = await Promise.all(
+    [...new Set(ids)].map(async (id, i) => {
+      const r = recipes.find((x) => x.id === id);
+      const vf = r?.install.version_from;
+      const size = r && typeof vf === "object" && vf.type === "extract" && r.install.download ? ((await headFn(r.install.download).catch(() => null))?.size ?? 0) : 0;
+      return { id, i, size };
+    }),
+  );
+  return sized.sort((a, b) => b.size - a.size || a.i - b.i).map((x) => x.id);
+}
+
+/**
  * Entries for `ids`, from the real downloads. An entry is only made when the check has no failures and the file did
  * not change underneath us, as far as the server tells: a HEAD before and after the download agree, and the download
  * had exactly the size it gives. The entry describes the file with what that HEAD gave, and nothing it did not.
@@ -776,7 +875,7 @@ export async function extract(ids: string[], recipes: Recipe[], headFn: HeadFn, 
       if (!isExtract(r) && (await linkFn(r)) !== link) throw new Error("the source named another download while it was checked; the next run takes it");
       if (res.failures.length) throw new Error(`the download does not pass the recipe check: ${res.failures.join("; ")}`);
       if (!res.appVersion) throw new Error("the check gave no version");
-      if (before.size !== after.size || before.lastModified !== after.lastModified || (!dated(before) && before.etag !== after.etag)) throw new Error("the download changed while it was checked; the next run takes it");
+      if (!sameHead(before, after)) throw new Error("the download changed while it was checked; the next run takes it");
       if (before.size !== undefined && res.size !== before.size) throw new Error(`downloaded ${res.size} bytes where HEAD says ${before.size}`);
       // first_seen is not for this step to say: assemble sets it.
       entries.push(checkEntry({ id, version: res.appVersion, download: link, ...fileFields(before), ...(utcTime(res.signedAt) && { app_signed_at: res.signedAt }) }, recipes));
@@ -944,7 +1043,7 @@ async function main(): Promise<void> {
     const { readVersion } = await import("./measure.ts");
     // For the test that the version reader loads while this file runs as a command (tools/measure.test.ts).
     if (process.env.OAR_PLAN_LOAD_ONLY === "1") return;
-    const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion);
+    const out = await plan(loadRecipes(), previous, (url) => head(url), warn, (r) => sourceLink(r), readVersion, undefined, undefined, { signedAtPerRun: SIGNED_AT_PER_RUN });
     write(opts.out, out);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `todo=${out.todo.join(" ")}\n`);
     console.log(`kept: ${out.keep.map((e) => `${e.id} ${e.version}`).join(", ") || "none"}`);
@@ -968,7 +1067,10 @@ async function main(): Promise<void> {
           const { verifyRecipe } = await import("./verify.ts");
           return (r, link) => verifyRecipe(r, { base: null, install: false, link });
         })();
-    const entries = await extract(ids, loadRecipes(), (url) => head(url), check, warn, (r) => sourceLink(r));
+    const recipes = loadRecipes();
+    // On Linux the group's budget of whole downloads is shared: the largest file first, so it always gets read.
+    const order = linux ? await largestFirst(ids, recipes, (url) => head(url)) : ids;
+    const entries = await extract(order, recipes, (url) => head(url), check, warn, (r) => sourceLink(r));
     write(opts.out, { entries });
     for (const e of entries) console.log(`${e.id}: ${e.version} (${e.size ?? "?"} bytes, ${e.last_modified ?? "no date"}${e.etag ? `, ETag ${e.etag}` : ""}, ${e.app_signed_at ? `signed ${e.app_signed_at}` : "no signing time"})`);
     console.log(`${entries.length} of ${new Set(ids).size} extracted`);

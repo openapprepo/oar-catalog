@@ -1,0 +1,63 @@
+{
+  "id": "activitywatch",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.14.4",
+    "at": "2026-12-19T00:17:15Z",
+    "source_sha256": "a155559a68db6d696f3f0c0969802d276713413959d445985e383ffabe923f4e",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.activitywatch.ActivityWatch",
+    "team_id": "XM9GC3SUL2",
+    "designated_requirement": "identifier \"net.activitywatch.ActivityWatch\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XM9GC3SUL2",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/aw_watcher_window/aw-watcher-window-macos: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/Frameworks/Quartz/CoreGraphics/_callbacks.cpython-39-darwin.so: CGEventTapCreate",
+        "Contents/Frameworks/Quartz/CoreGraphics/_callbacks.cpython-39-darwin.so: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/Quartz/CoreGraphics/_coregraphics.cpython-39-darwin.so: CGWindowListCreateImageFromArray"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.activitywatch.ActivityWatch"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

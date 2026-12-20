@@ -1,0 +1,46 @@
+{
+  "id": "positron",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.143.0",
+    "at": "2026-12-19T18:54:55Z",
+    "source_sha256": "d94568d8e7cb2d62df56866d2bab3ecd517b802c779ec37fd551700ed87c8ab7",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "co.posit.positron",
+    "team_id": "FYF2F5GFX4",
+    "designated_requirement": "identifier \"co.posit.positron\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FYF2F5GFX4",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "co.posit.positron"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

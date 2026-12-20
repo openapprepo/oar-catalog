@@ -1,0 +1,31 @@
+id: reactotron
+name: Reactotron
+vendor: InfiniteRed LLC
+bundle_id: com.reactotron.app
+team_id: L7YNDPLSEB
+homepage: https://github.com/infinitered/reactotron
+description: Desktop inspector for React and React Native apps that shows logs, state, network requests and performance timings.
+category: development
+install:
+  format: zip
+  download: https://github.com/infinitered/reactotron/releases/download/reactotron-app%40*/Reactotron-*-arm64-mac.zip
+  version_from:
+    type: page
+    url: https://api.github.com/repos/infinitered/reactotron/releases
+  blocking:
+    - com.reactotron.app
+  self_updates: true
+  app: Reactotron.app
+uninstall:
+  quit:
+    - com.reactotron.app
+  remove:
+    - /Applications/Reactotron.app
+  remove_user_data:
+    - ~/Library/Application Support/Reactotron
+    - ~/Library/Logs/Reactotron
+    - ~/Library/Preferences/com.reactotron.app.plist
+    - ~/Library/Saved Application State/com.reactotron.app.savedState
+aliases: []
+sources:
+  homebrew: reactotron

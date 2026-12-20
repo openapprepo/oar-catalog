@@ -1,0 +1,66 @@
+{
+  "id": "github-copilot",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.0",
+    "at": "2026-12-18T23:23:55Z",
+    "source_sha256": "f965c8560e6f81d2c8b10ea1959f36259a201297a5e1c84acfe0f1c1317211bc",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.github.githubapp",
+    "team_id": "VEKTX9H2N7",
+    "designated_requirement": "identifier \"com.github.githubapp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VEKTX9H2N7",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: AXIsProcessTrusted",
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: CGEventTapCreate",
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/plugins/computer-use/Copilot Computer Use.app/Contents/MacOS/Copilot Computer Use: CGRequestScreenCaptureAccess",
+        "Contents/Resources/plugins/computer-use/computer-use-mcp: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.github.githubapp"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

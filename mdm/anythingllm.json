@@ -1,0 +1,75 @@
+{
+  "id": "anythingllm",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.21.0",
+    "at": "2026-12-19T01:38:41Z",
+    "source_sha256": "3a39688e6a0f94aba8a3192ba3ec945cf1cc84bd2adba9359feef3681c71cc7c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.anythingllm",
+    "team_id": "35S2NMU3G4",
+    "designated_requirement": "identifier \"com.anythingllm\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"35S2NMU3G4\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/@mintplex-labs/tab-complete/prebuilds/darwin-arm64/libTabComplete.dylib: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@mintplex-labs/tab-complete/prebuilds/darwin-x64/libTabComplete.dylib: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/get-windows/main: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@mintplex-labs/tab-complete/prebuilds/darwin-arm64/libTabComplete.dylib: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@mintplex-labs/tab-complete/prebuilds/darwin-x64/libTabComplete.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.anythingllm"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,72 @@
+{
+  "id": "proxyman",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.7.0",
+    "at": "2026-12-18T23:09:05Z",
+    "source_sha256": "d1b2aa2813db5f204787c37cf563b08ad86bfe670f6993f6659edf341a21154d",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.proxyman.NSProxy",
+    "team_id": "3X57WP8E8V",
+    "designated_requirement": "identifier \"com.proxyman.NSProxy\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3X57WP8E8V\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.proxyman.NSProxy.HelperTool",
+      "identifier_type": "path",
+      "identifier": "com.proxyman.NSProxy.HelperTool",
+      "team_id": "3X57WP8E8V",
+      "designated_requirement": "anchor apple generic and identifier \"com.proxyman.NSProxy.HelperTool\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3X57WP8E8V\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Proxyman: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Proxyman: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.proxyman.NSProxy.PacketTunnel",
+      "team_id": "3X57WP8E8V",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.proxyman.NSProxy.PacketTunnel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3X57WP8E8V\")",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.proxyman.NSProxy.HelperTool"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.proxyman.NSProxy"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

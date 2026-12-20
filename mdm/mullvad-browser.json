@@ -1,0 +1,47 @@
+{
+  "id": "mullvad-browser",
+  "status": "analysed",
+  "analysed": {
+    "version": "16.0.4",
+    "at": "2026-12-19T00:09:05Z",
+    "source_sha256": "1134f4f0ee5054a92355414014d07f662d45cca9c3e676a9219ea219dd038a08",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.mullvad.mullvadbrowser",
+    "team_id": "MADPSAYN6T",
+    "designated_requirement": "identifier \"net.mullvad.mullvadbrowser\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MADPSAYN6T",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.mullvad.mullvadbrowser"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

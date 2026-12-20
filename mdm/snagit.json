@@ -1,0 +1,90 @@
+{
+  "id": "snagit",
+  "status": "analysed",
+  "analysed": {
+    "version": "2027.0.1",
+    "at": "2026-12-19T00:51:50Z",
+    "source_sha256": "47eefe352d5e0435eb5cb8e01a00ba273f6beb5dd18617b6452a499b604b98eb",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.TechSmith.Snagit",
+    "team_id": "7TQL462TU8",
+    "designated_requirement": "anchor apple generic and identifier \"com.TechSmith.Snagit\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SnagitHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.techsmith.snagit.capturehelper",
+      "team_id": "7TQL462TU8",
+      "designated_requirement": "anchor apple generic and identifier \"com.techsmith.snagit.capturehelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TSCRegionSelection.framework/Versions/A/TSCRegionSelection: AXIsProcessTrusted",
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: AXIsProcessTrusted",
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_Accessibility",
+        "Contents/Frameworks/TSCSharing.framework/Versions/A/TSCSharing: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/SnagitCommon.framework/Versions/A/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_ScreenCapture",
+        "Contents/Library/LoginItems/SnagitHelper.app/Contents/MacOS/SnagitHelper: CGPreflightScreenCaptureAccess",
+        "Contents/Library/LoginItems/SnagitHelper.app/Contents/MacOS/SnagitHelper: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.techsmith.snagit.capturehelper",
+      "bundle_id": "com.techsmith.snagit.capturehelper",
+      "program": "Contents/Library/LoginItems/SnagitHelper.app",
+      "team_id": "7TQL462TU8"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.TechSmith.Snagit",
+    "com.techsmith.snagit.capturehelper"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.TechSmith.Snagit.Snagit-QuickLook",
+      "team_id": "7TQL462TU8",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Snagit-QuickLook.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TechSmith.Snagit.Snagit-QuickLook\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")"
+    },
+    {
+      "bundle_id": "com.TechSmith.Snagit2024.Snagit-Thumbnail",
+      "team_id": "7TQL462TU8",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/Snagit-Thumbnail.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TechSmith.Snagit2024.Snagit-Thumbnail\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TQL462TU8\")"
+    }
+  ],
+  "advice": []
+}

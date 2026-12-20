@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.20.3.0",
-    "at": "2026-12-09T13:33:19Z",
+    "at": "2026-12-18T13:38:27Z",
     "source_sha256": "2edcc20b4238f1490579595956c1e18dfd441d0e6abbb69c9cba788640e80ab9",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.kairos.duetMac",
@@ -32,6 +33,50 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/duet: AXIsProcessTrusted",
+        "Contents/MacOS/duet: AXIsProcessTrustedWithOptions",
+        "Contents/SharedSupport/DuetDaemon: AXIsProcessTrusted",
+        "Contents/SharedSupport/DuetDaemon: AXIsProcessTrustedWithOptions",
+        "Contents/SharedSupport/DuetHelper.app/Contents/MacOS/DuetHelper: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/DuetRemoteDisplay.framework/Versions/A/DuetRemoteDisplay: CGEventTapCreate",
+        "Contents/MacOS/duet: CGEventTapCreate",
+        "Contents/SharedSupport/DuetDaemon: CGEventTapCreate",
+        "Contents/SharedSupport/DuetHelper.app/Contents/Frameworks/DuetRemoteDisplay.framework/Versions/A/DuetRemoteDisplay: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/DuetRemoteDisplay.framework/Versions/A/DuetRemoteDisplay: CGEventPost",
+        "Contents/MacOS/duet: CGEventPost",
+        "Contents/SharedSupport/DuetDaemon: CGEventPost",
+        "Contents/SharedSupport/DuetHelper.app/Contents/Frameworks/DuetRemoteDisplay.framework/Versions/A/DuetRemoteDisplay: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/duet: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/duet: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/duet: Privacy_ScreenCapture",
+        "Contents/SharedSupport/DuetDaemon: CGPreflightScreenCaptureAccess",
+        "Contents/SharedSupport/DuetDaemon: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -41,8 +86,25 @@
       "label": "com.kairos.awdltool.xpc",
       "program": "Contents/Resources/com.kairos.awdltool.xpc",
       "team_id": "J6L96W8A86"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.kairos.DuetDaemon",
+      "bundle_id": "com.kairos.duetMac",
+      "program": "/Applications/duet.app/Contents/SharedSupport/DuetDaemon"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.kairos.DuetHelper",
+      "program": "/Applications/duet.app/Contents/SharedSupport/DuetHelper.app/Contents/MacOS/DuetHelper"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.kairos.duetMac"
+  ],
+  "app_extensions": [],
   "advice": []
 }

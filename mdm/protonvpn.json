@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.5.2",
-    "at": "2026-12-08T03:32:04Z",
+    "at": "2026-12-19T02:58:15Z",
     "source_sha256": "662ea912764a95f3b100e1c22695a3fc2a2366de10df81762f3c36a5307eefc0",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ch.protonvpn.mac",
@@ -23,12 +24,17 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [],
   "system_extensions": [
     {
       "bundle_id": "ch.protonvpn.mac.Transparent-Proxy",
       "team_id": "J6S6Q257EK",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"ch.protonvpn.mac.Transparent-Proxy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6S6Q257EK)",
+      "network_providers": [
+        "app-proxy"
       ]
     },
     {
@@ -36,6 +42,10 @@
       "team_id": "J6S6Q257EK",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"ch.protonvpn.mac.WireGuard-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6S6Q257EK)",
+      "network_providers": [
+        "packet-tunnel"
       ]
     }
   ],
@@ -43,13 +53,17 @@
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "ch.protonvpn.ProtonVPNStarter",
       "bundle_id": "ch.protonvpn.ProtonVPNStarter",
       "program": "Contents/Library/LoginItems/ProtonVPNStarter.app",
-      "team_id": "J6S6Q257EK",
-      "found_in": "app"
+      "team_id": "J6S6Q257EK"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "ch.protonvpn.mac"
+  ],
+  "app_extensions": [],
   "advice": []
 }

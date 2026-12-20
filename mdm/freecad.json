@@ -1,0 +1,80 @@
+{
+  "id": "freecad",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.3.0",
+    "at": "2026-12-18T23:13:44Z",
+    "source_sha256": "ae6e50eac61e826b7beb48502f612f7ab7b28c0306a79f4e6c9625f047dfbb42",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.freecad.FreeCAD",
+    "team_id": "289DJRF23X",
+    "designated_requirement": "identifier \"org.freecad.FreeCAD\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"289DJRF23X\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureScreenInput",
+        "Contents/Resources/lib/libgdk-quartz-2.0.0.dylib: CGWindowListCreateImage",
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "org.freedesktop.dbus-session",
+      "program": "/Users/runner/work/FreeCAD/FreeCAD/.pixi/envs/default/bin/dbus-daemon"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.freecad.FreeCAD.quicklook.preview",
+      "team_id": "289DJRF23X",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/FreeCADPreviewExtension.appex",
+      "designated_requirement": "identifier \"org.freecad.FreeCAD.quicklook.preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"289DJRF23X\""
+    },
+    {
+      "bundle_id": "org.freecad.FreeCAD.quicklook.thumbnail",
+      "team_id": "289DJRF23X",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/FreeCADThumbnailExtension.appex",
+      "designated_requirement": "identifier \"org.freecad.FreeCAD.quicklook.thumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"289DJRF23X\""
+    }
+  ],
+  "advice": []
+}

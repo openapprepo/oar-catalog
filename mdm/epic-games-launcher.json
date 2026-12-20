@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "20.3.3",
-    "at": "2026-12-09T08:47:33Z",
+    "at": "2026-12-18T08:57:14Z",
     "source_sha256": "d25d7344f3759ef820c3b3f27eab10e86bfaba22788f88d5b917f4937a429076",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.epicgames.EpicGamesLauncher",
@@ -19,9 +20,21 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/EpicGamesLauncher-Mac-Shipping: addGlobalMonitorForEventsMatchingMask",
+        "Contents/UE/Engine/Binaries/Mac/CrashReportClient.app/Contents/MacOS/CrashReportClient: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

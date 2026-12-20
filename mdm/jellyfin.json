@@ -1,0 +1,36 @@
+{
+  "id": "jellyfin",
+  "status": "analysed",
+  "analysed": {
+    "version": "12.4",
+    "at": "2026-12-18T23:26:24Z",
+    "source_sha256": "504c0e201e4d9374403300622317b9a6b8b86f860a2a52eea5734f9abf70769d",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "Jellyfin.Server",
+    "team_id": "6YC6EAV7ES",
+    "designated_requirement": "identifier \"Jellyfin.Server\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6YC6EAV7ES\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureScreenInput",
+        "Contents/MacOS/ffprobe: AVCaptureScreenInput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

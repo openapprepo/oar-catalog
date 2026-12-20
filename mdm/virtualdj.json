@@ -1,0 +1,42 @@
+{
+  "id": "virtualdj",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.5.9307",
+    "at": "2026-12-19T01:18:37Z",
+    "source_sha256": "1ce607174eb0bb93e832012d93900283563c0ba31bc03a7bd2e6d7b7b8280ff1",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.atomixproductions.virtualdj",
+    "team_id": "CXH2B5N5M8",
+    "designated_requirement": "identifier \"com.atomixproductions.virtualdj\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CXH2B5N5M8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "MediaLibrary",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/VirtualDJ: CGDisplayStreamCreate",
+        "Contents/MacOS/VirtualDJ: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.atomixproductions.virtualdj"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

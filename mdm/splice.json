@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.3.2",
-    "at": "2026-12-09T10:51:01Z",
+    "at": "2026-12-18T10:59:49Z",
     "source_sha256": "ffd07c378cf2533df5c851cdcea6cd719d8bd16aaa58152db86c6bf45a0834f0",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.splice.Splice",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.splice.Splice"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -1,0 +1,106 @@
+{
+  "id": "hazel",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.1.2",
+    "at": "2026-12-19T00:44:26Z",
+    "source_sha256": "5f169b65ef2527901119187559c40fd17d693d8db723b738f3b8dbe3ab9f5726",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.noodlesoft.Hazel",
+    "team_id": "86Z3GCJ4MF",
+    "designated_requirement": "anchor apple generic and identifier \"com.noodlesoft.Hazel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Helpers/Hazel Notifier.app/Contents/MacOS/Hazel Notifier",
+      "identifier_type": "path",
+      "identifier": "com.noodlesoft.HazelNotifier.HazelNotifier",
+      "team_id": "86Z3GCJ4MF",
+      "designated_requirement": "anchor apple generic and identifier \"com.noodlesoft.HazelNotifier.HazelNotifier\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/86Z3GCJ4MF.com.noodlesoft.HazelHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "86Z3GCJ4MF.com.noodlesoft.HazelHelper",
+      "team_id": "86Z3GCJ4MF",
+      "designated_requirement": "anchor apple generic and identifier \"86Z3GCJ4MF.com.noodlesoft.HazelHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/86Z3GCJ4MF.com.noodlesoft.HazelHelper.app/Contents/MacOS/86Z3GCJ4MF.com.noodlesoft.HazelHelper",
+      "identifier_type": "path",
+      "identifier": "86Z3GCJ4MF.com.noodlesoft.HazelHelper",
+      "team_id": "86Z3GCJ4MF",
+      "designated_requirement": "anchor apple generic and identifier \"86Z3GCJ4MF.com.noodlesoft.HazelHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "MediaLibrary",
+    "Photos",
+    "Reminders",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/NoodleKit.framework/Versions/A/NoodleKit: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hazel: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "86Z3GCJ4MF.com.noodlesoft.HazelHelper",
+      "bundle_id": "com.noodlesoft.Hazel",
+      "program": "Contents/Library/LoginItems/86Z3GCJ4MF.com.noodlesoft.HazelHelper.app/Contents/MacOS/86Z3GCJ4MF.com.noodlesoft.HazelHelper",
+      "team_id": "86Z3GCJ4MF"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.noodlesoft.HazelNotifier",
+      "bundle_id": "com.noodlesoft.Hazel",
+      "program": "Contents/Helpers/Hazel Notifier.app/Contents/MacOS/Hazel Notifier",
+      "team_id": "86Z3GCJ4MF"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.noodlesoft.HazelNotifier.HazelNotifier"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.noodlesoft.HazelFinderSyncExtension",
+      "team_id": "86Z3GCJ4MF",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/HazelFinderSyncExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.noodlesoft.HazelFinderSyncExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")"
+    }
+  ],
+  "advice": []
+}

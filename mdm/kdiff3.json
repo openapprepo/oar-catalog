@@ -1,0 +1,59 @@
+{
+  "id": "kdiff3",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.12",
+    "at": "2026-12-19T01:42:30Z",
+    "source_sha256": "80d0a1e3de9382b52df7d67e0c0b6b1998aa7e79213d3147e46e094027bd3d15",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.kde.KDiff3",
+    "team_id": "5433B4KXM8",
+    "designated_requirement": "identifier \"org.kde.KDiff3\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5433B4KXM8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.kde.KDiff3"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

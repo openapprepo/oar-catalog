@@ -1,0 +1,42 @@
+{
+  "id": "zap",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.17.1",
+    "at": "2026-12-18T23:41:00Z",
+    "source_sha256": "0a5828978d422b50b3c7b6a1c605a149d7c72b7019b4a1390a68ab8757f387b8",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.zaproxy.zap.ZAP",
+    "team_id": "Z68SAQG5BR",
+    "designated_requirement": "identifier \"org.zaproxy.zap.ZAP\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z68SAQG5BR",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/jre-jdk-17.0.21.1+2-jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/jre-jdk-17.0.21.1+2-jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

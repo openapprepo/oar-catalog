@@ -1,0 +1,62 @@
+{
+  "id": "aws-vpn-client",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.4.0",
+    "at": "2026-12-18T23:56:51Z",
+    "source_sha256": "7e840e7a40dc26482f40724251421477f1d12c4345f1db3de9afed4d27c55b43",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.amazonaws.acvc.osx",
+    "team_id": "94KV3E626L",
+    "designated_requirement": "identifier \"com.amazonaws.acvc.osx\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"94KV3E626L\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/AWS VPN Client/AWS VPN Client.app/Contents/Helpers/aws-client-vpn-daemon",
+      "identifier_type": "path",
+      "identifier": "com.amazonaws.acvc.osx.core",
+      "team_id": "94KV3E626L",
+      "designated_requirement": "identifier \"com.amazonaws.acvc.osx.core\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"94KV3E626L\""
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.amazonaws.acvc.osx.core",
+      "program": "/Applications/AWS VPN Client/AWS VPN Client.app/Contents/Helpers/aws-client-vpn-daemon",
+      "team_id": "94KV3E626L"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.amazonaws.acvc.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.amazonaws.acvc.osx"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

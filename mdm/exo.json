@@ -1,0 +1,46 @@
+{
+  "id": "exo",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.71",
+    "at": "2026-12-19T00:42:35Z",
+    "source_sha256": "bc81a23ec647a995c5f8237857e749bc3de7ba8ec40f2aab39886c1a04beaac7",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "exolabs.EXO",
+    "team_id": "AF25623428",
+    "designated_requirement": "identifier \"exolabs.EXO\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AF25623428",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/exo/_internal/cv2/.dylibs/libavdevice.61.3.100.dylib: AVCaptureScreenInput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "io.exo.networksetup"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "exolabs.EXO"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

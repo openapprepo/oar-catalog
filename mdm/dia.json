@@ -1,0 +1,82 @@
+{
+  "id": "dia",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.62.2",
+    "at": "2026-12-19T12:26:40Z",
+    "source_sha256": "5571f287963588eb3d67099422c11de9dbb9e187276061ba07bbf86720c9c2ed",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "company.thebrowser.dia",
+    "team_id": "S6N382Y83G",
+    "designated_requirement": "anchor apple generic and identifier \"company.thebrowser.dia\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S6N382Y83G)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/agent-server-resources/dist/claude: AXIsProcessTrusted",
+        "Contents/Resources/agent-server-resources/dist/claude: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/agent-server-resources/dist/claude: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/agent-server-resources/dist/claude: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/agent-server-resources/dist/claude: CGEventPost",
+        "Contents/Resources/agent-server-resources/dist/claude: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/agent-server-resources/dist/claude: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/agent-server-resources/dist/claude: CGRequestScreenCaptureAccess",
+        "Contents/Resources/agent-server-resources/dist/claude: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libAIInfra.dylib: Privacy_AllFiles",
+        "Contents/Frameworks/libContentConversion.dylib: Privacy_AllFiles",
+        "Contents/MacOS/Dia: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "company.thebrowser.dia",
+    "company.thebrowser.browser.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

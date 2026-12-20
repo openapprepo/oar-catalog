@@ -1,0 +1,37 @@
+id: skim
+name: Skim
+vendor: Christiaan Hofman
+bundle_id: net.sourceforge.skim-app.skim
+team_id: J33JTA7SY9
+homepage: https://skim-app.sourceforge.io/
+description: "PDF reader and note-taker for reading and annotating scientific papers and other PDFs."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: "https://skim-app.sourceforge.io/skim.xml"
+  blocking:
+    - net.sourceforge.skim-app.skim
+  self_updates: true
+  app: Skim.app
+uninstall:
+  quit:
+    - net.sourceforge.skim-app.skim
+  remove:
+    - /Applications/Skim.app
+  remove_user_data:
+    - ~/Library/Application Scripts/net.sourceforge.skim-app.skim.quicklook-preview
+    - ~/Library/Application Scripts/net.sourceforge.skim-app.skim.quicklook-thumbnails
+    - ~/Library/Caches/net.sourceforge.skim-app.skim
+    - ~/Library/Containers/net.sourceforge.skim-app.skim.quicklook-preview
+    - ~/Library/Containers/net.sourceforge.skim-app.skim.quicklook-thumbnails
+    - ~/Library/Cookies/net.sourceforge.skim-app.skim.binarycookies
+    - ~/Library/HTTPStorages/net.sourceforge.skim-app.skim
+    - ~/Library/Preferences/net.sourceforge.skim-app.skim.bookmarks.plist
+    - ~/Library/Preferences/net.sourceforge.skim-app.skim.plist
+    - ~/Library/Saved Application State/net.sourceforge.skim-app.skim.savedState
+aliases: []
+sources:
+  installomator: skim
+  homebrew: skim

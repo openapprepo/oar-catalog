@@ -1,0 +1,76 @@
+{
+  "id": "displaylink-manager",
+  "status": "analysed",
+  "analysed": {
+    "version": "18.0.13",
+    "at": "2026-12-18T23:24:49Z",
+    "source_sha256": "e03be516a4046a735acf7d378276b155bd565259db83cbcfcf7352a8d686060a",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.displaylink.DisplayLinkUserAgent",
+    "team_id": "73YQY62QM3",
+    "designated_requirement": "anchor apple generic and identifier \"com.displaylink.DisplayLinkUserAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"73YQY62QM3\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/DisplayLinkPrivilegedHelper.app/Contents/MacOS/DisplayLinkPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.displaylink.DisplayLinkManager.PrivilegedHelper",
+      "team_id": "73YQY62QM3",
+      "designated_requirement": "anchor apple generic and identifier \"com.displaylink.DisplayLinkManager.PrivilegedHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"73YQY62QM3\")"
+    },
+    {
+      "path": "Contents/MacOS/DisplayLinkXpcService",
+      "identifier_type": "path",
+      "identifier": "com.displaylink.DisplayLinkXpcService",
+      "team_id": "73YQY62QM3",
+      "designated_requirement": "anchor apple generic and identifier \"com.displaylink.DisplayLinkXpcService\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"73YQY62QM3\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DisplayLinkUserAgent: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/DisplayLinkUserAgent: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/DisplayLinkUserAgent: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.displaylink.XpcService",
+      "program": "/Applications/DisplayLink Manager.app/Contents/MacOS/DisplayLinkXpcService",
+      "team_id": "73YQY62QM3"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.displaylink.DisplayLinkManager.PrivilegedHelper",
+      "program": "/Applications/DisplayLink Manager.app/Contents/MacOS/DisplayLinkPrivilegedHelper.app/Contents/MacOS/DisplayLinkPrivilegedHelper",
+      "team_id": "73YQY62QM3"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.displaylink.DisplayLinkUserAgent",
+      "bundle_id": "com.displaylink.DisplayLinkUserAgent",
+      "program": "/usr/bin/open"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.displaylink.DisplayLinkUserAgent"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,85 @@
+{
+  "id": "krita",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.3.5",
+    "at": "2026-12-19T01:35:21Z",
+    "source_sha256": "273f61d6b6a0bfacb21084336cc6522b66c1d74b9f92a59e641b69cd66988175",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.krita",
+    "team_id": "DL93766A3G",
+    "designated_requirement": "identifier \"org.krita\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DL93766A3G",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Frameworks/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/Frameworks/libqcocoa_debug.dylib: CGEventTapCreateForPid",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libqcocoa.dylib: CGEventPost",
+        "Contents/Frameworks/libqcocoa_debug.dylib: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/libqcocoa_debug.dylib: CGDisplayCreateImageForRect",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.krita"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "org.krita.krita-preview",
+      "team_id": "DL93766A3G",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/krita-preview.appex",
+      "designated_requirement": "identifier \"org.krita.krita-preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DL93766A3G"
+    },
+    {
+      "bundle_id": "org.krita.krita-thumbnailer",
+      "team_id": "DL93766A3G",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/krita-thumbnailer.appex",
+      "designated_requirement": "identifier \"org.krita.krita-thumbnailer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DL93766A3G"
+    }
+  ],
+  "advice": []
+}

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.1.0",
-    "at": "2026-12-09T12:04:58Z",
+    "at": "2026-12-18T12:15:27Z",
     "source_sha256": "ebf9da0c531959c2dacc798523040eb8cb8a4178a712fc82fb971625c67e0726",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.cisdem.documentreader",
@@ -17,9 +18,34 @@
   "declared_privacy": [
     "Calendar"
   ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

@@ -1,10 +1,10 @@
 // The list of recent changes on https://cdn.openapprepo.com/: the last 100 apps added, apps removed and new versions,
-// newest first, shown by site/index.html. For people who want to see what happens in the catalog; not signed, and no
+// newest first, shown by site/changes.html. For people who want to see what happens in the catalog; not signed, and no
 // reader should act on it (the signed catalog.json and versions.json are what count).
 //
 //   node tools/changes.ts --previous <changes.json> [--first-run] [--dist dist] [--now <ISO time>]
 //
-// Writes dist/site/changes.json and copies the page in site/ (index.html, changes.js, site.css) next to it. --previous is the changes.json that is on Pages
+// Writes dist/site/changes.json and copies the page in site/ (changes.html, changes.js, site.css) next to it. --previous is the changes.json that is on Pages
 // now. With --first-run (Pages has none yet: a 404) the current catalog is only recorded, without events, so the first
 // deploy does not list every app as added. Without --first-run a missing or unreadable --previous is an error: the
 // workflow then keeps the published file instead of starting the history again.
@@ -29,7 +29,7 @@ export const MAX_EVENTS = 100;
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_TEXT = 200;
 /** The static page in site/ that shows changes.json. */
-export const SITE_FILES = ["index.html", "changes.js", "site.css"];
+export const SITE_FILES = ["changes.html", "changes.js", "site.css"];
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 export type Kind = "added" | "removed" | "version";

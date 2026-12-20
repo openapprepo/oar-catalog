@@ -1,0 +1,88 @@
+{
+  "id": "mac-mouse-fix",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.0",
+    "at": "2026-12-19T01:56:43Z",
+    "source_sha256": "afee98a91e86b287cc28c652fddefeeb02e17573af0e666d1ffa542f1025308f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.nuebling.mac-mouse-fix",
+    "team_id": "LM5Z78756B",
+    "designated_requirement": "anchor apple generic and identifier \"com.nuebling.mac-mouse-fix\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LM5Z78756B)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Mac Mouse Fix Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.nuebling.mac-mouse-fix.helper",
+      "team_id": "LM5Z78756B",
+      "designated_requirement": "anchor apple generic and identifier \"com.nuebling.mac-mouse-fix.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LM5Z78756B)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper",
+      "identifier_type": "path",
+      "identifier": "com.nuebling.mac-mouse-fix.helper",
+      "team_id": "LM5Z78756B",
+      "designated_requirement": "anchor apple generic and identifier \"com.nuebling.mac-mouse-fix.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LM5Z78756B)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper: AXIsProcessTrustedWithOptions",
+        "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper: Privacy_Accessibility",
+        "Contents/MacOS/Mac Mouse Fix: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper: CGWindowListCreateImage",
+        "Contents/MacOS/Mac Mouse Fix: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.nuebling.mac-mouse-fix.helper",
+      "program": "Contents/Library/LoginItems/Mac Mouse Fix Helper.app/Contents/MacOS/Mac Mouse Fix Helper",
+      "team_id": "LM5Z78756B"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "mouse.fix.helper",
+      "program": "((insert path to mouse remap helper executable here))"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

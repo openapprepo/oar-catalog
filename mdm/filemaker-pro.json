@@ -1,0 +1,55 @@
+{
+  "id": "filemaker-pro",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.0.1",
+    "at": "2026-12-19T01:24:01Z",
+    "source_sha256": "5a2e26246056a3cf6d26a69f1e2f9c14f7c268a9548cd528b0a31915a6f68437",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.filemaker.client.pro12",
+    "team_id": "J6K4T76U7W",
+    "designated_requirement": "identifier \"com.filemaker.client.pro12\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6K4T76U7W",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/FileMaker Pro: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/FileMaker Pro: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.filemaker.client.pro12"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

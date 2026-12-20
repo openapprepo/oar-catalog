@@ -1,0 +1,72 @@
+{
+  "id": "windows-app",
+  "status": "analysed",
+  "analysed": {
+    "version": "11.4.6",
+    "at": "2026-12-19T18:27:30Z",
+    "source_sha256": "ed19379c3a120dfb8e831848221445c211d0ed7ae332d1a938f6f708dfe3c246",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.microsoft.rdc.macos",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.rdc.macos\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Windows App: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.microsoft.rdc.macos"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.rdc.macos.qlx",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuicklookExtension.appex",
+      "designated_requirement": "identifier \"com.microsoft.rdc.macos.qlx\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "advice": []
+}

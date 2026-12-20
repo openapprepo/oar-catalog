@@ -1,0 +1,29 @@
+id: ireal-pro
+name: iReal Pro
+vendor: Technimo LLC
+bundle_id: com.massimobiolcati.irealbookmac
+team_id: GYKHTZHLF3
+homepage: https://irealpro.com/
+description: "Practice tool that plays backing tracks for chord charts, used by musicians to learn and rehearse songs."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.irealpro.com/appcast.xml
+  blocking:
+    - com.massimobiolcati.irealbookmac
+  self_updates: true
+  app: iReal Pro.app
+uninstall:
+  quit:
+    - com.massimobiolcati.irealbookmac
+  remove:
+    - /Applications/iReal Pro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.massimobiolcati.irealbookmac
+    - ~/Library/Containers/com.massimobiolcati.irealbookmac
+    - ~/Library/Containers/iReal Pro
+aliases: []
+sources:
+  homebrew: ireal-pro

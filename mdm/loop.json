@@ -1,0 +1,52 @@
+{
+  "id": "loop",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.2",
+    "at": "2026-12-19T02:15:06Z",
+    "source_sha256": "514e97faab3843cdfb8b1859b91333704639a1a2ce580e4f684d75efe007d386",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.MrKai77.Loop",
+    "team_id": "5F967GYF84",
+    "designated_requirement": "anchor apple generic and identifier \"com.MrKai77.Loop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5F967GYF84\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Loop: AXIsProcessTrusted",
+        "Contents/MacOS/Loop: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Loop: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Loop: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.MrKai77.Loop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

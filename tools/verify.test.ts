@@ -1,9 +1,13 @@
 // The pure parts of the recipe check: JSON paths in vendor feeds, comparing download hosts, recognising an app's own
 // uninstall paths and the report. The downloads themselves only run on the macOS runner (tools/verify.ts).
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import type { Recipe } from "./recipe.ts";
-import { jsonPath, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
+import { checkedAsRoot, findPkg, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -43,6 +47,11 @@ test("download hosts are compared by site", () => {
   assert.equal(siteOf("dl.google.com"), "google.com");
   assert.equal(siteOf("www.Google.com"), "google.com");
   assert.notEqual(siteOf("google.com.evil.example"), "google.com");
+  assert.equal(siteOf("visualvm.github.io"), "visualvm.github.io");
+  assert.notEqual(siteOf("visualvm.github.io"), siteOf("forel-app.github.io"));
+  assert.equal(siteOf("www.example.co.uk"), "example.co.uk");
+  assert.equal(siteOf("bucket.s3.amazonaws.com"), "bucket.s3.amazonaws.com");
+  assert.equal(siteOf("github.io"), "github.io");
 });
 
 test("uninstall paths are recognised as the app's own", () => {
@@ -70,4 +79,67 @@ test("the report fails, flags and passes", () => {
   const clean = report([{ ...base, id: "ok", failures: [], flags: [] }], { install: true, system: "x" });
   assert.match(clean, /Nothing for a person to look at/);
   assert.doesNotMatch(report([{ ...base, id: "bad", failures: ["x"], flags: [] }], { install: true, system: "x" }), /Nothing for a person/);
+});
+
+test("an installed app is checked as root, and Gatekeeper's verdict on an app inside a package does not count (#384, #359, #444, #440)", () => {
+  // The install test puts the app in place as root; some apps then hold files only root can read.
+  assert.ok(checkedAsRoot("installed"));
+  assert.ok(checkedAsRoot("installed app"));
+  assert.ok(!checkedAsRoot("download"));
+  assert.ok(!checkedAsRoot("package payload"));
+  // Gatekeeper refuses some apps inside an expanded package; the package's notarisation counts, as on the Mac.
+  assert.ok(!gatekeeperCounts("package payload"));
+  // Nor on the app a package installed (Engine DJ, #444): the Mac checks its code signature, not Gatekeeper's verdict.
+  assert.ok(checkedAsRoot("installed from the package"));
+  assert.ok(!gatekeeperCounts("installed from the package"));
+  // An app copied from a disk image or zip, and the app an installer app put in place, must be notarised as an app.
+  for (const where of ["download", "installed", "installed app"]) assert.ok(gatekeeperCounts(where), where);
+});
+
+test("--icons-missing renders only the icons a recipe does not have yet", () => {
+  const root = mkdtempSync(join(tmpdir(), "lacks-icons-"));
+  mkdirSync(join(root, "icons"));
+  writeFileSync(join(root, "icons", "both-512.avif"), "");
+  writeFileSync(join(root, "icons", "both-128.avif"), "");
+  writeFileSync(join(root, "icons", "half-512.avif"), "");
+  assert.equal(lacksIcons(root, "both"), false);
+  assert.equal(lacksIcons(root, "half"), true);
+  assert.equal(lacksIcons(root, "none"), true);
+});
+
+test("the GitHub API token is taken out of the environment before anything runs (PR 720)", () => {
+  const out = execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(join(import.meta.dirname, "verify.ts"))}); console.log(JSON.stringify(process.env.OAR_GITHUB_API_TOKEN ?? null));`], {
+    env: { ...process.env, OAR_GITHUB_API_TOKEN: "secret" },
+    encoding: "utf8",
+  });
+  assert.equal(out.trim().split("\n").pop(), "null");
+});
+
+test("a JSON path field name may hold a hyphen (Autodesk's build-version)", () => {
+  assert.equal(jsonPath({ "build-version": "2707.1.23", "build-info": [{ "x-y": 1 }] }, "build-version"), "2707.1.23");
+  assert.equal(jsonPath({ "build-info": [{ "x-y": 1 }] }, "build-info[0].x-y"), 1);
+  assert.equal(jsonPath({ "-x": 1 }, "-x"), undefined);
+});
+
+test("install.pkg may hold a * where the version is, and exactly one package must fit", () => {
+  const READER = "AcroRdrDC_*_MUI/AcroRdrDC_*_MUI.pkg";
+  for (const ok of ["Install.pkg", "Acrobat/Acrobat DC Installer.pkg", ".jdc.sparkle_guided.pkg", READER, "App-*.pkg"]) assert.ok(pkgPattern(ok), ok);
+  for (const bad of ["/Install.pkg", "../Install.pkg", "a//b.pkg", "Install.app", "*/x.pkg", "A*B*C.pkg", "aaa-*/bbb-*/ccc-*/ddd-*/eee-*.pkg", "App-?.pkg", "App-[1].pkg", "x\\y.pkg"]) assert.ok(!pkgPattern(bad), bad);
+  assert.ok(fitsPkgPattern(READER, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"));
+  // A * stays inside one folder or name and takes only the characters of a version.
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC_26/x_MUI/AcroRdrDC_26_MUI.pkg"));
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC_2600 322210_MUI/AcroRdrDC_2600322210_MUI.pkg"));
+  assert.ok(!fitsPkgPattern(READER, "AcroRdrDC__MUI/AcroRdrDC__MUI.pkg"));
+
+  const dmg = mkdtempSync(join(tmpdir(), "pkg-"));
+  mkdirSync(join(dmg, "AcroRdrDC_2600322210_MUI"));
+  writeFileSync(join(dmg, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"), "");
+  writeFileSync(join(dmg, "AcroRdrDC_2600322210_MUI/Uninstall.pkg"), "");
+  assert.deepEqual(findPkg(dmg, READER), ["AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"]);
+  assert.deepEqual(findPkg(dmg, "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"), ["AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"]);
+  assert.deepEqual(findPkg(dmg, "Install.pkg"), []);
+  // Two that fit: the caller refuses to choose.
+  mkdirSync(join(dmg, "AcroRdrDC_2500000000_MUI"));
+  writeFileSync(join(dmg, "AcroRdrDC_2500000000_MUI/AcroRdrDC_2500000000_MUI.pkg"), "");
+  assert.equal(findPkg(dmg, READER).length, 2);
 });

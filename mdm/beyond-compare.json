@@ -1,0 +1,46 @@
+{
+  "id": "beyond-compare",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.2.8.33052",
+    "at": "2026-12-18T23:56:28Z",
+    "source_sha256": "231c673a77907cb2f480327d1ddc686b32433e0061b077ccc78d9c8ac8813d28",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ScooterSoftware.BeyondCompare",
+    "team_id": "BS29TEJF86",
+    "designated_requirement": "identifier \"com.ScooterSoftware.BeyondCompare\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BS29TEJF86",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BCompare: CGDisplayCreateImage",
+        "Contents/MacOS/BCompare: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ScooterSoftware.BeyondCompare"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.ScooterSoftware.BeyondCompare.BCFinder",
+      "team_id": "BS29TEJF86",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/BCFinder.appex",
+      "designated_requirement": "identifier \"com.ScooterSoftware.BeyondCompare.BCFinder\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BS29TEJF86"
+    }
+  ],
+  "advice": []
+}

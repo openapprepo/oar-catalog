@@ -1,0 +1,72 @@
+{
+  "id": "input-source-pro",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.14.0",
+    "at": "2026-12-19T00:01:36Z",
+    "source_sha256": "cf2c76e3f18d5c2659a31079a8dc614504dca27879fa9df19cd4bb2ccfe319d8",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.runjuu.Input-Source-Pro",
+    "team_id": "468WY4C4MA",
+    "designated_requirement": "anchor apple generic and identifier \"com.runjuu.Input-Source-Pro\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"468WY4C4MA\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.runjuu.Input-Source-Pro-LaunchAtLoginHelper",
+      "team_id": "468WY4C4MA",
+      "designated_requirement": "anchor apple generic and identifier \"com.runjuu.Input-Source-Pro-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"468WY4C4MA\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: AXIsProcessTrusted",
+        "Contents/MacOS/Input Source Pro: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Input Source Pro: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: IOHIDCheckAccess",
+        "Contents/MacOS/Input Source Pro: IOHIDRequestAccess",
+        "Contents/MacOS/Input Source Pro: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Input Source Pro: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.runjuu.Input-Source-Pro-LaunchAtLoginHelper",
+      "bundle_id": "com.runjuu.Input-Source-Pro-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "468WY4C4MA"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

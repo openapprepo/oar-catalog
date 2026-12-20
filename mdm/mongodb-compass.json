@@ -2,10 +2,11 @@
   "id": "mongodb-compass",
   "status": "analysed",
   "analysed": {
-    "version": "1.53.4",
-    "at": "2026-12-08T03:48:31Z",
-    "source_sha256": "c270ec7d8f8bc960fa750469d5d6dccf2cf08ac4161b07604741b653a0c97819",
-    "method": "install"
+    "version": "1.54.1",
+    "at": "2026-12-18T21:03:29Z",
+    "source_sha256": "adb27d0c46810c670e634a6c8547cdbe89486b95dbda75d53a7bf00db8ce8c9b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mongodb.compass",
@@ -20,9 +21,22 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.mongodb.compass"
+  ],
+  "app_extensions": [],
   "advice": []
 }

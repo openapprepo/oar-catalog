@@ -22,11 +22,11 @@
         "required": ["id", "version", "download"],
         "properties": {
           "id": { "$ref": "#/$defs/recipeId" },
-          "version": { "$ref": "#/$defs/version", "description": "The version the app itself says, under the recipe's version_key." },
+          "version": { "$ref": "#/$defs/comparableVersion", "description": "The version the app itself says, under the recipe's version_key." },
           "download": { "type": "string", "pattern": "^https://", "maxLength": 2000, "description": "The link of the file CI checked, always one the recipe's own source can name: the recipe's fixed install.download; for a page recipe the link CI found, which must fit the link pattern in install.download (refuse it otherwise); for github a release file of the recipe's own repository; for electron a file in the update file's own folder. Only for sparkle without install.download and json with a download path is it any https link." },
           "size": { "type": "integer", "minimum": 1, "description": "The size of the file in bytes, from the server's Content-Length. Only when the server gave it." },
           "last_modified": { "$ref": "#/$defs/time", "description": "The server's Last-Modified of the file. Only when the server gave it. With size it lets a reader's own HEAD request tell whether the server still serves this file." },
-          "etag": { "type": "string", "pattern": "^(?!W/)[\\x21-\\x7e]{1,200}$", "description": "The server's strong ETag of the file. Only when the server gave one; used to recognise the file when size and last_modified are not both there." },
+          "etag": { "type": "string", "pattern": "^(?!W/)[\\x21-\\x7e]{1,200}$", "description": "The server's strong ETag of the file. Only when the server gave one; used to recognise the file when size and last_modified are not both there, and with both, the same size and ETag are the same file when the date differs (a CDN whose nodes disagree on the date)." },
           "app_signed_at": { "$ref": "#/$defs/time", "description": "When the vendor signed the app, by Apple's timestamp in its signature: the nearest thing to a release date. For showing only." },
           "first_seen": { "$ref": "#/$defs/time", "description": "The generated_at of the build in which this catalog first published this version of the app. For showing only." },
           "last_seen": { "$ref": "#/$defs/time", "description": "The generated_at of the last build that confirmed this entry. Older than the file's generated_at when the download could not be reached or checked since. For showing only." }
@@ -53,6 +53,7 @@
   "$defs": {
     "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ." },
     "recipeId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The ID of a recipe in recipes.json." },
+    "comparableVersion": { "type": "string", "maxLength": 60, "pattern": "^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$", "description": "A version a reader can put in order: only numbers (at most 12, each of at most 12 digits) joined by \".\", \"_\", \"-\", \"+\", \" \", \"(\" or \")\", such as 1.60.1 (92169). Never words or letters (0.1.936-beta, 1.26b, v2.1.7). Compare the numbers in order, a missing one counting as 0." },
     "version": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$", "description": "A version of at most 60 characters. When compared with what an installed app says, \".\", \"_\" and \"-\" count as the same separator." }
   }
 }

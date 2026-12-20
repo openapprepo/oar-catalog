@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.2.66.2",
-    "at": "2026-12-09T09:58:53Z",
+    "at": "2026-12-18T10:36:43Z",
     "source_sha256": "7639cc7b2d334de1335b8ad643de3f419463248cc2c5d3769b91cae75f32568f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sync.desktop",
@@ -15,9 +16,37 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Sync: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sync: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.sync.desktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.sync.desktop.findersync",
+      "team_id": "7QR39CMJ3W",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/syncoverlay.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.sync.desktop.findersync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7QR39CMJ3W\")"
+    }
+  ],
   "advice": []
 }

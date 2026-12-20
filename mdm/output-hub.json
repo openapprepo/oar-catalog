@@ -1,0 +1,41 @@
+{
+  "id": "output-hub",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.1.680",
+    "at": "2026-12-19T01:36:53Z",
+    "source_sha256": "a49a41759dcb3413c85e63631995f381f0549c5abdfd0212c6fe49909e32b947",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.output.hub",
+    "team_id": "M4BQRFQ23V",
+    "designated_requirement": "identifier \"com.output.hub\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M4BQRFQ23V",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGDisplayStreamCreate (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.output.hub"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

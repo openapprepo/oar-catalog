@@ -1,0 +1,109 @@
+{
+  "id": "unifi-endpoint",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.4.1",
+    "at": "2026-12-19T19:24:57Z",
+    "source_sha256": "ae20185f70fb88f7a48786808905f41ae20dcf413c15e38dab5c7224da0c6bc8",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ui.uid.standard-desktop",
+    "team_id": "4P645293E8",
+    "designated_requirement": "identifier \"com.ui.uid.standard-desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/PrivilegedHelperTools/com.ui.uid.standard-desktop.privilegedtool",
+      "identifier_type": "path",
+      "identifier": "com.ui.uid.standard-desktop.privilegedtool",
+      "team_id": "4P645293E8",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.standard-desktop.privilegedtool\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/UniFi Drive.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ui.uid.drive-desktop",
+      "team_id": "4P645293E8",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.drive-desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/UniFi Endpoint: AXIsProcessTrusted",
+        "Contents/MacOS/UniFi Endpoint: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/UniFi Endpoint: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/UniFi Endpoint: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/UniFi Endpoint: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/UniFi Endpoint: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/UniFi Endpoint: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.ui.uid.standard-desktop.network-extension",
+      "team_id": "4P645293E8",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.standard-desktop.network-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ui.uid.drive-desktop",
+      "bundle_id": "com.ui.uid.drive-desktop",
+      "program": "Contents/Library/LoginItems/UniFi Drive.app",
+      "team_id": "4P645293E8"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.ui.uid.standard-desktop.privilegedtool",
+      "program": "/Library/PrivilegedHelperTools/com.ui.uid.standard-desktop.privilegedtool",
+      "team_id": "4P645293E8"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.ui.uid.standard-desktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.ui.uid.drive-desktop.fileprovider",
+      "team_id": "4P645293E8",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/Library/LoginItems/UniFi Drive.app/Contents/PlugIns/UniFi Drive Provider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.ui.uid.drive-desktop.fileprovider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4P645293E8\")"
+    }
+  ],
+  "advice": []
+}

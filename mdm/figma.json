@@ -2,10 +2,11 @@
   "id": "figma",
   "status": "analysed",
   "analysed": {
-    "version": "126.13.4",
-    "at": "2026-12-08T03:11:28Z",
-    "source_sha256": "649327be6925b25d834d9ea5dee8ab0f91c6eaff4068a12dab0294202244ab72",
-    "method": "install"
+    "version": "126.13.7",
+    "at": "2026-12-19T02:30:22Z",
+    "source_sha256": "1a79d5ba9ee81b4a5c0be6c0df990804f6b73a93e338b9eb305d55b357fb4f44",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.figma.Desktop",
@@ -19,15 +20,29 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/bindings.node: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "unknown",
-      "label": "com.figma.Desktop.ShipIt",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.figma.Desktop.ShipIt"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.figma.Desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

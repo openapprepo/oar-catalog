@@ -2,10 +2,11 @@
   "id": "raycast",
   "status": "analysed",
   "analysed": {
-    "version": "2.15.1.0",
-    "at": "2026-12-08T03:47:50Z",
-    "source_sha256": "4998c459b6a6cdf232f055e90ccf67e4a9d7108ded0aadaca6ef8033bd6f26da",
-    "method": "install"
+    "version": "2.18.1.0",
+    "at": "2026-12-18T22:17:58Z",
+    "source_sha256": "8c6d8b8e03d3b66b9f1cad9bd9cb4ab9e16846ec3e17ddb1255762c2ba93369d",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.raycast.macos",
@@ -44,6 +45,57 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: AXIsProcessTrusted",
+        "Contents/MacOS/Raycast: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Raycast: Privacy_Accessibility",
+        "Contents/Resources/Updater: AXIsProcessTrusted",
+        "Contents/Resources/Updater: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: CGPreflightListenEventAccess",
+        "Contents/Resources/Updater: CGPreflightListenEventAccess",
+        "Contents/XPCServices/Raycast Accessibility.xpc/Contents/MacOS/com.raycast.macos.Accessibility: CGPreflightListenEventAccess",
+        "Contents/XPCServices/Raycast Pasteboard.xpc/Contents/MacOS/com.raycast.macos.Pasteboard: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: CGPreflightPostEventAccess",
+        "Contents/Resources/Updater: CGPreflightPostEventAccess",
+        "Contents/XPCServices/Raycast Accessibility.xpc/Contents/MacOS/com.raycast.macos.Accessibility: CGPreflightPostEventAccess",
+        "Contents/XPCServices/Raycast Pasteboard.xpc/Contents/MacOS/com.raycast.macos.Pasteboard: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Raycast: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Raycast: Privacy_ScreenCapture",
+        "Contents/Resources/Updater: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/Updater: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -64,5 +116,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.raycast.macos"
+  ],
+  "app_extensions": [],
   "advice": []
 }

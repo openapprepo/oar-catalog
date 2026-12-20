@@ -1,0 +1,69 @@
+{
+  "id": "hyperkey",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.60",
+    "at": "2026-12-19T01:46:01Z",
+    "source_sha256": "74d3fe1a90d6590fe14e5b52b6607f59f8548209157f8e2b780699b20d820a46",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.knollsoft.Hyperkey",
+    "team_id": "XSYZ3E4B7D",
+    "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.Hyperkey\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/HyperkeyLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.knollsoft.HyperkeyLauncher",
+      "team_id": "XSYZ3E4B7D",
+      "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.HyperkeyLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: AXIsProcessTrusted",
+        "Contents/MacOS/Hyperkey: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.knollsoft.HyperkeyLauncher",
+      "bundle_id": "com.knollsoft.HyperkeyLauncher",
+      "program": "Contents/Library/LoginItems/HyperkeyLauncher.app",
+      "team_id": "XSYZ3E4B7D"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.knollsoft.Hyperkey"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

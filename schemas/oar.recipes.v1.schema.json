@@ -26,7 +26,7 @@
     "bundleId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,254}$", "description": "A macOS bundle identifier, such as com.google.Chrome." },
     "teamId": { "type": "string", "pattern": "^[A-Z0-9]{10}$", "description": "An Apple Developer Team ID: 10 capitals or digits." },
     "httpsUrl": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "An https URL without a user name or password." },
-    "jsonPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[\\d+\\])?)*$", "description": "Where a value is in a JSON document: field names joined by dots, each optionally followed by one list index, such as releases[0].version. Nothing else: no wildcards, no expressions." },
+    "jsonPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(\\[\\d+\\])?(\\.[A-Za-z_][A-Za-z0-9_-]*(\\[\\d+\\])?)*$", "description": "Where a value is in a JSON document: field names joined by dots, each optionally followed by one list index, such as releases[0].version. A field name starts with a letter or _ and holds letters, digits, _ and - (build-version). Nothing else: no wildcards, no expressions." },
     "githubAsset": { "type": "string", "pattern": "^(?=.{1,100}$)[A-Za-z0-9._-]*\\*?[A-Za-z0-9._-]*$", "description": "A file name with at most one \"*\", which is where the version goes (Rectangle*.dmg), or a fixed name (Stats.dmg). Filled in, never matched." },
     "recipe": {
       "type": "object",
@@ -43,6 +43,7 @@
         "description": { "type": "string", "minLength": 20, "maxLength": 200, "description": "One or two sentences on what the app is, 20 to 200 characters. For showing." },
         "category": { "enum": ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"], "description": "One of the fixed categories, for grouping a list of apps." },
         "version_key": { "enum": ["CFBundleShortVersionString", "CFBundleVersion"], "description": "Which Info.plist key holds the version that counts for this app. Default CFBundleShortVersionString. Compare the installed app's value under this key with what the source says." },
+        "version_number": { "enum": ["leading"], "description": "leading: only the number at the start of a version counts, for an app whose version always carries a word, a letter or a build tag (1.27.1b, v2.1.0, 7.86.0_f6d0464u). That number is numbers joined by '.' only (at most 12, each of 1 to 12 digits), after at most one leading 'v' or 'V'; what follows it must start with '-', '_', '+' or a letter, and the whole version is at most 60 characters of letters, digits, '.', '-', '_' and '+' (regular expression ^[vV]?([0-9]{1,12}(?:\\.[0-9]{1,12}){0,11})(?:[-_+A-Za-z][A-Za-z0-9._+-]*)?$, group 1). Apply it to the installed app's version and to the source's before comparing them; a version it does not fit gives no version and so no update. A reader that does not know this field leaves the recipe out." },
         "min_macos": { "type": "string", "pattern": "^\\d{2}(\\.\\d+){0,2}$", "description": "The lowest macOS version the app runs on, such as 15 or 15.4. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it the app has no known lower limit. A reader should not install or update the app on an older macOS, and should say why. No recipe sets it yet." },
         "min_update_frequency": { "type": "integer", "minimum": 30, "maximum": 1825, "description": "Within how many days this app is expected to have a new version. Default 180; set longer for a stable, widely used app that releases rarely. When the version this recipe's source gives has not changed for longer than this (counted from first_seen of its versions.json entry), the catalog marks the app deprecated in status.json and stops checking its version. A reader that sees the app deprecated there no longer checks it for updates and no longer offers to install it, and uses the recipe only to remove it. Rules in docs/reference.md, 'How the catalog keeps itself current'." },
         "info": { "type": "object", "description": "Informative data only, free contents, at most 2000 characters as JSON. No reader acts on it; a reader must accept any contents here." },
@@ -58,13 +59,23 @@
         },
         "install": {
           "type": "object",
-          "description": "Where the app comes from and how it is installed. Rules a schema does not express: format pkg takes neither app nor pkg; format zip needs app; format dmg needs exactly one of app and pkg; and whether download is required, refused or a link pattern depends on version_from (see download).",
+          "description": "Where the app comes from and how it is installed. Rules a schema does not express: format pkg takes neither app, pkg nor installer; format zip needs app or installer; format dmg needs exactly one of app, pkg and installer; with installer, uninstall.remove must name the installed app; and whether download is required, refused or a link pattern depends on version_from (see download).",
           "additionalProperties": false,
           "required": ["format", "version_from"],
           "properties": {
             "format": { "enum": ["dmg", "pkg", "zip"], "description": "What the download is: a disk image, an installer package (installed whole by macOS's installer) or a zip archive." },
             "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "For dmg and zip: the app to copy out, as a path relative to the root of the image or archive, without \"..\" or wildcards. Without a folder (Google Chrome.app) it goes to /Applications/<App>.app; with exactly one folder (KiCad/KiCad.app) into that folder of /Applications." },
-            "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app." },
+            "pkg": { "type": "string", "pattern": "\\.pkg$", "maxLength": 300, "description": "For dmg only: an installer package inside the disk image, as a relative path, which is installed whole instead of copying an app. Where the vendor puts the version in the package's folder or name, a `*` may stand for it: at most one per folder or name and four in all, each matching 1 to 100 letters, digits, \".\", \"_\", \"+\" or \"-\" inside that one folder or name. A reader installs the package only when exactly one path in the image fits, and refuses otherwise." },
+            "installer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["app", "kind"],
+              "description": "For dmg and zip, instead of app or pkg: the vendor's installer app, which a reader runs without questions. Before it runs, the installer must carry the recipe's Team ID and be notarised; after it ran, the app that uninstall.remove names (the first /Applications/<App>.app or /Applications/<folder>/<App>.app) is checked like any installed app. A reader that does not know a kind leaves the recipe out.",
+              "properties": {
+                "app": { "type": "string", "pattern": "\\.app$", "maxLength": 300, "description": "The installer app, as a path relative to the root of the image or archive, without \"..\" or wildcards." },
+                "kind": { "enum": ["installbuilder", "logitech-options", "autodesk-fusion", "expressvpn", "adobe-creative-cloud"], "description": "Which kind of installer: it fixes the program inside the installer app and its arguments, the same on every reader (INSTALLER_KINDS in tools/recipe.ts and the README). A recipe never holds a program or an argument." }
+              }
+            },
             "download": { "type": "string", "pattern": "^https://", "maxLength": 500, "description": "With version_from redirect, extract, and json without a download path: required, a fixed https URL that always serves the latest version. With sparkle: optional (without it the appcast gives the download). With github, electron, and json with a download path: not allowed, the feed gives the download. With page: required, and a link pattern, not a link: an https URL with one to eight \"*\" in its path, where each \"*\" stands for 1 to 100 letters, digits, \".\", \"_\", \"+\" or \"-\" inside one path segment; the real link is in versions.json and must fit this pattern." },
             "version_from": { "$ref": "#/$defs/versionFrom" },
             "blocking": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/bundleId" }, "description": "Bundle IDs of apps that must not be running during an install or update: ask the user to quit these first." },
@@ -168,7 +179,8 @@
           "properties": {
             "type": { "const": "page" },
             "url": { "$ref": "#/$defs/httpsUrl", "description": "The vendor's page that names the current download, or a fixed link that redirects to it. Only CI reads it." },
-            "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*)." }
+            "version": { "type": "string", "pattern": "^[\\x20-\\x7e]+$", "minLength": 3, "maxLength": 100, "description": "Only when the page names the version and not the link: the literal text around the version, with exactly one \"*\" where the version is (LightBurn-v*). A space stands for any run of white space on the page, line breaks included." },
+            "folder": { "type": "string", "pattern": "^[A-Za-z0-9._+-]*\\*[A-Za-z0-9._+-]*/(?:(?!\\.\\.?/)[A-Za-z0-9._+-]+/){0,3}$", "maxLength": 100, "description": "Only when url is a listing with a folder per release: the folder's name with exactly one \"*\" where the version is and a \"/\" at the end (Blender*/), optionally followed by up to three literal folders below it, each with a \"/\" at the end and never \".\" or \"..\" (release-*/macos-arm64/). The newest folder is read next, and the builds are read from the folder below it. Only CI reads it." }
           }
         }
       ]

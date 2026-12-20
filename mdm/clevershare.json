@@ -1,0 +1,66 @@
+{
+  "id": "clevershare",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.14.1",
+    "at": "2026-12-19T02:14:26Z",
+    "source_sha256": "67186a203b428a655aa0d62c37cd82e961ee99153058cbc38284e110f9a9e707",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.cvte.clevershare.mac",
+    "team_id": "P76M9BE8DQ",
+    "designated_requirement": "anchor apple generic and identifier \"com.cvte.clevershare.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P76M9BE8DQ)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "LocalNetwork",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: AXIsProcessTrusted",
+        "Contents/MacOS/Clevershare_MAC: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Clevershare_MAC: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.cvte.ScreenShare.mac.CameraExtension-Mac",
+      "team_id": "P76M9BE8DQ",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.cvte.ScreenShare.mac.CameraExtension-Mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P76M9BE8DQ)"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.cvte.clevershare.mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

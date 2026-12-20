@@ -1,8 +1,11 @@
 // The pure parts of the MDM facts: which designated requirements are accepted, how usage descriptions map to
 // services, the entry format and assembling mdm.json. Reading apps only runs on macOS (tools/mdm.ts inspect).
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, standardRequirement, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -97,6 +100,39 @@ test("an entry is refused when it does not fit its recipe", () => {
   assert.throws(() => checkMdmEntry(y, firefox), /label or a bundle_id/);
 });
 
+const FILTER = 'identifier "org.mozilla.firefox.filter" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "43AQ936H96"';
+
+test("facts of DETECTOR 4: app extensions, the requirement and providers of a system extension, notification senders", () => {
+  const v = analysed();
+  v.system_extensions = [{ bundle_id: "org.mozilla.firefox.filter", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER, network_providers: ["filter-data", "filter-packet"] }];
+  v.app_extensions = [{ bundle_id: "org.mozilla.firefox.share", team_id: "43AQ936H96", extension_point: "com.apple.share-services", path: "Contents/PlugIns/Share.appex" }];
+  v.notification_senders = ["org.mozilla.firefox"];
+  v.declared_privacy = ["MediaLibrary"];
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual(e.system_extensions![0]!.network_providers, ["filter-data", "filter-packet"]);
+  assert.equal(e.app_extensions![0]!.extension_point, "com.apple.share-services");
+  assert.deepEqual(e.notification_senders, ["org.mozilla.firefox"]);
+  // Facts read before DETECTOR 4 do not have them, and are still valid.
+  assert.equal("app_extensions" in checkMdmEntry(analysed(), firefox), false);
+  // notifications says the same as its senders.
+  assert.throws(() => checkMdmEntry({ ...v, notification_senders: [] }, firefox), /exactly when/);
+  // A requirement that does not name the extension is refused.
+  const w = analysed();
+  w.system_extensions = [{ bundle_id: "org.mozilla.firefox.other", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER }];
+  assert.throws(() => checkMdmEntry(w, firefox));
+  assert.throws(() => checkMdmEntry({ ...analysed(), app_extensions: [{ bundle_id: "x.y", team_id: "43AQ936H96", path: "Contents/PlugIns/X.appex" }] }, firefox), /extension_point/);
+});
+
+test("the extension point of an app extension and the providers of a network extension come from their Info.plist", () => {
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "com.apple.FinderSync" } }), "com.apple.FinderSync");
+  assert.equal(extensionPoint({ EXAppExtensionAttributes: { EXExtensionPointIdentifier: "com.apple.fileprovider-nonui" } }), "com.apple.fileprovider-nonui");
+  assert.equal(extensionPoint({}), null);
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "bad point\n" } }), null);
+  assert.deepEqual(networkProviders({ NetworkExtension: { NEProviderClasses: { "com.apple.networkextension.packet-tunnel": "A", "com.apple.networkextension.filter-data": "B" } } }), ["filter-data", "packet-tunnel"]);
+  assert.deepEqual(networkProviders(null), []);
+  assert.deepEqual(declaredPrivacy(["NSAppleMusicUsageDescription"]), ["MediaLibrary"]);
+});
+
 test("pending and failed entries carry nothing else", () => {
   assert.deepEqual(checkMdmEntry({ id: "firefox", status: "pending" }, firefox), { id: "firefox", status: "pending" });
   assert.deepEqual(checkMdmEntry({ id: "firefox", status: "failed", reason: "download-failed" }, firefox), { id: "firefox", status: "failed", reason: "download-failed" });
@@ -132,4 +168,147 @@ test("an install test adds launchd jobs and fills in what the recipe named", () 
   ]);
   assert.deepEqual(e.background_items!.map((b) => [b.label, b.found_in]), [["org.mozilla.updater", "install"], ["org.mozilla.agent", "install"]]);
   assert.equal(e.analysed!.method, "install");
+});
+
+test("an install test also replaces a launchd job the app writes itself", () => {
+  const e = checkMdmEntry(analysed(), firefox) as MdmEntry;
+  e.background_items!.push({ kind: "unknown", label: "org.mozilla.late", found_in: "template" });
+  addInstalled(e, [{ kind: "agent", label: "org.mozilla.late", found_in: "install" }]);
+  assert.deepEqual(e.background_items!.map((b) => [b.kind, b.found_in]), [["agent", "install"]]);
+});
+
+// --- Background items. Folders shaped like real apps: TeamViewer's package puts its uninstaller in
+// /Library/Application Support/TeamViewer, Setapp keeps launchd property lists in the Resources of a helper app.
+
+const put = (root: string, files: Record<string, string>) => {
+  for (const [f, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), body);
+  }
+};
+const job = (label: string) => `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Label</key><string>${label}</string><key>ProgramArguments</key><array><string>/x</string></array></dict></plist>`;
+
+test("each payload of a package stands for its component's install-location", () => {
+  const d = mkdtempSync(join(tmpdir(), "pkg-"));
+  put(d, {
+    "TeamViewer.pkg/PackageInfo": `<pkg-info format-version="2" identifier="com.teamviewer.app" install-location="/Applications">`,
+    "TeamViewer.pkg/Payload/TeamViewer.app/Contents/Info.plist": "x",
+    "Uninstaller.pkg/PackageInfo": `<pkg-info identifier="com.teamviewer.uninstaller" install-location="/Library/Application Support/TeamViewer/">`,
+    "Uninstaller.pkg/Payload/TeamViewerUninstaller.app/Contents/Info.plist": "x",
+    "Root.pkg/Payload/Library/LaunchDaemons/a.plist": "x",
+  });
+  assert.deepEqual(payloadRoots(d).map((p) => [relative(d, p.root), p.location]).sort(), [
+    ["Root.pkg/Payload", "/"],
+    ["TeamViewer.pkg/Payload", "/Applications"],
+    ["Uninstaller.pkg/Payload", "/Library/Application Support/TeamViewer"],
+  ]);
+  writeFileSync(join(d, "bad"), `<pkg-info install-location="../../etc">`);
+  assert.equal(installLocation(join(d, "bad")), "/");
+  assert.equal(installLocation(join(d, "missing")), "/");
+});
+
+test("helper apps inside a bundle and the launchd jobs it writes itself are found", () => {
+  const app = join(mkdtempSync(join(tmpdir(), "app-")), "Setapp.app");
+  const helper = "Contents/Library/LaunchServices/Setapp.app";
+  put(app, {
+    "Contents/Info.plist": "<plist><dict><key>Label</key><key>Program</key></dict></plist>",
+    [`${helper}/Contents/Info.plist`]: "x",
+    [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]: job("com.setapp.DesktopClient.SetappAgent"),
+    [`${helper}/Contents/Resources/Settings.plist`]: "<plist><dict><key>Theme</key></dict></plist>",
+    "Contents/Library/LaunchAgents/com.setapp.Own.plist": job("com.setapp.Own"),
+    "Contents/Resources/Updater.app/Contents/Info.plist": "x",
+  });
+  assert.deepEqual(nestedBundles(app).map((b) => relative(app, b)), [helper, "Contents/Resources/Updater.app"]);
+  assert.deepEqual(templatePlists(app).map((f) => relative(app, f)), [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]);
+});
+
+// --- Privacy read from the code. The strings are as they are in real apps (TeamViewer QuickSupport 15.84, 1Password
+// 8.12, Rectangle, AppCleaner, Electron 39): an imported C function as _Name, an Objective-C class as
+// _OBJC_CLASS_$_Name, a Settings link as x-apple.systempreferences:...?Privacy_Name.
+const MACHO = Buffer.from([0xcf, 0xfa, 0xed, 0xfe, 7, 0, 0, 1]);
+const macho = (...names: string[]) => Buffer.concat([MACHO, Buffer.from(`\0${names.join("\0")}\0`, "latin1")]);
+const levels = (b: Buffer, shown = "Contents/MacOS/App") => fileSignals(b, shown, "macho").map((h) => `${h.service} ${h.level}`).sort();
+
+test("a name in code only counts as a whole word", () => {
+  assert.equal(hasName(macho("_OBJC_CLASS_$_SCStream"), "SCStream"), true);
+  assert.equal(hasName(macho("_OBJC_CLASS_$_SCStreamConfiguration"), "SCStream"), false);
+  assert.equal(hasName(macho("_AXIsProcessTrustedWithOptions"), "AXIsProcessTrusted"), false);
+  assert.equal(hasName(macho("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"), "Privacy_ScreenCapture"), true);
+  assert.equal(hasName(macho("MySCStream"), "SCStream"), false);
+});
+
+test("what the app asks for, what it uses and what is only possible", () => {
+  // TeamViewer QuickSupport's permission framework: asks for everything it needs.
+  assert.deepEqual(levels(macho("_CGRequestScreenCaptureAccess", "_AXIsProcessTrustedWithOptions", "_CGPreflightListenEventAccess", "_CGPreflightPostEventAccess", "Privacy_AllFiles")),
+    ["Accessibility requested", "ListenEvent requested", "PostEvent requested", "ScreenCapture requested", "SystemPolicyAllFiles requested"]);
+  // Rectangle: moves windows of other apps, and an event tap that may only watch the mouse.
+  assert.deepEqual(levels(macho("_AXUIElementCreateApplication", "_AXUIElementSetAttributeValue", "_CGEventTapCreate")), ["Accessibility used", "Accessibility used", "ListenEvent possible"]);
+  // AppCleaner checks for Full Disk Access by reading the TCC database.
+  assert.deepEqual(levels(macho("/Library/Application Support/com.apple.TCC/TCC.db")), ["SystemPolicyAllFiles used"]);
+  assert.deepEqual(levels(macho("_SCContentSharingPicker", "_CGWindowListCopyWindowInfo")), []);
+});
+
+test("a web engine or a bundled runtime only makes it possible", () => {
+  const electron = macho("getDisplayMedia", "_CGRequestScreenCaptureAccess", "_OBJC_CLASS_$_SCStream", "_AXIsProcessTrusted", "_IOHIDCheckAccess", "_CGEventTapCreate");
+  assert.deepEqual(fileSignals(electron, "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", "macho"), [{ service: "ScreenCapture", level: "possible", name: "CGRequestScreenCaptureAccess (web engine)" }]);
+  assert.deepEqual(levels(macho("_CGDisplayCreateImage", "_CGEventPost"), "Contents/Frameworks/QtGui.framework/Versions/A/QtGui"), ["PostEvent possible", "ScreenCapture possible"]);
+  assert.deepEqual(levels(macho("_CGDisplayCreateImage"), "Contents/Home/lib/libawt_lwawt.dylib"), ["ScreenCapture possible"]);
+  // An Electron app's own JavaScript says what it does with the engine.
+  const js = Buffer.from('const{desktopCapturer:e,systemPreferences:t}=require("electron");t.isTrustedAccessibilityClient(!1);t.getMediaAccessStatus("screen")');
+  assert.deepEqual(fileSignals(js, "Contents/Resources/app.asar", "script").map((h) => `${h.service} ${h.level} ${h.name}`).sort(),
+    ['Accessibility requested isTrustedAccessibilityClient', 'ScreenCapture requested getMediaAccessStatus("screen")', "ScreenCapture used desktopCapturer"]);
+});
+
+test("each service keeps its strongest level, with that evidence first", () => {
+  const folded = foldSignals([
+    { file: "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", service: "ScreenCapture", level: "possible", name: "SCStream (web engine)" },
+    { file: "Contents/Frameworks/index.node", service: "ScreenCapture", level: "requested", name: "CGRequestScreenCaptureAccess" },
+    { file: "Contents/MacOS/1password-mcp", service: "Accessibility", level: "requested", name: "AXIsProcessTrusted" },
+    { file: "Contents/Frameworks/index.node", service: "Accessibility", level: "used", name: "AXUIElementCreateApplication" },
+  ]);
+  assert.deepEqual(folded, [
+    { service: "Accessibility", level: "requested", evidence: ["Contents/MacOS/1password-mcp: AXIsProcessTrusted"] },
+    { service: "ScreenCapture", level: "requested", evidence: ["Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"] },
+  ]);
+});
+
+test("every Mach-O file of a bundle is read, nothing twice and no link followed", () => {
+  const app = join(mkdtempSync(join(tmpdir(), "mdm-scan-")), "Pass.app");
+  const put = (rel: string, data: Buffer | string) => {
+    mkdirSync(dirname(join(app, rel)), { recursive: true });
+    writeFileSync(join(app, rel), data);
+  };
+  put("Contents/MacOS/Pass", macho("_main"));
+  put("Contents/Frameworks/index.node", macho("_CGRequestScreenCaptureAccess", "_AXIsProcessTrustedWithOptions"));
+  put("Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework", macho("getDisplayMedia", "_CGDisplayStreamCreate", "_AXIsProcessTrusted"));
+  symlinkSync("Versions/A/Electron Framework", join(app, "Contents/Frameworks/Electron Framework.framework/Electron Framework"));
+  put("Contents/XPCServices/Capture.xpc/Contents/MacOS/Capture", macho("_OBJC_CLASS_$_SCShareableContent"));
+  // Not Mach-O: a text file that names an API is no signal.
+  put("Contents/Resources/notes.txt", "CGRequestScreenCaptureAccess AXIsProcessTrusted");
+  put("Contents/Resources/app.asar", "require('electron').desktopCapturer.getSources()");
+  const folded = foldSignals(scanCode(app, (f) => relative(app, f)));
+  assert.deepEqual(folded.map((d) => [d.service, d.level, d.evidence]), [
+    ["Accessibility", "requested", ["Contents/Frameworks/index.node: AXIsProcessTrustedWithOptions"]],
+    ["ScreenCapture", "requested", ["Contents/Frameworks/index.node: CGRequestScreenCaptureAccess"]],
+  ]);
+  const hits = scanCode(app, (f) => relative(app, f));
+  assert.equal(hits.filter((h) => h.file.includes("Electron Framework")).length, 1);
+  assert.ok(hits.some((h) => h.file === "Contents/Resources/app.asar" && h.name === "desktopCapturer"));
+  assert.ok(hits.some((h) => h.file.startsWith("Contents/XPCServices/") && h.level === "used"));
+});
+
+test("privacy read from the code is checked like every other fact, and older facts without it still pass", () => {
+  const v = analysed();
+  v.detected_privacy = [{ service: "ScreenCapture", level: "requested", evidence: ["Contents/MacOS/firefox: CGRequestScreenCaptureAccess"] }];
+  (v.analysed as Record<string, unknown>).detector = 2;
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual([e.detected_privacy, e.analysed!.detector], [v.detected_privacy, 2]);
+  assert.equal(checkMdmEntry(analysed(), firefox).detected_privacy, undefined);
+  const bad = (d: unknown, re: RegExp) => assert.throws(() => checkMdmEntry({ ...analysed(), detected_privacy: d }, firefox), re);
+  bad([{ service: "Camera", level: "used", evidence: ["x: y"] }], /unknown service/);
+  bad([{ service: "ScreenCapture", level: "certain", evidence: ["x: y"] }], /level: not valid/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: [] }], /1 to 5 lines/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: ["a\nb"] }], /not valid/);
+  bad([{ service: "ScreenCapture", level: "used", evidence: ["x: y"] }, { service: "ScreenCapture", level: "possible", evidence: ["x: y"] }], /a service twice/);
+  assert.throws(() => checkMdmEntry({ ...analysed(), analysed: { ...(analysed().analysed as object), detector: 1.5 } }, firefox), /detector/);
 });
