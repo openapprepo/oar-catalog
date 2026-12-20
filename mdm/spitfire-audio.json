@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.4.17",
-    "at": "2026-12-17T05:55:31Z",
+    "at": "2026-12-19T01:09:14Z",
     "source_sha256": "f478d88e4b58eac983e2b481122305b7d91525a047616999d2889f974237ed3a",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.spitfireaudio.spitfireaudio",
@@ -23,9 +24,21 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LaunchServices/com.spitfireaudio.LibraryManagerHelper: CGWindowListCreateImage",
+        "Contents/MacOS/Spitfire Audio: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

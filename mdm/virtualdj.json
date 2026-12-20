@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.5.9307",
-    "at": "2026-12-17T06:08:11Z",
+    "at": "2026-12-19T01:18:37Z",
     "source_sha256": "1ce607174eb0bb93e832012d93900283563c0ba31bc03a7bd2e6d7b7b8280ff1",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.atomixproductions.virtualdj",
@@ -16,11 +17,26 @@
   "helpers": [],
   "declared_privacy": [
     "Camera",
+    "MediaLibrary",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/VirtualDJ: CGDisplayStreamCreate",
+        "Contents/MacOS/VirtualDJ: CGWindowListCreateImage"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.atomixproductions.virtualdj"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.10.9190",
-    "at": "2026-12-09T11:37:14Z",
+    "at": "2026-12-18T11:53:36Z",
     "source_sha256": "19daecd4d3577c849c1cb817f8944c5124f7a0c572170c91e8db075b0e3d71ce",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lucidlink",
@@ -13,11 +14,29 @@
     "designated_requirement": "identifier \"com.lucidlink\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y4KMJPU2B4",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/Resources/lucidfs/lucidfs.fs/Contents/Resources/mount_lucidfs.app/Contents/Library/LaunchServices/com.lucidlink.lucidfs.Mounter.Helper",
+      "identifier_type": "path",
+      "identifier": "com.lucidlink.lucidfs.Mounter.Helper",
+      "team_id": "3T5GSNBU6W",
+      "designated_requirement": "anchor apple generic and identifier \"com.lucidlink.lucidfs.Mounter.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\")"
+    }
+  ],
   "declared_privacy": [
     "Bluetooth",
     "Camera",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app-arm64.asar: desktopCapturer",
+        "Contents/Resources/app-x64.asar: desktopCapturer"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -31,5 +50,32 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.lucidlink",
+    "com.lucidlink.build"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.lucidlink.LucidFinderExt",
+      "team_id": "Y4KMJPU2B4",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/LucidFinderExt.appex",
+      "designated_requirement": "identifier \"com.lucidlink.LucidFinderExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y4KMJPU2B4"
+    },
+    {
+      "bundle_id": "io.macfuse.variant.lucidfs.app.fsmodule.lucidfs-local",
+      "team_id": "3T5GSNBU6W",
+      "extension_point": "com.apple.fskit.fsmodule",
+      "path": "Contents/Resources/lucidfs/lucidfs.fs/Contents/Resources/lucidfs.app/Contents/Extensions/io.macfuse.variant.lucidfs.app.fsmodule.lucidfs-local.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.macfuse.variant.lucidfs.app.fsmodule.lucidfs-local\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\")"
+    },
+    {
+      "bundle_id": "io.macfuse.variant.lucidfs.app.fsmodule.lucidfs",
+      "team_id": "3T5GSNBU6W",
+      "extension_point": "com.apple.fskit.fsmodule",
+      "path": "Contents/Resources/lucidfs/lucidfs.fs/Contents/Resources/lucidfs.app/Contents/Extensions/io.macfuse.variant.lucidfs.app.fsmodule.lucidfs.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.macfuse.variant.lucidfs.app.fsmodule.lucidfs\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\")"
+    }
+  ],
   "advice": []
 }

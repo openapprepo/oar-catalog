@@ -33,10 +33,14 @@ test("a download exists after https redirects, and a HEAD that is refused is ask
   assert.deepEqual(ok.asked, ["HEAD https://a.example/f", "HEAD https://cdn.example/f.dmg"]);
   const noHead = fake({ "HEAD https://a.example/f": () => answer(405), "GET https://a.example/f": () => answer(200) });
   await exists("https://a.example/f", { fetch: noHead.fn });
+  // Ubiquiti: the redirector answers HEAD with 404 and GET with a redirect to the file.
+  const notFoundForHead = fake({ "HEAD https://a.example/f": () => answer(404), "GET https://a.example/f": () => answer(302, "https://cdn.example/f.pkg"), "GET https://cdn.example/f.pkg": () => answer(200) });
+  await exists("https://a.example/f", { fetch: notFoundForHead.fn });
+  assert.deepEqual(notFoundForHead.asked, ["HEAD https://a.example/f", "GET https://a.example/f", "GET https://cdn.example/f.pkg"]);
 });
 
 test("a missing file, an http hop or endless redirects is a problem", async () => {
-  await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(404) }).fn }), /HTTP 404/);
+  await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(404), "GET https://a.example/f": () => answer(404) }).fn }), /HTTP 404/);
   await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(302, "http://mirror.example/f") }).fn }), /non-https/);
   await assert.rejects(exists("http://a.example/f", { fetch: fake({}).fn }), /not an https URL/);
   await assert.rejects(exists("https://a.example/f", { fetch: fake({ "HEAD https://a.example/f": () => answer(302, "https://a.example/f") }).fn }), /more than 10 redirects/);
@@ -71,6 +75,15 @@ test("a source whose version a Mac cannot compare is a problem", async () => {
   await checkSources([recipe("beta", { type: "redirect" })], async () => ({ url: "https://dl.example/x.dmg", version: "0.1.936-beta" }), async () => {}, (m) => warnings.push(m));
   assert.equal(warnings.length, 1);
   assert.match(warnings[0]!, /^beta: the source's version "0\.1\.936-beta" is not a version a reader can compare/);
+});
+
+test("with version_number: leading only the number at the start of the source's version counts", async () => {
+  const warnings: string[] = [];
+  const leading = (id: string) => ({ ...recipe(id, { type: "redirect" }), version_number: "leading" as const });
+  const said: Record<string, string> = { zen: "1.27.1b", tag: "v2.1.7-beta", word: "Build 2136" };
+  await checkSources([leading("zen"), leading("tag"), leading("word")], async (r) => ({ url: "https://dl.example/x.dmg", version: said[r.id]! }), async () => {}, (m) => warnings.push(m));
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0]!, /^word: the source's version "Build 2136" is not a version a reader can compare/);
 });
 
 /** What fetch throws when the connection drops: a TypeError "fetch failed" with the system error as its cause. */

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.8.0",
-    "at": "2026-12-08T03:39:41Z",
+    "at": "2026-12-18T07:57:41Z",
     "source_sha256": "223d5c71ae6c11d48192c69fd582fd5f10047e91ebcebc014de33a42539b9519",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "org.keepassxc.keepassxc",
@@ -15,6 +16,37 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KeePassXC: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/KeePassXC: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

@@ -2,10 +2,11 @@
   "id": "dangerzone",
   "status": "analysed",
   "analysed": {
-    "version": "0.11.1",
-    "at": "2026-12-09T10:29:41Z",
-    "source_sha256": "21159870dfb3b84558a74fcf1f3b28964495b641617eb2a598582f63f8f8f0d4",
-    "method": "install"
+    "version": "0.11.2",
+    "at": "2026-12-18T19:52:27Z",
+    "source_sha256": "acc8336c119f6437040979af6ac4efafc6dd9592c138c7cdb84e317d2df69f1a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "press.freedom.dangerzone",
@@ -15,9 +16,41 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PySide6/Qt/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

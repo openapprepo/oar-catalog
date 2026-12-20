@@ -2,10 +2,11 @@
   "id": "moneymoney",
   "status": "analysed",
   "analysed": {
-    "version": "3.0.0",
-    "at": "2026-12-17T06:10:31Z",
-    "source_sha256": "ab1335f07254d07d2e719dc29cd42fde2cadbf5ec8679d494a4f4b4663bea0ba",
-    "method": "install"
+    "version": "3.0.2",
+    "at": "2026-12-19T01:22:49Z",
+    "source_sha256": "ea09b39e37d23688c9cb0986601ce9b808617619a599d94a6f5440736216f5d6",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.moneymoney-app.retail",
@@ -17,9 +18,22 @@
   "declared_privacy": [
     "Bluetooth"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MoneyMoney: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.moneymoney-app.retail"
+  ],
+  "app_extensions": [],
   "advice": []
 }

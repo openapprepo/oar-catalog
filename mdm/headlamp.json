@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.46.0",
-    "at": "2026-12-17T04:15:28Z",
+    "at": "2026-12-18T23:05:08Z",
     "source_sha256": "20294a2f1e92aa98c2a90aa0717b6b8e730ed55a0300c03db18c2f779ed7b564",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.Headlamp",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.Headlamp"
+  ],
+  "app_extensions": [],
   "advice": []
 }

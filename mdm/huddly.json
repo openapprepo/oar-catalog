@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.6.3",
-    "at": "2026-12-09T12:47:20Z",
+    "at": "2026-12-18T12:41:40Z",
     "source_sha256": "e88f340fd5b1df4966c4fbceae637b95f73b0fa3ea129a90e7d64f647994d5fa",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.huddly",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGDisplayStreamCreate (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.huddly"
+  ],
+  "app_extensions": [],
   "advice": []
 }

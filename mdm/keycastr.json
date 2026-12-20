@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.11.1",
-    "at": "2026-12-17T04:22:15Z",
+    "at": "2026-12-18T23:18:55Z",
     "source_sha256": "71fb7dd90a9bb96de2990499da280ce03e13cbd559a77477515191864977a65c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "io.github.keycastr",
@@ -15,9 +16,28 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KeyCastr: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate",
+        "Contents/MacOS/KeyCastr: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

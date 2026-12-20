@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.34.5",
-    "at": "2026-12-17T04:29:27Z",
+    "at": "2026-12-18T23:37:40Z",
     "source_sha256": "ef3f087bfe74e5939a54fd58d2c01480432af953f36ec99fcbdb80f2550dcdc8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.daisydiskapp.DaisyDiskStandAlone",
@@ -23,6 +24,22 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DaisyDisk: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DaisyDisk: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -33,5 +50,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.daisydiskapp.DaisyDiskStandAlone"
+  ],
+  "app_extensions": [],
   "advice": []
 }

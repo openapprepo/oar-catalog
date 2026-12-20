@@ -2,10 +2,11 @@
   "id": "imazing",
   "status": "analysed",
   "analysed": {
-    "version": "3.6.7",
-    "at": "2026-12-09T13:33:32Z",
-    "source_sha256": "32f651b4a7a5972de3141c82eace994c356b87e0f31c6078d9e4b70730fe65c0",
-    "method": "install"
+    "version": "3.7.0",
+    "at": "2026-12-18T20:01:00Z",
+    "source_sha256": "c5cbfca9e77c6b639468210cbaa2382bf1c030f15208f92f6fa8cb0e531642e0",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.DigiDNA.iMazing3Mac",
@@ -21,9 +22,56 @@
     "LocalNetwork",
     "Photos"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iMazing Profile Editor.app/Contents/MacOS/iMazing Profile Editor: AXIsProcessTrusted",
+        "Contents/MacOS/iMazing Profile Editor.app/Contents/MacOS/iMazing Profile Editor: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/iMazing Profile Editor.app/Contents/MacOS/iMazing Profile Editor: CGWindowListCreateImage",
+        "Contents/MacOS/iMazing Profile Editor.app/Contents/MacOS/iMazing Profile Editor: SCStream"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iMazing: Privacy_AllFiles",
+        "Contents/MacOS/iMazing Mini.app/Contents/MacOS/iMazing Mini: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.DigiDNA.iMazing3Mac",
+    "com.DigiDNA.iMazing2Mac.Mini",
+    "com.DigiDNA.iMazingProfileEditorMac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.DigiDNA.iMazingProfileEditorMac.ResetProfileIdentifiersAction",
+      "team_id": "J5PR93692Y",
+      "extension_point": "com.apple.services",
+      "path": "Contents/MacOS/iMazing Profile Editor.app/Contents/PlugIns/Reset Identifiers Action.appex",
+      "designated_requirement": "identifier \"com.DigiDNA.iMazingProfileEditorMac.ResetProfileIdentifiersAction\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J5PR93692Y"
+    },
+    {
+      "bundle_id": "com.DigiDNA.iMazingProfileEditorMac.UnsignProfileAction",
+      "team_id": "J5PR93692Y",
+      "extension_point": "com.apple.services",
+      "path": "Contents/MacOS/iMazing Profile Editor.app/Contents/PlugIns/Unsign Action.appex",
+      "designated_requirement": "identifier \"com.DigiDNA.iMazingProfileEditorMac.UnsignProfileAction\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J5PR93692Y"
+    }
+  ],
   "advice": []
 }

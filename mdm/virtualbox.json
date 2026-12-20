@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.2.24",
-    "at": "2026-12-17T04:10:23Z",
+    "at": "2026-12-18T22:46:55Z",
     "source_sha256": "f3561eaeca926c4b06796c3b24b4dd30dac35f9b7488d4cd4e8744e22ccff755",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.virtualbox.app.VirtualBox",
@@ -18,9 +19,61 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/UICommon.dylib: CGEventTapCreate",
+        "Contents/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "org.virtualbox.vboxautostart",
+      "program": "/Applications/VirtualBox.app/Contents/MacOS/VBoxAutostartDarwin.sh"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "org.virtualbox.vboxballoonctrl",
+      "program": "/Applications/VirtualBox.app/Contents/MacOS/VBoxBalloonCtrl"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "org.virtualbox.vboxwebsvc",
+      "program": "/Applications/VirtualBox.app/Contents/MacOS/vboxwebsrv"
+    }
+  ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

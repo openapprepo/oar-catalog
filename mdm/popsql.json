@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.0.135",
-    "at": "2026-12-09T09:30:27Z",
+    "at": "2026-12-18T09:51:05Z",
     "source_sha256": "2a1e9af94cb191b80771c8bbb1952a85b628402fd6e783d91b2231d48236ae00",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.electron.popsql",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.electron.popsql"
+  ],
+  "app_extensions": [],
   "advice": []
 }

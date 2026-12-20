@@ -2,10 +2,11 @@
   "id": "docker",
   "status": "analysed",
   "analysed": {
-    "version": "4.102.0",
-    "at": "2026-12-08T03:37:50Z",
-    "source_sha256": "c9a34fff8702323ded38d525421d4f3e95530413f7ce540f975d1713193f4567",
-    "method": "install"
+    "version": "4.103.0",
+    "at": "2026-12-18T20:59:22Z",
+    "source_sha256": "2e2c002a2d9c0a673145115f3cdbe07fc2ab2e9166be269eb414f359f9d07f7e",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.docker.docker",
@@ -23,28 +24,41 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Docker Desktop.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.docker.helper",
       "bundle_id": "com.docker.helper",
       "program": "Contents/Library/LoginItems/DockerHelper.app",
-      "team_id": "9BNSXJN65R",
-      "found_in": "app"
+      "team_id": "9BNSXJN65R"
     },
     {
       "kind": "unknown",
-      "label": "com.docker.socket",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.docker.socket"
     },
     {
       "kind": "unknown",
-      "label": "com.docker.vmnetd",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.docker.vmnetd"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.electron.dockerdesktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

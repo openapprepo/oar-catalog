@@ -36,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, githubRelease, INSTALLER_KINDS, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -196,6 +196,33 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
   const xml = await res.text();
+  try {
+    return readAppcast(r, xml);
+  } catch (e) {
+    // The warning is all that is kept of a run, so it says what came back: without that a feed that only now and then
+    // answers with something else (a challenge page, an empty body, an old copy) cannot be told apart afterwards.
+    throw new Error(`${(e as Error).message} (${answerSummary(res.status, res.headers.get("content-type"), res.redirected ? res.url : null, xml)})`);
+  }
+}
+
+/**
+ * What an answer was, in one short line for a warning: status, Content-Type, size, where a redirect ended and how the
+ * body starts. The start is squashed to printable characters without quotes or backticks, as it lands in an issue.
+ */
+export function answerSummary(status: number, contentType: string | null, redirectedTo: string | null, body: string): string {
+  const start = body.slice(0, 400).replace(/\s+/g, " ").replace(/[^\x20-\x7e]|["'`]/g, "").trim().slice(0, 80);
+  return [
+    `HTTP ${status}`,
+    contentType ?? "no Content-Type",
+    `${Buffer.byteLength(body)} bytes`,
+    ...(redirectedTo ? [`redirected to ${redirectedTo.slice(0, 100)}`] : []),
+    start ? `starts with: ${start}` : "empty body",
+  ].join(", ");
+}
+
+/** Download and version from the text of an appcast, as version_from asks for them. */
+function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version" };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
@@ -500,6 +527,29 @@ export function appsIn(dir: string, depth = 4): string[] {
  * on install (Adobe Acrobat Reader: Contents/MacOS.7z and a postinstall that unpacks it; #187, #367); null when the
  * app has its executable. Such an app has no code signature to check until it is installed.
  */
+/**
+ * The paths in `root` (a mounted disk image) that fit install.pkg, which may hold a `*` per segment (pkgPattern). Only
+ * names that are listed are followed, never a symbolic link, so nothing outside the image is looked at. A flat package
+ * is a file, a bundle package a folder; both count.
+ */
+export function findPkg(root: string, pattern: string): string[] {
+  const segs = pattern.split("/");
+  let found = [""];
+  for (const [n, seg] of segs.entries()) {
+    const last = n === segs.length - 1;
+    found = found.flatMap((dir) => {
+      let names: string[];
+      try {
+        names = readdirSync(join(root, dir), { withFileTypes: true }).filter((e) => (last ? e.isFile() || e.isDirectory() : e.isDirectory())).map((e) => e.name);
+      } catch {
+        return [];
+      }
+      return names.filter((name) => fitsPkgSegment(seg, name)).map((name) => (dir ? `${dir}/${name}` : name));
+    });
+  }
+  return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
+}
+
 export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
   const exe = executableOf(app);
   if (!exe || exe.includes("/")) return null;
@@ -616,8 +666,11 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
  * ("KiCad/KiCad.app") installs into that folder of /Applications; or else the first /Applications/*.app in
  * uninstall.remove, when it is /Applications/<App>.app or /Applications/<folder>/<App>.app and, with install.app set,
  * names the same <App>.app. A folder may not start with "." or end in ".app". Otherwise /Applications/<App>.app.
+ * An installer kind with a fixed place (`installs` in INSTALLER_KINDS) puts the app there, and the recipe names it.
  */
 export function installTarget(r: Recipe): string {
+  const fixed = r.install.installer ? kindInstalls(r.install.installer.kind) : undefined;
+  if (fixed !== undefined) return fixed;
   const goodFolder = (f: string) => f !== "" && !f.startsWith(".") && !f.endsWith(".app");
   const app = r.install.app;
   const parts = app?.split("/") ?? [];
@@ -651,7 +704,9 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   }
   const plist = join(app, "Contents/Info.plist");
   const bundle = plistValue(plist, "CFBundleIdentifier");
-  const version = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
+  const said = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
+  // What a reader compares: with version_number: leading only the number at its start.
+  const version = said === null ? null : readerVersion(r, said);
   if (bundle !== r.bundle_id) res.failures.push(`${where}: bundle ID is ${bundle}, the recipe says ${r.bundle_id}`);
   if (version && !fromInstall(where)) {
     // ".", "_" and "-" count as one separator, as in the app: a file name says 90.0-82050 where the app says 90.0.82050.
@@ -830,14 +885,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
     if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
 
     const { url, version, sha512 } = await resolveDownload(r, o.link);
-    res.version = version;
+    res.version = version === null ? null : readerVersion(r, version);
     const file = join(work, `download.${r.install.format}`);
     const d = await download(url, file);
     // The update file named the download by its SHA-512: a Mac refuses any other file, so the check does too.
@@ -866,7 +921,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       disk = attachDmg(file, mounted, work);
       if (r.install.installer) payload.installer = join(mounted, inner!);
       else if (r.install.app) payload.app = join(mounted, r.install.app);
-      else payload.pkg = join(mounted, r.install.pkg!);
+      else {
+        // install.pkg may hold a `*` where the version is: exactly one package in the image must fit it.
+        const pkgs = findPkg(mounted, r.install.pkg!);
+        if (pkgs.length === 1) payload.pkg = join(mounted, pkgs[0]!);
+        else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
+        else payload.pkg = join(mounted, r.install.pkg!);
+        if (pkgs.length === 1 && pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
+      }
     }
     if (payload.installer) {
       // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.

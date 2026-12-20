@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.0.2",
-    "at": "2026-12-09T08:12:19Z",
+    "at": "2026-12-18T08:35:27Z",
     "source_sha256": "e0890133ad79519c0404cd0de78a3f1280f0b59315e4c2ed197420f4aae52d07",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.paulthetall.portingkit",
@@ -18,6 +19,15 @@
     "Bluetooth",
     "Camera",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

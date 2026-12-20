@@ -1,0 +1,76 @@
+{
+  "id": "jump-desktop-connect",
+  "status": "analysed",
+  "analysed": {
+    "version": "10.15.28.0",
+    "at": "2026-12-17T22:09:39Z",
+    "source_sha256": "7315a86963e8e2484f7d38f27f05685479bf12493918f0fc2eead402357d746d",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.p5sys.jump.connect",
+    "team_id": "2HCKV38EEC",
+    "designated_requirement": "identifier \"com.p5sys.jump.connect\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2HCKV38EEC\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/JumpConnect: AXIsProcessTrusted",
+        "Contents/MacOS/JumpConnect: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/JumpConnect: CGEventTapCreate",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/JumpConnect: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/JumpConnect: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/JumpConnect: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/JumpConnect: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.p5sys.jump.connect.agent",
+      "program": "/Applications/Jump Desktop Connect.app/Contents/MacOS/JumpConnect",
+      "team_id": "2HCKV38EEC"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.p5sys.jump.connect.service",
+      "program": "/Applications/Jump Desktop Connect.app/Contents/MacOS/JumpConnect",
+      "team_id": "2HCKV38EEC"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

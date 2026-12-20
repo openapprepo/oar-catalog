@@ -2,10 +2,11 @@
   "id": "chatbox",
   "status": "analysed",
   "analysed": {
-    "version": "1.25.0",
-    "at": "2026-12-17T04:48:22Z",
-    "source_sha256": "f7d4671391f019a6883cb66018d3334f4dc8184d9517278cde8ad0dfebf49f7b",
-    "method": "install"
+    "version": "1.25.1",
+    "at": "2026-12-19T00:02:03Z",
+    "source_sha256": "2a83e93705fe281ac8366b627cf12cbac8b83cea17ce26bc503ca24810ac4897",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "xyz.chatboxapp.app",
@@ -20,9 +21,22 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "xyz.chatboxapp.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

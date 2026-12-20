@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.10.2",
-    "at": "2026-12-17T05:44:05Z",
+    "at": "2026-12-19T00:56:41Z",
     "source_sha256": "6304bb18302be65175b17c4a3ed8125aa61bcbb5b249a2c7e1a021d544e1e4d5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.omnigroup.OmniFocus4",
@@ -21,9 +22,51 @@
     "LocalNetwork",
     "Location"
   ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.omnigroup.OmniFocus4"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.omnigroup.OmniFocus4.OmniFocusIntents",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/OmniFocusIntents.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniFocus4.OmniFocusIntents\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    },
+    {
+      "bundle_id": "com.omnigroup.OmniFocus4.OmniFocusWidgets",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/OmniFocusWidgetsExtension.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniFocus4.OmniFocusWidgets\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    },
+    {
+      "bundle_id": "com.omnigroup.OmniFocus4.Share",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Share.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniFocus4.Share\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    },
+    {
+      "bundle_id": "com.omnigroup.OmniFocus4.OmniFocusAppIntents",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/OmniFocusAppIntents.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniFocus4.OmniFocusAppIntents\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    }
+  ],
   "advice": []
 }

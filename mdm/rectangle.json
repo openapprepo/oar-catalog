@@ -2,10 +2,11 @@
   "id": "rectangle",
   "status": "analysed",
   "analysed": {
-    "version": "2.0.5",
-    "at": "2026-12-08T03:48:56Z",
-    "source_sha256": "4dec773a2f550d64147d88e07d987ce8119bdff045f1c6993a9a5eeb9f68496c",
-    "method": "install"
+    "version": "2.0.6",
+    "at": "2026-12-18T21:18:22Z",
+    "source_sha256": "139cf4dc8ad8602ec942b72a10d0758b24619196246546bd3fb96f0299d6b8af",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.knollsoft.Rectangle",
@@ -15,9 +16,36 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rectangle: AXIsProcessTrusted",
+        "Contents/MacOS/Rectangle: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rectangle: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rectangle: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Rectangle: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

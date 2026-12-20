@@ -2,10 +2,11 @@
   "id": "busycal",
   "status": "analysed",
   "analysed": {
-    "version": "2026.4.8",
-    "at": "2026-12-09T10:10:28Z",
-    "source_sha256": "ec7b1526313f0b3f9c0bffffff19bdb49f617d54ffb1867a5f3286002001f878",
-    "method": "install"
+    "version": "2026.4.9",
+    "at": "2026-12-19T00:45:24Z",
+    "source_sha256": "d7635091743fb1abbb25c23e66db2a3aa0bd2f7c52bd3af9ddb83aa294a560ab",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.busymac.busycal3",
@@ -27,18 +28,39 @@
     "LocalNetwork",
     "Location"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "N4RA379GBW.com.busymac.busycal3.alarm",
       "bundle_id": "N4RA379GBW.com.busymac.busycal3.alarm",
       "program": "Contents/Library/LoginItems/N4RA379GBW.com.busymac.busycal3.alarm.app",
-      "team_id": "N4RA379GBW",
-      "found_in": "app"
+      "team_id": "N4RA379GBW"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.busymac.busycal3",
+    "N4RA379GBW.com.busymac.busycal3.alarm"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.busymac.busycal3.Widgets",
+      "team_id": "N4RA379GBW",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/WidgetsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycal3.Widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    },
+    {
+      "bundle_id": "com.busymac.busycal3.appintents",
+      "team_id": "N4RA379GBW",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/BusyCalAppIntentsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycal3.appintents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    }
+  ],
   "advice": []
 }

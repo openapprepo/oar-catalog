@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.4.0",
-    "at": "2026-12-09T07:49:45Z",
+    "at": "2026-12-18T08:30:15Z",
     "source_sha256": "05262f41598031db256d27e6efb3052692b77bc78670b8554f286258cb917835",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.sw33tlie.macshot.macshot",
@@ -18,6 +19,42 @@
     "Camera",
     "Microphone",
     "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/macshot: AXIsProcessTrusted",
+        "Contents/MacOS/macshot: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/macshot: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/macshot: CGPreflightListenEventAccess",
+        "Contents/MacOS/macshot: CGRequestListenEventAccess",
+        "Contents/MacOS/macshot: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/macshot: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/macshot: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/macshot: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/macshot: Privacy_ScreenCapture"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2027.0.2",
-    "at": "2026-12-09T11:19:17Z",
+    "at": "2026-12-18T11:32:14Z",
     "source_sha256": "165850f355cd5aaa017f3567db2b796efba1950a1f920bcb958834cdb8f6ec92",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.biomatters.Geneious",
@@ -17,9 +18,42 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/native_libs/macos/libglass.dylib: AXUIElementCreateSystemWide"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app/native_libs/macos/libglass.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/native_libs/macos/libglass.dylib: CGEventPost",
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/native_libs/macos/libglass.dylib: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

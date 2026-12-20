@@ -2,10 +2,11 @@
   "id": "zettlr",
   "status": "analysed",
   "analysed": {
-    "version": "4.11.0",
-    "at": "2026-12-09T07:48:17Z",
-    "source_sha256": "68e57c3dcb8275b175ac1b67f7d94945c84e0a7c4da6e1ab6b6e8fcd64458793",
-    "method": "install"
+    "version": "4.11.1",
+    "at": "2026-12-18T16:17:49Z",
+    "source_sha256": "279f9f690f676e95a655078f549af779a6e1cf26a5deac0dbd944b9886990b48",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.zettlr.app",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.zettlr.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

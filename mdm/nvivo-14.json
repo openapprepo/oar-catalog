@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "14.24.0",
-    "at": "2026-12-09T11:53:07Z",
+    "at": "2026-12-18T12:06:38Z",
     "source_sha256": "73317ee41789e73bdab028561e76f599cbc035f33947683eedfeaddfb6bfce87",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.qsrinternational.NVivo-20",
@@ -15,9 +16,38 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/NVivo 14: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/NVivo 14: AVCaptureScreenInput",
+        "Contents/MacOS/NVivoHelper.app/Contents/MacOS/NVivoHelper: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/NVivo 14: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.qsrinternational.NVivo-20",
+    "com.qsrinternational.Nvivo-Helper"
+  ],
+  "app_extensions": [],
   "advice": []
 }
