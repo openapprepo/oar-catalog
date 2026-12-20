@@ -1,0 +1,64 @@
+{
+  "id": "autodesk-fusion",
+  "status": "analysed",
+  "analysed": {
+    "version": "2707.1.23",
+    "at": "2026-12-17T21:47:59Z",
+    "source_sha256": "7004ce3d8fe9c1baad80948b578e17fb7b75c8932ebb3214c5d988537838405f",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.autodesk.edu.fusion360",
+    "team_id": "XXKJ396S2Y",
+    "designated_requirement": "identifier \"com.autodesk.edu.fusion360\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XXKJ396S2Y",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Libraries/Neutron/NuBase10.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/AcCoreView/libWinAPI.dylib: CGEventPost",
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/Helpers/AcCoreConsole.app/Contents/Frameworks/libWinAPI.dylib: CGEventPost",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/Libraries/Neutron/NuBase10.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "advice": []
+}
