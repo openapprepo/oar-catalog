@@ -2,10 +2,11 @@
   "id": "zotero",
   "status": "analysed",
   "analysed": {
-    "version": "10.0.10",
-    "at": "2026-12-08T03:25:16Z",
-    "source_sha256": "4685cbae88441639ed3f2a8dd598e631f3b4d9ec7cef4458f1a5725b916df4c1",
-    "method": "install"
+    "version": "10.0.11",
+    "at": "2026-12-18T22:08:28Z",
+    "source_sha256": "55664ccb566a649b0a8f572bd3f6aaee462c2b61c020707c370b8a6aa6181d5f",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.zotero.zotero",
@@ -15,9 +16,37 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.zotero.zotero"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "org.zotero.zotero.SafariExtension",
+      "team_id": "8LAYR367YV",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/ZoteroSafariExtension.appex",
+      "designated_requirement": "identifier \"org.zotero.zotero.SafariExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8LAYR367YV\""
+    },
+    {
+      "bundle_id": "org.zotero.zotero.SafariWebExtension",
+      "team_id": "8LAYR367YV",
+      "extension_point": "com.apple.Safari.web-extension",
+      "path": "Contents/PlugIns/ZoteroSafariWebExtension.appex",
+      "designated_requirement": "identifier \"org.zotero.zotero.SafariWebExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8LAYR367YV\""
+    }
+  ],
   "advice": []
 }

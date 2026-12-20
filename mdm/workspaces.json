@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.33.1.6190",
-    "at": "2026-12-09T11:18:17Z",
+    "at": "2026-12-18T11:30:48Z",
     "source_sha256": "de3803cc6dfd73fc37909ffa6ae8f455ed52c2e50a000ca1b28eeef2afe1c2eb",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.amazon.workspaces",
@@ -17,6 +18,40 @@
   "declared_privacy": [
     "Camera",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/libdcv.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureScreenInput",
+        "Contents/MacOS/WorkSpaces: AVCaptureScreenInput",
+        "Contents/MacOS/WorkSpaces: SCScreenshotManager",
+        "Contents/MacOS/WorkSpaces: SCShareableContent",
+        "Contents/MacOS/WorkSpaces: SCStream"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -30,5 +65,10 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.amazon.workspaces",
+    "com.amazon.workspaces.updater"
+  ],
+  "app_extensions": [],
   "advice": []
 }

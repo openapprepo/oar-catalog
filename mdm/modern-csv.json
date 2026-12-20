@@ -2,10 +2,11 @@
   "id": "modern-csv",
   "status": "analysed",
   "analysed": {
-    "version": "3.0.2",
-    "at": "2026-12-17T14:59:31Z",
-    "source_sha256": "e278883ef90574b7054ea6c35b210e8ca03fd3648699469f189d5e4307ced58f",
-    "method": "install"
+    "version": "3.0.3",
+    "at": "2026-12-19T02:16:36Z",
+    "source_sha256": "8c97e9559b9601d1b0716f206acd4f9ea18e7349ae54e1ebaed5045092734c42",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.galliumdigital.Modern-CSV",
@@ -15,9 +16,41 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

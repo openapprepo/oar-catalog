@@ -2,10 +2,11 @@
   "id": "firefox",
   "status": "analysed",
   "analysed": {
-    "version": "161.0.1",
-    "at": "2026-12-08T03:16:03Z",
-    "source_sha256": "ca0d765e5c4bbf95015aafedafcbfb3a5dfd610cbf3287d84f84e82812e48956",
-    "method": "install"
+    "version": "162.0.1",
+    "at": "2026-12-18T21:58:22Z",
+    "source_sha256": "f992f44077efb801d011b7930d8767683281653d1b7ca8c17c0e8251c2b65835",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.mozilla.firefox",
@@ -41,9 +42,22 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.mozilla.firefox"
+  ],
+  "app_extensions": [],
   "advice": []
 }

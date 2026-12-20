@@ -2,10 +2,11 @@
   "id": "beeper-desktop",
   "status": "analysed",
   "analysed": {
-    "version": "4.3.412",
-    "at": "2026-12-09T13:32:53Z",
-    "source_sha256": "f46427938657b59d029f6271fdd4ba72bdc9c776d829ed569d57e3d270b50865",
-    "method": "install"
+    "version": "4.3.446",
+    "at": "2026-12-18T16:27:52Z",
+    "source_sha256": "49236c4cef4424f99250e65fe580b519586164363abbbec010e7f74a053efe81",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.automattic.beeper.desktop",
@@ -23,9 +24,58 @@
     "Location",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.automattic.beeper.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

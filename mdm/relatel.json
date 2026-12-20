@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.3.0",
-    "at": "2026-12-09T12:58:26Z",
+    "at": "2026-12-18T12:54:00Z",
     "source_sha256": "2c5c65827ab944e49e040bf1650ebf7c9009fcca84869affbd9b8d8cef38c2bc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dk.firmafon.Junotron",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dk.firmafon.Junotron"
+  ],
+  "app_extensions": [],
   "advice": []
 }

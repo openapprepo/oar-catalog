@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.0.1",
-    "at": "2026-12-09T12:45:48Z",
+    "at": "2026-12-18T12:54:24Z",
     "source_sha256": "77d63984ac57aca219df6b5637d4af9612e301e8f60b3d1002b0f33dddbab379",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "it.infocert.desktop.gosign",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "it.infocert.desktop.gosign"
+  ],
+  "app_extensions": [],
   "advice": []
 }

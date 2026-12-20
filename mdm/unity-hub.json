@@ -2,10 +2,11 @@
   "id": "unity-hub",
   "status": "analysed",
   "analysed": {
-    "version": "4.0.2",
-    "at": "2026-12-08T03:32:54Z",
-    "source_sha256": "60d4379bf01e62e1c65886c4edc9d554254bd9a0b85c5523e937651b557ea622",
-    "method": "install"
+    "version": "4.0.3",
+    "at": "2026-12-18T15:10:40Z",
+    "source_sha256": "3b14576660cc4ce6c3bdaf36666026353f63ec30b75f971a819af8a0bcf80fec",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.unity3d.unityhub",
@@ -15,9 +16,23 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/unity: CGDisplayCreateImage",
+        "Contents/Resources/unity: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.unity3d.unityhub"
+  ],
+  "app_extensions": [],
   "advice": []
 }

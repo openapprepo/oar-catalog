@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.44.2",
-    "at": "2026-12-09T10:09:35Z",
+    "at": "2026-12-18T10:44:29Z",
     "source_sha256": "31894680f3981293415a328729e5715e95e2595e856645cdc536c6d112f43855",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.gather.Gather",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.gather.Gather"
+  ],
+  "app_extensions": [],
   "advice": []
 }

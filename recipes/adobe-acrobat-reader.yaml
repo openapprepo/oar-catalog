@@ -1,0 +1,51 @@
+id: adobe-acrobat-reader
+name: Adobe Acrobat Reader
+vendor: Adobe Inc.
+bundle_id: com.adobe.Reader
+team_id: JQ525L2MZD
+homepage: https://www.adobe.com/acrobat/pdf-reader.html
+description: Free PDF viewer from Adobe to open, print, fill in, sign and comment on PDF documents.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://armmf.adobe.com/arm-manifests/mac/AcrobatDC/reader/current_version.txt
+  blocking:
+    - com.adobe.AdobeRdrCEF
+    - com.adobe.AdobeRdrCEFHelper
+    - com.adobe.Reader
+  self_updates: true
+  # The app in this package is packed (Contents/MacOS.7z) until its scripts unpack it: icons and MDM facts come from the installed app.
+  pkg: AcroRdrDC_*_MUI.pkg
+  download: https://ardownload2.adobe.com/pub/adobe/reader/mac/AcrobatDC/*/AcroRdrDC_*_MUI.dmg
+uninstall:
+  quit:
+    - com.adobe.AdobeRdrCEF
+    - com.adobe.AdobeRdrCEFHelper
+    - com.adobe.Reader
+  remove:
+    - /Applications/Adobe Acrobat Reader.app
+    - /Library/Preferences/com.adobe.reader.DC.WebResource.plist
+  launchd:
+    - com.adobe.ARMDC.Communicator
+    - com.adobe.ARMDC.SMJobBlessHelper
+    - com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d
+  pkgutil:
+    - com.adobe.RdrServicesUpdater
+    - com.adobe.armdc.app.pkg
+    - com.adobe.acrobat.DC.reader.app.pkg.MUI
+    - com.adobe.acrobat.DC.reader.appsupport.pkg.MUI
+  remove_user_data:
+    - ~/Library/Application Support/Adobe/AcroCef
+    - ~/Library/Caches/com.adobe.Reader
+    - ~/Library/HTTPStorages/com.adobe.Reader
+    - ~/Library/HTTPStorages/com.adobe.Reader.binarycookies
+    - ~/Library/Preferences/com.adobe.AdobeRdrCEFHelper.plist
+    - ~/Library/Preferences/com.adobe.Install.Reader.plist
+    - ~/Library/Preferences/com.adobe.Reader.plist
+    - ~/Library/Saved Application State/com.adobe.Reader.savedState
+aliases: []
+sources:
+  installomator: adobereaderdc
+  homebrew: adobe-acrobat-reader

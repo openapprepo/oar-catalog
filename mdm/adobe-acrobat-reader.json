@@ -1,0 +1,59 @@
+{
+  "id": "adobe-acrobat-reader",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.003.22210",
+    "at": "2026-12-17T23:18:04Z",
+    "source_sha256": "54cc3df604d716e369342237c2132d2f230d6dae675607bf52268c87af090bc3",
+    "method": "install",
+    "detector": 2
+  },
+  "code": {
+    "identifier": "com.adobe.Reader",
+    "team_id": "JQ525L2MZD",
+    "designated_requirement": "identifier \"com.adobe.Reader\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"JQ525L2MZD\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adobe.ARMDC.Communicator",
+      "program": "/Library/PrivilegedHelperTools/com.adobe.ARMDC.Communicator",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.adobe.ARMDC.SMJobBlessHelper",
+      "program": "/Library/PrivilegedHelperTools/com.adobe.ARMDC.SMJobBlessHelper",
+      "team_id": "JQ525L2MZD"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d",
+      "program": "/Library/Application Support/Adobe/ARMDC/Application/Acrobat Update Helper.app/Contents/MacOS/Acrobat Update Helper",
+      "team_id": "JQ525L2MZD"
+    }
+  ],
+  "notifications": true,
+  "advice": []
+}

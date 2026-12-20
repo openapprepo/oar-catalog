@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "17.0.0",
-    "at": "2026-12-08T03:33:59Z",
+    "at": "2026-12-19T03:35:08Z",
     "source_sha256": "97730c7d4dc831cf2fb5b5ee534ed19f885b205bf8470bf6b201f932046a53aa",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.pqrs.Karabiner-Elements.Settings",
@@ -13,65 +14,152 @@
     "designated_requirement": "identifier \"org.pqrs.Karabiner-Elements.Settings\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "../../../../Karabiner-DriverKit-VirtualHIDDevice.pkg/Payload/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon",
+      "identifier_type": "path",
+      "identifier": "org.pqrs.Karabiner-VirtualHIDDevice-Daemon",
+      "team_id": "G43BCU2T37",
+      "designated_requirement": "identifier \"org.pqrs.Karabiner-VirtualHIDDevice-Daemon\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37"
+    },
+    {
+      "path": "Contents/Helpers/Karabiner-Console-User-Server.app/Contents/MacOS/Karabiner-Console-User-Server",
+      "identifier_type": "path",
+      "identifier": "org.pqrs.Karabiner-Console-User-Server",
+      "team_id": "G43BCU2T37",
+      "designated_requirement": "identifier \"org.pqrs.Karabiner-Console-User-Server\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37"
+    },
+    {
+      "path": "Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service",
+      "identifier_type": "path",
+      "identifier": "org.pqrs.Karabiner-Core-Service",
+      "team_id": "G43BCU2T37",
+      "designated_requirement": "identifier \"org.pqrs.Karabiner-Core-Service\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37"
+    },
+    {
+      "path": "Contents/Helpers/Karabiner-MultitouchExtension.app/Contents/MacOS/Karabiner-MultitouchExtension",
+      "identifier_type": "path",
+      "identifier": "org.pqrs.Karabiner-MultitouchExtension",
+      "team_id": "G43BCU2T37",
+      "designated_requirement": "identifier \"org.pqrs.Karabiner-MultitouchExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37"
+    }
+  ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Karabiner-Console-User-Server.app/Contents/MacOS/Karabiner-Console-User-Server: AXIsProcessTrustedWithOptions",
+        "Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service: AXIsProcessTrusted",
+        "Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Karabiner-Elements: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Karabiner-EventViewer.app/Contents/MacOS/Karabiner-EventViewer: CGPreflightListenEventAccess",
+        "/Applications/Karabiner-EventViewer.app/Contents/MacOS/Karabiner-EventViewer: CGRequestListenEventAccess",
+        "/Applications/Karabiner-EventViewer.app/Contents/MacOS/Karabiner-EventViewer: IOHIDRequestAccess",
+        "/Applications/Karabiner-EventViewer.app/Contents/MacOS/Karabiner-EventViewer: Privacy_ListenEvent",
+        "Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Karabiner-Console-User-Server.app/Contents/MacOS/Karabiner-Console-User-Server: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice",
       "team_id": "G43BCU2T37",
       "types": [
         "driver"
-      ]
+      ],
+      "designated_requirement": "identifier \"org.pqrs.Karabiner-DriverKit-VirtualHIDDevice\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37"
     }
   ],
   "kernel_extensions": [],
   "background_items": [
     {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.agent.karabiner_grabber",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.agent.karabiner_observer",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.karabiner_console_user_server",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.karabiner_grabber",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.karabiner_observer",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.karabiner_session_monitor",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
-      "label": "org.pqrs.karabiner.NotificationWindow",
-      "found_in": "recipe"
-    },
-    {
-      "kind": "unknown",
+      "kind": "agent",
+      "found_in": "app",
       "label": "org.pqrs.service.agent.Karabiner-Console-User-Server-v3",
-      "found_in": "recipe"
+      "program": "/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Console-User-Server.app/Contents/MacOS/Karabiner-Console-User-Server",
+      "team_id": "G43BCU2T37"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "org.pqrs.service.agent.Karabiner-Core-Service-v3",
+      "program": "/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service",
+      "team_id": "G43BCU2T37"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "org.pqrs.service.agent.Karabiner-MultitouchExtension-v3",
+      "program": "/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-MultitouchExtension.app/Contents/MacOS/Karabiner-MultitouchExtension",
+      "team_id": "G43BCU2T37"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "org.pqrs.service.daemon.Karabiner-Core-Service-v3",
+      "program": "/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service",
+      "team_id": "G43BCU2T37"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon-v3",
+      "program": "/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon",
+      "team_id": "G43BCU2T37"
     },
     {
       "kind": "unknown",
-      "label": "org.pqrs.service.agent.Karabiner-Core-Service-v3",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.agent.karabiner_grabber"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.agent.karabiner_observer"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.karabiner_console_user_server"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.karabiner_grabber"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.karabiner_observer"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.karabiner_session_monitor"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.pqrs.karabiner.NotificationWindow"
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

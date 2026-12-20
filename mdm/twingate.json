@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.279",
-    "at": "2026-12-17T05:46:06Z",
+    "at": "2026-12-19T01:02:17Z",
     "source_sha256": "ba97a0208ac7277a0de630b58960bf7b321e044b574f576c0c84d8d9831108d4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.twingate.macos",
@@ -15,12 +16,17 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [],
   "system_extensions": [
     {
       "bundle_id": "com.twingate.macos.tunnelprovider",
       "team_id": "6GX8KVTR9H",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.twingate.macos.tunnelprovider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6GX8KVTR9H\")",
+      "network_providers": [
+        "packet-tunnel"
       ]
     }
   ],
@@ -33,5 +39,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.twingate.macos"
+  ],
+  "app_extensions": [],
   "advice": []
 }

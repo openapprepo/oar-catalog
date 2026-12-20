@@ -2,10 +2,11 @@
   "id": "sunsama",
   "status": "analysed",
   "analysed": {
-    "version": "3.5.14",
-    "at": "2026-12-09T09:54:59Z",
-    "source_sha256": "d4801d7326e13af30d6f2935446fbd6e31c04eb94714e9ec65eefb67a3c1b084",
-    "method": "install"
+    "version": "3.5.28",
+    "at": "2026-12-19T02:08:41Z",
+    "source_sha256": "5c2661bfc2c7fe27de5ad87865c07f3ffeca5669593070dbbf2b5e7ccd4d322f",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sunsama.native-app",
@@ -20,9 +21,22 @@
     "Microphone",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.sunsama.native-app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

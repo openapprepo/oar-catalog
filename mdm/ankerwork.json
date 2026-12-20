@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.0.4",
-    "at": "2026-12-09T10:24:42Z",
+    "at": "2026-12-18T10:54:15Z",
     "source_sha256": "d56a3b64f25daec7f4d4d41b42c14087e90244949ec520bfbd7defcb2faa143d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.anker.pcankerwork",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/camera/prebuilds/darwin-arm64/libavdevice.59.7.100.dylib: AVCaptureScreenInput"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.anker.pcankerwork"
+  ],
+  "app_extensions": [],
   "advice": []
 }

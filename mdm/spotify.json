@@ -2,10 +2,11 @@
   "id": "spotify",
   "status": "analysed",
   "analysed": {
-    "version": "1.3.12.2781",
-    "at": "2026-12-08T03:18:17Z",
-    "source_sha256": "a459bd59a8f96ccc97b41c6adf998f0d8ab7ed66d06694702ee1efa65dd0a0b8",
-    "method": "install"
+    "version": "1.3.14.3042",
+    "at": "2026-12-18T15:09:39Z",
+    "source_sha256": "c10c47ac8f1701a0375b6a20229b4cdae56467d86747771abbb5325a1d2684f2",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.spotify.client",
@@ -32,7 +33,17 @@
   "declared_privacy": [
     "Bluetooth",
     "LocalNetwork",
+    "MediaLibrary",
     "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Versions/A/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -46,18 +57,22 @@
     },
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.spotify.client.startuphelper",
       "bundle_id": "com.spotify.client.startuphelper",
       "program": "Contents/Library/LoginItems/StartUpHelper.app",
-      "team_id": "2FNC3A47ZF",
-      "found_in": "app"
+      "team_id": "2FNC3A47ZF"
     },
     {
       "kind": "unknown",
-      "label": "com.spotify.webhelper",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.spotify.webhelper"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.spotify.client"
+  ],
+  "app_extensions": [],
   "advice": []
 }
