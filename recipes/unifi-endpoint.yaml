@@ -4,30 +4,35 @@ vendor: Ubiquiti Inc.
 bundle_id: com.ui.uid.standard-desktop
 team_id: 4P645293E8
 homepage: https://www.ui.com/identity
-description: "Ubiquiti's UniFi Identity client for single sign-on, VPN and door access on company networks."
-category: security
-version_number: leading
+description: Ubiquiti's desktop client for UniFi Identity, which signs a user in to the Wi-Fi, VPN and other services of a UniFi network.
+category: utilities
+
 install:
   format: pkg
+  download: https://fw-download.ubnt.com/data/uid-identity-standard-desktop-app/*-macOS-*.pkg
   version_from:
-    type: redirect
-  blocking:
-    - com.ui.uid.standard-desktop
-  download: https://download.uid.ui.com/?app=DESKTOP-IDENTITY-STANDARD-MACOS
+    type: page
+    url: "https://download.uid.ui.com/?app=DESKTOP-IDENTITY-STANDARD-MACOS"
+  blocking: [com.ui.uid.standard-desktop]
+  self_updates: true
+
 uninstall:
-  quit:
-    - com.ui.uid.standard-desktop
+  quit: [com.ui.uid.standard-desktop]
   remove:
     - /Applications/UniFi Endpoint.app
   launchd:
     - com.ui.uid.standard-desktop.privilegedtool
+    - com.ui.uid.standard-desktop.startup
   pkgutil:
     - com.ui.uid.standard-desktop
   remove_user_data:
+    - ~/Library/Application Support/com.ui.uid.standard-desktop
     - ~/Library/Caches/com.ui.uid.standard-desktop
     - ~/Library/HTTPStorages/com.ui.uid.standard-desktop
+    - ~/Library/Logs/com.ui.uid.standard-desktop
     - ~/Library/Preferences/com.ui.uid.standard-desktop.plist
     - ~/Library/Saved Application State/com.ui.uid.standard-desktop.savedState
+
 aliases: []
 sources:
-  installomator: unifiendpoint
+  homebrew: unifi-identity-endpoint
