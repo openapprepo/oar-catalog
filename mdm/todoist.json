@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "9.37.0",
-    "at": "2026-12-17T04:36:53Z",
+    "at": "2026-12-18T23:42:33Z",
     "source_sha256": "6a12f8b1b09c94423c1fd8decf95fa46292114e9bbb1f9846b50c906116b4bd8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.todoist.mac.Todoist",
@@ -19,9 +20,51 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.todoist.mac.Todoist"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.todoist.mac.Todoist.TodoistAppIntents",
+      "team_id": "S3DD273774",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/PlugIns/TodoistAppIntents.appex",
+      "designated_requirement": "identifier \"com.todoist.mac.Todoist.TodoistAppIntents\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S3DD273774"
+    },
+    {
+      "bundle_id": "com.todoist.mac.Todoist.TodoistSafari",
+      "team_id": "S3DD273774",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/TodoistSafari.appex",
+      "designated_requirement": "identifier \"com.todoist.mac.Todoist.TodoistSafari\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S3DD273774"
+    },
+    {
+      "bundle_id": "com.todoist.mac.Todoist.TodoistShare",
+      "team_id": "S3DD273774",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/TodoistShare.appex",
+      "designated_requirement": "identifier \"com.todoist.mac.Todoist.TodoistShare\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S3DD273774"
+    },
+    {
+      "bundle_id": "com.todoist.mac.Todoist.TodoistWidgets",
+      "team_id": "S3DD273774",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/TodoistWidgets.appex",
+      "designated_requirement": "identifier \"com.todoist.mac.Todoist.TodoistWidgets\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S3DD273774"
+    }
+  ],
   "advice": []
 }

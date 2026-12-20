@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.33",
-    "at": "2026-12-17T06:42:49Z",
+    "at": "2026-12-19T02:03:20Z",
     "source_sha256": "ce92c33b3416b4f840ba2ae1d408dd774b7f1d758455c54bd8a6069fe4263244",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.0804Team.KeyClu",
@@ -15,6 +16,31 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KeyClu: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/KeyClu: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/KeyClu: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/KeyClu: CGEventPost",
+        "Contents/MacOS/KeyClu: CGEventPostToPid"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -25,5 +51,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.0804Team.KeyClu"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.2.1",
-    "at": "2026-12-08T03:24:03Z",
-    "source_sha256": "3410fa0befe066e5eac21967b68b6a4d0d3951d1ecbf752610b901861890ad47",
-    "method": "install"
+    "at": "2026-12-18T15:14:52Z",
+    "source_sha256": "97c7e88c013313627ea143723d1766241ae9640d0c27074ac234364de81b87f9",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.tencent.xinWeChat",
@@ -20,9 +21,62 @@
     "Microphone",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: AXIsProcessTrusted",
+        "Contents/Resources/wechat.dylib: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/wechat.dylib: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.tencent.xinWeChat",
+    "com.tencent.xinWeChat.WeChatHelper",
+    "com.tencent.xinWeChat.xplayer"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.tencent.xinWeChat.WeChatFileProviderExtension",
+      "team_id": "5A4RE8SF68",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/WeChatFileProviderExtension.appex",
+      "designated_requirement": "identifier \"com.tencent.xinWeChat.WeChatFileProviderExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5A4RE8SF68\""
+    },
+    {
+      "bundle_id": "com.tencent.xinWeChat.WeChatMacShare",
+      "team_id": "5A4RE8SF68",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/WeChatMacShare.appex",
+      "designated_requirement": "identifier \"com.tencent.xinWeChat.WeChatMacShare\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5A4RE8SF68\""
+    }
+  ],
   "advice": []
 }

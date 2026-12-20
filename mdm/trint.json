@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.1.26",
-    "at": "2026-12-09T13:16:16Z",
+    "at": "2026-12-18T13:16:33Z",
     "source_sha256": "400f7109b92d5d37f80af8bceb92480948d67d947c4e5ca4bbf00162eb2f9079",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.trint",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.trint"
+  ],
+  "app_extensions": [],
   "advice": []
 }

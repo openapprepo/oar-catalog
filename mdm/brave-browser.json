@@ -2,10 +2,11 @@
   "id": "brave-browser",
   "status": "analysed",
   "analysed": {
-    "version": "158.1.100.62",
-    "at": "2026-12-08T03:23:12Z",
-    "source_sha256": "b49aec1b061a386c57449b8c00271cf88c32c7f77f9fbbb508f2b642748d1316",
-    "method": "install"
+    "version": "159.1.101.67",
+    "at": "2026-12-18T22:02:25Z",
+    "source_sha256": "2e82fdbc9ffef6fc9d5cc47dc3b7e98dd7b7ad9be71b15a8575a5f16eccac1b9",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.brave.Browser",
@@ -23,9 +24,23 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Brave Browser Framework.framework/Versions/159.1.101.67/Brave Browser Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.brave.Browser",
+    "com.brave.Browser.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
   "advice": []
 }

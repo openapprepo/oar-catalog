@@ -2,10 +2,11 @@
   "id": "anytype",
   "status": "analysed",
   "analysed": {
-    "version": "0.57.7",
-    "at": "2026-12-17T05:22:50Z",
-    "source_sha256": "9441a156afe2ca6a5e12ddbc8f4098605a6e5c90ca7ce0dfcb373e53d1fd4c10",
-    "method": "install"
+    "version": "0.58.0",
+    "at": "2026-12-19T00:40:49Z",
+    "source_sha256": "11f3fd841eff37b850262eb03407ee6c4f07abb88588e2547cb1852dafd668b0",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.anytype.anytype",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.anytype.anytype"
+  ],
+  "app_extensions": [],
   "advice": []
 }

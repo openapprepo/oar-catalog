@@ -2,10 +2,11 @@
   "id": "cyberduck",
   "status": "analysed",
   "analysed": {
-    "version": "9.6.0",
-    "at": "2026-12-08T03:15:28Z",
-    "source_sha256": "a9195fb3dc904265dbb1b238d707e3ac4ac8a1ed356b188464e8773aad3a8ca8",
-    "method": "install"
+    "version": "9.7.0",
+    "at": "2026-12-19T02:28:27Z",
+    "source_sha256": "d5b96898ebf50c742168805825f865c89b890bb3195dcec7e38c9e5538b3341d",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ch.sudo.cyberduck",
@@ -19,9 +20,20 @@
     "SystemPolicyDesktopFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/Runtime.jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

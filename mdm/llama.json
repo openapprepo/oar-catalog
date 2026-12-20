@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.51.1",
-    "at": "2026-12-17T04:53:47Z",
+    "at": "2026-12-19T00:08:07Z",
     "source_sha256": "1a58d49029c6ce9f35cd563c677a0dbf0fd1e13d1932c5c816d0a0765ac0bc71",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.llama.Llama",
@@ -15,9 +16,20 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Llama: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

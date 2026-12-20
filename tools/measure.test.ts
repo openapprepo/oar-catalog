@@ -299,3 +299,49 @@ test("pkgInImage finds install.pkg in a disk image's listing, also with a * wher
   assert.equal(pkgInImage(["Vol/Extras/Install.pkg", "Vol/Install.pkg"], "Install.pkg"), "Vol/Install.pkg");
   assert.throws(() => pkgInImage(["Vol/App_1.0_x.pkg", "Vol/App_2.0_x.pkg"], "App_*_x.pkg"), /2 packages fit/);
 });
+
+test("an installer's own version is never published as the app's: the app is found by its bundle ID", async (t) => {
+  const { appInZips, listEntries } = await import("./measure.ts");
+  // A zip download whose installer is another bundle gives no version.
+  const installer = recipe({ format: "zip", installer: { app: "Install.app", kind: "expressvpn" } } as Partial<Recipe["install"]>);
+  const z = zip({ "Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82") });
+  await assert.rejects(zipVersion(installer, z.length, reader(z)), /is the installer, not com\.x\.app/);
+  // An installer that is the app itself still says the version.
+  const own = zip({ "Install.app/Contents/Info.plist": appPlist("com.x.app", "3.0") });
+  assert.equal(await zipVersion(installer, own.length, reader(own)), "3.0");
+  try {
+    execFileSync("7z", ["i"], { stdio: "ignore" });
+  } catch {
+    t.skip("7-Zip is not installed");
+    return;
+  }
+  const { mkdirSync, mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { dirname, join } = await import("node:path");
+  /** A real zip (with CRCs, as 7-Zip checks them) of the given files, written by 7-Zip. */
+  const zip7 = (out: string, files: Record<string, Buffer>) => {
+    const src = mkdtempSync(join(tmpdir(), "inzip-src-"));
+    for (const [name, data] of Object.entries(files)) {
+      mkdirSync(dirname(join(src, name)), { recursive: true });
+      writeFileSync(join(src, name), data);
+    }
+    execFileSync("7z", ["a", "-tzip", "-bd", out, ...Object.keys(files)], { cwd: src, stdio: "ignore" });
+    return out;
+  };
+  const read = async (f: string) => (await import("node:fs")).readFileSync(f);
+  const dir = mkdtempSync(join(tmpdir(), "inzip-"));
+  const work = () => mkdtempSync(join(tmpdir(), "inzip-work-"));
+  // As Adobe Creative Cloud's disk image: Install.app (2.14) and the app itself in a zip with another name (ACCC.pima).
+  const packed = await read(zip7(join(dir, "packed.zip"), { "X.app/Contents/Info.plist": appPlist("com.x.app", "6.11.0.479"), "X.app/Contents/Frameworks/H.app/Contents/Info.plist": appPlist("com.x.app", "1.0") }));
+  const other = await read(zip7(join(dir, "other.zip"), { "Y.app/Contents/Info.plist": appPlist("com.y", "9.9") }));
+  const image = zip7(join(dir, "image.zip"), { "Vol/Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82"), "Vol/packages/ACC/ACCC/ACCC.pima": packed, "Vol/packages/other.pima": other });
+  const cc = recipe({ format: "dmg", installer: { app: "Install.app", kind: "adobe-creative-cloud" } } as Partial<Recipe["install"]>);
+  assert.match(appInZips(cc, image, listEntries(image), work())!.toString("utf8"), /6\.11\.0\.479/);
+  // Two different apps with the bundle ID give no guess.
+  const seven = await read(zip7(join(dir, "seven.zip"), { "X.app/Contents/Info.plist": appPlist("com.x.app", "7.0") }));
+  const two = zip7(join(dir, "two.zip"), { "a.pima": packed, "b.zip": seven });
+  assert.throws(() => appInZips(cc, two, listEntries(two), work()), /2 apps with bundle ID com\.x\.app/);
+  // None at all: undefined.
+  const none = zip7(join(dir, "none.zip"), { "Vol/Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82") });
+  assert.equal(appInZips(cc, none, listEntries(none), work()), undefined);
+});

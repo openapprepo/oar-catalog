@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.4.1",
-    "at": "2026-12-09T11:09:51Z",
+    "at": "2026-12-18T11:17:31Z",
     "source_sha256": "36d18c815292156351a94d9a22b67c7e342156e9b7411d019e0b4c401dc82de5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.flyingmeat.Retrobatch",
@@ -20,9 +21,29 @@
     "Camera",
     "Photos"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Retrobatch: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Retrobatch: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.flyingmeat.Retrobatch"
+  ],
+  "app_extensions": [],
   "advice": []
 }

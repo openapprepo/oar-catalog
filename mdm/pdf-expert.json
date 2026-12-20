@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.13.6",
-    "at": "2026-12-09T08:08:25Z",
+    "at": "2026-12-18T08:35:01Z",
     "source_sha256": "1e3f14f1d62d0e508d35acebfec9b0e8cf5a176fd2b8caf3da911d80441f3c20",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.readdle.PDFExpert-Mac",
@@ -17,6 +18,16 @@
   "declared_privacy": [
     "AppleEvents",
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/HomeTab.framework/Versions/A/HomeTab: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Frameworks/RDAppKit.framework/Versions/A/RDAppKit: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

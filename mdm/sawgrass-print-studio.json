@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.5.2",
-    "at": "2026-12-09T13:00:09Z",
+    "at": "2026-12-18T12:57:15Z",
     "source_sha256": "2bdcfb8551bdd99a88c6208104f179cd5b230964f4692ba99b665ab8de94300d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sawgrass.printmate",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.sawgrass.printmate"
+  ],
+  "app_extensions": [],
   "advice": []
 }

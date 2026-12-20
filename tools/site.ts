@@ -13,7 +13,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join, resolve } from "node:path";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import type { Fact, History } from "./history.ts";
-import { kindInstalls, type Recipe } from "./recipe.ts";
+import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -191,7 +191,7 @@ export function homePage(d: SiteData): string {
     return `<li class="app" data-c="${esc(r.category)}" data-f="${esc(f.join(" "))}" data-t="${esc(released(v)?.at ?? v?.first_seen ?? "")}" data-s="${esc(haystack(r, m))}">
 <img class="icon" src="icons/${esc(r.id)}-128.avif" alt="" width="40" height="40" loading="lazy">
 <div class="body"><div class="title"><a class="name" href="apps/${esc(r.id)}/">${esc(r.name)}</a><span class="vendor">${esc(r.vendor)}</span>${badges}</div><div class="desc">${esc(r.description)}</div></div>
-<div class="ver">${v ? `${installerVersion(r) ? `<span class="note">installer</span> ` : ""}<span class="mono">${esc(v.version)}</span>${rel ? `<span title="Released: ${esc(RELEASED_FROM[rel.from])}">${timeEl(rel.at)}</span>` : timeEl(v.first_seen)}` : ""}</div>
+<div class="ver">${v ? `<span class="mono">${esc(v.version)}</span>${rel ? `<span title="Released: ${esc(RELEASED_FROM[rel.from])}">${timeEl(rel.at)}</span>` : timeEl(v.first_seen)}` : ""}</div>
 </li>`;
   }).join("\n");
   const cats = Object.keys(CATEGORY_LABELS).filter((c) => counts.has(c))
@@ -288,13 +288,6 @@ function historyTable(r: Recipe, h: History): string {
 <p class="note">The time on the left is when the catalog first saw a version, at most an hour after the vendor published it. "Released" is when the developer signed the app, or else the date of the file on the vendor's server. Kept for a year, and always the last 40 lines. Data: <a href="../../history/${esc(r.id)}.json">history/${esc(r.id)}.json</a>.</p>`;
 }
 
-/**
- * Whether the version CI reads from the download is that of an installer, not of the app it installs: an installer
- * kind with a fixed place it installs to (Adobe Creative Cloud's Install.app is 2.14, the app it installs 6.11). The
- * site then says so, so that number is never shown as the app's own.
- */
-export const installerVersion = (r: Recipe): boolean => !!(r.install.installer && kindInstalls(r.install.installer.kind));
-
 export function appPage(r: Recipe, d: SiteData): string {
   const m = d.mdm.get(r.id);
   const v = d.versions.get(r.id);
@@ -308,7 +301,7 @@ export function appPage(r: Recipe, d: SiteData): string {
     : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> Unless a version that installs comes, the app is deprecated 14 days after that.</div>` : "";
   const rel = released(v);
   const versionBox = v
-    ? `<div class="latest"><div class="k">${installerVersion(r) ? "Latest installer version" : "Latest version"}</div><div class="v mono">${esc(v.version)}</div>${installerVersion(r) ? `<div class="k">the version of ${esc(r.install.installer!.app)} in the download, not of the app it installs${r.install.self_updates ? ", which updates itself" : ""}</div>` : ""}${rel ? `<div class="k">released ${timeEl(rel.at)} <span class="src">(${RELEASED_FROM[rel.from]})</span></div>` : `<div class="k">release date not known</div>`}${v.first_seen ? `<div class="k">first seen by the catalog ${timeEl(v.first_seen, true)}</div>` : ""}</div>`
+    ? `<div class="latest"><div class="k">Latest version</div><div class="v mono">${esc(v.version)}</div>${rel ? `<div class="k">released ${timeEl(rel.at)} <span class="src">(${RELEASED_FROM[rel.from]})</span></div>` : `<div class="k">release date not known</div>`}${v.first_seen ? `<div class="k">first seen by the catalog ${timeEl(v.first_seen, true)}</div>` : ""}</div>`
     : `<div class="latest"><div class="k">Latest version</div><div class="v">not read yet</div></div>`;
   const ins = r.install;
   const updates = ins.self_updates ? `yes${ins.self_updates_when === "background" ? ", also while it is closed" : ", while it is open"}` : r.updates?.by === "vendor" ? `by the vendor's own tool: ${esc(r.updates.reason)}` : "no: the catalog updates it";

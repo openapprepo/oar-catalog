@@ -2,10 +2,11 @@
   "id": "r",
   "status": "analysed",
   "analysed": {
-    "version": "R 4.6.2 GUI 1.84 High Sierra build",
-    "at": "2026-12-17T06:39:37Z",
+    "version": "8658",
+    "at": "2026-12-19T01:59:40Z",
     "source_sha256": "a678b4db1fcd71b1b1cc58edcfa4a8d36ee012a02659dde9eab9366e93571157",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.R-project.R",
@@ -15,9 +16,20 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/R: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

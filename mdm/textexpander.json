@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.7",
-    "at": "2026-12-17T05:37:35Z",
+    "at": "2026-12-19T00:52:51Z",
     "source_sha256": "b1bb80c692000b96ccf04a2bd3f6c1bc80052ed1a294ae4f387c375edd4c92d4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.smileonmymac.textexpander",
@@ -20,9 +21,45 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/TextExpanderDaemon/TextExpander.app/Contents/MacOS/TextExpander: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/TextExpanderDaemon/TextExpander.app/Contents/MacOS/TextExpander: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/TextExpanderDaemon/TextExpander.app/Contents/MacOS/TextExpander: CGEventPost",
+        "Contents/Resources/TextExpanderDaemon/TextExpander.app/Contents/MacOS/TextExpander: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.smileonmymac.textexpander"
+  ],
+  "app_extensions": [],
   "advice": []
 }

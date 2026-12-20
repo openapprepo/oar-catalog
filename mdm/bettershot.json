@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.5.9",
-    "at": "2026-12-09T09:37:48Z",
+    "at": "2026-12-18T10:06:18Z",
     "source_sha256": "38a2a63c35f1ebf5ce6460eb5229fede12bc96f80edb1eff2066a1a31f525348",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.bettershot.app",
@@ -19,9 +20,47 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterShot: AXIsProcessTrusted",
+        "Contents/MacOS/BetterShot: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterShot: CGPreflightListenEventAccess",
+        "Contents/MacOS/BetterShot: CGRequestListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BetterShot: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterShot: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/BetterShot: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/BetterShot: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.bettershot.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

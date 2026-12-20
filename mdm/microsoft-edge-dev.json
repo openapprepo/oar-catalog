@@ -2,10 +2,11 @@
   "id": "microsoft-edge-dev",
   "status": "analysed",
   "analysed": {
-    "version": "161.0.4451.0",
-    "at": "2026-12-12T15:11:13Z",
-    "source_sha256": "d732b039a8aa5253b25eed6888539387779409e13e9a0a3268d0bd85f0380eb8",
-    "method": "install"
+    "version": "161.0.4465.0",
+    "at": "2026-12-19T01:44:40Z",
+    "source_sha256": "dc6af45589046050ec5021108ed3a1d21ed5368cbc2547c868f6a973a901c29a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.edgemac.Dev",
@@ -23,6 +24,15 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Microsoft Edge Framework.framework/Versions/161.0.4465.0/Microsoft Edge Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -36,5 +46,18 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.edgemac.Dev",
+    "com.microsoft.edgemac.framework.AlertNotificationService"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.edgemac.wdgExtension.Dev",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MicrosoftEdgeWidgets_Dev.appex",
+      "designated_requirement": "identifier \"com.microsoft.edgemac.wdgExtension.Dev\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "advice": []
 }

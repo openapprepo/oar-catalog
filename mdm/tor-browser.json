@@ -2,10 +2,11 @@
   "id": "tor-browser",
   "status": "analysed",
   "analysed": {
-    "version": "16.0.3",
-    "at": "2026-12-08T03:26:56Z",
-    "source_sha256": "9655e0a29702e60653cbcf5c547858b0fbff95535471ef8d7aa94e6013619e05",
-    "method": "install"
+    "version": "16.0.4",
+    "at": "2026-12-18T15:10:54Z",
+    "source_sha256": "9c545d60f154ee33f84d293edb026af053a1ed4ef74a5d6a3d5f0b7e479c7ca1",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.torproject.torbrowser",
@@ -25,9 +26,22 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: CGDisplayCreateImageForRect (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.torproject.torbrowser"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "element",
   "status": "analysed",
   "analysed": {
-    "version": "1.12.37",
-    "at": "2026-12-17T13:21:49Z",
-    "source_sha256": "12ce8e96eba0ecb92951567d5cb389d4b720a2c071d24912010e0097a1af0c81",
-    "method": "install"
+    "version": "1.12.38",
+    "at": "2026-12-19T02:10:26Z",
+    "source_sha256": "6643274fb0962d8515fda744290a85e5efc2d76d31ba587f366295d05ec65866",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "im.riot.app",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer",
+        "Contents/Resources/webapp.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "im.riot.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

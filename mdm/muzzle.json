@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.9",
-    "at": "2026-12-09T10:40:10Z",
+    "at": "2026-12-18T10:59:28Z",
     "source_sha256": "f1b4e3d75d8b8de5b6217594c627e58a35e43049267b4eb82716393adefc5fa5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.incident57.Muzzle",
@@ -23,18 +24,37 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Muzzle: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Muzzle: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Muzzle: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.incident57.MuzzleLaunchHelper",
       "bundle_id": "com.incident57.MuzzleLaunchHelper",
       "program": "Contents/Library/LoginItems/MuzzleLaunchHelper.app",
-      "team_id": "49EYHPJ4Q3",
-      "found_in": "app"
+      "team_id": "49EYHPJ4Q3"
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

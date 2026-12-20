@@ -243,15 +243,35 @@ test("a plan for a server without Last-Modified: an ETag keeps the entry, otherw
   assert.ok(spent.warnings.some((w) => /stays until a later run confirms it/.test(w)));
 });
 
-test("where a size and a Last-Modified are given, they decide and an ETag is ignored", async () => {
-  // A CDN whose nodes give different ETags for the same file (seen on several vendors): the entry stays as it always was.
+test("with a size and a Last-Modified, a flipping ETag is no change, and the ETag that came first is kept", async () => {
+  // A CDN whose nodes give different ETags for the same file (seen on several vendors): the date still recognises it.
   const previous = file([entry()]);
   let n = 0;
   const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: `"node-${n++}"` });
-  assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: previous.versions, todo: [] });
+  assert.deepEqual(await plan(recipes.slice(0, 1), previous, flipping), { keep: [{ ...entry(), etag: '"node-0"' }], todo: [] }, "an entry from before gets the ETag of a HEAD that showed the same file");
+  assert.deepEqual(await plan(recipes.slice(0, 1), file([{ ...entry(), etag: '"node-0"' }]), flipping), { keep: [{ ...entry(), etag: '"node-0"' }], todo: [] });
   const e = entry();
   const ok = { failures: [], appVersion: e.version, size: e.size };
-  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [e], "no etag in the entry, and a flip is no change");
+  n = 0;
+  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [{ ...e, etag: '"node-0"' }], "a flip while it was checked is no change");
+});
+
+test("with a size and a Last-Modified, a flipping Last-Modified with the same ETag is the same file", async () => {
+  // Google Drive's CDN since 2026-12-19: one file, one size and ETag, and two dates depending on the node that answers.
+  const tagged = { ...entry(), etag: '"73f4e24"' };
+  let n = 0;
+  const flipping = async (): Promise<Head> => ({ ...headOf(entry()), etag: '"73f4e24"', ...(n++ % 2 && { lastModified: "2026-12-19T00:11:34Z" }) });
+  assert.deepEqual(await plan(recipes.slice(0, 1), file([tagged]), async () => (n = 1, flipping())), { keep: [tagged], todo: [] }, "the other date, the same ETag: kept, nothing read");
+  const ok = { failures: [], appVersion: tagged.version, size: tagged.size };
+  n = 0;
+  assert.deepEqual(await extract(["a-drive"], recipes, flipping, async () => ok), [tagged], "a date that flipped while it was checked is no change");
+  // The other date and another ETag, or another size: another file.
+  const other = async (): Promise<Head> => ({ ...headOf(entry()), etag: '"other"', lastModified: "2026-12-19T00:11:34Z" });
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([tagged]), other)).todo, ["a-drive"]);
+  const bigger = async (): Promise<Head> => ({ ...headOf(entry()), size: tagged.size! + 1, etag: '"73f4e24"' });
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([tagged]), bigger)).todo, ["a-drive"]);
+  // An entry without an ETag is not given one by a HEAD that shows another date.
+  assert.deepEqual((await plan(recipes.slice(0, 1), file([entry()]), other)).todo, ["a-drive"]);
 });
 
 test("an entry describes the file only with what the HEAD gave", async () => {

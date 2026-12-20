@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "9.4.0",
-    "at": "2026-12-17T06:09:27Z",
+    "at": "2026-12-19T01:21:29Z",
     "source_sha256": "f41d506005a12af865cf3f295f7afdbd1de08482595838211ec3d1ad679c192d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.quicken.Quicken",
@@ -15,9 +16,38 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: Privacy_ScreenCapture",
+        "Contents/MacOS/Quicken: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.quicken.Quicken"
+  ],
+  "app_extensions": [],
   "advice": []
 }

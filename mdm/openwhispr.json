@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.12.7",
-    "at": "2026-12-17T05:06:54Z",
+    "at": "2026-12-19T00:23:24Z",
     "source_sha256": "6bd5547dff9c9bdaeb7199a20120a389385c8a1a5c877ef48fc6f1baedee2913",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.gizmolabs.openwhispr",
@@ -20,9 +21,50 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/bin/macos-fast-paste: AXIsProcessTrusted",
+        "Contents/Resources/bin/macos-meeting-chat: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/bin/macos-globe-listener: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/bin/macos-fast-paste: CGPreflightPostEventAccess",
+        "Contents/Resources/bin/macos-meeting-chat: CGPreflightPostEventAccess",
+        "Contents/Resources/bin/macos-window-bounds: CGPreflightPostEventAccess",
+        "Contents/Resources/bin/macos-window-bounds: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.gizmolabs.openwhispr"
+  ],
+  "app_extensions": [],
   "advice": []
 }
