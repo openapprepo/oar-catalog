@@ -2,9 +2,9 @@
   "id": "spokenly",
   "status": "analysed",
   "analysed": {
-    "version": "2.36.11",
-    "at": "2026-12-19T16:25:56Z",
-    "source_sha256": "dff32badef83ad3c834a8f9fdf97543256aed93a40bd3439c62956b64d48d8af",
+    "version": "2.36.12",
+    "at": "2026-12-20T17:25:58Z",
+    "source_sha256": "68d8a8c5b14a4ed6f9455603d6f2d6b9dcdbc4173cb670010ec7d43db8fafe11",
     "method": "install",
     "detector": 4
   },
@@ -34,6 +34,7 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Spokenly: AXIsProcessTrusted",
+        "Contents/MacOS/Spokenly: AXIsProcessTrustedWithOptions",
         "Contents/MacOS/Spokenly: Privacy_Accessibility"
       ]
     },
@@ -46,9 +47,9 @@
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/Spokenly: CGEventPost"
+        "Contents/MacOS/Spokenly: CGPreflightPostEventAccess"
       ]
     },
     {
