@@ -36,6 +36,7 @@ const full = (): Recipe => ({
   description: "An app for testing recipes.",
   category: "utilities",
   version_key: "CFBundleVersion",
+  version_number: "leading",
   min_macos: "13.3",
   min_update_frequency: 365,
   info: { anything: ["goes", 1, { here: true }] },

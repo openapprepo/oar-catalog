@@ -179,8 +179,9 @@ jobs:
     # not turn the run red, so a failed job here does not fail the run; the job runners below decides, and fails the
     # run for any other reason.
     continue-on-error: true
-    # One app per job: a download, an install and the reading of its facts.
-    timeout-minutes: 15
+    # One app per job: a download, an install and the reading of its facts, which reads every Mach-O file of the app
+    # (LibreOffice ships hundreds of libraries and took longer than 15 minutes).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -374,8 +375,11 @@ jobs:
 
   open-pr:
     needs: [plan, analyse]
-    # Also when nothing was analysed: the check state is handed on in every run. Not when the run was cancelled.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.analyse.result != 'cancelled' }}
+    # Also when nothing was analysed: the check state is handed on in every run. Not when the run was cancelled. An
+    # analyse job that ran out of time counts as cancelled and makes the whole matrix cancelled; the apps of the other
+    # jobs still get their facts and checks, and the app that timed out records no check, so the next run takes it again
+    # (the job outcome opens an issue for it).
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -433,8 +437,10 @@ jobs:
   # github-actions[bot]. It waits in line behind the hourly runs (concurrency above).
   next:
     needs: [plan, open-pr]
+    # !cancelled(): without it GitHub adds success(), which is false when one analyse job of the matrix found no macOS
+    # runner (that job counts as cancelled), and then no next run would start.
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.backfill && needs.open-pr.result == 'success'
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.backfill && needs.open-pr.result == 'success'
       && needs.plan.outputs.more != '0' && needs.plan.outputs.more != '' && needs.open-pr.outputs.progress != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 5

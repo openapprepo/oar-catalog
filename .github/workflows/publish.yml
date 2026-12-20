@@ -8,6 +8,7 @@
 #   https://cdn.openapprepo.com/                            the catalog site: every app, searchable, a page per app (not signed)
 #   https://cdn.openapprepo.com/changes.html                a page with the last 100 changes (changes.json, not signed)
 #   https://cdn.openapprepo.com/history/<id>.json           each app's versions and MDM changes (branch history, not signed)
+#   https://cdn.openapprepo.com/profiles/<id>/index.json    each app's configuration profile, its last 10 versions (branch profiles, not signed)
 #   https://cdn.openapprepo.com/schemas/                    the JSON Schemas of the published files (not signed)
 #
 # The catalog is a GitHub Release, tagged catalog-<sequence>, made only when a new catalog is published (see below).
@@ -149,9 +150,10 @@ jobs:
           set -euo pipefail
           groups=$(printf '%s\n' $TODO | jq -Rn --argjson n "$SIZE" '[inputs | select(length > 0)] | [range(0; length; $n) as $i | {group: ($i / $n + 1), ids: (.[$i:$i + $n] | join(" "))}]' -c)
           count=$(echo "$groups" | jq length)
-          # Each group's share of the hour's budget, at least 1.5 GB so the largest disk images still fit; when many files
+          # Each group's share of the hour's budget, at least 2.5 GB so the largest disk images still fit (JetBrains Rider is
+          # 2.3 GB, CLion 2.0 GB: with 1.5 GB they never got an entry while four or more groups ran); when many files
           # changed at once the run reads more than 5 GB in all.
-          share=$(jq -n --argjson b "$BUDGET_GB" --argjson n "$count" 'if $n == 0 then $b else ([$b / $n, 1.5] | max) end')
+          share=$(jq -n --argjson b "$BUDGET_GB" --argjson n "$count" 'if $n == 0 then $b else ([$b / $n, 2.5] | max) end')
           groups=$(echo "$groups" | jq -c --argjson s "$share" 'map(. + {budget_gb: $s})')
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           echo "$count group(s) of at most $SIZE, $share GB of whole downloads each"
@@ -396,6 +398,26 @@ jobs:
                node tools/history.ts --previous "$dir/history" ;;
             2) node tools/history.ts --first-run ;;
             *) echo "::warning::The branch history could not be read (git ls-remote exited $rc): no history this time."; exit 0 ;;
+          esac
+      # A configuration profile per app (tools/profiles.ts, tools/profile.ts): what its MDM facts ask for and Apple's
+      # schemas (mdm-capabilities/capabilities.json) let a profile give, as a new version whenever that changed, the last
+      # 10 per app, on the branch "profiles" (never in main). Moved on from that branch as it is now, like the history,
+      # so a branch that cannot be read makes nothing and the version numbers never start again.
+      - name: Per-app profiles
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          dir="$RUNNER_TEMP/profiles-branch"
+          rm -rf "$dir"
+          rc=0
+          git ls-remote --exit-code --heads "$url" profiles > /dev/null || rc=$?
+          case "$rc" in
+            0) git clone --quiet --depth 1 --branch profiles "$url" "$dir"
+               mkdir -p "$dir/profiles"
+               node tools/profiles.ts --previous "$dir/profiles" ;;
+            2) node tools/profiles.ts --first-run ;;
+            *) echo "::warning::The branch profiles could not be read (git ls-remote exited $rc): no profiles this time."; exit 0 ;;
           esac
       # The catalog site for people (tools/site.ts): the list of apps with search, and a page per app with its version,
       # install and uninstall data and MDM facts, from this build's files. Not signed and read by no reader: a problem
@@ -702,10 +724,50 @@ jobs:
             echo "The history of $n app(s) changed."
           fi
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      # The profiles, made by "sign", are kept on the branch "profiles" the same way. Unlike the history, the folder is
+      # replaced as a whole: "sign" already carried over every version it keeps (and the apps that left), so a file
+      # missing now is a version older than the last 10.
+      - name: Keep the per-app profiles
+        id: profiles
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          new="$GITHUB_WORKSPACE/catalog/site/profiles"
+          if [ ! -s "$new/index.json" ]; then echo "::warning::No per-app profiles this time."; exit 0; fi
+          dir="$RUNNER_TEMP/profiles-branch"
+          rm -rf "$dir"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          rc=0
+          git -c http.extraheader="$auth" ls-remote --exit-code --heads "$url" profiles > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git -c http.extraheader="$auth" clone --quiet --depth 1 --branch profiles "$url" "$dir"
+          elif [ "$rc" = 2 ]; then
+            git init --quiet --initial-branch profiles "$dir"
+            printf '%s\n' "# Profiles" "" "A configuration profile per app in the catalog with its last 10 versions, written by the publish workflow (tools/profiles.ts on main). Not signed; served at https://cdn.openapprepo.com/profiles/. This branch is never merged into main." > "$dir/README.md"
+          else
+            echo "::warning::The branch profiles could not be read (git ls-remote exited $rc); it is not updated this time."
+            exit 0
+          fi
+          rm -rf "$dir/profiles"
+          cp -R "$new" "$dir/profiles"
+          cd "$dir"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The profiles did not change."
+          else
+            n=$(git diff --cached --name-only -- profiles | grep -c '/index.json$' || true)
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Profiles: $n app(s)" -m "From $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            git -c http.extraheader="$auth" push --quiet "$url" HEAD:profiles
+            echo "The profiles of $n app(s) changed."
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - name: Prepare the Pages site
         if: steps.decide.outputs.pages == 'yes'
         env:
           HISTORY_DIR: ${{ steps.history.outputs.dir }}
+          PROFILES_DIR: ${{ steps.profiles.outputs.dir }}
         run: |
           set -euo pipefail
           site="$RUNNER_TEMP/site"
@@ -734,6 +796,12 @@ jobs:
             cp -R "$HISTORY_DIR/history" "$site/history"
           elif [ -d "$new/history" ]; then
             cp -R "$new/history" "$site/history"
+          fi
+          # The profiles of each app: the branch as it was kept above, else the one on it now (so Pages never loses them).
+          if [ -n "${PROFILES_DIR:-}" ] && [ -s "$PROFILES_DIR/profiles/index.json" ]; then
+            cp -R "$PROFILES_DIR/profiles" "$site/profiles"
+          elif [ -s "$new/profiles/index.json" ]; then
+            cp -R "$new/profiles" "$site/profiles"
           fi
           # The list of recent changes: from "sign", or else the one on Pages now, so it is never lost.
           page="changes.html changes.js site.css changes.json"
@@ -797,7 +865,10 @@ jobs:
     steps:
       # A problem with one app gets its issue ("Version check: <id>") at once, and the issue is kept up to date: every
       # run rewrites its body (an edit notifies nobody, a comment would every hour) with whether the app warned in this
-      # run, since when, when last, how many runs in a row, and the last message. Once the app has had no warning for
+      # run, since when, when last, how many runs in a row, and the last message. A warning that comes and goes starts
+      # a new streak each time it comes back, so the body also says when the issue was opened, how many streaks there
+      # were since then and in how many runs the app warned in all: the first warning is not lost when a later streak
+      # overwrites "First warning of this streak". Once the app has had no warning for
       # 24 hours the issue is closed with one comment; closing it by hand is fine too, a new warning then opens a new
       # one. Only a problem below HTTP (no connection, a timeout, DNS: "fetch failed", "no answer in time", "..., 3
       # times") waits: it opens an issue once it has come back in NET_RUNS runs in a row, as one dropped connection is
@@ -835,15 +906,16 @@ jobs:
             rm -f "$err"
             return 1
           }
-          # The open issues with the label as "number<TAB>title", one per line (the REST list holds pull requests too).
+          # The open issues with the label as "number<TAB>title<TAB>created", one per line, created in Unix seconds (the
+          # REST list holds pull requests too).
           open_issues() {
-            gh api --paginate "repos/$GH_REPO/issues?labels=${label// /%20}&state=open&per_page=100" --jq '.[] | select(.pull_request | not) | [.number, .title] | @tsv'
+            gh api --paginate "repos/$GH_REPO/issues?labels=${label// /%20}&state=open&per_page=100" --jq '.[] | select(.pull_request | not) | [.number, .title, (.created_at | fromdateiso8601)] | @tsv'
           }
           # An issue is opened once: when an earlier try did reach GitHub, an open issue with that title is already there.
           open_issue() { # title, body file
             local open
             open=$(open_issues) || return 1
-            if cut -f2- <<< "$open" | grep -qxF -- "$1"; then return 0; fi
+            if cut -f2 <<< "$open" | grep -qxF -- "$1"; then return 0; fi
             jq -n --arg title "$1" --arg label "$label" --rawfile body "$2" '{title: $title, labels: [$label], body: $body}' > "$RUNNER_TEMP/issue.json"
             gh api "repos/$GH_REPO/issues" --input "$RUNNER_TEMP/issue.json" > /dev/null
           }
@@ -863,7 +935,8 @@ jobs:
           }
           utc() { date -u -d "@$1" '+%Y-%m-%d %H:%M UTC'; }
           now=$(date -u +%s)
-          # warnings-seen.json: per title {since, last, runs, message}. An older file held only "since" per title.
+          # warnings-seen.json: per title {since, last, runs, message, streaks, total}: streaks and total count since the
+          # open issue was opened (older files lack them). An older file held only "since" per title.
           echo '{}' > "$RUNNER_TEMP/seen-before.json"
           echo '{}' > "$RUNNER_TEMP/warnings-seen.json"
           # The state the last run of this job left on main.
@@ -905,13 +978,15 @@ jobs:
           retry open_issues > "$RUNNER_TEMP/open.tsv" ||
             { echo "::warning::Could not list the open issues; no issues were opened."; cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; exit 0; }
           number_of() { awk -F'\t' -v t="$1" '$2 == t { print $1; exit }' "$RUNNER_TEMP/open.tsv"; }
-          remember() { # title, since, last, runs, message
+          opened_of() { awk -F'\t' -v t="$1" '$2 == t { print $3; exit }' "$RUNNER_TEMP/open.tsv"; }
+          remember() { # title, since, last, runs, message, streaks (default 0), total (default 0)
             jq --arg t "$1" --argjson since "$2" --argjson last "$3" --argjson runs "$4" --arg m "$5" \
-              '.[$t] = {since: $since, last: $last, runs: $runs, message: $m}' "$RUNNER_TEMP/warnings-seen.json" > "$RUNNER_TEMP/next.json"
+              --argjson streaks "${6:-0}" --argjson total "${7:-0}" \
+              '.[$t] = {since: $since, last: $last, runs: $runs, message: $m, streaks: $streaks, total: $total}' "$RUNNER_TEMP/warnings-seen.json" > "$RUNNER_TEMP/next.json"
             mv "$RUNNER_TEMP/next.json" "$RUNNER_TEMP/warnings-seen.json"
           }
           # The body of the issue of one app, from what is known of it now.
-          app_body() { # file, title, since, last, runs, message, warned now (yes/no)
+          app_body() { # file, title, since, last, runs, message, warned now (yes/no), opened, streaks, total
             {
               if [ "$7" = yes ]; then
                 echo "**Status:** warning in the last publish run, $RUN_URL"
@@ -921,6 +996,9 @@ jobs:
               echo
               echo "| | |"
               echo "|---|---|"
+              echo "| Issue opened | $(utc "$8") |"
+              echo "| Streaks of warnings since then | $9 |"
+              echo "| Runs with a warning since then | ${10} |"
               echo "| First warning of this streak | $(utc "$3") |"
               echo "| Last warning | $(utc "$4") |"
               echo "| Runs in a row with a warning | $5 |"
@@ -959,9 +1037,22 @@ jobs:
               since=$now
             fi
             runs=$((prev_runs + 1))
-            remember "$title" "$since" "$now" "$runs" "$message"
-            app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$now" "$runs" "$message" yes
             number=$(number_of "$title")
+            # Counted since the open issue was opened; a new issue starts the count again. A file from before these
+            # counts has none: then the issue had at least this streak and at least the runs in a row of it.
+            if [ -n "$number" ]; then
+              opened=$(opened_of "$title")
+              streaks=$(jq -r --arg t "$title" --argjson runs "$runs" '.[$t].streaks // (if $runs > 1 then 1 else 0 end)' "$RUNNER_TEMP/seen-before.json")
+              total=$(jq -r --arg t "$title" --argjson runs "$prev_runs" '.[$t].total // $runs' "$RUNNER_TEMP/seen-before.json")
+              if [ "$prev_runs" -eq 0 ]; then streaks=$((streaks + 1)); fi
+              total=$((total + 1))
+            else
+              opened=$now
+              streaks=1
+              total=$runs
+            fi
+            remember "$title" "$since" "$now" "$runs" "$message" "$streaks" "$total"
+            app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$now" "$runs" "$message" yes "$opened" "$streaks" "$total"
             if [ -n "$number" ]; then
               retry edit_issue "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number: $title" ||
                 echo "::warning::Could not update issue #$number; the next run tries again."
@@ -975,7 +1066,7 @@ jobs:
           done
           # Open issues of apps without a warning in this run: updated, and closed after CLEAR_SECONDS without one. A run
           # that did not check every app closes nothing and keeps what was seen before.
-          while IFS=$'\t' read -r number title; do
+          while IFS=$'\t' read -r number title opened; do
             case "$title" in "Version check: "*) ;; *) continue ;; esac
             id=${title#Version check: }
             if cut -f1 "$RUNNER_TEMP/apps.tsv" | grep -qxF -- "$id"; then continue; fi
@@ -983,17 +1074,19 @@ jobs:
             since=$(jq -r --arg t "$title" --argjson now "$now" '.[$t].since // $now' "$RUNNER_TEMP/seen-before.json")
             last=$(jq -r --arg t "$title" --argjson now "$now" '.[$t].last // $now' "$RUNNER_TEMP/seen-before.json")
             message=$(jq -r --arg t "$title" '.[$t].message // ""' "$RUNNER_TEMP/seen-before.json")
+            streaks=$(jq -r --arg t "$title" '.[$t].streaks // 1' "$RUNNER_TEMP/seen-before.json")
+            total=$(jq -r --arg t "$title" '.[$t].total // .[$t].runs // 1 | if . < 1 then 1 else . end' "$RUNNER_TEMP/seen-before.json")
             if [ $((now - last)) -ge "$CLEAR_SECONDS" ]; then
               if retry close_issue "$number" "No warning for this app since $(utc "$last"), closed by the publish workflow ($RUN_URL)."; then
                 echo "Closed #$number: $title"
               else
-                remember "$title" "$since" "$last" 0 "$message"
+                remember "$title" "$since" "$last" 0 "$message" "$streaks" "$total"
                 echo "::warning::Could not close issue #$number; the next run tries again."
               fi
               continue
             fi
-            remember "$title" "$since" "$last" 0 "$message"
-            app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$last" 0 "${message:-(not known: the issue is older than this way of keeping it)}" no
+            remember "$title" "$since" "$last" 0 "$message" "$streaks" "$total"
+            app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$last" 0 "${message:-(not known: the issue is older than this way of keeping it)}" no "${opened:-$now}" "$streaks" "$total"
             retry edit_issue "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number: $title, no warning now" ||
               echo "::warning::Could not update issue #$number; the next run tries again."
           done < "$RUNNER_TEMP/open.tsv"
@@ -1032,7 +1125,7 @@ jobs:
               echo "Opened by the workflow. While this issue is open, the same problem does not open another one; close it when it is fixed."
             } > "$body"
             if retry open_issue "$title" "$body"; then
-              printf '0\t%s\n' "$title" >> "$RUNNER_TEMP/open.tsv"
+              printf '0\t%s\t%s\n' "$title" "$now" >> "$RUNNER_TEMP/open.tsv"
             else
               echo "::warning::Could not open the issue \"$title\"; the next run tries again."
             fi

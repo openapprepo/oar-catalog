@@ -40,6 +40,15 @@ const LEVEL_TEXT: Readonly<Record<string, string>> = {
   used: "uses it: its code calls an API that macOS only allows with this permission",
   possible: "possible: only in a bundled web engine or runtime, or an API that needs it only for some uses",
 };
+/** How each kind of background item reads (tools/mdm.ts BACKGROUND_KINDS). */
+const BG_KIND: Readonly<Record<string, string>> = {
+  agent: "agent", daemon: "daemon", login_item: "login item", unknown: "launchd job",
+};
+/** Where a background item was found (tools/mdm.ts FOUND_IN). */
+const FOUND_TEXT: Readonly<Record<string, string>> = {
+  app: "in the app", package: "in the installer package", template: "written by the app when it runs",
+  install: "on a Mac after installing", recipe: "only in the uninstall recipe",
+};
 const VERSION_FROM: Readonly<Record<string, string>> = {
   github: "the vendor's GitHub releases", sparkle: "the vendor's Sparkle feed", json: "the vendor's JSON feed",
   electron: "the vendor's Electron update file", redirect: "the vendor's download link", extract: "the app in the download, by the catalog's own check",
@@ -149,7 +158,7 @@ export function flags(r: Recipe, m: MdmInfo | undefined, s: StatusInfo | undefin
   const f: string[] = [];
   if (m?.system_extensions?.length) f.push("sysext");
   if (m?.kernel_extensions?.length) f.push("kext");
-  if (m?.background_items?.length) f.push("bg");
+  if (m?.background_items?.some((b) => b.found_in !== "recipe")) f.push("bg");
   if (r.install.format === "pkg") f.push("pkg");
   if (s?.deprecated) f.push("deprecated");
   return f;
@@ -232,9 +241,12 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined): string {
       ? `<ul class="detected">${m.detected_privacy.map((d) => `<li class="lvl-${esc(d.level)}"><div><strong title="${esc(d.service)}">${esc(PRIVACY_LABELS[d.service] ?? d.service)}</strong> <span class="lvl">${esc(LEVEL_TEXT[d.level] ?? d.level)}</span></div><details><summary>Where</summary><ul class="paths">${d.evidence.map((e) => `<li><code>${esc(e)}</code></li>`).join("")}</ul></details></li>`).join("")}</ul>`
       : `<p class="note">No sign in its code of Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management.</p>`;
   const privacy = `${declared}${detected}`;
-  const bg = m.background_items?.length
-    ? `<ul class="bg">${m.background_items.map((b) => `<li><span class="bk">${esc(b.kind === "login_item" ? "login item" : b.kind)}</span><code>${esc(b.label ?? b.bundle_id)}</code><span class="found">found in ${esc(b.found_in)}</span></li>`).join("")}</ul>`
-    : `<p class="note">Nothing found.</p>`;
+  const items = m.background_items ?? [];
+  const seen = items.filter((b) => b.found_in !== "recipe");
+  const named = items.filter((b) => b.found_in === "recipe");
+  const bgList = (list: typeof items) => `<ul class="bg">${list.map((b) => `<li><span class="bk">${esc(BG_KIND[b.kind] ?? b.kind)}</span><code>${esc(b.label ?? b.bundle_id)}</code>${b.found_in === "recipe" ? "" : `<span class="found">${esc(FOUND_TEXT[b.found_in] ?? b.found_in)}</span>`}</li>`).join("")}</ul>`;
+  const bg = (seen.length ? bgList(seen) : `<p class="note">Nothing found in the app, its package or after installing it.</p>`)
+    + (named.length ? `<details class="named"><summary>${named.length} more ${named.length === 1 ? "label" : "labels"} the uninstall recipe removes</summary><p class="note">Not found in the app, its package or after installing it: made by the app later on, or left from an older version.</p>${bgList(named)}</details>` : "");
   const sx = m.system_extensions?.length ? `<h3>System extensions</h3><ul class="paths">${m.system_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code> ${esc(x.types.join(", "))}${x.team_id !== r.team_id ? `, Team ID ${esc(x.team_id)}` : ""}</li>`).join("")}</ul>` : "";
   const kx = m.kernel_extensions?.length ? `<h3>Kernel extensions</h3><ul class="paths">${m.kernel_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code></li>`).join("")}</ul>` : "";
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";

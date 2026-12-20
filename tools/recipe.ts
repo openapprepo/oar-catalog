@@ -11,6 +11,11 @@ export const FORMATS = ["dmg", "pkg", "zip"] as const;
  * never a program or an argument, so a recipe can only start code that the vendor signed, in the one way listed here.
  * A new kind is a change to this table, reviewed like any code. The arguments are the ones Homebrew and Installomator
  * use for the same installers.
+ *
+ * `installs`, only where the vendor's installer always puts the app in one fixed place deeper than the one folder below
+ * /Applications that a recipe may otherwise name (Adobe Creative Cloud: three folders down). That place is part of the
+ * kind, so it is code like the program: a recipe of the kind must name exactly it as the app in uninstall.remove, and a
+ * reader checks the app there. It never opens deeper paths to other recipes.
  */
 export const INSTALLER_KINDS = {
   /** InstallBuilder (VMware/Bitrock) installers, such as iZotope Product Portal. */
@@ -21,7 +26,12 @@ export const INSTALLER_KINDS = {
   "autodesk-fusion": { program: "Contents/MacOS/Fusion Client Downloader", args: ["--quiet"] },
   /** ExpressVPN's installer app, which installs without questions when it runs as root. */
   expressvpn: { program: "Contents/MacOS/ExpressVPN", args: [] },
-} as const satisfies Record<string, { program: string; args: readonly string[] }>;
+  /** Adobe's Creative Cloud installer (Install.app in the offline disk image), which always installs into Utilities. */
+  "adobe-creative-cloud": { program: "Contents/MacOS/Install", args: ["--mode=silent"], installs: "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app" },
+} as const satisfies Record<string, { program: string; args: readonly string[]; installs?: string }>;
+
+/** The fixed place an installer kind puts its app, when the kind has one (see `installs`). */
+export const kindInstalls = (kind: string): string | undefined => (Object.hasOwn(INSTALLER_KINDS, kind) ? (INSTALLER_KINDS[kind as InstallerKind] as { installs?: string }).installs : undefined);
 export type InstallerKind = keyof typeof INSTALLER_KINDS;
 /** What a draft writes where a person still has to decide; a recipe that still holds it is refused. */
 export const REVIEW = "REVIEW";
@@ -89,6 +99,8 @@ export interface Recipe {
   description: string;
   category: (typeof CATEGORIES)[number];
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
+  /** "leading": only the number at the start of the version counts (see leadingNumber). */
+  version_number?: "leading";
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -361,6 +373,36 @@ export function fillPattern(pattern: string, version: string): string | null {
 /** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
+/**
+ * install.pkg: a relative path to a package inside the disk image, like innerPath, but a vendor that puts the version in
+ * the package's name and folder (Adobe Acrobat Reader: `AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg`) may
+ * write a `*` for it: at most one per path segment and four in all, each next to at least three literal characters in
+ * its segment. A `*` stands for 1 to 100 letters, digits, ".", "_", "+" or "-" inside one segment, as in a link
+ * pattern. A reader installs the package only when exactly one path in the image fits (findPkg).
+ */
+export const pkgPattern = (v: unknown): v is string => {
+  if (typeof v !== "string" || !v.endsWith(".pkg") || v.startsWith("/") || v.length > 300 || /[?[\]\n\\]/.test(v)) return false;
+  const segs = v.split("/");
+  if (segs.some((g) => g === "" || g === "." || g === "..")) return false;
+  const stars = segs.map((g) => g.split("*").length - 1);
+  return stars.every((n, k) => n <= 1 && (n === 0 || segs[k]!.length - 1 >= 3)) && stars.reduce((a, b) => a + b, 0) <= 4;
+};
+
+/** Whether a relative path in a disk image fits an install.pkg (pkgPattern), segment by segment. */
+export function fitsPkgPattern(pattern: string, path: string): boolean {
+  if (!pkgPattern(pattern)) return false;
+  const want = pattern.split("/");
+  const have = path.split("/");
+  if (want.length !== have.length) return false;
+  return want.every((w, n) => fitsPkgSegment(w, have[n]!));
+}
+
+/** Whether one name fits one segment of an install.pkg: the same text, or with a `*` where 1 to 100 allowed characters are. */
+export function fitsPkgSegment(w: string, h: string): boolean {
+  if (!w.includes("*")) return w === h;
+  return h !== "." && h !== ".." && new RegExp(`^${w.split("*").map((lit) => lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(STAR)}$`).test(h);
+}
+
 /** An absolute path to remove: only under the given roots, never with wildcards or "..". */
 const removable = (v: unknown, roots: string[]): v is string =>
   typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
@@ -429,6 +471,33 @@ export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPA
 export const notComparable = (v: string): string =>
   `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
 
+/**
+ * With `version_number: leading` a recipe says that only the number at the start of a version counts, for an app whose
+ * version always carries a word, a letter or a build tag (`1.27.1b`, `v2.1.0`, `7.86.0_f6d0464u`, `0.1.939-beta`,
+ * `2026.12.180832-latest`). The number is numbers joined by "." only: at most 12, each of 1 to 12 digits, after at most
+ * one leading "v" or "V". What follows it must start with "-", "_", "+" or a letter, and the whole version is at most
+ * 60 characters of letters, digits, ".", "-", "_" and "+". Anything else gives null: no version, so no update, never a
+ * guess. Applying it twice gives the same answer, so a version that versions.json already carries in this form stays as
+ * it is. A reader applies exactly this rule to the installed app's version and to the source's, and a reader that does
+ * not know the field leaves the recipe out.
+ */
+export const LEADING_NUMBER_RE = /^[vV]?([0-9]{1,12}(?:\.[0-9]{1,12}){0,11})(?:[-_+A-Za-z][A-Za-z0-9._+-]*)?$/;
+
+/** The number at the start of `v` (see LEADING_NUMBER_RE), or null. */
+export function leadingNumber(v: string): string | null {
+  if (v.length > 60) return null;
+  return LEADING_NUMBER_RE.exec(v)?.[1] ?? null;
+}
+
+/**
+ * The version a reader compares, from what an app or a source says: as it is, or with `version_number: leading` its
+ * leading number. When that rule finds no number the version is returned as it is, so the check that follows
+ * (comparableVersion) fails on it and names it.
+ */
+export function readerVersion(r: Pick<Recipe, "version_number">, v: string): string {
+  return r.version_number === "leading" ? (leadingNumber(v) ?? v) : v;
+}
+
 /** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
 export function sameVersion(a: string, b: string): boolean {
   const parts = (v: string) => v.trim().split(/[._-]/).join(".");
@@ -444,7 +513,7 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -498,6 +567,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (typeof r.description !== "string" || r.description.length < 20 || r.description.length > 200) throw bad("description", "20 to 200 characters");
   if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
   if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
+  if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
@@ -521,13 +591,15 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (typeof i.installer.kind !== "string" || !Object.hasOwn(INSTALLER_KINDS, i.installer.kind)) throw bad("install.installer.kind", Object.keys(INSTALLER_KINDS).join(" | "));
     const installed = isObj(r.uninstall) && Array.isArray(r.uninstall.remove) ? r.uninstall.remove.find((p) => typeof p === "string" && p.startsWith("/Applications/") && p.endsWith(".app")) : undefined;
     if (!installed) throw bad("uninstall.remove", "with an installer: the app it installs, as /Applications/<App>.app or /Applications/<folder>/<App>.app, so a reader knows what to check");
+    const fixed = kindInstalls(i.installer.kind);
+    if (fixed !== undefined && installed !== fixed) throw bad("uninstall.remove", `the installer of kind ${i.installer.kind} always installs ${fixed}: name exactly that as the app`);
   } else {
     if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
     if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
     if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
-  if (i.pkg !== undefined && !innerPath(i.pkg, ".pkg")) throw bad("install.pkg", "a relative path ending in .pkg");
+  if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
   const vf = i.version_from;
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;

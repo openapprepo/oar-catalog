@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionTypes, fileSignals, foldSignals, hasName, scanCode, standardRequirement, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -100,6 +100,39 @@ test("an entry is refused when it does not fit its recipe", () => {
   assert.throws(() => checkMdmEntry(y, firefox), /label or a bundle_id/);
 });
 
+const FILTER = 'identifier "org.mozilla.firefox.filter" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "43AQ936H96"';
+
+test("facts of DETECTOR 4: app extensions, the requirement and providers of a system extension, notification senders", () => {
+  const v = analysed();
+  v.system_extensions = [{ bundle_id: "org.mozilla.firefox.filter", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER, network_providers: ["filter-data", "filter-packet"] }];
+  v.app_extensions = [{ bundle_id: "org.mozilla.firefox.share", team_id: "43AQ936H96", extension_point: "com.apple.share-services", path: "Contents/PlugIns/Share.appex" }];
+  v.notification_senders = ["org.mozilla.firefox"];
+  v.declared_privacy = ["MediaLibrary"];
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual(e.system_extensions![0]!.network_providers, ["filter-data", "filter-packet"]);
+  assert.equal(e.app_extensions![0]!.extension_point, "com.apple.share-services");
+  assert.deepEqual(e.notification_senders, ["org.mozilla.firefox"]);
+  // Facts read before DETECTOR 4 do not have them, and are still valid.
+  assert.equal("app_extensions" in checkMdmEntry(analysed(), firefox), false);
+  // notifications says the same as its senders.
+  assert.throws(() => checkMdmEntry({ ...v, notification_senders: [] }, firefox), /exactly when/);
+  // A requirement that does not name the extension is refused.
+  const w = analysed();
+  w.system_extensions = [{ bundle_id: "org.mozilla.firefox.other", team_id: "43AQ936H96", types: ["network"], designated_requirement: FILTER }];
+  assert.throws(() => checkMdmEntry(w, firefox));
+  assert.throws(() => checkMdmEntry({ ...analysed(), app_extensions: [{ bundle_id: "x.y", team_id: "43AQ936H96", path: "Contents/PlugIns/X.appex" }] }, firefox), /extension_point/);
+});
+
+test("the extension point of an app extension and the providers of a network extension come from their Info.plist", () => {
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "com.apple.FinderSync" } }), "com.apple.FinderSync");
+  assert.equal(extensionPoint({ EXAppExtensionAttributes: { EXExtensionPointIdentifier: "com.apple.fileprovider-nonui" } }), "com.apple.fileprovider-nonui");
+  assert.equal(extensionPoint({}), null);
+  assert.equal(extensionPoint({ NSExtension: { NSExtensionPointIdentifier: "bad point\n" } }), null);
+  assert.deepEqual(networkProviders({ NetworkExtension: { NEProviderClasses: { "com.apple.networkextension.packet-tunnel": "A", "com.apple.networkextension.filter-data": "B" } } }), ["filter-data", "packet-tunnel"]);
+  assert.deepEqual(networkProviders(null), []);
+  assert.deepEqual(declaredPrivacy(["NSAppleMusicUsageDescription"]), ["MediaLibrary"]);
+});
+
 test("pending and failed entries carry nothing else", () => {
   assert.deepEqual(checkMdmEntry({ id: "firefox", status: "pending" }, firefox), { id: "firefox", status: "pending" });
   assert.deepEqual(checkMdmEntry({ id: "firefox", status: "failed", reason: "download-failed" }, firefox), { id: "firefox", status: "failed", reason: "download-failed" });
@@ -135,6 +168,58 @@ test("an install test adds launchd jobs and fills in what the recipe named", () 
   ]);
   assert.deepEqual(e.background_items!.map((b) => [b.label, b.found_in]), [["org.mozilla.updater", "install"], ["org.mozilla.agent", "install"]]);
   assert.equal(e.analysed!.method, "install");
+});
+
+test("an install test also replaces a launchd job the app writes itself", () => {
+  const e = checkMdmEntry(analysed(), firefox) as MdmEntry;
+  e.background_items!.push({ kind: "unknown", label: "org.mozilla.late", found_in: "template" });
+  addInstalled(e, [{ kind: "agent", label: "org.mozilla.late", found_in: "install" }]);
+  assert.deepEqual(e.background_items!.map((b) => [b.kind, b.found_in]), [["agent", "install"]]);
+});
+
+// --- Background items. Folders shaped like real apps: TeamViewer's package puts its uninstaller in
+// /Library/Application Support/TeamViewer, Setapp keeps launchd property lists in the Resources of a helper app.
+
+const put = (root: string, files: Record<string, string>) => {
+  for (const [f, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), body);
+  }
+};
+const job = (label: string) => `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Label</key><string>${label}</string><key>ProgramArguments</key><array><string>/x</string></array></dict></plist>`;
+
+test("each payload of a package stands for its component's install-location", () => {
+  const d = mkdtempSync(join(tmpdir(), "pkg-"));
+  put(d, {
+    "TeamViewer.pkg/PackageInfo": `<pkg-info format-version="2" identifier="com.teamviewer.app" install-location="/Applications">`,
+    "TeamViewer.pkg/Payload/TeamViewer.app/Contents/Info.plist": "x",
+    "Uninstaller.pkg/PackageInfo": `<pkg-info identifier="com.teamviewer.uninstaller" install-location="/Library/Application Support/TeamViewer/">`,
+    "Uninstaller.pkg/Payload/TeamViewerUninstaller.app/Contents/Info.plist": "x",
+    "Root.pkg/Payload/Library/LaunchDaemons/a.plist": "x",
+  });
+  assert.deepEqual(payloadRoots(d).map((p) => [relative(d, p.root), p.location]).sort(), [
+    ["Root.pkg/Payload", "/"],
+    ["TeamViewer.pkg/Payload", "/Applications"],
+    ["Uninstaller.pkg/Payload", "/Library/Application Support/TeamViewer"],
+  ]);
+  writeFileSync(join(d, "bad"), `<pkg-info install-location="../../etc">`);
+  assert.equal(installLocation(join(d, "bad")), "/");
+  assert.equal(installLocation(join(d, "missing")), "/");
+});
+
+test("helper apps inside a bundle and the launchd jobs it writes itself are found", () => {
+  const app = join(mkdtempSync(join(tmpdir(), "app-")), "Setapp.app");
+  const helper = "Contents/Library/LaunchServices/Setapp.app";
+  put(app, {
+    "Contents/Info.plist": "<plist><dict><key>Label</key><key>Program</key></dict></plist>",
+    [`${helper}/Contents/Info.plist`]: "x",
+    [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]: job("com.setapp.DesktopClient.SetappAgent"),
+    [`${helper}/Contents/Resources/Settings.plist`]: "<plist><dict><key>Theme</key></dict></plist>",
+    "Contents/Library/LaunchAgents/com.setapp.Own.plist": job("com.setapp.Own"),
+    "Contents/Resources/Updater.app/Contents/Info.plist": "x",
+  });
+  assert.deepEqual(nestedBundles(app).map((b) => relative(app, b)), [helper, "Contents/Resources/Updater.app"]);
+  assert.deepEqual(templatePlists(app).map((f) => relative(app, f)), [`${helper}/Contents/Resources/com.setapp.DesktopClient.SetappAgent.plist`]);
 });
 
 // --- Privacy read from the code. The strings are as they are in real apps (TeamViewer QuickSupport 15.84, 1Password
