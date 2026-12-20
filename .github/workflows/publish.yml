@@ -861,6 +861,7 @@ jobs:
     permissions:
       actions: read
       checks: read
+      contents: read
       issues: write
     steps:
       # A problem with one app gets its issue ("Version check: <id>") at once, and the issue is kept up to date: every
@@ -1024,7 +1025,14 @@ jobs:
               printf '%s\t%s\n' "$level" "$message" >> "$RUNNER_TEMP/other.tsv"
             fi
           done < "$RUNNER_TEMP/warnings.tsv"
+          # A deprecated app (deprecated/<id>.yaml) keeps its recipe until it is removed, so it is still checked and may
+          # keep warning: a vendor that is gone is often why it was deprecated. A maintainer already decided about it, so
+          # its warnings get no issue, and an open one is closed below. Without the list every app is treated as before.
+          deprecated=$(retry gh api "repos/$GH_REPO/contents/deprecated?ref=$GITHUB_SHA" --jq '.[] | select(.type == "file") | .name | select(endswith(".yaml")) | rtrimstr(".yaml")') ||
+            { echo "::warning::Could not list deprecated/; warnings of deprecated apps are treated as any other."; deprecated=""; }
+          is_deprecated() { [ -n "$deprecated" ] && grep -qxF -- "$1" <<< "$deprecated"; }
           for id in $(cut -f1 "$RUNNER_TEMP/apps.tsv" | sort -u); do
+            if is_deprecated "$id"; then echo "Deprecated, no issue: $id"; continue; fi
             title="Version check: $id"
             message=$(awk -F'\t' -v id="$id" '$1 == id { sub(/^[^\t]*\t/, ""); print }' "$RUNNER_TEMP/apps.tsv")
             # Below HTTP only when every warning of this app is: then it waits NET_RUNS runs in a row.
@@ -1069,6 +1077,12 @@ jobs:
           while IFS=$'\t' read -r number title opened; do
             case "$title" in "Version check: "*) ;; *) continue ;; esac
             id=${title#Version check: }
+            if is_deprecated "$id"; then
+              retry close_issue "$number" "This app is deprecated (\`deprecated/$id.yaml\`): its warnings no longer get an issue. Closed by the publish workflow ($RUN_URL)." &&
+                echo "Closed #$number: $title, the app is deprecated" ||
+                echo "::warning::Could not close issue #$number; the next run tries again."
+              continue
+            fi
             if cut -f1 "$RUNNER_TEMP/apps.tsv" | grep -qxF -- "$id"; then continue; fi
             [ "$incomplete" = 0 ] || continue
             since=$(jq -r --arg t "$title" --argjson now "$now" '.[$t].since // $now' "$RUNNER_TEMP/seen-before.json")
