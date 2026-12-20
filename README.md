@@ -281,7 +281,20 @@ findings:
 
 - **What is accepted is the kind of complaint, not the files.** `kinds` are `codesign`'s own words without paths. The files it names differ per version and per run; the report says how many there are.
 - **The check then reports the point as "Accepted before"**, with the reason and who accepted it, and does not ask for a person. It asks again as soon as `codesign` complains about anything that is not in `kinds`, and for every complaint the check does not recognise.
-- **Only this finding can be accepted** (`strict-signature`). A hard failure (wrong Team ID, signature does not verify, not notarised) can never be.
+- **Of the findings about the app, only this one can be accepted for good** (`strict-signature`). A hard failure (wrong Team ID, signature does not verify, not notarised) never passes the recipe check.
+- **A version on hold can be accepted, for that version only.** When the check of a new version on macOS fails on its signature, Apple's notarisation, its Team ID or its bundle ID, `status.json` holds that version (`held`, see the [field reference](docs/reference.md#statusjson)) and a Mac does not install it. Only the check puts a version on hold. A maintainer who finds that the version is fine anyway accepts that finding for that one `version`; a later version is checked again from scratch:
+
+  ```yaml
+  id: example-app
+  findings:
+    - finding: notarisation          # signature, notarisation, team-id or bundle-id
+      version: 4.2.0                 # required: the one version that is accepted
+      reason: Why this version is fine, as checked fact.
+      reference_url: https://github.com/openapprepo/oar-catalog/issues/1234   # optional: where it is explained
+      accepted_by: a-maintainer
+      accepted_on: "2026-12-21"
+      pull_request: 1235
+  ```
 - **Nobody accepts a finding unseen.** A pull request that adds, changes or removes a file in `accepted/` is checked for that recipe and gets the point "changed: accepted/&lt;id&gt;.yaml", which itself cannot be accepted. The merge by a maintainer is the acceptance; the file's history says who and when.
 
 `npm test` checks every file in `accepted/` (`tools/accepted.ts`).

@@ -10,7 +10,7 @@ import { build } from "./build.ts";
 import { ANALYSED_KEYS, CODE_SERVICES, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
-import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, REASONS } from "./status.ts";
+import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_DEPRECATED_KEYS, REASONS, HELD_KEYS, OPTIONAL_HELD_KEYS, HELD_REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
 
 const recipesSchema = readSchema(SCHEMA_FILES["recipes.json"]);
@@ -140,12 +140,18 @@ test("the status schema names exactly the fields and reasons of the status check
   assert.deepEqual(fields(entry.properties.deprecated), sorted([...DEPRECATED_KEYS, ...OPTIONAL_DEPRECATED_KEYS]));
   assert.deepEqual(sorted(entry.properties.deprecated.required as string[]), sorted(DEPRECATED_KEYS));
   assert.deepEqual(entry.properties.deprecated.properties.reason.enum, [...REASONS]);
+  assert.deepEqual(fields(entry.properties.held), sorted([...HELD_KEYS, ...OPTIONAL_HELD_KEYS]));
+  assert.deepEqual(sorted(entry.properties.held.required as string[]), sorted(HELD_KEYS));
+  assert.deepEqual(entry.properties.held.properties.reason.enum, [...HELD_REASONS]);
   const doc = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [{ id: "x-app", install_failing_since: "2027-06-20T00:00:00Z", deprecated: { since: "2027-06-01T00:00:00Z", reason: "install-failing", removed_after: "2027-08-30T00:00:00Z" } }] };
   assert.deepEqual(checkStatus(doc, [full()]), doc);
   const withSuccessor = { ...doc, apps: [{ id: "x-app", deprecated: { since: "2027-06-01T00:00:00Z", reason: "maintainer", removed_after: "2027-08-30T00:00:00Z", successor: "y-app" } }] };
   assert.deepEqual(checkStatus(withSuccessor, [full(), { ...full(), id: "y-app" }]), withSuccessor);
   fits(statusSchema, withSuccessor);
   fits(statusSchema, doc);
+  const withHeld = { ...doc, apps: [{ id: "x-app", held: { version: "4.2.0", since: "2027-06-30T00:00:00Z", reason: "notarisation", note: "spctl: rejected", reference_url: "https://github.com/openapprepo/oar-catalog/issues/1" } }] };
+  assert.deepEqual(checkStatus(withHeld, [full()]), withHeld);
+  fits(statusSchema, withHeld);
 });
 
 test("a recipe with every field, and one of every version_from type, passes the check and fits the schema", () => {

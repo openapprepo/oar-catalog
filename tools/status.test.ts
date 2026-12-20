@@ -85,3 +85,34 @@ test("the check refuses what does not fit", () => {
     ["an app as its own successor", dep({ reason: "maintainer", successor: "a" }), /not another recipe/],
   ] as const) assert.throws(() => checkStatus(doc, recipes), why, what);
 });
+
+test("a held version stays from the published file until a person accepts that finding for that version", () => {
+  const held = { version: "4.2.0", since: "2027-06-30T00:00:00Z", reason: "notarisation", note: "spctl: rejected (source=Unnotarized Developer ID)", reference_url: "https://github.com/openapprepo/oar-catalog/issues/1234" } as const;
+  const published: StatusFile = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [{ id: "c", held }] };
+  assert.deepEqual(checkStatus(published, recipes), published);
+  const kept = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), published);
+  assert.deepEqual(kept.apps, [{ id: "c", held }]);
+  // Accepted for another version or another finding: still held.
+  const other = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), published, new Map(), new Map([["c", new Set(["notarisation 4.1.0", "signature 4.2.0"])]]));
+  assert.deepEqual(other.apps, [{ id: "c", held }]);
+  const accepted = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), published, new Map(), new Map([["c", new Set(["notarisation 4.2.0"])]]));
+  assert.deepEqual(accepted.apps, []);
+});
+
+test("the check refuses a held mark that does not fit", () => {
+  const ok = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z" };
+  const held = (h: Record<string, unknown>) => ({ ...ok, apps: [{ id: "a", held: { version: "1.0", since: "2027-06-01T00:00:00Z", reason: "signature", ...h } }] });
+  assert.doesNotThrow(() => checkStatus(held({}), recipes));
+  assert.doesNotThrow(() => checkStatus(held({ reason: "bundle-id", reference_url: "https://example.com/issues/1" }), recipes));
+  for (const [what, doc, why] of [
+    ["no version", { ...ok, apps: [{ id: "a", held: { since: "2027-06-01T00:00:00Z", reason: "signature" } }] }, /must have version/],
+    ["an extra field", held({ by: "check" }), /nothing else/],
+    ["a version that is no version", held({ version: "../1.0" }), /held.version/],
+    ["a date after the build", held({ since: "2027-08-01T00:00:00Z" }), /held.since/],
+    ["an unknown reason", held({ reason: "maintainer" }), /held.reason/],
+    ["a note of two lines", held({ note: "one\ntwo" }), /held.note/],
+    ["a link over http", held({ reference_url: "http://example.com/issues/1" }), /reference_url/],
+    ["a link with a password", held({ reference_url: "https://a:b@example.com/x" }), /reference_url/],
+    ["a link that is too long", held({ reference_url: `https://example.com/${"x".repeat(300)}` }), /reference_url/],
+  ] as const) assert.throws(() => checkStatus(doc, recipes), why, what);
+});

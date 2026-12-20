@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { acceptedIds, applyAccepted, checkAccepted, readAccepted, strictFlag, strictSeen, UNRECOGNISED, type AcceptedFile } from "./accepted.ts";
+import { acceptedHolds, acceptedIds, applyAccepted, checkAccepted, readAccepted, strictFlag, strictSeen, UNRECOGNISED, type AcceptedFile } from "./accepted.ts";
 import { report } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -97,4 +97,28 @@ test("the report shows an accepted finding with its reason and who accepted it, 
   assert.match(md, /\*\*Accepted before:\*\* download: the signature is valid but fails codesign --strict \(Disallowed xattr com\.apple\.FinderInfo; 2 places in the app\)\. It is not part of the seal\. Accepted by `octocat` on 2026-12-11, pull request #111, in `accepted\/x\.yaml`\./);
   assert.match(md, /Nothing for a person to look at/);
   assert.match(report([{ ...base, id: "x", flags: ["new recipe"], accepted }], { install: true, system: "x" }), /\| ⚠️ \| `x` \|/);
+});
+
+test("a finding that puts a version on hold is accepted for one named version only", () => {
+  const held = (over: Record<string, unknown> = {}): Record<string, unknown> => ({ finding: "notarisation", version: "4.2.0", reason: "Apple's notary service was down during the check of this version.", accepted_by: "octocat", accepted_on: "2026-12-21", reference_url: "https://github.com/openapprepo/oar-catalog/issues/1234", ...over });
+  assert.ok(checkAccepted("x.yaml", file(held())));
+  assert.ok(checkAccepted("x.yaml", file(held(), held({ version: "4.2.1" }), record())));
+  assert.ok(checkAccepted("x.yaml", file(held({ kinds: ["rejected"] }))));
+  const refused: [unknown, RegExp][] = [
+    [file(held({ version: undefined })), /version must name the one version/],
+    [file(held({ version: "4.*" })), /version must name the one version/],
+    [file(held(), held()), /notarisation 4.2.0 is there twice/],
+    [file(record({ version: "1.0" })), /version only comes with/],
+    [file(held({ reference_url: "http://example.com/1" })), /reference_url must be an https link/],
+    [file(held({ kinds: [] })), /kinds must be a list/],
+  ];
+  for (const [doc, why] of refused) assert.throws(() => checkAccepted("x.yaml", doc), why);
+});
+
+test("acceptedHolds lists finding and version per app from the files in the repository", () => {
+  const holds = acceptedHolds(ROOT);
+  for (const [id, set] of holds) {
+    assert.ok(existsSync(join(ROOT, "recipes", `${id}.yaml`)));
+    for (const k of set) assert.match(k, /^(signature|notarisation|team-id|bundle-id) \S/);
+  }
 });

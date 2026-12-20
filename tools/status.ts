@@ -13,6 +13,11 @@
 //                         "no-update"; taking the file away ends the mark.
 //   install_failing_since since when the install test of the current version fails. Nothing sets it yet; it is kept
 //                         from the published status.json so the file already has its final form.
+//   held                  one version of the app that a reader must not install: its signature, Apple's notarisation,
+//                         its Team ID or its bundle ID did not check out on macOS (`reason`), since when, and where it
+//                         is explained (`reference_url`, an issue of this repository). Only the check sets it; nothing
+//                         does yet, so it is kept from the published status.json. A person makes an exception in
+//                         accepted/<id>.yaml for that finding and version (tools/accepted.ts), which ends the mark.
 //
 // `since` is kept from the published status.json, which is used only when its signature checks out with this
 // repository's keys. Without it (the first run, or Pages cannot be read) every mark starts again at this build's time,
@@ -25,6 +30,7 @@ import { join, resolve } from "node:path";
 import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import { VERSIONS_FILE } from "./versions.ts";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
+import { acceptedHolds, HELD_FINDINGS, httpsUrl, VERSION_RE, type HeldFinding } from "./accepted.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const STATUS_FILE = "status.json";
@@ -35,7 +41,12 @@ export const REMOVED_AFTER_DAYS = 90;
 export const REASONS = ["no-update", "install-failing", "maintainer"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "apps"] as const;
 export const APP_KEYS = ["id"] as const;
-export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated"] as const;
+export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated", "held"] as const;
+export const HELD_KEYS = ["version", "since", "reason"] as const;
+export const OPTIONAL_HELD_KEYS = ["note", "reference_url"] as const;
+/** Why a version is held: which check of the new version failed. The same names as the findings in accepted/. */
+export const HELD_REASONS = HELD_FINDINGS;
+const NOTE_RE = /^[^\x00-\x1f\x7f]{1,300}$/;
 export const DEPRECATED_KEYS = ["since", "reason", "removed_after"] as const;
 export const OPTIONAL_DEPRECATED_KEYS = ["successor"] as const;
 
@@ -44,6 +55,14 @@ export interface StatusEntry {
   id: string;
   install_failing_since?: string;
   deprecated?: { since: string; reason: Reason; removed_after: string; successor?: string };
+  held?: Held;
+}
+export interface Held {
+  version: string;
+  since: string;
+  reason: HeldFinding;
+  note?: string;
+  reference_url?: string;
 }
 export interface StatusFile {
   schema: "oar.status.v1";
@@ -81,7 +100,7 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
     if (seen.has(e.id)) throw bad("more than one entry");
     seen.add(e.id);
     if (!exactKeys(e, APP_KEYS, OPTIONAL_APP_KEYS)) throw bad(`must have id, may have ${OPTIONAL_APP_KEYS.join(", ")}, and nothing else`);
-    if (!Object.hasOwn(e, "install_failing_since") && !Object.hasOwn(e, "deprecated")) throw bad("an entry with nothing to say");
+    if (!OPTIONAL_APP_KEYS.some((k) => Object.hasOwn(e, k))) throw bad("an entry with nothing to say");
     const out: StatusEntry = { id: e.id };
     if (Object.hasOwn(e, "install_failing_since")) {
       if (!utcTime(e.install_failing_since) || e.install_failing_since > at) throw bad("install_failing_since is not a time before generated_at");
@@ -98,6 +117,22 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
         if (d.reason !== "maintainer") throw bad("deprecated.successor only comes with reason maintainer");
         if (typeof d.successor !== "string" || !ids.has(d.successor) || d.successor === e.id) throw bad("deprecated.successor is not another recipe");
         out.deprecated.successor = d.successor;
+      }
+    }
+    if (Object.hasOwn(e, "held")) {
+      const h = e.held;
+      if (!isObj(h) || !exactKeys(h, HELD_KEYS, OPTIONAL_HELD_KEYS)) throw bad(`held must have ${HELD_KEYS.join(", ")}, may have ${OPTIONAL_HELD_KEYS.join(", ")}, and nothing else`);
+      if (typeof h.version !== "string" || !VERSION_RE.test(h.version)) throw bad("held.version is not a version of at most 60 characters");
+      if (!utcTime(h.since) || h.since > at) throw bad("held.since is not a time before generated_at");
+      if (!HELD_REASONS.includes(h.reason as HeldFinding)) throw bad(`held.reason is not one of ${HELD_REASONS.join(", ")}`);
+      out.held = { version: h.version, since: h.since, reason: h.reason as HeldFinding };
+      if (Object.hasOwn(h, "note")) {
+        if (typeof h.note !== "string" || !NOTE_RE.test(h.note)) throw bad("held.note is not one line of at most 300 characters");
+        out.held.note = h.note;
+      }
+      if (Object.hasOwn(h, "reference_url")) {
+        if (!httpsUrl(h.reference_url)) throw bad("held.reference_url is not an https link of at most 300 characters");
+        out.held.reference_url = h.reference_url;
       }
     }
     return out;
@@ -119,13 +154,15 @@ function firstSeen(versions: unknown): Map<string, string> {
 /**
  * The status file of a build. `build` is the recipes.json of the same build; `versions` its versions.json (already
  * checked); `previous` the published status.json, only when its signature checks out, else null; `decisions` the
- * maintainers' decisions of deprecated/ (already checked against these recipes).
+ * maintainers' decisions of deprecated/ (already checked against these recipes); `accepted` the versions a person
+ * accepted in accepted/ despite a finding that holds them ("finding version" per id, tools/accepted.ts).
  */
 export function buildStatus(
   build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] },
   versions: unknown,
   previous: unknown,
   decisions: Map<string, Deprecation> = new Map(),
+  accepted: Map<string, Set<string>> = new Map(),
 ): StatusFile {
   const now = Date.parse(build.generated_at);
   let prev = new Map<string, StatusEntry>();
@@ -152,6 +189,8 @@ export function buildStatus(
     const was = prev.get(r.id);
     const entry: StatusEntry = { id: r.id };
     if (was?.install_failing_since) entry.install_failing_since = was.install_failing_since;
+    // Nothing sets a hold yet: one in the published file stays, until a person accepts that finding for that version.
+    if (was?.held && !accepted.get(r.id)?.has(`${was.held.reason} ${was.held.version}`)) entry.held = was.held;
     const term = (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
     const seenAt = first.get(r.id);
     const decision = decisions.get(r.id);
@@ -166,7 +205,7 @@ export function buildStatus(
       entry.deprecated = { since, reason, removed_after: iso(Date.parse(since) + REMOVED_AFTER_DAYS * DAY) };
       if (decision?.successor) entry.deprecated.successor = decision.successor;
     }
-    if (entry.install_failing_since || entry.deprecated) apps.push(entry);
+    if (entry.install_failing_since || entry.deprecated || entry.held) apps.push(entry);
   }
   return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, apps };
 }
@@ -210,9 +249,11 @@ async function main(): Promise<void> {
       warn(`the published ${STATUS_FILE} is not used: ${(e as Error).message}`);
     }
   }
-  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, recipes.recipes.map((r) => r.id)));
+  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, recipes.recipes.map((r) => r.id)), acceptedHolds(ROOT));
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
+  const held = doc.apps.filter((e) => e.held);
+  if (held.length) console.log(`held: ${held.map((e) => `${e.id} ${e.held!.version} (${e.held!.reason}) since ${e.held!.since}`).join(", ")}`);
   console.log(`dist/${STATUS_FILE}: ${doc.apps.length} entries, ${dep.length} deprecated${dep.length ? ` (${dep.map((e) => `${e.id} ${e.deprecated!.reason}${e.deprecated!.successor ? ` (successor ${e.deprecated!.successor})` : ""} since ${e.deprecated!.since}`).join(", ")})` : ""}`);
 }
 

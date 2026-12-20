@@ -5,12 +5,32 @@
   "description": "What this repository's checks know about the state of each app beyond its version, renewed every hour next to versions.json and with the same sequence. An app without an entry has nothing marked. This schema describes the shape of the file, for tools that want to understand it. It is not a security check and it is not signed: check the detached signature first (README, 'Checking a published file yourself') and never fetch this schema at run time to decide what to accept. The authoritative check is checkStatus in tools/status.ts. Rules: docs/reference.md, 'How the catalog keeps itself current'.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "catalog", "sequence", "generated_at", "apps"],
+  "required": [
+    "schema",
+    "catalog",
+    "sequence",
+    "generated_at",
+    "apps"
+  ],
   "properties": {
-    "schema": { "const": "oar.status.v1", "description": "The kind of file. Refuse a file whose schema is not the one you expect." },
-    "catalog": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The name of the catalog: \"oar\". Refuse any other." },
-    "sequence": { "type": "integer", "minimum": 1, "description": "The same as that of the versions.json of the same build. It never goes down: refuse a file with a lower sequence than the last status.json you accepted." },
-    "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC). The file has no expires_at." },
+    "schema": {
+      "const": "oar.status.v1",
+      "description": "The kind of file. Refuse a file whose schema is not the one you expect."
+    },
+    "catalog": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "The name of the catalog: \"oar\". Refuse any other."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The same as that of the versions.json of the same build. It never goes down: refuse a file with a lower sequence than the last status.json you accepted."
+    },
+    "generated_at": {
+      "$ref": "#/$defs/time",
+      "description": "When this build was made (UTC). The file has no expires_at."
+    },
     "apps": {
       "type": "array",
       "maxItems": 5000,
@@ -18,21 +38,93 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id"],
-        "description": "Has install_failing_since, deprecated or both.",
+        "required": [
+          "id"
+        ],
+        "description": "Has install_failing_since, deprecated, held, or more than one of them.",
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The recipe this entry is for." },
-          "install_failing_since": { "$ref": "#/$defs/time", "description": "Since when the install test of the current version fails on the current macOS. Show it; the app is deprecated 14 days later unless a version that installs comes." },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "The recipe this entry is for."
+          },
+          "install_failing_since": {
+            "$ref": "#/$defs/time",
+            "description": "Since when the install test of the current version fails on the current macOS. Show it; the app is deprecated 14 days later unless a version that installs comes."
+          },
           "deprecated": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["since", "reason", "removed_after"],
+            "required": [
+              "since",
+              "reason",
+              "removed_after"
+            ],
             "description": "The app is deprecated. A reader no longer checks it for updates, no longer offers to install it, and uses its recipe only to remove it. Tell the user why and from when.",
             "properties": {
-              "since": { "$ref": "#/$defs/time", "description": "When it was marked." },
-              "reason": { "enum": ["no-update", "install-failing", "maintainer"], "description": "no-update: no new version within the recipe's min_update_frequency (default 180 days, counted from first_seen). install-failing: no version that installs on the current macOS within 14 days. maintainer: a maintainer's decision under the app policy." },
-              "removed_after": { "$ref": "#/$defs/time", "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date." },
-              "successor": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Only with reason maintainer, and only when there is one: the recipe that replaces this app, such as a later major version or the vendor's new app. Another recipe that is not deprecated itself. Offer it to the user in place of this app; use it only when the trusted recipes.json lists it." }
+              "since": {
+                "$ref": "#/$defs/time",
+                "description": "When it was marked."
+              },
+              "reason": {
+                "enum": [
+                  "no-update",
+                  "install-failing",
+                  "maintainer"
+                ],
+                "description": "no-update: no new version within the recipe's min_update_frequency (default 180 days, counted from first_seen). install-failing: no version that installs on the current macOS within 14 days. maintainer: a maintainer's decision under the app policy."
+              },
+              "removed_after": {
+                "$ref": "#/$defs/time",
+                "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date."
+              },
+              "successor": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                "description": "Only with reason maintainer, and only when there is one: the recipe that replaces this app, such as a later major version or the vendor's new app. Another recipe that is not deprecated itself. Offer it to the user in place of this app; use it only when the trusted recipes.json lists it."
+              }
+            }
+          },
+          "held": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "since",
+              "reason"
+            ],
+            "description": "One version of the app that a reader must not install: a check of that version on macOS failed. Offer no update to it and do not install it; when the catalog names an earlier version by a direct link (versions.json, version_from page), a new install may use that one, otherwise the app can not be installed until a newer version comes. Show the reason and the link. A newer version than this one is not held. Only the catalog's own checks set it; a person makes an exception in the catalog (accepted/<id>.yaml in oar-catalog), and there is no exception on the reader's side.",
+            "properties": {
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$",
+                "description": "The version that is held, as the app says it under the recipe's version_key. Compare it with the source's version the same way as for an update (with version_number leading, by its leading number)."
+              },
+              "since": {
+                "$ref": "#/$defs/time",
+                "description": "When it was held."
+              },
+              "reason": {
+                "enum": [
+                  "signature",
+                  "notarisation",
+                  "team-id",
+                  "bundle-id"
+                ],
+                "description": "Which check failed: the code signature (or its seal), Apple's notarisation, the Team ID, or the bundle ID. Show a reason you do not know as 'other'; the version is held all the same."
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                "description": "One line for people: what the check reported."
+              },
+              "reference_url": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^https://",
+                "description": "Where it is explained, such as an issue of the catalog's repository. Open it only as a link for the user; never fetch it to decide anything."
+              }
             }
           }
         }
@@ -40,6 +132,10 @@
     }
   },
   "$defs": {
-    "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ." }
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "A UTC time as YYYY-MM-DDTHH:MM:SSZ."
+    }
   }
 }
