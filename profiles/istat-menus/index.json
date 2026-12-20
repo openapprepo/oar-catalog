@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "istat-menus",
   "name": "iStat Menus",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "iStat-Menus_Permissions_v2.mobileconfig",
+      "declaration": "iStat-Menus_Permissions_v2.app-settings.json",
+      "hash": "2a4ee4a12a74703bb097530a83bc5d037589309efa468dec21a1c44c96df50f1",
+      "schema": "27.3",
+      "app_version": "6.73",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.bjango.istatmenus.agent",
+        "login-items.rules Label com.bjango.istatmenus.daemon",
+        "login-items.rules Label com.bjango.istatmenus.installerhelper",
+        "login-items.rules Label com.bjango.istatmenus.status",
+        "login-items.rules Label fans",
+        "notifications.settings com.bjango.istatmenus.agent",
+        "notifications.settings com.bjango.istatmenus.status"
+      ],
+      "removed": [],
+      "facts_sha256": "6948799e2d4f3968130777f38a4b46bf6c928956e606ad6529b394d65e8ad2b5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.bjango.istatmenus.agent",
+        "login-items.rules Label com.bjango.istatmenus.daemon",
+        "login-items.rules Label com.bjango.istatmenus.installerhelper",
+        "login-items.rules Label com.bjango.istatmenus.status",
+        "login-items.rules Label fans",
+        "notifications.settings com.bjango.istatmenus.agent",
+        "notifications.settings com.bjango.istatmenus.status",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "opencode",
   "name": "OpenCode",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "OpenCode_Permissions_v2.mobileconfig",
+      "declaration": "OpenCode_Permissions_v2.app-settings.json",
+      "hash": "ce97b34ca71c01999fccb7379e7aaa1e51ce154ece655a39e33c589652391d59",
+      "schema": "27.3",
+      "app_version": "2.6.5",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "pppc.Accessibility Allow"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "792d7141220bcfc35d7a033b8c7161e573ae3d73f3622c8b1f48eb2bd3f484e2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings ai.opencode.desktop",
+        "pppc.Accessibility Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",
