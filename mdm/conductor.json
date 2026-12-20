@@ -2,10 +2,11 @@
   "id": "conductor",
   "status": "analysed",
   "analysed": {
-    "version": "0.104.3",
-    "at": "2026-12-09T07:50:27Z",
-    "source_sha256": "6c304556e900227178c3a769b07365d9ac31dffdb46d9ec09be8b15424d8b48d",
-    "method": "install"
+    "version": "0.107.0",
+    "at": "2026-12-19T09:26:19Z",
+    "source_sha256": "cecec8216cce5f117faf18873d03bf4efe671a97211ac3c23dd5b1d8b39300dc",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.conductor.app",
@@ -22,9 +23,39 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/conductor-native-server: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/conductor-native-server: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.conductor.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }
