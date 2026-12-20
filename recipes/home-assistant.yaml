@@ -1,0 +1,30 @@
+id: home-assistant
+name: Home Assistant
+vendor: Nabu Casa, Inc.
+bundle_id: io.robbie.HomeAssistant
+team_id: QMQYCKL255
+homepage: https://companion.home-assistant.io/
+description: The official Home Assistant companion app, which opens a Home Assistant server's dashboards and sends the Mac's sensors and notifications to it.
+category: utilities
+
+install:
+  format: zip
+  app: Home Assistant.app
+  download: https://github.com/home-assistant/iOS/releases/latest/download/home-assistant-mac.zip
+  version_from:
+    type: extract
+  blocking: [io.robbie.HomeAssistant]
+
+uninstall:
+  quit: [io.robbie.HomeAssistant]
+  remove:
+    - /Applications/Home Assistant.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.io.robbie.homeassistant
+    - ~/Library/Application Scripts/io.robbie.HomeAssistant
+    - ~/Library/Containers/io.robbie.HomeAssistant
+    - ~/Library/Group Containers/group.io.robbie.homeassistant
+
+aliases: []
+sources:
+  homebrew: home-assistant
