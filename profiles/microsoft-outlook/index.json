@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-outlook",
   "name": "Microsoft Outlook",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Microsoft-Outlook_Permissions_v2.mobileconfig",
+      "declaration": "Microsoft-Outlook_Permissions_v2.app-settings.json",
+      "hash": "d4e0ed72b5ab5e7fda48e9554e15c6cb27ad9d4563883a72984be84ab98a73e7",
+      "schema": "27.3",
+      "app_version": "16.118",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "7d531514e1731bd2c2686ba656c7445f9ebd7c6925970c148762a48114f9ed09",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.microsoft.Outlook",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

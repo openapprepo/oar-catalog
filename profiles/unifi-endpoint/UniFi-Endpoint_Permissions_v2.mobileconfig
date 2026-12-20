@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>UniFi Endpoint – Permissions v2 (schema 27.3, 2026-12-20)</string>
+	<key>PayloadDescription</key>
+	<string>What UniFi Endpoint (com.ui.uid.standard-desktop, Team ID 4P645293E8) may need, from its facts read at version 4.4.1, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.unifi-endpoint</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>772AC2E3-8DB5-59B3-9AD1-C5903EF19F5C</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>UniFi Endpoint: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.unifi-endpoint.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>5F97656B-3638-5996-BED7-A5DC4C680C58</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>Accessibility</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.ui.uid.standard-desktop</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.ui.uid.standard-desktop" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4P645293E8"</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+				<key>PostEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.ui.uid.standard-desktop</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.ui.uid.standard-desktop" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4P645293E8"</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.ui.uid.standard-desktop</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.ui.uid.standard-desktop" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4P645293E8"</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>UniFi Endpoint: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.unifi-endpoint.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>D71022E1-F917-56B5-A12F-918411E37CB2</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>4P645293E8</key>
+				<array>
+					<string>com.ui.uid.standard-desktop.network-extension</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>4P645293E8</key>
+				<array>
+					<string>NetworkExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>UniFi Endpoint: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.unifi-endpoint.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>246C6F07-3C53-5AEC-B3BB-6E838878D7AF</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>TeamIdentifier</string>
+					<key>RuleValue</key>
+					<string>4P645293E8</string>
+					<key>Comment</key>
+					<string>UniFi Endpoint: background items signed by 4P645293E8</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>UniFi Endpoint: notifications</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.unifi-endpoint.notifications</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>2DBEB17E-B12B-5DFB-8838-8BF81902EA55</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>BundleIdentifier</key>
+					<string>com.ui.uid.standard-desktop</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<true/>
+					<key>AlertType</key>
+					<integer>1</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

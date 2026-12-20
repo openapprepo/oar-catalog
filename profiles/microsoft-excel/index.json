@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-excel",
   "name": "Microsoft Excel",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Microsoft-Excel_Permissions_v2.mobileconfig",
+      "declaration": "Microsoft-Excel_Permissions_v2.app-settings.json",
+      "hash": "a9f5791b8aed18157da7c8dfcb5f4ca331d2bcfcc320964e016539213de725ff",
+      "schema": "27.3",
+      "app_version": "16.118.26121439",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.update.agent"
+      ],
+      "facts_sha256": "aff7a390f78778c6b8936755970c51021061a6123f640d5abaf8fce1f3ea771a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.Excel",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SpeechRecognition Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

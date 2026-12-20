@@ -2,8 +2,32 @@
   "schema": "oar.profiles.v1",
   "id": "winbox",
   "name": "WinBox",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "WinBox_Permissions_v2.mobileconfig",
+      "declaration": null,
+      "hash": "dee4bc110f5fb48af48e95af3f2bca08b3ff7cd5b6e52ec633a08a89813e5597",
+      "schema": "27.3",
+      "app_version": "4.5.102000",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "fff156e748408a9df162fa7490e00ddd027881521714c07a9de16343a519925e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.mikrotik.winbox",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

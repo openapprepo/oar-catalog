@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "nordlayer",
   "name": "NordLayer",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "NordLayer_Permissions_v2.mobileconfig",
+      "declaration": "NordLayer_Permissions_v2.app-settings.json",
+      "hash": "b1728b8cdd39941eabd200a0574e4f85c3d7851feaa8ef4ea950615547510fed",
+      "schema": "27.3",
+      "app_version": "3.14.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "f4b1128c6b307f592e9dfd8a69462e2afdef02ab25bd3bce6d213cf9a23d693c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier W5W395V82Y",
+        "notifications.settings com.nordvpn.macos.teams",
+        "pppc.SystemPolicyAllFiles Allow",
+        "system-extensions.allowed W5W395V82Y com.nordlayer.macos.sideload.nordLynxTunnelProvider",
+        "system-extensions.allowed W5W395V82Y com.nordvpn.macos.teams.nordguardian"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

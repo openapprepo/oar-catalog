@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "canva",
   "name": "Canva",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Canva_Permissions_v2.mobileconfig",
+      "declaration": "Canva_Permissions_v2.app-settings.json",
+      "hash": "62c0324d164ef612dd490ed60d9760497ee83f336a76ebeea318b5ac348bc993",
+      "schema": "27.3",
+      "app_version": "1.130.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "e8722a09bad17394dc854ae923a65c56f5f980d2b534877c46121953ef1f4750",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.canva.CanvaDesktop",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

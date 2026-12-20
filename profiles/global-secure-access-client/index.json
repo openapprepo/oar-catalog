@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "global-secure-access-client",
   "name": "Global Secure Access Client",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Global-Secure-Access-Client_Permissions_v2.mobileconfig",
+      "declaration": null,
+      "hash": "9974917b74620c58db5c60bab3dba86b7ca67d34c2b2da44fb0c1a5c91e63f3e",
+      "schema": "27.3",
+      "app_version": "1.1.26060207",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "notifications.settings com.microsoft.globalsecureaccess.uninstaller",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.update.agent"
+      ],
+      "facts_sha256": "89377c7582854d7a371d93a16eb2956b63dea23f272d96ec997a801cfc7dcfdf",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.globalsecureaccess",
+        "notifications.settings com.microsoft.globalsecureaccess.uninstaller",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed UBF8T346G9 com.microsoft.globalsecureaccess.tunnel"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

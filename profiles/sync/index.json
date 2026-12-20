@@ -2,8 +2,32 @@
   "schema": "oar.profiles.v1",
   "id": "sync",
   "name": "Sync",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Sync_Permissions_v2.mobileconfig",
+      "declaration": null,
+      "hash": "45e6be6353d5d1fb460c9a60fb1464e3c33a9d25eea9160806e89209d736c209",
+      "schema": "27.3",
+      "app_version": "2.2.66.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "da8514a18f90089159ad8be57332f91391c0a76b375ebe0303c7b52c27160e10",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.sync.desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

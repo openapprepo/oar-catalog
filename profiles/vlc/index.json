@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "vlc",
   "name": "VLC",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "VLC_Permissions_v2.mobileconfig",
+      "declaration": "VLC_Permissions_v2.app-settings.json",
+      "hash": "d9ade37962efa2bda6d13c02ba6fd60fe0a11c6c03e8eb8722eac1c51f9f0614",
+      "schema": "27.3",
+      "app_version": "3.0.24",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "e432957e01bdb7da71a1cd8925450c8668d5dbfffda50843184ac5f7ae108ba0",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings org.videolan.vlc",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

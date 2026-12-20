@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "unifi-endpoint",
   "name": "UniFi Endpoint",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "UniFi-Endpoint_Permissions_v2.mobileconfig",
+      "declaration": "UniFi-Endpoint_Permissions_v2.app-settings.json",
+      "hash": "f232f037e46853559038569fc54ecf32547deaa83b97ad521629fb1d70622c81",
+      "schema": "27.3",
+      "app_version": "4.4.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "5c307092285c182f253a4de775394af95de9d5aaa0bf4bfa1167efe8b80ffdb4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier 4P645293E8",
+        "notifications.settings com.ui.uid.standard-desktop",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed 4P645293E8 com.ui.uid.standard-desktop.network-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

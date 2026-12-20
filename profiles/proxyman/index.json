@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "proxyman",
   "name": "Proxyman",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Proxyman_Permissions_v2.mobileconfig",
+      "declaration": "Proxyman_Permissions_v2.app-settings.json",
+      "hash": "d4e42d8c766160c378e18997736d12d6ee9cbabc4d5388d4fcd4c079c374811d",
+      "schema": "27.3",
+      "app_version": "26.7.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "71e9e6b903686eba0032123e14bd2a9c6f3d7285c9b7d510119934b9251a1f0f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.proxyman.NSProxy",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed 3X57WP8E8V com.proxyman.NSProxy.PacketTunnel"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

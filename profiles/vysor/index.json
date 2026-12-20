@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "vysor",
   "name": "Vysor",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Vysor_Permissions_v2.mobileconfig",
+      "declaration": "Vysor_Permissions_v2.app-settings.json",
+      "hash": "7046327a0bc72cb21645046b3e067643387ec8aa88df8057e72a2e52f498ac02",
+      "schema": "27.3",
+      "app_version": "6.0.23",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "f466c24d5b6b4701c07b5a44037b725b13ecd4402057db3d6c5fd0986efbf761",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.electron.vysor",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

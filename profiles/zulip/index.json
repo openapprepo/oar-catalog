@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "zulip",
   "name": "Zulip",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Zulip_Permissions_v2.mobileconfig",
+      "declaration": "Zulip_Permissions_v2.app-settings.json",
+      "hash": "af72a4af9926eda7f6f41187b1c6c74f64774ac4f55084b040a7a5d2510cb54d",
+      "schema": "27.3",
+      "app_version": "5.14.3",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "b6cea4cfa3dc21b51dcc27346e748095cc13d994d26a52b33085969dc549518c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings org.zulip.zulip-electron",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

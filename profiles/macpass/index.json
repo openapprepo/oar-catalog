@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "macpass",
   "name": "MacPass",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "MacPass_Permissions_v2.mobileconfig",
+      "declaration": "MacPass_Permissions_v2.app-settings.json",
+      "hash": "eda47536d77f556b849df2c9745cdd52483ce2609d4df5e8cf2b7d6af891ba7e",
+      "schema": "27.3",
+      "app_version": "0.8.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "43a0d13096047830f04c094921a9dd17353d9f0da667e568ddda4a0a97cdac3f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.hicknhacksoftware.MacPass",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

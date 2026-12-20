@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "intellij-idea",
   "name": "IntelliJ IDEA",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "IntelliJ-IDEA_Permissions_v2.mobileconfig",
+      "declaration": "IntelliJ-IDEA_Permissions_v2.app-settings.json",
+      "hash": "ac8bb8e1dc4534a0c81015649b29470f6b594cff8866340f4dc65050fc5b9dde",
+      "schema": "27.3",
+      "app_version": "2026.3.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "notifications.settings com.jetbrains.cefserver",
+        "pppc.PostEvent Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "91409d8326d8027bd91c1c12392575b4d50d5db475de49d437cb7d851f4b9867",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.jetbrains.cefserver",
+        "pppc.BluetoothAlways Allow",
+        "pppc.PostEvent Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

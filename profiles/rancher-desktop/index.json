@@ -2,8 +2,30 @@
   "schema": "oar.profiles.v1",
   "id": "rancher-desktop",
   "name": "Rancher Desktop",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Rancher-Desktop_Permissions_v2.mobileconfig",
+      "declaration": null,
+      "hash": "1dbb74f6a58ec823461babc540bab2bb901bc1112f196cb5f18600fb99599916",
+      "schema": "27.3",
+      "app_version": "1.25.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "739bfecaab1e900e0940312c6285fc795d3f5250ef8cabebf6865d5e8b438133",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings io.rancherdesktop.app",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

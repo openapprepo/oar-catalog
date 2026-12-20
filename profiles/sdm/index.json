@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "sdm",
   "name": "SDM",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "SDM_Permissions_v2.mobileconfig",
+      "declaration": "SDM_Permissions_v2.app-settings.json",
+      "hash": "64d7f46bd0ebefae8df85fd564335c8742ca78c55b1f386249c5256f14f59ba5",
+      "schema": "27.3",
+      "app_version": "25.15.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "2c054417731dc47282e2100a57e6609aa84bf9d459f224be9670d285a450f2d4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.electron.sdm",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

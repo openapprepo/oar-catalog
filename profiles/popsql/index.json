@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "popsql",
   "name": "PopSQL",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "PopSQL_Permissions_v2.mobileconfig",
+      "declaration": "PopSQL_Permissions_v2.app-settings.json",
+      "hash": "044eab5f25f6ed94ebbd1a33837b2c3897a02718ab2c4149aa14ad73ce90df1d",
+      "schema": "27.3",
+      "app_version": "1.0.135",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "232b63c920b2dc1cdf4823a025d79172ffb1cc922d6a1bdaaee712e4d767bdcc",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings org.electron.popsql",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

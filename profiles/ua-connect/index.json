@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "ua-connect",
   "name": "UA Connect",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "UA-Connect_Permissions_v2.mobileconfig",
+      "declaration": "UA-Connect_Permissions_v2.app-settings.json",
+      "hash": "f5e682d48c7a5fd86888432c5bf9cc03ea00f2aa8ec8b5041e8d4e22cdc4a793",
+      "schema": "27.3",
+      "app_version": "1.11.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.uaudio.bsd.helper",
+        "notifications.settings com.uaudio.ua-cloud-helper",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "4cfd34eba9d5d7048cc7f2632d83848d9abcb2da218716eee03c18e0b86fd689",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.uaudio.bsd.helper",
+        "login-items.rules TeamIdentifier 4KAC9AX6CG",
+        "notifications.settings com.uaudio.ua-cloud-helper",
+        "notifications.settings com.uaudio.ua-connect",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

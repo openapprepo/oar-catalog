@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-powerpoint",
   "name": "Microsoft PowerPoint",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Microsoft-PowerPoint_Permissions_v2.mobileconfig",
+      "declaration": "Microsoft-PowerPoint_Permissions_v2.app-settings.json",
+      "hash": "76fe03953654311427580c71d822ed54d6de9936e6a3f40ac0c0fd772df1422b",
+      "schema": "27.3",
+      "app_version": "16.115.26112915",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.update.agent"
+      ],
+      "facts_sha256": "0d43d5e59a0c93eab76c91f0760ad2ddf1cf9b4c626853b8eb8e4de26834b7b6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.Powerpoint",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SpeechRecognition Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

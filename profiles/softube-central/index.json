@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "softube-central",
   "name": "Softube Central",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Softube-Central_Permissions_v2.mobileconfig",
+      "declaration": "Softube-Central_Permissions_v2.app-settings.json",
+      "hash": "2e306351b42e2943b1e4f60e8b08f7a50fe8d0e69c551809881feef5a15a8d74",
+      "schema": "27.3",
+      "app_version": "2.2.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier MQ5XL2PNWK",
+        "login-items.rules TeamIdentifier TFZ8226T6X"
+      ],
+      "facts_sha256": "61a3922d89023511a482dc65787e0fa772ab070f706e669ea99e261a218d440b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings org.softube.com.softubecentral",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

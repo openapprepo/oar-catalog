@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "local",
   "name": "Local",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Local_Permissions_v2.mobileconfig",
+      "declaration": "Local_Permissions_v2.app-settings.json",
+      "hash": "504b01a2a58e345023b6ebdaf426b67481ac197097c1cf03a95f1df05a138941",
+      "schema": "27.3",
+      "app_version": "10.2.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "d9589129f382fcaeb51ee45906ff3f0bb0b18b0e5609b8ab19cd45e2bb46499c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.getflywheel.lightning.local",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

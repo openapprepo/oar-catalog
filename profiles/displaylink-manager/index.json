@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "displaylink-manager",
   "name": "DisplayLink Manager",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "DisplayLink-Manager_Permissions_v2.mobileconfig",
+      "declaration": null,
+      "hash": "4169e156cb499c9345470c2082b6224714883fc4b94c60adbb7975c063045eef",
+      "schema": "27.3",
+      "app_version": "18.0.13",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules TeamIdentifier 73YQY62QM3",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules Label com.displaylink.DisplayLinkManager.PrivilegedHelper",
+        "login-items.rules Label com.displaylink.XpcService"
+      ],
+      "facts_sha256": "12f3e0f0fcb3a88889f3e86f549589a8b6ed2174ef1b4aaa96794a180b83cf0f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.displaylink.DisplayLinkUserAgent",
+        "login-items.rules TeamIdentifier 73YQY62QM3",
+        "notifications.settings com.displaylink.DisplayLinkUserAgent",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

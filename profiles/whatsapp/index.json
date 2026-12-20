@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "whatsapp",
   "name": "WhatsApp",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "WhatsApp_Permissions_v2.mobileconfig",
+      "declaration": "WhatsApp_Permissions_v2.app-settings.json",
+      "hash": "e2a88193cabf4924c816c2f50ba529935a4fa9dd6b99434616d8d2c7057b7a59",
+      "schema": "27.3",
+      "app_version": "27.1.19",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "becdcd6d239a0059bcce2259be68219a87fc2faf59b6908feb8e596350343181",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings net.whatsapp.WhatsApp",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SpeechRecognition Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

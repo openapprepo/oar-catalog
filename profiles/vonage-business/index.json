@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "vonage-business",
   "name": "Vonage Business",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Vonage-Business_Permissions_v2.mobileconfig",
+      "declaration": "Vonage-Business_Permissions_v2.app-settings.json",
+      "hash": "d8441c66315cfcbc053002ce7616e8ae25bc173648042967b781469f04507256",
+      "schema": "27.3",
+      "app_version": "2.32.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "3bccf7fcce391b67f46a299f5c28c3a3d1aa4cf095d9c4c550845a073acf9694",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.vonage.vbc",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

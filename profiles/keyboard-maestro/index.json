@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "keyboard-maestro",
   "name": "Keyboard Maestro",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Keyboard-Maestro_Permissions_v2.mobileconfig",
+      "declaration": "Keyboard-Maestro_Permissions_v2.app-settings.json",
+      "hash": "851a06adaaaaa32b480c45076a61f59a291af254e729258c0403c12b1ce5d5d2",
+      "schema": "27.3",
+      "app_version": "11.1.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.stairways.keyboardmaestro.engine",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "1866beaeb6cca7a12cf760e5ac7c3f8090f5d66eb6968e690e454a50fa530c63",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.stairways.keyboardmaestro.editor",
+        "notifications.settings com.stairways.keyboardmaestro.engine",
+        "pppc.Accessibility Allow",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.Reminders Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

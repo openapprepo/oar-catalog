@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "vscodium",
   "name": "VSCodium",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "VSCodium_Permissions_v2.mobileconfig",
+      "declaration": "VSCodium_Permissions_v2.app-settings.json",
+      "hash": "50fd8a70aa2d07dc0d002b70a29e4e84079ab32cc357f755781e937341de1e0b",
+      "schema": "27.3",
+      "app_version": "1.143.17232",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "58801a6a4527642f15ded94f8054995cf696015f0fec7bce1f227f6832c589e1",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.vscodium",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

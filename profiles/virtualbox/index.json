@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "virtualbox",
   "name": "VirtualBox",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "VirtualBox_Permissions_v2.mobileconfig",
+      "declaration": "VirtualBox_Permissions_v2.app-settings.json",
+      "hash": "75c8414ce12e8f840dcbfeceab5c85b30dbd93f4b998cf193a57e88f32659b2f",
+      "schema": "27.3",
+      "app_version": "7.2.24",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label org.virtualbox.vboxautostart",
+        "login-items.rules Label org.virtualbox.vboxballoonctrl",
+        "login-items.rules Label org.virtualbox.vboxwebsvc",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "306fb0177f83949263f1f8839c3ff1a432415e32dc7ca4fc8e7ad30ae92a12d5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label org.virtualbox.vboxautostart",
+        "login-items.rules Label org.virtualbox.vboxballoonctrl",
+        "login-items.rules Label org.virtualbox.vboxwebsvc",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

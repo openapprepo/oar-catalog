@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "disk-drill",
   "name": "Disk Drill",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Disk-Drill_Permissions_v2.mobileconfig",
+      "declaration": "Disk-Drill_Permissions_v2.app-settings.json",
+      "hash": "0e135fc9c62e994c27bf4ed0a6e24c2614d4a168612845dbb03b650fa13a9cd1",
+      "schema": "27.3",
+      "app_version": "6.3.2326",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.cleverfiles.cfbackd",
+        "notifications.settings com.cleverfiles.DiskDrill.SmartDaemon",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "ce08c37e6f6c21b49124269fa18bf7991ff49cd1499903c9182d458131ff529b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules Label com.cleverfiles.cfbackd",
+        "login-items.rules TeamIdentifier Z6C22PNU8R",
+        "notifications.settings com.cleverfiles.DiskDrill",
+        "notifications.settings com.cleverfiles.DiskDrill.SmartDaemon",
+        "pppc.AddressBook Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

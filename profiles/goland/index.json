@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "goland",
   "name": "GoLand",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "GoLand_Permissions_v2.mobileconfig",
+      "declaration": "GoLand_Permissions_v2.app-settings.json",
+      "hash": "8cb2dd2aaab8925bd48cc5b882460b8ea44f2cca49416a2c689faaba6b1ec2da",
+      "schema": "27.3",
+      "app_version": "2026.3.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "notifications.settings com.jetbrains.cefserver",
+        "pppc.PostEvent Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "7bb25d143da9e7c15ae3f8c4a17eab936cc840001244182301b3d925fade2ee3",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.jetbrains.cefserver",
+        "pppc.BluetoothAlways Allow",
+        "pppc.PostEvent Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

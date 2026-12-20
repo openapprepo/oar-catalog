@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "trint",
   "name": "Trint",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Trint_Permissions_v2.mobileconfig",
+      "declaration": "Trint_Permissions_v2.app-settings.json",
+      "hash": "cb63a38c5144fd95fbf35008ed3feb7d2f7a251db8335a24456fd0c16e0c9cfe",
+      "schema": "27.3",
+      "app_version": "0.1.26",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "c814ed082c9ad6105cb4f97890f828d7997320182d0c6277810550c9d1007c4b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.electron.trint",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

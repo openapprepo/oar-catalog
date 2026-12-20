@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "mqttx",
   "name": "MQTTX",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "MQTTX_Permissions_v2.mobileconfig",
+      "declaration": "MQTTX_Permissions_v2.app-settings.json",
+      "hash": "6ccf78a97579cbd21c8d9306c81a701ef67444b4305951212fadb1dbe0d91808",
+      "schema": "27.3",
+      "app_version": "1.13.3",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "1fd16dba0fa9563d41b260d1d5752ea530fe564b0a6b0a8c5c3d47aa4dd91bcd",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.electron.mqttx",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

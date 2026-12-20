@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "camo-studio",
   "name": "Camo Studio",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Camo-Studio_Permissions_v2.mobileconfig",
+      "declaration": "Camo-Studio_Permissions_v2.app-settings.json",
+      "hash": "2b4d43de1191a27ed61990c22b25823f733149bad25fc99b62ff33c1f5921b2a",
+      "schema": "27.3",
+      "app_version": "2.9.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "56a5a13eaf478e7d2f4ed895fa73c05d888bd4b938e31b81c74a08866ef16916",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier Q248YREB53",
+        "notifications.settings com.reincubate.macos.cam",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed Q248YREB53 com.reincubate.macos.cam.avextension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

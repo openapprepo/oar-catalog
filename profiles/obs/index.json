@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "obs",
   "name": "OBS",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "OBS_Permissions_v2.mobileconfig",
+      "declaration": "OBS_Permissions_v2.app-settings.json",
+      "hash": "eaf552da492736577387a376bcdef0f991437f4d1580d0870f657de5a0db25b7",
+      "schema": "27.3",
+      "app_version": "33.0.3",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "29a1db2219bfe6046c592c4d3773ec7ed9b8d2448c96fb180c892eef49b04d6f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.obsproject.obs-studio",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed 2MMRE5MTB8 com.obsproject.obs-studio.mac-camera-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

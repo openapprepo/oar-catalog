@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-365-copilot",
   "name": "Microsoft 365 Copilot",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Microsoft-365-Copilot_Permissions_v2.mobileconfig",
+      "declaration": "Microsoft-365-Copilot_Permissions_v2.app-settings.json",
+      "hash": "bc1b87d8e97b871821957750282f8ef382f7460a9d6d579c290e8c4ffbabfba2",
+      "schema": "27.3",
+      "app_version": "1.2610.2101",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.m365copilot.helper",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.update.agent"
+      ],
+      "facts_sha256": "2b5f92285089b759a05d7291885db89f7ce92ac08cceed770bdef4434dab622c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.m365copilot.helper",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "okta-verify",
   "name": "Okta Verify",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Okta-Verify_Permissions_v2.mobileconfig",
+      "declaration": "Okta-Verify_Permissions_v2.app-settings.json",
+      "hash": "5542e6842f672a56cdd4fb041d0c095a2821fe8e83960219dfbe8989d84872f6",
+      "schema": "27.3",
+      "app_version": "9.76.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.okta.deviceaccess.servicedaemon",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow"
+      ],
+      "removed": [
+        "login-items.rules Label com.okta.authentication.service"
+      ],
+      "facts_sha256": "50867578415de870ff03e48e595823fa8788d30a8efbb59d31cd89f06dd0eaec",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.okta.deviceaccess.servicedaemon",
+        "login-items.rules TeamIdentifier B7F62B65BN",
+        "notifications.settings com.okta.mobile",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

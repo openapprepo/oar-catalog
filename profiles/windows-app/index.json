@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "windows-app",
   "name": "Windows App",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "Windows-App_Permissions_v2.mobileconfig",
+      "declaration": "Windows-App_Permissions_v2.app-settings.json",
+      "hash": "c120d31c60993c15b681e89ff937e4798a84f300edf2858d3fd54236c76ae1b8",
+      "schema": "27.3",
+      "app_version": "11.4.6",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules TeamIdentifier UBF8T346G9"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.update.agent"
+      ],
+      "facts_sha256": "1af86e4b114c48282854d101ddfe2eda0697311b26af4521b237de5ba45faca5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "notifications.settings com.microsoft.rdc.macos",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-19",

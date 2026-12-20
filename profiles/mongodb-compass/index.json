@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "mongodb-compass",
   "name": "MongoDB Compass",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-20",
+      "file": "MongoDB-Compass_Permissions_v2.mobileconfig",
+      "declaration": "MongoDB-Compass_Permissions_v2.app-settings.json",
+      "hash": "7cfceaafcddd7fae0fcf7b0dfba1cc77de284d216b7166d09429f8a814e23a1c",
+      "schema": "27.3",
+      "app_version": "1.54.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "c3e5fe3da1796019ce04d93dcded5923d7b036a1ee712c6f7ab6fbb9d122dfdc",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.mongodb.compass",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",
