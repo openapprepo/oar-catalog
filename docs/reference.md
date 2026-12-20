@@ -363,6 +363,7 @@ Folders next to `recipes/` that only this repository's CI reads. They are never 
 | Folder | Keys | Effect on the published files | Checked by |
 | --- | --- | --- | --- |
 | `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated` | `tools/deprecated.ts` |
+| `declined/<id>.yaml` | `id`, `name`, `homepage`, `reason`, `declined_by`, `declined_on`, `issue`?, `pull_request`?, `upstream`? | An app request for the same app waits for a maintainer, with this reason in its comment; the app must not have a recipe | `tools/declined.ts`, `tools/precheck.ts` |
 | `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked | `tools/accepted.ts` |
 | `ci-overrides/<id>.yaml` | `id`, `reason`, and at least one of `download_template` (an https link with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) and `check` (`daily`) | `download_template`: the `download` of the recipe's entry in `versions.json` is built from the version. `check: daily`: the entry is confirmed at most once a day | `tools/ci-overrides.ts` |
 
