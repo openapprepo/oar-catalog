@@ -253,7 +253,11 @@ For a reason under "It is not safe" in the [app policy](app-policy.md) a maintai
 
 ## `status.json`
 
-What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`) and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
+What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`), optionally `issues_url`, and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
+
+`issues_url` (optional, an https link without a trailing slash) says where the catalog's issues are: this catalog publishes `https://github.com/openapprepo/oar-catalog/issues`. A reader links an entry's `issue` as `<issues_url>/<issue>`, and only when the file has `issues_url`; it never guesses where another catalog's issues are.
+
+**One set of rules for every catalog.** Any catalog can publish this file, made from the same `withheld/` and `deprecated/` files as here (AppToDate's `apptodatectl catalog sign` does, for own catalogs). The cases in [`tests/status-fixtures/`](../tests/status-fixtures) say what goes in and what must come out, or be refused; `tools/status.test.ts` runs them here, and a tool that writes or reads this file elsewhere runs the same ones. Only `no-update` and `install-failing` need this repository's `versions.json` and install test, so another catalog sets `deprecated` with the reason `maintainer` only.
 
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
@@ -268,7 +272,7 @@ What the checks of this repository know about the state of each app, beyond its 
 | `withheld.version` | version | yes | The version that is withheld, as the recipe's source gives it | Compare it with the version the source gives, as versions are compared (`.`, `_` and `-` count as the same separator); only that version is withheld. When the installed app is that version, say so too |
 | `withheld.since` | time | yes | When it was marked | Show it |
 | `withheld.reason` | `not-notarised`, `signature`, `install-failing` or `broken` | yes | Apple's notarisation of the download is missing or was revoked; the download is not signed by the recipe's Team ID or its signature is broken; the version does not install or start on a current macOS; or it installs but is broken in use | Show it, in your own words. A reason you do not know still withholds the version |
-| `withheld.issue` | whole number | no | The issue in this repository about it | Link to `https://github.com/openapprepo/oar-catalog/issues/<issue>` |
+| `withheld.issue` | whole number | no | The issue in the catalog's issues about it | Link to `<issues_url>/<issue>` when the file has `issues_url`; otherwise do not show it as a link |
 
 ## `mdm.json`
 

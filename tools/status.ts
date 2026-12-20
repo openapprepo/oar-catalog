@@ -39,6 +39,9 @@ const DAY = 86_400_000;
 export const REMOVED_AFTER_DAYS = 90;
 export const REASONS = ["no-update", "install-failing", "maintainer"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "apps"] as const;
+export const OPTIONAL_FILE_KEYS = ["issues_url"] as const;
+/** Where this catalog's issues are: `issue` of an entry is a number under it. Any catalog may name its own. */
+export const ISSUES_URL = "https://github.com/openapprepo/oar-catalog/issues";
 export const APP_KEYS = ["id"] as const;
 export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated", "withheld"] as const;
 export const DEPRECATED_KEYS = ["since", "reason", "removed_after"] as const;
@@ -59,6 +62,8 @@ export interface StatusFile {
   catalog: string;
   sequence: number;
   generated_at: string;
+  /** Where the catalog's issues live; a reader links an entry's `issue` as <issues_url>/<issue>, and only then. */
+  issues_url?: string;
   apps: StatusEntry[];
 }
 
@@ -75,7 +80,8 @@ const exactKeys = (o: Record<string, unknown>, keys: readonly string[], optional
 /** Throws a StatusError when `doc` is not exactly a status file for these recipes; returns it, rebuilt, otherwise. */
 export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
   if (!isObj(doc) || doc.schema !== "oar.status.v1") throw new StatusError("not an oar.status.v1 file");
-  if (!exactKeys(doc, FILE_KEYS)) throw new StatusError(`must have ${FILE_KEYS.join(", ")} and nothing else`);
+  if (!exactKeys(doc, FILE_KEYS, OPTIONAL_FILE_KEYS)) throw new StatusError(`must have ${FILE_KEYS.join(", ")}, may have ${OPTIONAL_FILE_KEYS.join(", ")}, and nothing else`);
+  if (Object.hasOwn(doc, "issues_url") && !issuesUrl(doc.issues_url)) throw new StatusError("issues_url is not an https link of at most 300 characters, without user name, port, query or fragment");
   if (typeof doc.catalog !== "string" || !CATALOG_RE.test(doc.catalog)) throw new StatusError("catalog is not a catalog name");
   if (typeof doc.sequence !== "number" || !Number.isSafeInteger(doc.sequence) || doc.sequence <= 0) throw new StatusError("sequence is not a positive whole number");
   if (!utcTime(doc.generated_at)) throw new StatusError("generated_at is not YYYY-MM-DDTHH:MM:SSZ");
@@ -123,7 +129,18 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
     }
     return out;
   });
-  return { schema: "oar.status.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: at, apps };
+  return { schema: "oar.status.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: at, ...(typeof doc.issues_url === "string" && { issues_url: doc.issues_url }), apps };
+}
+
+/** An https link to a folder of issues: no user name, password, port, query or fragment, at most 300 characters. */
+export function issuesUrl(v: unknown): v is string {
+  if (typeof v !== "string" || v.length > 300 || /\s/.test(v) || v.endsWith("/")) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !u.username && !u.password && !u.port && !u.search && !u.hash && u.hostname.includes(".") && u.href === v;
+  } catch {
+    return false;
+  }
 }
 
 /** When the version of each app was first seen, from a versions file: its entries and its `seen` lines. */
@@ -148,6 +165,7 @@ export function buildStatus(
   previous: unknown,
   decisions: Map<string, Deprecation> = new Map(),
   withheld: Map<string, Withholding> = new Map(),
+  issues?: string,
 ): StatusFile {
   const now = Date.parse(build.generated_at);
   let prev = new Map<string, StatusEntry>();
@@ -197,7 +215,7 @@ export function buildStatus(
     }
     if (entry.install_failing_since || entry.deprecated || entry.withheld) apps.push(entry);
   }
-  return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, apps };
+  return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, ...(issues && { issues_url: issues }), apps };
 }
 
 /** The status.json in `dist`, checked against the recipes.json and versions.json next to it (same build). */
@@ -240,7 +258,7 @@ async function main(): Promise<void> {
     }
   }
   const ids = recipes.recipes.map((r) => r.id);
-  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids));
+  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids), ISSUES_URL);
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
   const held = doc.apps.filter((e) => e.withheld);

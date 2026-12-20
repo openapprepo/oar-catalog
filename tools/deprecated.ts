@@ -81,6 +81,8 @@ export function loadDeprecations(root: string, recipeIds: Iterable<string>): Map
   if (!existsSync(dir)) return new Map();
   const list: Deprecation[] = [];
   for (const file of readdirSync(dir).sort()) {
+    // A dotfile (.gitkeep, .DS_Store) is no decision.
+    if (file.startsWith(".")) continue;
     if (!file.endsWith(".yaml")) throw bad(file, "only <id>.yaml files belong here");
     list.push(checkDeprecation(file, parse(readFileSync(join(dir, file), "utf8"))));
   }
