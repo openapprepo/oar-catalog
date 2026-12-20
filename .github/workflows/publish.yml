@@ -289,7 +289,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      # Only for versions_from_run: to download the Pages artifact of an earlier run of this workflow.
+      # For versions_from_run: to download the Pages artifact of an earlier run of this workflow; and the check state of
+      # the MDM check for the site.
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -419,12 +420,30 @@ jobs:
             2) node tools/profiles.ts --first-run ;;
             *) echo "::warning::The branch profiles could not be read (git ls-remote exited $rc): no profiles this time."; exit 0 ;;
           esac
+      # What the MDM check (mdm.yml) last checked per app: its check state, the artifact mdm-checked of its newest run on
+      # the default branch (find-state, as mdm.yml itself fetches it). The site reads it, untrusted, to say whether an
+      # app's configuration profile holds for its latest version: the check only rewrites mdm/ when facts change. Without
+      # it the pages say nothing about that.
+      - name: Fetch the MDM check state
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          out=$(node tools/mdm-refresh.ts find-state --repo "$REPO")
+          id=$(printf '%s\n' "$out" | grep -E '^[0-9]+$' || true)
+          [ -n "$id" ] || { echo "No check state of the MDM check: the pages say nothing about later versions."; exit 0; }
+          gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/mdm-state.zip"
+          unzip -p "$RUNNER_TEMP/mdm-state.zip" mdm-checked.json > "$RUNNER_TEMP/mdm-checked.json"
       # The catalog site for people (tools/site.ts): the list of apps with search, and a page per app with its version,
       # install and uninstall data and MDM facts, from this build's files. Not signed and read by no reader: a problem
       # here is a warning, and the publish job then keeps the list of changes and leaves the app pages out.
       - name: Catalog site
         continue-on-error: true
-        run: node tools/site.ts
+        run: node tools/site.ts --checked "$RUNNER_TEMP/mdm-checked.json"
       # Only this step sees the secret, and only through its environment: it is never part of a script or a log.
       - name: Restore the catalog key
         id: key

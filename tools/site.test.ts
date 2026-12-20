@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, day, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, profileCheck, day, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -185,10 +185,27 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
   // Only in the card: the history stays as it was.
   const table = html.slice(html.indexOf(`<table class="history">`), html.indexOf("</table>"));
   assert.ok(!table.includes("Permissions_v"));
-  // The facts on the page are from version 1.0, read before v3 was made: no "still holds for".
-  assert.ok(!card.includes("Still holds for"));
-  const later = data({ profiles: d.profiles, mdm: new Map([["x-app", { ...mdm, analysed: { version: "1.2.4", at: "2026-12-18T08:00:00Z", method: "install" } }]]) });
-  assert.match(appPage(later.recipes[0], later), /<dt>Still holds for<\/dt><dd><code>1\.2\.4<\/code>/);
+  // Without a check state nothing is said about later versions.
+  assert.ok(!card.includes("<dt>Latest version</dt>"));
   const none = data();
   assert.ok(!appPage(none.recipes[0], none).includes("Configuration profile"));
+});
+
+test("the profile card says whether the current profile holds for the latest version, from the MDM check state", () => {
+  const cur = { version: 3, date: "2026-12-16", file: "X_Permissions_v3.mobileconfig", declaration: null, hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["app" as const], added: [], removed: [], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: [] };
+  const m = { ...mdm, analysed: { version: "1.2.3", at: "2026-12-16T07:00:00Z", method: "install", source_sha256: "a".repeat(64) } };
+  const c = (o: object) => ({ version: "1.2.4", sha256: "b".repeat(64), at: "2026-12-18T09:00:00Z", result: "analysed" as const, ...o });
+  // No check state: nothing.
+  assert.equal(profileCheck(cur, m, undefined, "1.2.4"), "");
+  // Never checked since the state began, and the latest is newer than the profile's facts.
+  assert.match(profileCheck(cur, m, null, "1.2.4"), /<code>1\.2\.4<\/code> <span class="note">not checked yet by the MDM check/);
+  assert.match(profileCheck(cur, m, null, "1.2.3"), /the version it was made from/);
+  // A newer version came after the last check.
+  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.5"), /<code>1\.2\.5<\/code> <span class="note">not checked yet by the MDM check; last checked 1\.2\.4/);
+  // The latest was checked: the same facts, changed facts not yet in mdm/, failed, or a state from before `facts`.
+  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.4"), /<code>1\.2\.4<\/code> <span class="note">checked <time datetime="2026-12-18T09:00:00Z">18 Dec 2026<\/time>: MDM facts unchanged, this profile applies/);
+  assert.match(profileCheck(cur, m, c({ facts: "new" }), "1.2.4"), /its MDM facts changed and wait for review; this profile does not have them yet/);
+  assert.match(profileCheck(cur, { ...m, analysed: { ...m.analysed, version: "1.2.4", source_sha256: "b".repeat(64) } }, c({ facts: "new" }), "1.2.4"), /these are its MDM facts, this profile applies/);
+  assert.match(profileCheck(cur, m, c({ result: "failed" }), "1.2.4"), /the MDM check of this version failed .*this profile is from 1\.2\.3/);
+  assert.match(profileCheck(cur, m, c({}), "1.2.4"), /<span class="note">checked <time[^>]*>18 Dec 2026<\/time><\/span>/);
 });

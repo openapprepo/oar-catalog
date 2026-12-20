@@ -97,6 +97,12 @@ export interface Checked {
   etag?: string;
   /** The detection an analysis read the facts with (mdm.ts DETECTOR); absent: 1, the Info.plist only. */
   detector?: number;
+  /**
+   * After an analysis: `same` when the facts were equal to the ones in mdm/ (nothing written), `new` when they were
+   * written (on the default branch or in a pull request). Absent in a state from before this field. The catalog site
+   * reads it to say whether an app's configuration profile still holds for the version that was checked.
+   */
+  facts?: "same" | "new";
 }
 export type CheckState = Map<string, Checked>;
 
@@ -106,7 +112,7 @@ const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z")
 /** One entry of the state, rebuilt from known fields only; null when anything does not fit. */
 export function checkChecked(v: unknown): Checked | null {
   if (!isObj(v)) return null;
-  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag", "detector"].includes(k))) return null;
+  if (Object.keys(v).some((k) => !["version", "sha256", "at", "result", "size", "last_modified", "etag", "detector", "facts"].includes(k))) return null;
   if (!(v.version === null || (typeof v.version === "string" && VERSION_RE.test(v.version)))) return null;
   if (!(v.sha256 === null || (typeof v.sha256 === "string" && SHA_RE.test(v.sha256)))) return null;
   if (typeof v.at !== "string" || !TIME_RE.test(v.at) || Number.isNaN(Date.parse(v.at))) return null;
@@ -127,6 +133,10 @@ export function checkChecked(v: unknown): Checked | null {
   if (v.detector !== undefined) {
     if (!Number.isInteger(v.detector) || (v.detector as number) < 1 || (v.detector as number) > 1000) return null;
     c.detector = v.detector as number;
+  }
+  if (v.facts !== undefined) {
+    if (v.result !== "analysed" || (v.facts !== "same" && v.facts !== "new")) return null;
+    c.facts = v.facts;
   }
   return c;
 }
@@ -306,7 +316,7 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
       if (!SHA_RE.test(sha)) throw new Error("not a SHA-256");
       if (last && sha === last.sha256) {
         // The same file: remember what the HEAD says now, so next time no hash is needed.
-        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h), ...(last.detector !== undefined && { detector: last.detector }) });
+        state.set(r.id, { version: last.version, sha256: last.sha256, at: last.at, result: last.result, ...headFields(h), ...(last.detector !== undefined && { detector: last.detector }), ...(last.facts !== undefined && { facts: last.facts }) });
         decide(r, last, false, "", version, sha);
       } else decide(r, last, true, `${why}; the download is another file than the one checked for ${last?.version ?? "?"}`, version, sha);
     } catch (e) {
@@ -466,14 +476,14 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     if (old) {
       const changed = changedFacts(old, entry);
       if (!changed.length) {
-        out.settled.push({ id: t.id, why: `facts unchanged at ${entry.analysed!.version ?? "?"}`, checked });
+        out.settled.push({ id: t.id, why: `facts unchanged at ${entry.analysed!.version ?? "?"}`, checked: { ...checked, facts: "same" } });
         continue;
       }
       // Advice is written by a person, never by inspect(): it stays.
       entry.advice = old.advice;
-      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...((old.analysed!.detector ?? 1) < (entry.analysed!.detector ?? 1) && { redetected: true }) }, checked });
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...((old.analysed!.detector ?? 1) < (entry.analysed!.detector ?? 1) && { redetected: true }) }, checked: { ...checked, facts: "new" } });
     } else {
-      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked });
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked: { ...checked, facts: "new" } });
     }
   }
   return out;
