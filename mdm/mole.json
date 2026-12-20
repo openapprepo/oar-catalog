@@ -2,10 +2,11 @@
   "id": "mole",
   "status": "analysed",
   "analysed": {
-    "version": "1.24.0",
-    "at": "2026-12-09T07:51:59Z",
-    "source_sha256": "f1ad8326ca84bee5d25eb92d53fa1b7293e00ebb82fad8ba42bac8c7d9d7b18e",
-    "method": "install"
+    "version": "1.25.0",
+    "at": "2026-12-18T18:19:50Z",
+    "source_sha256": "75d8471b103dfc912ac4cbf661082df6b47ddf6ac24e2ac82a738bf5d5006d0e",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.tw93.MoleApp",
@@ -28,9 +29,45 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mole: AXIsProcessTrusted",
+        "Contents/MacOS/Mole: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Mole: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Mole: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mole: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mole: Privacy_AppBundles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.tw93.MoleApp"
+  ],
+  "app_extensions": [],
   "advice": []
 }

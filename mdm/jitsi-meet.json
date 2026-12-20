@@ -2,10 +2,11 @@
   "id": "jitsi-meet",
   "status": "analysed",
   "analysed": {
-    "version": "2026.10.0",
-    "at": "2026-12-09T10:18:06Z",
-    "source_sha256": "6e45229b85b82ec5461636f5720e1283bda094d1677cb5b753e1c024eba62d4f",
-    "method": "install"
+    "version": "2026.12.1",
+    "at": "2026-12-18T19:15:50Z",
+    "source_sha256": "d1d7de98e804d19e544b8ed895045f85bddabca3e6e3fc9fc242f64d701ab63a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.jitsi.jitsi-meet",
@@ -19,9 +20,29 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/robotjs/prebuilds/darwin-x64+arm64/@jitsi+robotjs.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/electron-sdk/screensharing/main.js: getMediaAccessStatus('screen')"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.jitsi.jitsi-meet"
+  ],
+  "app_extensions": [],
   "advice": []
 }

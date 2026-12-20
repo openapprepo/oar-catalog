@@ -3,10 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "15.85.3",
-    "at": "2026-12-17T22:30:54Z",
+    "at": "2026-12-19T02:36:56Z",
     "source_sha256": "ea350fa86d8c2e0818283fb08b1346c6792f16227e39ed228e16a821a6c7d248",
     "method": "install",
-    "detector": 2
+    "detector": 4
   },
   "code": {
     "identifier": "com.teamviewer.TeamViewerHost",
@@ -16,7 +16,21 @@
   },
   "helpers": [
     {
-      "path": "/TeamViewerUninstaller.app/Contents/Library/LaunchServices/com.teamviewer.UninstallerHelper",
+      "path": "/Library/Application Support/TeamViewer/TeamViewerUninstaller.app/Contents/Library/LaunchServices/com.teamviewer.UninstallerHelper",
+      "identifier_type": "path",
+      "identifier": "com.teamviewer.UninstallerHelper",
+      "team_id": "H7UGFBUGV6",
+      "designated_requirement": "anchor apple generic and identifier \"com.teamviewer.UninstallerHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H7UGFBUGV6)"
+    },
+    {
+      "path": "/Library/PrivilegedHelperTools/com.teamviewer.Helper",
+      "identifier_type": "path",
+      "identifier": "com.teamviewer.Helper",
+      "team_id": "H7UGFBUGV6",
+      "designated_requirement": "anchor apple generic and identifier \"com.teamviewer.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H7UGFBUGV6)"
+    },
+    {
+      "path": "/Library/PrivilegedHelperTools/com.teamviewer.UninstallerHelper",
       "identifier_type": "path",
       "identifier": "com.teamviewer.UninstallerHelper",
       "team_id": "H7UGFBUGV6",
@@ -140,5 +154,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.teamviewer.TeamViewerHost"
+  ],
+  "app_extensions": [],
   "advice": []
 }

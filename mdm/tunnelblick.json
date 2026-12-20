@@ -2,10 +2,11 @@
   "id": "tunnelblick",
   "status": "analysed",
   "analysed": {
-    "version": "10.0.3 (build 6610)",
-    "at": "2026-12-17T04:19:28Z",
-    "source_sha256": "8bb0f38b44c69a6c0ab4a3959d6091e5d3682af4019e99c4b79233fdc4ea7cdc",
-    "method": "install"
+    "version": "6610",
+    "at": "2026-12-18T23:11:43Z",
+    "source_sha256": "335e2aee54dbb7f5ae5f0082d57e320ceba7b281c682c666c09078635d90f680",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.tunnelblick.tunnelblick",
@@ -15,6 +16,7 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -28,15 +30,38 @@
     },
     {
       "kind": "unknown",
-      "found_in": "recipe",
-      "label": "net.tunnelblick.tunnelblick.LaunchAtLogin"
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.leasewatch",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/leasewatch"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.leasewatch3",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/leasewatch3"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.openvpn.process-network-changes",
+      "program": "/Applications/Tunnelblick.app/Contents/Resources/process-network-changes"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "net.tunnelblick.tunnelblick.tunnelblickd",
+      "program": "/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources/tunnelblickd"
     },
     {
       "kind": "unknown",
       "found_in": "recipe",
-      "label": "net.tunnelblick.tunnelblick.tunnelblickd"
+      "label": "net.tunnelblick.tunnelblick.LaunchAtLogin"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "net.tunnelblick.tunnelblick"
+  ],
+  "app_extensions": [],
   "advice": []
 }

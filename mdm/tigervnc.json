@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.16.2",
-    "at": "2026-12-08T03:22:24Z",
+    "at": "2026-12-17T23:11:02Z",
     "source_sha256": "aa0ef07e4ebe4f068cbf1118273459b5b616177cb6abf15a538af018ebfb5933",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "com.tigervnc.tigervnc",
@@ -15,6 +16,29 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/vncviewer: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/vncviewer: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/vncviewer: CGEventPostToPSN"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

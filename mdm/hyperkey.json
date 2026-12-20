@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.60",
-    "at": "2026-12-17T06:29:45Z",
+    "at": "2026-12-19T01:46:01Z",
     "source_sha256": "74d3fe1a90d6590fe14e5b52b6607f59f8548209157f8e2b780699b20d820a46",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.knollsoft.Hyperkey",
@@ -23,6 +24,30 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: AXIsProcessTrusted",
+        "Contents/MacOS/Hyperkey: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Hyperkey: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -36,5 +61,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.knollsoft.Hyperkey"
+  ],
+  "app_extensions": [],
   "advice": []
 }

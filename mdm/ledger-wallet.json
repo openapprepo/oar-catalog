@@ -2,10 +2,11 @@
   "id": "ledger-wallet",
   "status": "analysed",
   "analysed": {
-    "version": "4.32.0",
-    "at": "2026-12-09T09:27:52Z",
-    "source_sha256": "c861cc9b0acf959d7ab0795e5b16cafdeeea9bf3b8725db14046419b99df161b",
-    "method": "install"
+    "version": "4.32.1",
+    "at": "2026-12-18T20:29:56Z",
+    "source_sha256": "1cd9160571dba082f5d33a54dd90e8d760763c4b6a721204c1d860073d32eefc",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ledger.live",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.ledger.live"
+  ],
+  "app_extensions": [],
   "advice": []
 }

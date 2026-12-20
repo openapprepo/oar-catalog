@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.106.7",
-    "at": "2026-12-17T03:52:19Z",
+    "at": "2026-12-18T22:28:53Z",
     "source_sha256": "f780fb344d96867fea5ba880237c632748454b100d13ac0fe8785d7fedb6859d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "io.tailscale.ipn.macsys",
@@ -19,12 +20,17 @@
     "LocalNetwork",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [],
   "system_extensions": [
     {
       "bundle_id": "io.tailscale.ipn.macsys.network-extension",
       "team_id": "W5364U7YZB",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"io.tailscale.ipn.macsys.network-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5364U7YZB)",
+      "network_providers": [
+        "packet-tunnel"
       ]
     }
   ],
@@ -40,5 +46,24 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "io.tailscale.ipn.macsys"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "io.tailscale.ipn.macsys.widgets",
+      "team_id": "W5364U7YZB",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/IPN-Widgets.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.tailscale.ipn.macsys.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5364U7YZB)"
+    },
+    {
+      "bundle_id": "io.tailscale.ipn.macsys.share-extension",
+      "team_id": "W5364U7YZB",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/ShareExtension-macsys.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.tailscale.ipn.macsys.share-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W5364U7YZB)"
+    }
+  ],
   "advice": []
 }

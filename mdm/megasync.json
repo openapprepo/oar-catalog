@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.0.0",
-    "at": "2026-12-17T06:30:52Z",
+    "at": "2026-12-19T01:47:00Z",
     "source_sha256": "661ea371fcda8275a160a716a59e9a969ccde0c18b51842e55a3458bee4dd319",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "mega.mac",
@@ -15,6 +16,36 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -25,5 +56,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "mega.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "mega.mac.MEGAShellExtFinder",
+      "team_id": "T9RH74Y7L9",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/MEGAShellExtFinder.appex",
+      "designated_requirement": "identifier \"mega.mac.MEGAShellExtFinder\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T9RH74Y7L9"
+    }
+  ],
   "advice": []
 }

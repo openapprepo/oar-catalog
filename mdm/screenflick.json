@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.3.3",
-    "at": "2026-12-09T11:10:45Z",
+    "at": "2026-12-18T11:26:19Z",
     "source_sha256": "564768ebfd4db626c460824f4ccaac39de8f136afc715afc0c5e731b07acde46",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.araeliumgroup.screenflick",
@@ -15,9 +16,41 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Screenflick: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Screenflick: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Screenflick: CGPreflightListenEventAccess",
+        "Contents/MacOS/Screenflick: CGRequestListenEventAccess",
+        "Contents/MacOS/Screenflick: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Screenflick: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Screenflick: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Screenflick: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.araeliumgroup.screenflick"
+  ],
+  "app_extensions": [],
   "advice": []
 }

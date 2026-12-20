@@ -2,10 +2,11 @@
   "id": "crisp",
   "status": "analysed",
   "analysed": {
-    "version": "1.8.1",
-    "at": "2026-12-09T09:27:32Z",
-    "source_sha256": "36776fb864f224c095c1e3b0fa28126bc81585ca204f2f08cc3913379c6a52e9",
-    "method": "install"
+    "version": "1.8.2",
+    "at": "2026-12-18T19:08:09Z",
+    "source_sha256": "13150f9d925e29ae91a1320d5e60a7eb89bfa5ae2e229089f1fda8265173aa73",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.crisp.app",
@@ -17,9 +18,43 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Crisp: AXIsProcessTrusted",
+        "Contents/MacOS/Crisp: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Crisp: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Crisp: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Crisp: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Crisp: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "postman",
   "status": "analysed",
   "analysed": {
-    "version": "12.40.0",
-    "at": "2026-12-08T03:25:47Z",
-    "source_sha256": "50a1c8d8652cb04ed4b40123b87e2dbefbaf51bb32bc372de8d74e49b9e73dcc",
-    "method": "install"
+    "version": "12.41.3",
+    "at": "2026-12-18T21:30:25Z",
+    "source_sha256": "ee8761435fbe1015d227eb373b537fed0ccadede667e6622a8df7eb48f08e23a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.postmanlabs.mac",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.postmanlabs.mac"
+  ],
+  "app_extensions": [],
   "advice": []
 }

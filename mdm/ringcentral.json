@@ -2,10 +2,11 @@
   "id": "ringcentral",
   "status": "analysed",
   "analysed": {
-    "version": "26.4.2012.1977",
-    "at": "2026-12-09T12:58:54Z",
-    "source_sha256": "eb8e5549f3e01227089cf53392d2cc71ab5e11d58cb2edeeff0dbb36dec2b936",
-    "method": "install"
+    "version": "26.4.3012.2035",
+    "at": "2026-12-18T21:47:31Z",
+    "source_sha256": "2f71a0dfafa526aa1a7612c2025ee9c7a95d7326ab4a8c6ca32074dfc32ebbaa",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ringcentral.glip",
@@ -23,9 +24,72 @@
     "Location",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/libdesktop_capturer.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/global-text-handler-mac/prebuilds/darwin-arm64/electron.napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/global-text-handler-mac/prebuilds/darwin-x64/electron.napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/libdesktop_capturer.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.ringcentral.glip.UpdaterHelper",
+      "program": "/Library/Application Support/RingCentral/Updater/Current/Squirrel.framework/Versions/A/Resources/com.ringcentral.glip.UpdaterHelper"
+    }
+  ],
   "notifications": true,
+  "notification_senders": [
+    "com.ringcentral.glip",
+    "com.ringcentral.RcAppSipMedia",
+    "com.ringcentral.RingCentralVideo"
+  ],
+  "app_extensions": [],
   "advice": []
 }

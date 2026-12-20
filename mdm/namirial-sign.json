@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.1.9",
-    "at": "2026-12-09T11:50:29Z",
+    "at": "2026-12-18T12:00:28Z",
     "source_sha256": "3e8daa3ba95c7c978adee37c8d1f48fd800fb07d8ed23586028df6a173fce3dc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.namirial.namirialsign",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.namirial.namirialsign"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "another-redis-desktop-manager",
   "status": "analysed",
   "analysed": {
-    "version": "1.7.4",
-    "at": "2026-12-09T08:27:25Z",
-    "source_sha256": "65398843725498c2835e2df2e8da2e35e9ce5f83d7632f012eb12a2d8705087a",
-    "method": "install"
+    "version": "1.7.6",
+    "at": "2026-12-18T15:48:54Z",
+    "source_sha256": "8300c994b183f300d922afed2b223d14af04240b627bd40672239968d0186a50",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "me.qii404.another-redis-desktop-manager",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGDisplayStreamCreate (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "me.qii404.another-redis-desktop-manager"
+  ],
+  "app_extensions": [],
   "advice": []
 }

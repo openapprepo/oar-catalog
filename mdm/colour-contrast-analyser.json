@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.5.5",
-    "at": "2026-12-09T11:25:38Z",
+    "at": "2026-12-18T11:36:38Z",
     "source_sha256": "d0e0922642a05149dd95f57e5b8814049149e94a0c7ea89fc9d56dfb60a813d9",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.cca",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.cca"
+  ],
+  "app_extensions": [],
   "advice": []
 }

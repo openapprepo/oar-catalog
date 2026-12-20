@@ -2,10 +2,11 @@
   "id": "setapp",
   "status": "analysed",
   "analysed": {
-    "version": "4.0.3",
-    "at": "2026-12-08T03:32:17Z",
-    "source_sha256": "e48657192e150d1af55a80e96e199689fb3387da215d5dceb2e7c77219def2ef",
-    "method": "install"
+    "version": "4.0.5",
+    "at": "2026-12-18T16:15:55Z",
+    "source_sha256": "389a2c90ccd681609be0af0a91bab0613619bc54ceff70fb1420c8f1fdc0d789",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.setapp.DesktopClient",
@@ -15,30 +16,74 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/SetappInterface.framework/Versions/A/SetappInterface: CGWindowListCreateImage",
+        "Contents/Library/LaunchServices/Setapp.app/Contents/Frameworks/SetappInterface.framework/Versions/A/SetappInterface: CGWindowListCreateImage",
+        "Contents/Library/LaunchServices/SetappAssistant.app/Contents/Frameworks/SetappInterface.framework/Versions/A/SetappInterface: CGWindowListCreateImage",
+        "Contents/Library/LaunchServices/SetappLauncher.app/Contents/Frameworks/SetappInterface.framework/Versions/A/SetappInterface: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OSInternals.framework/Versions/A/OSInternals: com.apple.TCC/TCC.db",
+        "Contents/Library/LaunchServices/Setapp.app/Contents/Frameworks/OSInternals.framework/Versions/A/OSInternals: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "unknown",
+      "found_in": "template",
       "label": "com.setapp.DesktopClient.SetappAgent",
-      "found_in": "recipe"
+      "program": "path_to_agent"
     },
     {
       "kind": "unknown",
+      "found_in": "template",
       "label": "com.setapp.DesktopClient.SetappAssistant",
-      "found_in": "recipe"
+      "program": "path_to_agent"
     },
     {
       "kind": "unknown",
+      "found_in": "template",
       "label": "com.setapp.DesktopClient.SetappLauncher",
-      "found_in": "recipe"
+      "program": "path_to_agent"
     },
     {
       "kind": "unknown",
+      "found_in": "template",
       "label": "com.setapp.DesktopClient.SetappUpdater",
-      "found_in": "recipe"
+      "program": "path_to_agent"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.setapp.DesktopClient",
+    "com.setapp.DesktopClient.SetappAgent"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.setapp.DesktopClient.EneyExtension",
+      "team_id": "MEHY5QF425",
+      "extension_point": "com.macpaw.assistant.extensions",
+      "path": "Contents/Extensions/Setapp Eney Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.setapp.DesktopClient.EneyExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MEHY5QF425)"
+    },
+    {
+      "bundle_id": "com.setapp.DesktopClient.SetappAgent.FinderSyncExt",
+      "team_id": "MEHY5QF425",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/Library/LaunchServices/Setapp.app/Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.setapp.DesktopClient.SetappAgent.FinderSyncExt\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MEHY5QF425)"
+    }
+  ],
   "advice": []
 }

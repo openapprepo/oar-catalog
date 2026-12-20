@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.5",
-    "at": "2026-12-09T09:38:56Z",
+    "at": "2026-12-18T10:07:12Z",
     "source_sha256": "6c497a59b6258c50e57dd96312f392cfeb06518258c1e6f72d8c21dae54c5a6b",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mothersruin.Apparency",
@@ -17,9 +18,20 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mothersruin.Apparency.QLPreviewExtension",
+      "team_id": "936EB786NH",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/ApparencyPreviewExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mothersruin.Apparency.QLPreviewExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"936EB786NH\")"
+    }
+  ],
   "advice": []
 }

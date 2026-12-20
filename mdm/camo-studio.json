@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.9.2",
-    "at": "2026-12-17T05:40:47Z",
+    "at": "2026-12-19T00:55:40Z",
     "source_sha256": "61bd08793b20093b50902aabcbc1070c8fd5c48bce33ce28c8156f8ce1981a69",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.reincubate.macos.cam",
@@ -26,13 +27,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CoreAvalanche.framework/Versions/A/CoreAvalanche: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.reincubate.macos.cam.avextension",
       "team_id": "Q248YREB53",
       "types": [
         "other"
-      ]
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.reincubate.macos.cam.avextension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q248YREB53)"
     }
   ],
   "kernel_extensions": [],
@@ -47,5 +58,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.reincubate.macos.cam"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "26.2.027",
-    "at": "2026-12-09T10:12:19Z",
+    "at": "2026-12-18T10:48:58Z",
     "source_sha256": "bd8fdab40dbe5c9de264c5bd1e325ebd6dd8cef2b329039b0aed339830cc33a5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.syntevo.smartgit",
@@ -17,9 +18,27 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/jre/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

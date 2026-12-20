@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.7.24",
-    "at": "2026-12-09T07:49:15Z",
+    "at": "2026-12-19T03:51:56Z",
     "source_sha256": "d95c2376035c7630dfb94f6eecca2f6edb3a27531626553a344f2b2308a5830e",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.cozic.joplin-desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "net.cozic.joplin-desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

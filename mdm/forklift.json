@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.7.9",
-    "at": "2026-12-17T04:49:38Z",
+    "at": "2026-12-19T00:02:54Z",
     "source_sha256": "d0abe18a613be855b2f991f4e985bdf706bdf6b7ed34d89e873b2e954c8d144d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.binarynights.ForkLift",
@@ -25,6 +26,15 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ForkLift: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -40,5 +50,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.binarynights.ForkLift"
+  ],
+  "app_extensions": [],
   "advice": []
 }

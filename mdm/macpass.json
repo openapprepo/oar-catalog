@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.8.2",
-    "at": "2026-12-09T08:58:10Z",
+    "at": "2026-12-18T08:59:02Z",
     "source_sha256": "1e130f5322329ee75ed39c921ed4ea366101cd4bfb5c495d15735db90b961a73",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.hicknhacksoftware.MacPass",
@@ -22,9 +23,37 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacPass: AXIsProcessTrusted",
+        "Contents/MacOS/MacPass: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MacPass: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacPass: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.hicknhacksoftware.MacPass"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.57",
-    "at": "2026-12-09T09:25:36Z",
+    "at": "2026-12-18T09:31:49Z",
     "source_sha256": "08aa26a5dfacfa67bacedbc73d57fe07b64dcfe49e9fab34a3be1dc5372d20d4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "TeXShop",
@@ -17,9 +18,22 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/TeXShop: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "TeXShop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.2.1",
-    "at": "2026-12-17T06:14:12Z",
+    "at": "2026-12-19T01:31:51Z",
     "source_sha256": "0b5d58ca0762ad3a796b60e5cec68c4e885ac1b4d6820644980973d7cf9729cc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.rogueamoeba.farrago",
@@ -18,9 +19,35 @@
     "AppleEvents",
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

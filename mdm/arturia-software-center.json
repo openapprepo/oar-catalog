@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.13.0.3440",
-    "at": "2026-12-17T05:55:36Z",
+    "at": "2026-12-19T01:10:18Z",
     "source_sha256": "69c1208c7aaa01562f64151860dc9056f1f70f1d4a5bf9d8d4708325d6fe08e5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.Arturia.ArturiaSoftwareCenter",
@@ -27,9 +28,26 @@
       "identifier": "com.Arturia.InstallHelper",
       "team_id": "T53ZHSF36C",
       "designated_requirement": "identifier \"com.Arturia.InstallHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T53ZHSF36C"
+    },
+    {
+      "path": "Contents/Resources/updater.app/Contents/Library/LaunchServices/com.Arturia.InstallHelper",
+      "identifier_type": "path",
+      "identifier": "com.Arturia.InstallHelper",
+      "team_id": "T53ZHSF36C",
+      "designated_requirement": "identifier \"com.Arturia.InstallHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T53ZHSF36C"
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Arturia Software Center: CGWindowListCreateImage",
+        "Contents/Resources/updater.app/Contents/MacOS/updater: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -41,6 +59,10 @@
       "team_id": "T53ZHSF36C"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.Arturia.ArturiaSoftwareCenterAgent"
+  ],
+  "app_extensions": [],
   "advice": []
 }

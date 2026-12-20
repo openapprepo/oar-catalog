@@ -2,10 +2,11 @@
   "id": "mountain-duck",
   "status": "analysed",
   "analysed": {
-    "version": "5.4.0",
-    "at": "2026-12-17T05:39:23Z",
-    "source_sha256": "a17badf342dc42616a7cb2f9843913fb9c5762401cbbee46876ab1bdd683e0cc",
-    "method": "install"
+    "version": "5.5.0",
+    "at": "2026-12-19T00:54:22Z",
+    "source_sha256": "7855068114346eb62a0ee35dd86838b0261ffe15c8554b0be165663a2d1e4e59",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "io.mountainduck",
@@ -25,6 +26,22 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/Runtime.jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/Runtime.jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -38,5 +55,22 @@
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "io.mountainduck.fileprovider",
+      "team_id": "G69SCX94XU",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/Mountain Duck File Provider.appex",
+      "designated_requirement": "identifier \"io.mountainduck.fileprovider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G69SCX94XU"
+    },
+    {
+      "bundle_id": "io.mountainduck.findersync",
+      "team_id": "G69SCX94XU",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/Library/LoginItems/Mountain Duck Helper.app/Contents/PlugIns/Mountain Duck Finder Integration.appex",
+      "designated_requirement": "identifier \"io.mountainduck.findersync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G69SCX94XU"
+    }
+  ],
   "advice": []
 }

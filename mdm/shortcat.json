@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.12.2",
-    "at": "2026-12-17T05:33:07Z",
+    "at": "2026-12-19T00:43:47Z",
     "source_sha256": "8e6a7d981318203d1972efe8e880983d2f10187852c1c2f3d3bda31b7cd1da63",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sproutcube.Shortcat",
@@ -15,9 +16,35 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Shortcat: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Shortcat: CGEventPost",
+        "Contents/MacOS/Shortcat: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Shortcat: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
