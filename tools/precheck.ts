@@ -11,6 +11,7 @@
 //
 // Usage: node tools/precheck.ts --labels <Installomator>/fragments/labels --body-file body.md --out decision.json
 //          --comment comment.md [--recent-author N] [--recent-auto N] [--self-test]
+import { declinedNote, loadDeclined, type Declined } from "./declined.ts";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
@@ -139,6 +140,8 @@ export interface Context {
   labels: Map<string, LabelInfo[]>;
   casks: Json[] | null;
   recipes: { id: string; name: string; homepage: string }[];
+  /** Apps a maintainer declined before (declined/<id>.yaml); a request for one waits for a maintainer. */
+  declined?: Declined[];
   recentByAuthor: number;
   recentAuto: number;
   probe: (url: string) => Promise<Probe>;
@@ -161,6 +164,9 @@ export async function precheck(body: string, ctx: Context): Promise<Decision> {
 
   const same = ctx.recipes.find((r) => r.id === id || r.name.toLowerCase() === req.name.toLowerCase() || siteOf(new URL(r.homepage).hostname) + new URL(r.homepage).pathname === siteOf(new URL(req.homepage).hostname) + new URL(req.homepage).pathname);
   if (same) hard.push(`already in the catalog as \`${same.id}\`; to change it, open a pull request`);
+  const page = (url: string) => siteOf(new URL(url).hostname) + new URL(url).pathname;
+  const before = (ctx.declined ?? []).find((d) => d.id === id || d.name.toLowerCase() === req.name.toLowerCase() || page(d.homepage) === page(req.homepage));
+  if (before) soft.push(declinedNote(before));
 
   let p: Probe | null = null;
   try {
@@ -235,6 +241,7 @@ async function main(): Promise<void> {
     casks: res?.ok ? ((await res.json()) as Json[]) : null,
     // --self-test: the fixture app may be in the catalog by now; the self-test is about the flow, not about duplicates.
     recipes: a.includes("--self-test") ? [] : catalogRecipes(),
+    declined: a.includes("--self-test") ? [] : loadDeclined(ROOT, catalogRecipes().map((r) => r.id)),
     recentByAuthor: Number(arg("--recent-author") ?? 0),
     recentAuto: Number(arg("--recent-auto") ?? 0),
     probe,
