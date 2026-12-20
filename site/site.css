@@ -125,3 +125,19 @@ pre { margin: 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere
 .vfind input { font: inherit; padding: 4px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
 details summary { cursor: pointer; }
 .latest .src { font-size: 12px; }
+/* Configuration profile downloads (MDM facts card and the history) */
+.dl { display: inline-flex; align-items: center; font-size: 13px; min-height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; white-space: nowrap; }
+.pdl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0 8px; }
+.pv { list-style: none; margin: 6px 0 0; padding: 0; }
+.pv li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.pv li > span { min-width: 120px; color: var(--muted); }
+.profile { padding: 2px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.profile h3 { margin-top: 0; }
+.profile .note { margin: 6px 0 0; font-size: 12px; }
+.pbase { grid-template-columns: max-content 1fr; font-size: 13px; margin: 2px 0 6px; }
+.pbase .note { font-size: 12px; margin: 0; }
+.based { font-size: 13px; color: var(--muted); }
+.pv .based { min-width: 0; }
+.pchg { font-size: 13px; }
+.pchg summary { color: var(--muted); }
+.pv .pchg { flex-basis: 100%; }

@@ -5,7 +5,8 @@
 //   node tools/site.ts [--dist dist] [--root .]
 //
 // Reads what the build and the version check made in dist/ (recipes.json and mdm.json always; versions.json and
-// status.json when they are there, as on a pull request they may not be) and deprecated/*.yaml, and writes
+// status.json when they are there, as on a pull request they may not be), the history and profiles this run made in
+// dist/site/history/ and dist/site/profiles/ (when it made them) and deprecated/*.yaml, and writes
 // dist/site/index.html, dist/site/apps/<id>/index.html and the static files of site/ next to them. Every page works
 // without JavaScript; catalog.js only adds search and filters to the list, app.js only adds copy buttons. Every piece
 // of text from the data goes through esc(), every link from the data is checked to be https.
@@ -13,6 +14,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join, resolve } from "node:path";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import type { Fact, History } from "./history.ts";
+import { parseApp, type AppProfiles, type ProfileVersion } from "./profiles.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -95,6 +97,8 @@ export interface SiteData {
   deprecations: Map<string, Deprecation>;
   /** The history of each app (tools/history.ts), when this run made it. */
   history?: Map<string, History>;
+  /** The configuration profiles of each app (tools/profiles.ts), when this run made them. */
+  profiles?: Map<string, AppProfiles>;
   /** When these pages were made. */
   at: string;
 }
@@ -226,10 +230,47 @@ const code = (v: unknown) => `<code>${esc(v)}</code>`;
 const copyable = (label: string, v: string, extra = "") => `<div class="id"><div><div class="k">${esc(label)}</div><code>${esc(v)}</code></div><div class="actions">${extra}<button type="button" class="copy" data-copy="${esc(v)}" hidden>Copy</button></div></div>`;
 const list = (items: string[]) => (items.length ? `<ul class="paths">${items.map((p) => `<li><code>${esc(p)}</code></li>`).join("")}</ul>` : "");
 
-function mdmSection(r: Recipe, m: MdmInfo | undefined): string {
+/** Download links of one profile version: its .mobileconfig and, when it has one, its app settings declaration. */
+function profileLinks(id: string, v: ProfileVersion): string {
+  const a = (f: string | null, label: string) => (f ? `<a class="dl" href="../../profiles/${esc(id)}/${esc(f)}" download="${esc(f)}">${label}</a>` : "");
+  return [a(v.file, ".mobileconfig"), a(v.declaration, ".app-settings.json")].filter(Boolean).join(" ");
+}
+const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => `<li><span class="sign">+</span> <code>${esc(g)}</code></li>`).join("")}${v.removed.map((g) => `<li><span class="sign">−</span> <code>${esc(g)}</code></li>`).join("")}</ul>`;
+const grantCount = (v: ProfileVersion) => v.added.length + v.removed.length;
+
+/** The app's configuration profile in the MDM facts card: the current version to download, and the older ones kept. */
+const CAUSE_TEXT: Readonly<Record<string, string>> = {
+  app: "the app's MDM facts changed", schema: "Apple's schemas changed", generator: "how the catalog makes profiles changed",
+};
+
+/** Why a version came and what it grants differently from the one before, folded. */
+const changeOf = (v: ProfileVersion, first: boolean) => `<details class="pchg"><summary>${first ? "First version" : `Why: ${esc(v.causes.map((c) => CAUSE_TEXT[c] ?? c).join(" and "))}`}${grantCount(v) ? ` (${grantCount(v)} ${first ? (grantCount(v) === 1 ? "grant" : "grants") : grantCount(v) === 1 ? "change" : "changes"})` : ""}</summary>${grantList(v)}</details>`;
+
+/** What a profile version was made from, in short: "app 1.2.3 · macOS 27.3". */
+const basedOn = (v: ProfileVersion) => `<span class="based">app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span>`;
+
+function profileBlock(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo): string {
+  const cur = p?.versions[0];
+  if (!p || !cur) return "";
+  const older = p.versions.slice(1);
+  // Facts read from a newer app version that gave the same profile: this version covers that one too.
+  const read = m?.status === "analysed" ? m.analysed?.version : undefined;
+  const still = read && cur.app_version && read !== cur.app_version && (m!.analysed!.at.slice(0, 10) >= cur.date) ? read : undefined;
+  const olderList = older.length
+    ? `<details class="named"><summary>${older.length} older ${older.length === 1 ? "version" : "versions"}</summary><ul class="pv">${older.map((v) => `<li><span>v${esc(v.version)}, ${esc(day(v.date))}</span> ${basedOn(v)} ${profileLinks(r.id, v)}${changeOf(v, v.version === 1)}</li>`).join("")}</ul></details>`
+    : "";
+  return `<div class="profile"><h3 id="profile">Configuration profile</h3>
+<div class="pdl"><div><strong>v${esc(cur.version)}</strong> <span class="note">made ${esc(day(cur.date))}</span></div><div class="actions">${profileLinks(r.id, cur)}</div></div>
+<dl class="facts pbase"><dt>App version</dt><dd>${code(cur.app_version ?? "unknown")} <span class="note">the MDM facts it was made from</span></dd><dt>macOS</dt><dd>${esc(cur.schema)} <span class="note">Apple's device management schemas it was made for</span></dd>${still ? `<dt>Still holds for</dt><dd>${code(still)} <span class="note">its facts, read ${timeEl(m?.analysed?.at)}, give the same profile</span></dd>` : ""}</dl>
+${changeOf(cur, cur.version === 1)}
+${olderList}
+<p class="note">Grants everything in these facts that a profile can give. Not signed: review it, then upload it to your MDM, which signs it when it sends it. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
+}
+
+function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles): string {
   if (!m || m.status !== "analysed") {
     const why = m?.status === "failed" ? `The analysis did not succeed (${esc(m.reason)}).` : "Not analysed yet.";
-    return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}<p class="note">${why}</p></section>`;
+    return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${profileBlock(r, p, m)}<p class="note">${why}</p></section>`;
   }
   const helpers = (m.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
   const declared = m.declared_privacy?.length
@@ -252,6 +293,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined): string {
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";
   const an = m.analysed;
   return `<section class="card mdm"><h2>MDM facts</h2>
+${profileBlock(r, p, m)}
 ${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${helpers}
 <h3>Designated requirement</h3><pre>${esc(m.code?.designated_requirement)}</pre>${m.code?.requirement_from === "catalog" ? `<p class="note">The app's own requirement is weaker; this is the standard Developer ID requirement, checked to hold.</p>` : ""}
 <h3>Privacy the app may ask for</h3>${privacy}
@@ -322,6 +364,7 @@ export function appPage(r: Recipe, d: SiteData): string {
     ["Quits", u.quit], ["Removes", u.remove], ["Unloads launchd jobs", u.launchd], ["Forgets package receipts", u.pkgutil], ["User data, only when asked", u.remove_user_data],
   ].filter(([, x]) => (x as string[] | undefined)?.length).map(([label, x]) => `<h3>${esc(label)}</h3>${list(x as string[])}`).join("");
   const h = d.history?.get(r.id);
+  const p = d.profiles?.get(r.id);
   const versions = h?.entries.length ? historyTable(r, h) : v
     ? `<table class="versions"><thead><tr><th>Version</th><th>Released</th><th>First seen by the catalog</th></tr></thead><tbody><tr><td class="mono">${esc(v.version)}</td><td>${rel ? `${timeEl(rel.at)} <span class="note">${RELEASED_FROM[rel.from]}</span>` : ""}</td><td>${timeEl(v.first_seen, true)}</td></tr></tbody></table>`
     : `<p class="note">The catalog's check has not read a version yet.</p>`;
@@ -339,7 +382,7 @@ ${versionBox}
 <section><h2>Install and update</h2>${install}</section>
 <section><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
 </div>
-<aside>${mdmSection(r, m)}</aside>
+<aside>${mdmSection(r, m, p)}</aside>
 </div>
 </main>`;
   return page(`${r.name}: OAR Catalog`, `${r.name} by ${r.vendor} for macOS: latest version, install and uninstall data and MDM facts.`, "../../", body, ["app.js"], d.at);
@@ -366,6 +409,20 @@ function loadHistory(dir: string, ids: Set<string>): Map<string, History> {
   return out;
 }
 
+/** profiles/<id>/index.json of each recipe that has one, checked; a file that cannot be read is left out (no downloads). */
+function loadProfiles(dir: string, ids: Set<string>): Map<string, AppProfiles> {
+  const out = new Map<string, AppProfiles>();
+  for (const id of ids) {
+    const raw = optionalJson(join(dir, id, "index.json"));
+    if (raw === undefined) continue;
+    try {
+      const p = parseApp(raw, id);
+      if (p.versions.length) out.set(id, { ...p, versions: p.versions.filter((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.date)) });
+    } catch { /* not one tools/profiles.ts wrote: no downloads */ }
+  }
+  return out;
+}
+
 export function loadSite(dist: string, root: string, at: string): SiteData {
   const recipes = readJson(join(dist, "recipes.json")).recipes as Recipe[];
   if (!Array.isArray(recipes) || !recipes.every((r) => ID.test(r?.id))) throw new Error("recipes.json has no good recipes list");
@@ -377,6 +434,7 @@ export function loadSite(dist: string, root: string, at: string): SiteData {
     status: byId<StatusInfo>(optionalJson(join(dist, "status.json"))?.apps, ids),
     deprecations: loadDeprecations(root, ids),
     history: loadHistory(join(dist, "site", "history"), ids),
+    profiles: loadProfiles(join(dist, "site", "profiles"), ids),
     at,
   };
 }
@@ -402,7 +460,7 @@ function main(): void {
   const at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const d = loadSite(dist, root, at);
   const n = writeSite(d, join(dist, "site"), root);
-  console.log(`dist/site: index.html and ${n} app pages (${d.versions.size} with a version, ${d.mdm.size} with MDM facts, ${d.history?.size ?? 0} with a history)`);
+  console.log(`dist/site: index.html and ${n} app pages (${d.versions.size} with a version, ${d.mdm.size} with MDM facts, ${d.history?.size ?? 0} with a history, ${d.profiles?.size ?? 0} with a profile)`);
 }
 
 if (import.meta.main) main();
