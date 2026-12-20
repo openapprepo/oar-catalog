@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "150.101.1",
-    "at": "2026-12-09T07:59:13Z",
+    "at": "2026-12-19T03:55:41Z",
     "source_sha256": "30aa280287255b8ecc38456a4edf5da1960b19f08ae4c8bd86e6a10a2ec92940",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "tv.parsec.www",
@@ -18,9 +19,45 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: AXIsProcessTrusted",
+        "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: IOHIDCheckAccess",
+        "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "tv.parsec.www"
+  ],
+  "app_extensions": [],
   "advice": []
 }

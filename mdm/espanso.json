@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.4.1",
-    "at": "2026-12-09T08:41:27Z",
+    "at": "2026-12-18T08:54:27Z",
     "source_sha256": "e6aee2d9446d7625e57dafc6613add21fc7c9f709ba42f08b5ada844c6f7110a",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.federicoterzi.espanso",
@@ -15,9 +16,36 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/espanso: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/espanso: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/espanso: CGDisplayCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.federicoterzi.espanso"
+  ],
+  "app_extensions": [],
   "advice": []
 }

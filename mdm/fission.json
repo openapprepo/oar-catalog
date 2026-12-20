@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.9.5",
-    "at": "2026-12-09T10:11:34Z",
+    "at": "2026-12-18T10:47:40Z",
     "source_sha256": "ec35f8d8928862c7f973f021e8e8c312ef88833676e5347861d75f85bb6fc71e",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.rogueamoeba.Fission",
@@ -17,9 +18,35 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

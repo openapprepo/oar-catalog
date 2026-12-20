@@ -2,10 +2,11 @@
   "id": "microsoft-word",
   "status": "analysed",
   "analysed": {
-    "version": "16.115.26112915",
-    "at": "2026-12-08T03:45:39Z",
-    "source_sha256": "f2dc3db649e32e9bc21117165a756215773ed912b79adfd0b246473ae0a37e46",
-    "method": "install"
+    "version": "16.118.26121439",
+    "at": "2026-12-19T03:24:57Z",
+    "source_sha256": "6dff7cede4b95457b3fe0a4cd2cae45a84e58eae0dd0781011759cff06bfecf9",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.Word",
@@ -13,13 +14,47 @@
     "designated_requirement": "identifier \"com.microsoft.Word\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "declared_privacy": [
     "AddressBook",
     "AppleEvents",
     "Microphone",
     "Photos",
     "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WLMUser.framework/Versions/A/WLMUser: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/Microsoft Word: addGlobalMonitorForEventsMatchingMask",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -28,7 +63,8 @@
       "kind": "agent",
       "found_in": "package",
       "label": "com.microsoft.update.agent",
-      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
     },
     {
       "kind": "daemon",
@@ -45,5 +81,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.Word"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.Word.widgetextension",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/WordWidget_mac.appex",
+      "designated_requirement": "identifier \"com.microsoft.Word.widgetextension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "advice": []
 }

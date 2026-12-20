@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6051",
-    "at": "2026-12-17T04:16:37Z",
+    "at": "2026-12-18T23:06:37Z",
     "source_sha256": "b10a33cb868d0ad5ff62460928a1c77f740d23450289c92c86358133b20baee7",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.openvpn.client.app",
@@ -14,6 +15,13 @@
     "requirement_from": "app"
   },
   "helpers": [
+    {
+      "path": "/Library/Frameworks/OVPNHelper.framework/Versions/Current/usr/sbin/ovpnhelper",
+      "identifier_type": "path",
+      "identifier": "ovpnhelper",
+      "team_id": "ACV7L3WCD8",
+      "designated_requirement": "identifier ovpnhelper and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ACV7L3WCD8"
+    },
     {
       "path": "Contents/Library/LoginItems/OpenVPN Connect.app",
       "identifier_type": "bundleID",
@@ -34,12 +42,25 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "org.openvpn.client.app.nip",
       "team_id": "ACV7L3WCD8",
       "types": [
         "network"
+      ],
+      "designated_requirement": "identifier \"org.openvpn.client.app.nip\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ACV7L3WCD8",
+      "network_providers": [
+        "packet-tunnel"
       ]
     }
   ],
@@ -54,18 +75,23 @@
       "team_id": "ACV7L3WCD8"
     },
     {
-      "kind": "unknown",
-      "found_in": "recipe",
-      "label": "org.openvpn.client"
-    },
-    {
       "kind": "daemon",
-      "found_in": "install",
+      "found_in": "package",
       "label": "org.openvpn.helper",
       "program": "/Library/Frameworks/OVPNHelper.framework/Versions/Current/usr/sbin/ovpnhelper",
       "team_id": "ACV7L3WCD8"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.openvpn.client"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "org.openvpn.client.app",
+    "org.openvpn.client.app.ovpnuseragent"
+  ],
+  "app_extensions": [],
   "advice": []
 }

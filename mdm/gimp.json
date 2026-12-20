@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.2.8",
-    "at": "2026-12-08T03:33:38Z",
+    "at": "2026-12-18T07:55:16Z",
     "source_sha256": "06404a375106b7613ba3a14c7d8d9a7cbe18b9b9e2b2050bb72f3162cbcfc395",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "org.gimp.gimp",
@@ -17,6 +18,18 @@
   "declared_privacy": [
     "AppleEvents",
     "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/lib/libgimpwidgets-3.0.0.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/lib/libgimpwidgets-3.0.0.dylib: CGRequestScreenCaptureAccess",
+        "Contents/lib/libgimpwidgets-3.0.0.dylib.dSYM/Contents/Resources/DWARF/libgimpwidgets-3.0.0.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/lib/libgimpwidgets-3.0.0.dylib.dSYM/Contents/Resources/DWARF/libgimpwidgets-3.0.0.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],

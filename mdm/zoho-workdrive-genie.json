@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.0",
-    "at": "2026-12-09T13:09:47Z",
+    "at": "2026-12-18T13:15:43Z",
     "source_sha256": "e06379832143702cfaab5ec684a8cd4b66c09bc546667cd94ae10b4de6f1f1bc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.zoho.workdrive.genie",
@@ -17,9 +18,41 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

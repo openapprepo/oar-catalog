@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.13.3",
-    "at": "2026-12-17T05:29:30Z",
+    "at": "2026-12-19T00:39:30Z",
     "source_sha256": "1113d6f099665ac51b867444032be40f6dd14d3b7c6e7340c675238d36116ecc",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.mqttx",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.mqttx"
+  ],
+  "app_extensions": [],
   "advice": []
 }

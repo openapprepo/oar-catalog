@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.6.15",
-    "at": "2026-12-17T04:19:40Z",
+    "at": "2026-12-18T23:15:23Z",
     "source_sha256": "4abc0e150f6b6f80279bac6c1a64fa523ebc0e3bcbb1c692621a4b6b5853da19",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.FluidApp.app",
@@ -20,9 +21,47 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: AXIsProcessTrusted",
+        "Contents/MacOS/FluidVoice: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: CGEventPost",
+        "Contents/MacOS/FluidVoice: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/FluidVoice: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/FluidVoice: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.FluidApp.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

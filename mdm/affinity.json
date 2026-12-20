@@ -2,10 +2,11 @@
   "id": "affinity",
   "status": "analysed",
   "analysed": {
-    "version": "3.3.3",
-    "at": "2026-12-09T08:29:35Z",
-    "source_sha256": "56a7e67ab7e75a239eefa91d46035567b9a4925aa22703d957d327e4a9185958",
-    "method": "install"
+    "version": "3.3.4",
+    "at": "2026-12-18T21:34:47Z",
+    "source_sha256": "9c28f0a498c7b483337bde8d126bdb36e3e11e7e8178f644129053983e97178b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.canva.affinity",
@@ -17,9 +18,37 @@
   "declared_privacy": [
     "Photos"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGWindowListCreateImage",
+        "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGWindowListCreateImageFromArray"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.canva.affinity.quicklook",
+      "team_id": "5HD2ARTBFS",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuickLookShareExtension (Global).appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.canva.affinity.quicklook\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5HD2ARTBFS\")"
+    },
+    {
+      "bundle_id": "com.canva.affinity.thumbnail",
+      "team_id": "5HD2ARTBFS",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/ThumbnailShareExtension (Global).appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.canva.affinity.thumbnail\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5HD2ARTBFS\")"
+    }
+  ],
   "advice": []
 }

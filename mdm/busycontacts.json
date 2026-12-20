@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.4.6",
-    "at": "2026-12-09T10:06:05Z",
+    "at": "2026-12-18T10:42:52Z",
     "source_sha256": "25105f9f0f62678fc2767891ec7ee00527706d50aa43496ba063d307d3d66202",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.busymac.busycontacts",
@@ -19,9 +20,22 @@
     "LocalNetwork",
     "Photos"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.busymac.busycontacts"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.busymac.busycontacts.MailAssistant",
+      "team_id": "N4RA379GBW",
+      "extension_point": "com.apple.email.extension",
+      "path": "Contents/PlugIns/BusyContacts Mail Assistant.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycontacts.MailAssistant\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    }
+  ],
   "advice": []
 }

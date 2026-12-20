@@ -2,10 +2,11 @@
   "id": "gemini",
   "status": "analysed",
   "analysed": {
-    "version": "1.153.4.1690",
-    "at": "2026-12-08T03:24:42Z",
-    "source_sha256": "37390237e38e4bbb56549d5fef4a76bca9d992ede247e3cdb0e28a3eba6fb506",
-    "method": "install"
+    "version": "1.159.4.1815",
+    "at": "2026-12-18T20:17:42Z",
+    "source_sha256": "42143a2fe2ff4d103713c5025b0d18b2ed4816ed05d2469e9d71d2da88793ecd",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.google.GeminiMacOS",
@@ -32,6 +33,48 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: AXIsProcessTrusted",
+        "Contents/MacOS/Gemini: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Gemini: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Gemini: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Gemini: CGEventPost",
+        "Contents/MacOS/Gemini: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Gemini: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Gemini: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -44,5 +87,24 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.google.GeminiMacOS"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.google.GeminiMacOS.FinderSync",
+      "team_id": "EQHXZ8M8AV",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExtension.appex",
+      "designated_requirement": "identifier \"com.google.GeminiMacOS.FinderSync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
+    },
+    {
+      "bundle_id": "com.google.GeminiMacOS.WidgetExtension",
+      "team_id": "EQHXZ8M8AV",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/GeminiWidgetExtension.appex",
+      "designated_requirement": "identifier \"com.google.GeminiMacOS.WidgetExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
+    }
+  ],
   "advice": []
 }

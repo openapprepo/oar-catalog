@@ -2,10 +2,11 @@
   "id": "granola",
   "status": "analysed",
   "analysed": {
-    "version": "7.934.4",
-    "at": "2026-12-17T06:43:24Z",
-    "source_sha256": "de9ff31433c4ee94e9cf1d50fb7c08ed2fa4043b8ad8e2e33a6e832f4a6128dd",
-    "method": "install"
+    "version": "7.971.4",
+    "at": "2026-12-19T02:04:56Z",
+    "source_sha256": "8aa300fd14b6c03d90d980d763cc65565db11c1c8e9b0632ed4ec86146b84ffb",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.granola.app",
@@ -21,17 +22,61 @@
     "Location",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/native/accessibility_tree.node: AXIsProcessTrusted",
+        "Contents/Resources/native/ax_meeting_detector.node: AXIsProcessTrusted",
+        "Contents/Resources/native/dictation_utils.node: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/native/dictation_utils.node: CGPreflightListenEventAccess",
+        "Contents/Resources/native/dictation_utils.node: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/native/dictation_utils.node: CGPreflightPostEventAccess",
+        "Contents/Resources/native/dictation_utils.node: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/native/libThirdPartyMeetingAutomationBridge.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/native/screen_capture.node: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.granola.app.GranolaMacWebcam.Extension",
       "team_id": "QZ7DHHLN25",
       "types": [
         "other"
-      ]
+      ],
+      "designated_requirement": "identifier \"com.granola.app.GranolaMacWebcam.Extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QZ7DHHLN25"
     }
   ],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.granola.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

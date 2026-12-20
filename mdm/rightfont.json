@@ -2,10 +2,11 @@
   "id": "rightfont",
   "status": "analysed",
   "analysed": {
-    "version": "2026.2",
-    "at": "2026-12-09T10:05:52Z",
-    "source_sha256": "d68e24865c746e40cafc7948fe9874ada42fd0a54f1782c6eea84d2f94fdc157",
-    "method": "install"
+    "version": "2026.3",
+    "at": "2026-12-18T21:29:07Z",
+    "source_sha256": "8b7c16230949883046744da9834fcd42878c7f48a9a4601a135289efad58b2a6",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.rightfontapp.RightFont5",
@@ -17,9 +18,22 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/rightfont-desktop: AXIsProcessTrusted",
+        "Contents/MacOS/rightfont-desktop: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/rightfont-desktop: Privacy_Accessibility"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

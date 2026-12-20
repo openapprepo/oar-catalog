@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.20.5",
-    "at": "2026-12-17T04:50:52Z",
+    "at": "2026-12-19T00:03:41Z",
     "source_sha256": "02cd43799de07c8133a050c33b49a93adbf5659e512f9aa0f447794c4ed04af5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.adguard.mac.adguard",
@@ -23,12 +24,25 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Adguard: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.adguard.mac.adguard.network-extension",
       "team_id": "TC3Q7MAJXF",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.adguard.mac.adguard.network-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TC3Q7MAJXF)",
+      "network_providers": [
+        "app-proxy"
       ]
     }
   ],
@@ -67,5 +81,17 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.adguard.mac.adguard"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.adguard.mac.adguard.safari-assistant",
+      "team_id": "TC3Q7MAJXF",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/AdGuard Assistant.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.adguard.mac.adguard.safari-assistant\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TC3Q7MAJXF)"
+    }
+  ],
   "advice": []
 }

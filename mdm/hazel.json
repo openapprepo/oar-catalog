@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.1.2",
-    "at": "2026-12-17T05:34:12Z",
+    "at": "2026-12-19T00:44:26Z",
     "source_sha256": "5f169b65ef2527901119187559c40fd17d693d8db723b738f3b8dbe3ab9f5726",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.noodlesoft.Hazel",
@@ -42,6 +43,7 @@
     "Calendar",
     "Camera",
     "LocalNetwork",
+    "MediaLibrary",
     "Photos",
     "Reminders",
     "SpeechRecognition",
@@ -50,6 +52,22 @@
     "SystemPolicyDownloadsFolder",
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/NoodleKit.framework/Versions/A/NoodleKit: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hazel: Privacy_AllFiles"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
@@ -71,6 +89,18 @@
       "team_id": "86Z3GCJ4MF"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.noodlesoft.HazelNotifier.HazelNotifier"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.noodlesoft.HazelFinderSyncExtension",
+      "team_id": "86Z3GCJ4MF",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/HazelFinderSyncExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.noodlesoft.HazelFinderSyncExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"86Z3GCJ4MF\")"
+    }
+  ],
   "advice": []
 }

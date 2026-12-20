@@ -196,6 +196,33 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
   const xml = await res.text();
+  try {
+    return readAppcast(r, xml);
+  } catch (e) {
+    // The warning is all that is kept of a run, so it says what came back: without that a feed that only now and then
+    // answers with something else (a challenge page, an empty body, an old copy) cannot be told apart afterwards.
+    throw new Error(`${(e as Error).message} (${answerSummary(res.status, res.headers.get("content-type"), res.redirected ? res.url : null, xml)})`);
+  }
+}
+
+/**
+ * What an answer was, in one short line for a warning: status, Content-Type, size, where a redirect ended and how the
+ * body starts. The start is squashed to printable characters without quotes or backticks, as it lands in an issue.
+ */
+export function answerSummary(status: number, contentType: string | null, redirectedTo: string | null, body: string): string {
+  const start = body.slice(0, 400).replace(/\s+/g, " ").replace(/[^\x20-\x7e]|["'`]/g, "").trim().slice(0, 80);
+  return [
+    `HTTP ${status}`,
+    contentType ?? "no Content-Type",
+    `${Buffer.byteLength(body)} bytes`,
+    ...(redirectedTo ? [`redirected to ${redirectedTo.slice(0, 100)}`] : []),
+    start ? `starts with: ${start}` : "empty body",
+  ].join(", ");
+}
+
+/** Download and version from the text of an appcast, as version_from asks for them. */
+function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version" };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
