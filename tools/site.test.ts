@@ -151,7 +151,7 @@ test("labels only the uninstall recipe names are listed apart and do not count a
   assert.match(homePage(d2), /data-f="sysext bg"/);
 });
 
-test("an app's configuration profile can be downloaded, and each version is placed with the change that made it", () => {
+test("an app's configuration profile can be downloaded from its MDM facts, with what each version was made from", () => {
   const pv = (version: number, date: string, causes: ("app" | "schema" | "generator")[], app_version: string, added: string[], removed: string[] = []) => ({
     version, date, file: `X-App_Permissions_v${version}.mobileconfig`, declaration: version === 2 ? null : `X-App_Permissions_v${version}.app-settings.json`,
     hash: "0".repeat(64), schema: "27.3", app_version, causes, added, removed, facts_sha256: "1".repeat(64), schema_commit: "abc", grants: added,
@@ -165,41 +165,30 @@ test("an app's configuration profile can be downloaded, and each version is plac
     profiles: new Map([["x-app", profiles]]),
     history: new Map([["x-app", {
       schema: "oar.history.v1", id: "x-app", name: "X App", state: { version: "1.2.3" },
-      entries: [
-        { kind: "mdm", at: "2026-12-16T08:00:00Z", version: "1.2.3", added: [{ type: "privacy", value: "Camera" }], removed: [] },
-        { kind: "version", at: "2026-12-15T10:31:00Z", version: "1.2.3", previous: "1.2.2" },
-        { kind: "version", at: "2026-12-01T10:00:00Z", version: "1.2.2" },
-      ],
+      entries: [{ kind: "mdm", at: "2026-12-16T08:00:00Z", version: "1.2.3", added: [{ type: "privacy", value: "Camera" }], removed: [] }],
     }]]),
   });
   const html = appPage(d.recipes[0], d);
-  // The current version in the MDM facts card, the older ones below it.
   const card = html.slice(html.indexOf(`<h3 id="profile">`));
   assert.match(card, /<strong>v3<\/strong>/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.mobileconfig" download="X-App_Permissions_v3\.mobileconfig"/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.app-settings\.json"/);
-  assert.match(card, /2 older versions/);
-  // What each version was made from: the app version of its facts and the macOS release of Apple's schemas.
   assert.match(card, /<dt>App version<\/dt><dd><code>1\.2\.3<\/code>/);
   assert.match(card, /<dt>macOS<\/dt><dd>27\.3 /);
+  assert.match(card, /Why: the app&#39;s MDM facts changed \(2 changes\)/);
+  assert.match(card, /2 older versions/);
   assert.match(card, /v2, 10 Dec 2026<\/span> <span class="based">app <code>1\.2\.2<\/code> · macOS 27\.3<\/span>/);
+  assert.match(card, /Why: Apple&#39;s schemas changed/);
+  assert.ok(!html.includes("X-App_Permissions_v2.app-settings.json"));
+  assert.match(card, /First version \(1 grant\)/);
+  assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/index\.json"/);
+  // Only in the card: the history stays as it was.
+  const table = html.slice(html.indexOf(`<table class="history">`), html.indexOf("</table>"));
+  assert.ok(!table.includes("Permissions_v"));
   // The facts on the page are from version 1.0, read before v3 was made: no "still holds for".
   assert.ok(!card.includes("Still holds for"));
-  assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/index\.json"/);
-  // v3 came with the MDM change of 16 Dec; v2 (Apple's schemas) and v1 (the first) have lines of their own, by date.
-  const table = html.slice(html.indexOf(`<table class="history">`), html.indexOf("</table>"));
-  const mdmRow = table.slice(table.indexOf(`<tr class="hm">`), table.indexOf("</tr>", table.indexOf(`<tr class="hm">`)));
-  assert.match(mdmRow, /Configuration profile <strong>v3<\/strong>.*Permissions_v3\.mobileconfig/);
-  assert.ok(table.indexOf(`data-v="1.2.3"`) < table.indexOf("<strong>v2</strong>"));
-  assert.match(table, /<strong>v2<\/strong>: Apple&#39;s schemas changed \(macOS 27\.3\)/);
-  assert.ok(!/X-App_Permissions_v2\.app-settings\.json/.test(html));
-  assert.ok(table.indexOf("<strong>v2</strong>") < table.indexOf("First configuration profile"));
-  assert.ok(table.indexOf("First configuration profile") < table.indexOf(`data-v="1.2.2"`));
-  assert.match(mdmRow, /<span class="based">app <code>1\.2\.3<\/code> · macOS 27\.3<\/span>/);
-  // Facts read later from a newer version that gave the same profile: the current version still holds for it.
   const later = data({ profiles: d.profiles, mdm: new Map([["x-app", { ...mdm, analysed: { version: "1.2.4", at: "2026-12-18T08:00:00Z", method: "install" } }]]) });
   assert.match(appPage(later.recipes[0], later), /<dt>Still holds for<\/dt><dd><code>1\.2\.4<\/code>/);
-  // Without profiles, nothing about them.
   const none = data();
   assert.ok(!appPage(none.recipes[0], none).includes("Configuration profile"));
 });

@@ -354,7 +354,7 @@ Every hourly run of the publish workflow moves the profiles on from the branch `
 - **`causes`:** `app` when the app's facts changed, `schema` when Apple's schemas did, both, or `generator` when only how profiles are made changed.
 - **Kept:** the last 10 versions per app, whatever macOS release they were made for, since only the newest is supported. An app whose facts are pending or failed keeps what it has, and so does an app that left the catalog. An app with nothing to grant has no profile.
 - **Not signed.** An MDM signs a profile when it sends it; an administrator reviews a profile before uploading it.
-- **On the app page.** `tools/site.ts` reads this run's `profiles/<id>/index.json` and links the files for download: the current version in the MDM facts card, and each version in the history with the MDM change that made it, or on a line of its own.
+- **On the app page.** `tools/site.ts` reads this run's `profiles/<id>/index.json` and links the files for download in the MDM facts card: the current version and the older ones kept, each with its `app_version`, `schema`, `causes` and what it grants differently.
 
 ## Exceptions: files only CI reads
 
