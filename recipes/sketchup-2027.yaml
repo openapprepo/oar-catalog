@@ -1,0 +1,31 @@
+id: sketchup-2027
+name: SketchUp 2027
+vendor: Trimble Inc.
+bundle_id: com.sketchup.SketchUp.2027
+team_id: J8PVMCY7KL
+homepage: https://sketchup.trimble.com/en
+description: "3D modelling app from Trimble for architecture, interiors and product design, in the 2027 edition that installs next to other years."
+category: design
+install:
+  format: dmg
+  download: https://download.sketchup.com/SketchUp-2027-*.dmg
+  version_from:
+    type: page
+    url: "https://sketchup.trimble.com/sketchup/SketchUpPro-dmg"
+  blocking:
+    - com.sketchup.SketchUp.2027
+  app: SketchUp 2027/SketchUp.app
+uninstall:
+  quit:
+    - com.sketchup.SketchUp.2027
+  remove:
+    - /Applications/SketchUp 2027/SketchUp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sketchup.SketchUp.2027.SketchUpThumbnailExtension
+    - ~/Library/Application Support/SketchUp 2027
+    - ~/Library/Caches/com.sketchup.SketchUp.2027
+    - ~/Library/Preferences/com.sketchup.SketchUp.2027.plist
+    - ~/Library/Saved Application State/com.sketchup.SketchUp.2027.savedState
+aliases: []
+sources:
+  homebrew: sketchup
