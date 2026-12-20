@@ -1,0 +1,46 @@
+{
+  "id": "netnewswire",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.4",
+    "at": "2026-12-19T18:27:13Z",
+    "source_sha256": "a138ab3a3506c438ed03295b9d8157ee13c23705b30504d3f494e7e1236d4351",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ranchero.NetNewsWire-Evergreen",
+    "team_id": "M8L2WTLA8W",
+    "designated_requirement": "anchor apple generic and identifier \"com.ranchero.NetNewsWire-Evergreen\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8L2WTLA8W)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ranchero.NetNewsWire-Evergreen"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.ranchero.NetNewsWire-Evergreen.Mac.ShareExtension",
+      "team_id": "M8L2WTLA8W",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/NetNewsWire Share Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.ranchero.NetNewsWire-Evergreen.Mac.ShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8L2WTLA8W)"
+    },
+    {
+      "bundle_id": "com.ranchero.NetNewsWire-Evergreen.SubscribeToFeed",
+      "team_id": "M8L2WTLA8W",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/Subscribe to Feed.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.ranchero.NetNewsWire-Evergreen.SubscribeToFeed\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8L2WTLA8W)"
+    }
+  ],
+  "advice": []
+}
