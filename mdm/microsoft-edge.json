@@ -2,11 +2,10 @@
   "id": "microsoft-edge",
   "status": "analysed",
   "analysed": {
-    "version": "159.0.4402.70",
-    "at": "2026-12-18T14:46:03Z",
-    "source_sha256": "4533e6f5f79ea209c5d4dcb001105844d19d0ddd393345521456aa47a44470af",
-    "method": "install",
-    "detector": 4
+    "version": "158.0.4370.61",
+    "at": "2026-12-08T03:30:58Z",
+    "source_sha256": "16ef2d9eb4ed259a618309d7051282a7c8d2c984377c69e8058daf5b7dd9a1f8",
+    "method": "install"
   },
   "code": {
     "identifier": "com.microsoft.edgemac",
@@ -24,22 +23,13 @@
     }
   ],
   "declared_privacy": [],
-  "detected_privacy": [
-    {
-      "service": "ScreenCapture",
-      "level": "possible",
-      "evidence": [
-        "Contents/Frameworks/Microsoft Edge Framework.framework/Versions/159.0.4402.70/Microsoft Edge Framework: CGRequestScreenCaptureAccess (web engine)"
-      ]
-    }
-  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "unknown",
-      "found_in": "recipe",
-      "label": "com.microsoft.EdgeUpdater.wake"
+      "label": "com.microsoft.EdgeUpdater.wake",
+      "found_in": "recipe"
     },
     {
       "kind": "daemon",
@@ -51,18 +41,5 @@
     }
   ],
   "notifications": true,
-  "notification_senders": [
-    "com.microsoft.edgemac",
-    "com.microsoft.edgemac.framework.AlertNotificationService"
-  ],
-  "app_extensions": [
-    {
-      "bundle_id": "com.microsoft.edgemac.wdgExtension",
-      "team_id": "UBF8T346G9",
-      "extension_point": "com.apple.widgetkit-extension",
-      "path": "Contents/PlugIns/MicrosoftEdgeWidgets.appex",
-      "designated_requirement": "identifier \"com.microsoft.edgemac.wdgExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
-    }
-  ],
   "advice": []
 }

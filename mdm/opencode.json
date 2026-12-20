@@ -2,11 +2,10 @@
   "id": "opencode",
   "status": "analysed",
   "analysed": {
-    "version": "2.6.4",
-    "at": "2026-12-19T02:07:33Z",
-    "source_sha256": "c78ddc0d21a18069bd50035165b42deb6e7e720f1671c1f8b90b49dce80d8caf",
-    "method": "install",
-    "detector": 4
+    "version": "2.4.5",
+    "at": "2026-12-08T03:47:36Z",
+    "source_sha256": "26bc952d6917311e5d6c80bd006781d0d7410c6027e54959aa70584ffe648c65",
+    "method": "install"
   },
   "code": {
     "identifier": "ai.opencode.desktop",
@@ -16,7 +15,8 @@
   },
   "helpers": [],
   "declared_privacy": [
-    "LocalNetwork",
+    "Bluetooth",
+    "Camera",
     "Microphone",
     "SystemPolicyDesktopFolder",
     "SystemPolicyDocumentsFolder",
@@ -24,29 +24,9 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
-  "detected_privacy": [
-    {
-      "service": "Accessibility",
-      "level": "requested",
-      "evidence": [
-        "Contents/MacOS/OpenCode: AXIsProcessTrusted"
-      ]
-    },
-    {
-      "service": "ListenEvent",
-      "level": "possible",
-      "evidence": [
-        "Contents/MacOS/OpenCode: CGEventTapCreate"
-      ]
-    }
-  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
-  "notification_senders": [
-    "ai.opencode.desktop"
-  ],
-  "app_extensions": [],
   "advice": []
 }
