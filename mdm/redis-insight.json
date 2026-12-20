@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.12.0",
-    "at": "2026-12-17T04:17:13Z",
+    "at": "2026-12-18T23:07:57Z",
     "source_sha256": "c468fe0049e4bc07b6332079d61c22c70235f49e721c75b6751498c1eab5f7ce",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.RedisLabs.RedisInsight-V2",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.RedisLabs.RedisInsight-V2"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "rocket-chat",
   "status": "analysed",
   "analysed": {
-    "version": "4.19.5",
-    "at": "2026-12-09T09:15:48Z",
-    "source_sha256": "c09ef76d952017a2230c11cdcbbf72acd09025ccf810a6b9155a239e8af4fb6f",
-    "method": "install"
+    "version": "4.20.0",
+    "at": "2026-12-18T19:16:57Z",
+    "source_sha256": "6490789c850525c6051b351b0257dee044dab0aa04399e2ddbb17c55eaf34b28",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "chat.rocket",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus('screen')"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "chat.rocket"
+  ],
+  "app_extensions": [],
   "advice": []
 }

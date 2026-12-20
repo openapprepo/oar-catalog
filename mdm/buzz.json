@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.4.5",
-    "at": "2026-12-17T15:32:41Z",
+    "at": "2026-12-19T02:19:20Z",
     "source_sha256": "db705058144c859e15d410e11a2b7a4b6faeb6994aab8e8101bd0bb5a05a06a8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.chidiwilliams.buzz",
@@ -17,9 +18,42 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

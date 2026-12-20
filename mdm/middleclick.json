@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.3.1",
-    "at": "2026-12-17T04:29:02Z",
+    "at": "2026-12-18T23:37:44Z",
     "source_sha256": "475e5e62aa1bf23702f3655ac1b9e92fe79cd3481b2ff37c912df7b79e3d5923",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "art.ginzburg.MiddleClick",
@@ -15,9 +16,35 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MiddleClick: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/MiddleClick: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MiddleClick: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MiddleClick: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

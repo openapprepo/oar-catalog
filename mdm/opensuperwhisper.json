@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.1.0",
-    "at": "2026-12-17T06:39:02Z",
+    "at": "2026-12-19T01:58:39Z",
     "source_sha256": "af5ca5142c22e5bed3ba7d2642223c0a481e49935f5a5a6cf1bc766c7ecd9d69",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ru.starmel.OpenSuperWhisper",
@@ -18,9 +19,35 @@
     "AppleEvents",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenSuperWhisper: AXIsProcessTrusted",
+        "Contents/MacOS/OpenSuperWhisper: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/OpenSuperWhisper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OpenSuperWhisper: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

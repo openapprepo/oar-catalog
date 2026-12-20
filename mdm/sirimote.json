@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.4.7",
-    "at": "2026-12-09T11:26:40Z",
+    "at": "2026-12-18T11:36:39Z",
     "source_sha256": "26f98a905f93134cf9c69277ce83590ecc81bc6d3f060163b62abae2e36144aa",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "at.EternalStorms.SiriMote-nonappstore",
@@ -23,18 +24,36 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/SiriMote: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SiriMote: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "at.EternalStorms.siriMoteLauncher",
       "bundle_id": "at.EternalStorms.siriMoteLauncher",
       "program": "Contents/Library/LoginItems/siriMoteLauncher.app",
-      "team_id": "G78RJ6NLJU",
-      "found_in": "app"
+      "team_id": "G78RJ6NLJU"
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

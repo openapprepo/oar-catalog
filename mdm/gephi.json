@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.11.4",
-    "at": "2026-12-09T09:44:51Z",
+    "at": "2026-12-18T10:18:38Z",
     "source_sha256": "77400998065042d3cd25c7d5be6a69bdf0ad6ac7b61216186d342f0ffdc9e598",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.gephi",
@@ -15,9 +16,27 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/jdk-17.0.21+9-jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/jdk-17.0.21+9-jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

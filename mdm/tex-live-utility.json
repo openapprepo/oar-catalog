@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.58",
-    "at": "2026-12-09T13:33:05Z",
+    "at": "2026-12-18T13:27:27Z",
     "source_sha256": "ddc70b940298ffcb919ce6f2c1467c5b17d2f54de62f143535441f93dd5a6e35",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.googlecode.mactlmgr.tlu",
@@ -15,9 +16,31 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/FileView.framework/Versions/A/FileView: CGEventTapCreateForPSN"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.googlecode.mactlmgr.update_check",
+      "bundle_id": "com.googlecode.mactlmgr.tlu",
+      "program": "/usr/bin/python"
+    }
+  ],
   "notifications": true,
+  "notification_senders": [
+    "com.googlecode.mactlmgr.tlu",
+    "com.googlecode.mactlmgr.TLUNotifier"
+  ],
+  "app_extensions": [],
   "advice": []
 }

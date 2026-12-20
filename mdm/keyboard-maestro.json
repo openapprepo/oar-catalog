@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "11.1.1",
-    "at": "2026-12-09T09:31:40Z",
+    "at": "2026-12-18T09:47:00Z",
     "source_sha256": "0b9ccdbce9e6f81159041e0369bf571ce411a96eb21c20dfce9cf23af3dbe172",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.stairways.keyboardmaestro.editor",
@@ -13,7 +14,15 @@
     "designated_requirement": "identifier \"com.stairways.keyboardmaestro.editor\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMHRBA4LGH",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/MacOS/Keyboard Maestro Engine.app/Contents/Library/LaunchServices/com.stairways.keyboardmaestro.UpgradeHelper",
+      "identifier_type": "path",
+      "identifier": "com.stairways.keyboardmaestro.UpgradeHelper",
+      "team_id": "QMHRBA4LGH",
+      "designated_requirement": "identifier \"com.stairways.keyboardmaestro.UpgradeHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QMHRBA4LGH"
+    }
+  ],
   "declared_privacy": [
     "AddressBook",
     "AppleEvents",
@@ -23,9 +32,50 @@
     "Photos",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro: CGEventTapCreate",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGEventPost",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Keyboard Maestro: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.stairways.keyboardmaestro.editor",
+    "com.stairways.keyboardmaestro.engine"
+  ],
+  "app_extensions": [],
   "advice": []
 }

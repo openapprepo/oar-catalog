@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.6.2",
-    "at": "2026-12-09T09:06:05Z",
+    "at": "2026-12-18T09:02:27Z",
     "source_sha256": "09b036f1e934472d55a0417e2a3ce736559caf81a38537c94ab2c6331f258851",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.gaosun.eul",
@@ -25,18 +26,50 @@
   "declared_privacy": [
     "Bluetooth"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.gaosun.eul-LaunchAtLoginHelper",
       "bundle_id": "com.gaosun.eul-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "M8G2RFZVFV",
-      "found_in": "app"
+      "team_id": "M8G2RFZVFV"
     }
   ],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.gaosun.eul.BatteryWidget",
+      "team_id": "M8G2RFZVFV",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/BatteryWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.gaosun.eul.BatteryWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8G2RFZVFV)"
+    },
+    {
+      "bundle_id": "com.gaosun.eul.CpuWidget",
+      "team_id": "M8G2RFZVFV",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/CpuWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.gaosun.eul.CpuWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8G2RFZVFV)"
+    },
+    {
+      "bundle_id": "com.gaosun.eul.MemoryWidget",
+      "team_id": "M8G2RFZVFV",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MemoryWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.gaosun.eul.MemoryWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8G2RFZVFV)"
+    },
+    {
+      "bundle_id": "com.gaosun.eul.NetworkWidget",
+      "team_id": "M8G2RFZVFV",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/NetworkWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.gaosun.eul.NetworkWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M8G2RFZVFV)"
+    }
+  ],
   "advice": []
 }

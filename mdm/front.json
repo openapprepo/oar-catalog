@@ -2,10 +2,11 @@
   "id": "front",
   "status": "analysed",
   "analysed": {
-    "version": "3.82.4",
-    "at": "2026-12-09T11:14:59Z",
-    "source_sha256": "c910a3b0d2af42e0a49ad96e0b3e893e203e3a64a91cd5fbb983ab12298cce68",
-    "method": "install"
+    "version": "3.84.1",
+    "at": "2026-12-18T20:15:31Z",
+    "source_sha256": "ee6a7a0cccbac36354cd0495fc6d959285bff31b2e5e95c319582e783b66c49c",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.frontapp.Front",
@@ -19,9 +20,31 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.frontapp.Front",
+    "nl.superalloy.oss.terminal-notifier"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.frontapp.Front.ShareExtension",
+      "team_id": "X549L7572J",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/FrontShareExtension.appex",
+      "designated_requirement": "identifier \"com.frontapp.Front.ShareExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = X549L7572J"
+    }
+  ],
   "advice": []
 }

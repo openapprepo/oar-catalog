@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.1.2",
-    "at": "2026-12-09T12:05:05Z",
-    "source_sha256": "017a7606c6f2d977f4d9c53b1a4f6086703589046141442dec12bec58508283a",
-    "method": "install"
+    "at": "2026-12-18T12:15:33Z",
+    "source_sha256": "247c748baa6e9acf4222d97230a0ad015c79ccc19060941063633410293c1e69",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.cloudtalk-phone.app",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.cloudtalk-phone.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

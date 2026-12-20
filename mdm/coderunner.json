@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.6",
-    "at": "2026-12-09T09:52:10Z",
+    "at": "2026-12-18T10:32:18Z",
     "source_sha256": "2a4ff87a8811dc6d67979495d1d2a7380a5f7cd477ce2856ad594629e2ae5be4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.krill.CodeRunner",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/CodeRunner: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.krill.CodeRunner"
+  ],
+  "app_extensions": [],
   "advice": []
 }

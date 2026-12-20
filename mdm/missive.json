@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "11.41.0",
-    "at": "2026-12-09T11:18:43Z",
+    "at": "2026-12-18T11:30:22Z",
     "source_sha256": "12b59e67373fd180a6b64d7697ba76f34ee8afffee9010b358ff5979086e224f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.missiveapp.osx",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.missiveapp.osx"
+  ],
+  "app_extensions": [],
   "advice": []
 }

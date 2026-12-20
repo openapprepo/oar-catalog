@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.12.8",
-    "at": "2026-12-09T09:45:09Z",
+    "at": "2026-12-18T10:19:41Z",
     "source_sha256": "b3f4f96a925bf874132135b517a160db6d2281ea53fb2f8af95a7aeb86597d92",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "in.sinew.Enpass-Desktop.App",
@@ -23,18 +24,67 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Enpass: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Enpass: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Enpass: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Enpass: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "in.sinew.Enpass-Launcher",
       "bundle_id": "in.sinew.Enpass-Launcher",
       "program": "Contents/Library/LoginItems/start_enpass.app",
-      "team_id": "7ADB8CC6TF",
-      "found_in": "app"
+      "team_id": "7ADB8CC6TF"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "in.sinew.Enpass-Desktop.App"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "in.sinew.Enpass-Desktop.App.Autofill",
+      "team_id": "7ADB8CC6TF",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/PlugIns/Enpass-Autofill.appex",
+      "designated_requirement": "anchor apple generic and identifier \"in.sinew.Enpass-Desktop.App.Autofill\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7ADB8CC6TF\")"
+    },
+    {
+      "bundle_id": "in.sinew.Enpass-Desktop.App.Safari-Extension",
+      "team_id": "7ADB8CC6TF",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/Enpass-Safari-Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"in.sinew.Enpass-Desktop.App.Safari-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7ADB8CC6TF\")"
+    }
+  ],
   "advice": []
 }

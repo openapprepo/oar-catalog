@@ -2,10 +2,11 @@
   "id": "kicad",
   "status": "analysed",
   "analysed": {
-    "version": "10.0.8",
-    "at": "2026-12-09T07:51:50Z",
-    "source_sha256": "501d3e2933a385f1833497469f55326662df7e5d40401239826c40d6fa583f16",
-    "method": "install"
+    "version": "10.0.9",
+    "at": "2026-12-18T21:10:29Z",
+    "source_sha256": "1d4ee0a26649559b257616255f1efbfbf4094ebd3fe493bb72cf7a5a6a8ec742",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.kicad.kicad",
@@ -15,9 +16,28 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libwx_osx_cocoau-3.2.0.4.1.dylib: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "org.kicad.kicad",
+    "org.kicad.bitmap2component",
+    "org.kicad.eeschema",
+    "org.kicad.gerbview",
+    "org.kicad.pcb_calculator",
+    "org.kicad.pcbnew",
+    "org.kicad.pl_editor"
+  ],
+  "app_extensions": [],
   "advice": []
 }

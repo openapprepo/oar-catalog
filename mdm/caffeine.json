@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.1.4",
-    "at": "2026-12-17T04:02:50Z",
+    "at": "2026-12-18T22:45:25Z",
     "source_sha256": "1ad34c3299a0c866873c4feb432c3e11186375adb6f43c5f481ae9d46d06d723",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.intelliscapesolutions.caffeine",
@@ -17,9 +18,21 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Caffeine: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Caffeine: Privacy_Accessibility"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

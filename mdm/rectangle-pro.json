@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.107",
-    "at": "2026-12-17T06:22:49Z",
+    "at": "2026-12-19T01:38:47Z",
     "source_sha256": "4139b4998d8cc13cd963aa8774eb3d94d47239f70bdfd42ffd7fc5cb8349201a",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.knollsoft.Hookshot",
@@ -23,6 +24,30 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rectangle Pro: AXIsProcessTrusted",
+        "Contents/MacOS/Rectangle Pro: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rectangle Pro: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Rectangle Pro: CGEventPost"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -36,5 +61,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.knollsoft.Hookshot"
+  ],
+  "app_extensions": [],
   "advice": []
 }

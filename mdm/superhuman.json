@@ -2,10 +2,11 @@
   "id": "superhuman",
   "status": "analysed",
   "analysed": {
-    "version": "1045.0.6",
-    "at": "2026-12-09T08:56:08Z",
-    "source_sha256": "49f354dfd95d097e4fcde07b6560bbd4289d780ef0aee4e800de9a1a38a23282",
-    "method": "install"
+    "version": "1045.0.13",
+    "at": "2026-12-18T22:26:45Z",
+    "source_sha256": "c58feea18b5ed78ae4f1ba628f3e94c841d33abd40c50dce2b9a7444f5921a0f",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.superhuman.electron",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.superhuman.electron"
+  ],
+  "app_extensions": [],
   "advice": []
 }

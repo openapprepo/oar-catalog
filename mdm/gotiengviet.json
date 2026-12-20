@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.4",
-    "at": "2026-12-09T09:46:30Z",
+    "at": "2026-12-18T10:25:39Z",
     "source_sha256": "c3be5eb6ad582674489fee63b45bfd97b34bd5501f4c766616a818a002138c18",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.trankynam.GoTiengViet",
@@ -15,9 +16,28 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/GoTiengViet: AXIsProcessTrusted",
+        "Contents/MacOS/GoTiengViet: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/GoTiengViet: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

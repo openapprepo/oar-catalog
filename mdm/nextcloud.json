@@ -2,10 +2,11 @@
   "id": "nextcloud",
   "status": "analysed",
   "analysed": {
-    "version": "35.0.5",
-    "at": "2026-12-09T08:41:50Z",
-    "source_sha256": "d4ac56294b8ff1a47cd3e3a35ccef22e37da58da9d1a994bf3297206ce83bff3",
-    "method": "install"
+    "version": "35.0.6",
+    "at": "2026-12-18T21:07:42Z",
+    "source_sha256": "1f9bd42bc85774bd07a6838a03bef3dfc872ed92772cbb0ac6f97d8b2c53ecbb",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.nextcloud.desktopclient",
@@ -25,23 +26,79 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker",
       "bundle_id": "NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker",
       "program": "Contents/Library/LoginItems/NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker.app",
-      "team_id": "NKUJUXUJ3B",
-      "found_in": "app"
+      "team_id": "NKUJUXUJ3B"
     },
     {
       "kind": "unknown",
-      "label": "com.nextcloud.desktopclient",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.nextcloud.desktopclient"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.nextcloud.desktopclient"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.nextcloud.desktopclient.FileProviderExt",
+      "team_id": "NKUJUXUJ3B",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/FileProviderExt.appex",
+      "designated_requirement": "identifier \"com.nextcloud.desktopclient.FileProviderExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NKUJUXUJ3B"
+    },
+    {
+      "bundle_id": "com.nextcloud.desktopclient.FileProviderUIExt",
+      "team_id": "NKUJUXUJ3B",
+      "extension_point": "com.apple.fileprovider-actionsui",
+      "path": "Contents/PlugIns/FileProviderUIExt.appex",
+      "designated_requirement": "identifier \"com.nextcloud.desktopclient.FileProviderUIExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NKUJUXUJ3B"
+    },
+    {
+      "bundle_id": "com.nextcloud.desktopclient.FinderSyncExt",
+      "team_id": "NKUJUXUJ3B",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "identifier \"com.nextcloud.desktopclient.FinderSyncExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NKUJUXUJ3B"
+    }
+  ],
   "advice": []
 }

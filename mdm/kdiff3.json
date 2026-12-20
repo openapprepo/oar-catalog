@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.12",
-    "at": "2026-12-17T06:25:47Z",
-    "source_sha256": "e80b3a304a6896d6906a930e72b0760bbd6d6dcb3392c842e15f14867c28f136",
-    "method": "install"
+    "at": "2026-12-19T01:42:30Z",
+    "source_sha256": "80d0a1e3de9382b52df7d67e0c0b6b1998aa7e79213d3147e46e094027bd3d15",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.kde.KDiff3",
@@ -15,9 +16,44 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "org.kde.KDiff3"
+  ],
+  "app_extensions": [],
   "advice": []
 }
