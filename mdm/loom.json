@@ -2,10 +2,11 @@
   "id": "loom",
   "status": "analysed",
   "analysed": {
-    "version": "2.0.78",
-    "at": "2026-12-17T04:42:45Z",
-    "source_sha256": "1939dc2fabfbec10584c1d962ee11176d362ecb1686f45aec19a0e9892698257",
-    "method": "install"
+    "version": "2.0.85",
+    "at": "2026-12-18T23:49:32Z",
+    "source_sha256": "14323f64c82a4806d5dbe9834c12e9e6b44470ce86141039fe4417a549c7cc14",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.loom.desktop.native",
@@ -18,9 +19,48 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Loom: AXIsProcessTrusted",
+        "Contents/MacOS/Loom: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Loom: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Loom: CGEventTapCreate",
+        "Contents/Resources/loom-recorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Loom: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Loom: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Loom: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Loom: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.loom.desktop.native"
+  ],
+  "app_extensions": [],
   "advice": []
 }

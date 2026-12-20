@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.2.5",
-    "at": "2026-12-09T09:28:01Z",
+    "at": "2026-12-18T09:39:38Z",
     "source_sha256": "8826b3c2e4cf5b4e8822a84f14605a3a477c40fa091bb60c4110ec8819f02855",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.flexibits.fantastical2.mac",
@@ -29,18 +30,82 @@
     "Location",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/FantasticalUI.framework/Versions/A/FantasticalUI: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/FantasticalUI.framework/Versions/A/FantasticalUI: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "85C27NK92C.com.flexibits.fantastical2.mac.helper",
       "bundle_id": "85C27NK92C.com.flexibits.fantastical2.mac.helper",
       "program": "Contents/Library/LoginItems/85C27NK92C.com.flexibits.fantastical2.mac.helper.app",
-      "team_id": "85C27NK92C",
-      "found_in": "app"
+      "team_id": "85C27NK92C"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.flexibits.fantastical2.mac",
+    "85C27NK92C.com.flexibits.fantastical2.mac.helper"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.flexibits.fantastical2.mac.fantastical-intents",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/Fantastical Intents.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.fantastical2.mac.fantastical-intents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    },
+    {
+      "bundle_id": "com.flexibits.fantastical2.mac.quick-look-extension",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Fantastical Quick Look Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.fantastical2.mac.quick-look-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    },
+    {
+      "bundle_id": "com.flexibits.fantastical2.mac.share-extension",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Fantastical Share Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.fantastical2.mac.share-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    },
+    {
+      "bundle_id": "com.flexibits.fantastical2.mac.FantasticalWidgets",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/Fantastical Widgets.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.fantastical2.mac.FantasticalWidgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    },
+    {
+      "bundle_id": "com.flexibits.fantastical2.mac.FantasticalAppIntentsExtension",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/Fantastical App Intents.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.fantastical2.mac.FantasticalAppIntentsExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    }
+  ],
   "advice": []
 }

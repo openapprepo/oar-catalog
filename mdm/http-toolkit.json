@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.27.4",
-    "at": "2026-12-17T05:06:58Z",
+    "at": "2026-12-19T00:24:12Z",
     "source_sha256": "06397ca729d7c77fbb43fc27029301b782f5fed4917b7b9f3c2394a56c3808be",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "tech.httptoolkit.desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "tech.httptoolkit.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "33.0.3",
-    "at": "2026-12-08T03:37:24Z",
+    "at": "2026-12-19T03:37:28Z",
     "source_sha256": "92212873b6f84c54285203cac3f846590ac00dfad76b312cf266100ff5edf0c8",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.obsproject.obs-studio",
@@ -20,17 +21,55 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libobs.framework/Versions/A/libobs: CGPreflightListenEventAccess",
+        "Contents/MacOS/OBS: CGPreflightListenEventAccess",
+        "Contents/MacOS/OBS: CGRequestListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OBS: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/OBS: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.obsproject.obs-studio.mac-camera-extension",
       "team_id": "2MMRE5MTB8",
       "types": [
         "other"
-      ]
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.obsproject.obs-studio.mac-camera-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2MMRE5MTB8\")"
     }
   ],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.obsproject.obs-studio"
+  ],
+  "app_extensions": [],
   "advice": []
 }

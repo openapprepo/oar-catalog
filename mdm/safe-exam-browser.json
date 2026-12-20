@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.7.2",
-    "at": "2026-12-09T10:24:49Z",
+    "at": "2026-12-18T10:55:05Z",
     "source_sha256": "a3e1936174a3e75bbe013f5aaf8a9af9d66c3a6d6ddaced608d0223837f0a8ab",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.safeexambrowser.SafeExamBrowser",
@@ -22,9 +23,42 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Safe Exam Browser: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Safe Exam Browser: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Safe Exam Browser: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Safe Exam Browser: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Safe Exam Browser: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

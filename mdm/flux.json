@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "42.5",
-    "at": "2026-12-09T09:01:31Z",
+    "at": "2026-12-18T09:00:54Z",
     "source_sha256": "1398470a1940f84a79b243f7caed18c3049464eb044c982f012d4ab2ee007f66",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.herf.Flux",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Flux: CGDisplayCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.herf.Flux"
+  ],
+  "app_extensions": [],
   "advice": []
 }

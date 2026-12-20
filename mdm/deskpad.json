@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.3.2",
-    "at": "2026-12-09T09:21:44Z",
+    "at": "2026-12-18T09:24:35Z",
     "source_sha256": "b7aae212364193177a6feb2fed6a7942ae9a705d6d491c15e479c58585b85ae0",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.stengo.DeskPad",
@@ -15,9 +16,20 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DeskPad: CGDisplayStreamCreateWithDispatchQueue"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.0.0",
-    "at": "2026-12-09T10:38:40Z",
+    "at": "2026-12-18T10:55:43Z",
     "source_sha256": "69b38016220740cecdebb582ee513566803ea34048c840a1743d01396edbd0e6",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "io.macadmins.pique",
@@ -15,9 +16,20 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "io.macadmins.pique.PiquePreview",
+      "team_id": "T4SK8ZXCXG",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/PiquePreview.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.macadmins.pique.PiquePreview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T4SK8ZXCXG)"
+    }
+  ],
   "advice": []
 }

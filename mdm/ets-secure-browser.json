@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.5.8",
-    "at": "2026-12-09T12:10:19Z",
+    "at": "2026-12-18T12:22:01Z",
     "source_sha256": "55e4ae0c8a634610d7234fd807bdd951c381703886d5556f1caa872bdfd774c4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.ets.RP",
@@ -19,9 +20,40 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/wks_modules/bin/keypad: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app/wks_modules/bin/sniffMK: AXIsProcessTrusted",
+        "Contents/Resources/bin/keypad: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/bin/sniffMK: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app/wks_modules/bin/sniffMK: CGEventTapCreate",
+        "Contents/Resources/bin/sniffMK: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.ets.RP"
+  ],
+  "app_extensions": [],
   "advice": []
 }

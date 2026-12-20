@@ -2,10 +2,11 @@
   "id": "notion",
   "status": "analysed",
   "analysed": {
-    "version": "7.46.1",
-    "at": "2026-12-08T03:31:34Z",
-    "source_sha256": "3fa76e9ca3eba639b6f8f3623415623bfa379af26b278c3871bb033db70f1651",
-    "method": "install"
+    "version": "7.48.0",
+    "at": "2026-12-18T20:27:25Z",
+    "source_sha256": "5978e1c33a9967b69915815edc69658c864587ec5ce6083a536323c52edecdb6",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "notion.id",
@@ -20,9 +21,46 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@notionhq/desktop-native/build/Release/mac_utils.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "notion.id"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "session",
   "status": "analysed",
   "analysed": {
-    "version": "1.18.5",
-    "at": "2026-12-09T09:11:27Z",
-    "source_sha256": "2b24557c2b63d61ff446da1061da8481c6816dd24496df0d45ef765374f7bb05",
-    "method": "install"
+    "version": "1.19.2",
+    "at": "2026-12-18T20:41:15Z",
+    "source_sha256": "6becea2d52ab3da12b564af02bada48d25d69af8c2ec35c6ec69599d03fece1c",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.loki-project.messenger-desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.loki-project.messenger-desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

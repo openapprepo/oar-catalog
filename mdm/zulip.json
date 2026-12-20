@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.14.3",
-    "at": "2026-12-09T09:11:19Z",
+    "at": "2026-12-18T09:09:54Z",
     "source_sha256": "ef1cd8427f54553f828ece1db8eca2acd4f28dc41a298e5aaf33a29db49343f4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.zulip.zulip-electron",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.zulip.zulip-electron"
+  ],
+  "app_extensions": [],
   "advice": []
 }

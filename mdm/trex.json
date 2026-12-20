@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.0.0",
-    "at": "2026-12-09T09:35:19Z",
+    "at": "2026-12-18T10:05:35Z",
     "source_sha256": "4e8defc680daa6e09cb2daba576aa243683c775b93a9510ce5f12544d222de4d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ameba.TRex",
@@ -17,9 +18,30 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/TRex: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TRex: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/TRex: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.ameba.TRex"
+  ],
+  "app_extensions": [],
   "advice": []
 }

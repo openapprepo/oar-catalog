@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.4",
-    "at": "2026-12-09T09:38:26Z",
+    "at": "2026-12-18T10:07:47Z",
     "source_sha256": "989615d7f1cb7eebc46d0a5457bf2b3afca0d0c34faedb6433ad3c12ed4e0c1b",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mactrackerapp.Mactracker",
@@ -15,9 +16,29 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MBS_MacCG_CGDisplay_Plugin_21279.dylib: CGDisplayCreateImage",
+        "Contents/Frameworks/MBS_MacCG_CGDisplay_Plugin_21279.dylib: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/MBS_MacCG_CGDisplay_Plugin_21279.dylib: CGDisplayStreamCreateWithDispatchQueue"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

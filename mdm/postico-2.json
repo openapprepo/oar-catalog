@@ -2,10 +2,11 @@
   "id": "postico-2",
   "status": "analysed",
   "analysed": {
-    "version": "2.0beta",
-    "at": "2026-12-17T05:04:20Z",
-    "source_sha256": "5daa969f2bd2a0fdec4bdf3e638c02b989b24bc2dfdd946f9c08cdb60d7add1d",
-    "method": "install"
+    "version": "2.3.6",
+    "at": "2026-12-19T00:18:08Z",
+    "source_sha256": "8843d9cf44201004adc3f5bc05d85ae60741bc5978afe53520922205e4066995",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "at.eggerapps.Postico",
@@ -15,9 +16,22 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Postico: CGWindowListCreateImageFromArray"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "at.eggerapps.Postico"
+  ],
+  "app_extensions": [],
   "advice": []
 }

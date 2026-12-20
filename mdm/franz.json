@@ -2,10 +2,11 @@
   "id": "franz",
   "status": "analysed",
   "analysed": {
-    "version": "6.12.1",
-    "at": "2026-12-09T10:27:17Z",
-    "source_sha256": "70c0d7890fd6d1ba2554e06fbab2b33dff387bad507d8e1f24b12859d0c83bda",
-    "method": "install"
+    "version": "6.13.0",
+    "at": "2026-12-18T20:18:52Z",
+    "source_sha256": "cab755c0f07ece1cc142cd2e4d967ac5dee05c0924fa43a733fac0bbda8534b4",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.meetfranz.franz",
@@ -24,9 +25,54 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/franz-speech/franz-speech: AXIsProcessTrusted",
+        "Contents/Resources/franz-speech/franz-speech: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/franz-speech/franz-speech: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/franz-speech/franz-speech: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer",
+        "Contents/Resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.meetfranz.franz"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.1.0",
-    "at": "2026-12-09T07:59:52Z",
+    "at": "2026-12-18T08:32:25Z",
     "source_sha256": "98eae6cda5a7e122e6c7e68622617c00d6533a909f505f002c93dd90941a3f9e",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "com.objective-see.KnockKnock",
@@ -15,6 +16,15 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KnockKnock: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

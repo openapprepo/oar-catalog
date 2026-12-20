@@ -2,10 +2,11 @@
   "id": "aws-vpn-client",
   "status": "analysed",
   "analysed": {
-    "version": "6.3.3",
-    "at": "2026-12-17T04:46:16Z",
-    "source_sha256": "6a205986dc615bced15f5a868b6bb91afb44047ac211f1ee72a8b78b5910caf1",
-    "method": "install"
+    "version": "6.4.0",
+    "at": "2026-12-18T23:56:51Z",
+    "source_sha256": "7e840e7a40dc26482f40724251421477f1d12c4345f1db3de9afed4d27c55b43",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.amazonaws.acvc.osx",
@@ -27,6 +28,15 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -44,5 +54,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.amazonaws.acvc.osx"
+  ],
+  "app_extensions": [],
   "advice": []
 }

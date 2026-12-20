@@ -2,10 +2,11 @@
   "id": "github-copilot-for-xcode",
   "status": "analysed",
   "analysed": {
-    "version": "0.51.185",
-    "at": "2026-12-09T08:26:46Z",
-    "source_sha256": "29d3ac43e599fad6a8497f7a8e64ffca0c22ff79ebfb3cbbe0f5a53a95c2b028",
-    "method": "install"
+    "version": "0.52.0",
+    "at": "2026-12-18T20:39:06Z",
+    "source_sha256": "df0210a4fede845f0ad8f53be610675eeb81155b3667f3e365a1c068f3122939",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.github.CopilotForXcode",
@@ -15,6 +16,35 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Applications/CommunicationBridge: AXIsProcessTrusted",
+        "Contents/Applications/CommunicationBridge: Privacy_Accessibility",
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: AXIsProcessTrusted",
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: AXIsProcessTrustedWithOptions",
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: CGPreflightScreenCaptureAccess",
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: CGRequestScreenCaptureAccess",
+        "Contents/Applications/GitHub Copilot for Xcode Extension.app/Contents/MacOS/GitHub Copilot for Xcode Extension: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -26,5 +56,18 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.github.CopilotForXcode",
+    "com.github.CopilotForXcode.ExtensionService"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.github.CopilotForXcode.EditorExtension",
+      "team_id": "VEKTX9H2N7",
+      "extension_point": "com.apple.dt.Xcode.extension.source-editor",
+      "path": "Contents/PlugIns/Copilot.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.github.CopilotForXcode.EditorExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VEKTX9H2N7)"
+    }
+  ],
   "advice": []
 }

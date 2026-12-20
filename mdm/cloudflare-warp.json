@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.9.3927.0",
-    "at": "2026-12-08T03:45:46Z",
+    "at": "2026-12-19T03:31:38Z",
     "source_sha256": "6e5a3b00be447d5cf64c44ca967fcc522638e07405f38d86814c39eb0056e02d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.cloudflare.1dot1dot1dot1.macos",
@@ -15,12 +16,17 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [],
   "system_extensions": [
     {
       "bundle_id": "com.cloudflare.warp.PacketTunnel",
       "team_id": "68WVV388M8",
       "types": [
         "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.cloudflare.warp.PacketTunnel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"68WVV388M8\")",
+      "network_providers": [
+        "packet-tunnel"
       ]
     }
   ],
@@ -28,24 +34,28 @@
   "background_items": [
     {
       "kind": "unknown",
-      "label": "com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp",
-      "found_in": "recipe"
+      "found_in": "recipe",
+      "label": "com.cloudflare.1dot1dot1dot1.macos.loginlauncherapp"
     },
     {
       "kind": "daemon",
-      "label": "com.cloudflare.1dot1dot1dot1.macos.warp.daemon",
       "found_in": "install",
+      "label": "com.cloudflare.1dot1dot1dot1.macos.warp.daemon",
       "program": "/Applications/Cloudflare WARP.app/Contents/Resources/CloudflareWARP",
       "team_id": "68WVV388M8"
     },
     {
       "kind": "daemon",
-      "label": "com.cloudflare.warp.updater",
       "found_in": "install",
+      "label": "com.cloudflare.warp.updater",
       "program": "/Applications/Cloudflare WARP.app/Contents/Resources/warp-updater",
       "team_id": "68WVV388M8"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.cloudflare.1dot1dot1dot1.macos"
+  ],
+  "app_extensions": [],
   "advice": []
 }

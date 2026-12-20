@@ -2,10 +2,11 @@
   "id": "duckduckgo",
   "status": "analysed",
   "analysed": {
-    "version": "1.220.0",
-    "at": "2026-12-09T08:26:26Z",
-    "source_sha256": "d8191dd5e3afdf3af4ffc752c2e42da332a0a1bbc10104878764de1f1d544c46",
-    "method": "install"
+    "version": "1.221.0",
+    "at": "2026-12-18T19:09:36Z",
+    "source_sha256": "753aba7f63131c3f2b58b52d9b776910428907858801ab34b473aa753c50fe1d",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.duckduckgo.macos.browser",
@@ -38,26 +39,73 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
-  "system_extensions": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/DuckDuckGo Personal Information Removal.app/Contents/MacOS/DuckDuckGo Personal Information Removal: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Library/LoginItems/DuckDuckGo VPN.app/Contents/Library/SystemExtensions/com.duckduckgo.macos.vpn.network-extension.systemextension/Contents/MacOS/com.duckduckgo.macos.vpn.network-extension: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Library/LoginItems/DuckDuckGo VPN.app/Contents/MacOS/DuckDuckGo VPN: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/DuckDuckGo: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DuckDuckGo: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/DuckDuckGo: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/DuckDuckGo: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DuckDuckGo: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.duckduckgo.macos.vpn.network-extension",
+      "team_id": "HKE973VLUW",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.duckduckgo.macos.vpn.network-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HKE973VLUW)",
+      "network_providers": [
+        "app-proxy",
+        "packet-tunnel"
+      ]
+    }
+  ],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.duckduckgo.macos.DBP.backgroundAgent",
       "bundle_id": "com.duckduckgo.macos.DBP.backgroundAgent",
       "program": "Contents/Library/LoginItems/DuckDuckGo Personal Information Removal.app",
-      "team_id": "HKE973VLUW",
-      "found_in": "app"
+      "team_id": "HKE973VLUW"
     },
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.duckduckgo.macos.vpn",
       "bundle_id": "com.duckduckgo.macos.vpn",
       "program": "Contents/Library/LoginItems/DuckDuckGo VPN.app",
-      "team_id": "HKE973VLUW",
-      "found_in": "app"
+      "team_id": "HKE973VLUW"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.duckduckgo.macos.browser",
+    "com.duckduckgo.macos.DBP.backgroundAgent",
+    "com.duckduckgo.macos.vpn"
+  ],
+  "app_extensions": [],
   "advice": []
 }

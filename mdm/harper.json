@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.4.0",
-    "at": "2026-12-09T10:18:28Z",
+    "at": "2026-12-18T10:51:54Z",
     "source_sha256": "3edb174cbd45f9b653bf81333545ace74802d0164ae5e0999f00f2e5e0883087",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.elijahpotter.harper-desktop",
@@ -15,9 +16,28 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/harper-desktop: AXIsProcessTrusted",
+        "Contents/MacOS/harper-desktop: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/harper-desktop: CGEventPostToPid"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.1.2",
-    "at": "2026-12-09T08:59:35Z",
+    "at": "2026-12-18T09:00:53Z",
     "source_sha256": "6e300f182b6d33ecdc382af85deadf54951eb542ed4a35557eac4250a42ed7f4",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.kaleidoscope.v4",
@@ -25,18 +26,46 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/Kaleidoscope Prism.app/Contents/MacOS/Kaleidoscope Prism: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "app.kaleidoscope.v4.KaleidoscopePrism",
       "bundle_id": "app.kaleidoscope.v4.KaleidoscopePrism",
       "program": "Contents/Library/LoginItems/Kaleidoscope Prism.app",
-      "team_id": "4G35KLFD64",
-      "found_in": "app"
+      "team_id": "4G35KLFD64"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "app.kaleidoscope.v4"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.kaleidoscope.v4.KSSafariExtension",
+      "team_id": "4G35KLFD64",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/KSSafariExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.kaleidoscope.v4.KSSafariExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4G35KLFD64\")"
+    },
+    {
+      "bundle_id": "app.kaleidoscope.v4.KSShareExtension",
+      "team_id": "4G35KLFD64",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/KSShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.kaleidoscope.v4.KSShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4G35KLFD64\")"
+    }
+  ],
   "advice": []
 }

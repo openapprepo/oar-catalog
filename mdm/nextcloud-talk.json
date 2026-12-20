@@ -2,10 +2,11 @@
   "id": "nextcloud-talk",
   "status": "analysed",
   "analysed": {
-    "version": "2.3.5",
-    "at": "2026-12-09T13:33:46Z",
-    "source_sha256": "5fc9cda53ed7d3a94cc1d9efe4ee11505a81c776be1bb4e34062e70781613aa3",
-    "method": "install"
+    "version": "2.3.7",
+    "at": "2026-12-18T18:49:35Z",
+    "source_sha256": "6f94a577c5dde8b91566dc8ba68b6cc64f11b698010e2e0c3ae15b15b8bcd15b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.nextcloud.talk.mac",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.nextcloud.talk.mac"
+  ],
+  "app_extensions": [],
   "advice": []
 }

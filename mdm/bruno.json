@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.4.0",
-    "at": "2026-12-08T03:29:26Z",
+    "at": "2026-12-19T02:38:17Z",
     "source_sha256": "b9e7a4d8a371578116c67c20ae2892e840324d58be5a0407b2623701dd40f2a3",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.usebruno.app",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.usebruno.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }
