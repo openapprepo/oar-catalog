@@ -203,6 +203,24 @@ Administrators who deploy apps through an MDM need, per app, what to allow in co
 - **`analysed` says when the facts last changed.** Its `version`, `source_sha256` and `at` name the app version and file the facts were read from when they were written, not the last version that was checked. A later version with the same facts leaves the entry as it is.
 - **Published and signed next to `recipes.json`.** `mdm.json` has the same `catalog`, `sequence`, `generated_at` and `expires_at` as the `recipes.json` of its build, is signed with the same key and is an asset of the same catalog release. It is only signed after `tools/mdm.ts` (`checkMdmIn`) has checked it against that `recipes.json`: exactly one entry per recipe, each exactly as `checkMdmEntry` returns it, so nothing unchecked rides along. A change in `mdm/` alone therefore makes a new catalog release, like a change to a recipe. The file holds facts, never a profile: what to grant stays the administrator's choice.
 
+### Who may commit facts on `main`
+
+Changed facts are committed on `main` by the catalog's own GitHub App, never by a person's token and never by the workflow's own `GITHUB_TOKEN`. The rules of `main` let nobody else commit there without a pull request, and the workflow token cannot be let past them on its own: every workflow on every branch has one.
+
+- **What the app may do:** only the repository permission Contents: Read and write, installed on this repository alone, and private to the organisation (installable only on this account). It has no webhook, no code and no server: it exists only to sign in. It is the one bypass actor in the ruleset of `main`.
+- **Where its key is:** only in the environment `mdm-publish` of this repository, as the secret `MDM_APP_PRIVATE_KEY`, with its client ID as the variable `MDM_APP_CLIENT_ID`. The environment only deploys from `main`, so a run on another branch or a pull request gets no key. The key is never stored anywhere else, and a service that only starts runs (an hourly trigger, for example) uses a token of its own that may start workflows and nothing more.
+- **What a run does with it:** the `open-pr` job of `mdm.yml` makes a token from the key with `actions/create-github-app-token`, asking for `contents: write` only, for this repository only. It writes one commit through the API (GitHub signs it, nothing from the macOS run is checked out), and the token is revoked when the job ends. Every file in that commit passed `checkMdmEntry` against its recipe and was written again from the checked entry.
+- **Without the key** (it was never set up, it was revoked, or the push is refused) nothing is lost: the facts go to the one batch pull request (`mdm/_backfill`), which a maintainer merges.
+
+**Setting it up**, once, by an owner of the organisation:
+
+1. Organisation settings → Developer settings → GitHub Apps → New GitHub App. Any name and homepage URL; webhook off; repository permissions: Contents, Read and write, nothing else; "Only on this account".
+2. Install the app on this repository only.
+3. Repository settings → Rules → the ruleset of `main` → Bypass list: add the app.
+4. Repository settings → Environments → New environment `mdm-publish`, deployment branches: `main` only. Add the variable `MDM_APP_CLIENT_ID` (the app's client ID) and the secret `MDM_APP_PRIVATE_KEY` (a private key generated on the app's page). Delete the downloaded key file afterwards.
+
+**Revoking it:** delete the app's private key on the app's page, or remove the app from the bypass list. The next run falls back to the batch pull request.
+
 ## Adding an app
 
 Which apps belong in the catalog, which stay and how one is taken out again is in [`docs/app-policy.md`](docs/app-policy.md). In short: the vendor still maintains the app, and people use it or clearly will.
