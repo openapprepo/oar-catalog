@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "0.10.0",
-    "at": "2026-12-09T08:55:31Z",
+    "at": "2026-12-18T08:58:24Z",
     "source_sha256": "b6af5775f0afb1b3c12a438fc35c1f4207a87341fbd39e256e6d3fbfa5aca64d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.oskarkwasniewski.MiniSim",
@@ -23,18 +24,31 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MiniSim: AXIsProcessTrustedWithOptions"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.oskarkwasniewski.MiniSim-LaunchAtLoginHelper",
       "bundle_id": "com.oskarkwasniewski.MiniSim-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "Z3M9P6G4WY",
-      "found_in": "app"
+      "team_id": "Z3M9P6G4WY"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.oskarkwasniewski.MiniSim"
+  ],
+  "app_extensions": [],
   "advice": []
 }

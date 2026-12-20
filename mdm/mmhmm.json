@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.5.2",
-    "at": "2026-12-09T11:52:29Z",
+    "at": "2026-12-18T12:03:40Z",
     "source_sha256": "d883a49be375e1a9ef5da07e0a824843613254e69c7764c03aec43ad8298ba4d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.mmhmm.hybrid",
@@ -18,17 +19,31 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/mmhmm: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "app.mmhmm.hybrid.extension",
       "team_id": "M3KUT44L48",
       "types": [
         "other"
-      ]
+      ],
+      "designated_requirement": "identifier \"app.mmhmm.hybrid.extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M3KUT44L48"
     }
   ],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "app.mmhmm.hybrid"
+  ],
+  "app_extensions": [],
   "advice": []
 }

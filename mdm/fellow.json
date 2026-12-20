@@ -2,10 +2,11 @@
   "id": "fellow",
   "status": "analysed",
   "analysed": {
-    "version": "5.7.34",
-    "at": "2026-12-09T10:45:27Z",
-    "source_sha256": "f2ec430e08b1fee6f538f7ddfca0519846da12f5b4ecfcd933fb7dc11a3222d6",
-    "method": "install"
+    "version": "5.7.37",
+    "at": "2026-12-18T20:09:18Z",
+    "source_sha256": "bdc96f91256f32ab15451bfd81b0955219dc99bb25afeadfe78e1da60ecd3692",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.fellow",
@@ -19,9 +20,47 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.vite/main.js: Privacy_Accessibility",
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGEventPost",
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.vite/main.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.fellow"
+  ],
+  "app_extensions": [],
   "advice": []
 }

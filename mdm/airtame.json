@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "4.16.1",
-    "at": "2026-12-09T11:11:07Z",
+    "at": "2026-12-18T11:23:39Z",
     "source_sha256": "02dd90b93ea11de5c413d0ce5d4e96766f64695141f3edff714f42bff2bed8a1",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.airtame.airtame-application",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.airtame.airtame-application"
+  ],
+  "app_extensions": [],
   "advice": []
 }

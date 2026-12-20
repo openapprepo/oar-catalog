@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.3.2326",
-    "at": "2026-12-17T05:16:29Z",
+    "at": "2026-12-19T00:27:10Z",
     "source_sha256": "7bf4249246460a448708dcdf84418ae26353b2e5acffb3a281c2618d9306ee40",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.cleverfiles.DiskDrill",
@@ -33,6 +34,15 @@
     "AddressBook",
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Disk Drill: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -57,8 +67,19 @@
       "bundle_id": "com.cleverfiles.DiskDrill.SmartDaemon",
       "program": "Contents/Library/LoginItems/SmartDaemon.app",
       "team_id": "Z6C22PNU8R"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.cleverfiles.cfbackd",
+      "program": "/Library/Application Support/CleverFiles/BackService.app/Contents/MacOS/cfbackd"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.cleverfiles.DiskDrill",
+    "com.cleverfiles.DiskDrill.SmartDaemon"
+  ],
+  "app_extensions": [],
   "advice": []
 }

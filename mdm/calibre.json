@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "9.20.0",
-    "at": "2026-12-08T03:32:22Z",
+    "at": "2026-12-17T23:39:17Z",
     "source_sha256": "f8537b8c34f9694eecead09343683ba6f0cebee029926d376ea18c510f998faf",
-    "method": "install"
+    "method": "install",
+    "detector": 2
   },
   "code": {
     "identifier": "net.kovidgoyal.calibre",
@@ -15,6 +16,40 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureScreenInput",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCStream",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

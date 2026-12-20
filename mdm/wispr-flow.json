@@ -2,10 +2,11 @@
   "id": "wispr-flow",
   "status": "analysed",
   "analysed": {
-    "version": "1.6.1757",
-    "at": "2026-12-09T08:19:18Z",
-    "source_sha256": "80cb1a19fca7ee124acee0526ce7dc1de833e75aff73a21b5fffe7cd0015c05b",
-    "method": "install"
+    "version": "1.6.1882",
+    "at": "2026-12-18T21:02:36Z",
+    "source_sha256": "9bfba698cd9b27caa7f438832bb1dcd9afe5298771ea0f95607870d7c16be6ac",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.wispr-flow",
@@ -20,9 +21,57 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/Helpers/FlowPermissionGuide.app/Contents/MacOS/FlowPermissionGuide: Privacy_Accessibility",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: AXIsProcessTrusted",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: CGPreflightListenEventAccess",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/Helpers/FlowPermissionGuide.app/Contents/MacOS/FlowPermissionGuide: Privacy_ScreenCapture",
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/Helpers/FlowPermissionGuide.app/Contents/MacOS/FlowPermissionGuide: Privacy_AppBundles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.wispr-flow"
+  ],
+  "app_extensions": [],
   "advice": []
 }

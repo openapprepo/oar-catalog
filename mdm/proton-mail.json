@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.16.1",
-    "at": "2026-12-17T04:45:48Z",
+    "at": "2026-12-18T23:55:27Z",
     "source_sha256": "9e6926d6dc6c6caa5404fb4b4e98d94a12ba32b2201b33e938ef46f8bb40bee9",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "ch.protonmail.desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "ch.protonmail.desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

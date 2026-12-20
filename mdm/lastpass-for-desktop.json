@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.3.0-6",
-    "at": "2026-12-09T11:48:34Z",
+    "at": "2026-12-18T11:55:53Z",
     "source_sha256": "5bb246062fe30d1bc001c58f5d3e65c038c13e125e6c6064ab72bce3c41c6b0f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lastpass.lastpass-electron",
@@ -19,9 +20,37 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/app/native_modules/dist/autoType.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/app/native_modules/dist/autoType.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/app/native_modules/dist/autoType.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.lastpass.lastpass-electron"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -2,10 +2,11 @@
   "id": "fathom",
   "status": "analysed",
   "analysed": {
-    "version": "3.15.1",
-    "at": "2026-12-09T10:10:54Z",
-    "source_sha256": "3b291688dbe524197e0a5f9d81967a9bd541418ee605abb10bdea4440ed1751e",
-    "method": "install"
+    "version": "3.16.0",
+    "at": "2026-12-18T16:50:32Z",
+    "source_sha256": "f9c3c7398b5a74849b999a57ecde3ab00b16c9ce5d0aed091ce85329ca6e7e7b",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "video.fathom.electron",
@@ -19,9 +20,48 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/FathomAudioMonitor: AXIsProcessTrusted",
+        "Contents/Resources/FathomAudioMonitor: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/FathomChromeExtensionBridge: AXIsProcessTrusted",
+        "Contents/Resources/FathomChromeExtensionBridge: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/FathomMeetingMonitor: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/FathomAudioMonitor: CGEventPost",
+        "Contents/Resources/FathomAudioMonitor: CGEventPostToPid",
+        "Contents/Resources/FathomChromeExtensionBridge: CGEventPost",
+        "Contents/Resources/FathomChromeExtensionBridge: CGEventPostToPid",
+        "Contents/Resources/FathomMeetingMonitor: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/FathomAudioMonitor: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/FathomAudioMonitor: CGRequestScreenCaptureAccess",
+        "Contents/Resources/FathomChromeExtensionBridge: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/FathomChromeExtensionBridge: CGRequestScreenCaptureAccess",
+        "Contents/Resources/FathomMeetingMonitor: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "video.fathom.electron"
+  ],
+  "app_extensions": [],
   "advice": []
 }

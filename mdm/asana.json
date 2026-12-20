@@ -2,10 +2,11 @@
   "id": "asana",
   "status": "analysed",
   "analysed": {
-    "version": "2.12.0",
-    "at": "2026-12-09T09:33:41Z",
-    "source_sha256": "83fd9aad4be19e89fdc46c2e662b339825071b77595185f75d6646f627671c00",
-    "method": "install"
+    "version": "2.12.1",
+    "at": "2026-12-18T19:40:44Z",
+    "source_sha256": "2e13d5b283372629dcb15da2c2d2dc5bebaa1e89dcd485f3bee7688e4ba0dd07",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.asana",
@@ -19,9 +20,50 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/Frameworks/libui_recorder.dylib: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.asana"
+  ],
+  "app_extensions": [],
   "advice": []
 }

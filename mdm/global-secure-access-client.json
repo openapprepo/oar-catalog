@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.1.26060207",
-    "at": "2026-12-09T12:20:36Z",
+    "at": "2026-12-18T12:33:01Z",
     "source_sha256": "8206b99ceed917d41ffe8450bf3d5e137d52e039a2a7b90519313044136aef28",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.microsoft.globalsecureaccess",
@@ -13,14 +14,36 @@
     "designated_requirement": "identifier \"com.microsoft.globalsecureaccess\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Global Secure Access Client: CGWindowListCreateImage",
+        "Contents/MacOS/Global Secure Access Client: CGWindowListCreateImageFromArray"
+      ]
+    }
+  ],
   "system_extensions": [
     {
       "bundle_id": "com.microsoft.globalsecureaccess.tunnel",
       "team_id": "UBF8T346G9",
       "types": [
         "network"
+      ],
+      "designated_requirement": "identifier \"com.microsoft.globalsecureaccess.tunnel\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+      "network_providers": [
+        "app-proxy"
       ]
     }
   ],
@@ -30,7 +53,8 @@
       "kind": "agent",
       "found_in": "package",
       "label": "com.microsoft.update.agent",
-      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant"
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
     },
     {
       "kind": "daemon",
@@ -47,5 +71,10 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.microsoft.globalsecureaccess",
+    "com.microsoft.globalsecureaccess.uninstaller"
+  ],
+  "app_extensions": [],
   "advice": []
 }

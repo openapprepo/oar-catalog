@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.30",
-    "at": "2026-12-17T04:28:31Z",
+    "at": "2026-12-18T23:36:54Z",
     "source_sha256": "c18ee000e3d1fd3c3fc2bef7d3cbd25a9553816f66baa439364063e3b00f5c4d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.prakashjoshipax.VoiceInk",
@@ -18,9 +19,45 @@
     "AppleEvents",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: AXIsProcessTrusted",
+        "Contents/MacOS/VoiceInk: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/VoiceInk: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VoiceInk: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/VoiceInk: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/VoiceInk: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

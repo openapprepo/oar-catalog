@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.3.1",
-    "at": "2026-12-17T05:49:48Z",
+    "at": "2026-12-19T01:04:36Z",
     "source_sha256": "06033f8b57a87dc29cd93ad0046cb9b8aabfdcc7f03414bf31d652670da7288f",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.blenderfoundation.blender",
@@ -18,9 +19,20 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.blenderfoundation.blender.thumbnailer",
+      "team_id": "68UA947AUU",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/blender-thumbnailer.appex",
+      "designated_requirement": "identifier \"org.blenderfoundation.blender.thumbnailer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"68UA947AUU\""
+    }
+  ],
   "advice": []
 }

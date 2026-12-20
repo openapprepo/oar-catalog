@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.2.3",
-    "at": "2026-12-17T05:19:00Z",
+    "at": "2026-12-19T00:28:40Z",
     "source_sha256": "5faef598fb9166c70b3990287b5f7ee962f90868b53dcfe61c63079ef329303c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.bombich.ccc",
@@ -41,6 +42,29 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/CCC Dashboard.app/Contents/MacOS/CCC Dashboard: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Carbon Copy Cloner: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/BSUtilitySuite.framework/Versions/A/BSUtilitySuite: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -61,6 +85,10 @@
       "team_id": "L4F2DED5Q7"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.bombich.cccdashboard"
+  ],
+  "app_extensions": [],
   "advice": []
 }

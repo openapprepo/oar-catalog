@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.1",
-    "at": "2026-12-17T04:00:54Z",
+    "at": "2026-12-18T22:31:52Z",
     "source_sha256": "fcdec490782d6587046304044951c63de49ac422fc63892a6fab2dd7bc70c0cd",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ameba.SwiftBar",
@@ -27,6 +28,15 @@
     "Calendar",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SwiftBar: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -40,5 +50,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.ameba.SwiftBar"
+  ],
+  "app_extensions": [],
   "advice": []
 }

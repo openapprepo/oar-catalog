@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.2.1",
-    "at": "2026-12-09T09:29:11Z",
+    "at": "2026-12-18T09:45:21Z",
     "source_sha256": "16fac6dddbb012548911c0a6807a882e8df5b5b4897a218923b108aaa333fc63",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "codes.rambo.VirtualBuddy",
@@ -13,13 +14,41 @@
     "designated_requirement": "anchor apple generic and identifier \"codes.rambo.VirtualBuddy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/SharedSupport/VirtualBuddyGuest.app/Contents/Library/LoginItems/VirtualBuddyGuestHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "VirtualBuddyGuestHelper",
+      "team_id": "8C7439RJLG",
+      "designated_requirement": "anchor apple generic and identifier VirtualBuddyGuestHelper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")"
+    }
+  ],
   "declared_privacy": [
     "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/VirtualUI.framework/Versions/A/VirtualUI: addGlobalMonitorForEventsMatchingMask",
+        "Contents/SharedSupport/VirtualBuddyGuest.app/Contents/Frameworks/VirtualUI.framework/Versions/A/VirtualUI: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/VirtualWormhole.framework/Versions/A/VirtualWormhole: CGWindowListCreateImage",
+        "Contents/SharedSupport/VirtualBuddyGuest.app/Contents/Frameworks/VirtualWormhole.framework/Versions/A/VirtualWormhole: CGWindowListCreateImage"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

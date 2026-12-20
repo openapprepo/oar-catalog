@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.4.3",
-    "at": "2026-12-17T05:30:04Z",
+    "at": "2026-12-19T00:40:17Z",
     "source_sha256": "ad7577a6ffdc57e0ae8cf82260dc360f53ec0a4e92393b22490a510218bffa89",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.dot.app",
@@ -20,9 +21,20 @@
     "Microphone",
     "Reminders"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Dot: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

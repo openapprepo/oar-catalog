@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.32.1",
-    "at": "2026-12-09T10:51:41Z",
+    "at": "2026-12-18T11:01:02Z",
     "source_sha256": "a0184df50e26ba3fbffd665b972108dfa3f0d7ce07b3fa7096a7c6749af3ff29",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "edu.mit.scratch.scratch-desktop",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "edu.mit.scratch.scratch-desktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

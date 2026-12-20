@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.12.4",
-    "at": "2026-12-17T04:21:36Z",
+    "at": "2026-12-18T23:20:29Z",
     "source_sha256": "f0f30c5148650b97fe479632e94b5fb7cf105319be3210ad621673f47ba95eda",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.install4j.6592-1155-2163-3973.70",
@@ -15,9 +16,31 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app/burpbrowser/159.0.8154.59/Burp Browser.app/Contents/Frameworks/Burp Browser Framework.framework/Versions/159.0.8154.59/Burp Browser Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "org.chromium.Chromium",
+    "org.chromium.Chromium.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
   "advice": []
 }

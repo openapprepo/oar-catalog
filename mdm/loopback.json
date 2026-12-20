@@ -2,10 +2,11 @@
   "id": "loopback",
   "status": "analysed",
   "analysed": {
-    "version": "2.5.1",
-    "at": "2026-12-09T09:15:26Z",
-    "source_sha256": "21bb54d23327181a1572c93794354167f7c517a80e21e8b6d72599104e74ac62",
-    "method": "install"
+    "version": "2.5.2",
+    "at": "2026-12-18T21:16:07Z",
+    "source_sha256": "332586a205d04db3797dc74aa6f80779d0338110266faaddeabe8dc87109c2f7",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.rogueamoeba.Loopback",
@@ -15,9 +16,35 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: AXIsProcessTrusted",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

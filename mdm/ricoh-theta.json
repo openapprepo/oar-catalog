@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.30.0",
-    "at": "2026-12-09T11:03:43Z",
+    "at": "2026-12-18T11:07:45Z",
     "source_sha256": "14d137df2dbe4f3648e4e409d46d0e454ea8327fee939e124ae2d633dc768b0d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.ricoh.thetasphericalviewer",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.ricoh.thetasphericalviewer"
+  ],
+  "app_extensions": [],
   "advice": []
 }

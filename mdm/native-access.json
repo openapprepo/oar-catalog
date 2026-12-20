@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.27.1",
-    "at": "2026-12-17T06:34:48Z",
+    "at": "2026-12-19T01:52:58Z",
     "source_sha256": "62bf710123f37b460101a7ee0bf3fba3a884bf6ec0681467eae6b3d544f5dfbf",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.native-instruments.nativeaccess2",
@@ -19,6 +20,15 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -29,5 +39,9 @@
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.native-instruments.nativeaccess2"
+  ],
+  "app_extensions": [],
   "advice": []
 }
