@@ -1,0 +1,32 @@
+id: kdenlive
+name: Kdenlive
+vendor: K Desktop Environment e.V.
+bundle_id: org.kde.Kdenlive
+team_id: 5433B4KXM8
+homepage: https://kdenlive.org/
+description: "Open-source video editor from KDE with multitrack editing, effects and transitions."
+category: media
+install:
+  format: dmg
+  download: https://download.kde.org/stable/kdenlive/*/macOS/kdenlive-*-arm64.dmg
+  version_from:
+    type: page
+    url: "https://download.kde.org/stable/kdenlive/"
+    folder: "*/macOS/"
+  blocking:
+    - org.kde.Kdenlive
+  app: kdenlive.app
+uninstall:
+  quit:
+    - org.kde.Kdenlive
+  remove:
+    - /Applications/kdenlive.app
+  remove_user_data:
+    - ~/Library/Application Support/kdenlive
+    - ~/Library/Caches/kdenlive
+    - ~/Library/Preferences/kdenlive-layoutsrc
+    - ~/Library/Preferences/kdenliverc
+    - ~/Library/Preferences/org.kde.Kdenlive.plist
+aliases: []
+sources:
+  homebrew: kdenlive
