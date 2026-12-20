@@ -145,7 +145,7 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
   }
   if (dirSize > 64 * 1024 * 1024) throw new Error("zip: central directory larger than 64 MB");
   const dir = await read(dirAt, dirAt + dirSize - 1);
-  const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer says the version.
+  const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer, when it is the app itself.
   const want = inner ? `${inner}/Contents/Info.plist` : undefined;
   for (let p = 0; p + 46 <= dir.length && dir.readUInt32LE(p) === 0x02014b50; ) {
     const method = dir.readUInt16LE(p + 10);
@@ -172,6 +172,8 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
       const data = await read(dataAt, dataAt + csize - 1);
       const plist = method === 0 ? data : method === 8 ? inflateRawSync(data) : null;
       if (!plist) throw new Error(`zip: compression method ${method}`);
+      // An installer app's own version is the app's only when it is the app (has the recipe's bundle ID).
+      if (r.install.installer && plistString(plist, "CFBundleIdentifier") !== r.bundle_id) throw new Error(`zip: ${name} is the installer, not ${r.bundle_id}; its version is not the app's`);
       const v = plistString(plist, versionKey(r));
       if (!v) throw new Error(`zip: no ${versionKey(r)} in ${name}`);
       return v;
@@ -424,6 +426,54 @@ export function pkgInImage(paths: string[], pattern: string): string | undefined
   return fits[0];
 }
 
+/** At most this many zip archives in a disk image are opened to look for the app an installer carries. */
+const MAX_ZIPS = 300;
+
+/**
+ * The Info.plist of the app with the recipe's bundle ID inside a zip archive on a disk image, for an installer that
+ * carries the app packed (Adobe Creative Cloud: packages/ACC/ACCC/ACCC.pima is a zip holding Creative Cloud.app).
+ * A file counts as a zip by its first bytes, not its name. Only an app not inside another app counts, and only one:
+ * two different apps with that bundle ID give no version rather than a guess. undefined when there is none.
+ */
+export function appInZips(r: Recipe, file: string, entries: { path: string; size?: number }[], dir: string): Buffer | undefined {
+  const out = join(dir, "image");
+  run7z(["x", "-y", `-o${out}`, file], 64 * 1024 * 1024);
+  const found = new Map<string, Buffer>();
+  let opened = 0;
+  for (const e of entries) {
+    if (opened >= MAX_ZIPS) break;
+    if (!e.size || e.size < 22 || e.size > 2 * 1024 * 1024 * 1024) continue;
+    const local = join(out, e.path);
+    let head: Buffer;
+    try {
+      const fd = openSync(local, "r");
+      try {
+        head = Buffer.alloc(4);
+        readSync(fd, head, 0, 4, 0);
+      } finally {
+        closeSync(fd);
+      }
+    } catch {
+      continue;
+    }
+    if (head.readUInt32LE(0) !== 0x04034b50) continue;
+    opened++;
+    let inner: { path: string; size?: number }[];
+    try {
+      inner = listEntries(local);
+    } catch {
+      continue;
+    }
+    for (const i of inner) {
+      if (!/(^|\/)[^/]+\.app\/Contents\/Info\.plist$/.test(i.path) || (i.path.match(/\.app\//g) ?? []).length !== 1) continue;
+      const info = extractFile(local, i.path, i.size, 8 * 1024 * 1024);
+      if (plistString(info, "CFBundleIdentifier") === r.bundle_id) found.set(plistString(info, versionKey(r)) ?? "", info);
+    }
+  }
+  if (found.size > 1) throw new Error(`dmg: ${found.size} apps with bundle ID ${r.bundle_id} in the image's zip archives (${[...found.keys()].join(", ")})`);
+  return found.values().next().value;
+}
+
 /** The app's Info.plist on a disk image, or for a recipe that installs a pkg from the image the version in that pkg. */
 async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Promise<Buffer | string> {
   const entries = listEntries(file);
@@ -435,7 +485,16 @@ async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Pr
     return pkgVersion(r, async (a, b) => bytes.subarray(a, b + 1));
   }
   const plist = pickInfoPlist(paths, r.install.installer?.app ?? r.install.app);
-  if (plist) return extractFile(file, plist, sizeOf(plist), 8 * 1024 * 1024);
+  if (plist) {
+    const info = extractFile(file, plist, sizeOf(plist), 8 * 1024 * 1024);
+    // The version published is always that of the app with the recipe's bundle ID. An installer app that is another
+    // bundle (Adobe Creative Cloud's Install.app, 2.14, installs Creative Cloud.app, 6.11) says nothing about the app:
+    // then the app is looked for in the zip archives the installer carries.
+    if (!r.install.installer || plistString(info, "CFBundleIdentifier") === r.bundle_id) return info;
+    const inside = appInZips(r, file, entries, dir);
+    if (inside) return inside;
+    throw new Error(`dmg: ${r.install.installer.app} is the installer, not ${r.bundle_id}, and no zip archive in the image holds an app with that bundle ID`);
+  }
   // No app at this level: open the largest partition image inside, once.
   const part = paths.filter((p) => /\.(apfs|hfs|hfsx|img)$/i.test(p) && !p.includes("/"))[0];
   if (depth > 0 || !part) throw new Error(`dmg: no Info.plist of ${r.install.app ?? "an app"} found (${paths.length} paths${paths.length ? `, such as ${paths.slice(0, 3).join(", ")}` : ""})`);
