@@ -1,0 +1,38 @@
+id: jump-desktop-connect
+name: Jump Desktop Connect
+vendor: PhaseFive Systems
+bundle_id: com.p5sys.jump.connect
+team_id: 2HCKV38EEC
+homepage: https://jumpdesktop.com/connect/
+description: Host agent for Jump Desktop that lets you reach and control this Mac from another computer, phone or tablet.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://mirror.jumpdesktop.com/downloads/connect/connect-mac.xml
+  blocking:
+    - com.p5sys.jump.connect
+  self_updates: true
+  pkg: .jdc.sparkle_guided.pkg
+uninstall:
+  quit:
+    - com.p5sys.jump.connect
+  remove:
+    - /Applications/Jump Desktop Connect.app
+    - /Library/Application Support/Jump Desktop/Connect/sharedconfig.plist
+  launchd:
+    - com.p5sys.jump.connect.agent
+    - com.p5sys.jump.connect.service
+  pkgutil:
+    - com.p5sys.jump.connect
+  remove_user_data:
+    - ~/Library/Application Support/com.p5sys.jump.connect
+    - ~/Library/Caches/com.p5sys.jump.connect
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.p5sys.jump.connect
+    - ~/Library/Caches/Jump Desktop/jump.connect
+    - ~/Library/HTTPStorages/com.p5sys.jump.connect
+    - ~/Library/Preferences/com.p5sys.jump.connect.plist
+aliases: []
+sources:
+  homebrew: jump-desktop-connect

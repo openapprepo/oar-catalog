@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.4.0",
-    "at": "2026-12-17T04:52:07Z",
+    "at": "2026-12-19T00:04:48Z",
     "source_sha256": "7d77756497f329a814245dc6731b9868750b4806d1fadb7b23131745f6962e93",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "de.beyondco.herd",
@@ -33,6 +34,7 @@
     "Microphone",
     "SpeechRecognition"
   ],
+  "detected_privacy": [],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -46,10 +48,20 @@
     },
     {
       "kind": "unknown",
+      "found_in": "template",
+      "label": "com.laravel.valet.loopback",
+      "program": "/sbin/ifconfig"
+    },
+    {
+      "kind": "unknown",
       "found_in": "recipe",
       "label": "de.beyondco.herd.helper"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "de.beyondco.herd"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.2.50",
-    "at": "2026-12-17T06:16:05Z",
+    "at": "2026-12-19T01:32:44Z",
     "source_sha256": "1ef99f4043ed1b24d9e182bce4fbc142952e97ca37a2842f49e809035615bf48",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "threema-consumer-web",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "threema-consumer-web"
+  ],
+  "app_extensions": [],
   "advice": []
 }

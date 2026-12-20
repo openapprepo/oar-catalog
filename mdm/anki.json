@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "26.11",
-    "at": "2026-12-17T04:14:31Z",
+    "at": "2026-12-18T23:03:12Z",
     "source_sha256": "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.ankiweb.anki",
@@ -18,9 +19,42 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

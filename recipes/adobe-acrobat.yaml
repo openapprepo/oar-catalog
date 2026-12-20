@@ -1,0 +1,36 @@
+id: adobe-acrobat
+name: Adobe Acrobat
+vendor: Adobe Inc.
+bundle_id: com.adobe.Acrobat.Pro
+team_id: JQ525L2MZD
+homepage: https://www.adobe.com/acrobat/acrobat-pro.html
+description: Adobe PDF editor to create, edit, convert, sign and protect PDF documents. Needs an Adobe account with an Acrobat subscription.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.adobe.Acrobat.Pro
+  pkg: Acrobat/Acrobat DC Installer.pkg
+  download: https://trials.adobe.com/AdobeProducts/APRO/Acrobat_HelpX/osx10/Acrobat_DC_Web_WWMUI.dmg
+uninstall:
+  quit:
+    - com.adobe.Acrobat.Pro
+  remove:
+    - /Applications/Adobe Acrobat DC/Adobe Acrobat.app
+    - /Applications/Adobe Acrobat DC
+  pkgutil:
+    - com.adobe.acrobat.DC.viewer.preinstall.pkg.MUI
+    - com.adobe.acrobat.DC.viewer.app.pkg.MUI
+    - com.adobe.acrobat.DC.viewer.print_pdf_services.pkg.MUI
+    - com.adobe.acrobat.DC.viewer.appsupport.pkg.MUI
+    - com.adobe.acrobat.DC.viewer.print_automator.pkg.MUI
+  remove_user_data:
+    - ~/Library/Caches/com.adobe.Acrobat.Pro
+    - ~/Library/HTTPStorages/com.adobe.Acrobat.Pro
+    - ~/Library/Preferences/com.adobe.Acrobat.Pro.plist
+    - ~/Library/Saved Application State/com.adobe.Acrobat.Pro.savedState
+aliases: []
+sources:
+  homebrew: adobe-acrobat-pro

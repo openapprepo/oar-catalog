@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.154.0",
-    "at": "2026-12-17T05:42:09Z",
+    "at": "2026-12-19T00:56:12Z",
     "source_sha256": "708e576693b774269930ea55dd1ca85d81aec2a150d1dde8a6b439fc149a19ae",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.elsevier.mendeley",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.elsevier.mendeley"
+  ],
+  "app_extensions": [],
   "advice": []
 }

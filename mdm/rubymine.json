@@ -2,10 +2,11 @@
   "id": "rubymine",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.1",
-    "at": "2026-12-09T09:18:53Z",
-    "source_sha256": "4800f84fbbdc78de3371e6dda65126703906dc592c5aaaa8d54ddb88a0bc7ef6",
-    "method": "install"
+    "version": "2026.3.2",
+    "at": "2026-12-19T03:32:54Z",
+    "source_sha256": "d58c684502b55fa8e3760b3573f84a2ebefaff3db2dedb501baf42e4b5d98ea4",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.rubymine",
@@ -27,9 +28,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
   "advice": []
 }

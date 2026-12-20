@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.17.3",
-    "at": "2026-12-09T11:21:01Z",
+    "at": "2026-12-18T11:33:40Z",
     "source_sha256": "1073ee59e09635aa879eb59f981cf9de949b8c3207124869cde816bd0cfe532c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.tropy.tropy",
@@ -24,9 +25,22 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.tropy.tropy"
+  ],
+  "app_extensions": [],
   "advice": []
 }

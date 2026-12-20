@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "5.6.1.4",
-    "at": "2026-12-09T11:54:15Z",
+    "at": "2026-12-18T12:06:15Z",
     "source_sha256": "a573dd7d0dd023d85371b96c712ca7b55998c2702148f2bb336cb306532d43fa",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.nwea.stb.client",
@@ -15,9 +16,43 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/NWEA Secure Testing Browser: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/NWEA Secure Testing Browser: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/NWEA Secure Testing Browser: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "org.nwea.stb.client"
+  ],
+  "app_extensions": [],
   "advice": []
 }

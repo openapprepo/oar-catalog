@@ -2,10 +2,11 @@
   "id": "maxqda",
   "status": "analysed",
   "analysed": {
-    "version": "27.0.0",
-    "at": "2026-12-09T11:40:14Z",
-    "source_sha256": "1813257caa448186f49ed6418dd52f20ac0afef0d3b04c6cff1bcedf3f06fe26",
-    "method": "install"
+    "version": "27.0.1",
+    "at": "2026-12-18T21:49:30Z",
+    "source_sha256": "1c6405f40cc2a35fee3cbd55a0b9e0aa013cd6fe41f5a8eec60994ff0892f173",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "de.verbi.MAXQDA",
@@ -23,9 +24,42 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MAXQDA: CGEventPost",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

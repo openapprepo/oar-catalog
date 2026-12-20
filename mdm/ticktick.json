@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "8.2.70",
-    "at": "2026-12-09T09:22:43Z",
-    "source_sha256": "b7f2328f3755b6a19feab249fff1d26da0bf97306850ea1c524e98004ed7ecde",
-    "method": "install"
+    "at": "2026-12-18T09:32:58Z",
+    "source_sha256": "fb03903c7c691d9ac277b88fb6f6ade6c73e77c50b76d9687f23ee005712ec03",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.TickTick.task.mac",
@@ -25,18 +26,60 @@
   "declared_privacy": [
     "Calendar"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/TickTick: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "com.TickTick.task.mac-LaunchAtLoginHelper",
       "bundle_id": "com.TickTick.task.mac-LaunchAtLoginHelper",
       "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
-      "team_id": "75TY9UT8AY",
-      "found_in": "app"
+      "team_id": "75TY9UT8AY"
     }
   ],
   "notifications": true,
+  "notification_senders": [
+    "com.TickTick.task.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.TickTick.task.mac.TickTick-Intents-Extension",
+      "team_id": "75TY9UT8AY",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/TickTick.Intents.Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TickTick.task.mac.TickTick-Intents-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\")"
+    },
+    {
+      "bundle_id": "com.TickTick.task.mac.TickTick-Safari-Extension",
+      "team_id": "75TY9UT8AY",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/TickTick.Safari.Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TickTick.task.mac.TickTick-Safari-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\")"
+    },
+    {
+      "bundle_id": "com.TickTick.task.mac.MainWidget",
+      "team_id": "75TY9UT8AY",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/TickTick.Widget.Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TickTick.task.mac.MainWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\")"
+    },
+    {
+      "bundle_id": "com.TickTick.task.mac.TickTick-WidgetConfiguration-Extension",
+      "team_id": "75TY9UT8AY",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/TickTick.WidgetConfiguration.Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.TickTick.task.mac.TickTick-WidgetConfiguration-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75TY9UT8AY\")"
+    }
+  ],
   "advice": []
 }

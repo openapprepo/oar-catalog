@@ -2,10 +2,11 @@
   "id": "canva",
   "status": "analysed",
   "analysed": {
-    "version": "1.129.0",
-    "at": "2026-12-09T09:04:57Z",
-    "source_sha256": "2f2aa0b64d8ca7e3ca4851f10d70f147a453704748ddd6b4ad087dc1cd6a529a",
-    "method": "install"
+    "version": "1.130.0",
+    "at": "2026-12-18T21:09:01Z",
+    "source_sha256": "b2e04598ca333c22f1274861e31686e1e56ba0de3ba5f90ba77f1074cfaf8ec2",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.canva.CanvaDesktop",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.canva.CanvaDesktop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

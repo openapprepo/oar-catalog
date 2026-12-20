@@ -36,7 +36,7 @@ import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag,
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -196,6 +196,33 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
   const xml = await res.text();
+  try {
+    return readAppcast(r, xml);
+  } catch (e) {
+    // The warning is all that is kept of a run, so it says what came back: without that a feed that only now and then
+    // answers with something else (a challenge page, an empty body, an old copy) cannot be told apart afterwards.
+    throw new Error(`${(e as Error).message} (${answerSummary(res.status, res.headers.get("content-type"), res.redirected ? res.url : null, xml)})`);
+  }
+}
+
+/**
+ * What an answer was, in one short line for a warning: status, Content-Type, size, where a redirect ended and how the
+ * body starts. The start is squashed to printable characters without quotes or backticks, as it lands in an issue.
+ */
+export function answerSummary(status: number, contentType: string | null, redirectedTo: string | null, body: string): string {
+  const start = body.slice(0, 400).replace(/\s+/g, " ").replace(/[^\x20-\x7e]|["'`]/g, "").trim().slice(0, 80);
+  return [
+    `HTTP ${status}`,
+    contentType ?? "no Content-Type",
+    `${Buffer.byteLength(body)} bytes`,
+    ...(redirectedTo ? [`redirected to ${redirectedTo.slice(0, 100)}`] : []),
+    start ? `starts with: ${start}` : "empty body",
+  ].join(", ");
+}
+
+/** Download and version from the text of an appcast, as version_from asks for them. */
+function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version" };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
@@ -677,7 +704,9 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   }
   const plist = join(app, "Contents/Info.plist");
   const bundle = plistValue(plist, "CFBundleIdentifier");
-  const version = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
+  const said = plistValue(plist, r.version_key ?? "CFBundleShortVersionString");
+  // What a reader compares: with version_number: leading only the number at its start.
+  const version = said === null ? null : readerVersion(r, said);
   if (bundle !== r.bundle_id) res.failures.push(`${where}: bundle ID is ${bundle}, the recipe says ${r.bundle_id}`);
   if (version && !fromInstall(where)) {
     // ".", "_" and "-" count as one separator, as in the app: a file name says 90.0-82050 where the app says 90.0.82050.
@@ -856,14 +885,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
     if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
 
     const { url, version, sha512 } = await resolveDownload(r, o.link);
-    res.version = version;
+    res.version = version === null ? null : readerVersion(r, version);
     const file = join(work, `download.${r.install.format}`);
     const d = await download(url, file);
     // The update file named the download by its SHA-512: a Mac refuses any other file, so the check does too.

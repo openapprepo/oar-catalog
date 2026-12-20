@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { checkRecipe, comparableVersion, githubRelease, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, githubRelease, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -123,6 +123,53 @@ test("only versions made of numbers can be compared, as a reader compares them",
   for (const v of ["", "0.1.936-beta", "2026.11.261430-latest", "R 4.6.2 GUI 1.84 High Sierra build", "1.26b", "7.0.0b57", "2.0beta", "v2.1.7-beta", "Build 2136", "10.0.3 (build 6610)", "AI-262.10968.63.2623.17128235", "6.6.3-20260603142618+f60f2ff97e", "1234567890123", "1.2.3.4.5.6.7.8.9.10.11.12.13", "(1.2)", "1.2.3\n"]) assert.ok(!comparableVersion(v), v);
 });
 
+test("version_number: leading reads only the number at the start, and gives nothing rather than a guess", () => {
+  const cases: [string, string | null][] = [
+    ["1.27.1b", "1.27.1"],
+    ["v2.1.0", "2.1.0"],
+    ["V2.1.0", "2.1.0"],
+    ["v2.1.7-beta", "2.1.7"],
+    ["7.86.0_f6d0464u", "7.86.0"],
+    ["7.86.0_6d0464u", "7.86.0"], // a hash that starts with a digit is not part of the number
+    ["0.1.939-beta", "0.1.939"],
+    ["2026.12.180832-latest", "2026.12.180832"],
+    ["6.6.3-20260603142618+f60f2ff97e", "6.6.3"],
+    ["6.7.0-demo", "6.7.0"],
+    ["1.2.3.4b", "1.2.3.4"],
+    ["1.2.3", "1.2.3"],
+    ["1.2.3-4", "1.2.3"],
+    ["126.12.19", "126.12.19"],
+    ["1.2.3.4.5.6.7.8.9.10.11.12", "1.2.3.4.5.6.7.8.9.10.11.12"],
+    ["", null],
+    ["beta", null],
+    ["vv1.2", null],
+    ["Build 2136", null],
+    ["AI-262.10968.63", null],
+    ["1.2.", null], // a dot after the number: not a number, not a tag
+    ["1..2", null],
+    ["1.2 beta", null], // a space is not allowed
+    ["1.2/3", null],
+    ["1.2b\n", null],
+    ["1.2.3.4.5.6.7.8.9.10.11.12.13", null],
+    ["1234567890123", null],
+    [`1.2-${"x".repeat(60)}`, null],
+    ["\u0661.2", null], // digits are ASCII digits only
+  ];
+  for (const [v, want] of cases) {
+    assert.equal(leadingNumber(v), want, JSON.stringify(v));
+    if (want !== null) {
+      assert.ok(comparableVersion(want), want);
+      assert.equal(leadingNumber(want), want, `applied twice: ${want}`);
+    }
+  }
+  assert.equal(readerVersion({}, "1.27.1b"), "1.27.1b");
+  assert.equal(readerVersion({ version_number: "leading" }, "1.27.1b"), "1.27.1");
+  assert.equal(readerVersion({ version_number: "leading" }, "Build 2136"), "Build 2136"); // left for the check to refuse
+  const r = { ...structuredClone(good()), version_number: "leading" };
+  assert.equal(checkRecipe("x-app.yaml", r).version_number, "leading");
+  for (const v of ["trailing", "", true, "Leading"]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_number: v }), /version_number/);
+});
+
 test("the format refuses what does not fit", () => {
   const refuse = (change: (r: Record<string, any>) => void, field: RegExp) => {
     const r = structuredClone(good()) as Record<string, any>;
@@ -167,14 +214,14 @@ test("the format refuses what does not fit", () => {
   {
     const cc = structuredClone(good()) as Record<string, any>;
     delete cc.install.app;
-    cc.install.installer = { app: "Creative Cloud/Install.app", kind: "adobe-creative-cloud" };
+    cc.install.installer = { app: "Install.app", kind: "adobe-creative-cloud" };
     cc.uninstall.remove = ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"];
     assert.equal(checkRecipe("x-app.yaml", cc).install.installer?.kind, "adobe-creative-cloud");
   }
   // A kind with a fixed place: the recipe names exactly that place, and nothing deeper is open to other kinds.
   refuse((r) => {
     delete r.install.app;
-    r.install.installer = { app: "Creative Cloud/Install.app", kind: "adobe-creative-cloud" };
+    r.install.installer = { app: "Install.app", kind: "adobe-creative-cloud" };
     r.uninstall.remove = ["/Applications/Creative Cloud.app"];
   }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);

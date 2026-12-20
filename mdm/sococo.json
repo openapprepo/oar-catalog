@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.12.2",
-    "at": "2026-12-09T11:05:39Z",
+    "at": "2026-12-18T11:10:30Z",
     "source_sha256": "5f98f143fbbde959f35cb6d5fb3bab7caa5ec1659452fa5e82e5b306355f033a",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.sococo",
@@ -19,9 +20,23 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/include.js: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.sococo",
+    "nl.superalloy.oss.terminal-notifier"
+  ],
+  "app_extensions": [],
   "advice": []
 }

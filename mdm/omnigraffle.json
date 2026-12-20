@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "7.26.1",
-    "at": "2026-12-17T06:33:12Z",
+    "at": "2026-12-19T01:50:35Z",
     "source_sha256": "4ec5b75abfc7102ffe10df09ce479a95a2d3ee60a1fd828e996dc291b2c0d898",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.omnigroup.OmniGraffle7",
@@ -17,9 +18,37 @@
   "declared_privacy": [
     "AppleEvents"
   ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.omnigroup.OmniGraffle7"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.omnigroup.OmniGraffle7.quicklook",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/OmniGraffleQuickLook.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniGraffle7.quicklook\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    },
+    {
+      "bundle_id": "com.omnigroup.OmniGraffle7.thumbnail",
+      "team_id": "34YW5XSRB7",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/OmniGraffleThumbnail.appex",
+      "designated_requirement": "identifier \"com.omnigroup.OmniGraffle7.thumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34YW5XSRB7\""
+    }
+  ],
   "advice": []
 }
