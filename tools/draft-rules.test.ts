@@ -255,6 +255,10 @@ test("rule F: install.app with one folder installs into that folder; everything 
   assert.equal(installTarget(r("X.app", ["/Applications/.hidden/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Outer.app/X.app"])), "/Applications/X.app");
   assert.equal(installTarget(r(undefined, ["/Applications/Utilities/XQuartz.app"])), "/Applications/Utilities/XQuartz.app");
+  // An installer kind with a fixed place puts the app there, three folders down; other recipes stay at one folder.
+  const cc = { name: "Adobe Creative Cloud", install: { format: "dmg", installer: { app: "Install.app", kind: "adobe-creative-cloud" } }, uninstall: { remove: ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"] } } as unknown as Recipe;
+  assert.equal(installTarget(cc), "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app");
+  assert.equal(installTarget(r(undefined, ["/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"])), "/Applications/X.app");
 });
 
 test("a draft takes the receipts, launchd jobs and app place the install test saw into its uninstall data", () => {

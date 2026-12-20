@@ -2,10 +2,11 @@
   "id": "clop",
   "status": "analysed",
   "analysed": {
-    "version": "3.8.5",
-    "at": "2026-12-09T07:48:46Z",
-    "source_sha256": "c46d476b59db6ba1bdf5c2db36464974fcd50b9a89877bab0b16732c1cde60a2",
-    "method": "install"
+    "version": "3.8.9",
+    "at": "2026-12-18T18:37:20Z",
+    "source_sha256": "0b349171533da891bad8ad98cecfbae200aa2cb1e1425e1ba0304da71b3e9bf3",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.lowtechguys.Clop",
@@ -18,9 +19,47 @@
     "LocalNetwork",
     "Photos"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: AXIsProcessTrusted",
+        "Contents/MacOS/Clop: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Clop: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Clop: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Clop: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_AppBundles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.lowtechguys.Clop"
+  ],
+  "app_extensions": [],
   "advice": []
 }

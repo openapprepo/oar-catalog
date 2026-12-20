@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.11.0",
-    "at": "2026-12-09T13:06:14Z",
+    "at": "2026-12-18T13:02:36Z",
     "source_sha256": "b67b0f4f71fb0eb1b3274313b48bd2e1161093c0601b73628153976f5532d621",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "stackfield.app",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "stackfield.app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

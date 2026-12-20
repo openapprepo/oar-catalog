@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.0.4",
-    "at": "2026-12-17T05:44:42Z",
-    "source_sha256": "7f92a2eb91e5824d6a5cd3eee8619cab2edb4fdce0da5a2bed7cf85a0a4846c9",
-    "method": "install"
+    "at": "2026-12-19T01:00:35Z",
+    "source_sha256": "844834e65c843c9962eee04f0eadf1f1927583f75da48087fd558f5b4e468aef",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "co.mural.macOS",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "co.mural.macOS"
+  ],
+  "app_extensions": [],
   "advice": []
 }

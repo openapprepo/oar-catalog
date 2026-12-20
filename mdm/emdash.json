@@ -2,10 +2,11 @@
   "id": "emdash",
   "status": "analysed",
   "analysed": {
-    "version": "1.2.17",
-    "at": "2026-12-09T09:32:52Z",
-    "source_sha256": "d177e5ce520dcad4e80a20b3962311621be5ec3dc8a251842c8160afb1a74833",
-    "method": "install"
+    "version": "1.2.19",
+    "at": "2026-12-18T16:49:17Z",
+    "source_sha256": "a6f5828383a135fd5198937ba4f8f7d802369efde9ad21d0d99dd37815680af7",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.emdash.stable",
@@ -20,9 +21,22 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.emdash.stable"
+  ],
+  "app_extensions": [],
   "advice": []
 }

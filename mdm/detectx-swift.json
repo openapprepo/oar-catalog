@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "1.0983",
-    "at": "2026-12-09T11:19:27Z",
+    "at": "2026-12-18T11:32:52Z",
     "source_sha256": "21e83fc95cabbbeceb6398eb4bde0aaae2b2853ce682ac8038a2cd1a563ad03c",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.sqwarq.DetectX-Swift",
@@ -17,11 +18,25 @@
   "declared_privacy": [
     "AddressBook",
     "AppleEvents",
-    "Bluetooth"
+    "Bluetooth",
+    "MediaLibrary"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DetectX Swift: Privacy_AllFiles"
+      ]
+    }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.sqwarq.DetectX-Swift"
+  ],
+  "app_extensions": [],
   "advice": []
 }

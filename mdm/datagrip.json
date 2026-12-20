@@ -2,10 +2,11 @@
   "id": "datagrip",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.1",
-    "at": "2026-12-09T08:44:13Z",
-    "source_sha256": "7daf495068c745d423df5f55da69ed8b19734d7ea9b6b32e4b4b51b8e785fc53",
-    "method": "install"
+    "version": "2026.3.2",
+    "at": "2026-12-19T03:25:54Z",
+    "source_sha256": "9bda617e1162f734b9f5ecc5c60ea89014dcf9d261844f8c3a76ee6678320d02",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.datagrip",
@@ -27,9 +28,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
   "advice": []
 }

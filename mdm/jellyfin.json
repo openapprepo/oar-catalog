@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "12.4",
-    "at": "2026-12-17T04:27:46Z",
+    "at": "2026-12-18T23:26:24Z",
     "source_sha256": "504c0e201e4d9374403300622317b9a6b8b86f860a2a52eea5734f9abf70769d",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "Jellyfin.Server",
@@ -15,9 +16,21 @@
   },
   "helpers": [],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureScreenInput",
+        "Contents/MacOS/ffprobe: AVCaptureScreenInput"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

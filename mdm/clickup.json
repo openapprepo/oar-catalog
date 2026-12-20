@@ -2,10 +2,11 @@
   "id": "clickup",
   "status": "analysed",
   "analysed": {
-    "version": "3.5.452",
-    "at": "2026-12-09T09:34:02Z",
-    "source_sha256": "2cbb8856c963052b6cb71104edf6382bb6f1dfa20a45fe06c67f4e40e259c783",
-    "method": "install"
+    "version": "3.5.484",
+    "at": "2026-12-18T21:17:10Z",
+    "source_sha256": "1f894119e742d05a4a715a8c12cf9523319be19ffff52703dc5bfe53cad70115",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.clickup.desktop-app",
@@ -19,9 +20,46 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/bin/darwin-x64-150/notetaker-meeting-detection.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/bin/darwin-x64-150/notetaker-meeting-detection.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/robotjs/bin/darwin-x64-150/robotjs.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/robotjs/build/Release/robotjs.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/robotjs/prebuilds/darwin-x64+arm64/@jitsi+robotjs.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/bin/darwin-x64-150/notetaker-meeting-detection.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/bin/darwin-x64-150/notetaker-meeting-detection.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.clickup.desktop-app"
+  ],
+  "app_extensions": [],
   "advice": []
 }

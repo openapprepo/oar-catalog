@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.3.0",
-    "at": "2026-12-09T10:58:42Z",
+    "at": "2026-12-18T11:02:20Z",
     "source_sha256": "9a7ee684d40a0a3ecd3be364590fd0b46fc2fd2a071210e40504fcbc1255a34e",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.mobirise.Mobirise",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.mobirise.Mobirise"
+  ],
+  "app_extensions": [],
   "advice": []
 }

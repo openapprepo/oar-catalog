@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.1",
-    "at": "2026-12-09T12:46:44Z",
+    "at": "2026-12-18T12:38:39Z",
     "source_sha256": "086c45aea44b276c21d66286fc88b33316a795a633d79c145d2fd3458ce22db5",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.grasshopper.ghclient",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.grasshopper.ghclient"
+  ],
+  "app_extensions": [],
   "advice": []
 }

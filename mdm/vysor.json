@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "6.0.23",
-    "at": "2026-12-09T09:06:45Z",
+    "at": "2026-12-18T09:03:24Z",
     "source_sha256": "7c67d94b9f2b22886a733d6763e12e730106f409062161e05455caead9898746",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.electron.vysor",
@@ -20,9 +21,22 @@
     "LocalNetwork",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.vysor"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2026.2.0.72029",
-    "at": "2026-12-09T09:10:35Z",
+    "at": "2026-12-18T09:05:29Z",
     "source_sha256": "9f90e263bc45255dbe7fdfa4fdbbf92d692e95a5a263bbd9c16c0f6e212e08ef",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.foxit-software.Foxit.PDF.Reader",
@@ -25,6 +26,43 @@
   "declared_privacy": [
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Foxit PDF Reader: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
@@ -36,6 +74,10 @@
       "team_id": "8GN47HTP75"
     }
   ],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.foxit-software.Foxit.PDF.Reader"
+  ],
+  "app_extensions": [],
   "advice": []
 }

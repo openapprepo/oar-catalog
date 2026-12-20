@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { brotliDecompressSync, deflateRawSync, deflateSync } from "node:zlib";
+import { randomBytes } from "node:crypto";
+import { brotliDecompressSync, deflateRawSync, deflateSync, gzipSync } from "node:zlib";
 import type { Recipe } from "./recipe.ts";
-import { pkgVersion, plistString, zipVersion } from "./measure.ts";
+import { pkgInImage, pkgVersion, plistString, zipVersion } from "./measure.ts";
 
 const recipe = (install: Partial<Recipe["install"]>): Recipe => ({ id: "x", bundle_id: "com.x.app", install: { format: "zip", version_from: { type: "extract" }, ...install } }) as Recipe;
 const reader = (b: Buffer) => async (s: number, e: number) => b.subarray(s, e + 1);
@@ -109,6 +110,69 @@ test("pkgVersion reads a bzip2 PackageInfo, as pkgbuild writes it, and picks the
   assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(p)), "3.4.5");
   const stored = xar([{ path: ["App.pkg", "PackageInfo"], data: info, encoding: "none" }]);
   assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(stored)), "3.4.5");
+});
+
+/** A gzip'd cpio archive in the odc format, as pkgbuild writes a component's Payload. */
+function payload(files: Record<string, Buffer>): Buffer {
+  const oct = (n: number, w: number) => n.toString(8).padStart(w, "0");
+  const entry = (name: string, data: Buffer) => {
+    const n = Buffer.from(`${name}\0`);
+    const h = `070707${oct(0, 6)}${oct(0, 6)}${oct(0o100644, 6)}${oct(0, 6)}${oct(0, 6)}${oct(1, 6)}${oct(0, 6)}${oct(0, 11)}${oct(n.length, 6)}${oct(data.length, 11)}`;
+    return Buffer.concat([Buffer.from(h, "latin1"), n, data]);
+  };
+  return gzipSync(Buffer.concat([...Object.entries(files).map(([k, v]) => entry(k, v)), entry("TRAILER!!!", Buffer.alloc(0))]));
+}
+const appPlist = (id: string, v: string) => Buffer.from(`<?xml version="1.0"?><plist><dict><key>CFBundleIdentifier</key><string>${id}</string><key>CFBundleShortVersionString</key><string>${v}</string></dict></plist>`);
+
+test("pkgVersion reads the app's Info.plist from the Payload when PackageInfo does not list the app", async () => {
+  // Garmin Express: the component is installed at the app's own path, so PackageInfo lists only bundles inside it.
+  const garmin = xar([
+    { path: ["temp.pkg", "Payload"], data: payload({ "./Contents/Frameworks/Y.framework/Resources/Info.plist": appPlist("com.y", "0.1"), "./Contents/Library/LoginItems/S.app/Contents/Info.plist": appPlist("com.x.app", "7.7"), "./Contents/Info.plist": appPlist("com.x.app", "8.0.1.0") }), encoding: "none" },
+    { path: ["temp.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="com.x.app" version="0" install-location="/Applications/X.app"><bundle path="./Contents/Library/LoginItems/S.app" id="com.x.service" CFBundleShortVersionString="8.0.1.0"/></pkg-info>`) },
+  ]);
+  assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(garmin)), "8.0.1.0");
+  // RealVNC: no bundles in PackageInfo at all, installed at "/", and another component whose app is someone else's.
+  const realvnc = xar([
+    { path: ["other.pkg", "Payload"], data: payload({ "./Other.app/Contents/Info.plist": appPlist("com.other", "1.0") }), encoding: "none" },
+    { path: ["other.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="com.other" install-location="/Applications"></pkg-info>`) },
+    { path: ["viewer.pkg", "Payload"], data: payload({ "Applications/X.app/Contents/Info.plist": appPlist("com.x.app", "8.7.0") }), encoding: "none" },
+    { path: ["viewer.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="com.x.viewer" version="8.7.0.16"></pkg-info>`) },
+  ]);
+  assert.equal(await pkgVersion(recipe({ format: "pkg" }), reader(realvnc)), "8.7.0");
+  await assert.rejects(pkgVersion({ ...recipe({ format: "pkg" }), bundle_id: "com.none" } as Recipe, reader(realvnc)), /no bundle com.none with CFBundleShortVersionString in PackageInfo or the app's Info.plist in its Payload/);
+});
+
+test("payloadVersion reads past large files in pieces and refuses what it cannot read", async () => {
+  const { payloadVersion } = await import("./measure.ts");
+  const big = randomBytes(20 * 1024 * 1024); // more than one piece of 8 MB, and not compressible
+  const p = payload({ "./X.app/Contents/Frameworks/big.bin": big, "./X.app/Contents/Info.plist": appPlist("com.x.app", "2.0") });
+  assert.equal(await payloadVersion(recipe({ format: "pkg" }), "/Applications", reader(p), p.length, "application/octet-stream"), "2.0");
+  // A nested app with the recipe's bundle ID does not count.
+  const nested = payload({ "./X.app/Contents/Helpers/H.app/Contents/Info.plist": appPlist("com.x.app", "1.0") });
+  assert.equal(await payloadVersion(recipe({ format: "pkg" }), "/Applications", reader(nested), nested.length, "application/octet-stream"), undefined);
+  const pbzx = Buffer.from("pbzx0000");
+  await assert.rejects(payloadVersion(recipe({ format: "pkg" }), "/", reader(pbzx), pbzx.length, "application/octet-stream"), /pbzx/);
+});
+
+test("listEntries gives the size 7-Zip lists, and extractFile cuts a file to it", async (t) => {
+  const { listEntries, extractFile } = await import("./measure.ts");
+  try {
+    execFileSync("7z", ["i"], { stdio: "ignore" });
+  } catch {
+    t.skip("7-Zip is not installed");
+    return;
+  }
+  const { mkdirSync, mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "entries-"));
+  mkdirSync(join(dir, "X.app", "Contents"), { recursive: true });
+  writeFileSync(join(dir, "X.app", "Contents", "Info.plist"), plist("1.0"));
+  const file = join(dir, "a.7z");
+  execFileSync("7z", ["a", "-bd", file, "X.app/Contents/Info.plist"], { cwd: dir, stdio: "ignore" });
+  assert.deepEqual(listEntries(file), [{ path: "X.app/Contents/Info.plist", size: plist("1.0").length }]);
+  assert.equal(extractFile(file, "X.app/Contents/Info.plist", 10, 1024 * 1024).length, 10);
+  assert.deepEqual(extractFile(file, "X.app/Contents/Info.plist", undefined, 1024 * 1024), plist("1.0"));
 });
 
 test("pickInfoPlist takes the recipe's app on the image, not a nested one", async () => {
@@ -221,4 +285,63 @@ test("run7z extracts from a dmg whose HFS+ partition is shorter than its volume,
   assert.deepEqual(listPaths(file), ["WhatsApp Installer"]);
   run7z(["x", "-y", `-o${join(dir, "out")}`, file], 64 * 1024 * 1024);
   assert.ok(existsSync(join(dir, "out", "WhatsApp Installer")));
+});
+
+test("pkgInImage finds install.pkg in a disk image's listing, also with a * where the version is", () => {
+  // As 7-Zip lists Adobe Acrobat Reader's dmg: the volume's own folder first.
+  const reader = ["AcroRdrDC_2600322210_MUI", "AcroRdrDC_2600322210_MUI/.HFS+ Private Directory Data\r", "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg"];
+  assert.equal(pkgInImage(reader, "AcroRdrDC_*_MUI.pkg"), "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg");
+  assert.equal(pkgInImage(reader, "AcroRdrDC_2600322210_MUI.pkg"), "AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg");
+  assert.equal(pkgInImage(reader, "Other_*_MUI.pkg"), undefined);
+  // The * stays inside one segment.
+  assert.equal(pkgInImage(["Vol/AcroRdrDC_26/x_MUI.pkg"], "AcroRdrDC_*_MUI.pkg"), undefined);
+  // A literal name takes the one nearest the top; a pattern that fits two packages is an error, as on a Mac.
+  assert.equal(pkgInImage(["Vol/Extras/Install.pkg", "Vol/Install.pkg"], "Install.pkg"), "Vol/Install.pkg");
+  assert.throws(() => pkgInImage(["Vol/App_1.0_x.pkg", "Vol/App_2.0_x.pkg"], "App_*_x.pkg"), /2 packages fit/);
+});
+
+test("an installer's own version is never published as the app's: the app is found by its bundle ID", async (t) => {
+  const { appInZips, listEntries } = await import("./measure.ts");
+  // A zip download whose installer is another bundle gives no version.
+  const installer = recipe({ format: "zip", installer: { app: "Install.app", kind: "expressvpn" } } as Partial<Recipe["install"]>);
+  const z = zip({ "Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82") });
+  await assert.rejects(zipVersion(installer, z.length, reader(z)), /is the installer, not com\.x\.app/);
+  // An installer that is the app itself still says the version.
+  const own = zip({ "Install.app/Contents/Info.plist": appPlist("com.x.app", "3.0") });
+  assert.equal(await zipVersion(installer, own.length, reader(own)), "3.0");
+  try {
+    execFileSync("7z", ["i"], { stdio: "ignore" });
+  } catch {
+    t.skip("7-Zip is not installed");
+    return;
+  }
+  const { mkdirSync, mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { dirname, join } = await import("node:path");
+  /** A real zip (with CRCs, as 7-Zip checks them) of the given files, written by 7-Zip. */
+  const zip7 = (out: string, files: Record<string, Buffer>) => {
+    const src = mkdtempSync(join(tmpdir(), "inzip-src-"));
+    for (const [name, data] of Object.entries(files)) {
+      mkdirSync(dirname(join(src, name)), { recursive: true });
+      writeFileSync(join(src, name), data);
+    }
+    execFileSync("7z", ["a", "-tzip", "-bd", out, ...Object.keys(files)], { cwd: src, stdio: "ignore" });
+    return out;
+  };
+  const read = async (f: string) => (await import("node:fs")).readFileSync(f);
+  const dir = mkdtempSync(join(tmpdir(), "inzip-"));
+  const work = () => mkdtempSync(join(tmpdir(), "inzip-work-"));
+  // As Adobe Creative Cloud's disk image: Install.app (2.14) and the app itself in a zip with another name (ACCC.pima).
+  const packed = await read(zip7(join(dir, "packed.zip"), { "X.app/Contents/Info.plist": appPlist("com.x.app", "6.11.0.479"), "X.app/Contents/Frameworks/H.app/Contents/Info.plist": appPlist("com.x.app", "1.0") }));
+  const other = await read(zip7(join(dir, "other.zip"), { "Y.app/Contents/Info.plist": appPlist("com.y", "9.9") }));
+  const image = zip7(join(dir, "image.zip"), { "Vol/Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82"), "Vol/packages/ACC/ACCC/ACCC.pima": packed, "Vol/packages/other.pima": other });
+  const cc = recipe({ format: "dmg", installer: { app: "Install.app", kind: "adobe-creative-cloud" } } as Partial<Recipe["install"]>);
+  assert.match(appInZips(cc, image, listEntries(image), work())!.toString("utf8"), /6\.11\.0\.479/);
+  // Two different apps with the bundle ID give no guess.
+  const seven = await read(zip7(join(dir, "seven.zip"), { "X.app/Contents/Info.plist": appPlist("com.x.app", "7.0") }));
+  const two = zip7(join(dir, "two.zip"), { "a.pima": packed, "b.zip": seven });
+  assert.throws(() => appInZips(cc, two, listEntries(two), work()), /2 apps with bundle ID com\.x\.app/);
+  // None at all: undefined.
+  const none = zip7(join(dir, "none.zip"), { "Vol/Install.app/Contents/Info.plist": appPlist("com.x.installer", "2.14.0.82") });
+  assert.equal(appInZips(cc, none, listEntries(none), work()), undefined);
 });

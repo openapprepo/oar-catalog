@@ -2,10 +2,11 @@
   "id": "iterm",
   "status": "analysed",
   "analysed": {
-    "version": "3.7.9",
-    "at": "2026-12-08T03:25:02Z",
-    "source_sha256": "beb96a1089b061c80e030101947aee13d54ba5e4058ad00b82e79633be29d3d2",
-    "method": "install"
+    "version": "3.7.10",
+    "at": "2026-12-18T20:39:01Z",
+    "source_sha256": "c8ae3e6712316bc23f94504bcbef99ee05c77b67badc695a4a5870d9539bbe08",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.googlecode.iterm2",
@@ -27,9 +28,45 @@
     "Reminders",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iTerm2: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iTerm2: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/iTerm2: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ColorPicker.framework/Versions/A/ColorPicker: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/ColorPicker.framework/Versions/A/ColorPicker: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/ColorPicker.framework/Versions/A/ColorPicker: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.googlecode.iterm2"
+  ],
+  "app_extensions": [],
   "advice": []
 }

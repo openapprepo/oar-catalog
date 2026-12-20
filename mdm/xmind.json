@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "27.01.05089",
-    "at": "2026-12-09T09:20:51Z",
+    "at": "2026-12-18T09:22:28Z",
     "source_sha256": "c0e0b60650659ef5ebee67b9c76e8c7c94a822d730cb69d075f3af40a32a9382",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "net.xmind.vana.app",
@@ -13,15 +14,67 @@
     "designated_requirement": "identifier \"net.xmind.vana.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4WV38P2X5K\"",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/PlugIns/Xmind QuickEntry.app/Contents/Library/LoginItems/QuickEntryHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "net.xmind.vana.app.QuickEntryHelper",
+      "team_id": "4WV38P2X5K",
+      "designated_requirement": "anchor apple generic and identifier \"net.xmind.vana.app.QuickEntryHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4WV38P2X5K\")"
+    }
+  ],
   "declared_privacy": [
     "Bluetooth",
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/Xmind QuickEntry.app/Contents/MacOS/Xmind QuickEntry: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "net.xmind.vana.app.QuickEntryHelper",
+      "bundle_id": "net.xmind.vana.app.QuickEntryHelper",
+      "program": "Contents/PlugIns/Xmind QuickEntry.app/Contents/Library/LoginItems/QuickEntryHelper.app",
+      "team_id": "4WV38P2X5K"
+    }
+  ],
   "notifications": true,
+  "notification_senders": [
+    "net.xmind.vana.app"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "net.xmind.vana.app.preview",
+      "team_id": "4WV38P2X5K",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/XMindPreview.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.xmind.vana.app.preview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4WV38P2X5K\")"
+    },
+    {
+      "bundle_id": "net.xmind.vana.app.thumbnail",
+      "team_id": "4WV38P2X5K",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/XMindThumbnail.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.xmind.vana.app.thumbnail\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4WV38P2X5K\")"
+    }
+  ],
   "advice": []
 }

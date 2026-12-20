@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.1.0",
-    "at": "2026-12-17T04:18:54Z",
+    "at": "2026-12-18T23:10:54Z",
     "source_sha256": "d4e0155c429e828edd5c0fdd111e0dfd21810e638d2baac951a677f7d89e6300",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "app.freelens.Freelens",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "app.freelens.Freelens"
+  ],
+  "app_extensions": [],
   "advice": []
 }

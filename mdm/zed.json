@@ -2,10 +2,11 @@
   "id": "zed",
   "status": "analysed",
   "analysed": {
-    "version": "1.31.0",
-    "at": "2026-12-08T03:50:40Z",
-    "source_sha256": "bc101faab896a34f4f10f09ccb39edbbccc06aa4ba8b220703b6173d7284abf0",
-    "method": "install"
+    "version": "1.33.0",
+    "at": "2026-12-18T22:27:41Z",
+    "source_sha256": "5d80497d046a802b9b9f418a35a3ff6ff31ccb691bcbba4328a8f0168e626938",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "dev.zed.Zed",
@@ -25,9 +26,26 @@
     "Reminders",
     "SpeechRecognition"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/zed: CGDisplayCreateImage",
+        "Contents/MacOS/zed: CGDisplayStreamCreate",
+        "Contents/MacOS/zed: CGWindowListCreateImage",
+        "Contents/MacOS/zed: CGWindowListCreateImageFromArray",
+        "Contents/MacOS/zed: SCShareableContent"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "dev.zed.Zed"
+  ],
+  "app_extensions": [],
   "advice": []
 }

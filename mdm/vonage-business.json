@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "2.32.0",
-    "at": "2026-12-09T13:07:59Z",
+    "at": "2026-12-18T13:08:11Z",
     "source_sha256": "5f255a7f3c7f983bc418eff75c1ea6695bb8ba18b5c5a64d03425cf440eb0658",
-    "method": "install"
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.vonage.vbc",
@@ -19,9 +20,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.vonage.vbc"
+  ],
+  "app_extensions": [],
   "advice": []
 }

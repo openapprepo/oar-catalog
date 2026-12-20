@@ -2,10 +2,11 @@
   "id": "godot",
   "status": "analysed",
   "analysed": {
-    "version": "4.7.2",
-    "at": "2026-12-08T03:43:57Z",
-    "source_sha256": "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e",
-    "method": "install"
+    "version": "4.8",
+    "at": "2026-12-18T19:38:57Z",
+    "source_sha256": "dfeed8673bc0795672fd895cec7ec0b0a7fe11185b1bff75cfe9883af6f1868a",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "org.godotengine.godot",
@@ -18,9 +19,21 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Godot: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Godot: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

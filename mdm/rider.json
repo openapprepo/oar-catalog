@@ -2,10 +2,11 @@
   "id": "rider",
   "status": "analysed",
   "analysed": {
-    "version": "2026.3.1",
-    "at": "2026-12-17T15:12:30Z",
-    "source_sha256": "47a55d620ed21e92b98a9cabec6c1112e5b7d503a053809a58f189dd759283f3",
-    "method": "install"
+    "version": "2026.3.2",
+    "at": "2026-12-19T02:26:31Z",
+    "source_sha256": "a81343a8ea95f2733638ce467e794b7add667f1c8ae33886a43b718a85b496f6",
+    "method": "install",
+    "detector": 4
   },
   "code": {
     "identifier": "com.jetbrains.rider",
@@ -27,9 +28,30 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/plugins/jcef-plugin/jcef/Frameworks/cef_server.app/Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
+  "notifications": true,
+  "notification_senders": [
+    "com.jetbrains.cefserver"
+  ],
+  "app_extensions": [],
   "advice": []
 }

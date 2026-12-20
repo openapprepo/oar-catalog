@@ -3,9 +3,10 @@
   "status": "analysed",
   "analysed": {
     "version": "3.7.0",
-    "at": "2026-12-08T03:43:03Z",
+    "at": "2026-12-18T07:59:34Z",
     "source_sha256": "3d7fa6146fb57da955dca408587fc658ac14aeb86eda7907763ae66397c9e65e",
-    "method": "install"
+    "method": "install",
+    "detector": 3
   },
   "code": {
     "identifier": "net.freemacsoft.AppCleaner",
@@ -23,16 +24,26 @@
     }
   ],
   "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/AppCleaner SmartDelete.app/Contents/MacOS/AppCleaner SmartDelete: Privacy_AllFiles",
+        "Contents/MacOS/AppCleaner: Privacy_AllFiles"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
     {
       "kind": "login_item",
+      "found_in": "app",
       "label": "net.freemacsoft.AppCleaner-SmartDelete",
       "bundle_id": "net.freemacsoft.AppCleaner-SmartDelete",
       "program": "Contents/Library/LoginItems/AppCleaner SmartDelete.app",
-      "team_id": "X85ZX835W9",
-      "found_in": "app"
+      "team_id": "X85ZX835W9"
     }
   ],
   "notifications": false,
