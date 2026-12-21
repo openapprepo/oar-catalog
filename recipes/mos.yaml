@@ -1,22 +1,16 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask mos. Check before merging:
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the app also names a Sparkle feed (https://mos.caldis.me/appcast.xml); consider it if the current source is unreliable
 id: mos
 name: Mos
 vendor: BIAO CHEN
 bundle_id: com.caldis.Mos
 team_id: N7Z52F27XK
 homepage: https://mos.caldis.me/
-description: REVIEW
-category: REVIEW
+description: Smooths mouse-wheel scrolling and lets you set the scroll direction for a mouse separately from the trackpad.
+category: utilities
 install:
   format: zip
   version_from:
-    type: github
-    repo: Caldis/Mos
-    asset: Mos.Versions.*-20261204.4.zip
+    type: sparkle
+    feed: https://mos.caldis.me/appcast.xml
   blocking:
     - com.caldis.Mos
   self_updates: true
