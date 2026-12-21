@@ -1,0 +1,33 @@
+id: companion
+name: Companion
+vendor: Bitfocus AS
+bundle_id: test-companion.bitfocus.no
+team_id: FGQ2G3HYBT
+homepage: https://bitfocus.io/companion
+description: Software that turns Stream Deck and other button panels into controllers for broadcast and AV equipment.
+category: utilities
+install:
+  format: dmg
+  download: https://cf-pub.bitfocus.io/companion/companion/companion-mac-arm64-*-*-stable-*.dmg
+  version_from:
+    type: page
+    url: https://api.bitfocus.io/v1/product/companion/packages?branch=stable&limit=5
+  blocking:
+    - test-companion.bitfocus.no
+  app: Companion.app
+uninstall:
+  quit:
+    - test-companion.bitfocus.no
+  remove:
+    - /Applications/Companion.app
+  remove_user_data:
+    - ~/Library/Application Support/@companion-app
+    - ~/Library/Application Support/companion
+    - ~/Library/Application Support/companion-launcher
+    - ~/Library/Preferences/companion-nodejs
+    - ~/Library/Preferences/companion.bitfocus.no.plist
+    - ~/Library/Preferences/test-companion.bitfocus.no.plist
+aliases: []
+sources:
+  installomator: bitfocuscompanion
+  homebrew: companion

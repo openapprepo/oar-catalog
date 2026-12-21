@@ -1,0 +1,44 @@
+{
+  "id": "companion",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.1.5",
+    "at": "2026-12-21T15:58:08Z",
+    "source_sha256": "fc8b908a7add4fbfa8a8b1a594f0becb3187c191311df42799de63926e9871cd",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "test-companion.bitfocus.no",
+    "team_id": "FGQ2G3HYBT",
+    "designated_requirement": "identifier \"test-companion.bitfocus.no\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FGQ2G3HYBT",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "test-companion.bitfocus.no"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
