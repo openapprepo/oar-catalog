@@ -246,7 +246,16 @@ function profileLinks(id: string, v: ProfileVersion): string {
     a(v.privacy_file, "Privacy (review)", "Turns on privacy services without asking: review before deploying", " review"),
     a(v.notifications_file, "Notifications", "Turns on notifications; the user cannot change them"),
     a(v.declaration, split ? "Privacy (review) .app-settings.json" : ".app-settings.json", "Declaration for supervised Macs on macOS 27 or later", split ? " review" : ""),
+    split ? missingParts(v) : "",
   ].filter(Boolean).join(" ");
+}
+
+/** The parts a split version does not have, and why: a part is only made when the facts give it something to grant. */
+export function missingParts(v: ProfileVersion): string {
+  const none = [!v.file && "Permissions", !v.privacy_file && "Privacy", !v.notifications_file && "Notifications"].filter((x): x is string => !!x);
+  if (!none.length) return "";
+  const list = none.length === 1 ? none[0]! : `${none.slice(0, -1).join(", ")} or ${none.at(-1)}`;
+  return `<span class="note pnone">No ${list} profile: the analysis found nothing for ${none.length === 1 ? "it" : "them"} to grant.</span>`;
 }
 
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
@@ -298,7 +307,7 @@ ${PROFILE_WARNING}
 <dl class="facts pbase"><dt>App version</dt><dd>${code(cur.app_version ?? "unknown")} <span class="note">the MDM facts it was made from</span></dd><dt>macOS</dt><dd>${esc(cur.schema)} <span class="note">Apple's device management schemas it was made for</span></dd>${profileCheck(cur, m, c, latest)}</dl>
 ${changeOf(cur, cur.version === 1)}
 ${olderList}
-<p class="note">Deploy the parts separately. <strong>Permissions</strong> lets the app run its extensions and background items and lets a standard user turn on Screen Recording or Input Monitoring; it grants no access to data. <strong>Privacy (review)</strong> turns on what the app's code asks for without asking the user; a usage description in the Info.plist alone never puts a service in, and Full Disk Access only goes in when a person confirmed it. <strong>Notifications</strong> turns them on, not on the lock screen, and locks those settings for the user. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later; deploy either it or the Privacy profile, not both. Not signed: your MDM signs a profile when it sends it. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
+<p class="note">Deploy the parts separately. <strong>Permissions</strong> lets the app run its extensions and background items and lets a standard user turn on Screen Recording or Input Monitoring, the most Apple lets a profile do for those two; it grants no access to data. <strong>Privacy (review)</strong> turns on what was found in the app's code without asking the user, also what it only may use; a usage description in the Info.plist alone never puts a service in, Camera and Microphone are never in it: Apple lets a profile only deny those, so the user always decides. <strong>Notifications</strong> turns them on, not on the lock screen, and locks those settings for the user. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later; deploy either it or the Privacy profile, not both. Not signed: your MDM signs a profile when it sends it. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
 }
 
 const PLATFORM_NAMES: Readonly<Record<string, string>> = { macos: "macOS", linux: "Linux" };
@@ -312,7 +321,7 @@ export function readWith(an: MdmInfo["analysed"]): string {
   const platform = (p: string | undefined) => esc(PLATFORM_NAMES[p ?? "macos"] ?? p ?? "macOS");
   const own = `Read on ${platform(an.platform)} with detection ${an.detector ?? 1}.`;
   const re = an.privacy_reread;
-  return re ? `${own} The privacy in its code was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
+  return re ? `${own} Its privacy was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
 }
 
 function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Checked | null, latest?: string): string {

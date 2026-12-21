@@ -1,14 +1,15 @@
-// Reads the privacy an app's code shows (detected_privacy) again, on Linux, after the detection got better (mdm.ts
-// DETECTOR) in a way that only changed the code part. That part is the names of guarded APIs in the app's files
-// (scanCode), which needs no Mac. What does need one, the signature and notarisation check and the install test, was
-// already done on macOS for the very file the facts were read from: a download is only read when its SHA-256 is
-// analysed.source_sha256 of the facts it updates. Any other file (the vendor has a newer version since), an image
-// 7-Zip cannot open, or an app whose code exists only after its package's scripts ran is left out: it keeps its facts,
-// and the macOS check reads it with the current detection, at its next version or in a backfill.
+// Reads the privacy of an app again, on Linux, after the detection got better (mdm.ts DETECTOR) in a way that only
+// changed that part: the names of guarded APIs in the app's files (scanCode, detected_privacy), and from DETECTOR 6 the
+// usage descriptions in its localized Info.plist files (declared_privacy). Neither needs a Mac. What does need one, the
+// signature and notarisation check and the install test, was already done on macOS for the very file the facts were
+// read from: a download is only read when its SHA-256 is analysed.source_sha256 of the facts it updates. Any other file
+// (the vendor has a newer version since), an image 7-Zip cannot open, or an app whose code exists only after its
+// package's scripts ran is left out: it keeps its facts, and the macOS check reads it with the current detection, at its
+// next version or in a backfill.
 //
-// What it writes per app is the facts on the default branch with detected_privacy replaced and analysed.privacy_reread
-// set to when, with which detection and on which platform; everything else stays as macOS read it. The workflow (mdm.yml,
-// input linux_privacy) hands these files to the same open-pr step as the macOS analysis, which checks each with
+// What it writes per app is the facts on the default branch with detected_privacy replaced, declared_privacy added to,
+// and analysed.privacy_reread set to when, with which detection and on which platform; everything else stays as macOS
+// read it. The workflow (mdm.yml, input linux_privacy) hands these files to the same open-pr step as the macOS analysis, which checks each with
 // checkMdmEntry and only writes an app whose facts changed.
 //
 // Vendor files are untrusted: the job that runs this has a read-only token and no secrets, and the files are only
@@ -21,7 +22,7 @@ import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, rea
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
-import { checkMdmEntry, DETECTOR, effectiveDetector, FULL_DETECTOR, foldSignals, installLocation, readEntry, rereadable, scanCode, type MdmEntry } from "./mdm.ts";
+import { checkMdmEntry, DETECTOR, effectiveDetector, FULL_DETECTOR, foldSignals, installLocation, localizedPrivacy, nestedBundles, readEntry, rereadable, scanCode, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 import { bundlesIn, download, findPkg, packageApp, resolveDownload } from "./verify.ts";
 
@@ -233,8 +234,10 @@ function expandedOf(payload: string): string {
 }
 
 /**
- * The facts with the code read again: detected_privacy from the app and every file its package installs, the same way
- * inspect() reads it, and analysed.privacy_reread set. Nothing else changes.
+ * The facts with the privacy read again: detected_privacy from the app and every file its package installs, the same
+ * way inspect() reads it; declared_privacy with what the localized Info.plist files of the app and of the login items
+ * inside it add (DETECTOR 6 only adds to what macOS read from the Info.plist); and analysed.privacy_reread set.
+ * Nothing else changes.
  */
 export function reread(entry: MdmEntry, app: string, roots: { root: string; location: string }[], now: Date): MdmEntry {
   const scanned = new Set<string>();
@@ -247,8 +250,20 @@ export function reread(entry: MdmEntry, app: string, roots: { root: string; loca
   return {
     ...entry,
     analysed: { ...entry.analysed!, privacy_reread: { at: now.toISOString().replace(/\.\d{3}Z$/, "Z"), detector: DETECTOR, platform: "linux" } },
+    declared_privacy: [...new Set([...(entry.declared_privacy ?? []), ...localizedDeclared(app)])].sort(),
     detected_privacy: foldSignals(hits),
   };
+}
+
+/** What inspect() reads from localized Info.plist files: of the app, and of the login items of it and its helper apps. */
+function localizedDeclared(app: string): string[] {
+  const out = new Set(localizedPrivacy(app));
+  for (const b of [app, ...nestedBundles(app)]) {
+    const dir = join(b, "Contents/Library/LoginItems");
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".app")).sort()) for (const p of localizedPrivacy(join(dir, f))) out.add(p);
+  }
+  return [...out];
 }
 
 /** Why an app is not read again here, or null when it is. */

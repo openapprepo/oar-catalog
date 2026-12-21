@@ -54,7 +54,7 @@ const plistOk = (xml: string) => {
   }
 };
 
-test("privacy: only what the code requests or uses, or a person confirmed; never a usage description alone", () => {
+test("privacy: whatever the code shows, or a person confirmed; never a usage description alone", () => {
   const p = buildProfile(r, facts(), caps, O);
   const granted = grantsOf(p);
   // Declared in the Info.plist only: nothing, in no part.
@@ -65,22 +65,23 @@ test("privacy: only what the code requests or uses, or a person confirmed; never
   assert.equal(granted["pppc.Accessibility Allow"]?.part, "privacy");
   assert.match(granted["pppc.Accessibility Allow"]!.because, /its code requests Accessibility \(Contents\/MacOS\/firefox: AXIsProcessTrusted\)/);
   assert.equal(granted["app-settings.privacy.Accessibility Allow"]?.part, "declaration");
-  // Input Monitoring is only possible: nothing is granted.
-  assert.ok(!Object.keys(granted).some((k) => k.includes("ListenEvent")));
+  // Input Monitoring the code only may use: in as well, for the administrator to decide, with how strong the finding is.
+  assert.equal(granted["pppc.ListenEvent AllowStandardUserToSetSystemService"]?.part, "permissions");
+  assert.match(granted["pppc.ListenEvent AllowStandardUserToSetSystemService"]!.because, /its code may use ListenEvent \(Contents\/MacOS\/XUL: CGEventTapCreate\)/);
   const d = p.declaration as any;
   assert.deepEqual(Object.keys(d.Payload.Privacy.PermissionDefaults), [`org.mozilla.firefox {${DR}}`]);
   assert.deepEqual(Object.keys(d.Payload.Privacy.PermissionDefaults[`org.mozilla.firefox {${DR}}`]), ["OrganizationJustification", "Accessibility"]);
   assert.equal(d.Identifier, "com.openapprepo.profile.privacy.firefox.app-settings");
   assert.equal(p.declaration_file, "Firefox-Co_Privacy-REVIEW_v3.app-settings.json");
 
-  // Full Disk Access found in the code still needs a person; a person can also confirm what the Info.plist declares.
+  // Full Disk Access found in the code goes in like any other service; a person can also confirm what the Info.plist declares.
   const fda = { service: "SystemPolicyAllFiles", level: "requested", evidence: ["Contents/MacOS/firefox: Privacy_AllFiles"] };
-  assert.ok(!grantsOf(buildProfile(r, facts({ detected_privacy: [fda] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]);
+  assert.match(grantsOf(buildProfile(r, facts({ detected_privacy: [fda] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]!.because, /its code requests SystemPolicyAllFiles/);
   const confirmed = grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "app", reason: "Backs up the whole disk." }, { service: "Camera", target: "app", reason: "Scans QR codes with the camera." }] }), caps, O));
   assert.equal(confirmed["pppc.SystemPolicyAllFiles Allow"]?.because, "a person confirmed it: Backs up the whole disk.");
   assert.equal(confirmed["app-settings.privacy.Camera Allow"]?.part, "declaration");
-  // A note about a helper is not about the app.
-  assert.ok(!grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "Contents/Helpers/x", reason: "The helper reads every file." }] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]);
+  // A note about a helper is not about the app: the code is the reason then.
+  assert.match(grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "Contents/Helpers/x", reason: "The helper reads every file." }] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]!.because, /its code requests/);
 });
 
 test("three profiles: Permissions grants no data, Privacy says it needs a review, Notifications stay off the lock screen", () => {
@@ -159,6 +160,16 @@ test("names, UUIDs and property lists", () => {
   assert.throws(() => plistXml({ a: 1.5 }), /whole numbers/);
 });
 
+test("a web engine's screen capture lets a standard user turn on Screen Recording, in a browser and in any other app", () => {
+  const engine = { service: "ScreenCapture", level: "possible", evidence: ["Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"] };
+  const only = { detected_privacy: [engine], system_extensions: [], background_items: [], notification_senders: undefined, notifications: false };
+  const p = buildProfile(r, facts(only), caps, O);
+  const screen = p.grants.filter((g) => g.capability === "pppc.ScreenCapture");
+  assert.deepEqual(screen.map((g) => [g.value, g.part]), [["AllowStandardUserToSetSystemService", "permissions"]]);
+  assert.match(screen[0]!.because, /its code may use ScreenCapture \(.*\(web engine\)\)/);
+  assert.ok(p.mobileconfig && /AllowStandardUserToSetSystemService/.test(p.mobileconfig));
+});
+
 test("a service with a usage description goes in only when the code uses it and the Info.plist declares it", () => {
   const camera = { service: "Camera", level: "used", evidence: ["Contents/MacOS/firefox: AVCaptureVideoDataOutput"] };
   const keys = (f: MdmEntry) => buildProfile(r, f, caps, O).grants.filter((g) => g.part === "privacy").map((g) => `${g.capability} ${g.value}`);
@@ -166,10 +177,10 @@ test("a service with a usage description goes in only when the code uses it and 
   // Code and usage description: in, with the code as evidence.
   const both = buildProfile(r, facts({ detected_privacy: [camera] }), caps, O).grants.filter((g) => /Camera/.test(g.capability));
   assert.ok(both.length > 0);
-  assert.ok(both.every((g) => /its code uses Camera .*AVCaptureVideoDataOutput.*, and its Info\.plist declares it/.test(g.because)), JSON.stringify(both));
+  assert.ok(both.every((g) => /its code uses Camera .*AVCaptureVideoDataOutput.*, and it declares a usage description for it/.test(g.because)), JSON.stringify(both));
   // Code without a usage description: macOS would end the app, so nothing.
   assert.ok(!keys(facts({ declared_privacy: [], detected_privacy: [camera] })).some((k) => /Camera/.test(k)));
-  // Only inside a bundled runtime: nothing.
-  assert.ok(!keys(facts({ detected_privacy: [{ ...camera, level: "possible" }] })).some((k) => /Camera/.test(k)));
+  // Only inside a bundled runtime: in as well, when the usage description is there too.
+  assert.equal(keys(facts({ detected_privacy: [{ ...camera, level: "possible" }] })).some((k) => /Camera/.test(k)), keys(facts({ detected_privacy: [camera] })).some((k) => /Camera/.test(k)));
   assert.ok(!without.some((k) => /Camera/.test(k)));
 });

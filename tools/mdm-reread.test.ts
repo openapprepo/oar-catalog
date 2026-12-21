@@ -19,6 +19,7 @@ function facts(analysed: Partial<NonNullable<MdmEntry["analysed"]>> = {}): MdmEn
     id: "foo",
     status: "analysed",
     analysed: { version: "1.0", at: "2026-12-01T10:00:00Z", source_sha256: SHA, method: "install", detector: FULL_DETECTOR, platform: "macos", ...analysed },
+    declared_privacy: ["Bluetooth"],
     detected_privacy: [{ service: "ScreenCapture", level: "used", evidence: ["Contents/MacOS/Foo: SCStream"] }],
     notifications: false,
     advice: [],
@@ -60,7 +61,7 @@ test("only facts whose other parts are current and whose file is known are read 
   assert.match(skipReason(null)!, /no analysed facts/);
 });
 
-test("a re-read replaces only the privacy from the code, and records when, with which detection and where", () => {
+test("a re-read replaces the privacy from the code and keeps what the Info.plist declares, and records when, with which detection and where", () => {
   const dir = mkdtempSync(join(tmpdir(), "reread-"));
   const a = app(dir, ["_OBJC_CLASS_$_CNContactStore", "_CGRequestScreenCaptureAccess"]);
   const before = facts();
@@ -70,7 +71,20 @@ test("a re-read replaces only the privacy from the code, and records when, with 
     "ScreenCapture requested Contents/MacOS/Foo: CGRequestScreenCaptureAccess",
   ]);
   assert.deepEqual(after.analysed, { ...before.analysed, privacy_reread: { at: "2026-12-21T10:00:00Z", detector: DETECTOR, platform: "linux" } });
+  assert.deepEqual(after.declared_privacy, ["Bluetooth"]);
   assert.deepEqual({ ...after, detected_privacy: undefined, analysed: undefined }, { ...before, detected_privacy: undefined, analysed: undefined });
+});
+
+test("a re-read adds the usage descriptions of localized Info.plist files, of the app and of its login items", () => {
+  const dir = mkdtempSync(join(tmpdir(), "reread-"));
+  const a = app(dir, []);
+  mkdirSync(join(a, "Contents/Resources/en.lproj"), { recursive: true });
+  writeFileSync(join(a, "Contents/Resources/en.lproj/InfoPlist.strings"), 'NSCameraUsageDescription = "c";\n"NSBluetoothAlwaysUsageDescription" = "b";\n');
+  const login = join(a, "Contents/Library/LoginItems/Foo Helper.app");
+  mkdirSync(join(login, "Contents/Resources/Base.lproj"), { recursive: true });
+  writeFileSync(join(login, "Contents/Resources/Base.lproj/InfoPlist.strings"), '"NSLocalNetworkUsageDescription" = "l";');
+  const after = reread(facts(), a, [], new Date("2026-12-21T10:00:00Z"));
+  assert.deepEqual(after.declared_privacy, ["Bluetooth", "Camera", "LocalNetwork"]);
 });
 
 test("a zip is unpacked and its app found by path and bundle ID; a link 7-Zip will not make is no failure", { skip: !SZ && "7-Zip is not installed" }, () => {
