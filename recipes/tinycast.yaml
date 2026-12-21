@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tinycast. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: tinycast
+name: Tinycast
+vendor: Md Abue Ammar
+bundle_id: com.abueammar.tinycast
+team_id: J656U8XZ93
+homepage: https://tinycast.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: abue-ammar/tinycast
+    asset: Tinycast-*.dmg
+  blocking:
+    - com.abueammar.tinycast
+  self_updates: true
+  app: Tinycast.app
+uninstall:
+  quit:
+    - com.abueammar.tinycast
+  remove:
+    - /Applications/Tinycast.app
+  remove_user_data:
+    - ~/Library/Application Support/com.abueammar.tinycast
+    - ~/Library/Application Support/com.tinycast.app
+    - ~/Library/Caches/ClipboardTextHelper
+    - ~/Library/Caches/com.abueammar.tinycast
+    - ~/Library/Caches/com.abueammar.tinycast.dictation
+    - ~/Library/Caches/com.tinycast.app
+    - ~/Library/Caches/com.tinycast.app.dictation
+    - ~/Library/Preferences/com.abueammar.tinycast.plist
+    - ~/Library/Preferences/com.tinycast.app.plist
+aliases: []
+sources:
+  homebrew: tinycast
