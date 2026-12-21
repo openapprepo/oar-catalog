@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask battery. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: battery
+name: battery
+vendor: Mentor Palokaj
+bundle_id: co.palokaj.battery
+team_id: CAWM399GFD
+homepage: https://github.com/actuallymentor/battery/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: actuallymentor/battery
+    asset: battery-*-mac-arm64.zip
+  blocking:
+    - co.palokaj.battery
+  self_updates: true
+  app: battery.app
+uninstall:
+  quit:
+    - co.palokaj.battery
+  remove:
+    - /Applications/battery.app
+  remove_user_data:
+    - ~/Library/Application Support/battery
+    - ~/Library/Caches/co.palokaj.battery
+    - ~/Library/Caches/co.palokaj.battery.ShipIt
+    - ~/Library/HTTPStorages/co.palokaj.battery
+    - ~/Library/LaunchAgents/battery.plist
+    - ~/Library/Preferences/co.palokaj.battery.plist
+    - ~/Library/Preferences/org.mentor.Battery.plist
+    - ~/Library/Saved Application State/co.palokaj.battery.savedState
+aliases: []
+sources:
+  homebrew: battery
