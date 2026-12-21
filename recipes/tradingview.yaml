@@ -1,0 +1,31 @@
+id: tradingview
+name: TradingView
+vendor: TradingView, Inc.
+bundle_id: com.tradingview.tradingviewapp.desktop
+team_id: 5ATN337F8Z
+homepage: https://www.tradingview.com/desktop/
+description: Desktop app for TradingView's financial charts, market data and trading tools.
+category: other
+install:
+  format: dmg
+  download: https://tvd-packages.tradingview.com/stable/*/darwin/TradingView.dmg
+  version_from:
+    type: page
+    url: https://tvd-packages.tradingview.com/stable/latest/darwin/stable-mac.yml
+    version: "version: *"
+  blocking:
+    - com.tradingview.tradingviewapp.desktop
+  self_updates: true
+  app: TradingView.app
+uninstall:
+  quit:
+    - com.tradingview.tradingviewapp.desktop
+  remove:
+    - /Applications/TradingView.app
+  remove_user_data:
+    - ~/Library/Application Support/TradingView
+    - ~/Library/Preferences/com.tradingview.tradingviewapp.desktop.plist
+    - ~/Library/Saved Application State/com.tradingview.tradingviewapp.desktop.savedState
+aliases: []
+sources:
+  homebrew: tradingview
