@@ -1,0 +1,32 @@
+id: gemini-2
+name: Gemini 2
+vendor: MacPaw Way Ltd
+bundle_id: com.macpaw.site.Gemini2
+version_key: CFBundleVersion
+team_id: S8EX82NJP6
+homepage: https://macpaw.com/gemini
+description: Finds duplicate and similar files, such as photos and music, and helps remove them to free disk space.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updateinfo.devmate.com/com.macpaw.site.Gemini2/updates.xml
+    version: version
+  blocking:
+    - com.macpaw.site.Gemini2
+  self_updates: true
+  app: Gemini 2.app
+uninstall:
+  quit:
+    - com.macpaw.site.Gemini2
+  remove:
+    - /Applications/Gemini 2.app
+  remove_user_data:
+    - ~/Library/Caches/com.macpaw.site.Gemini2
+    - ~/Library/HTTPStorages/com.macpaw.site.Gemini2
+    - ~/Library/Preferences/com.macpaw.site.Gemini2.plist
+    - ~/Library/Saved Application State/com.macpaw.site.Gemini2.savedState
+aliases: []
+sources:
+  homebrew: gemini

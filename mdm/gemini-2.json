@@ -1,0 +1,57 @@
+{
+  "id": "gemini-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.10.1",
+    "at": "2026-12-21T08:22:26Z",
+    "source_sha256": "c96dff8fa9f02becfab943a7e5b9c67eb054f1c7b41fb62b5caa5ef0536852dc",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.macpaw.site.Gemini2",
+    "team_id": "S8EX82NJP6",
+    "designated_requirement": "anchor apple generic and identifier \"com.macpaw.site.Gemini2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Gemini Menu Launcher Site.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.macpaw.site.Gemini2.LoginItem",
+      "team_id": "S8EX82NJP6",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.site.Gemini2.LoginItem\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Gemini 2: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.macpaw.site.Gemini2.LoginItem",
+      "bundle_id": "com.macpaw.site.Gemini2.LoginItem",
+      "program": "Contents/Library/LoginItems/Gemini Menu Launcher Site.app",
+      "team_id": "S8EX82NJP6"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.macpaw.site.Gemini2"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
