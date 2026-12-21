@@ -1,0 +1,75 @@
+{
+  "id": "omniwm",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.9.6",
+    "at": "2026-12-21T09:51:23Z",
+    "source_sha256": "316f7ce0334c4ddf25f47506f17a60e32f52416621e9cbe86093875352e2bb25",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.barut.OmniWM",
+    "team_id": "VF8LDJRGFM",
+    "designated_requirement": "identifier \"com.barut.OmniWM\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VF8LDJRGFM",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: AXIsProcessTrusted",
+        "Contents/MacOS/OmniWM: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/OmniWM: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: IOHIDCheckAccess",
+        "Contents/MacOS/OmniWM: IOHIDRequestAccess",
+        "Contents/MacOS/OmniWM: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/OmniWM: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/OmniWM: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

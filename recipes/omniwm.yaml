@@ -1,0 +1,31 @@
+id: omniwm
+name: OmniWM
+vendor: Oliver Nikolic
+bundle_id: com.barut.OmniWM
+team_id: VF8LDJRGFM
+homepage: https://omniwm.app/
+description: Tiling window manager that arranges windows in columns and workspaces, driven by keyboard shortcuts.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: OmniNull/OmniWM
+    asset: OmniWM-v*.zip
+  blocking:
+    - com.barut.OmniWM
+  self_updates: true
+  app: OmniWM.app
+uninstall:
+  quit:
+    - com.barut.OmniWM
+  remove:
+    - /Applications/OmniWM.app
+  remove_user_data:
+    - ~/Library/Application Support/com.barut.OmniWM
+    - ~/Library/Caches/com.barut.OmniWM
+    - ~/Library/HTTPStorages/com.barut.OmniWM
+    - ~/Library/Preferences/com.barut.OmniWM.plist
+aliases: []
+sources:
+  homebrew: omniwm
