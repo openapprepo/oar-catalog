@@ -1,0 +1,36 @@
+id: grok-bot
+name: Grok Bot
+vendor: Anysphere Incorporated
+bundle_id: com.anysphere.sand
+team_id: DCNK4UB866
+homepage: https://x.ai/bot
+description: xAI's desktop app for AI agents that carry out tasks across your apps and tools.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: json
+    url: https://api2.cursor.sh/updates/api/update/darwin-arm64/sand/0.0.0/stable
+    version: name
+    download: url
+  blocking:
+    - com.anysphere.sand
+  self_updates: true
+  app: Grok Bot.app
+uninstall:
+  quit:
+    - com.anysphere.sand
+  remove:
+    - /Applications/Grok Bot.app
+  remove_user_data:
+    - ~/Library/Application Support/com.anysphere.sand
+    - ~/Library/Application Support/Grok Bot
+    - ~/Library/Caches/com.anysphere.sand
+    - ~/Library/HTTPStorages/com.anysphere.sand
+    - ~/Library/Logs/Grok Bot
+    - ~/Library/Preferences/com.anysphere.sand.plist
+    - ~/Library/Saved Application State/com.anysphere.sand.savedState
+aliases: []
+sources:
+  installomator: grokbot
+  homebrew: grok-bot

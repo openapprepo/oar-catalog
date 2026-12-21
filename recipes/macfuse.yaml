@@ -1,0 +1,31 @@
+id: macfuse
+name: macFUSE
+vendor: Benjamin Fleischer
+bundle_id: io.macfuse.filesystems.fs.macfuse
+team_id: 3T5GSNBU6W
+homepage: https://macfuse.github.io/
+description: File system support for macOS that lets other apps and tools mount their own file systems, such as cloud drives, SSHFS or VeraCrypt volumes.
+category: utilities
+install:
+  format: dmg
+  pkg: Install macFUSE.pkg
+  bundle: /Library/Filesystems/macfuse.fs
+  version_from:
+    type: github
+    repo: macfuse/macfuse
+    asset: "macfuse-*.dmg"
+    tag_prefix: "macfuse-"
+uninstall:
+  remove:
+    - /Library/Filesystems/macfuse.fs
+    - /Library/Frameworks/macFUSE.framework
+    - /Library/PreferencePanes/macFUSE.prefPane
+  launchd:
+    - io.macfuse.app.launchservice.daemon
+  pkgutil:
+    - io.macfuse.installer.components.core
+    - io.macfuse.installer.components.preferencepane
+  vendor_script: Contents/Resources/uninstall_macfuse.app/Contents/Resources/Scripts/uninstall_macfuse.sh
+sources:
+  installomator: macfuse
+  homebrew: macfuse
