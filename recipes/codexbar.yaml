@@ -1,0 +1,44 @@
+id: codexbar
+name: CodexBar
+vendor: Peter Steinberger
+bundle_id: com.steipete.codexbar
+team_id: Y5PE65HELJ
+homepage: https://codexbar.app/
+description: Menu bar app that shows how much of your usage limits for AI coding tools such as Codex and Claude is left.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: steipete/CodexBar
+    asset: CodexBar-macos-universal-*.zip
+  blocking:
+    - com.steipete.codexbar
+  app: CodexBar.app
+uninstall:
+  quit:
+    - com.steipete.codexbar
+  remove:
+    - /Applications/CodexBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.steipete.codexbar
+    - ~/Library/Application Scripts/com.steipete.codexbar.widget
+    - ~/Library/Application Support/CodexBar
+    - ~/Library/Application Support/com.steipete.codexbar
+    - ~/Library/Caches/CloudKit/com.steipete.codexbar
+    - ~/Library/Caches/CodexBar
+    - ~/Library/Caches/com.steipete.codexbar
+    - ~/Library/Containers/com.steipete.codexbar
+    - ~/Library/Containers/com.steipete.codexbar.widget
+    - ~/Library/HTTPStorages/codexbar
+    - ~/Library/HTTPStorages/codexbar.binarycookies
+    - ~/Library/HTTPStorages/com.steipete.codexbar
+    - ~/Library/HTTPStorages/com.steipete.codexbar.binarycookies
+    - ~/Library/Preferences/codexbar.plist
+    - ~/Library/Preferences/com.steipete.codexbar.plist
+    - ~/Library/Saved Application State/com.steipete.codexbar.savedState
+    - ~/Library/WebKit/codexbar
+    - ~/Library/WebKit/com.steipete.codexbar
+aliases: []
+sources:
+  homebrew: codexbar

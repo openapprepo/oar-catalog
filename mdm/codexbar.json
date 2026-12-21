@@ -1,0 +1,56 @@
+{
+  "id": "codexbar",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.87.0",
+    "at": "2026-12-21T08:26:09Z",
+    "source_sha256": "1f0bd109912e74261b6830da08da0f8f615fed7742a19a6ac89a4552c8153572",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.steipete.codexbar",
+    "team_id": "Y5PE65HELJ",
+    "designated_requirement": "identifier \"com.steipete.codexbar\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y5PE65HELJ",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/CodexBarCLI: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/CodexBar: AXIsProcessTrustedWithOptions",
+        "Contents/PlugIns/CodexBarWidget.appex/Contents/MacOS/CodexBarWidget: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/CodexBar: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.steipete.codexbar"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.steipete.codexbar.widget",
+      "team_id": "Y5PE65HELJ",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/CodexBarWidget.appex",
+      "designated_requirement": "identifier \"com.steipete.codexbar.widget\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y5PE65HELJ"
+    }
+  ],
+  "advice": []
+}
