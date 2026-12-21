@@ -1,0 +1,46 @@
+{
+  "id": "link-shaper",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0",
+    "at": "2026-12-21T08:59:42Z",
+    "source_sha256": "c46b97e54f8d331009f280e0d78c9d97df5a308471f1d7666a4695936079b761",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.intuitibits.linkshaper",
+    "team_id": "2B9R362QNU",
+    "designated_requirement": "anchor apple generic and identifier \"com.intuitibits.linkshaper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2B9R362QNU\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.intuitibits.linkshaper.helper",
+      "identifier_type": "path",
+      "identifier": "com.intuitibits.linkshaper.helper",
+      "team_id": "2B9R362QNU",
+      "designated_requirement": "anchor apple generic and identifier \"com.intuitibits.linkshaper.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2B9R362QNU\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.intuitibits.linkshaper.helper",
+      "bundle_id": "com.intuitibits.linkshaper",
+      "program": "Contents/Library/LaunchServices/com.intuitibits.linkshaper.helper",
+      "team_id": "2B9R362QNU"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.intuitibits.linkshaper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
