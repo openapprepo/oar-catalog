@@ -1,0 +1,35 @@
+id: warp
+name: Warp
+vendor: Denver Technologies, Inc
+bundle_id: dev.warp.Warp-Stable
+team_id: 2BBY89MBSN
+homepage: https://www.warp.dev/terminal
+description: Terminal with blocks for command output, a modern text editor for input and built-in AI agents.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://releases.warp.dev/channel_versions.json
+    version: "v*.stable_00"
+  blocking:
+    - dev.warp.Warp-Stable
+  self_updates: true
+  app: Warp.app
+  download: https://releases.warp.dev/stable/v*.stable_00/Warp.dmg
+uninstall:
+  quit:
+    - dev.warp.Warp-Stable
+  remove:
+    - /Applications/Warp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/2BBY89MBSN.dev.warp
+    - ~/Library/Application Support/dev.warp.Warp-Stable
+    - ~/Library/Caches/dev.warp.Warp-Stable
+    - ~/Library/Group Containers/2BBY89MBSN.dev.warp
+    - ~/Library/Preferences/dev.warp.Warp-Stable.plist
+    - ~/Library/Saved Application State/dev.warp.Warp-Stable.savedState
+aliases: []
+sources:
+  installomator: warp
+  homebrew: warp

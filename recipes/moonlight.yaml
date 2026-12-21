@@ -1,0 +1,29 @@
+id: moonlight
+name: Moonlight
+vendor: Cameron Gutman
+bundle_id: com.moonlight-stream.Moonlight
+team_id: 45U78722YL
+homepage: https://moonlight-stream.org/
+description: Open-source client that streams games and desktops from a PC running Sunshine or NVIDIA GameStream.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: moonlight-stream/moonlight-qt
+    asset: Moonlight-*.dmg
+  blocking:
+    - com.moonlight-stream.Moonlight
+  app: Moonlight.app
+uninstall:
+  quit:
+    - com.moonlight-stream.Moonlight
+  remove:
+    - /Applications/Moonlight.app
+  remove_user_data:
+    - ~/Library/Caches/Moonlight Game Streaming Project
+    - ~/Library/Preferences/com.moonlight-stream.Moonlight.plist
+    - ~/Library/Saved Application State/com.moonlight-stream.Moonlight.savedState
+aliases: []
+sources:
+  homebrew: moonlight

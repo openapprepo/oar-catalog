@@ -1,0 +1,31 @@
+id: marta
+name: Marta
+vendor: Yan Zhulanow
+bundle_id: org.yanex.marta
+team_id: PYJ26U4KNX
+homepage: https://marta.sh/
+description: Two-pane file manager that can be extended with plugins and configured in text files.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.marta.sh/release/appcast.xml
+  blocking:
+    - org.yanex.marta
+  self_updates: true
+  app: Marta.app
+uninstall:
+  quit:
+    - org.yanex.marta
+  remove:
+    - /Applications/Marta.app
+  remove_user_data:
+    - ~/Library/Application Support/org.yanex.marta
+    - ~/Library/Caches/org.yanex.marta
+    - ~/Library/HTTPStorages/org.yanex.marta
+    - ~/Library/Preferences/org.yanex.marta.plist
+    - ~/Library/Saved Application State/org.yanex.marta.savedState
+aliases: []
+sources:
+  homebrew: marta

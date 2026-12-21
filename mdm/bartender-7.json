@@ -1,0 +1,83 @@
+{
+  "id": "bartender-7",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.0.0",
+    "at": "2026-12-21T08:55:56Z",
+    "source_sha256": "86418c9bc7c93aac1df7c34605cb9b419a48a4619814e3b41aeec058cca66769",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.surteesstudios.Bartender",
+    "team_id": "24J875RH8J",
+    "designated_requirement": "anchor apple generic and identifier \"com.surteesstudios.Bartender\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"24J875RH8J\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: AXIsProcessTrusted",
+        "Contents/MacOS/Bartender 7: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Bartender 7: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: CGEventTapCreate",
+        "Contents/MacOS/Bartender 7: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: CGEventPost",
+        "Contents/MacOS/Bartender 7: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Bartender 7: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Bartender 7: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.surteesstudios.Bartender.BartenderInstallHelper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.surteesstudios.Bartender"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

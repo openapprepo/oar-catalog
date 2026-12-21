@@ -1,0 +1,31 @@
+id: tolaria
+name: Tolaria
+vendor: Refactoring ETS
+bundle_id: club.refactoring.tolaria
+team_id: D84V3C272P
+homepage: https://tolaria.md/
+description: Knowledge base for Markdown notes, kept as plain files on your Mac.
+category: productivity
+install:
+  format: dmg
+  download: https://github.com/refactoringhq/tolaria/releases/download/v*/Tolaria_*_macOS_Silicon.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/refactoringhq/tolaria/releases/latest
+  blocking:
+    - club.refactoring.tolaria
+  self_updates: true
+  app: Tolaria.app
+uninstall:
+  quit:
+    - club.refactoring.tolaria
+  remove:
+    - /Applications/Tolaria.app
+  remove_user_data:
+    - ~/Library/Application Support/com.tolaria.app
+    - ~/Library/Caches/club.refactoring.tolaria
+    - ~/Library/Preferences/club.refactoring.tolaria.plist
+    - ~/Library/WebKit/club.refactoring.tolaria
+aliases: []
+sources:
+  homebrew: tolaria

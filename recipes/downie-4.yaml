@@ -1,0 +1,31 @@
+id: downie-4
+name: Downie 4
+vendor: Charlie Monroe Software, s.r.o.
+bundle_id: com.charliemonroe.Downie-4
+team_id: D43XN356JM
+homepage: https://software.charliemonroe.net/downie.php
+description: Downloads videos from YouTube and many other video sites, with options for format and quality.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://software.charliemonroe.net/trial/downie/v4/updates.xml
+  blocking:
+    - com.charliemonroe.Downie-4
+  self_updates: true
+  app: Downie 4.app
+uninstall:
+  quit:
+    - com.charliemonroe.Downie-4
+  remove:
+    - /Applications/Downie 4.app
+  remove_user_data:
+    - ~/Library/Application Scripts/D43XN356JM.Downie
+    - ~/Library/Caches/com.charliemonroe.Downie-4
+    - ~/Library/Group Containers/com.charliemonroe.Downie.Safari
+    - ~/Library/Group Containers/D43XN356JM.Downie
+    - ~/Library/Preferences/com.charliemonroe.Downie-4.plist
+aliases: []
+sources:
+  homebrew: downie

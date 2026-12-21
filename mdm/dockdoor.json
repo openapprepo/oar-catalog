@@ -1,0 +1,65 @@
+{
+  "id": "dockdoor",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.42.6",
+    "at": "2026-12-21T08:24:08Z",
+    "source_sha256": "e9a0be00ef6b3d785ace1932bf08be12db5e6267da1271c31865af321c258780",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ethanbills.DockDoor",
+    "team_id": "2Q775S63Q3",
+    "designated_requirement": "anchor apple generic and identifier \"com.ethanbills.DockDoor\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2Q775S63Q3\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Calendar"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DockDoor: AXIsProcessTrusted",
+        "Contents/MacOS/DockDoor: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/DockDoor: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DockDoor: CGEventTapCreate",
+        "Contents/MacOS/DockDoor: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DockDoor: CGEventPost",
+        "Contents/MacOS/DockDoor: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DockDoor: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/DockDoor: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/DockDoor: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

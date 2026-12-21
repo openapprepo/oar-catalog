@@ -1,0 +1,27 @@
+id: mos
+name: Mos
+vendor: BIAO CHEN
+bundle_id: com.caldis.Mos
+team_id: N7Z52F27XK
+homepage: https://mos.caldis.me/
+description: Smooths mouse-wheel scrolling and lets you set the scroll direction for a mouse separately from the trackpad.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://mos.caldis.me/appcast.xml
+  blocking:
+    - com.caldis.Mos
+  self_updates: true
+  app: Mos.app
+uninstall:
+  quit:
+    - com.caldis.Mos
+  remove:
+    - /Applications/Mos.app
+  remove_user_data:
+    - ~/Library/Preferences/com.caldis.Mos.plist
+aliases: []
+sources:
+  homebrew: mos

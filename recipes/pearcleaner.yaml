@@ -1,0 +1,38 @@
+id: pearcleaner
+name: Pearcleaner
+vendor: Marius Lupascu
+bundle_id: com.alienator88.Pearcleaner
+team_id: BK8443AXLU
+homepage: https://itsalin.com/appInfo/?id=pearcleaner
+description: Open-source app uninstaller that also finds and removes the files an app leaves behind.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: alienator88/Pearcleaner
+    asset: Pearcleaner-arm.zip
+  blocking:
+    - com.alienator88.Pearcleaner
+  self_updates: true
+  app: Pearcleaner.app
+uninstall:
+  quit:
+    - com.alienator88.Pearcleaner
+  remove:
+    - /Applications/Pearcleaner.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.com.alienator88.Pearcleaner
+    - ~/Library/Application Support/Pearcleaner
+    - ~/Library/Caches/com.alienator88.Pearcleaner
+    - ~/Library/Group Containers/com.alienator88.Pearcleaner
+    - ~/Library/Group Containers/group.com.alienator88.Pearcleaner
+    - ~/Library/HTTPStorages/com.alienator88.Pearcleaner
+    - ~/Library/HTTPStorages/com.alienator88.Pearcleaner.binarycookies
+    - ~/Library/Preferences/com.alienator88.Pearcleaner.plist
+    - ~/Library/Preferences/group.com.alienator88.Pearcleaner.plist
+    - ~/Library/Preferences/pearcleaner.plist
+    - ~/Library/Saved Application State/com.alienator88.Pearcleaner.savedState
+aliases: []
+sources:
+  homebrew: pearcleaner

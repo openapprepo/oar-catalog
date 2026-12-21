@@ -1,0 +1,29 @@
+id: alcove
+name: Alcove
+vendor: Henrik Ruscon
+bundle_id: com.henrikruscon.Alcove
+team_id: 287NUTSP69
+homepage: https://tryalcove.com/
+description: Turns the area around the MacBook notch into an interactive panel with media controls and system status.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.henrikruscon.Alcove
+  self_updates: true
+  app: Alcove.app
+  download: https://download.tryalcove.com/Alcove.dmg
+uninstall:
+  quit:
+    - com.henrikruscon.Alcove
+  remove:
+    - /Applications/Alcove.app
+  remove_user_data:
+    - ~/Library/Caches/com.henrikruscon.Alcove
+    - ~/Library/HTTPStorages/com.henrikruscon.Alcove
+    - ~/Library/Preferences/com.henrikruscon.Alcove.plist
+aliases: []
+sources:
+  homebrew: alcove

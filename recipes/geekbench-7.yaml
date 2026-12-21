@@ -1,0 +1,28 @@
+id: geekbench-7
+name: Geekbench 7
+vendor: Primate Labs Inc.
+bundle_id: com.primatelabs.parkdale
+team_id: SRW94G4YYQ
+homepage: https://www.geekbench.com/
+description: Benchmark that measures the CPU and GPU performance of a Mac with real-world workloads.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.primatelabs.com/appcast/geekbench7.xml
+  blocking:
+    - com.primatelabs.parkdale
+  self_updates: true
+  app: Geekbench 7.app
+uninstall:
+  quit:
+    - com.primatelabs.parkdale
+  remove:
+    - /Applications/Geekbench 7.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.primatelabs.parkdale
+    - ~/Library/Preferences/com.primatelabs.parkdale.plist
+aliases: []
+sources:
+  homebrew: geekbench

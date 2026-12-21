@@ -1,0 +1,30 @@
+id: ladybird
+name: Ladybird
+vendor: Ladybird Browser Initiative
+bundle_id: org.ladybird.Ladybird
+team_id: KQT83NTQL8
+homepage: https://ladybird.org/
+description: Independent open-source web browser built on its own engine, not on Chromium, WebKit or Gecko.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.ladybird.org/macos/appcast.xml
+  blocking:
+    - org.ladybird.Ladybird
+  self_updates: true
+  app: Ladybird.app
+uninstall:
+  quit:
+    - org.ladybird.Ladybird
+  remove:
+    - /Applications/Ladybird.app
+  remove_user_data:
+    - ~/Library/Application Support/Ladybird
+    - ~/Library/Caches/Ladybird
+    - ~/Library/Preferences/Ladybird
+    - ~/Library/Preferences/org.ladybird.Ladybird.plist
+aliases: []
+sources:
+  homebrew: ladybird

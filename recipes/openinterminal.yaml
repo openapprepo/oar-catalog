@@ -1,0 +1,35 @@
+id: openinterminal
+name: OpenInTerminal
+vendor: Jianing Wang
+bundle_id: wang.jianing.app.OpenInTerminal
+team_id: C8VX3ZLX5U
+homepage: https://github.com/Ji4n1ng/OpenInTerminal
+description: Finder toolbar app that opens the current folder in a terminal or code editor of your choice.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Ji4n1ng/OpenInTerminal
+    asset: OpenInTerminal.zip
+  blocking:
+    - wang.jianing.app.OpenInTerminal
+  app: OpenInTerminal.app
+uninstall:
+  quit:
+    - wang.jianing.app.OpenInTerminal
+  remove:
+    - /Applications/OpenInTerminal.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.wang.jianing.app.OpenInTerminal
+    - ~/Library/Application Scripts/wang.jianing.app.OpenInTerminal
+    - ~/Library/Application Scripts/wang.jianing.app.OpenInTerminal.OpenInTerminalFinderExtension
+    - ~/Library/Application Scripts/wang.jianing.app.OpenInTerminalHelper
+    - ~/Library/Containers/wang.jianing.app.OpenInTerminal.OpenInTerminalFinderExtension
+    - ~/Library/Containers/wang.jianing.app.OpenInTerminalHelper
+    - ~/Library/Group Containers/group.wang.jianing.app.OpenInTerminal
+    - ~/Library/Logs/OpenInTerminal
+    - ~/Library/Preferences/wang.jianing.app.OpenInTerminal.plist
+aliases: []
+sources:
+  homebrew: openinterminal

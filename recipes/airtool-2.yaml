@@ -1,0 +1,28 @@
+id: airtool-2
+name: Airtool 2
+vendor: Intuitibits LLC
+bundle_id: com.intuitibits.airtool2
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/airtool/
+description: Captures Wi-Fi packets with the Mac's built-in adapter and opens the captures in Wireshark.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/com.intuitibits.airtool2cast.xml
+  blocking:
+    - com.intuitibits.airtool2
+  app: Airtool 2.app
+uninstall:
+  quit:
+    - com.intuitibits.airtool2
+  remove:
+    - /Applications/Airtool 2.app
+  remove_user_data:
+    - ~/Library/Caches/com.intuitibits.airtool2
+    - ~/Library/HTTPStorages/com.intuitibits.airtool2
+    - ~/Library/Preferences/com.intuitibits.airtool2.plist
+    - ~/Library/Saved Application State/com.intuitibits.airtool2.savedState
+aliases: []
+sources: {}

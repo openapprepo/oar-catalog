@@ -1,0 +1,75 @@
+{
+  "id": "peel",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.1",
+    "at": "2026-12-21T10:31:58Z",
+    "source_sha256": "f8ad43ac407dd0e7c69543ada4047aaef1b34268c83f4011f31d1d70c9f28191",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.tuguidragos.Peel",
+    "team_id": "6R6J264YA2",
+    "designated_requirement": "anchor apple generic and identifier \"com.tuguidragos.Peel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6R6J264YA2\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/PeelHelper",
+      "identifier_type": "path",
+      "identifier": "com.tuguidragos.Peel.Helper",
+      "team_id": "6R6J264YA2",
+      "designated_requirement": "anchor apple generic and identifier \"com.tuguidragos.Peel.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6R6J264YA2\")"
+    }
+  ],
+  "declared_privacy": [
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/peel: Privacy_AllFiles",
+        "Contents/MacOS/Peel: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/peel: Privacy_AppBundles",
+        "Contents/MacOS/Peel: Privacy_AppBundles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.tuguidragos.Peel.Helper",
+      "bundle_id": "com.tuguidragos.Peel",
+      "program": "Contents/MacOS/PeelHelper",
+      "team_id": "6R6J264YA2"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.tuguidragos.Peel"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.tuguidragos.Peel.FinderExtension",
+      "team_id": "6R6J264YA2",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/PeelFinder.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.tuguidragos.Peel.FinderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6R6J264YA2\")"
+    }
+  ],
+  "advice": []
+}

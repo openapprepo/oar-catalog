@@ -1,0 +1,31 @@
+id: background-music
+name: Background Music
+vendor: Kyle Neideck
+bundle_id: com.bearisdriving.BGM.App
+team_id: PR7PXC66S5
+homepage: https://github.com/kyleneideck/BackgroundMusic
+description: Audio utility that adds a volume control per app, pauses music while other audio plays and can record system audio.
+category: media
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: kyleneideck/BackgroundMusic
+    asset: BackgroundMusic-*.pkg
+  blocking:
+    - com.bearisdriving.BGM.App
+uninstall:
+  quit:
+    - com.bearisdriving.BGM.App
+  remove:
+    - /Applications/Background Music.app
+    - /Library/Audio/Plug-Ins/HAL/Background Music Device.driver
+  launchd:
+    - com.bearisdriving.BGM.XPCHelper
+  pkgutil:
+    - com.bearisdriving.BGM
+  remove_user_data:
+    - ~/Library/Preferences/com.bearisdriving.BGM.App.plist
+aliases: []
+sources:
+  homebrew: background-music

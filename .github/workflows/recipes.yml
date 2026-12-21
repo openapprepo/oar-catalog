@@ -97,10 +97,13 @@ jobs:
             ids="${INPUT:-$all}"
           elif git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE '^(tools/recipe\.ts|tools/verify\.ts|tools/accepted\.ts|\.github/workflows/recipes\.yml)$'; then
             # The check itself changed: every recipe on Linux (job linux), on macOS a sample of 8, starting at another
-            # place for every pull request so the samples move through the catalog.
+            # place for every pull request so the samples move through the catalog. A deprecated app (deprecated/<id>.yaml)
+            # is left out of the sample: its recipe stays for its last 90 days and often fails for the very reason it was
+            # deprecated, which says nothing about the change to the check.
             whole=true
+            current=$(for id in $all; do [ -f "deprecated/$id.yaml" ] || echo "$id"; done | tr '\n' ' ')
             # shellcheck disable=SC2086
-            ids=$(printf '%s\n' $all | jq -Rrn --argjson n "$SAMPLE" --argjson pr "${PR:-0}" '[inputs | select(length > 0)] | (($pr * $n) % length) as $s | (.[$s:] + .[:$s])[:$n] | join(" ")')
+            ids=$(printf '%s\n' $current | jq -Rrn --argjson n "$SAMPLE" --argjson pr "${PR:-0}" '[inputs | select(length > 0)] | (($pr * $n) % length) as $s | (.[$s:] + .[:$s])[:$n] | join(" ")')
           else
             # A recipe that changed, and a recipe whose accepted findings (accepted/<id>.yaml) or CI overrides (ci-overrides/<id>.yaml) changed or were removed.
             ids=$( { git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'recipes/*.yaml'; git diff --name-only "origin/$BASE_REF...HEAD" -- 'accepted/*.yaml' 'ci-overrides/*.yaml'; } | xargs -n1 basename 2>/dev/null | sed 's/\.yaml$//' | sort -u | while read -r id; do [ -f "recipes/$id.yaml" ] && echo "$id"; done | tr '\n' ' ')

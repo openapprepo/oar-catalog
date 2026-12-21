@@ -1,0 +1,55 @@
+id: aside
+name: Aside
+vendor: At Inc.
+bundle_id: at.studio.AsideBrowser
+team_id: 8CPD4K4TBB
+homepage: https://aside.com/
+description: Web browser with a built-in AI assistant.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://ptqgesmtzwdmeiknncqc.supabase.co/functions/v1/omaha/version_info.json
+    version: platforms.mac.architectures.arm64.version
+    download: platforms.mac.architectures.arm64.url
+  blocking:
+    - at.studio.AsideBrowser
+  self_updates: true
+  app: Aside.app
+uninstall:
+  quit:
+    - at.studio.AsideBrowser
+  remove:
+    - /Applications/Aside.app
+    - /Library/LaunchDaemons/at.studio.AsideBrowser.UpdaterPrivilegedHelper.plist
+    - /Library/PrivilegedHelperTools/at.studio.AsideBrowser.UpdaterPrivilegedHelper
+  launchd:
+    - at.studio.AsideBrowser.UpdaterPrivilegedHelper
+    - at.studio.AsideKeystone.agent
+    - at.studio.asidekeystone.agent
+    - at.studio.AsideKeystone.xpcservice
+    - at.studio.asidekeystone.xpcservice
+    - at.studio.AsideUpdater.wake
+  remove_user_data:
+    - ~/Library/Application Support/Aside
+    - ~/Library/Aside
+    - ~/Library/Caches/Aside
+    - ~/Library/Caches/aside-memory
+    - ~/Library/Caches/at.studio.AsideBrowser
+    - ~/Library/Caches/at.studio.AsideKeystone
+    - ~/Library/Caches/at.studio.AsideKeystone.Agent
+    - ~/Library/Caches/at.studio.AsideUpdater
+    - ~/Library/HTTPStorages/at.studio.AsideBrowser
+    - ~/Library/HTTPStorages/at.studio.AsideBrowser.binarycookies
+    - ~/Library/HTTPStorages/at.studio.AsideUpdater
+    - ~/Library/LaunchAgents/at.studio.AsideKeystone.agent.plist
+    - ~/Library/LaunchAgents/at.studio.AsideKeystone.xpcservice.plist
+    - ~/Library/LaunchAgents/at.studio.AsideUpdater.wake.plist
+    - ~/Library/Preferences/at.studio.AsideBrowser.plist
+    - ~/Library/Preferences/at.studio.AsideKeystone.Agent.plist
+    - ~/Library/Saved Application State/at.studio.AsideBrowser.savedState
+    - ~/Library/WebKit/at.studio.AsideBrowser
+aliases: []
+sources:
+  homebrew: aside

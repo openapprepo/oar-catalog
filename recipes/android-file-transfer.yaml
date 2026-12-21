@@ -1,0 +1,29 @@
+id: android-file-transfer
+name: Android File Transfer
+vendor: Google, Inc.
+bundle_id: com.google.android.mtpviewer
+team_id: EQHXZ8M8AV
+homepage: https://www.android.com/filetransfer/
+description: Google's app for copying files between a Mac and an Android phone or tablet over USB.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://dl.google.com/dl/androidjumper/mtp/current/AndroidFileTransfer.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.google.android.mtpviewer
+  app: Android File Transfer.app
+uninstall:
+  quit:
+    - com.google.android.mtpviewer
+  remove:
+    - /Applications/Android File Transfer.app
+  remove_user_data:
+    - ~/Library/Application Support/Google/Android File Transfer
+    - ~/Library/Preferences/com.google.android.mtpviewer.plist
+aliases: []
+sources:
+  installomator: androidfiletransfer
+  homebrew: android-file-transfer

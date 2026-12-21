@@ -1,0 +1,35 @@
+id: battery
+name: battery
+vendor: Mentor Palokaj
+bundle_id: co.palokaj.battery
+team_id: CAWM399GFD
+homepage: https://github.com/actuallymentor/battery/
+description: Menu bar app that caps the battery charge level to make a MacBook battery last longer.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: actuallymentor/battery
+    asset: battery-*-mac-arm64.zip
+  blocking:
+    - co.palokaj.battery
+  self_updates: true
+  app: battery.app
+uninstall:
+  quit:
+    - co.palokaj.battery
+  remove:
+    - /Applications/battery.app
+  remove_user_data:
+    - ~/Library/Application Support/battery
+    - ~/Library/Caches/co.palokaj.battery
+    - ~/Library/Caches/co.palokaj.battery.ShipIt
+    - ~/Library/HTTPStorages/co.palokaj.battery
+    - ~/Library/LaunchAgents/battery.plist
+    - ~/Library/Preferences/co.palokaj.battery.plist
+    - ~/Library/Preferences/org.mentor.Battery.plist
+    - ~/Library/Saved Application State/co.palokaj.battery.savedState
+aliases: []
+sources:
+  homebrew: battery

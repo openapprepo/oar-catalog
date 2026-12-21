@@ -1,0 +1,31 @@
+id: zcode
+name: ZCode
+vendor: Beijing Knowledge Atlas Technology Joint Stock Company Limited
+bundle_id: dev.zcode.app
+team_id: 8A5X4JJ39T
+homepage: https://zcode.z.ai/en/
+description: Development environment from Z.ai with built-in AI coding assistance.
+category: development
+install:
+  format: dmg
+  download: https://cdn-zcode.z.ai/zcode/electron/releases/*/macos-arm64/ZCode-*-mac-arm64.dmg
+  version_from:
+    type: page
+    url: https://zcode.z.ai/en/
+  blocking:
+    - dev.zcode.app
+  self_updates: true
+  app: ZCode.app
+uninstall:
+  quit:
+    - dev.zcode.app
+  remove:
+    - /Applications/ZCode.app
+  remove_user_data:
+    - ~/Library/Application Support/ZCode
+    - ~/Library/Caches/@zcodedesktop-updater
+    - ~/Library/Preferences/dev.zcode.app.plist
+    - ~/Library/Services/Open in ZCode.workflow
+aliases: []
+sources:
+  homebrew: zcode

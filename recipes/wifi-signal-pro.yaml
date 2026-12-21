@@ -1,0 +1,29 @@
+id: wifi-signal-pro
+name: WiFi Signal Pro
+vendor: Intuitibits LLC
+bundle_id: com.intuitibits.wifisignalpro
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/wifisignalpro/
+description: Monitors the Wi-Fi connection in real time and keeps 14 days of history of signal, speed and latency.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/com.intuitibits.wifisignalprocast.xml
+  blocking:
+    - com.intuitibits.wifisignalpro
+  app: WiFi Signal Pro.app
+uninstall:
+  quit:
+    - com.intuitibits.wifisignalpro
+  remove:
+    - /Applications/WiFi Signal Pro.app
+  remove_user_data:
+    - ~/Library/Containers/com.intuitibits.wifisignalpro
+    - ~/Library/Caches/com.intuitibits.wifisignalpro
+    - ~/Library/HTTPStorages/com.intuitibits.wifisignalpro
+    - ~/Library/Preferences/com.intuitibits.wifisignalpro.plist
+    - ~/Library/Saved Application State/com.intuitibits.wifisignalpro.savedState
+aliases: []
+sources: {}

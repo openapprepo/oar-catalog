@@ -1,0 +1,56 @@
+{
+  "id": "finetune",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.0",
+    "at": "2026-12-21T08:26:42Z",
+    "source_sha256": "2b8af93c0f1be1870d490ffe3e8a5ef2e17bc83bf48cfc5b4b83791861cdf22e",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.finetuneapp.FineTune",
+    "team_id": "MA94NC8B2C",
+    "designated_requirement": "anchor apple generic and identifier \"com.finetuneapp.FineTune\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MA94NC8B2C)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FineTune: AXIsProcessTrusted",
+        "Contents/MacOS/FineTune: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/FineTune: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/FineTune: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FineTune: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.finetuneapp.FineTune"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

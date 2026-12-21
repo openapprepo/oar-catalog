@@ -1,0 +1,35 @@
+id: blip
+name: Blip
+vendor: Blip Studio Inc.
+bundle_id: net.blip.macos
+team_id: AY8UB8KTUX
+homepage: https://blip.net/
+description: Sends files and folders of any size directly between your devices and to friends, without uploading them first.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://static.blip.net/mac/appcast.xml
+  blocking:
+    - net.blip.macos
+  app: Blip.app
+uninstall:
+  quit:
+    - net.blip.macos
+  remove:
+    - /Applications/Blip.app
+  remove_user_data:
+    - ~/Library/Application Scripts/AY8UB8KTUX.blip
+    - ~/Library/Application Scripts/net.blip.macos.preview-provider
+    - ~/Library/Application Scripts/net.blip.macos.share
+    - ~/Library/Caches/net.blip.macos
+    - ~/Library/Containers/net.blip.macos.preview-provider
+    - ~/Library/Containers/net.blip.macos.share
+    - ~/Library/Group Containers/AY8UB8KTUX.blip
+    - ~/Library/HTTPStorages/net.blip.macos
+    - ~/Library/HTTPStorages/net.blip.macos.binarycookies
+    - ~/Library/Preferences/net.blip.macos.plist
+aliases: []
+sources:
+  homebrew: blip
