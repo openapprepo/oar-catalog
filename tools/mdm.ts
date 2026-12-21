@@ -98,16 +98,31 @@ export function declaredPrivacy(infoKeys: Iterable<string>): string[] {
 //
 // Every service keeps its strongest level and the files and names that showed it, so an administrator can check.
 
-/** The services read from code; each is a service name of the privacy profile. */
-export const CODE_SERVICES = ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles"] as const;
+/**
+ * The services read from code; each is a service name of the privacy profile, or of declared_privacy for the services
+ * that also have a usage description (from DETECTOR 5: Camera, Microphone, Bluetooth, Location, LocalNetwork,
+ * AddressBook, Calendar, Reminders, Photos, SpeechRecognition). For those the usage description says what the app may
+ * ask for, and the code whether it ever does: macOS only asks when the app calls the API.
+ */
+export const CODE_SERVICES = ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles", "Camera", "Microphone", "Bluetooth", "Location", "LocalNetwork", "AddressBook", "Calendar", "Reminders", "Photos", "SpeechRecognition"] as const;
 export type CodeService = (typeof CODE_SERVICES)[number];
 export const PRIVACY_LEVELS = ["requested", "used", "possible"] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 /**
  * Raise this when the detection changes in a way that can change its result: tools/mdm-refresh.ts then reads every
- * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component; 4 added app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles of the app post notifications, also from dylibs and helper apps.
+ * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component; 4 added app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles of the app post notifications, also from dylibs and helper apps; 5 added code signals for the services that also have a usage description (camera, microphone, Bluetooth, location, local network, contacts, calendars, reminders, photos, speech recognition).
+ *
+ * 5 only changed what the code shows (detected_privacy). That part needs no Mac, so tools/mdm-reread.ts reads it again on
+ * Linux from the very file macOS checked, and records it in analysed.privacy_reread; a re-read counts as this detection
+ * for facts read with FULL_DETECTOR or later (effectiveDetector). A detection that changes anything else raises
+ * FULL_DETECTOR too.
  */
-export const DETECTOR = 4;
+export const DETECTOR = 5;
+/** The last detection that changed more than the code signals: facts older than this need macOS again. */
+export const FULL_DETECTOR = 4;
+/** Where the facts were read: inspect() on a macOS runner, or the code part again with tools/mdm-reread.ts on Linux. */
+export const PLATFORMS = ["macos", "linux"] as const;
+export type Platform = (typeof PLATFORMS)[number];
 
 /** [name as it is in the file, service, level]. A name only counts as a whole word: SCStream is not SCStreamConfig. */
 export const CODE_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel])[] = [
@@ -149,6 +164,54 @@ export const CODE_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel
   // Reading the TCC database is how an app finds out whether it has Full Disk Access.
   ["com.apple.TCC/TCC.db", "SystemPolicyAllFiles", "used"],
   ["Privacy_AppBundles", "SystemPolicyAppBundles", "requested"],
+  // DETECTOR 5: services that also have a usage description. A name of the framework alone is no signal: AVFoundation
+  // plays video too. Only the capture devices, outputs and stores that macOS guards count, and the panes of Privacy &
+  // Security an app opens.
+  ["Privacy_Camera", "Camera", "requested"],
+  ["AVCaptureDeviceTypeBuiltInWideAngleCamera", "Camera", "used"],
+  ["AVCaptureDeviceTypeExternal", "Camera", "used"],
+  ["AVCaptureDeviceTypeExternalUnknown", "Camera", "used"],
+  ["AVCaptureDeviceTypeContinuityCamera", "Camera", "used"],
+  ["AVCaptureVideoDataOutput", "Camera", "used"],
+  ["AVCapturePhotoOutput", "Camera", "used"],
+  ["AVCaptureStillImageOutput", "Camera", "used"],
+  ["Privacy_Microphone", "Microphone", "requested"],
+  ["AVCaptureDeviceTypeBuiltInMicrophone", "Microphone", "used"],
+  ["AVCaptureDeviceTypeMicrophone", "Microphone", "used"],
+  ["AVCaptureAudioDataOutput", "Microphone", "used"],
+  ["AVAudioRecorder", "Microphone", "used"],
+  ["kAudioUnitSubType_VoiceProcessingIO", "Microphone", "used"],
+  ["Privacy_Bluetooth", "Bluetooth", "requested"],
+  ["CBCentralManager", "Bluetooth", "used"],
+  ["CBPeripheralManager", "Bluetooth", "used"],
+  ["IOBluetoothDevice", "Bluetooth", "used"],
+  ["Privacy_LocationServices", "Location", "requested"],
+  ["requestWhenInUseAuthorization", "Location", "requested"],
+  ["requestAlwaysAuthorization", "Location", "requested"],
+  ["CLLocationManager", "Location", "used"],
+  ["Privacy_LocalNetwork", "LocalNetwork", "requested"],
+  ["NWBrowser", "LocalNetwork", "used"],
+  ["NSNetServiceBrowser", "LocalNetwork", "used"],
+  ["DNSServiceBrowse", "LocalNetwork", "used"],
+  ["Privacy_Contacts", "AddressBook", "requested"],
+  ["CNContactStore", "AddressBook", "used"],
+  ["ABAddressBook", "AddressBook", "used"],
+  ["Privacy_Calendars", "Calendar", "requested"],
+  ["requestFullAccessToEventsWithCompletion", "Calendar", "requested"],
+  ["requestWriteOnlyAccessToEventsWithCompletion", "Calendar", "requested"],
+  ["predicateForEventsWithStartDate", "Calendar", "used"],
+  ["EKEvent", "Calendar", "used"],
+  ["Privacy_Reminders", "Reminders", "requested"],
+  ["requestFullAccessToRemindersWithCompletion", "Reminders", "requested"],
+  ["predicateForRemindersInCalendars", "Reminders", "used"],
+  ["EKReminder", "Reminders", "used"],
+  // The store serves calendars and reminders both; which one it reads only the call shows.
+  ["EKEventStore", "Calendar", "possible"],
+  ["EKEventStore", "Reminders", "possible"],
+  ["Privacy_Photos", "Photos", "requested"],
+  ["PHPhotoLibrary", "Photos", "used"],
+  ["Privacy_SpeechRecognition", "SpeechRecognition", "requested"],
+  ["SFSpeechRecognizer", "SpeechRecognition", "used"],
 ];
 /** Electron's own API in an app's JavaScript; the engine that runs it is no signal of its own (see above). */
 export const SCRIPT_SIGNALS: readonly (readonly [string, CodeService, PrivacyLevel])[] = [
@@ -156,11 +219,25 @@ export const SCRIPT_SIGNALS: readonly (readonly [string, CodeService, PrivacyLev
   ['getMediaAccessStatus("screen")', "ScreenCapture", "requested"],
   ["getMediaAccessStatus('screen')", "ScreenCapture", "requested"],
   ["isTrustedAccessibilityClient", "Accessibility", "requested"],
+  ['askForMediaAccess("camera")', "Camera", "requested"],
+  ["askForMediaAccess('camera')", "Camera", "requested"],
+  ['getMediaAccessStatus("camera")', "Camera", "requested"],
+  ["getMediaAccessStatus('camera')", "Camera", "requested"],
+  ['askForMediaAccess("microphone")', "Microphone", "requested"],
+  ["askForMediaAccess('microphone')", "Microphone", "requested"],
+  ['getMediaAccessStatus("microphone")', "Microphone", "requested"],
+  ["getMediaAccessStatus('microphone')", "Microphone", "requested"],
 ];
 /** A web engine has the Web API that lets a page ask to share the screen. */
 const ENGINE_MARK = "getDisplayMedia";
-/** Bundled runtimes that hold guarded APIs for whoever uses that part of them, by the path of the file. */
-const RUNTIME_RE = /(^|\/)(Qt(Gui|Multimedia|Widgets)(\.framework\/|$)|libQt\d?(Gui|Multimedia|Widgets)[^/]*$|libawt_lwawt\.dylib$|[^/]*WebRTC[^/]*$)/i;
+/**
+ * Bundled runtimes that hold guarded APIs for whoever uses that part of them, by the path of the file: Qt's modules
+ * (QtCore holds QPermission for camera, microphone, location, contacts, calendars and Bluetooth), their Python
+ * bindings (QtCore.abi3.so, PySide's QtCore.cpython-*.so), Qt's plugins (as macdeployqt places them in
+ * Contents/PlugIns/<kind>/, or in Qt6/plugins/), Java's AWT, FFmpeg's libavdevice (camera, microphone and screen as
+ * inputs), SDL and WebRTC.
+ */
+export const RUNTIME_RE = /(^|\/)(Qt(Core|Gui|Multimedia|Widgets|Bluetooth|Positioning|Network)(\.framework\/|\.abi3\.so$|\.cpython-[^/]*\.so$|$)|libQt\d?(Core|Gui|Multimedia|Widgets|Bluetooth|Positioning|Network)[^/]*$|Qt\d?\/plugins\/|PlugIns\/(multimedia|position|bluetooth|permissions|platforms)\/[^/]+$|libawt_lwawt\.dylib$|libavdevice[^/]*\.dylib$|libSDL\d?[^/]*\.dylib$|[^/]*WebRTC[^/]*$)/i;
 
 export interface DetectedPrivacy {
   service: CodeService;
@@ -464,11 +541,45 @@ export interface Advice {
   target: string;
   reason: string;
 }
+export interface PrivacyReread {
+  at: string;
+  detector: number;
+  platform: Platform;
+}
+
+/**
+ * The detection the facts count as read with: analysed.detector, or a newer re-read of the code (privacy_reread) when
+ * everything else was read with FULL_DETECTOR or later, since the detections after it only changed the code part.
+ */
+export function effectiveDetector(a: MdmEntry["analysed"] | undefined): number {
+  const own = a?.detector ?? 1;
+  const reread = a?.privacy_reread?.detector ?? 0;
+  return own >= FULL_DETECTOR && reread > own ? reread : own;
+}
+
+/**
+ * Whether the code part of analysed facts can be read again without a Mac (tools/mdm-reread.ts): everything else was
+ * read with FULL_DETECTOR or later, the file it was read from is known, and the code part is older than DETECTOR.
+ */
+export function rereadable(a: MdmEntry["analysed"] | undefined): boolean {
+  return !!a && (a.detector ?? 1) >= FULL_DETECTOR && a.source_sha256 !== null && effectiveDetector(a) < DETECTOR;
+}
+
 export interface MdmEntry {
   id: string;
   status: (typeof STATUSES)[number];
   reason?: (typeof FAIL_REASONS)[number];
-  analysed?: { version: string | null; at: string; source_sha256: string | null; method: "static" | "install"; detector?: number };
+  analysed?: {
+    version: string | null;
+    at: string;
+    source_sha256: string | null;
+    method: "static" | "install";
+    detector?: number;
+    /** Where the facts were read; absent in facts written before it was recorded, which were all read on macOS. */
+    platform?: Platform;
+    /** detected_privacy read again later from the same file (source_sha256), with a newer detection; see DETECTOR. */
+    privacy_reread?: PrivacyReread;
+  };
   code?: Code;
   helpers?: Helper[];
   declared_privacy?: string[];
@@ -555,7 +666,7 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
 
   const a = v.analysed;
   if (!isObj(a)) throw new Error(`${where}.analysed: not an object`);
-  keysOnly(a, ["version", "at", "source_sha256", "method", "detector"], `${where}.analysed`);
+  keysOnly(a, ["version", "at", "source_sha256", "method", "detector", "platform", "privacy_reread"], `${where}.analysed`);
   if (a.detector !== undefined && !(Number.isInteger(a.detector) && (a.detector as number) >= 2 && (a.detector as number) <= 1000)) throw new Error(`${where}.analysed.detector: not valid`);
   const analysed: NonNullable<MdmEntry["analysed"]> = {
     version: a.version === null ? null : str(a.version, VERSION_RE, `${where}.analysed.version`),
@@ -564,6 +675,19 @@ export function checkMdmEntry(v: unknown, r: Recipe): MdmEntry {
     method: (["static", "install"].includes(a.method as string) ? a.method : (() => { throw new Error(`${where}.analysed.method: not valid`); })()) as "static" | "install",
   };
   if (a.detector !== undefined) analysed.detector = a.detector as number;
+  if (a.platform !== undefined) {
+    if (!PLATFORMS.includes(a.platform as never)) throw new Error(`${where}.analysed.platform: not valid`);
+    analysed.platform = a.platform as Platform;
+  }
+  if (a.privacy_reread !== undefined) {
+    const p = a.privacy_reread;
+    if (!isObj(p)) throw new Error(`${where}.analysed.privacy_reread: not an object`);
+    keysOnly(p, ["at", "detector", "platform"], `${where}.analysed.privacy_reread`);
+    if (!(Number.isInteger(p.detector) && (p.detector as number) > (analysed.detector ?? 1) && (p.detector as number) <= 1000)) throw new Error(`${where}.analysed.privacy_reread.detector: a newer detection than analysed.detector`);
+    if (!PLATFORMS.includes(p.platform as never)) throw new Error(`${where}.analysed.privacy_reread.platform: not valid`);
+    if (analysed.source_sha256 === null) throw new Error(`${where}.analysed.privacy_reread: only for facts whose file is known`);
+    analysed.privacy_reread = { at: str(p.at, TIME_RE, `${where}.analysed.privacy_reread.at`), detector: p.detector as number, platform: p.platform as Platform };
+  }
   const code = checkCode(v.code, `${where}.code`, { identifier: r.bundle_id, team: r.team_id });
 
   const helpers = list(v.helpers, `${where}.helpers`, (x, w) => {
@@ -1037,7 +1161,7 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
   return {
     id: r.id,
     status: "analysed",
-    analysed: { version: o.version, at: (o.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, "Z"), source_sha256: o.sha256, method: "static", detector: DETECTOR },
+    analysed: { version: o.version, at: (o.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, "Z"), source_sha256: o.sha256, method: "static", detector: DETECTOR, platform: "macos" },
     code: { identifier: r.bundle_id, team_id: r.team_id, designated_requirement: requirement, requirement_from: requirementFrom },
     helpers: helpers.sort((a, b) => (a.path < b.path ? -1 : 1)),
     declared_privacy: [...declared].sort(),
