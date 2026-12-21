@@ -8,11 +8,11 @@ description: Web browser with a built-in AI assistant.
 category: browsers
 install:
   format: dmg
-  download: https://releases.aside.com/dev-updater/Aside-*-arm64.dmg
   version_from:
-    type: page
+    type: json
     url: https://ptqgesmtzwdmeiknncqc.supabase.co/functions/v1/omaha/version_info.json
-    version: '"version": "*"'
+    version: platforms.mac.architectures.arm64.version
+    download: platforms.mac.architectures.arm64.url
   blocking:
     - at.studio.AsideBrowser
   self_updates: true
