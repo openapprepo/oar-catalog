@@ -1,0 +1,33 @@
+id: cog
+name: Cog
+vendor: Christopher Snowhill
+bundle_id: org.cogx.cog
+team_id: N6E749HJ2X
+homepage: https://cog.losno.co/
+description: Music player with support for many audio formats, playlists and gapless playback.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://cogcdn.cog.losno.co/mercury.xml
+  blocking:
+    - org.cogx.cog
+  self_updates: true
+  app: Cog.app
+uninstall:
+  quit:
+    - org.cogx.cog
+  remove:
+    - /Applications/Cog.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.org.cogx.cog
+    - ~/Library/Application Scripts/org.cogx.cog
+    - ~/Library/Application Support/Cog
+    - ~/Library/Caches/org.cogx.cog
+    - ~/Library/Containers/org.cogx.cog
+    - ~/Library/Group Containers/group.org.cogx.cog
+    - ~/Library/Preferences/org.cogx.cog.plist
+aliases: []
+sources:
+  homebrew: cog-app
