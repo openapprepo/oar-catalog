@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask blip. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://static.blip.net/mac/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: blip
+name: Blip
+vendor: Blip Studio Inc.
+bundle_id: net.blip.macos
+team_id: AY8UB8KTUX
+homepage: https://blip.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://static.blip.net/mac/appcast.xml
+  blocking:
+    - net.blip.macos
+  app: Blip.app
+uninstall:
+  quit:
+    - net.blip.macos
+  remove:
+    - /Applications/Blip.app
+  remove_user_data:
+    - ~/Library/Application Scripts/AY8UB8KTUX.blip
+    - ~/Library/Application Scripts/net.blip.macos.preview-provider
+    - ~/Library/Application Scripts/net.blip.macos.share
+    - ~/Library/Caches/net.blip.macos
+    - ~/Library/Containers/net.blip.macos.preview-provider
+    - ~/Library/Containers/net.blip.macos.share
+    - ~/Library/Group Containers/AY8UB8KTUX.blip
+    - ~/Library/HTTPStorages/net.blip.macos
+    - ~/Library/HTTPStorages/net.blip.macos.binarycookies
+    - ~/Library/Preferences/net.blip.macos.plist
+aliases: []
+sources:
+  homebrew: blip

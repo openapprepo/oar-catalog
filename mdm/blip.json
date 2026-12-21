@@ -1,0 +1,66 @@
+{
+  "id": "blip",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2.9",
+    "at": "2026-12-21T09:53:18Z",
+    "source_sha256": "da9ea995a621f0aeec38c99e388eeb87f4177e335ed4c014d5ab49dbf987a6d3",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.blip.macos",
+    "team_id": "AY8UB8KTUX",
+    "designated_requirement": "anchor apple generic and identifier \"net.blip.macos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AY8UB8KTUX)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "net.blip.macos-LaunchAtLoginHelper",
+      "team_id": "AY8UB8KTUX",
+      "designated_requirement": "anchor apple generic and identifier \"net.blip.macos-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AY8UB8KTUX)"
+    }
+  ],
+  "declared_privacy": [
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "net.blip.macos-LaunchAtLoginHelper",
+      "bundle_id": "net.blip.macos-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "AY8UB8KTUX"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "net.blip.macos.preview-provider",
+      "team_id": "AY8UB8KTUX",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/BlipPreviewProvider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.blip.macos.preview-provider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AY8UB8KTUX)"
+    },
+    {
+      "bundle_id": "net.blip.macos.share",
+      "team_id": "AY8UB8KTUX",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/BlipShare.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.blip.macos.share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AY8UB8KTUX)"
+    }
+  ],
+  "advice": []
+}
