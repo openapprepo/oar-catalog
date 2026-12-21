@@ -265,7 +265,8 @@ const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024 * 1024;
 /**
  * The version in the Info.plist of the recipe's app in a component's Payload: a gzip'd cpio archive in the "odc"
  * format, as pkgbuild writes it, read from the start in pieces until that file. Only an Info.plist of an app that is
- * not inside another app (one ".app" in the path where Installer puts it) and that has the recipe's bundle ID counts.
+ * not inside another app (one ".app" in the path where Installer puts it) and that has the recipe's bundle ID counts;
+ * for a package without an app, only the Info.plist of install.bundle.
  * undefined when the Payload holds no such app.
  */
 export async function payloadVersion(r: Recipe, location: string, read: Reader, length: number, encoding: string): Promise<string | undefined> {
@@ -281,6 +282,8 @@ export async function payloadVersion(r: Recipe, location: string, read: Reader, 
   let done = false;
   const isAppPlist = (name: string) => {
     const full = `${location.replace(/\/+$/, "")}/${name.replace(/^\.\//, "")}`;
+    // A package without an app: only its one bundle counts, at install.bundle (the payload may be that bundle itself).
+    if (r.install.bundle !== undefined) return full === `${r.install.bundle}/Contents/Info.plist`;
     return /^(\/[^/]+)*\/[^/]+\.app\/Contents\/Info\.plist$/.test(full) && (full.match(/\.app\//g) ?? []).length === 1;
   };
   const take = (chunk: Buffer) => {
