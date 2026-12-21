@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask retroarch. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (1.22.2), so it is not a latest link; find the vendor's feed
 id: retroarch
 name: RetroArch
 vendor: Daniel De Matteis
 bundle_id: com.libretro.RetroArch
 team_id: UK699V5ZS8
 homepage: https://www.retroarch.com/
-description: REVIEW
-category: REVIEW
+description: Front end that runs emulators, game engines and media players through one interface.
+category: other
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://buildbot.libretro.com/stable/*/apple/osx/x86_64/RetroArch.dmg
+  version_from:
+    type: page
+    url: https://buildbot.libretro.com/stable/
+    folder: "*/apple/osx/x86_64/"
   blocking:
     - com.libretro.RetroArch
   app: RetroArch.app
