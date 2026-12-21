@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label bambustudio and Homebrew cask bambu-studio. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: bambustudio
+name: BambuStudio
+vendor: Shanghai Lunkuo Technology Co., Ltd
+bundle_id: com.bambulab.bambu-studio
+team_id: T3UBR9Y3B2
+homepage: https://bambulab.com/en/download/studio
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: bambulab/BambuStudio
+    asset: Bambu_Studio_v*-20261207204539.dmg
+  blocking:
+    - com.bambulab.bambu-studio
+  app: BambuStudio.app
+uninstall:
+  quit:
+    - com.bambulab.bambu-studio
+  remove:
+    - /Applications/BambuStudio.app
+  remove_user_data:
+    - ~/Library/Application Support/BambuStudio
+    - ~/Library/Caches/com.bambulab.bambu-studio
+    - ~/Library/HTTPStorages/com.bambulab.bambu-studio.binarycookies
+    - ~/Library/Preferences/com.bambulab.bambu-studio.plist
+    - ~/Library/Saved Application State/com.bambulab.bambu-studio.savedState
+    - ~/Library/WebKit/com.bambulab.bambu-studio
+aliases: []
+sources:
+  installomator: bambustudio
+  homebrew: bambu-studio
