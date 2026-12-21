@@ -1,0 +1,29 @@
+id: herdr
+name: Herdr
+vendor: Herdr, Inc.
+bundle_id: dev.herdr.app
+team_id: 2W9652Q7QR
+homepage: https://herdr.dev/
+description: Desktop app that runs terminals and AI coding agents side by side in one window.
+category: development
+install:
+  format: dmg
+  download: https://releases.herdr.dev/app/*/Herdr.dmg
+  version_from:
+    type: page
+    url: https://releases.herdr.dev/app/latest.json
+    version: '"version": "*"'
+  blocking:
+    - dev.herdr.app
+  self_updates: true
+  app: Herdr.app
+uninstall:
+  quit:
+    - dev.herdr.app
+  remove:
+    - /Applications/Herdr.app
+  remove_user_data:
+    - ~/Library/Preferences/dev.herdr.app.plist
+aliases: []
+sources:
+  homebrew: herdr-app
