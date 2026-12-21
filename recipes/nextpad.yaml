@@ -1,0 +1,32 @@
+id: nextpad
+name: Nextpad++
+vendor: Andrey Letov
+bundle_id: org.nextpadplusplus.mac
+team_id: S5972U9P85
+homepage: https://nextpad.org/
+description: Native macOS port of the Notepad++ text and source code editor.
+category: development
+install:
+  format: dmg
+  download: https://github.com/nextpad-plus-plus/nextpad-plus-plus-macos/releases/download/v*/Nextpad%2B%2Bv*.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/nextpad-plus-plus/nextpad-plus-plus-macos/releases/latest
+  blocking:
+    - org.nextpadplusplus.mac
+  app: Nextpad++.app
+uninstall:
+  quit:
+    - org.nextpadplusplus.mac
+  remove:
+    - /Applications/Nextpad++.app
+  remove_user_data:
+    - ~/Library/Application Support/Nextpad++
+    - ~/Library/Caches/org.nextpadplusplus.mac
+    - ~/Library/HTTPStorages/org.nextpadplusplus.mac
+    - ~/Library/Preferences/org.nextpadplusplus.mac.plist
+    - ~/Library/Saved Application State/org.nextpadplusplus.mac.savedState
+    - ~/Library/WebKit/org.nextpadplusplus.mac
+aliases: []
+sources:
+  homebrew: nextpad++
