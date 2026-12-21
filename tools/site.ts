@@ -295,6 +295,9 @@ function profileRows(r: Recipe, v: Pick<ProfileVersion, "file" | "privacy_file" 
   const names = (part: RowPart) => esc(words(of(part).map((g) => g.label)));
   const split = v.privacy_file !== undefined;
   const senders = of("notifications");
+  // What the Privacy profile turns on and the declaration does not: choosing the declaration leaves these out.
+  const set = new Set(of("declaration").map((g) => (g.service === "Dictation" ? "SpeechRecognition" : g.service)));
+  const notSet = of("privacy").filter((g) => !set.has(g.service?.replace(/Always$/, ""))).map((g) => g.label);
   // Found, but only the user can turn them on: say so, or a missing Privacy profile looks like an oversight.
   const denyOnly = ["Camera", "Microphone"].filter((x) => m?.declared_privacy?.includes(x) || m?.detected_privacy?.some((f) => f.service === x));
   if (!split) {
@@ -306,7 +309,7 @@ function profileRows(r: Recipe, v: Pick<ProfileVersion, "file" | "privacy_file" 
   return [
     v.file ? profileRow(r.id, v.file, "Permissions", [runs.length ? `Allows ${words(runs)}.` : "", may.length ? `Lets a standard user turn on ${esc(words(may))}.` : "", "Gives no access to data by itself."].filter(Boolean).join(" "), perm.map(line)) : emptyRow("Permissions", "The app brings no extensions or background items to allow, and nothing a standard user has to be let turn on."),
     v.privacy_file ? profileRow(r.id, v.privacy_file, "Privacy", `Turns on ${names("privacy")}, without asking the user.`, of("privacy").map(line), true) : emptyRow("Privacy", `The analysis found nothing a profile can turn on.${denyOnly.length ? ` ${words(denyOnly)}: Apple leaves that to the user.` : ""}`),
-    v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", `Sets ${names("declaration")} for supervised Macs on macOS 27 or later; the user is asked once.${v.privacy_file ? " Use this or the Privacy profile, not both." : ""}`, of("declaration").map(line), true) : emptyRow("Privacy declaration", "The analysis found nothing a declaration can set."),
+    v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", `Sets ${names("declaration")} for supervised Macs on macOS 27 or later; the user is asked once.${v.privacy_file ? ` Use this or the Privacy profile, not both.${notSet.length ? ` The declaration does not set ${esc(words(notSet))}.` : ""}` : ""}`, of("declaration").map(line), true) : emptyRow("Privacy declaration", "The analysis found nothing a declaration can set."),
     v.notifications_file ? profileRow(r.id, v.notifications_file, "Notifications", "Turns notifications on, but not on the lock screen. The user cannot change these settings.", senders.length > 1 ? senders.map(line) : []) : emptyRow("Notifications", "The analysis found no sign that the app posts notifications."),
   ].join("\n");
 }
@@ -371,6 +374,8 @@ ${any ? `<details class="more"><summary>How to use these profiles</summary><ul>
 <li>Deploy the files separately. They are not signed: your MDM signs a profile when it sends it.</li>
 <li><strong>Screen Recording and Input Monitoring:</strong> the most Apple lets a profile do is let a standard user turn them on.</li>
 <li><strong>Camera and Microphone:</strong> Apple lets a profile only deny these, so they are never in the Privacy profile and the user decides. The declaration can set them.</li>
+<li><strong>Privacy declaration:</strong> only works for apps built with AppKit. The user can decline it, or change the settings later.</li>
+<li><strong>Permissions through declarative management:</strong> as of macOS 27.3 Apple has no declaration of its own for what is in Permissions. An MDM that supports it can send the same <code>.mobileconfig</code> to a supervised Mac in a <a href="https://github.com/apple/device-management/blob/release/declarative/declarations/configurations/legacy.yaml">legacy profile declaration</a>.</li>
 <li><strong>Privacy</strong> has what was found in the app's code, also what the app only may use. A usage description in the Info.plist alone never puts a service in.</li>
 </ul></details>` : ""}
 <details class="more"><summary>Versions of these profiles (${p.versions.length})</summary><ol class="pv">${history}</ol></details>

@@ -207,7 +207,7 @@ test("a profile split in parts links each part, and every profile card warns to 
   assert.match(row("Permissions"), /download="X-App_Permissions_v4\.mobileconfig"/);
   assert.ok(!row("Permissions").includes("Review first"));
   assert.match(row("Privacy"), /Review first.*Turns on Bluetooth, without asking the user\..*download="X-App_Privacy-REVIEW_v4\.mobileconfig"/s);
-  assert.match(row("Privacy declaration"), /Review first.*Sets Camera for supervised Macs.*not both\..*download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/s);
+  assert.match(row("Privacy declaration"), /Review first.*Sets Camera for supervised Macs.*not both\. The declaration does not set Bluetooth\..*download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/s);
   assert.equal(row("Notifications"), "");
   // A file that is missing keeps its place and says why, so every app shows the same four.
   assert.equal(block.match(/<li class="part/g)?.length, 4);
