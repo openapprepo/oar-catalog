@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask nextpad++. Check before merging:
+#   - version_from: a GitHub release, but Nextpad++v1.1.4.dmg is not a file name the recipe can name; write the asset with a "*" where the version goes
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.1.4), so it is not a latest link; find the vendor's feed
+id: nextpad
+name: Nextpad++
+vendor: Andrey Letov
+bundle_id: org.nextpadplusplus.mac
+team_id: S5972U9P85
+homepage: https://nextpad.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.nextpadplusplus.mac
+  app: Nextpad++.app
+uninstall:
+  quit:
+    - org.nextpadplusplus.mac
+  remove:
+    - /Applications/Nextpad++.app
+  remove_user_data:
+    - ~/Library/Application Support/Nextpad++
+    - ~/Library/Caches/org.nextpadplusplus.mac
+    - ~/Library/HTTPStorages/org.nextpadplusplus.mac
+    - ~/Library/Preferences/org.nextpadplusplus.mac.plist
+    - ~/Library/Saved Application State/org.nextpadplusplus.mac.savedState
+    - ~/Library/WebKit/org.nextpadplusplus.mac
+aliases: []
+sources:
+  homebrew: nextpad++
