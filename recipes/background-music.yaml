@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask background-music. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: background-music
+name: Background Music
+vendor: Kyle Neideck
+bundle_id: com.bearisdriving.BGM.App
+team_id: PR7PXC66S5
+homepage: https://github.com/kyleneideck/BackgroundMusic
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: kyleneideck/BackgroundMusic
+    asset: BackgroundMusic-*.pkg
+  blocking:
+    - com.bearisdriving.BGM.App
+uninstall:
+  quit:
+    - com.bearisdriving.BGM.App
+  remove:
+    - /Applications/Background Music.app
+    - /Library/Application Support/Background Music
+    - /Library/Audio/Plug-Ins/HAL/Background Music Device.driver
+  launchd:
+    - com.bearisdriving.BGM.XPCHelper
+  pkgutil:
+    - com.bearisdriving.BGM
+  remove_user_data:
+    - ~/Library/Preferences/com.bearisdriving.BGM.App.plist
+aliases: []
+sources:
+  homebrew: background-music
