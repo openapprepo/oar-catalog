@@ -1,0 +1,110 @@
+{
+  "id": "copyclip-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.994.6",
+    "at": "2026-12-21T10:27:12Z",
+    "source_sha256": "213ca52fe8251d412bd18737da00a4fec9b3502a1eb58759b6053692dcfe466f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.fiplab.copyclip2",
+    "team_id": "VM4H2VWS56",
+    "designated_requirement": "anchor apple generic and identifier \"com.fiplab.copyclip2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VM4H2VWS56)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CopyClipHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.fiplab.clipboardhelper",
+      "team_id": "VM4H2VWS56",
+      "designated_requirement": "anchor apple generic and identifier \"com.fiplab.clipboardhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VM4H2VWS56)"
+    },
+    {
+      "path": "Contents/Resources/CopyClipRecoveryAgent",
+      "identifier_type": "path",
+      "identifier": "com.fiplab.copyclip2.recoveryagent",
+      "team_id": "VM4H2VWS56",
+      "designated_requirement": "anchor apple generic and identifier \"com.fiplab.copyclip2.recoveryagent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VM4H2VWS56)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CopyClip 2: AXIsProcessTrusted",
+        "Contents/MacOS/CopyClip 2: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/CopyClip 2: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/CopyClip 2: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.fiplab.copyclip2.recovery.appstore",
+      "bundle_id": "com.fiplab.copyclip2",
+      "program": "Contents/Resources/CopyClipRecoveryAgent",
+      "team_id": "VM4H2VWS56"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.fiplab.copyclip2.recovery.debug",
+      "bundle_id": "com.fiplab.copyclip2",
+      "program": "Contents/Resources/CopyClipRecoveryAgent",
+      "team_id": "VM4H2VWS56"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.fiplab.copyclip2.recovery.direct",
+      "bundle_id": "com.fiplab.copyclip2",
+      "program": "Contents/Resources/CopyClipRecoveryAgent",
+      "team_id": "VM4H2VWS56"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.fiplab.copyclip2.recovery",
+      "bundle_id": "com.fiplab.copyclip2",
+      "program": "Contents/Resources/CopyClipRecoveryAgent",
+      "team_id": "VM4H2VWS56"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.fiplab.copyclip2.recoveryagent",
+      "bundle_id": "com.fiplab.copyclip2",
+      "program": "Contents/Resources/CopyClipRecoveryAgent",
+      "team_id": "VM4H2VWS56"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.fiplab.clipboardhelper",
+      "bundle_id": "com.fiplab.clipboardhelper",
+      "program": "Contents/Library/LoginItems/CopyClipHelper.app",
+      "team_id": "VM4H2VWS56"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

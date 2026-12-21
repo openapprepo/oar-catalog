@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask copyclip. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://fiplab.com/updates/copyclip2/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: copyclip-2
+name: CopyClip 2
+vendor: FIPLAB Ltd
+bundle_id: com.fiplab.copyclip2
+team_id: VM4H2VWS56
+homepage: https://fiplab.com/apps/copyclip-for-mac
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fiplab.com/updates/copyclip2/appcast.xml
+  blocking:
+    - com.fiplab.copyclip3
+  self_updates: true
+  app: CopyClip 2.app
+uninstall:
+  quit:
+    - com.fiplab.copyclip3
+  remove:
+    - /Applications/CopyClip 2.app
+  remove_user_data:
+    - ~/Library/Containers/com.fiplab.copyclip2
+    - ~/Library/Caches/com.fiplab.copyclip2
+    - ~/Library/HTTPStorages/com.fiplab.copyclip2
+    - ~/Library/Preferences/com.fiplab.copyclip2.plist
+    - ~/Library/Saved Application State/com.fiplab.copyclip2.savedState
+aliases: []
+sources:
+  homebrew: copyclip
