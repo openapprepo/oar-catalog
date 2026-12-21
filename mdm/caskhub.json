@@ -1,0 +1,42 @@
+{
+  "id": "caskhub",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.10.2",
+    "at": "2026-12-21T08:51:31Z",
+    "source_sha256": "40f062cd8bffec9102f4d74ca3bc8a56491149577bc21357839f0fa3bf978798",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.mag.caskhub",
+    "team_id": "USYCM7BRK3",
+    "designated_requirement": "anchor apple generic and identifier \"com.mag.caskhub\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = USYCM7BRK3)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CaskHub: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CaskHub: Privacy_AppBundles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

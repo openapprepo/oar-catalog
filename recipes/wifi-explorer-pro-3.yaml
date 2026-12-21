@@ -1,0 +1,28 @@
+id: wifi-explorer-pro-3
+name: WiFi Explorer Pro 3
+vendor: Intuitibits LLC
+bundle_id: com.intuitibits.wifiexplorerpro3
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/wifiexplorerpro3/
+description: Scans and analyses nearby Wi-Fi networks for professionals, with channel graphs, signal history and remote sensors.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/com.intuitibits.wifiexplorerpro3cast.xml
+  blocking:
+    - com.intuitibits.wifiexplorerpro3
+  app: WiFi Explorer Pro 3.app
+uninstall:
+  quit:
+    - com.intuitibits.wifiexplorerpro3
+  remove:
+    - /Applications/WiFi Explorer Pro 3.app
+  remove_user_data:
+    - ~/Library/Caches/com.intuitibits.wifiexplorerpro3
+    - ~/Library/HTTPStorages/com.intuitibits.wifiexplorerpro3
+    - ~/Library/Preferences/com.intuitibits.wifiexplorerpro3.plist
+    - ~/Library/Saved Application State/com.intuitibits.wifiexplorerpro3.savedState
+aliases: []
+sources: {}

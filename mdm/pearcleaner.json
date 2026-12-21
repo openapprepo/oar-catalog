@@ -1,0 +1,86 @@
+{
+  "id": "pearcleaner",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.4.3",
+    "at": "2026-12-21T08:25:26Z",
+    "source_sha256": "f4554e69e1179cfcd908873018423f2d7e2b588d3556cbecdd78788866d97aab",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.alienator88.Pearcleaner",
+    "team_id": "BK8443AXLU",
+    "designated_requirement": "identifier \"com.alienator88.Pearcleaner\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BK8443AXLU",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/PearcleanerHelper",
+      "identifier_type": "path",
+      "identifier": "PearcleanerHelper",
+      "team_id": "BK8443AXLU",
+      "designated_requirement": "anchor apple generic and identifier PearcleanerHelper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BK8443AXLU)"
+    },
+    {
+      "path": "Contents/MacOS/PearcleanerSentinel",
+      "identifier_type": "path",
+      "identifier": "PearcleanerSentinel",
+      "team_id": "BK8443AXLU",
+      "designated_requirement": "anchor apple generic and identifier PearcleanerSentinel and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BK8443AXLU)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pearcleaner: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Pearcleaner: Privacy_Accessibility",
+        "Contents/MacOS/PearcleanerHelper: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/PearcleanerHelper: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pearcleaner: Privacy_AllFiles",
+        "Contents/MacOS/PearcleanerHelper: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.alienator88.PearcleanerSentinel",
+      "bundle_id": "com.alienator88.Pearcleaner",
+      "program": "Contents/MacOS/PearcleanerSentinel",
+      "team_id": "BK8443AXLU"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.alienator88.Pearcleaner.PearcleanerHelper",
+      "bundle_id": "com.alienator88.Pearcleaner",
+      "program": "Contents/MacOS/PearcleanerHelper",
+      "team_id": "BK8443AXLU"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.alienator88.Pearcleaner.FinderOpen",
+      "team_id": "BK8443AXLU",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderOpen.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.alienator88.Pearcleaner.FinderOpen\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = BK8443AXLU)"
+    }
+  ],
+  "advice": []
+}

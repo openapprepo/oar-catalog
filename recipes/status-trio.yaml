@@ -1,0 +1,30 @@
+id: status-trio
+name: Status Trio
+vendor: Zhanghong Liu
+bundle_id: com.lingsmbp.StatusTrio
+team_id: HCB7JKMQ2F
+homepage: https://github.com/lingyired/status-trio
+description: Shows Wi-Fi, battery and volume status in the menu bar and the Dock.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lingyired/status-trio
+    asset: StatusTrio-*.dmg
+  blocking:
+    - com.lingsmbp.StatusTrio
+  self_updates: true
+  app: Status Trio.app
+uninstall:
+  quit:
+    - com.lingsmbp.StatusTrio
+  remove:
+    - /Applications/Status Trio.app
+  remove_user_data:
+    - ~/Library/Application Support/StatusTrio
+    - ~/Library/Caches/com.lingsmbp.StatusTrio
+    - ~/Library/Preferences/com.lingsmbp.StatusTrio.plist
+aliases: []
+sources:
+  homebrew: status-trio

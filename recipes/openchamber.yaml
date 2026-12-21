@@ -1,0 +1,36 @@
+id: openchamber
+name: OpenChamber
+vendor: Bohdan  Tryapitsyn
+bundle_id: dev.openchamber.desktop
+team_id: 5J7WJGPA2Q
+homepage: https://openchamber.dev/
+description: Desktop interface for the OpenCode AI coding agent.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: openchamber/openchamber
+    asset: OpenChamber-*-mac-arm64.dmg
+  blocking:
+    - dev.openchamber.desktop
+  self_updates: true
+  app: OpenChamber.app
+uninstall:
+  quit:
+    - dev.openchamber.desktop
+  remove:
+    - /Applications/OpenChamber.app
+  remove_user_data:
+    - ~/Library/Application Support/ai.opencode.openchamber
+    - ~/Library/Application Support/dev.openchamber.desktop
+    - ~/Library/Application Support/OpenChamber
+    - ~/Library/Caches/ai.opencode.openchamber
+    - ~/Library/Logs/OpenChamber
+    - ~/Library/Preferences/ai.opencode.openchamber.plist
+    - ~/Library/Preferences/dev.openchamber.desktop.plist
+    - ~/Library/Saved Application State/ai.opencode.openchamber.savedState
+    - ~/Library/WebKit/ai.opencode.openchamber
+aliases: []
+sources:
+  homebrew: openchamber

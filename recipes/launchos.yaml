@@ -1,0 +1,31 @@
+id: launchos
+name: LaunchOS
+vendor: Remix Design Studio
+bundle_id: app.remixdesign.LaunchOS
+team_id: 6BUWDDYC3T
+homepage: https://launchosapp.com/
+description: Launchpad replacement that shows your apps in a customisable grid with folders and search.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://static.remixdesign.app/launchos/appcast.xml
+  blocking:
+    - app.remixdesign.LaunchOS
+  self_updates: true
+  app: LaunchOS.app
+uninstall:
+  quit:
+    - app.remixdesign.LaunchOS
+  remove:
+    - /Applications/LaunchOS.app
+  remove_user_data:
+    - ~/Library/Application Support/app.remixdesign.LaunchOS
+    - ~/Library/Application Support/LaunchOS
+    - ~/Library/Caches/app.remixdesign.LaunchOS
+    - ~/Library/HTTPStorages/app.remixdesign.LaunchOS
+    - ~/Library/Preferences/app.remixdesign.LaunchOS.plist
+aliases: []
+sources:
+  homebrew: launchos

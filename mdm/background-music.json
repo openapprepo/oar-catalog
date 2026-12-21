@@ -1,0 +1,39 @@
+{
+  "id": "background-music",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.5.0",
+    "at": "2026-12-21T08:51:29Z",
+    "source_sha256": "c7742b48ac2e9ea955fea66e5c13bb56be5f1487e0b12bad93820984bccb69ef",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.bearisdriving.BGM.App",
+    "team_id": "PR7PXC66S5",
+    "designated_requirement": "identifier \"com.bearisdriving.BGM.App\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PR7PXC66S5",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.bearisdriving.BGM.XPCHelper",
+      "bundle_id": "com.bearisdriving.BGM.App",
+      "program": "/usr/local/libexec/BGMXPCHelper.xpc/Contents/MacOS/BGMXPCHelper",
+      "team_id": "PR7PXC66S5"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

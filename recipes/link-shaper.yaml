@@ -1,0 +1,28 @@
+id: link-shaper
+name: Link Shaper
+vendor: Intuitibits LLC
+bundle_id: com.intuitibits.linkshaper
+team_id: 2B9R362QNU
+homepage: https://www.intuitibits.com/products/linkshaper/
+description: Simulates limited bandwidth, latency and packet loss on the Mac's network connection for testing.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.intuitibits.com/appcasts/com.intuitibits.linkshapercast.xml
+  blocking:
+    - com.intuitibits.linkshaper
+  app: Link Shaper.app
+uninstall:
+  quit:
+    - com.intuitibits.linkshaper
+  remove:
+    - /Applications/Link Shaper.app
+  remove_user_data:
+    - ~/Library/Caches/com.intuitibits.linkshaper
+    - ~/Library/HTTPStorages/com.intuitibits.linkshaper
+    - ~/Library/Preferences/com.intuitibits.linkshaper.plist
+    - ~/Library/Saved Application State/com.intuitibits.linkshaper.savedState
+aliases: []
+sources: {}

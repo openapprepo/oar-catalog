@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, profileCheck, day, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -191,6 +191,22 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
   assert.ok(!appPage(none.recipes[0], none).includes("Configuration profile"));
 });
 
+test("a profile split in parts links each part, and every profile card warns to review before deploying", () => {
+  const v = {
+    version: 4, date: "2026-12-21", file: "X-App_Permissions_v4.mobileconfig", privacy_file: "X-App_Privacy-REVIEW_v4.mobileconfig", notifications_file: null, declaration: "X-App_Privacy-REVIEW_v4.app-settings.json",
+    hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["generator" as const], added: [], removed: [], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: [],
+  };
+  const d = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 4, versions: [v] }]]) });
+  const card = appPage(d.recipes[0], d).slice(0);
+  const block = card.slice(card.indexOf(`<h3 id="profile">`));
+  assert.ok(block.includes(PROFILE_WARNING));
+  assert.match(block, /Review before you deploy\./);
+  assert.match(block, /download="X-App_Permissions_v4\.mobileconfig"[^>]*>Permissions<\/a>/);
+  assert.match(block, /class="dl review"[^>]*download="X-App_Privacy-REVIEW_v4\.mobileconfig"[^>]*>Privacy \(review\)<\/a>/);
+  assert.match(block, /download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/);
+  assert.ok(!block.includes(">Notifications</a>"));
+});
+
 test("the profile card says whether the current profile holds for the latest version, from the MDM check state", () => {
   const cur = { version: 3, date: "2026-12-16", file: "X_Permissions_v3.mobileconfig", declaration: null, hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["app" as const], added: [], removed: [], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: [] };
   const m = { ...mdm, analysed: { version: "1.2.3", at: "2026-12-16T07:00:00Z", method: "install", source_sha256: "a".repeat(64) } };
@@ -208,4 +224,14 @@ test("the profile card says whether the current profile holds for the latest ver
   assert.match(profileCheck(cur, { ...m, analysed: { ...m.analysed, version: "1.2.4", source_sha256: "b".repeat(64) } }, c({ facts: "new" }), "1.2.4"), /these are its MDM facts, this profile applies/);
   assert.match(profileCheck(cur, m, c({ result: "failed" }), "1.2.4"), /the MDM check of this version failed .*this profile is from 1\.2\.3/);
   assert.match(profileCheck(cur, m, c({}), "1.2.4"), /<span class="note">checked <time[^>]*>18 Dec 2026<\/time><\/span>/);
+});
+
+test("an app's page says where and with which detection its facts were read, and a re-read of their privacy", () => {
+  const base = { version: "1.0", at: "2026-12-01T10:00:00Z", method: "install" };
+  // Facts written before the platform and detection were recorded: macOS, detection 1.
+  assert.equal(readWith(base), "Read on macOS with detection 1.");
+  assert.equal(readWith({ ...base, detector: 4, platform: "macos" }), "Read on macOS with detection 4.");
+  const re = readWith({ ...base, detector: 4, platform: "macos", privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux" } });
+  assert.match(re, /^Read on macOS with detection 4\. The privacy in its code was read again on Linux with detection 5, from the same file, <time datetime="2026-12-21T10:00:00Z">/);
+  assert.equal(readWith({ ...base, platform: "<b>" }), "Read on &lt;b&gt; with detection 1.");
 });

@@ -1,0 +1,62 @@
+{
+  "id": "openinterminal",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3.9",
+    "at": "2026-12-21T09:51:28Z",
+    "source_sha256": "14df8720783492fb430237e221604ac332f1025b1d51019e230b796daa387765",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "wang.jianing.app.OpenInTerminal",
+    "team_id": "C8VX3ZLX5U",
+    "designated_requirement": "identifier \"wang.jianing.app.OpenInTerminal\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8VX3ZLX5U",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/OpenInTerminalHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "wang.jianing.app.OpenInTerminalHelper",
+      "team_id": "C8VX3ZLX5U",
+      "designated_requirement": "identifier \"wang.jianing.app.OpenInTerminalHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8VX3ZLX5U"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/OpenInTerminal: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "wang.jianing.app.OpenInTerminalHelper",
+      "bundle_id": "wang.jianing.app.OpenInTerminalHelper",
+      "program": "Contents/Library/LoginItems/OpenInTerminalHelper.app",
+      "team_id": "C8VX3ZLX5U"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "wang.jianing.app.OpenInTerminal.OpenInTerminalFinderExtension",
+      "team_id": "C8VX3ZLX5U",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/OpenInTerminalFinderExtension.appex",
+      "designated_requirement": "identifier \"wang.jianing.app.OpenInTerminal.OpenInTerminalFinderExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8VX3ZLX5U"
+    }
+  ],
+  "advice": []
+}

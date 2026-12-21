@@ -1,0 +1,29 @@
+id: finetune
+name: FineTune
+vendor: Ronit Singh
+bundle_id: com.finetuneapp.FineTune
+team_id: MA94NC8B2C
+homepage: https://github.com/ronitsingh10/FineTune
+description: Menu bar app for setting the volume and equalizer of each app separately and routing its audio to an output device.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ronitsingh10/FineTune
+    asset: FineTune.dmg
+  blocking:
+    - com.finetuneapp.FineTune
+  self_updates: true
+  app: FineTune.app
+uninstall:
+  quit:
+    - com.finetuneapp.FineTune
+  remove:
+    - /Applications/FineTune.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.finetuneapp.FineTune
+    - ~/Library/Containers/com.finetuneapp.FineTune
+aliases: []
+sources:
+  homebrew: finetune

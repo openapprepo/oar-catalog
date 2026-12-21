@@ -39,7 +39,7 @@ import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -665,6 +665,38 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
 }
 
 /**
+ * The bundle a package without an app installs (install.bundle), in an expanded package: a real folder (never a
+ * symbolic link) with the same name as install.bundle and the recipe's bundle ID, never inside another bundle (a folder
+ * with Contents/Info.plist, or one named like a bundle, is not looked into). The same rule as the Mac, which checks this
+ * bundle's code requirement before the package may run as root. Returns every such folder; exactly one must be found.
+ */
+export function bundlesIn(expanded: string, name: string, bundleId: string, bundleIdOf: (bundle: string) => string | null, depth = 12): string[] {
+  const out: string[] = [];
+  const bundleLike = /\.(app|appex|bundle|fs|framework|jdk|kext|plugin|prefPane|driver|xpc|systemextension)$/i;
+  const walk = (dir: string, left: number) => {
+    if (left < 0) return;
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (!e.isDirectory()) continue; // never a symbolic link: Dirent of a link is not a directory
+      const p = join(dir, e.name);
+      if (e.name === name) {
+        if (bundleIdOf(p) === bundleId) out.push(p);
+        continue;
+      }
+      if (bundleLike.test(e.name) || existsSync(join(p, "Contents/Info.plist"))) continue;
+      walk(p, left - 1);
+    }
+  };
+  walk(expanded, depth);
+  return out;
+}
+
+/**
  * Where the install test puts the app, by the same rule as the Mac (rule F): install.app with one folder
  * ("KiCad/KiCad.app") installs into that folder of /Applications; or else the first /Applications/*.app in
  * uninstall.remove, when it is /Applications/<App>.app or /Applications/<folder>/<App>.app and, with install.app set,
@@ -672,6 +704,8 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
  * An installer kind with a fixed place (`installs` in INSTALLER_KINDS) puts the app there, and the recipe names it.
  */
 export function installTarget(r: Recipe): string {
+  // A package without an app: its bundle is found at its one path, never elsewhere.
+  if (r.install.bundle !== undefined) return r.install.bundle;
   const fixed = r.install.installer ? kindInstalls(r.install.installer.kind) : undefined;
   if (fixed !== undefined) return fixed;
   const goodFolder = (f: string) => f !== "" && !f.startsWith(".") && !f.endsWith(".app");
@@ -750,8 +784,8 @@ function versionsComparable(r: Recipe, plist: string, res: Result, where: string
   res.versionsChecked = true;
   const key = r.version_key ?? "CFBundleShortVersionString";
   const both = `the app says CFBundleShortVersionString ${JSON.stringify(plistValue(plist, "CFBundleShortVersionString"))}, CFBundleVersion ${JSON.stringify(plistValue(plist, "CFBundleVersion"))}`;
-  if (version && !comparableVersion(version)) res.failures.push(`${where}: the app's ${key} ${notComparable(version)} (${both})`);
-  if (res.version && !comparableVersion(res.version)) res.failures.push(`the source's version ${notComparable(res.version)} (${both})`);
+  if (version && !readerComparable(r, version)) res.failures.push(`${where}: the app's ${key} ${notReaderComparable(r, version)} (${both})`);
+  if (res.version && !readerComparable(r, res.version)) res.failures.push(`the source's version ${notReaderComparable(r, readerVersion(r, res.version))} (${both})`);
 }
 
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
@@ -782,6 +816,70 @@ const applications = () => {
   }
   return out;
 };
+
+/** Whether every folder from / down to `path`, and `path` itself, is real (no link), root's and writable by nobody else. */
+export function rootOnly(path: string, stat: (p: string) => { uid: number; mode: number; link: boolean } | null = (p) => {
+  try {
+    const st = lstatSync(p);
+    return { uid: st.uid, mode: st.mode, link: st.isSymbolicLink() };
+  } catch {
+    return null;
+  }
+}): boolean {
+  if (!path.startsWith("/")) return false;
+  const parts = path.split("/").filter(Boolean);
+  for (let n = 0; n <= parts.length; n++) {
+    const st = stat(`/${parts.slice(0, n).join("/")}`);
+    if (!st || st.link || st.uid !== 0 || (st.mode & 0o022) !== 0) return false;
+  }
+  return true;
+}
+
+/** The interpreter a vendor script may name on its first line, the same three as on the Mac; null for any other. */
+export function scriptShell(firstLine: string): string | null {
+  const m = /^#!(\/bin\/(?:bash|sh|zsh))[ \t]*$/.exec(firstLine.replace(/\r$/, ""));
+  return m ? m[1]! : null;
+}
+
+/**
+ * uninstall.vendor_script, run as the Mac runs it: only from the installed bundle that passed its check, only when the
+ * path is root's alone, with the interpreter its first line names, no arguments, a fixed environment and / as its
+ * folder. Its outcome is a note; the removal that follows is what has to leave nothing.
+ */
+function vendorScript(r: Recipe, bundle: string, res: Result): void {
+  const script = join(bundle, r.uninstall!.vendor_script!);
+  if (!existsSync(script) || !lstatSync(script).isFile()) {
+    res.failures.push(`uninstall.vendor_script: no file ${r.uninstall!.vendor_script} in the installed ${basename(bundle)}`);
+    return;
+  }
+  if (!rootOnly(script)) {
+    res.failures.push(`uninstall.vendor_script: ${script} or a folder above it is a link, not root's, or writable by others; a reader does not run it`);
+    return;
+  }
+  const shell = scriptShell(readFileSync(script, "utf8").split("\n", 1)[0] ?? "");
+  if (!shell) {
+    res.failures.push("uninstall.vendor_script: its first line is not #!/bin/bash, #!/bin/sh or #!/bin/zsh; a reader does not run it");
+    return;
+  }
+  const out = run("/usr/bin/env", ["-i", "PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=C", "LC_ALL=C", "/bin/sh", "-c", 'cd / && exec "$0" "$1"', shell, script], { sudo: true, ok: true });
+  res.notes.push(`uninstall.vendor_script ran: ${out.trim().split("\n").slice(-3).join(" / ").slice(0, 300) || "no output"}`);
+}
+
+/**
+ * After a package without an app is removed: how many files of the receipts it added are still on the Mac. A reader
+ * removes only bundles it can tie to the vendor's signature, so what stays is for the vendor's script; a person sees it
+ * here. Read before the receipts are forgotten.
+ */
+function receiptLeftovers(ids: string[], res: Result): void {
+  for (const id of ids) {
+    const info = run("/usr/sbin/pkgutil", ["--pkg-info", id], { ok: true });
+    const volume = /^volume: (.*)$/m.exec(info)?.[1] ?? "/";
+    const location = /^location: (.*)$/m.exec(info)?.[1] ?? "";
+    const files = run("/usr/sbin/pkgutil", ["--only-files", "--files", id], { ok: true }).split("\n").filter(Boolean);
+    const left = files.map((f) => join(volume, location, f)).filter((f) => existsSync(f));
+    if (left.length) res.flags.push(`after the removal, ${left.length} of ${files.length} files of receipt ${id} are still there (${left.slice(0, 3).join(", ")})`);
+  }
+}
 
 function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer?: string }, res: Result, packed: boolean, afterInstall?: (target: string) => void): void {
   const beforePkgs = receipts();
@@ -822,7 +920,13 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer
   // Uninstall with exactly the recipe's data.
   for (const label of r.uninstall?.launchd ?? []) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
   for (const id of r.uninstall?.quit ?? []) run("/usr/bin/osascript", ["-e", `tell application id "${id}" to quit`], { ok: true });
+  // A package without an app is removed as the Mac removes it: the vendor's script from inside its signed bundle
+  // first, then the bundles in uninstall.remove, the recipe's own bundle last, then the receipts are forgotten.
+  // Only from a bundle that passed its check in place, as on the Mac.
+  if (r.install.bundle !== undefined && r.uninstall?.vendor_script !== undefined && res.failures.length === failuresBefore) vendorScript(r, target, res);
   for (const p of r.uninstall?.remove ?? []) run("/bin/rm", ["-rf", p], { sudo: true });
+  if (r.install.bundle !== undefined) run("/bin/rm", ["-rf", target], { sudo: true });
+  if (r.install.bundle !== undefined) receiptLeftovers(found.pkgutil, res);
   for (const id of r.uninstall?.pkgutil ?? []) run("/usr/sbin/pkgutil", ["--forget", id], { sudo: true, ok: true });
   for (const p of [target, ...(r.uninstall?.remove ?? [])]) if (existsSync(p)) res.failures.push(`uninstall: ${p} is still there`);
   // Leave the runner as it was, also for what the recipe missed; the flags above already report it.
@@ -888,7 +992,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "version_key", "version_number", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
@@ -966,9 +1070,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
-        const found = packageApp(expanded, r.bundle_id, (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier"));
-        const exe = found ? packedApp(found.app) : null;
-        if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
+        const idOf = (a: string) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier");
+        const bundleName = r.install.bundle === undefined ? null : basename(r.install.bundle);
+        const bundles = bundleName === null ? [] : bundlesIn(expanded, bundleName, r.bundle_id, idOf);
+        const found = bundleName !== null ? (bundles.length === 1 ? { app: bundles[0]!, location: null } : null) : packageApp(expanded, r.bundle_id, idOf);
+        const exe = found && bundleName === null ? packedApp(found.app) : null;
+        if (bundleName !== null && bundles.length > 1) res.failures.push(`download: ${bundles.length} folders named ${bundleName} with bundle ID ${r.bundle_id} in the package; a reader checks exactly one`);
+        else if (bundleName !== null && !found) res.failures.push(`download: no bundle ${bundleName} with bundle ID ${r.bundle_id} in the package, outside other bundles`);
+        else if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
         else if (exe) {
           // Only a bundle ID to check here: the code and its signature exist once the package's scripts ran.
           packed = true;

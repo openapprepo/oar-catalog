@@ -1,0 +1,53 @@
+{
+  "id": "launchos",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.1",
+    "at": "2026-12-21T10:26:31Z",
+    "source_sha256": "fcf3f7b3403de65d758659a38b622f1cfbe692b9fb998eaf44a3b79eb2346633",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "app.remixdesign.LaunchOS",
+    "team_id": "6BUWDDYC3T",
+    "designated_requirement": "anchor apple generic and identifier \"app.remixdesign.LaunchOS\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6BUWDDYC3T\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchOS: AXIsProcessTrusted",
+        "Contents/MacOS/LaunchOS: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/LaunchOS: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/LaunchOS: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchOS: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

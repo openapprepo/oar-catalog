@@ -1,0 +1,37 @@
+id: steam
+name: Steam
+vendor: Valve Corporation
+bundle_id: com.valvesoftware.steam
+version_key: CFBundleVersion
+team_id: MXGJJ98X76
+homepage: https://store.steampowered.com/about/
+description: Valve's store and launcher for buying, installing and playing games, with friends lists and chat.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.valvesoftware.steam
+    - com.valvesoftware.steam.helper
+    - com.valvesoftware.steam.helper.EH
+  self_updates: true
+  app: Steam.app
+  download: https://cdn.akamai.steamstatic.com/client/installer/steam.dmg
+uninstall:
+  quit:
+    - com.valvesoftware.steam
+    - com.valvesoftware.steam.helper
+    - com.valvesoftware.steam.helper.EH
+  remove:
+    - /Applications/Steam.app
+  launchd:
+    - com.valvesoftware.steam.ipctool
+    - com.valvesoftware.steamclean
+  remove_user_data:
+    - ~/Library/Application Support/Steam
+    - ~/Library/Preferences/com.valvesoftware.steam.helper.plist
+    - ~/Library/Saved Application State/com.valvesoftware.steam.savedState
+aliases: []
+sources:
+  homebrew: steam

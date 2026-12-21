@@ -1,0 +1,31 @@
+id: waterfox
+name: Waterfox
+vendor: BrowserWorks Ltd
+bundle_id: net.waterfox.waterfox
+team_id: PZWYM7N4GF
+homepage: https://www.waterfox.net/
+description: Firefox-based web browser focused on privacy and user choice.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.waterfox.com/download/
+  blocking:
+    - net.waterfox.waterfox
+  self_updates: true
+  app: Waterfox.app
+  download: https://cdn.waterfox.com/waterfox/releases/*/Darwin_x86_64-aarch64/Waterfox%20*.dmg
+uninstall:
+  quit:
+    - net.waterfox.waterfox
+  remove:
+    - /Applications/Waterfox.app
+  remove_user_data:
+    - ~/Library/Application Support/Waterfox
+    - ~/Library/Caches/Waterfox
+    - ~/Library/Preferences/net.waterfox.waterfox.plist
+    - ~/Library/Preferences/org.waterfoxproject.waterfox.plist
+aliases: []
+sources:
+  homebrew: waterfox

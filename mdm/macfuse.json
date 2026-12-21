@@ -1,0 +1,51 @@
+{
+  "id": "macfuse",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.5.0",
+    "at": "2026-12-21T09:37:45Z",
+    "source_sha256": "92c21ef2db4199bcf5bddc8e6efb57b23ecb9715f74ab38cba2c77ab226d3830",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "io.macfuse.filesystems.fs.macfuse",
+    "team_id": "3T5GSNBU6W",
+    "designated_requirement": "identifier \"io.macfuse.filesystems.fs.macfuse\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "io.macfuse.app.launchservice.daemon",
+      "bundle_id": "io.macfuse.app",
+      "program": "/Library/PrivilegedHelperTools/io.macfuse.app.launchservice.daemon",
+      "team_id": "3T5GSNBU6W"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "io.macfuse.app.fsmodule.macfuse-local",
+      "team_id": "3T5GSNBU6W",
+      "extension_point": "com.apple.fskit.fsmodule",
+      "path": "Contents/Resources/macfuse.app/Contents/Extensions/io.macfuse.app.fsmodule.macfuse-local.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.macfuse.app.fsmodule.macfuse-local\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\")"
+    },
+    {
+      "bundle_id": "io.macfuse.app.fsmodule.macfuse",
+      "team_id": "3T5GSNBU6W",
+      "extension_point": "com.apple.fskit.fsmodule",
+      "path": "Contents/Resources/macfuse.app/Contents/Extensions/io.macfuse.app.fsmodule.macfuse.appex",
+      "designated_requirement": "anchor apple generic and identifier \"io.macfuse.app.fsmodule.macfuse\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3T5GSNBU6W\")"
+    }
+  ],
+  "advice": []
+}

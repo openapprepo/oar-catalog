@@ -1,0 +1,93 @@
+{
+  "id": "cmux",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.65.2",
+    "at": "2026-12-21T08:21:47Z",
+    "source_sha256": "18e8848e19d4e08ff0aefb30f180fdb3eafb3f32f0b361394351a58e505d397f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.cmuxterm.app",
+    "team_id": "7WLXT3NR37",
+    "designated_requirement": "identifier \"com.cmuxterm.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7WLXT3NR37\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: AXIsProcessTrusted",
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/cmux: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: CGEventPost",
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: CGPreflightScreenCaptureAccess",
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: CGRequestScreenCaptureAccess",
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: Privacy_ScreenCapture",
+        "Contents/MacOS/cmux: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.cmuxterm.app.tunnel",
+      "team_id": "7WLXT3NR37",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "identifier \"com.cmuxterm.app.tunnel\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7WLXT3NR37\"",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.cmuxterm.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

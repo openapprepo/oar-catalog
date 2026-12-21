@@ -1,0 +1,33 @@
+id: geforcenow
+name: GeForceNOW
+vendor: NVIDIA Corporation
+bundle_id: com.nvidia.gfnpc.mall
+team_id: 6KR3T733EC
+homepage: https://www.nvidia.com/en-us/geforce-now/download/
+description: NVIDIA's cloud-gaming client that streams games from remote servers.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.nvidia.gfnpc.mall
+  self_updates: true
+  app: GeForceNOW.app
+  download: https://download.nvidia.com/gfnpc/GeForceNOW-release.dmg
+uninstall:
+  quit:
+    - com.nvidia.gfnpc.mall
+  remove:
+    - /Applications/GeForceNOW.app
+  remove_user_data:
+    - ~/Library/Application Support/NVIDIA/GeForceNOW
+    - ~/Library/Caches/com.apple.nsurlsessiond/Downloads/com.nvidia.gfnpc.mall
+    - ~/Library/Caches/NVIDIA/GeForceNOW
+    - ~/Library/HTTPStorages/com.nvidia.gfnpc.mall
+    - ~/Library/Preferences/com.nvidia.gfnpc.mall.helper.plist
+    - ~/Library/Preferences/com.nvidia.gfnpc.mall.helper.renderer.plist
+    - ~/Library/Saved Application State/com.nvidia.gfnpc.mall.savedState
+aliases: []
+sources:
+  homebrew: nvidia-geforce-now

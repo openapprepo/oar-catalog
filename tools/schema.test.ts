@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
-import { ANALYSED_KEYS, CODE_SERVICES, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
+import { ANALYSED_KEYS, CODE_SERVICES, PLATFORMS, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_FILE_KEYS as OPTIONAL_STATUS_FILE_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
@@ -121,7 +121,10 @@ test("the MDM schema names exactly the fields and fixed values of the MDM check"
   assert.deepEqual(p.declared_privacy.items.enum, [...new Set(Object.values(USAGE_KEYS))].sort());
   assert.deepEqual(p.detected_privacy.items.properties.service.enum, [...CODE_SERVICES]);
   assert.deepEqual(p.detected_privacy.items.properties.level.enum, [...PRIVACY_LEVELS]);
-  assert.deepEqual(fields(p.analysed), sorted(["version", "at", "source_sha256", "method", "detector"]));
+  assert.deepEqual(fields(p.analysed), sorted(["version", "at", "source_sha256", "method", "detector", "platform", "privacy_reread"]));
+  assert.deepEqual(p.analysed.properties.platform.enum, [...PLATFORMS]);
+  assert.deepEqual(p.analysed.properties.privacy_reread.properties.platform.enum, [...PLATFORMS]);
+  assert.deepEqual(fields(p.analysed.properties.privacy_reread), sorted(["at", "detector", "platform"]));
 });
 
 test("the versions schema names exactly the fields of the versions check", () => {
@@ -155,7 +158,15 @@ test("the status schema names exactly the fields and reasons of the status check
 });
 
 test("a recipe with every field, and one of every version_from type, passes the check and fits the schema", () => {
-  const recipes = [full(), ...everyVersionFrom()];
+  const { version_number: _, ...noLeading } = full();
+  const bundle: Recipe = {
+    ...noLeading,
+    id: "z-bundle",
+    bundle_id: "com.x.filesystems.fs.x",
+    install: { format: "dmg", pkg: "Install X.pkg", bundle: "/Library/Filesystems/x.fs", download: "https://x.example/x.dmg", version_from: { type: "extract" } },
+    uninstall: { remove: ["/Library/Filesystems/x.fs", "/Library/PreferencePanes/X.prefPane"], pkgutil: ["com.x.core"], vendor_script: "Contents/Resources/uninstall.sh" },
+  };
+  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe, bundle];
   // Every field of the format is in at least one of them, so none goes untested.
   const seen = new Set(recipes.flatMap((r) => [...Object.keys(r), ...Object.keys(r.install).map((k) => `install.${k}`), ...Object.keys(r.uninstall ?? {}).map((k) => `uninstall.${k}`)]));
   for (const k of RECIPE_FIELDS.top) assert.ok(seen.has(k), k);
@@ -268,7 +279,7 @@ test("a versions file with every field passes the check and fits the schema", ()
     sequence: 1796465192,
     generated_at: "2026-12-05T10:00:00Z",
     versions: [
-      { id: "g-extract", version: "134.0.1 (12+3)", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
+      { id: "g-extract", version: "134.0.1+123", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
     ],
     seen: [{ id: "h-page", version: "4.2.1", first_seen: "2026-12-01T06:00:00Z" }],
   };

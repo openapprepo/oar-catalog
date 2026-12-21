@@ -1,0 +1,27 @@
+id: wordcraft
+name: WordCraft
+vendor: Learning Machines LLC
+bundle_id: ai.storyteller.wordcraft
+team_id: DJ6XS33FX8
+homepage: https://github.com/storytold/wordcraft
+description: Word processor for writing and formatting documents.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: storytold/wordcraft
+    asset: wordcraft-*-macos-universal.dmg
+  blocking:
+    - ai.storyteller.wordcraft
+  app: WordCraft.app
+uninstall:
+  quit:
+    - ai.storyteller.wordcraft
+  remove:
+    - /Applications/WordCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/WordCraft
+aliases: []
+sources:
+  homebrew: wordcraft

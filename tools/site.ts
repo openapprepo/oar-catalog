@@ -80,7 +80,7 @@ export interface StatusInfo { install_failing_since?: string; deprecated?: { sin
 export interface MdmInfo {
   status: string;
   reason?: string;
-  analysed?: { version: string | null; at: string; method: string; source_sha256?: string | null };
+  analysed?: { version: string | null; at: string; method: string; source_sha256?: string | null; detector?: number; platform?: string; privacy_reread?: { at: string; detector: number; platform: string } };
   code?: { identifier: string; team_id: string; designated_requirement: string; requirement_from?: string };
   helpers?: { path: string; identifier_type: string; identifier: string; team_id?: string }[];
   declared_privacy?: string[];
@@ -234,11 +234,23 @@ const code = (v: unknown) => `<code>${esc(v)}</code>`;
 const copyable = (label: string, v: string, extra = "") => `<div class="id"><div><div class="k">${esc(label)}</div><code>${esc(v)}</code></div><div class="actions">${extra}<button type="button" class="copy" data-copy="${esc(v)}" hidden>Copy</button></div></div>`;
 const list = (items: string[]) => (items.length ? `<ul class="paths">${items.map((p) => `<li><code>${esc(p)}</code></li>`).join("")}</ul>` : "");
 
-/** Download links of one profile version: its .mobileconfig and, when it has one, its app settings declaration. */
+/**
+ * Download links of one profile version: its parts and, when it has one, its app settings declaration. Versions made
+ * before the parts were split have one .mobileconfig that holds everything.
+ */
 function profileLinks(id: string, v: ProfileVersion): string {
-  const a = (f: string | null, label: string) => (f ? `<a class="dl" href="../../profiles/${esc(id)}/${esc(f)}" download="${esc(f)}">${label}</a>` : "");
-  return [a(v.file, ".mobileconfig"), a(v.declaration, ".app-settings.json")].filter(Boolean).join(" ");
+  const a = (f: string | null | undefined, label: string, title: string, cls = "") => (f ? `<a class="dl${cls}" href="../../profiles/${esc(id)}/${esc(f)}" download="${esc(f)}" title="${esc(title)}">${label}</a>` : "");
+  const split = v.privacy_file !== undefined;
+  return [
+    a(v.file, split ? "Permissions" : ".mobileconfig", split ? "Extensions and background items, and what a standard user may turn on: grants no access to data" : "Everything in one profile"),
+    a(v.privacy_file, "Privacy (review)", "Turns on privacy services without asking: review before deploying", " review"),
+    a(v.notifications_file, "Notifications", "Turns on notifications; the user cannot change them"),
+    a(v.declaration, split ? "Privacy (review) .app-settings.json" : ".app-settings.json", "Declaration for supervised Macs on macOS 27 or later", split ? " review" : ""),
+  ].filter(Boolean).join(" ");
 }
+
+/** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
+export const PROFILE_WARNING = `<p class="banner pwarn"><strong>Review before you deploy.</strong> These profiles are made automatically from an analysis of the app. They grant what the analysis found the app may need, which can be more than your organization wants or than the app really needs. Check every permission critically and remove what you do not want, above all in the Privacy profile.</p>`;
 const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => `<li><span class="sign">+</span> <code>${esc(g)}</code></li>`).join("")}${v.removed.map((g) => `<li><span class="sign">−</span> <code>${esc(g)}</code></li>`).join("")}</ul>`;
 const grantCount = (v: ProfileVersion) => v.added.length + v.removed.length;
 
@@ -281,11 +293,26 @@ function profileBlock(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo, c?: Ch
     ? `<details class="named"><summary>${older.length} older ${older.length === 1 ? "version" : "versions"}</summary><ul class="pv">${older.map((v) => `<li><span>v${esc(v.version)}, ${esc(day(v.date))}</span> ${basedOn(v)} ${profileLinks(r.id, v)}${changeOf(v, v.version === 1)}</li>`).join("")}</ul></details>`
     : "";
   return `<div class="profile"><h3 id="profile">Configuration profile</h3>
+${PROFILE_WARNING}
 <div class="pdl"><div><strong>v${esc(cur.version)}</strong> <span class="note">made ${esc(day(cur.date))}</span></div><div class="actions">${profileLinks(r.id, cur)}</div></div>
 <dl class="facts pbase"><dt>App version</dt><dd>${code(cur.app_version ?? "unknown")} <span class="note">the MDM facts it was made from</span></dd><dt>macOS</dt><dd>${esc(cur.schema)} <span class="note">Apple's device management schemas it was made for</span></dd>${profileCheck(cur, m, c, latest)}</dl>
 ${changeOf(cur, cur.version === 1)}
 ${olderList}
-<p class="note">Grants everything in these facts that a profile can give. Not signed: review it, then upload it to your MDM, which signs it when it sends it. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
+<p class="note">Deploy the parts separately. <strong>Permissions</strong> lets the app run its extensions and background items and lets a standard user turn on Screen Recording or Input Monitoring; it grants no access to data. <strong>Privacy (review)</strong> turns on what the app's code asks for without asking the user; a usage description in the Info.plist alone never puts a service in, and Full Disk Access only goes in when a person confirmed it. <strong>Notifications</strong> turns them on, not on the lock screen, and locks those settings for the user. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later; deploy either it or the Privacy profile, not both. Not signed: your MDM signs a profile when it sends it. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
+}
+
+const PLATFORM_NAMES: Readonly<Record<string, string>> = { macos: "macOS", linux: "Linux" };
+
+/**
+ * Where and with which detection (tools/mdm.ts DETECTOR) the facts were read, and the re-read of their privacy if any.
+ * Facts written before analysed.platform was recorded were read on macOS; before analysed.detector, with detection 1.
+ */
+export function readWith(an: MdmInfo["analysed"]): string {
+  if (!an) return "";
+  const platform = (p: string | undefined) => esc(PLATFORM_NAMES[p ?? "macos"] ?? p ?? "macOS");
+  const own = `Read on ${platform(an.platform)} with detection ${an.detector ?? 1}.`;
+  const re = an.privacy_reread;
+  return re ? `${own} The privacy in its code was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
 }
 
 function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Checked | null, latest?: string): string {
@@ -301,7 +328,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Chec
     ? `<p class="note">Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description; this app's code was not read for them yet.</p>`
     : m.detected_privacy.length
       ? `<ul class="detected">${m.detected_privacy.map((d) => `<li class="lvl-${esc(d.level)}"><div><strong title="${esc(d.service)}">${esc(PRIVACY_LABELS[d.service] ?? d.service)}</strong> <span class="lvl">${esc(LEVEL_TEXT[d.level] ?? d.level)}</span></div><details><summary>Where</summary><ul class="paths">${d.evidence.map((e) => `<li><code>${esc(e)}</code></li>`).join("")}</ul></details></li>`).join("")}</ul>`
-      : `<p class="note">No sign in its code of Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management.</p>`;
+      : `<p class="note">No sign in its code of ${(m.analysed?.detector ?? 1) >= 5 || m.analysed?.privacy_reread ? "any privacy permission the catalog looks for" : "Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management"}.</p>`;
   const privacy = `${declared}${detected}`;
   const items = m.background_items ?? [];
   const seen = items.filter((b) => b.found_in !== "recipe");
@@ -322,7 +349,7 @@ ${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class=
 ${sx}${kx}
 <h3>Notifications</h3><p class="plain">${m.notifications ? "The app can post notifications." : "No sign that the app posts notifications."}</p>
 ${advice}
-<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
 </section>`;
 }
 

@@ -1,0 +1,52 @@
+{
+  "id": "switchhosts",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.0.3",
+    "at": "2026-12-21T09:54:54Z",
+    "source_sha256": "dcc3feabcea1906941532150f13fd6d8a30e52d21d7dcccd6df65704ffc0792c",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.oldj.switchhosts",
+    "team_id": "J5J6USUX2F",
+    "designated_requirement": "identifier \"net.oldj.switchhosts\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J5J6USUX2F",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/swh_helper",
+      "identifier_type": "path",
+      "identifier": "swh_helper",
+      "team_id": "J5J6USUX2F",
+      "designated_requirement": "identifier \"swh_helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J5J6USUX2F"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/switchhosts: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "net.oldj.switchhosts.helper",
+      "bundle_id": "net.oldj.switchhosts",
+      "program": "Contents/MacOS/swh_helper",
+      "team_id": "J5J6USUX2F"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

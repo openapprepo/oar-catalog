@@ -1,0 +1,35 @@
+id: applite
+name: Applite
+vendor: Milán Várady
+bundle_id: dev.aerolite.Applite
+team_id: 9CLTNBW4Z3
+homepage: https://applite.app/
+description: Graphical front end for searching, installing, updating and removing Homebrew casks.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: milanvarady/Applite
+    asset: Applite.dmg
+  blocking:
+    - dev.aerolite.Applite
+  self_updates: true
+  app: Applite.app
+uninstall:
+  quit:
+    - dev.aerolite.Applite
+  remove:
+    - /Applications/Applite.app
+  remove_user_data:
+    - ~/Library/Application Support/Applite
+    - ~/Library/Application Support/dev.aerolite.Applite
+    - ~/Library/Caches/Applite
+    - ~/Library/Caches/dev.aerolite.Applite
+    - ~/Library/Containers/dev.aerolite.Applite
+    - ~/Library/HTTPStorages/dev.aerolite.Applite
+    - ~/Library/Preferences/dev.aerolite.Applite.plist
+    - ~/Library/Saved Application State/dev.aerolite.Applite.savedState
+aliases: []
+sources:
+  homebrew: applite
