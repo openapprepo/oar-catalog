@@ -155,7 +155,8 @@ test("the status schema names exactly the fields and reasons of the status check
 });
 
 test("a recipe with every field, and one of every version_from type, passes the check and fits the schema", () => {
-  const recipes = [full(), ...everyVersionFrom()];
+  const { version_number: _, ...noLeading } = full();
+  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe];
   // Every field of the format is in at least one of them, so none goes untested.
   const seen = new Set(recipes.flatMap((r) => [...Object.keys(r), ...Object.keys(r.install).map((k) => `install.${k}`), ...Object.keys(r.uninstall ?? {}).map((k) => `uninstall.${k}`)]));
   for (const k of RECIPE_FIELDS.top) assert.ok(seen.has(k), k);

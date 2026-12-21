@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { checkRecipe, comparableVersion, githubRelease, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { buildSplit, checkRecipe, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -113,6 +113,7 @@ test("the version in the file name a download redirects to", () => {
 test("versions are compared with '.', '_' and '-' as the same separator", () => {
   assert.ok(sameVersion("90.0-82050", "90.0.82050"));
   assert.ok(sameVersion("12_3_1", "12.3.1"));
+  assert.ok(sameVersion("2026.12.0-298", "2026.12.0+298"));
   assert.ok(sameVersion("1.2.3", "1.2.3"));
   assert.ok(!sameVersion("1.2.3", "1.2.30"));
   assert.ok(!sameVersion("1.2", "1.2.0"));
@@ -534,4 +535,21 @@ test("before extract a draft takes an update file or a redirect, but only when i
   // An update file in a folder named after the version never moves on.
   const pinned = site({ "https://x.example/mac": { url: "https://cdn.x.example/2.1.0/App.dmg" }, "https://cdn.x.example/2.1.0/latest-mac.yml": { body: yml("2.1.0") } });
   assert.equal(await vendorSource("https://x.example/mac", "dmg", "2.1.0", pinned), null);
+});
+
+test("version_build: suffix splits a version number from its build number, and gives nothing rather than a guess", () => {
+  assert.deepEqual(buildSplit("0.4.32+3"), { number: "0.4.32", build: "3" });
+  assert.deepEqual(buildSplit("0.4.32-3"), { number: "0.4.32", build: "3" });
+  assert.deepEqual(buildSplit("2026.12.0_298"), { number: "2026.12.0", build: "298" });
+  assert.deepEqual(buildSplit("0.4.32"), { number: "0.4.32", build: null });
+  assert.deepEqual(buildSplit("1.2.3.4.5.6.7.8.9.10.11+12"), { number: "1.2.3.4.5.6.7.8.9.10.11", build: "12" });
+  for (const v of ["", "0.4.32+3+1", "0.4-32+3", "0.4.32+", "+3", "0.4.32 (3)", "1.2.3.4.5.6.7.8.9.10.11.12", "0.4.32+1234567890123", "v0.4.32+3", "0.4.32+3b"]) assert.equal(buildSplit(v), null, v);
+  const r = { version_build: "suffix" as const };
+  assert.ok(readerComparable(r, "0.4.32+3"));
+  assert.ok(!readerComparable(r, "0.4-32+3"));
+  assert.match(notReaderComparable(r, "0.4-32+3"), /version_build: suffix/);
+  assert.ok(readerComparable({}, "0.4-32+3"), "without the field the separators only separate");
+  assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix" }).version_build, "suffix");
+  for (const v of ["prefix", "", true]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: v }), /version_build/);
+  assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix", version_number: "leading" }), /version_build/);
 });

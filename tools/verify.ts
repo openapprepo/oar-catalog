@@ -39,7 +39,7 @@ import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -750,8 +750,8 @@ function versionsComparable(r: Recipe, plist: string, res: Result, where: string
   res.versionsChecked = true;
   const key = r.version_key ?? "CFBundleShortVersionString";
   const both = `the app says CFBundleShortVersionString ${JSON.stringify(plistValue(plist, "CFBundleShortVersionString"))}, CFBundleVersion ${JSON.stringify(plistValue(plist, "CFBundleVersion"))}`;
-  if (version && !comparableVersion(version)) res.failures.push(`${where}: the app's ${key} ${notComparable(version)} (${both})`);
-  if (res.version && !comparableVersion(res.version)) res.failures.push(`the source's version ${notComparable(res.version)} (${both})`);
+  if (version && !readerComparable(r, version)) res.failures.push(`${where}: the app's ${key} ${notReaderComparable(r, version)} (${both})`);
+  if (res.version && !readerComparable(r, res.version)) res.failures.push(`the source's version ${notReaderComparable(r, readerVersion(r, res.version))} (${both})`);
 }
 
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
@@ -888,7 +888,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "version_key", "version_number", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
