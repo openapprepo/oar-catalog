@@ -1,0 +1,34 @@
+id: commander-one
+name: Commander One
+vendor: Electronic Team, Inc.
+bundle_id: com.eltima.cmd1
+team_id: XS85JU6YZ3
+homepage: https://mac.eltima.com/file-manager.html
+description: Two-pane file manager with tabs, archive support and connections to FTP, cloud storage and phones.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://cdn.electronic.us/products/commander/mac/download/commander.dmg
+  version_from:
+    type: sparkle
+    feed: https://cdn.electronic.us/products/commander/mac/update/settings.xml
+    version: version
+  blocking:
+    - com.eltima.cmd1
+  self_updates: true
+  app: Commander One.app
+uninstall:
+  quit:
+    - com.eltima.cmd1
+  remove:
+    - /Applications/Commander One.app
+  remove_user_data:
+    - ~/Library/Application Support/com.eltima.cmd1
+    - ~/Library/Caches/com.eltima.cmd1
+    - ~/Library/HTTPStorages/com.eltima.cmd1
+    - ~/Library/Preferences/com.eltima.cmd1.plist
+    - ~/Library/Saved Application State/com.eltima.cmd1.savedState
+aliases: []
+sources:
+  homebrew: commander-one
