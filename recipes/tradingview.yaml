@@ -8,9 +8,11 @@ description: Desktop app for TradingView's financial charts, market data and tra
 category: other
 install:
   format: dmg
+  download: https://tvd-packages.tradingview.com/stable/*/darwin/TradingView.dmg
   version_from:
-    type: electron
-    feed: https://tvd-packages.tradingview.com/stable/latest/darwin/stable-mac.yml
+    type: page
+    url: https://tvd-packages.tradingview.com/stable/latest/darwin/stable-mac.yml
+    version: "version: *"
   blocking:
     - com.tradingview.tradingviewapp.desktop
   self_updates: true
