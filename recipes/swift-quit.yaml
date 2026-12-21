@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask swift-quit. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: swift-quit
+name: Swift Quit
+vendor: John Baird
+bundle_id: onebadidea.Swift-Quit
+team_id: M4FH9KS7W7
+homepage: https://github.com/onebadidea/swiftquit
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: onebadidea/swiftquit
+    asset: Swift.Quit.zip
+  blocking:
+    - onebadidea.Swift-Quit
+  app: Swift Quit.app
+uninstall:
+  quit:
+    - onebadidea.Swift-Quit
+  remove:
+    - /Applications/Swift Quit.app
+  remove_user_data:
+    - ~/Library/Preferences/onebadidea.Swift-Quit.plist
+aliases: []
+sources:
+  homebrew: swift-quit
