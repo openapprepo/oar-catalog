@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { buildSplit, bundlePlace, bundleRelativePath, checkRecipe, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { buildSplit, bundlePlace, bundleRelativePath, checkRecipe, toolBinary, toolHomeData, toolLink, toolReceipt, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -668,4 +668,88 @@ test("version_build: suffix splits a version number from its build number, and g
   assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix" }).version_build, "suffix");
   for (const v of ["prefix", "", true]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: v }), /version_build/);
   assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix", version_number: "leading" }), /version_build/);
+});
+
+/** A command-line tool from a package, shaped like the AWS CLI: its own folder, and links in /usr/local/bin. */
+const awsLike = (): Recipe => ({
+  id: "x-app",
+  kind: "tool",
+  component_type: "cli",
+  name: "X CLI",
+  vendor: "X Inc.",
+  bundle_id: "com.x.cli2",
+  team_id: "ABCDE12345",
+  homepage: "https://x.example/",
+  description: "A command-line tool for testing tool recipes.",
+  category: "development",
+  install: { format: "pkg", receipt: "com.x.cli2", binary: "/usr/local/x-cli/x", version_from: { type: "github", repo: "x/x", asset: "x-*.pkg" } },
+  uninstall: { remove: ["/usr/local/bin/x", "/usr/local/bin/x_completer"], pkgutil: ["com.x.cli2"], remove_user_data: ["~/.x"] },
+  sources: {},
+});
+
+/** Shaped like 1Password CLI: one program in /usr/local/bin with a fixed signing identifier. */
+const opLike = (): Recipe => ({
+  ...awsLike(),
+  bundle_id: "com.x.op",
+  install: { format: "pkg", receipt: "com.x.op", binary: "/usr/local/bin/op", binary_identifier: "com.x.op", download: "https://x.example/op.pkg", version_from: { type: "extract" } },
+  uninstall: { pkgutil: ["com.x.op"], remove_user_data: ["~/.config/op"] },
+});
+
+test("kind tool: a command-line tool from a package, found by its receipt and its signed program", () => {
+  assert.equal(checkRecipe("x-app.yaml", awsLike()).install.binary, "/usr/local/x-cli/x");
+  assert.equal(checkRecipe("x-app.yaml", opLike()).install.receipt, "com.x.op");
+  // A dmg with a pkg works too, and a receipt prefix with one * when uninstall.pkgutil names the same string.
+  const dmg = awsLike() as Record<string, any>;
+  dmg.install = { ...dmg.install, format: "dmg", pkg: "X.pkg", receipt: "com.x.cli2.*" };
+  dmg.uninstall.pkgutil = ["com.x.cli2.*", "com.x.other"];
+  checkRecipe("x-app.yaml", dmg);
+  const refuse = (change: (r: Record<string, any>) => void, why: RegExp, base = awsLike) => {
+    const r = structuredClone(base()) as Record<string, any>;
+    change(r);
+    assert.throws(() => checkRecipe("x-app.yaml", r), why);
+  };
+  refuse((r) => (r.kind = "cli"), /kind/);
+  refuse((r) => (r.kind = "bundle"), /kind.*install\.bundle/);
+  refuse((r) => delete r.install.receipt, /install\.receipt/);
+  refuse((r) => delete r.install.binary, /install\.binary/);
+  refuse((r) => (r.install.receipt = "com.x*"), /install\.receipt/); // a prefix shorter than 8
+  refuse((r) => (r.install.receipt = "com.x.*.cli"), /install\.receipt/);
+  refuse((r) => (r.install.binary_identifier = "x y"), /install\.binary_identifier/);
+  refuse((r) => (r.install.app = "X.app"), /install/);
+  refuse((r) => (r.install = { format: "zip", app: "X.app", receipt: "com.x.cli2", binary: "/usr/local/x-cli/x", download: "https://x.example/x.zip", version_from: { type: "extract" } }), /install/);
+  refuse((r) => (r.uninstall.pkgutil = ["com.x.other"]), /uninstall\.pkgutil.*install\.receipt/);
+  refuse((r) => delete r.uninstall, /uninstall\.pkgutil.*install\.receipt/);
+  refuse((r) => (r.uninstall.pkgutil = [...Array.from({ length: 20 }, (_, n) => `com.x.p${n}`), "com.x.cli2"]), /uninstall\.pkgutil/);
+  refuse((r) => (r.uninstall.remove = ["/usr/local/lib/x"]), /uninstall\.remove/);
+  refuse((r) => (r.uninstall.remove = ["/Applications/X.app"]), /uninstall\.remove/);
+  refuse((r) => (r.uninstall.remove = ["/usr/local/bin/x"]), /uninstall\.remove.*own folder/, opLike);
+  refuse((r) => (r.uninstall.vendor_script = "Contents/x.sh"), /vendor_script/);
+  refuse((r) => (r.uninstall.remove_user_data = ["~/.ssh"]), /remove_user_data/);
+  refuse((r) => (r.uninstall.remove_user_data = ["~/.aws/credentials"]), /remove_user_data/);
+  // Tool fields only with kind tool; home data only for a tool; component_type never on an app.
+  refuse((r) => (delete r.kind, delete r.component_type), /install\.receipt.*only with kind tool/);
+  const app = fuse() as Record<string, any>;
+  app.uninstall.remove_user_data = ["~/.x"];
+  assert.throws(() => checkRecipe("x-app.yaml", app), /remove_user_data/);
+  const typed = fuse() as Record<string, any>;
+  typed.kind = "bundle";
+  typed.component_type = "driver";
+  checkRecipe("x-app.yaml", typed);
+  typed.kind = "app";
+  assert.throws(() => checkRecipe("x-app.yaml", typed), /kind/);
+  const { bundle: _, ...noBundle } = (fuse() as Record<string, any>).install;
+  assert.throws(() => checkRecipe("x-app.yaml", { ...fuse(), kind: "bundle", install: { ...noBundle, format: "dmg", pkg: "Install X.pkg" }, uninstall: {} }), /kind/);
+});
+
+test("kind tool: the fixed places of its program, its links, its receipt and its home data", () => {
+  assert.equal(toolBinary("/usr/local/bin/op"), "");
+  assert.equal(toolBinary("/usr/local/aws-cli/aws"), "/usr/local/aws-cli");
+  assert.equal(toolBinary("/usr/local/X/a/b/c/d/e/f/g/h/i"), "/usr/local/X"); // 10 names
+  for (const no of ["/usr/local/X/a/b/c/d/e/f/g/h/i/j", "/usr/local/bin/sub/op", "/usr/local/op", "/usr/local/share/x/op", "/usr/local/Homebrew/bin/x", "/usr/local/Cellar/x/1/bin/x", "/opt/x/bin/x", "/usr/local/x//y", "/usr/local/x/y/", "/usr/local/.x/y", "/usr/local/x/../y", "/usr/local/x/a:b", "/usr/local/x/a*b", `/usr/local/x/${"a".repeat(290)}`, "usr/local/bin/x"]) assert.equal(toolBinary(no), null, no);
+  for (const ok of ["/usr/local/bin/x", "/usr/local/share/man/man1/x.1", "/usr/local/share/zsh/site-functions/_x", "/usr/local/share/bash-completion/completions/x", "/usr/local/share/fish/vendor_completions.d/x.fish"]) assert.ok(toolLink(ok), ok);
+  for (const no of ["/usr/local/bin/sub/x", "/usr/local/share/man", "/usr/local/share/man/", "/usr/local/share/x/y", "/usr/local/lib/x", "/usr/local/share/man/a/b/c/d/e/f/g", "/usr/local/bin/.x"]) assert.ok(!toolLink(no), no);
+  for (const ok of ["com.x.op", "com.x.cli2.*", "org.fuse-t.core.*"]) assert.ok(toolReceipt(ok), ok);
+  for (const no of ["com.x*", "*", "com.x.*.y", "-com.x", "com x"]) assert.ok(!toolReceipt(no), no);
+  for (const ok of ["~/.config/op", "~/.aws", "~/.config/gh"]) assert.ok(toolHomeData(ok), ok);
+  for (const no of ["~/.config", "~/.config/", "~/.config/op/sub", "~/.ssh", "~/.SSH", "~/.zshrc", "~/.config/local", "~/.aws/credentials", "~/.x..y", "~/x", "~/.", "~/.config/.x"]) assert.ok(!toolHomeData(no), no);
 });

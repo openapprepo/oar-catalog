@@ -202,6 +202,9 @@ export function xarDecode(raw: Buffer, encoding: string, name: string): Buffer {
 }
 
 /** The version of the recipe's bundle in a pkg (xar), read with range requests: header, table of contents, PackageInfo. */
+/** Whether a receipt ID fits a tool's install.receipt: the same ID, or a prefix with * and at least one more character (as receiptMatches in verify.ts). */
+const receiptFits = (id: string, receipt: string) => (receipt.endsWith("*") ? id.length > receipt.length - 1 && id.startsWith(receipt.slice(0, -1)) : id === receipt);
+
 export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
   const h = await read(0, 27);
   if (h.subarray(0, 4).toString("latin1") !== "xar!") throw new Error("pkg: not a xar archive");
@@ -235,12 +238,21 @@ export async function pkgVersion(r: Recipe, read: Reader): Promise<string> {
     if (!(f.length > 0 && f.length < 4 * 1024 * 1024)) continue;
     const raw = await read(heap + f.offset, heap + f.offset + f.length - 1);
     const xml = xarDecode(raw, f.encoding, f.name).toString("utf8");
+    if (r.install.receipt !== undefined) {
+      // A tool: its version is the one its receipt gets, the version of the component whose identifier fits install.receipt.
+      const tag = /<pkg-info\b[^>]*>/.exec(xml)?.[0] ?? "";
+      const id = /\sidentifier="([^"]*)"/.exec(tag)?.[1];
+      const v = /\sversion="([^"]{1,100})"/.exec(tag)?.[1];
+      if (id !== undefined && v && receiptFits(id, r.install.receipt)) return v;
+      continue;
+    }
     for (const b of xml.match(/<bundle\b[^>]*>/g) ?? []) {
       if (!b.includes(`id="${r.bundle_id}"`)) continue;
       const v = new RegExp(`${versionKey(r)}="([^"]{1,100})"`).exec(b)?.[1];
       if (v) return v;
     }
   }
+  if (r.install.receipt !== undefined) throw new Error(`pkg: no component with receipt ${r.install.receipt} and a version in its PackageInfo`);
   // PackageInfo lists the bundles inside a component's payload, but not one at the root of what it installs: a
   // component installed at "/Applications/Garmin Express.app" (Garmin Express, Jabra Direct) or one whose PackageInfo
   // lists no bundles at all (RealVNC Connect Viewer) names the app nowhere. Then the app's own Info.plist is read from

@@ -166,7 +166,16 @@ test("a recipe with every field, and one of every version_from type, passes the 
     install: { format: "dmg", pkg: "Install X.pkg", bundle: "/Library/Filesystems/x.fs", download: "https://x.example/x.dmg", version_from: { type: "extract" } },
     uninstall: { remove: ["/Library/Filesystems/x.fs", "/Library/PreferencePanes/X.prefPane"], pkgutil: ["com.x.core"], vendor_script: "Contents/Resources/uninstall.sh" },
   };
-  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe, bundle];
+  const tool: Recipe = {
+    ...noLeading,
+    id: "z-tool",
+    kind: "tool",
+    component_type: "cli",
+    bundle_id: "com.x.cli",
+    install: { format: "pkg", receipt: "com.x.cli", binary: "/usr/local/x-cli/x", binary_identifier: "x", download: "https://x.example/x.pkg", version_from: { type: "extract" } },
+    uninstall: { remove: ["/usr/local/bin/x", "/usr/local/share/zsh/site-functions/_x"], pkgutil: ["com.x.cli"], remove_user_data: ["~/.config/x", "~/.x", "~/Library/Caches/X"] },
+  };
+  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe, { ...bundle, kind: "bundle", component_type: "driver" } as Recipe, tool];
   // Every field of the format is in at least one of them, so none goes untested.
   const seen = new Set(recipes.flatMap((r) => [...Object.keys(r), ...Object.keys(r.install).map((k) => `install.${k}`), ...Object.keys(r.uninstall ?? {}).map((k) => `uninstall.${k}`)]));
   for (const k of RECIPE_FIELDS.top) assert.ok(seen.has(k), k);
@@ -186,7 +195,7 @@ test("what the recipe check refuses for its shape, the schema refuses too", () =
     ["download as a mapping", (r) => (r.install.version_from = { type: "download" }), /version_from/],
     ["a Team ID in lowercase", (r) => (r.team_id = "abcde12345"), /team_id/],
     ["a homepage over http", (r) => (r.homepage = "http://x.example/"), /homepage/],
-    ["removal outside the allowed roots", (r) => (r.uninstall.remove = ["/usr/local/bin/x"]), /uninstall\.remove/],
+    ["removal outside the allowed roots", (r) => (r.uninstall.remove = ["/usr/bin/x"]), /uninstall\.remove/],
     ["user data outside ~/Library", (r) => (r.uninstall.remove_user_data = ["~/Documents/X"]), /remove_user_data/],
     ["no sources", (r) => delete r.sources, /has no sources/],
   ];

@@ -28,9 +28,9 @@
 // --install changes the machine (sudo); only use it on a throwaway runner.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
@@ -39,7 +39,7 @@ import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -711,6 +711,99 @@ export function packageBundle(expanded: string, bundle: string, bundleId: string
   return payload ? { bundles: [adoptPayload(payload)], location: payload.location } : { bundles: [], location: null };
 }
 
+/** Whether an installed receipt ID fits a tool's install.receipt: the same ID, or a prefix with * and at least one more character. */
+export function receiptMatches(id: string, receipt: string): boolean {
+  return receipt.endsWith("*") ? id.length > receipt.length - 1 && id.startsWith(receipt.slice(0, -1)) : id === receipt;
+}
+
+/** The customLocation a Distribution sets (where Installer puts a component without its own place), or null. */
+export function distributionLocation(distribution: string): string | null {
+  const raw = /\scustomLocation\s*=\s*(["'])([\s\S]*?)\1/.exec(distribution)?.[2];
+  return raw === undefined ? null : xmlText(raw);
+}
+
+export interface PackageReceipt {
+  /** The component folder (or the expanded root for a flat component package). */
+  component: string;
+  id: string;
+  version: string;
+  /** Where its payload goes: the Distribution's customLocation, else the PackageInfo install-location, else /. */
+  location: string;
+}
+
+/** The receipts an expanded package (pkgutil --expand-full) would add, from each component's PackageInfo. */
+export function packageReceipts(expanded: string): PackageReceipt[] {
+  if (!existsSync(expanded)) return [];
+  const dist = join(expanded, "Distribution");
+  const custom = existsSync(dist) ? distributionLocation(readFileSync(dist, "utf8")) : null;
+  const components = [expanded, ...readdirSync(expanded, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.endsWith(".pkg") && !e.name.startsWith(".")).map((e) => join(expanded, e.name))];
+  const out: PackageReceipt[] = [];
+  for (const component of components) {
+    const info = join(component, "PackageInfo");
+    if (!existsSync(info) || !lstatSync(info).isFile()) continue;
+    const tag = /<pkg-info\b[^>]*>/.exec(readFileSync(info, "utf8"))?.[0] ?? "";
+    const attr = (name: string) => {
+      const raw = new RegExp(`\\s${name}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(tag)?.[2];
+      return raw === undefined ? null : xmlText(raw);
+    };
+    const id = attr("identifier");
+    if (!id) continue;
+    out.push({ component, id, version: attr("version") ?? "", location: custom ?? attr("install-location") ?? "/" });
+  }
+  return out;
+}
+
+/**
+ * A tool in an expanded package, as the Mac finds it before the package may run as root: exactly one component whose
+ * receipt fits install.receipt, and in its payload install.binary as a real file (never a symbolic link) at the path
+ * it gets once installed. Returns the receipt and the program's path in the payload, or why not.
+ */
+export function packageTool(expanded: string, r: Pick<Recipe, "install">): { receipt: PackageReceipt; binary: string } | { error: string } {
+  const receipt = r.install.receipt!;
+  const fits = packageReceipts(expanded).filter((p) => receiptMatches(p.id, receipt));
+  if (fits.length !== 1) return { error: `${fits.length} package receipts fit install.receipt ${receipt}; a reader installs only when exactly one does` };
+  const found = fits[0]!;
+  const rel = relative(found.location, r.install.binary!);
+  if (rel === "" || rel.startsWith("..") || rel.startsWith("/")) return { error: `install.binary ${r.install.binary} is not below the package's install location ${found.location}` };
+  const binary = join(found.component, "Payload", rel);
+  try {
+    if (!lstatSync(binary).isFile()) return { error: `install.binary ${r.install.binary} is not a file in the package payload` };
+  } catch {
+    return { error: `install.binary ${r.install.binary} is not in the package payload (install location ${found.location})` };
+  }
+  return { receipt: found, binary };
+}
+
+/** The code requirement a tool's program must meet on the Mac: Developer ID Application, the recipe's Team ID, and its signing identifier when the recipe names one. */
+export function toolRequirement(r: Pick<Recipe, "team_id" | "install">): string {
+  const id = r.install.binary_identifier ? ` and identifier "${r.install.binary_identifier}"` : "";
+  return `anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "${r.team_id}"${id}`;
+}
+
+/** Whether a program meets toolRequirement, with its identifier and Team ID for the report. */
+function toolSignature(r: Recipe, binary: string, asRoot = false): { ok: boolean; identifier: string | null; team: string | null; detail: string } {
+  const d = bothAs("/usr/bin/codesign", ["-dv", "--verbose=2", binary], { sudo: asRoot });
+  const v = bothAs("/usr/bin/codesign", ["--verify", "--strict", "--verbose=1", `-R=${toolRequirement(r)}`, binary], { sudo: asRoot }).trim();
+  return { ok: /valid on disk/.test(v) && /explicit requirement satisfied|satisfies its Designated Requirement/.test(v) && !/failed|not satisfied/i.test(v), identifier: /^Identifier=(.+)$/m.exec(d)?.[1] ?? null, team: /TeamIdentifier=([A-Z0-9]{10})/.exec(d)?.[1] ?? null, detail: v.replace(/\s+/g, " ").slice(0, 300) };
+}
+
+/**
+ * Which files of a tool's receipt a reader removes (option A): only directly in /usr/local/bin, below the shared man
+ * and completion folders, or in the tool's own folder; and only those no other receipt lists. The rest stays.
+ */
+export function toolRemovalPlan(files: string[], ownFolder: string, otherReceipts: (file: string) => string[]): { remove: string[]; keep: { file: string; why: string }[] } {
+  const remove: string[] = [];
+  const keep: { file: string; why: string }[] = [];
+  for (const f of files) {
+    const inBin = f.startsWith("/usr/local/bin/") && !f.slice("/usr/local/bin/".length).includes("/");
+    const inPlace = inBin || TOOL_LINK_PLACES.some((p) => f.startsWith(p)) || (ownFolder !== "" && f.startsWith(`${ownFolder}/`));
+    if (!inPlace || f.split("/").includes("..")) keep.push({ file: f, why: "outside the places a reader removes from" });
+    else if (otherReceipts(f).length) keep.push({ file: f, why: `also in receipt ${otherReceipts(f).join(", ")}` });
+    else remove.push(f);
+  }
+  return { remove, keep };
+}
+
 /**
  * Where the install test puts the app, by the same rule as the Mac (rule F): install.app with one folder
  * ("KiCad/KiCad.app") installs into that folder of /Applications; or else the first /Applications/*.app in
@@ -719,6 +812,8 @@ export function packageBundle(expanded: string, bundle: string, bundleId: string
  * An installer kind with a fixed place (`installs` in INSTALLER_KINDS) puts the app there, and the recipe names it.
  */
 export function installTarget(r: Recipe): string {
+  // A tool: its program at its one path.
+  if (r.install.binary !== undefined) return r.install.binary;
   // A package without an app: its bundle is found at its one path, never elsewhere.
   if (r.install.bundle !== undefined) return r.install.bundle;
   const fixed = r.install.installer ? kindInstalls(r.install.installer.kind) : undefined;
@@ -953,6 +1048,112 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer
   res.notes.push(`install test: installed to ${target} and removed again`);
 }
 
+/**
+ * The install test of a tool, as the Mac does it: install the package, find the tool by its receipt (exactly one, at
+ * the version read from the package) and its program at install.binary (a real file that meets toolRequirement), then
+ * remove it by option A: the receipt's files in the fixed places that no other receipt lists, after every program among
+ * them proved to be the vendor's; the links of uninstall.remove that point into the tool's own folder; the empty
+ * folders of that own folder; then the receipts are forgotten. What stays is reported.
+ */
+function toolInstallTest(r: Recipe, pkg: string, res: Result): void {
+  const failuresBefore = res.failures.length;
+  const beforePkgs = receipts();
+  const beforeLaunchd = launchdFiles();
+  run("/usr/sbin/installer", ["-pkg", pkg, "-target", "/"], { sudo: true });
+  const receipt = r.install.receipt!;
+  const binary = r.install.binary!;
+  const ownFolder = toolBinary(binary) ?? "";
+  const fits = [...receipts()].filter((id) => receiptMatches(id, receipt));
+  if (fits.length !== 1) res.failures.push(`${PKG_INSTALLED}: ${fits.length} receipts fit install.receipt ${receipt}; a reader sees the tool only when exactly one does`);
+  const id = fits[0];
+  if (id) {
+    const version = /^version: (.*)$/m.exec(run("/usr/sbin/pkgutil", ["--pkg-info", id], { ok: true }))?.[1]?.trim() ?? null;
+    if (version !== res.appVersion) res.failures.push(`${PKG_INSTALLED}: receipt ${id} says version ${version}, the package said ${res.appVersion}`);
+  }
+  let real = false;
+  try {
+    real = lstatSync(binary).isFile();
+  } catch {
+    // not there
+  }
+  if (!real) res.failures.push(`${PKG_INSTALLED}: install.binary ${binary} is not a file (a symbolic link or missing); a reader does not see the tool`);
+  else {
+    const sig = toolSignature(r, binary, true);
+    if (!sig.ok) res.failures.push(`${PKG_INSTALLED}: ${binary} does not meet the tool's requirement (identifier ${sig.identifier}, Team ID ${sig.team}; codesign: ${sig.detail})`);
+  }
+  for (const p of r.uninstall?.remove ?? []) {
+    if (!existsSync(p)) res.flags.push(`uninstall.remove path does not exist after install: ${p}`);
+  }
+  const found: InstallFound = { pkgutil: [], launchd: [], apps: [] };
+  for (const p of [...receipts()].filter((p) => !beforePkgs.has(p))) {
+    found.pkgutil.push(p);
+    if (!(r.uninstall?.pkgutil ?? []).some((x) => receiptMatches(p, x))) res.flags.push(`the install added package receipt ${p}, which is not in uninstall.pkgutil`);
+  }
+  const added = [...launchdFiles()].filter((f) => !beforeLaunchd.has(f));
+  for (const f of added) {
+    const label = plistValue(f, "Label") ?? basename(f, ".plist");
+    found.launchd.push(label);
+    if (!(r.uninstall?.launchd ?? []).includes(label)) res.flags.push(`the install added launchd job ${label}, which is not in uninstall.launchd`);
+  }
+  res.found = found;
+
+  // Removal, option A, with exactly the recipe's data.
+  for (const label of r.uninstall?.launchd ?? []) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
+  const ids = found.pkgutil.filter((p) => (r.uninstall?.pkgutil ?? []).some((x) => receiptMatches(p, x)));
+  const others = (file: string) =>
+    run("/usr/sbin/pkgutil", ["--file-info", file], { ok: true })
+      .split("\n")
+      .map((l) => /^pkgid: (.*)$/.exec(l.trim())?.[1])
+      .filter((x): x is string => !!x && !ids.includes(x));
+  const files = ids.flatMap((rid) => {
+    const info = run("/usr/sbin/pkgutil", ["--pkg-info", rid], { ok: true });
+    const volume = /^volume: (.*)$/m.exec(info)?.[1] ?? "/";
+    const location = /^location: (.*)$/m.exec(info)?.[1] ?? "";
+    return run("/usr/sbin/pkgutil", ["--only-files", "--files", rid], { ok: true }).split("\n").filter(Boolean).map((f) => join(volume, location, f));
+  });
+  const plan = toolRemovalPlan([...new Set(files)], ownFolder, others);
+  const foreign = plan.remove.filter((f) => {
+    try {
+      if (!lstatSync(f).isFile()) return false;
+    } catch {
+      return false;
+    }
+    if (!/Mach-O/.test(run("/usr/bin/file", ["-b", f], { ok: true }))) return false;
+    return /TeamIdentifier=([A-Z0-9]{10})/.exec(bothAs("/usr/bin/codesign", ["-dv", f], { sudo: true }))?.[1] !== r.team_id;
+  });
+  if (foreign.length) res.failures.push(`uninstall: ${foreign.length} program(s) in the receipt are not signed with Team ID ${r.team_id} (${foreign.slice(0, 3).join(", ")}); a reader removes nothing`);
+  else {
+    for (const f of plan.remove) run("/bin/rm", ["-f", f], { sudo: true, ok: true });
+    for (const link of r.uninstall?.remove ?? []) {
+      let target: string | null = null;
+      try {
+        if (lstatSync(link).isSymbolicLink()) target = resolve(join(link, ".."), readlinkSync(link));
+      } catch {
+        // not there
+      }
+      if (target !== null && ownFolder !== "" && target.startsWith(`${ownFolder}/`)) run("/bin/rm", ["-f", link], { sudo: true });
+      else if (existsSync(link) || target !== null) res.failures.push(`uninstall.remove: ${link} is not a symbolic link into ${ownFolder || "the tool's own folder"}; a reader leaves it`);
+    }
+    if (ownFolder !== "" && existsSync(ownFolder)) run("/usr/bin/find", [ownFolder, "-depth", "-type", "d", "-empty", "-delete"], { sudo: true, ok: true });
+  }
+  if (plan.keep.length) res.notes.push(`uninstall: ${plan.keep.length} file(s) of the receipt stay (${plan.keep.slice(0, 3).map((k) => `${k.file}: ${k.why}`).join("; ")})`);
+  receiptLeftovers(ids, res);
+  for (const rid of ids) run("/usr/sbin/pkgutil", ["--forget", rid], { sudo: true, ok: true });
+  if (existsSync(binary)) res.failures.push(`uninstall: ${binary} is still there`);
+  if (ownFolder !== "" && existsSync(ownFolder)) {
+    const left = run("/usr/bin/find", [ownFolder, "-type", "f"], { sudo: true, ok: true }).split("\n").filter(Boolean);
+    res.flags.push(`after the removal, ${ownFolder} is still there with ${left.length} file(s) no receipt lists (${left.slice(0, 3).join(", ")})`);
+  }
+  // Leave the runner as it was, also for what the recipe missed; the flags above already report it.
+  for (const label of found.launchd.filter((l) => !(r.uninstall?.launchd ?? []).includes(l))) run("/bin/launchctl", ["bootout", `system/${label}`], { sudo: true, ok: true });
+  for (const f of added) run("/bin/rm", ["-f", f], { sudo: true, ok: true });
+  if (ownFolder !== "") run("/bin/rm", ["-rf", ownFolder], { sudo: true, ok: true });
+  for (const link of r.uninstall?.remove ?? []) run("/bin/rm", ["-f", link], { sudo: true, ok: true });
+  for (const rid of found.pkgutil.filter((p) => !ids.includes(p))) run("/usr/sbin/pkgutil", ["--forget", rid], { sudo: true, ok: true });
+  res.install = res.failures.length > failuresBefore ? "failed" : "passed";
+  res.notes.push(`install test: installed ${binary} from the package and removed it again`);
+}
+
 /** The Installomator label's expected Team ID, read as text from the Installomator repository. */
 async function labelTeam(label: string): Promise<string | null> {
   const res = await fetch(`https://raw.githubusercontent.com/Installomator/Installomator/main/fragments/labels/${encodeURIComponent(label)}.sh`);
@@ -1071,6 +1272,8 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     let looked: { app: string; payload?: string } | null = null;
     // A package whose app is packed (packedApp): like an installer, its app is checked and read once installed.
     let packed = false;
+    // A tool's program in the expanded package: its icon is the Mac's own icon for a program.
+    let tool: string | null = null;
     if (payload.app) {
       checkApp(r, payload.app, res, "download");
       looked = { app: payload.app };
@@ -1085,24 +1288,42 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
-        const idOf = (a: string) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier");
-        const bundleName = r.install.bundle === undefined ? null : basename(r.install.bundle);
-        const inPackage = r.install.bundle === undefined ? null : packageBundle(expanded, r.install.bundle, r.bundle_id, idOf);
-        const bundles = inPackage?.bundles ?? [];
-        const found = inPackage !== null ? (bundles.length === 1 ? { app: bundles[0]!, location: inPackage.location } : null) : packageApp(expanded, r.bundle_id, idOf);
-        const exe = found && bundleName === null ? packedApp(found.app) : null;
-        if (bundleName !== null && bundles.length > 1) res.failures.push(`download: ${bundles.length} folders named ${bundleName} with bundle ID ${r.bundle_id} in the package; a reader checks exactly one`);
-        else if (bundleName !== null && !found) res.failures.push(`download: no bundle ${bundleName} with bundle ID ${r.bundle_id} in the package, outside other bundles, and no package payload that is that bundle with install-location ${r.install.bundle}`);
-        else if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
-        else if (exe) {
-          // Only a bundle ID to check here: the code and its signature exist once the package's scripts ran.
-          packed = true;
-          res.notes.push(`download: the app in the package has no ${exe} yet; the package's scripts unpack it on install, so its signature, version and MDM facts come from the installed app`);
-          if (!o.install) res.failures.push("a package whose app is packed is only checked with the install test: the app's code exists only after the package's scripts ran");
+        if (r.install.receipt !== undefined) {
+          // A tool: its receipt and its program in the payload, checked before the package may run as root.
+          const t = packageTool(expanded, r);
+          if ("error" in t) res.failures.push(`download: ${t.error}`);
+          else {
+            const version = readerVersion(r, t.receipt.version);
+            res.appVersion = t.receipt.version;
+            res.notes.push(`download: receipt ${t.receipt.id} version ${t.receipt.version}, installed at ${t.receipt.location}`);
+            if (res.version && !sameVersion(res.version, version)) res.failures.push(`download: the source says version ${res.version}, the package receipt says ${t.receipt.version}; a reader compares these and would never see the tool as up to date`);
+            if (!readerComparable(r, version)) res.failures.push(`download: the receipt's version ${notReaderComparable(r, version)}`);
+            if (res.version && !readerComparable(r, res.version)) res.failures.push(`the source's version ${notReaderComparable(r, res.version)}`);
+            const sig = toolSignature(r, t.binary);
+            if (!sig.ok) res.failures.push(`package payload: ${r.install.binary} does not meet the tool's requirement (identifier ${sig.identifier}, Team ID ${sig.team}; codesign: ${sig.detail})`);
+            else res.notes.push(`package payload: ${r.install.binary} signed with identifier ${sig.identifier}, Team ID ${sig.team}`);
+            tool = t.binary;
+          }
         } else {
-          if (found.location) res.notes.push(`download: the package payload is the ${bundleName === null ? "app" : "bundle"} itself (package install-location ${found.location})`);
-          checkApp(r, found.app, res, "package payload");
-          looked = { app: found.app, payload: expanded };
+          const idOf = (a: string) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier");
+          const bundleName = r.install.bundle === undefined ? null : basename(r.install.bundle);
+          const inPackage = r.install.bundle === undefined ? null : packageBundle(expanded, r.install.bundle, r.bundle_id, idOf);
+          const bundles = inPackage?.bundles ?? [];
+          const found = inPackage !== null ? (bundles.length === 1 ? { app: bundles[0]!, location: inPackage.location } : null) : packageApp(expanded, r.bundle_id, idOf);
+          const exe = found && bundleName === null ? packedApp(found.app) : null;
+          if (bundleName !== null && bundles.length > 1) res.failures.push(`download: ${bundles.length} folders named ${bundleName} with bundle ID ${r.bundle_id} in the package; a reader checks exactly one`);
+          else if (bundleName !== null && !found) res.failures.push(`download: no bundle ${bundleName} with bundle ID ${r.bundle_id} in the package, outside other bundles, and no package payload that is that bundle with install-location ${r.install.bundle}`);
+          else if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
+          else if (exe) {
+            // Only a bundle ID to check here: the code and its signature exist once the package's scripts ran.
+            packed = true;
+            res.notes.push(`download: the app in the package has no ${exe} yet; the package's scripts unpack it on install, so its signature, version and MDM facts come from the installed app`);
+            if (!o.install) res.failures.push("a package whose app is packed is only checked with the install test: the app's code exists only after the package's scripts ran");
+          } else {
+            if (found.location) res.notes.push(`download: the package payload is the ${bundleName === null ? "app" : "bundle"} itself (package install-location ${found.location})`);
+            checkApp(r, found.app, res, "package payload");
+            looked = { app: found.app, payload: expanded };
+          }
         }
       }
     }
@@ -1120,7 +1341,10 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
 
     const facts = () => {
     // Only an app that passed every check is read: facts about an app that is not the recipe's are worth nothing.
-    if (o.mdm) {
+    if (o.mdm && tool !== null) {
+      res.mdm = { id, status: "failed", reason: "inspect-failed" };
+      res.notes.push("MDM facts: not read for command-line tools yet");
+    } else if (o.mdm) {
       if (res.failures.length || !looked) res.mdm = { id, status: "failed", reason: "not-verified" };
       else {
         try {
@@ -1135,10 +1359,11 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
 
     // The icon, like the MDM facts, only of an app that passed every check: an icon of another app would be shown as this one.
     if (o.icons) {
-      if (res.failures.length || !looked) res.icons = "failed";
+      const iconOf = tool ?? looked?.app;
+      if (res.failures.length || !iconOf) res.icons = "failed";
       else {
         mkdirSync(o.icons, { recursive: true });
-        run("/usr/bin/swift", [join(ROOT, "tools/icon.swift"), looked.app, join(o.icons, id)]);
+        run("/usr/bin/swift", [join(ROOT, "tools/icon.swift"), iconOf, join(o.icons, id)]);
         for (const size of [512, 128] as const) checkIcon(readFileSync(join(o.icons, `${id}-${size}.avif`)), size, `${id}-${size}.avif`);
         res.icons = "written";
       }
@@ -1157,7 +1382,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     } else {
       facts();
       if (o.install) {
-        if (res.failures.length === 0) installTest(r, payload, res, false);
+        if (res.failures.length === 0) tool !== null ? toolInstallTest(r, payload.pkg!, res) : installTest(r, payload, res, false);
         else res.install = "skipped";
       }
     }

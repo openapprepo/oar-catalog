@@ -4,6 +4,8 @@
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
+export const KINDS = ["app", "bundle", "tool"] as const;
+export const COMPONENT_TYPES = ["cli", "runtime", "driver"] as const;
 
 /**
  * The installer apps a recipe may run (install.installer), by kind: the program inside the installer app and the
@@ -91,6 +93,14 @@ export type VersionFrom =
 
 export interface Recipe {
   id: string;
+  /**
+   * What the recipe installs: an app (the default), a bundle (install.bundle) or a command-line tool (install.receipt
+   * and install.binary). When absent it follows from install.bundle. A reader that does not know a value leaves the
+   * recipe out.
+   */
+  kind?: (typeof KINDS)[number];
+  /** Only with kind bundle or tool: a label for what it is (Command-line tool, Runtime, Driver). Informative. */
+  component_type?: (typeof COMPONENT_TYPES)[number];
   name: string;
   vendor: string;
   bundle_id: string;
@@ -126,6 +136,19 @@ export interface Recipe {
      * app does for any other recipe. Only a package installs one (format pkg, or a dmg with pkg).
      */
     bundle?: string;
+    /**
+     * Only with kind tool: the macOS package receipt that says the tool is installed and gives its version, as a full
+     * package ID or a prefix with one * at the end that exactly one installed receipt must match.
+     */
+    receipt?: string;
+    /**
+     * Only with kind tool: the absolute path of the tool's main program, a real file in /usr/local/bin/<name> or in the
+     * tool's own folder /usr/local/<folder>/... (see toolBinary). A reader checks its signature: Developer ID with the
+     * recipe's Team ID, and binary_identifier when given. It never runs it.
+     */
+    binary?: string;
+    /** Only with kind tool, optional: the signing identifier of install.binary. Left out when it changes per build. */
+    binary_identifier?: string;
     /**
      * A fixed URL that always serves the latest version. Required with version_from redirect, extract and
      * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
@@ -495,6 +518,63 @@ export function userDataPattern(v: unknown): { folder: string; prefix: string } 
 const userDataPath = (v: unknown): v is string => (typeof v === "string" && v.includes("*") ? userDataPattern(v) !== null : removable(v, ["~/Library/"]));
 
 /**
+ * One part of a path below /usr/local/ for a command-line tool: 1 to 255 characters, not hidden (so never "." or ".."),
+ * no control character and none of : * ? [ ] \. The same rule as AppToDate.
+ */
+const plainName = (p: string) => p.length >= 1 && p.length <= 255 && !p.startsWith(".") && !/[\u0000-\u001f\u007f:*?[\]\\]/.test(p);
+
+/** Folders of /usr/local/ that are never a tool's own folder: shared by many programs, or Homebrew's. */
+export const SHARED_LOCAL_FOLDERS = ["bin", "sbin", "share", "lib", "libexec", "include", "etc", "var", "opt", "src", "man", "homebrew", "cellar", "caskroom", "frameworks", "remotedesktop"];
+
+/**
+ * install.binary of a tool: /usr/local/bin/<name>, or a path in the tool's own folder /usr/local/<folder>/... (2 to 10
+ * plain names in all, the folder not one of SHARED_LOCAL_FOLDERS), at most 300 characters. Never /opt. Returns the own
+ * folder (/usr/local/<folder>), "" for /usr/local/bin/<name>, or null when the path does not fit.
+ */
+export function toolBinary(v: unknown): string | null {
+  if (typeof v !== "string" || v.length > 300 || !v.startsWith("/usr/local/")) return null;
+  const parts = v.slice("/usr/local/".length).split("/");
+  if (parts.length < 2 || parts.length > 10 || !parts.every(plainName)) return null;
+  if (parts[0] === "bin") return parts.length === 2 ? "" : null;
+  if (SHARED_LOCAL_FOLDERS.includes(parts[0]!.toLowerCase())) return null;
+  return `/usr/local/${parts[0]}`;
+}
+
+/** The shared folders where a tool's uninstall.remove may name a symbolic link into its own folder, 1 to 6 names down. */
+export const TOOL_LINK_PLACES = ["/usr/local/share/man/", "/usr/local/share/zsh/site-functions/", "/usr/local/share/bash-completion/", "/usr/local/share/fish/"];
+
+/**
+ * An uninstall.remove entry of a tool: /usr/local/bin/<name>, or 1 to 6 plain names below one of TOOL_LINK_PLACES; at
+ * most 300 characters. A reader removes it only when it is a symbolic link into the tool's own folder.
+ */
+export const toolLink = (v: unknown): v is string => {
+  if (typeof v !== "string" || v.length > 300 || !v.startsWith("/usr/local/")) return false;
+  if (!v.slice("/usr/local/".length).split("/").every(plainName)) return false;
+  if (v.startsWith("/usr/local/bin/")) return v.slice("/usr/local/bin/".length).split("/").length === 1;
+  return TOOL_LINK_PLACES.some((place) => {
+    if (!v.startsWith(place)) return false;
+    const n = v.slice(place.length).split("/").length;
+    return n >= 1 && n <= 6;
+  });
+};
+
+/** A tool's install.receipt: a full package ID, or a prefix of 8 to 201 characters with one * at the end. */
+export const toolReceipt = (v: unknown): v is string => typeof v === "string" && (PKG_ID_RE.test(v) || /^[A-Za-z0-9][A-Za-z0-9._-]{7,200}\*$/.test(v));
+
+/** Home folders a tool's remove_user_data never names: shared configuration, shells, keys and credentials of everything. */
+export const PROTECTED_HOME_NAMES = ["ssh", "gnupg", "config", "local", "cache", "trash", "zshrc", "zshenv", "zprofile", "zlogin", "zlogout", "zsh_history", "zsh_sessions", "bashrc", "bash_profile", "bash_history", "bash_sessions", "profile", "inputrc", "gitconfig", "cfusertextencoding", "ds_store", "docker", "kube", "npmrc", "netrc", "pki", "keychain"];
+
+/**
+ * A remove_user_data entry only a tool may have: exactly ~/.config/<name> or ~/.<name>, one name (letters, digits and
+ * . _ -, at most 100, no ".."), never one of PROTECTED_HOME_NAMES. Never a path inside it, never a wildcard.
+ */
+export const toolHomeData = (v: unknown): v is string => {
+  if (typeof v !== "string") return false;
+  const name = v.startsWith("~/.config/") ? v.slice("~/.config/".length) : v.startsWith("~/.") ? v.slice("~/.".length) : null;
+  return name !== null && /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(name) && !name.includes("..") && !PROTECTED_HOME_NAMES.includes(name.toLowerCase());
+};
+
+/**
  * The version in the file name of a download URL, for version_from redirect: the last path component of the URL, and
  * in it the first run of numbers joined by ".", "_" or "-" ("…/Sonos_90.0-82050.dmg" -> "90.0-82050"). One fixed rule
  * for every recipe, so a recipe never carries a pattern. Null when the name has no such run.
@@ -600,9 +680,9 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
-  install: ["format", "app", "pkg", "installer", "bundle", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  install: ["format", "app", "pkg", "installer", "bundle", "receipt", "binary", "binary_identifier", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
@@ -696,6 +776,27 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (!bundlePlace(bundle)) throw bad("install.bundle", `one bundle directly in ${BUNDLE_PLACES.map((b) => `${b.folder}*${b.ext}`).join(", ")}`);
     if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg with pkg");
   }
+  if (r.kind !== undefined && !KINDS.includes(r.kind as (typeof KINDS)[number])) throw bad("kind", KINDS.join(" | "));
+  const kind = (r.kind ?? (bundle !== undefined ? "bundle" : "app")) as (typeof KINDS)[number];
+  if ((kind === "bundle") !== (bundle !== undefined)) throw bad("kind", "bundle exactly when install.bundle is set");
+  if (r.component_type !== undefined) {
+    if (kind === "app") throw bad("component_type", "only with kind bundle or tool");
+    if (!COMPONENT_TYPES.includes(r.component_type as (typeof COMPONENT_TYPES)[number])) throw bad("component_type", COMPONENT_TYPES.join(" | "));
+  }
+  // The tool's own folder (/usr/local/<folder>), "" for a tool in /usr/local/bin, undefined when not a tool.
+  let ownFolder: string | undefined;
+  if (kind === "tool") {
+    if (i.app !== undefined || i.installer !== undefined) throw bad("install", "a tool comes from a package: no app or installer");
+    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg with pkg");
+    if (!toolReceipt(i.receipt)) throw bad("install.receipt", "the package receipt ID, or a prefix of at least 8 characters with one * at the end");
+    const own = toolBinary(i.binary);
+    if (own === null) throw bad("install.binary", `/usr/local/bin/<name>, or a path in the tool's own folder /usr/local/<folder>/... (not ${SHARED_LOCAL_FOLDERS.join(", ")}), at most 10 plain names and 300 characters`);
+    ownFolder = own;
+    if (i.binary_identifier !== undefined && !str(i.binary_identifier, PKG_ID_RE)) throw bad("install.binary_identifier", "a signing identifier: letters, digits and . _ -");
+    if (!isObj(r.uninstall) || !Array.isArray(r.uninstall.pkgutil) || !r.uninstall.pkgutil.includes(i.receipt)) throw bad("uninstall.pkgutil", "must name install.receipt");
+  } else {
+    for (const f of ["receipt", "binary", "binary_identifier"] as const) if (i[f] !== undefined) throw bad(`install.${f}`, "only with kind tool");
+  }
   const vf = i.version_from;
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;
@@ -754,9 +855,20 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     const u = r.uninstall;
     only(u, "uninstall.", RECIPE_FIELDS.uninstall);
     list(u.quit, "uninstall.quit", (x) => str(x, BUNDLE_RE), "bundle IDs");
-    list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
+    if (ownFolder !== undefined) {
+      // A reader removes these as root for a tool: only links into its own folder, from fixed shared places.
+      if (u.remove !== undefined && !(Array.isArray(u.remove) && u.remove.length <= 20 && u.remove.every(toolLink))) throw bad("uninstall.remove", `with kind tool: at most 20 symbolic links, each /usr/local/bin/<name> or below ${TOOL_LINK_PLACES.join(", ")}`);
+      if (Array.isArray(u.remove) && u.remove.length && ownFolder === "") throw bad("uninstall.remove", "with kind tool: only for a tool with its own folder in /usr/local, where the links point");
+      if (Array.isArray(u.remove) && new Set(u.remove).size !== u.remove.length) throw bad("uninstall.remove", "duplicates");
+      const receipt = i.receipt;
+      if (!(Array.isArray(u.pkgutil) && u.pkgutil.length <= 20 && u.pkgutil.every((x) => str(x, PKG_ID_RE) || x === receipt))) throw bad("uninstall.pkgutil", "with kind tool: at most 20 package IDs, install.receipt among them");
+      if (new Set(u.pkgutil).size !== u.pkgutil.length) throw bad("uninstall.pkgutil", "duplicates");
+      if (u.vendor_script !== undefined) throw bad("uninstall.vendor_script", "only with install.bundle");
+    } else {
+      list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
+      list(u.pkgutil, "uninstall.pkgutil", (x) => str(x, PKG_ID_RE), "package IDs, no wildcards");
+    }
     list(u.launchd, "uninstall.launchd", (x) => str(x, LAUNCHD_RE), "launchd labels");
-    list(u.pkgutil, "uninstall.pkgutil", (x) => str(x, PKG_ID_RE), "package IDs, no wildcards");
     if (bundle !== undefined) {
       // A reader removes these as root for a package without an app: only bundles in BUNDLE_PLACES, and fewer of them.
       if (u.remove !== undefined && !(Array.isArray(u.remove) && u.remove.length <= 20 && u.remove.every(bundlePlace))) throw bad("uninstall.remove", "with install.bundle: at most 20 bundles, each directly in one of the bundle places");
@@ -766,7 +878,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (bundle === undefined) throw bad("uninstall.vendor_script", "only with install.bundle: the script is checked in place inside that signed bundle");
       if (!bundleRelativePath(u.vendor_script)) throw bad("uninstall.vendor_script", "a path inside the bundle: Contents/ and at most 20 plain names, at most 300 characters");
     }
-    list(u.remove_user_data, "uninstall.remove_user_data", userDataPath, "paths under ~/Library/, with one * only as ~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>* (a prefix of 3 or more characters that ends in a digit)");
+    list(u.remove_user_data, "uninstall.remove_user_data", (x) => userDataPath(x) || (kind === "tool" && toolHomeData(x)), `paths under ~/Library/, with one * only as ~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>* (a prefix of 3 or more characters that ends in a digit)${kind === "tool" ? "; for a tool also ~/.config/<name> or ~/.<name>" : ""}`);
   }
 
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
