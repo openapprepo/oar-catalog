@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:38:27Z",
     "source_sha256": "2edcc20b4238f1490579595956c1e18dfd441d0e6abbb69c9cba788640e80ab9",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:55:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.kairos.duetMac",
@@ -74,6 +79,16 @@
         "Contents/MacOS/duet: Privacy_ScreenCapture",
         "Contents/SharedSupport/DuetDaemon: CGPreflightScreenCaptureAccess",
         "Contents/SharedSupport/DuetDaemon: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/DuetConnections.framework/Versions/A/DuetConnections: NSNetServiceBrowser",
+        "Contents/MacOS/duet: NSNetServiceBrowser",
+        "Contents/SharedSupport/DuetDaemon: NSNetServiceBrowser",
+        "Contents/SharedSupport/DuetHelper.app/Contents/Frameworks/DuetConnections.framework/Versions/A/DuetConnections: NSNetServiceBrowser"
       ]
     }
   ],

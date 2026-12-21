@@ -6,7 +6,12 @@
     "at": "2026-12-18T21:17:10Z",
     "source_sha256": "1f894119e742d05a4a715a8c12cf9523319be19ffff52703dc5bfe53cad70115",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:54:48Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.clickup.desktop-app",
@@ -50,6 +55,20 @@
         "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/bin/darwin-x64-150/notetaker-meeting-detection.node: CGRequestScreenCaptureAccess",
         "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: CGPreflightScreenCaptureAccess",
         "Contents/Resources/app.asar.unpacked/node_modules/@time-loop/notetaker-meeting-detection/build/Release/NotetakerMeetingDetection.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
       ]
     }
   ],

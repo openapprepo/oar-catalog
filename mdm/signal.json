@@ -6,7 +6,12 @@
     "at": "2026-12-19T08:39:47Z",
     "source_sha256": "e5becc905ee2072bdbe8150a175865575126d6337eadecbb4ca5deaa0238d9f0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:25:04Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.whispersystems.signal-desktop",
@@ -26,6 +31,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
       ]
     }
   ],

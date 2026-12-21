@@ -6,7 +6,12 @@
     "at": "2026-12-18T09:00:54Z",
     "source_sha256": "1398470a1940f84a79b243f7caed18c3049464eb044c982f012d4ab2ee007f66",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.herf.Flux",
@@ -22,6 +27,13 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Flux: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Flux: CLLocationManager"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:18:37Z",
     "source_sha256": "1ce607174eb0bb93e832012d93900283563c0ba31bc03a7bd2e6d7b7b8280ff1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:22:04Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.atomixproductions.virtualdj",
@@ -27,6 +32,22 @@
       "evidence": [
         "Contents/MacOS/VirtualDJ: CGDisplayStreamCreate",
         "Contents/MacOS/VirtualDJ: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/VirtualDJ: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/VirtualDJ: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/VirtualDJ: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VirtualDJ: requestWhenInUseAuthorization"
       ]
     }
   ],

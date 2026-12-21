@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:21:47Z",
     "source_sha256": "8e8d3be25bb9134c667bfe671332faf98fb68a446091c98d3506c9e3894346d7",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:20:27Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.okta.mobile",
@@ -47,6 +52,21 @@
       "level": "used",
       "evidence": [
         "Contents/Helpers/OktaDADMFAAgent.app/Contents/MacOS/OktaDADMFAAgent: CGEventPost"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Okta Verify: CBCentralManager",
+        "Contents/MacOS/Okta Verify: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/XPCServices/OktaAuthenticationService.xpc/Contents/Helpers/osquery.app/Contents/MacOS/osqueryd: CLLocationManager"
       ]
     }
   ],

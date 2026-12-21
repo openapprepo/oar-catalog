@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:24:32Z",
     "source_sha256": "ccada4a94f50fa0f9b5e223ab04303ab8c928d89bfe6292ed9e4c1e6f8171ead",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:06:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.todesktop.230313mzl4w4u92",
@@ -27,6 +32,14 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_Microphone",
+        "Contents/Resources/app/out/vs/workbench/workbench.glass.main.js: Privacy_Microphone"
       ]
     }
   ],

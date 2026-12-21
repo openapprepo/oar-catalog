@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:58:18Z",
     "source_sha256": "3d61d7fe93618f8a1d2f468554205f28a78a72757928d6a7dc222feb809c1bab",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:56:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "de.verbi.MAXQDA24",
@@ -29,29 +34,51 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/MacOS/MAXQDA24: CGEventPost",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/MacOS/MAXQDA24: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureStillImageOutput (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureAudioDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
       ]
     }
   ],

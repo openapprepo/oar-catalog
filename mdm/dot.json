@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:40:17Z",
     "source_sha256": "ad7577a6ffdc57e0ae8cf82260dc360f53ec0a4e92393b22490a510218bffa89",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:41Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.dot.app",
@@ -27,6 +32,29 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Dot: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dot: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dot: Privacy_Calendars",
+        "Contents/MacOS/Dot: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dot: Privacy_Reminders",
+        "Contents/MacOS/Dot: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

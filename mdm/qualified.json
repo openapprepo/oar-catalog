@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:26:41Z",
     "source_sha256": "1a5871a2d9314508db13a059209139ed7fcea4b7ef245a91effebafab1f08b0e",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:23Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.qualified.desktop",
@@ -26,6 +31,22 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

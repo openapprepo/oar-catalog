@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:42:15Z",
     "source_sha256": "614fad7ba57aec2e59b36c14e3838980f5c264b3d7e557c9f4bf08900d3a010c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:48:03Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.nonstrict.Bezel-direct",
@@ -20,7 +25,30 @@
     "Camera",
     "LocalNetwork"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bezel: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/XPCServices/BezelAppleTVHelper.xpc/Contents/MacOS/BezelAppleTVHelper: AVCaptureAudioDataOutput",
+        "Contents/XPCServices/BezelDALService.xpc/Contents/MacOS/BezelDALService: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Bezel: IOBluetoothDevice"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:07:36Z",
     "source_sha256": "2e0b1721efbaac421c308610abd5bdf9056ccadf788e7912a85afc35094dd7a0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:15:37Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.uaudio.ua-connect",
@@ -50,6 +55,28 @@
       "level": "requested",
       "evidence": [
         "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: DNSServiceBrowse",
+        "Contents/Helpers/UA Cloud Helper.app/Contents/Frameworks/UAAuth.framework/Versions/1.0.0/UAAuth: NSNetServiceBrowser"
       ]
     }
   ],

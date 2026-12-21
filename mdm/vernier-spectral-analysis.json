@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:07:27Z",
     "source_sha256": "afd7f5c5b62b4c989b08c0166af2f652c2843592dbd2c48386bef317872da554",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:42Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "Vernier.SpectralAnalysis",
@@ -27,6 +32,13 @@
       "evidence": [
         "Contents/Resources/app/index.js: desktopCapturer",
         "Contents/Resources/app/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/resources/vstNativeModules.node: CBCentralManager"
       ]
     }
   ],

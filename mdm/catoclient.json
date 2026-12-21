@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:14:09Z",
     "source_sha256": "14db2d1e825d7e68df5aaf0c8899b840bc694130fc5549ba6000f8ca0c329116",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:02:59Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.catonetworks.mac.CatoClient",
@@ -22,6 +27,13 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/CatoClient: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/com.catonetworks.mac.CatoClient.helper.app/Contents/MacOS/libwadeviceinfo.dylib: CLLocationManager"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:12:31Z",
     "source_sha256": "664c6ea4195d58dbf3fd43f3d74ae46d59b6310f9ac628d5e70a8e2786a4f80b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:23:30Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.Meltytech.Shotcut",
@@ -47,6 +52,24 @@
       "evidence": [
         "Contents/PlugIns/qt/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
         "Contents/PlugIns/qt/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureDeviceTypeExternal",
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureStillImageOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/qt/multimedia/libdarwinmediaplugin.dylib: AVCaptureAudioDataOutput"
       ]
     }
   ],

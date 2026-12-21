@@ -6,7 +6,12 @@
     "at": "2026-12-19T13:26:09Z",
     "source_sha256": "82c2da2cfd2dd29317885266fdb216971a02e1a4353e7ff9c858c428f865e1ff",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:49Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "dev.lovable.build",
@@ -65,6 +70,22 @@
       "level": "used",
       "evidence": [
         "Contents/Resources/connected-computer/cua-driver: com.apple.TCC/TCC.db"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

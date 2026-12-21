@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:14:18Z",
     "source_sha256": "cea5153769290a17c11c58696ac9e32423e4128cec6565ef9a9b5f2c73b0df5c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:20:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.omnigroup.OmniDiskSweeper",
@@ -34,6 +39,13 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/OmniDiskSweeper: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OmniFoundation.framework/Versions/A/OmniFoundation: NSNetServiceBrowser"
       ]
     }
   ],

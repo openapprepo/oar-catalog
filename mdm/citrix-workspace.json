@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:06:11Z",
     "source_sha256": "6c3183955b8b8d2030fce4c61f3051239c026cfd68b170f7320552bd72397076",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:17:26Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.citrix.receiver.nomas",
@@ -72,6 +77,38 @@
       "evidence": [
         "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Frameworks/HubKit.framework/Versions/A/HubKit: AVCaptureScreenInput",
         "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/MacOS/Citrix Viewer: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Casting.app/Contents/Frameworks/HubKit.framework/Versions/A/HubKit: AVCaptureVideoDataOutput",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXMM.bundle/Contents/MacOS/CTXMM: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXMM.bundle/Contents/MacOS/CTXMM: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXMM.bundle/Contents/MacOS/CTXMM: AVCaptureDeviceTypeExternal",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXMM.bundle/Contents/MacOS/CTXMM: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "/Library/Citrix Workspace/CitrixWorkspaceInstaller/Library/Application Support/Citrix Receiver/Citrix_Endpoint_Analysis.pkg/CitrixEndpointAnalysis-temp.pkg/Payload/CitrixEndpointAnalysis.app/Contents/Frameworks/CtxiOSSDK.framework/Versions/A/CtxiOSSDK: CBCentralManager",
+        "/Library/Citrix Workspace/CitrixWorkspaceInstaller/Library/Application Support/Citrix Receiver/Citrix_Endpoint_Analysis.pkg/CitrixEndpointAnalysis-temp.pkg/Payload/CitrixEndpointAnalysis.app/Contents/LaunchAgents/CtxEPALaunchAgent.app/Contents/Frameworks/CtxiOSSDK.framework/Versions/A/CtxiOSSDK: CBCentralManager",
+        "/Library/Citrix Workspace/CitrixWorkspaceInstaller/Library/Application Support/Citrix Receiver/Citrix_Endpoint_Analysis.pkg/CitrixEndpointAnalysis-temp.pkg/Payload/CitrixEndpointAnalysis.app/Contents/NMH/DevicePostureNativeBridge.app/Contents/Frameworks/CtxiOSSDK.framework/Versions/A/CtxiOSSDK: CBCentralManager",
+        "/Library/Citrix Workspace/CitrixWorkspaceInstaller/Library/Application Support/Citrix Receiver/Citrix_Endpoint_Analysis.pkg/CitrixEndpointAnalysis-temp.pkg/Payload/CitrixEndpointAnalysis.app/Contents/Resources/libs/libEPAlibzt.dylib: CBCentralManager",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Frameworks/CtxFIDOPasskeyAuthenticatorRelay.framework/Versions/A/CtxFIDOPasskeyAuthenticatorRelay: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "/Library/Citrix Workspace/CitrixWorkspaceInstaller/Library/Application Support/Citrix Receiver/dtclient-extension-macos-universal-release.pkg/Install.pkg/Payload/deviceTRUST Location.app/Contents/MacOS/deviceTRUST Location: requestAlwaysAuthorization",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXMTOP.bundle/Contents/MacOS/CTXMTOP: requestWhenInUseAuthorization",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXSENS.bundle/Contents/MacOS/CTXSENS: Privacy_LocationServices",
+        "Contents/Frameworks/CitrixWorkspaceApps.framework/Versions/26.11.0.27/Helpers/CitrixWorkspaceApps/Citrix Viewer.app/Contents/PlugIns/CTXSENS.bundle/Contents/MacOS/CTXSENS: requestWhenInUseAuthorization"
       ]
     }
   ],

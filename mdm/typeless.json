@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:19:33Z",
     "source_sha256": "5e3c3577edafc9b3e3dcf3bbab45badd88024c58c8c721148da1003a8eab3c3b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:24:27Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "now.typeless.desktop",
@@ -51,6 +56,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Bluetooth"
       ]
     }
   ],

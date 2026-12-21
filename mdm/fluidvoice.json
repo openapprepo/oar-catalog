@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:15:23Z",
     "source_sha256": "4abc0e150f6b6f80279bac6c1a64fa523ebc0e3bcbb1c692621a4b6b5853da19",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:06:02Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.FluidApp.app",
@@ -52,6 +57,42 @@
         "Contents/MacOS/FluidVoice: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/FluidVoice: CGRequestScreenCaptureAccess",
         "Contents/MacOS/FluidVoice: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: Privacy_Calendars",
+        "Contents/MacOS/FluidVoice: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: EKEventStore"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/FluidVoice: SFSpeechRecognizer"
       ]
     }
   ],

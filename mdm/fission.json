@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:47:40Z",
     "source_sha256": "ec35f8d8928862c7f973f021e8e8c312ef88833676e5347861d75f85bb6fc71e",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:48:10Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.rogueamoeba.Fission",
@@ -39,6 +44,21 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: CBCentralManager",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: NSNetServiceBrowser"
       ]
     }
   ],

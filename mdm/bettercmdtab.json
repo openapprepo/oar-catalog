@@ -6,7 +6,12 @@
     "at": "2026-12-21T10:23:09Z",
     "source_sha256": "351932d5ca1ac054a786466c122843273f650e9cec06814e386cd632d0bf4caa",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:32:12Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "pro.bettercmdtab.BetterCmdTab",
@@ -59,6 +64,58 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/BetterCmdTab: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: Privacy_Calendars",
+        "Contents/MacOS/BetterCmdTab: requestFullAccessToEventsWithCompletion",
+        "Contents/MacOS/BetterCmdTab: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: Privacy_Reminders",
+        "Contents/MacOS/BetterCmdTab: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterCmdTab: Privacy_SpeechRecognition"
       ]
     }
   ],

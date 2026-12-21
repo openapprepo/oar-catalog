@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:12:48Z",
     "source_sha256": "e7d3a971cac3446774bcde8bba8074f92861ac6f14eb0189b55ecd8ff3624a8e",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:20:00Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.bitwig.studio",
@@ -34,6 +39,27 @@
       "evidence": [
         "Contents/MacOS/ffmpeg: AVCaptureScreenInput",
         "Contents/MacOS/ffprobe: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/ffmpeg: AVCaptureVideoDataOutput",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureAudioDataOutput",
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/MacOS/ffprobe: AVCaptureAudioDataOutput",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeBuiltInMicrophone"
       ]
     }
   ],

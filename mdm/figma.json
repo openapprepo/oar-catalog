@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:30:22Z",
     "source_sha256": "1a79d5ba9ee81b4a5c0be6c0df990804f6b73a93e338b9eb305d55b357fb4f44",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:16:46Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.figma.Desktop",
@@ -27,6 +32,22 @@
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture",
         "Contents/Resources/app.asar.unpacked/bindings.node: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

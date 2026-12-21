@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:06:38Z",
     "source_sha256": "73317ee41789e73bdab028561e76f599cbc035f33947683eedfeaddfb6bfce87",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:02:03Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.qsrinternational.NVivo-20",
@@ -37,6 +42,14 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/NVivo 14: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/NVivo 14: AVCaptureVideoDataOutput",
+        "Contents/MacOS/NVivoHelper.app/Contents/MacOS/NVivoHelper: AVCaptureVideoDataOutput"
       ]
     }
   ],

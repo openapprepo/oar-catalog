@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:42:52Z",
     "source_sha256": "25105f9f0f62678fc2767891ec7ee00527706d50aa43496ba063d307d3d66202",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:48:06Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.busymac.busycontacts",
@@ -20,7 +25,40 @@
     "LocalNetwork",
     "Photos"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BusyContacts: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BusyContactsModel.framework/Versions/A/BusyContactsModel: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BusyContactsModel.framework/Versions/A/BusyContactsModel: ABAddressBook",
+        "Contents/Frameworks/BusyContactsModel.framework/Versions/A/BusyContactsModel: CNContactStore",
+        "Contents/Frameworks/BusyCore.framework/Versions/A/BusyCore: ABAddressBook",
+        "Contents/MacOS/BusyContacts: ABAddressBook",
+        "Contents/MacOS/BusyContacts: CNContactStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BusyContacts: Privacy_Photos"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

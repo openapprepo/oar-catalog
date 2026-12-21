@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:57:17Z",
     "source_sha256": "d918ad593171b686645adf3440024df2a5f8a4cc45e67ad5e60fd9dc97e553b4",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:58Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.realvnc.rvncconnect",
@@ -45,6 +50,13 @@
       "evidence": [
         "Contents/MacOS/rvncconnect: CGDisplayCreateImageForRect",
         "Contents/MacOS/rvncconnect: CGDisplayStreamCreate"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/rvncconnect: DNSServiceBrowse"
       ]
     }
   ],

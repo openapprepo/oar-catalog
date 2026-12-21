@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:54:15Z",
     "source_sha256": "d56a3b64f25daec7f4d4d41b42c14087e90244949ec520bfbd7defcb2faa143d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:59Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.anker.pcankerwork",
@@ -23,9 +28,24 @@
   "detected_privacy": [
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Resources/bin/camera/prebuilds/darwin-arm64/libavdevice.59.7.100.dylib: AVCaptureScreenInput"
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)",
+        "Contents/Resources/bin/camera/prebuilds/darwin-arm64/libavdevice.59.7.100.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/bin/camera/prebuilds/darwin-arm64/libavdevice.59.7.100.dylib: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/bin/camera/prebuilds/darwin-arm64/libavdevice.59.7.100.dylib: AVCaptureAudioDataOutput (bundled runtime)"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:09:24Z",
     "source_sha256": "f0eb6e414ef589d09e6685501494c6b8ea259fbeb2999bc851f1c3e97dab45b1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:46:07Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.logitech.logitune",
@@ -57,6 +62,31 @@
         "Contents/MacOS/LogiTuneAgent: CGRequestScreenCaptureAccess",
         "Contents/Resources/app.asar: Privacy_ScreenCapture",
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LogiTuneAgent: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/CenturionUpdater: IOBluetoothDevice",
+        "Contents/MacOS/HidppUpdater: CBCentralManager",
+        "Contents/MacOS/HidppUpdater: IOBluetoothDevice",
+        "Contents/MacOS/LogiTuneAgent: CBCentralManager",
+        "Contents/MacOS/LogiTuneAgent: IOBluetoothDevice"
       ]
     }
   ],

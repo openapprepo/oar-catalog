@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:27:10Z",
     "source_sha256": "7bf4249246460a448708dcdf84418ae26353b2e5acffb3a281c2618d9306ee40",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:07:47Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.cleverfiles.DiskDrill",
@@ -40,6 +45,20 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Disk Drill: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Disk Drill: NWBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Disk Drill: Privacy_Contacts"
       ]
     }
   ],

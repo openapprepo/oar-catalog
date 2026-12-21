@@ -6,7 +6,12 @@
     "at": "2026-12-18T16:50:32Z",
     "source_sha256": "f9c3c7398b5a74849b999a57ecde3ab00b16c9ce5d0aed091ce85329ca6e7e7b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:58:51Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "video.fathom.electron",
@@ -52,6 +57,20 @@
         "Contents/Resources/FathomChromeExtensionBridge: CGPreflightScreenCaptureAccess",
         "Contents/Resources/FathomChromeExtensionBridge: CGRequestScreenCaptureAccess",
         "Contents/Resources/FathomMeetingMonitor: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

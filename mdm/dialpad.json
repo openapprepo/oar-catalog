@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:22:41Z",
     "source_sha256": "ce9b4f27e746183f481aa113d2e89eb6be71c1805ca35060a519640e35cfb528",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:46:38Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.electron.dialpad",
@@ -64,6 +69,71 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess('microphone')",
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')",
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: CLLocationManager"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@dialpad/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:49:35Z",
     "source_sha256": "2c8e89f7f42e53c2fb0e87b6dfa39b49f1364b25080aaa2e476ac74c0d7beb3c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:43:10Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.videolan.vlc",
@@ -38,6 +43,27 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/plugins/libscreen_plugin.dylib: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/libavcapture_plugin.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/libavaudiocapture_plugin.dylib: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/libbonjour_plugin.dylib: NSNetServiceBrowser"
       ]
     }
   ],

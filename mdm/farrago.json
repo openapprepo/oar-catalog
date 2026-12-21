@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:31:51Z",
     "source_sha256": "0b5d58ca0762ad3a796b60e5cec68c4e885ac1b4d6820644980973d7cf9729cc",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:24:29Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.rogueamoeba.farrago",
@@ -40,6 +45,21 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: CBCentralManager",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_LocalNetwork"
       ]
     }
   ],

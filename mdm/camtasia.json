@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:03:15Z",
     "source_sha256": "edec6254ab6c703c191a839207a92a71a8b96a40f28b9b5c28e0ee2a9eee2234",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:10:51Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.techsmith.camtasia",
@@ -48,6 +53,29 @@
         "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: CGRequestScreenCaptureAccess",
         "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CocoaCSEditor.framework/Versions/A/CocoaCSEditor: Privacy_Camera",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CocoaCSEditor.framework/Versions/A/CocoaCSEditor: Privacy_Microphone",
+        "Contents/Frameworks/TechSmithKit.framework/Versions/A/TechSmithKit: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CocoaCSEditor.framework/Versions/A/CocoaCSEditor: PHPhotoLibrary"
       ]
     }
   ],

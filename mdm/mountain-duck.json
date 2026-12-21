@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:54:22Z",
     "source_sha256": "7855068114346eb62a0ee35dd86838b0261ffe15c8554b0be165663a2d1e4e59",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:15:14Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "io.mountainduck",
@@ -39,6 +44,13 @@
       "level": "possible",
       "evidence": [
         "Contents/PlugIns/Runtime.jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libjdns_sd.dylib: DNSServiceBrowse"
       ]
     }
   ],

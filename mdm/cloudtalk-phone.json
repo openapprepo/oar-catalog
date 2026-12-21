@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:15:33Z",
     "source_sha256": "247c748baa6e9acf4222d97230a0ad015c79ccc19060941063633410293c1e69",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:03:19Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.cloudtalk-phone.app",
@@ -26,6 +31,14 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess('microphone')",
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')"
       ]
     }
   ],

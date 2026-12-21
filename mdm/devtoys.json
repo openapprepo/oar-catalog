@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:07:06Z",
     "source_sha256": "49d1910e24cecd1709086e47fcf0ece09080f1b93056a3bd2c874de0a0b77a82",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:22:46Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.devtoys",
@@ -25,6 +30,80 @@
         "Contents/MacOS/DevToys: SCScreenshotManager",
         "Contents/MacOS/DevToys: SCShareableContent",
         "Contents/MacOS/DevToys: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: AVCapturePhotoOutput",
+        "Contents/MacOS/DevToys: AVCaptureStillImageOutput",
+        "Contents/MacOS/DevToys: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: AVAudioRecorder",
+        "Contents/MacOS/DevToys: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: CBCentralManager",
+        "Contents/MacOS/DevToys: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevToys: SFSpeechRecognizer"
       ]
     }
   ],

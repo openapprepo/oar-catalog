@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:39:03Z",
     "source_sha256": "991498b893f51e2f0af8da8307b66553fd013d5b49ff2223f1de27bba65e4ffc",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:04:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.haystacksoftware.Arq",
@@ -39,6 +44,14 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Arq: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Arq: requestAlwaysAuthorization",
+        "Contents/Resources/ArqMonitor.app/Contents/MacOS/ArqMonitor: requestAlwaysAuthorization"
       ]
     }
   ],

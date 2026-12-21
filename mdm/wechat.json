@@ -6,7 +6,12 @@
     "at": "2026-12-18T15:14:52Z",
     "source_sha256": "97c7e88c013313627ea143723d1766241ae9640d0c27074ac234364de81b87f9",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:55:10Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.tencent.xinWeChat",
@@ -50,6 +55,43 @@
       "evidence": [
         "Contents/Resources/wechat.dylib: CGPreflightScreenCaptureAccess",
         "Contents/Resources/wechat.dylib: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/XPlayer.app/Contents/Resources/libxplayercore.dylib: CBCentralManager",
+        "Contents/MacOS/XPlayer.app/Contents/Resources/libxplayercore.dylib: CBPeripheralManager",
+        "Contents/MacOS/XPlayer.app/Contents/Resources/libxplayercore.dylib: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: CLLocationManager"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/wechat.dylib: PHPhotoLibrary"
       ]
     }
   ],

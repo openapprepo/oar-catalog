@@ -6,7 +6,12 @@
     "at": "2026-12-19T22:24:53Z",
     "source_sha256": "a70172bd0d3c32a375424d94ac8a2bfb49e0abab4122d1a3f4c04d0a621018d0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:30Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.lujjjh.LinearMouse",
@@ -48,6 +53,13 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/LinearMouse: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/LinearMouse: CBCentralManager"
       ]
     }
   ],

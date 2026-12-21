@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:24:08Z",
     "source_sha256": "e9a0be00ef6b3d785ace1932bf08be12db5e6267da1271c31865af321c258780",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:26:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.ethanbills.DockDoor",
@@ -52,6 +57,20 @@
         "Contents/MacOS/DockDoor: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/DockDoor: CGRequestScreenCaptureAccess",
         "Contents/MacOS/DockDoor: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DockDoor: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DockDoor: EKEventStore"
       ]
     }
   ],

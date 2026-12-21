@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:09:59Z",
     "source_sha256": "26d27b4e0d7a54a3aa763ab8bbeb6f2a5b839d1ab2c84d40f4fa90c8220abd99",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:22:10Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "wifiexplorer",
@@ -18,7 +23,15 @@
   "declared_privacy": [
     "Location"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WiFi Explorer: Privacy_LocationServices"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

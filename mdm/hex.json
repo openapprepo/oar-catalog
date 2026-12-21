@@ -6,7 +6,12 @@
     "at": "2026-12-19T14:40:36Z",
     "source_sha256": "f5b8b9ea991d14a2d23e3df613ea1f73983e5f59642463fa598a1a4c4f8010e5",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:26:44Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "anomaly.hex",
@@ -57,6 +62,43 @@
         "Contents/MacOS/hex: Privacy_ScreenCapture",
         "Contents/MacOS/scrawl-helper: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/scrawl-helper: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/hex: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/scrawl-helper: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hex: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/hex: EKEventStore"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/hex: SFSpeechRecognizer",
+        "Contents/MacOS/scrawl-helper: SFSpeechRecognizer"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:57:36Z",
     "source_sha256": "273fbc9b36938772abc5c5579923d758a6c9c158cd1d9c0f0689627d5f1af14f",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:05:26Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "tv.plex.desktop",
@@ -21,28 +26,36 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGDisplayStreamCreate (web engine)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
       ]
     }
   ],

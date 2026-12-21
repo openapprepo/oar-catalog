@@ -6,7 +6,12 @@
     "at": "2026-12-21T10:40:41Z",
     "source_sha256": "e63e3fe053bf449e5d6d3b532eaa5d88a1a304a66e2a61959439bf22e36457f7",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:35:02Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.henrikruscon.Alcove",
@@ -44,6 +49,36 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Alcove: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Alcove: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Alcove: Privacy_LocationServices",
+        "Contents/MacOS/Alcove: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Alcove: Privacy_Calendars",
+        "Contents/MacOS/Alcove: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Alcove: EKEventStore"
       ]
     }
   ],

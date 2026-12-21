@@ -6,7 +6,12 @@
     "at": "2026-12-21T09:51:23Z",
     "source_sha256": "316f7ce0334c4ddf25f47506f17a60e32f52416621e9cbe86093875352e2bb25",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:31Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.barut.OmniWM",
@@ -62,6 +67,37 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/OmniWM: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: Privacy_LocationServices",
+        "Contents/MacOS/OmniWM: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: Privacy_Calendars",
+        "Contents/MacOS/OmniWM: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OmniWM: Privacy_Reminders",
+        "Contents/MacOS/OmniWM: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

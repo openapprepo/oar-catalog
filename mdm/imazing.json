@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:01:00Z",
     "source_sha256": "c5cbfca9e77c6b639468210cbaa2382bf1c030f15208f92f6fa8cb0e531642e0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:53:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.DigiDNA.iMazing3Mac",
@@ -45,6 +50,35 @@
       "evidence": [
         "Contents/MacOS/iMazing: Privacy_AllFiles",
         "Contents/MacOS/iMazing Mini.app/Contents/MacOS/iMazing Mini: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/iMazing: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/iMazing: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/adb: DNSServiceBrowse"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/iMazing: CNContactStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/iMazing: Privacy_Photos"
       ]
     }
   ],

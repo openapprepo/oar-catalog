@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:25:16Z",
     "source_sha256": "ab71d047f88941f424469b812e2c5a77b59011819c066d3a42ab89fd0de89231",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:10:05Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.devolutions.remotedesktopmanager",
@@ -37,6 +42,80 @@
         "Contents/MacOS/RemoteDesktopManager: SCScreenshotManager",
         "Contents/MacOS/RemoteDesktopManager: SCShareableContent",
         "Contents/MacOS/RemoteDesktopManager: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: AVCapturePhotoOutput",
+        "Contents/MacOS/RemoteDesktopManager: AVCaptureStillImageOutput",
+        "Contents/MacOS/RemoteDesktopManager: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: AVAudioRecorder",
+        "Contents/MacOS/RemoteDesktopManager: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: CBCentralManager",
+        "Contents/MacOS/RemoteDesktopManager: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RemoteDesktopManager: SFSpeechRecognizer"
       ]
     }
   ],

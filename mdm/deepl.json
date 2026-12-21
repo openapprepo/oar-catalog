@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:51:12Z",
     "source_sha256": "dfa27ea2700e02ef8cc84fcc9c62386b7a6f70766dea6e7a85b72fc6f90245b0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:37:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.linguee.DeepLCopyTranslator",
@@ -65,6 +70,16 @@
         "Contents/Library/LoginItems/DeepLUninstall.app/Contents/MacOS/DeepLUninstall: Privacy_ScreenCapture",
         "Contents/MacOS/DeepL: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/DeepL: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Applications/DeepLNativeHost.app/Contents/MacOS/DeepLNativeHost: NSNetServiceBrowser",
+        "Contents/Library/LoginItems/DeepLLauncher.app/Contents/MacOS/DeepLLauncher: NSNetServiceBrowser",
+        "Contents/Library/LoginItems/DeepLUninstall.app/Contents/MacOS/DeepLUninstall: NSNetServiceBrowser",
+        "Contents/MacOS/DeepL: NSNetServiceBrowser"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:36:30Z",
     "source_sha256": "86d4bab611c2571790d7715e764ef80b6a14c6f545d71510a1ddce5bec62d20e",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:50:22Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.logmein.goto",
@@ -57,6 +62,22 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")"
       ]
     }
   ],

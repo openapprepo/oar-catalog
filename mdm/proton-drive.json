@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:54:16Z",
     "source_sha256": "aa8b13c9b4085e90106017b55dd0195073961fc01b2ffe58b308820327a9818c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:09:35Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ch.protonmail.drive",
@@ -39,6 +44,14 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Proton Drive: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Proton Drive: PHPhotoLibrary",
+        "Contents/PlugIns/ProtonDriveFileProviderMac.appex/Contents/MacOS/ProtonDriveFileProviderMac: PHPhotoLibrary"
       ]
     }
   ],

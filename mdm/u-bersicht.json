@@ -6,7 +6,12 @@
     "at": "2026-12-19T20:26:11Z",
     "source_sha256": "39db5e0abf03f6390992511c946c19b97a89f84ebe2ac87219ebf921fffb972b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "tracesOf.Uebersicht",
@@ -24,7 +29,15 @@
     "Photos",
     "Reminders"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Übersicht: CLLocationManager"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

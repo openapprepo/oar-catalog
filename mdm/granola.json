@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:04:56Z",
     "source_sha256": "8aa300fd14b6c03d90d980d763cc65565db11c1c8e9b0632ed4ec86146b84ffb",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:34:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.granola.app",
@@ -58,6 +63,31 @@
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
         "Contents/Resources/native/libThirdPartyMeetingAutomationBridge.dylib: CGPreflightScreenCaptureAccess",
         "Contents/Resources/native/screen_capture.node: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Calendars"
       ]
     }
   ],

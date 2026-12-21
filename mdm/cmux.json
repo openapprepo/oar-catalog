@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:21:47Z",
     "source_sha256": "18e8848e19d4e08ff0aefb30f180fdb3eafb3f32f0b361394351a58e505d397f",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:25:57Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.cmuxterm.app",
@@ -66,6 +71,38 @@
       "level": "used",
       "evidence": [
         "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: com.apple.TCC/TCC.db"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/cmux: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/cmux: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/cmux: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/cmux: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/cmux Computer Use.app/Contents/MacOS/cmux-cua: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/cmux: CBCentralManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/cmux: DNSServiceBrowse"
       ]
     }
   ],

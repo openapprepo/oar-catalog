@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:05:24Z",
     "source_sha256": "ce388101c1b0a7b9a671d70f42b5998d55579561a0b7832998141151223e40f6",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:50:27Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "net.projectwizards.merlinproject",
@@ -28,6 +33,36 @@
       "evidence": [
         "Contents/Frameworks/MerlinKit.framework/Versions/A/MerlinKit: CGWindowListCreateImage",
         "Contents/Frameworks/PWAppKit.framework/Versions/A/PWAppKit: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PWFoundation.framework/Versions/A/PWFoundation: NSNetServiceBrowser",
+        "Contents/Frameworks/SubscriptionClient.framework/Versions/A/SubscriptionClient: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MerlinKit.framework/Versions/A/MerlinKit: ABAddressBook",
+        "Contents/Frameworks/MerlinKit.framework/Versions/A/MerlinKit: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/MerlinModel.framework/Versions/A/MerlinModel: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/MerlinModel.framework/Versions/A/MerlinModel: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

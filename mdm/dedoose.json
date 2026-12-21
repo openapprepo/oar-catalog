@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:19:53Z",
     "source_sha256": "dd1e31da504a3c1d2e2695706188d3c485b9603e910a7bd5d32c36c3cfa39cf1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:44:23Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "DedooseDesktopOSX.dedoose.com",
@@ -22,6 +27,20 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/Adobe AIR.framework/Versions/1.0/Adobe AIR: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Adobe AIR.framework/Versions/1.0/Adobe AIR: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Adobe AIR.framework/Versions/1.0/Adobe AIR: requestWhenInUseAuthorization"
       ]
     }
   ],

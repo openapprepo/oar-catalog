@@ -6,7 +6,12 @@
     "at": "2026-12-20T18:39:51Z",
     "source_sha256": "b014e2286ce7198dfc470c8da3ff67c691bffff2c4ae4c1bdbea3c0081fa5c2c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:32:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.sketchup.SketchUp.2027",
@@ -22,29 +27,46 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/ALAppKit.framework/Versions/A/ALAppKit: addGlobalMonitorForEventsMatchingMask",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/Frameworks/libosgViewer.131.dylib: CGEventPost",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Frameworks/libosgViewer.131.dylib: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Versions/A/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternalUnknown (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
       "level": "used",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/PlugIns/DWGImporter.plugin.dSYM/Contents/Resources/DWARF/DWGImporter: NSNetServiceBrowser"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T19:24:45Z",
     "source_sha256": "d3231689cd64194b3727fb69bae9c1c0a7a52ec572d394fa688e4993f6fb3a57",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:13Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.dinoki.osaurus",
@@ -62,6 +67,58 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/osaurus: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/osaurus: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_LocationServices",
+        "Contents/MacOS/osaurus: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_Calendars",
+        "Contents/MacOS/osaurus: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/osaurus: Privacy_Reminders",
+        "Contents/MacOS/osaurus: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

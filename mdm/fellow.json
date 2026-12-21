@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:09:18Z",
     "source_sha256": "bdc96f91256f32ab15451bfd81b0955219dc99bb25afeadfe78e1da60ecd3692",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:05:30Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.electron.fellow",
@@ -51,6 +56,13 @@
         "Contents/Resources/app/.vite/main.js: Privacy_ScreenCapture",
         "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGPreflightScreenCaptureAccess",
         "Contents/Resources/app/node_modules/@fellowapp/desktop-native/dist/fellow-desktop-native.darwin-universal.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.vite/main.js: Privacy_Microphone"
       ]
     }
   ],

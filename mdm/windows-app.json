@@ -6,7 +6,12 @@
     "at": "2026-12-19T18:27:30Z",
     "source_sha256": "ed19379c3a120dfb8e831848221445c211d0ed7ae332d1a938f6f708dfe3c246",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:27:15Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.microsoft.rdc.macos",
@@ -35,6 +40,27 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Windows App: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Windows App: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Windows App: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Windows App: Privacy_LocalNetwork"
       ]
     }
   ],

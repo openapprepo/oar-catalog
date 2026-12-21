@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:02:54Z",
     "source_sha256": "d0abe18a613be855b2f991f4e985bdf706bdf6b7ed34d89e873b2e954c8d144d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:18:25Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.binarynights.ForkLift",
@@ -32,6 +37,13 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/ForkLift: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ForkLift: NSNetServiceBrowser"
       ]
     }
   ],

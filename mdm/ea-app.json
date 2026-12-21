@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:23:08Z",
     "source_sha256": "58d32d1cf0d5688a614211144cc2fc837eae0b5d15b288dfb79609a6b1e7b9b6",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:26:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.ea.mac.eaapp",
@@ -21,7 +26,7 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
@@ -30,7 +35,7 @@
       "evidence": [
         "Contents/Frameworks/libIGO.dylib: CGEventTapCreate",
         "Contents/Frameworks/libIGO.dylib: CGEventTapCreateForPSN",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
@@ -38,15 +43,15 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/libIGO.dylib: CGEventPost",
-        "Contents/Frameworks/libIGO.dylib: CGEventPostToPSN",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Frameworks/libIGO.dylib: CGEventPostToPSN"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
       ]
     },
     {
@@ -58,6 +63,13 @@
         "Contents/Applications/EACrashReporter.app/Contents/MacOS/EACrashReporter: Privacy_AllFiles",
         "Contents/Applications/EALaunchHelper.app/Contents/MacOS/EALaunchHelper: Privacy_AllFiles",
         "Contents/Applications/EALauncher.app/Contents/MacOS/EALauncher: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:43:53Z",
     "source_sha256": "b09381027574fc6a62a7fe1c4ea626007212fbe8084797116469e3c7701f1f58",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:22:29Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.google.antigravity",
@@ -59,6 +64,22 @@
       "level": "used",
       "evidence": [
         "Contents/Resources/bin/agy-desktop-helper: com.apple.TCC/TCC.db"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess('microphone')",
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/cable_ble_scanner: CBCentralManager"
       ]
     }
   ],

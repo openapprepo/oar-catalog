@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:14:26Z",
     "source_sha256": "67186a203b428a655aa0d62c37cd82e961ee99153058cbc38284e110f9a9e707",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:13:42Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.cvte.clevershare.mac",
@@ -42,6 +47,42 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Clevershare_MAC: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: Privacy_LocationServices",
+        "Contents/MacOS/Clevershare_MAC: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clevershare_MAC: Privacy_LocalNetwork"
       ]
     }
   ],

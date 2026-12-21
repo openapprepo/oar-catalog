@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:27:56Z",
     "source_sha256": "dd8e039dd1048a81048ecaa4eafeae1b4ae08b9546ae4912c93b078da9629eaf",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:09:38Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.pilotmoon.popclip",
@@ -40,6 +45,20 @@
       "evidence": [
         "Contents/MacOS/PopClip: CGEventPost",
         "Contents/MacOS/PopClip: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/PopClip: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/PopClip: Privacy_Reminders"
       ]
     }
   ],

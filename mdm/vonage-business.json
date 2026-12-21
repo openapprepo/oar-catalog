@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:08:11Z",
     "source_sha256": "5f255a7f3c7f983bc418eff75c1ea6695bb8ba18b5c5a64d03425cf440eb0658",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:58:35Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.vonage.vbc",
@@ -26,6 +31,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:27:22Z",
     "source_sha256": "a44f84ee09793152e4a9597388659ec66a507e948a3cca4dff16d6cc717d076a",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:27:11Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.nvidia.gfnpc.mall",
@@ -29,6 +34,20 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Chromium Embedded Framework.framework/Versions/A/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/dependencies/libopencv_world.4.5.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/cef/Base/libSystemInfo.dylib: CLLocationManager"
       ]
     }
   ],

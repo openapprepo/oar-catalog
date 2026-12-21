@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:45:03Z",
     "source_sha256": "e7003d0939e64f6a90e3963e61fa845cfb68d73b66e1621f616eef21c59b4667",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:56:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.microsoft.onenote.mac",
@@ -33,6 +38,21 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Microsoft OneNote: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Microsoft OneNote: AVAudioRecorder"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeAddressBook.framework/Versions/A/OfficeAddressBook: ABAddressBook",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CNContactStore"
       ]
     }
   ],

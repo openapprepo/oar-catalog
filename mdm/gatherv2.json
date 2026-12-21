@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:26:26Z",
     "source_sha256": "9000dc19ed3145dd61c83e6be3ceb25853372deb4e3782da0194ff41bc0b9262",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:15Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.gather.GatherV2",
@@ -26,6 +31,22 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

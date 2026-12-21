@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:00:45Z",
     "source_sha256": "919ae27b17f4f72ff8fcbb9243529e59e5d37e0a4f568fc5d71195bfc72a0e71",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:52:37Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "eu.teamwire.app",
@@ -33,6 +38,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar.unpacked/node_modules/@jitsi/electron-sdk/screensharing/main.js: getMediaAccessStatus('screen')"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/ffmpeg/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/bin/ffmpeg/ffmpeg: AVCaptureAudioDataOutput"
       ]
     }
   ],

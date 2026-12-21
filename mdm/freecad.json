@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:13:44Z",
     "source_sha256": "ae6e50eac61e826b7beb48502f612f7ab7b28c0306a79f4e6c9625f047dfbb42",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:07:38Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.freecad.FreeCAD",
@@ -21,30 +26,75 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
       "level": "used",
       "evidence": [
-        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureScreenInput",
-        "Contents/Resources/lib/libgdk-quartz-2.0.0.dylib: CGWindowListCreateImage",
-        "Contents/Resources/lib/qt6/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Resources/lib/libgdk-quartz-2.0.0.dylib: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/libSDL3.0.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Resources/lib/libSDL3.0.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/Resources/lib/libSDL3.0.dylib: AVCaptureVideoDataOutput (bundled runtime)",
+        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Resources/lib/libavdevice.63.1.102.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/site-packages/PySide6/QtCore.cpython-313-darwin.so: CBCentralManager (bundled runtime)"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/site-packages/PySide6/QtCore.cpython-313-darwin.so: CNContactStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/site-packages/PySide6/QtCore.cpython-313-darwin.so: EKEventStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/site-packages/PySide6/QtCore.cpython-313-darwin.so: EKEventStore (bundled runtime)"
       ]
     }
   ],

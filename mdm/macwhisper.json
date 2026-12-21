@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:58:02Z",
     "source_sha256": "da0f7c54922b15c15dcf8a57e8eac3be2fa2d814a0669f2e6ed7c964eba5b3e8",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.goodsnooze.MacWhisper",
@@ -57,6 +62,36 @@
         "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_ScreenCapture",
         "Contents/MacOS/MacWhisper: CGRequestScreenCaptureAccess",
         "Contents/MacOS/MacWhisper: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RecordKit.framework/Versions/A/RecordKit: Privacy_Microphone",
+        "Contents/MacOS/MacWhisper: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacWhisper: Privacy_Calendars",
+        "Contents/MacOS/MacWhisper: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MacWhisper: EKEventStore"
       ]
     }
   ],

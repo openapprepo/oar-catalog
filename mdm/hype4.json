@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:02:58Z",
     "source_sha256": "23023187c7ed7b0ca2f70eb7f6e38b5d319396815880132b859acb7e1bbbbb0c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:49:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.tumult.Hype4",
@@ -34,6 +39,20 @@
         "Contents/MacOS/Hype4: SCScreenshotManager",
         "Contents/MacOS/Hype4: SCShareableContent",
         "Contents/XPCServices/com.tumult.HypeThumbnailGenerator.xpc/Contents/MacOS/com.tumult.HypeThumbnailGenerator: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Hype4: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Hype4: ABAddressBook"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:35:11Z",
     "source_sha256": "2187c4bac005359fcca53f599ce45bb6ef20b62196ada4cf5fdf62aee203c907",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:09:49Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "br.com.damascenorafael.reminders-menubar",
@@ -32,6 +37,21 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Reminders MenuBar: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Reminders MenuBar: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Reminders MenuBar: Privacy_Reminders",
+        "Contents/MacOS/Reminders MenuBar: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

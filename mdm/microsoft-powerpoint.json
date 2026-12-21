@@ -6,7 +6,12 @@
     "at": "2026-12-19T04:05:31Z",
     "source_sha256": "2a2fd7390ce68d3c03b767f4371da97dccdc9060cfc36e0342e669f1bdd76e2b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:40:25Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.microsoft.Powerpoint",
@@ -71,6 +76,46 @@
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: SCScreenshotManager",
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: SCShareableContent",
         "Contents/MacOS/Microsoft PowerPoint: SCScreenshotManager"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft PowerPoint: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft PowerPoint: Privacy_Microphone",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeAddressBook.framework/Versions/A/OfficeAddressBook: ABAddressBook",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CNContactStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeArt.framework/Versions/A/OfficeArt: PHPhotoLibrary",
+        "Contents/MacOS/Microsoft PowerPoint: PHPhotoLibrary",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Microsoft PowerPoint: SFSpeechRecognizer",
+        "Contents/SharedSupport/Open XML for Excel.app/Contents/MacOS/Open XML for Excel: SFSpeechRecognizer"
       ]
     }
   ],

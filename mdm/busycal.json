@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:45:24Z",
     "source_sha256": "d7635091743fb1abbb25c23e66db2a3aa0bd2f7c52bd3af9ddb83aa294a560ab",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:03Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.busymac.busycal3",
@@ -28,7 +33,53 @@
     "LocalNetwork",
     "Location"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: requestAlwaysAuthorization",
+        "Contents/Library/LoginItems/N4RA379GBW.com.busymac.busycal3.alarm.app/Contents/MacOS/N4RA379GBW.com.busymac.busycal3.alarm: requestAlwaysAuthorization",
+        "Contents/MacOS/BusyCal: Privacy_LocationServices",
+        "Contents/MacOS/BusyCal: requestAlwaysAuthorization",
+        "Contents/MacOS/BusyCal: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: ABAddressBook",
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: CNContactStore",
+        "Contents/Frameworks/BusyCore.framework/Versions/A/BusyCore: ABAddressBook",
+        "Contents/MacOS/BusyCal: ABAddressBook",
+        "Contents/MacOS/BusyCal: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: requestFullAccessToEventsWithCompletion",
+        "Contents/MacOS/BusyCal: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: requestFullAccessToRemindersWithCompletion",
+        "Contents/MacOS/BusyCal: requestFullAccessToRemindersWithCompletion"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
