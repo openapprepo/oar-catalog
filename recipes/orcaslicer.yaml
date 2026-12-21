@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label orcaslicer and Homebrew cask orcaslicer. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: orcaslicer
+name: OrcaSlicer
+vendor: Li Jiang
+bundle_id: com.orcaslicer.OrcaSlicer
+team_id: XQK7C38HH5
+homepage: https://github.com/OrcaSlicer/OrcaSlicer
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: OrcaSlicer/OrcaSlicer
+    asset: OrcaSlicer_Mac_universal_V*.dmg
+  blocking:
+    - com.orcaslicer.OrcaSlicer
+  app: OrcaSlicer.app
+uninstall:
+  quit:
+    - com.orcaslicer.OrcaSlicer
+  remove:
+    - /Applications/OrcaSlicer.app
+  remove_user_data:
+    - ~/Library/Application Support/OrcaSlicer
+    - ~/Library/Caches/com.softfever3d.orca-slicer
+    - ~/Library/HTTPStorages/com.softfever3d.orcaslicer.binarycookies
+    - ~/Library/Preferences/com.orcaslicer.OrcaSlicer.plist
+    - ~/Library/Preferences/com.softfever3d.orca-slicer.plist
+    - ~/Library/Saved Application State/com.softfever3d.orca-slicer.savedState
+    - ~/Library/WebKit/com.softfever3d.orca-slicer
+aliases: []
+sources:
+  installomator: orcaslicer
+  homebrew: orcaslicer
