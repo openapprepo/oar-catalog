@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "claude",
   "name": "Claude",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Claude_Permissions_v4.mobileconfig",
+      "privacy_file": "Claude_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Claude_Notifications_v4.mobileconfig",
+      "declaration": "Claude_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "37b0382d4c7f5e2e2812b4884c0a4f2e64388355e6995ddacc93674cfac9f46d",
+      "schema": "27.3",
+      "app_version": "19.39161.4",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "adf20cc5411f166c914bcb26cd6b0aa5f8412bb72c7cccc9b2bfd8cf38a814e9",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.anthropic.claudefordesktop",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

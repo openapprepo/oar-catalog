@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "mattermost",
   "name": "Mattermost",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Mattermost_Permissions_v4.mobileconfig",
+      "privacy_file": "Mattermost_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Mattermost_Notifications_v4.mobileconfig",
+      "declaration": "Mattermost_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "0a45da65b379af3b9c656709c3af29b59bf8523e479cf5d460444835cbf7d14f",
+      "schema": "27.3",
+      "app_version": "6.4.3",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "9a835b6e8a3e0c3bf554213f3591ee6b821f0ae21a5a119d083bf2f2fd7f0cd8",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings Mattermost.Desktop",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

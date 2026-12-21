@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "activitywatch",
   "name": "ActivityWatch",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "ActivityWatch_Permissions_v3.mobileconfig",
+      "privacy_file": "ActivityWatch_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "ActivityWatch_Notifications_v3.mobileconfig",
+      "declaration": "ActivityWatch_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "bc4fdd413aa042824d35eff07ab71f7f9a6a8cff321020a5915698e5b203b60b",
+      "schema": "27.3",
+      "app_version": "0.14.4",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.PostEvent Allow"
+      ],
+      "facts_sha256": "ff9c04d72ab220dc28cba337f5e03f77c50db1f9a6ff89903dd2d9cfab140c12",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings net.activitywatch.ActivityWatch",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

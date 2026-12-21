@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Shotcut – Privacy REVIEW v4 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>REVIEW BEFORE YOU DEPLOY. Turns on privacy services for Shotcut (com.Meltytech.Shotcut, Team ID Y6RX44QG2G) without asking the user. These come from what an analysis found in the app, not from what your organization needs, and can be more than is wanted or necessary: remove what you do not want. PostEvent: its code uses PostEvent (Contents/PlugIns/qt/platforms/libqcocoa.dylib: CGEventPost). from its facts read at version 26.11.15, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.privacy.shotcut</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>5E9DC3DC-1D83-576A-94BB-2D48E89E9112</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Shotcut: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.privacy.shotcut.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>088737A7-0C29-5746-9197-F5B093C98A1A</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>PostEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.Meltytech.Shotcut</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.Meltytech.Shotcut" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y6RX44QG2G</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

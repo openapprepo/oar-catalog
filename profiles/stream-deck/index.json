@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "stream-deck",
   "name": "Stream Deck",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Stream-Deck_Permissions_v4.mobileconfig",
+      "privacy_file": "Stream-Deck_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Stream-Deck_Notifications_v4.mobileconfig",
+      "declaration": "Stream-Deck_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "4c04f4974a407c203b53453fe7ca6c397c3f62aaae1edbf52ca31a20b2c78f2a",
+      "schema": "27.3",
+      "app_version": "8.0.0",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "facts_sha256": "ce371fc2f3511af5ae90d965546390cf3652005220b5fe394fe2c47b9cb61170",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.elgato.StreamDeck.trampoline (Y93VXCB8Q5)",
+        "notifications.settings com.elgato.StreamDeck",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-outlook",
   "name": "Microsoft Outlook",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Microsoft-Outlook_Permissions_v4.mobileconfig",
+      "privacy_file": "Microsoft-Outlook_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Microsoft-Outlook_Notifications_v4.mobileconfig",
+      "declaration": "Microsoft-Outlook_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "a57cf36b68dffa9cd8490a86ab3b76f846c3dbbcca483c576b09ab942da243fc",
+      "schema": "27.3",
+      "app_version": "16.118",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.Photos Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "b77e8a3b6772e8f5c992403e1bd620e2ea61feca26250566bed7b91fafb9fbf5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.microsoft.Outlook",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

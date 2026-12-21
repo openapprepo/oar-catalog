@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "remote-desktop-manager",
   "name": "Remote Desktop Manager",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Remote-Desktop-Manager_Permissions_v4.mobileconfig",
+      "privacy_file": "Remote-Desktop-Manager_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Remote-Desktop-Manager_Notifications_v4.mobileconfig",
+      "declaration": "Remote-Desktop-Manager_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "50c1278a7be9ddd54b01c282d1dc79038542e09172e0aa214c1dfa1c488b4561",
+      "schema": "27.3",
+      "app_version": "2027.1.0.6",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "620833cbc77667fbbdf4f8862aad9a429f2d71c28a3d6596ade71348af13784c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.devolutions.remotedesktopmanager",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

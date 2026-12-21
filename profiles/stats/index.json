@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "stats",
   "name": "Stats",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Stats_Permissions_v4.mobileconfig",
+      "privacy_file": "Stats_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Stats_Notifications_v4.mobileconfig",
+      "declaration": "Stats_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "3fc525f3d4eac63742410a2a3a1ab623ea8deef79c0af38270f13dbdd26f828b",
+      "schema": "27.3",
+      "app_version": "3.1.5",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Location Always",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "80dc694037d43c30917e0bcaa98be6b3265d2d76840e229bef08d5b47d442e4c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Location Always",
+        "login-items.rules BundleIdentifier eu.exelban.Stats.LaunchAtLogin (RP2S87B72W)",
+        "login-items.rules Label eu.exelban.Stats.SMC.Helper (RP2S87B72W)",
+        "notifications.settings eu.exelban.Stats",
+        "pppc.BluetoothAlways Allow",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

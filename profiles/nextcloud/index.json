@@ -2,8 +2,33 @@
   "schema": "oar.profiles.v1",
   "id": "nextcloud",
   "name": "Nextcloud",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Nextcloud_Permissions_v4.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Nextcloud_Notifications_v4.mobileconfig",
+      "declaration": null,
+      "hash": "dd279991cac295b5bb36210d407e98c55b25c3952f97a0b48896481bb476cac8",
+      "schema": "27.3",
+      "app_version": "35.0.6",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "facts_sha256": "68d2edb59e890414cd48e11ba07b84e78c812fa499118fdd4957d57ba701a656",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker (NKUJUXUJ3B)",
+        "notifications.settings com.nextcloud.desktopclient"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

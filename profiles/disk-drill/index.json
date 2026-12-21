@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "disk-drill",
   "name": "Disk Drill",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Disk-Drill_Permissions_v4.mobileconfig",
+      "privacy_file": "Disk-Drill_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Disk-Drill_Notifications_v4.mobileconfig",
+      "declaration": "Disk-Drill_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "ff179b9038770ca0b52a42eed33aac1a0f17eebea1bfdb3db70cec69da317bfa",
+      "schema": "27.3",
+      "app_version": "6.3.2326",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "pppc.AddressBook Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "d34a0e9f2ad899d5f4b39a8674c07e761e75a67263cef307a6b5e83f98cf957d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules BundleIdentifier com.cleverfiles.DiskDrill.SmartDaemon (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_11 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_12 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.cfbackd (Z6C22PNU8R)",
+        "notifications.settings com.cleverfiles.DiskDrill",
+        "notifications.settings com.cleverfiles.DiskDrill.SmartDaemon",
+        "pppc.AddressBook Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

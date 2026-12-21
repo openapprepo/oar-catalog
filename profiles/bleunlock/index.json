@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "bleunlock",
   "name": "BLEUnlock",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "BLEUnlock_Permissions_v2.mobileconfig",
+      "privacy_file": "BLEUnlock_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "BLEUnlock_Notifications_v2.mobileconfig",
+      "declaration": "BLEUnlock_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "860fb6b11fc60b5e27d4cc569f6a16f6613b4cac3af7a2cd71af629fff5c029b",
+      "schema": "27.3",
+      "app_version": "1.12.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Bluetooth Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "27bfd118f802014aa075c7fa0d89ed2621dc5637309652c7dd83718b229bdd5a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules BundleIdentifier jp.sone.BLEUnlock.Launcher (42LGPQYC7M)",
+        "notifications.settings jp.sone.BLEUnlock",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-21",

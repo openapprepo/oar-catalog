@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "windows-app",
   "name": "Windows App",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-21",
+      "file": "Windows-App_Permissions_v4.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Windows-App_Notifications_v4.mobileconfig",
+      "declaration": "Windows-App_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "fb15858cb9be1318d620a612752df67f53039450c3ada818b30f1af56e89c40e",
+      "schema": "27.3",
+      "app_version": "11.4.6",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always"
+      ],
+      "removed": [],
+      "facts_sha256": "e46a8b33c7542ce4e7af89cebd94eb9056ff7602d3215139ca28908acbd272c9",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.rdc.macos",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",
