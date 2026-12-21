@@ -1,0 +1,35 @@
+id: eqmac
+name: eqMac
+vendor: Bitgapp Ltd.
+bundle_id: com.bitgapp.eqmac
+team_id: JZA6C97KJA
+homepage: https://eqmac.app/
+description: System-wide audio equaliser with presets and per-device volume control.
+category: media
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: bitgapp/eqMac
+    asset: eqMac.dmg
+  blocking:
+    - com.bitgapp.eqmac
+  app: eqMac.app
+uninstall:
+  quit:
+    - com.bitgapp.eqmac
+  remove:
+    - /Applications/eqMac.app
+    - /Library/Audio/Plug-Ins/HAL/eqMac.driver
+    - /Library/LaunchDaemons/com.bitgapp.eqmac.helper.plist
+    - /Library/PrivilegedHelperTools/com.bitgapp.eqmac.helper
+  launchd:
+    - com.bitgapp.eqmac.helper
+  remove_user_data:
+    - ~/Library/Caches/com.bitgapp.eqmac
+    - ~/Library/Preferences/com.bitgapp.eqmac.plist
+    - ~/Library/WebKit/com.bitgapp.eqmac
+aliases: []
+sources:
+  homebrew: eqmac
