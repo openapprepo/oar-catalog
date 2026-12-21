@@ -126,7 +126,37 @@ uninstall:
 - **After the install:** the bundle at its path is checked like an installed app, and the reader finds it there only, never elsewhere.
 - **Removal:** `uninstall.remove` holds only bundles in the same places (at most 20) and `uninstall.pkgutil` at most 20 receipts. `uninstall.vendor_script`, only for a bundle recipe, names the vendor's own uninstall script as a path inside the installed bundle: a reader runs it as root, with no arguments, a fixed environment and `/` as its folder, only after the bundle passed its full code requirement in place and only when every folder from `/` to the script belongs to root and nobody else may write it; its first line must be `#!/bin/bash`, `#!/bin/sh` or `#!/bin/zsh`. Then the reader removes the bundles itself, the recipe's own bundle last, and forgets the receipts. The recipe check does the same and flags every file of the added receipts that is still there afterwards.
 - **Java and audio drivers:** a JDK's `.jdk` folder and a HAL audio driver are signed as bundles (measured on Temurin 25, Corretto 21, Zulu 21, Oracle JDK 27 and BlackHole, December 2026). Use the default `version_key`: their `CFBundleVersion` is a build number. Temurin uses the bundle ID `net.java.openjdk.jdk` for every major version, and Zulu and Oracle have no major version in theirs either, so the catalog holds one major version of such a JDK. Oracle's receipt ID holds the full version (`com.oracle.jdk-27.0.1.1`), so `uninstall.pkgutil` fits one version only. A new audio driver is used, and an old one let go, only after `coreaudiod` restarts.
-- **Readers:** AppToDate reads these fields since 0.6.1, and the JDK and audio driver places from the release after 0.9.2; a reader that does not know them leaves the recipe out. Command-line tools and runtimes without a bundle (a program in `/usr/local/bin`) are not supported yet; see the [app policy](docs/app-policy.md).
+- **Readers:** AppToDate reads these fields since 0.6.1, and the JDK and audio driver places since 0.10.1; a reader that does not know them leaves the recipe out. A program without a bundle is a command-line tool, below.
+
+### Command-line tools: `kind: tool`
+
+A command-line tool from the vendor's signed installer package, such as 1Password CLI, has no app and no bundle. It is found by two things together: the package receipt macOS keeps (`install.receipt`), which also gives its version, and its main program at a fixed path (`install.binary`), signed with Developer ID by the recipe's Team ID.
+
+```yaml
+id: 1password-cli
+kind: tool
+component_type: cli
+bundle_id: com.1password.op          # for a tool: its key in the catalog, best the receipt or signing ID
+team_id: 2BUA8C4S2C
+install:
+  format: pkg
+  receipt: com.1password.op
+  binary: /usr/local/bin/op
+  binary_identifier: com.1password.op
+  version_from: {type: json, url: "https://app-updates.agilebits.com/check/1/0/CLI2/en/2.0.0/N", version: version, download: …}
+uninstall:
+  pkgutil: [com.1password.op]
+  remove_user_data: ["~/.config/op"]
+```
+
+- **`kind` and `component_type`:** `kind` is `app` (the default), `bundle` (exactly when `install.bundle` is set) or `tool`. `component_type` (`cli`, `runtime`, `driver`) is a label for a bundle or tool, never for an app.
+- **Receipt:** a full package ID, or a prefix of at least 8 characters with one `*` at the end, for a vendor whose receipt ID holds the version; exactly one installed receipt must fit. Its version is the tool's version: the recipe check reads it from the package and fails when it is not the version the source names. A reader never runs the program to read a version.
+- **Program:** `/usr/local/bin/<name>`, or a path in the tool's own folder `/usr/local/<folder>/…` (2 to 10 plain names; the folder is not `bin`, `share`, `lib`, `etc` or another shared folder, nor Homebrew's). Never `/opt`. It must be a real file, not a symbolic link, and meet the requirement "Developer ID Application, the recipe's Team ID", plus `binary_identifier` when given (leave it out when the vendor's identifier changes per build, as the AWS CLI's does).
+- **Only a package installs it:** `format: pkg`, or a `dmg` with `pkg`; never with `app`, `installer` or `bundle`. Before the package runs: the vendor's package (Developer ID Installer, notarised), exactly one component whose receipt fits, and the program at its path in that component's payload (below the Distribution's `customLocation`, else the PackageInfo `install-location`), meeting the requirement. A package without an installer signature is not taken (GitHub CLI, see `declined/`).
+- **Removal (option A):** a reader removes the files the receipt lists, but only directly in `/usr/local/bin`, below `/usr/local/share/man`, the zsh, bash and fish completion folders, or in the tool's own folder; never a file another receipt also lists; and nothing at all when one program among them is not signed with the recipe's Team ID. `uninstall.remove` names at most 20 symbolic links a package script made in those shared places, removed only when they point into the tool's own folder (so only for a tool with one). Then the empty folders of the own folder go, and `uninstall.pkgutil` (required, at most 20, naming `install.receipt`) is forgotten. The recipe check does exactly this and flags what stays.
+- **User data:** besides `~/Library/…`, a tool's `remove_user_data` may name exactly `~/.config/<name>` or `~/.<name>`, never a path inside it and never shared folders such as `~/.ssh`, `~/.config` itself or shell files.
+- **Updates:** a tool updates in the background like an app; nothing blocks, because a running program keeps its old copy while the package replaces the file.
+- **Readers:** AppToDate reads `kind`, `component_type` and the tool fields from the release after 0.10.1 (AppToDate PR 267); an older reader leaves such a recipe out, also a bundle recipe that names `kind` or `component_type`. So these recipes and fields are merged only after that release.
 
 ### Informative data: `info`
 

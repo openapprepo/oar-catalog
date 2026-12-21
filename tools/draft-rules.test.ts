@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { installTarget, packageApp, packageBundle, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
+import { distributionLocation, installTarget, packageApp, packageBundle, packageReceipts, packageTool, receiptMatches, toolRemovalPlan, toolRequirement, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
 const tree = (files: Record<string, string>): string => {
   const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
@@ -355,4 +355,46 @@ test("a package without an app whose payload is the bundle itself (Oracle and Az
   const d = tree({ "x.pkg/PackageInfo": pkgInfo("/"), "x.pkg/Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk/Contents/Info.plist": "" });
   ids["Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk"] = "com.oracle.java.jdk";
   assert.deepEqual(packageBundle(d, jdk, "com.oracle.java.jdk", bundleIdOf), { bundles: [join(d, "x.pkg/Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk")], location: null });
+});
+
+test("a tool in an expanded package: its receipt, where it installs, and its program in the payload", () => {
+  assert.ok(receiptMatches("com.x.op", "com.x.op") && !receiptMatches("com.x.op2", "com.x.op"));
+  assert.ok(receiptMatches("org.x.core.1.2.9", "org.x.core.*") && !receiptMatches("org.x.core.", "org.x.core.*") && !receiptMatches("org.y.core.1", "org.x.core.*"));
+  assert.equal(distributionLocation(`<choice id="a" customLocation="/usr/local/bin" title="x"/>`), "/usr/local/bin");
+  assert.equal(distributionLocation(`<choice id="a"/>`), null);
+  const op = { install: { format: "pkg", receipt: "com.x.op", binary: "/usr/local/bin/op" } } as unknown as Recipe;
+  // 1Password CLI: no install-location, the Distribution's customLocation says where.
+  const a = tree({ Distribution: `<installer-gui-script><choice customLocation="/usr/local/bin"/></installer-gui-script>`, "op.pkg/PackageInfo": `<pkg-info identifier="com.x.op" version="2.44.0" auth="root"/>`, "op.pkg/Payload/op": "" });
+  assert.deepEqual(packageReceipts(a).map((p) => [p.id, p.version, p.location]), [["com.x.op", "2.44.0", "/usr/local/bin"]]);
+  assert.deepEqual(packageTool(a, op), { receipt: packageReceipts(a)[0], binary: join(a, "op.pkg/Payload/op") });
+  // AWS CLI: customLocation /usr/local, the program in the tool's own folder.
+  const aws = { install: { format: "pkg", receipt: "com.x.cli2", binary: "/usr/local/x-cli/x" } } as unknown as Recipe;
+  const b = tree({ Distribution: `<x customLocation="/usr/local"/>`, "x.pkg/PackageInfo": `<pkg-info identifier="com.x.cli2" version="2.44.6"/>`, "x.pkg/Payload/x-cli/x": "" });
+  assert.ok(!("error" in packageTool(b, aws)));
+  // A flat component installed at /, with the path in the payload (GitHub CLI's layout).
+  const c = tree({ PackageInfo: pkgInfo("/").replace('identifier="org.x.pkg"', 'identifier="com.x.op"'), "Payload/usr/local/bin/op": "" });
+  assert.ok(!("error" in packageTool(c, op)));
+  // No receipt, two receipts, the program elsewhere, or the program a symbolic link: refused.
+  assert.match((packageTool(a, { install: { ...op.install, receipt: "com.x.other" } } as unknown as Recipe) as { error: string }).error, /0 package receipts fit/);
+  const two = tree({ "a.pkg/PackageInfo": `<pkg-info identifier="org.x.core.1" version="1"/>`, "b.pkg/PackageInfo": `<pkg-info identifier="org.x.core.2" version="2"/>` });
+  assert.match((packageTool(two, { install: { ...op.install, receipt: "org.x.core.*" } } as unknown as Recipe) as { error: string }).error, /2 package receipts fit/);
+  assert.match((packageTool(a, { install: { ...op.install, binary: "/usr/local/x/op" } } as unknown as Recipe) as { error: string }).error, /not below the package's install location/);
+  const linked = tree({ Distribution: `<x customLocation="/usr/local/bin"/>`, "op.pkg/PackageInfo": `<pkg-info identifier="com.x.op" version="1"/>`, "real/op": "" });
+  mkdirSync(join(linked, "op.pkg/Payload"));
+  symlinkSync(join(linked, "real/op"), join(linked, "op.pkg/Payload/op"));
+  assert.match((packageTool(linked, op) as { error: string }).error, /not a file/);
+  // The requirement, with and without a signing identifier; the install target is the program.
+  assert.equal(toolRequirement({ team_id: "ABCDE12345", install: { binary_identifier: "com.x.op" } } as unknown as Recipe), 'anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "ABCDE12345" and identifier "com.x.op"');
+  assert.ok(!toolRequirement({ team_id: "ABCDE12345", install: {} } as unknown as Recipe).includes("identifier \""));
+  assert.equal(installTarget({ name: "X", install: { format: "pkg", receipt: "com.x.op", binary: "/usr/local/bin/op" } } as unknown as Recipe), "/usr/local/bin/op");
+});
+
+test("option A: which files of a tool's receipt a reader removes", () => {
+  const files = ["/usr/local/x-cli/x", "/usr/local/x-cli/lib/a.so", "/usr/local/bin/x", "/usr/local/bin/sub/y", "/usr/local/share/man/man1/x.1", "/usr/local/share/zsh/site-functions/_x", "/usr/local/lib/libshared.dylib", "/Library/X/y", "/usr/local/x-cli2/z", "/usr/local/x-cli/shared.txt"];
+  const plan = toolRemovalPlan(files, "/usr/local/x-cli", (f) => (f.endsWith("shared.txt") ? ["com.other"] : []));
+  assert.deepEqual(plan.remove, ["/usr/local/x-cli/x", "/usr/local/x-cli/lib/a.so", "/usr/local/bin/x", "/usr/local/share/man/man1/x.1", "/usr/local/share/zsh/site-functions/_x"]);
+  assert.deepEqual(plan.keep.map((k) => k.file), ["/usr/local/bin/sub/y", "/usr/local/lib/libshared.dylib", "/Library/X/y", "/usr/local/x-cli2/z", "/usr/local/x-cli/shared.txt"]);
+  assert.match(plan.keep.at(-1)!.why, /also in receipt com.other/);
+  // A tool in /usr/local/bin has no own folder: only its file there and the shared places.
+  assert.deepEqual(toolRemovalPlan(["/usr/local/bin/op", "/usr/local/op/x"], "", () => []).remove, ["/usr/local/bin/op"]);
 });

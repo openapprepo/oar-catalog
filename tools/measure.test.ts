@@ -157,6 +157,21 @@ test("pkgVersion reads a JDK's Info.plist when the payload is the bundle itself 
   await assert.rejects(pkgVersion(jdk, reader(elsewhere)), /no bundle com.oracle.java.jdk/);
 });
 
+test("pkgVersion reads a tool's version from the PackageInfo of its receipt (1Password CLI, AWS CLI)", async () => {
+  const tool = (receipt: string) => ({ ...recipe({ format: "pkg", receipt, binary: "/usr/local/bin/op" }), kind: "tool" }) as Recipe;
+  const op = xar([
+    { path: ["Distribution"], data: Buffer.from(`<installer-gui-script><choice id="op" customLocation="/usr/local/bin"/></installer-gui-script>`) },
+    { path: ["op.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info format-version="2" identifier="com.1password.op" version="2.44.0" auth="root"></pkg-info>`), encoding: "bzip2" },
+  ]);
+  assert.equal(await pkgVersion(tool("com.1password.op"), reader(op)), "2.44.0");
+  const versioned = xar([
+    { path: ["a.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="org.other" version="9.9"></pkg-info>`) },
+    { path: ["b.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="org.x.core.1.2.9" version="1.2.9"></pkg-info>`) },
+  ]);
+  assert.equal(await pkgVersion(tool("org.x.core.*"), reader(versioned)), "1.2.9");
+  await assert.rejects(pkgVersion(tool("com.x.none"), reader(versioned)), /no component with receipt com.x.none/);
+});
+
 test("payloadVersion reads past large files in pieces and refuses what it cannot read", async () => {
   const { payloadVersion } = await import("./measure.ts");
   const big = randomBytes(20 * 1024 * 1024); // more than one piece of 8 MB, and not compressible
