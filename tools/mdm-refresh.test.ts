@@ -15,7 +15,11 @@ const ROOT = resolve(import.meta.dirname, "..");
 const recipe = (id: string): Recipe => checkRecipe(`${id}.yaml`, parse(readFileSync(join(ROOT, "recipes", `${id}.yaml`), "utf8")));
 const entry = (id: string): MdmEntry => JSON.parse(readFileSync(join(ROOT, "mdm", `${id}.json`), "utf8"));
 /** As read with the current detection, so only a new version or file makes it due. */
-const current = (e: MdmEntry): MdmEntry => ({ ...e, analysed: { ...e.analysed!, detector: DETECTOR } });
+const current = (e: MdmEntry): MdmEntry => {
+  // Read in full with the current detection: a re-read of the privacy alone (privacy_reread) is then not there.
+  const { privacy_reread: _, ...analysed } = e.analysed!;
+  return { ...e, analysed: { ...analysed, detector: DETECTOR } };
+};
 const SHA = (c: string) => c.repeat(64);
 const NOW = Date.parse("2026-12-14T06:00:00Z");
 
