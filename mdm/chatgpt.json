@@ -2,11 +2,12 @@
   "id": "chatgpt",
   "status": "analysed",
   "analysed": {
-    "version": "26.1215.40051",
-    "at": "2026-12-18T19:23:40Z",
-    "source_sha256": "86d18f3dc2035b8f48ea17ede0910a28cfc353ad0bbc42e63eaf6509eaf115e1",
+    "version": "26.1215.61830",
+    "at": "2026-12-21T22:32:29Z",
+    "source_sha256": "84d8e11a6dace2518e60f03845df37f9f998aaef3629c532264940330c425142",
     "method": "install",
-    "detector": 4
+    "detector": 5,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.openai.codex",
@@ -80,6 +81,66 @@
         "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_AllFiles",
         "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: Privacy_AllFiles",
         "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_Camera",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: Privacy_Camera",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Skydive.app/Contents/MacOS/Skydive: Privacy_Microphone",
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_Microphone",
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: requestWhenInUseAuthorization",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: requestWhenInUseAuthorization",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_Contacts",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: Privacy_Contacts",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_Calendars",
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: Privacy_Calendars",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: Privacy_Reminders",
+        "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot: requestFullAccessToRemindersWithCompletion",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: Privacy_Reminders",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService: requestFullAccessToRemindersWithCompletion",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian: Privacy_Reminders"
       ]
     }
   ],
