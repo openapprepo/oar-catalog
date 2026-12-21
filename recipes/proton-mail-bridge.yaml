@@ -1,0 +1,30 @@
+id: proton-mail-bridge
+name: Proton Mail Bridge
+vendor: Proton AG
+bundle_id: com.protonmail.bridge
+team_id: 2SB5Z68H26
+homepage: https://proton.me/mail/bridge
+description: Lets desktop mail apps such as Apple Mail and Outlook use a Proton Mail account over IMAP and SMTP.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ProtonMail/proton-bridge
+    asset: Bridge-Installer.dmg
+  blocking:
+    - com.protonmail.bridge
+  self_updates: true
+  app: Proton Mail Bridge.app
+uninstall:
+  quit:
+    - com.protonmail.bridge
+  remove:
+    - /Applications/Proton Mail Bridge.app
+  remove_user_data:
+    - ~/Library/Application Support/protonmail
+    - ~/Library/Caches/Proton AG/Proton Mail Bridge
+    - ~/Library/Caches/protonmail
+aliases: []
+sources:
+  homebrew: proton-mail-bridge
