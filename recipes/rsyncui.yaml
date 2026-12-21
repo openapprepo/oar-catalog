@@ -1,0 +1,32 @@
+id: rsyncui
+name: RsyncUI
+vendor: Thomas Evensen
+bundle_id: no.blogspot.RsyncUI
+team_id: 93M47F4H9T
+homepage: https://github.com/rsyncOSX/RsyncUI
+description: Graphical interface for rsync to set up, run and schedule file synchronisation tasks.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rsyncOSX/RsyncUI
+    asset: RsyncUI.*.dmg
+  blocking:
+    - no.blogspot.RsyncUI
+  app: RsyncUI.app
+uninstall:
+  quit:
+    - no.blogspot.RsyncUI
+  remove:
+    - /Applications/RsyncUI.app
+  remove_user_data:
+    - ~/Library/Application Scripts/no.blogspot.RsyncUI.WidgetEstimate
+    - ~/Library/Caches/no.blogspot.RsyncUI
+    - ~/Library/Containers/no.blogspot.RsyncUI.WidgetEstimate
+    - ~/Library/HTTPStorages/no.blogspot.RsyncUI
+    - ~/Library/Preferences/no.blogspot.RsyncUI.plist
+    - ~/Library/Saved Application State/no.blogspot.RsyncUI.savedState
+aliases: []
+sources:
+  homebrew: rsyncui
