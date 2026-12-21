@@ -1,0 +1,38 @@
+id: free-download-manager
+name: Free Download Manager
+vendor: Tatyana Livinskaya
+bundle_id: org.freedownloadmanager.fdm6
+team_id: 8CK79SY7LA
+homepage: https://www.freedownloadmanager.org/
+description: Download manager that speeds up and organises downloads, including torrents.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - org.freedownloadmanager.fdm6
+    - org.freedownloadmanager.fdm6.launcher
+  self_updates: true
+  app: Free Download Manager.app
+  download: https://files2.freedownloadmanager.org/6/latest/fdm.dmg
+uninstall:
+  quit:
+    - org.freedownloadmanager.fdm6
+    - org.freedownloadmanager.fdm6.launcher
+  remove:
+    - /Applications/Free Download Manager.app
+  launchd:
+    - org.freedownloadmanager.fdm6
+    - org.freedownloadmanager.fdm6.helper
+  remove_user_data:
+    - ~/Library/Application Support/Free Download Manager
+    - ~/Library/Application Support/Softdeluxe/Free Download Manager
+    - ~/Library/Caches/org.freedownloadmanager.fdm6
+    - ~/Library/Caches/Softdeluxe/Free Download Manager
+    - ~/Library/Preferences/com.softdeluxe.Free Download Manager.plist
+    - ~/Library/Preferences/org.freedownloadmanager.fdm6.plist
+    - ~/Library/Saved Application State/org.freedownloadmanager.fdm6.savedState
+aliases: []
+sources:
+  homebrew: free-download-manager
