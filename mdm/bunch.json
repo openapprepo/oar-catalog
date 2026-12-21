@@ -1,0 +1,47 @@
+{
+  "id": "bunch",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.34",
+    "at": "2026-12-21T10:33:34Z",
+    "source_sha256": "84bb7163e4ebcfb64828b870e2be20ad743999f3993520f78358af6104679abd",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.brettterpstra.Bunch",
+    "team_id": "47TRS7H4BH",
+    "designated_requirement": "anchor apple generic and identifier \"com.brettterpstra.Bunch\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"47TRS7H4BH\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bunch: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Bunch: CGEventPost",
+        "Contents/MacOS/Bunch: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.brettterpstra.Bunch"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
