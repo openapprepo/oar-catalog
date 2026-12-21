@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask cog-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://cogcdn.cog.losno.co/mercury.xml comes from the app's Info.plist; check that it lists the newest version first
+id: cog
+name: Cog
+vendor: Christopher Snowhill
+bundle_id: org.cogx.cog
+team_id: N6E749HJ2X
+homepage: https://cog.losno.co/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://cogcdn.cog.losno.co/mercury.xml
+  blocking:
+    - org.cogx.cog
+  self_updates: true
+  app: Cog.app
+uninstall:
+  quit:
+    - org.cogx.cog
+  remove:
+    - /Applications/Cog.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.org.cogx.cog
+    - ~/Library/Application Scripts/org.cogx.cog
+    - ~/Library/Application Support/Cog
+    - ~/Library/Caches/org.cogx.cog
+    - ~/Library/Containers/org.cogx.cog
+    - ~/Library/Group Containers/group.org.cogx.cog
+    - ~/Library/Preferences/org.cogx.cog.plist
+aliases: []
+sources:
+  homebrew: cog-app
