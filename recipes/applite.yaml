@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask applite. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://milanvarady.github.io/Applite/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: applite
+name: Applite
+vendor: Milán Várady
+bundle_id: dev.aerolite.Applite
+team_id: 9CLTNBW4Z3
+homepage: https://applite.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: milanvarady/Applite
+    asset: Applite.dmg
+  blocking:
+    - dev.aerolite.Applite
+  self_updates: true
+  app: Applite.app
+uninstall:
+  quit:
+    - dev.aerolite.Applite
+  remove:
+    - /Applications/Applite.app
+  remove_user_data:
+    - ~/Library/Application Support/Applite
+    - ~/Library/Application Support/dev.aerolite.Applite
+    - ~/Library/Caches/Applite
+    - ~/Library/Caches/dev.aerolite.Applite
+    - ~/Library/Containers/dev.aerolite.Applite
+    - ~/Library/HTTPStorages/dev.aerolite.Applite
+    - ~/Library/Preferences/dev.aerolite.Applite.plist
+    - ~/Library/Saved Application State/dev.aerolite.Applite.savedState
+aliases: []
+sources:
+  homebrew: applite
