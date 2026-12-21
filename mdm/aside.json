@@ -1,0 +1,111 @@
+{
+  "id": "aside",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.2651.161",
+    "at": "2026-12-21T10:32:20Z",
+    "source_sha256": "231f0d924ec6e662aa480800d99209636d757643a6f2534685f19a66b317d9b3",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "at.studio.AsideBrowser",
+    "team_id": "8CPD4K4TBB",
+    "designated_requirement": "identifier \"at.studio.AsideBrowser\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8CPD4K4TBB\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/at.studio.AsideBrowser.UpdaterPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "at.studio.AsideBrowser.UpdaterPrivilegedHelper",
+      "team_id": "8CPD4K4TBB",
+      "designated_requirement": "identifier \"at.studio.AsideBrowser.UpdaterPrivilegedHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8CPD4K4TBB\""
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: AXIsProcessTrusted",
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: CGPreflightListenEventAccess",
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: IOHIDCheckAccess",
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: CGEventPost",
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Computer Use.app/Contents/MacOS/aside-computer-use: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.AsideBrowser.UpdaterPrivilegedHelper"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.AsideKeystone.agent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.asidekeystone.agent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.AsideKeystone.xpcservice"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.asidekeystone.xpcservice"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "at.studio.AsideUpdater.wake"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "at.studio.AsideBrowser",
+    "at.studio.AsideBrowser.framework.AlertNotificationService"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "at.studio.AsideBrowser.PasswordImporter.CredentialProvider",
+      "team_id": "8CPD4K4TBB",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/Frameworks/Aside Framework.framework/Versions/2.0.2651.161/Libraries/AsideDaemon/mac-arm64/Aside Daemon.app/Contents/Applications/Aside Password Importer.app/Contents/PlugIns/AsidePasswordImporterProvider.appex",
+      "designated_requirement": "identifier \"at.studio.AsideBrowser.PasswordImporter.CredentialProvider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8CPD4K4TBB\""
+    }
+  ],
+  "advice": []
+}
