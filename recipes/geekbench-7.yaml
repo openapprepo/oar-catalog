@@ -1,21 +1,16 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask geekbench. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://www.geekbench.com/app/parkdale/appcast comes from the app's Info.plist; check that it lists the newest version first
-#   - version_from: the appcast could not be read (HTTP 403); settle version_from by hand
 id: geekbench-7
 name: Geekbench 7
 vendor: Primate Labs Inc.
 bundle_id: com.primatelabs.parkdale
 team_id: SRW94G4YYQ
 homepage: https://www.geekbench.com/
-description: REVIEW
-category: REVIEW
+description: Benchmark that measures the CPU and GPU performance of a Mac with real-world workloads.
+category: utilities
 install:
   format: zip
-  version_from: REVIEW
+  version_from:
+    type: sparkle
+    feed: https://www.primatelabs.com/appcast/geekbench7.xml
   blocking:
     - com.primatelabs.parkdale
   self_updates: true
