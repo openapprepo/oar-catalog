@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask solidcraft. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: solidcraft
+name: SolidCraft
+vendor: Brennen Herbruck
+bundle_id: io.tangencylabs.solidcraft
+team_id: G5QA5U5X2S
+homepage: https://solidcraft.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tangency-labs/solidcraft
+    asset: solidcraft-*-macos-universal.dmg
+  blocking:
+    - io.tangencylabs.solidcraft
+  app: SolidCraft.app
+uninstall:
+  quit:
+    - io.tangencylabs.solidcraft
+  remove:
+    - /Applications/SolidCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/SolidCraft
+    - ~/Library/Caches/SolidCraft
+    - ~/Library/Preferences/ai.storyteller.solidcraft.plist
+    - ~/Library/Preferences/io.tangencylabs.solidcraft.plist
+aliases: []
+sources:
+  homebrew: solidcraft
