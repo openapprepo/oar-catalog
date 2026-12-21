@@ -70,7 +70,19 @@
             "at": { "$ref": "#/$defs/time", "description": "When it was read (UTC)." },
             "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "The SHA-256 of the downloaded file that was read; null when unknown." },
             "method": { "enum": ["static", "install"], "description": "static: read from the downloaded app (and, for a pkg, its expanded payload) without installing. install: also installed on a throwaway Mac, so the launchd jobs the install added are included." },
-            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's install-location. 4 and later also read app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles post notifications (notification_senders)." }
+            "detector": { "type": "integer", "minimum": 2, "maximum": 1000, "description": "Which detection read the facts. Absent: 1, which read privacy permissions from the Info.plist only. 2 and later also read them from the code (detected_privacy). 3 and later also read background items of helper apps inside the bundle and launchd property lists the app writes itself, and put package files at their component's install-location. 4 and later also read app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles post notifications (notification_senders). 5 and later also read camera, microphone, Bluetooth, location, local network, contacts, calendars, reminders, photos and speech recognition from the code, and count Qt, FFmpeg's libavdevice and SDL as bundled runtimes (possible)." },
+            "platform": { "enum": ["macos", "linux"], "description": "Where the facts were read. Absent in facts written before this was recorded; those were read on macOS." },
+            "privacy_reread": {
+              "type": "object",
+              "description": "Only detected_privacy was read again after the rest, with a newer detection, from the very file of source_sha256 (tools/mdm-reread.ts: unpacked and read as bytes, never run). The facts then count as read with this detection when detector is 4 or later.",
+              "additionalProperties": false,
+              "required": ["at", "detector", "platform"],
+              "properties": {
+                "at": { "$ref": "#/$defs/time", "description": "When it was read again (UTC)." },
+                "detector": { "type": "integer", "minimum": 3, "maximum": 1000, "description": "The detection that read it again; newer than detector." },
+                "platform": { "enum": ["macos", "linux"], "description": "Where it was read again." }
+              }
+            }
           }
         },
         "code": {
@@ -111,13 +123,13 @@
         "detected_privacy": {
           "type": "array",
           "maxItems": 100,
-          "description": "Privacy permissions without a usage description, read from the code: every Mach-O file of the app (and of what its package installs) and the JavaScript of an Electron app. One item per service, at its strongest level. Absent in facts read before this detection (analysed.detector absent), which says nothing about these permissions.",
+          "description": "Privacy permissions read from the code, with or without a usage description: every Mach-O file of the app (and of what its package installs) and the JavaScript of an Electron app. One item per service, at its strongest level. Absent in facts read before this detection (analysed.detector absent), which says nothing about these permissions.",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": ["service", "level", "evidence"],
             "properties": {
-              "service": { "enum": ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles"], "description": "The service name of the privacy profile (com.apple.TCC.configuration-profile-policy)." },
+              "service": { "enum": ["Accessibility", "ListenEvent", "PostEvent", "ScreenCapture", "SystemPolicyAllFiles", "SystemPolicyAppBundles", "Camera", "Microphone", "Bluetooth", "Location", "LocalNetwork", "AddressBook", "Calendar", "Reminders", "Photos", "SpeechRecognition"], "description": "The name of the service, as in declared_privacy and the privacy profile (com.apple.TCC.configuration-profile-policy, com.apple.configuration.app.settings). The services after SystemPolicyAppBundles are read from detection 5 on." },
               "level": { "enum": ["requested", "used", "possible"], "description": "requested: the app's own code checks or asks for the permission, or opens its pane in Privacy & Security. used: it calls an API macOS only allows with the permission. possible: an API that needs it only in some uses, or a hit only inside a bundled runtime (a web engine such as Electron or Chromium, Qt, a Java runtime, WebRTC)." },
               "evidence": { "type": "array", "minItems": 1, "maxItems": 5, "description": "Where it was found, as <path>: <name>; the path is relative to the app bundle, or absolute for a file a package installs elsewhere.", "items": { "type": "string", "pattern": "^[^\\u0000\\n]{1,1200}$" } }
             }
