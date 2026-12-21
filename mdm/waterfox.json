@@ -1,0 +1,62 @@
+{
+  "id": "waterfox",
+  "status": "analysed",
+  "analysed": {
+    "version": "153.9.0",
+    "at": "2026-12-21T10:34:55Z",
+    "source_sha256": "82c5cedbbd8903eb8575567468bc3b946a5383bef42b8d2384d39e609a9ba649",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "net.waterfox.waterfox",
+    "team_id": "PZWYM7N4GF",
+    "designated_requirement": "identifier \"net.waterfox.waterfox\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZWYM7N4GF",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/net.waterfox.updater",
+      "identifier_type": "path",
+      "identifier": "net.waterfox.updater",
+      "team_id": "PZWYM7N4GF",
+      "designated_requirement": "identifier \"net.waterfox.updater\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZWYM7N4GF"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/org.mozilla.dmgInstallHelper",
+      "identifier_type": "path",
+      "identifier": "org.mozilla.dmgInstallHelper",
+      "team_id": "PZWYM7N4GF",
+      "designated_requirement": "identifier \"org.mozilla.dmgInstallHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZWYM7N4GF"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.waterfox.waterfox"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
