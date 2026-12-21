@@ -1,0 +1,41 @@
+{
+  "id": "herdr",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.1.21",
+    "at": "2026-12-21T08:54:05Z",
+    "source_sha256": "17e78cceb526a57f7f29292fe08fd6479d716ae81e46cd4022c59cafd4045c41",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "dev.herdr.app",
+    "team_id": "2W9652Q7QR",
+    "designated_requirement": "identifier \"dev.herdr.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2W9652Q7QR\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Herdr: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.herdr.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

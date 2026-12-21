@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask herdr-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (0.1.21), so it is not a latest link; find the vendor's feed
+id: herdr
+name: Herdr
+vendor: Herdr, Inc.
+bundle_id: dev.herdr.app
+team_id: 2W9652Q7QR
+homepage: https://herdr.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - dev.herdr.app
+  self_updates: true
+  app: Herdr.app
+uninstall:
+  quit:
+    - dev.herdr.app
+  remove:
+    - /Applications/Herdr.app
+  remove_user_data:
+    - ~/Library/Preferences/dev.herdr.app.plist
+aliases: []
+sources:
+  homebrew: herdr-app
