@@ -1,0 +1,30 @@
+id: solidcraft
+name: SolidCraft
+vendor: Brennen Herbruck
+bundle_id: io.tangencylabs.solidcraft
+team_id: G5QA5U5X2S
+homepage: https://solidcraft.io/
+description: Parametric CAD app for designing 3D models, for example for 3D printing.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tangency-labs/solidcraft
+    asset: solidcraft-*-macos-universal.dmg
+  blocking:
+    - io.tangencylabs.solidcraft
+  app: SolidCraft.app
+uninstall:
+  quit:
+    - io.tangencylabs.solidcraft
+  remove:
+    - /Applications/SolidCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/SolidCraft
+    - ~/Library/Caches/SolidCraft
+    - ~/Library/Preferences/ai.storyteller.solidcraft.plist
+    - ~/Library/Preferences/io.tangencylabs.solidcraft.plist
+aliases: []
+sources:
+  homebrew: solidcraft
