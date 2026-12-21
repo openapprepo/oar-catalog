@@ -1,0 +1,30 @@
+id: happ
+name: Happ
+vendor: Flyfrog LLC
+bundle_id: com.happ.www
+team_id: A6NW69KD84
+homepage: https://www.happ.su/main/
+description: Proxy client for the Xray and V2Ray protocols that routes traffic through servers you add.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Happ-proxy/happ-desktop
+    asset: Happ.macOS.universal.dmg
+  blocking:
+    - com.happ.www
+  app: Happ.app
+uninstall:
+  quit:
+    - com.happ.www
+  remove:
+    - /Applications/Happ.app
+  remove_user_data:
+    - ~/Library/Application Support/Happ
+    - ~/Library/Caches/Happ
+    - ~/Library/Preferences/com.happ.plist
+    - ~/Library/Preferences/Happ
+aliases: []
+sources:
+  homebrew: happ
