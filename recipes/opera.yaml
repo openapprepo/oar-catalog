@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label opera and Homebrew cask opera. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (142.0), so it is not a latest link; find the vendor's feed
+id: opera
+name: Opera
+vendor: Opera Software AS
+bundle_id: com.operasoftware.Opera
+team_id: A2P9LX4JPN
+homepage: https://www.opera.com/
+description: REVIEW
+category: REVIEW
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.operasoftware.Opera
+  self_updates: true
+  app: Opera.app
+uninstall:
+  quit:
+    - com.operasoftware.Opera
+  remove:
+    - /Applications/Opera.app
+  remove_user_data:
+    - ~/Library/Application Support/com.operasoftware.Opera
+    - ~/Library/Caches/com.operasoftware.Installer.Opera
+    - ~/Library/Caches/com.operasoftware.Opera
+    - ~/Library/Cookies/com.operasoftware.Opera.binarycookies
+    - ~/Library/HTTPStorages/com.operasoftware.Installer.Opera
+    - ~/Library/Preferences/com.operasoftware.Opera.plist
+    - ~/Library/Saved Application State/com.operasoftware.Opera.savedState
+aliases: []
+sources:
+  installomator: opera
+  homebrew: opera
