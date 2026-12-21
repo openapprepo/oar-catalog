@@ -1,0 +1,29 @@
+id: bleunlock
+name: BLEUnlock
+vendor: Takeshi Sone
+bundle_id: jp.sone.BLEUnlock
+team_id: 42LGPQYC7M
+homepage: https://github.com/ts1/BLEUnlock
+description: Locks and unlocks the Mac automatically when your iPhone or Apple Watch comes near or goes away over Bluetooth.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ts1/BLEUnlock
+    asset: BLEUnlock-*.zip
+  blocking:
+    - jp.sone.BLEUnlock
+  app: BLEUnlock.app
+uninstall:
+  quit:
+    - jp.sone.BLEUnlock
+  remove:
+    - /Applications/BLEUnlock.app
+  remove_user_data:
+    - ~/Library/Application Scripts/jp.sone.BLEUnlock
+    - ~/Library/Caches/jp.sone.BLEUnlock
+    - ~/Library/Preferences/jp.sone.BLEUnlock.plist
+aliases: []
+sources:
+  homebrew: bleunlock
