@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, checkMdm, checkMdmEntry, DETECTOR, effectiveDetector, rereadable, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -305,10 +305,61 @@ test("privacy read from the code is checked like every other fact, and older fac
   assert.deepEqual([e.detected_privacy, e.analysed!.detector], [v.detected_privacy, 2]);
   assert.equal(checkMdmEntry(analysed(), firefox).detected_privacy, undefined);
   const bad = (d: unknown, re: RegExp) => assert.throws(() => checkMdmEntry({ ...analysed(), detected_privacy: d }, firefox), re);
-  bad([{ service: "Camera", level: "used", evidence: ["x: y"] }], /unknown service/);
+  bad([{ service: "Dictation", level: "used", evidence: ["x: y"] }], /unknown service/);
   bad([{ service: "ScreenCapture", level: "certain", evidence: ["x: y"] }], /level: not valid/);
   bad([{ service: "ScreenCapture", level: "used", evidence: [] }], /1 to 5 lines/);
   bad([{ service: "ScreenCapture", level: "used", evidence: ["a\nb"] }], /not valid/);
   bad([{ service: "ScreenCapture", level: "used", evidence: ["x: y"] }, { service: "ScreenCapture", level: "possible", evidence: ["x: y"] }], /a service twice/);
   assert.throws(() => checkMdmEntry({ ...analysed(), analysed: { ...(analysed().analysed as object), detector: 1.5 } }, firefox), /detector/);
+});
+
+test("detection 5 reads the services with a usage description from the code as well", () => {
+  // An app's own code: what it asks for and what it uses.
+  assert.deepEqual(levels(macho("_OBJC_CLASS_$_AVCaptureVideoDataOutput", "_OBJC_CLASS_$_AVAudioRecorder", "requestWhenInUseAuthorization", "_OBJC_CLASS_$_CNContactStore")),
+    ["AddressBook used", "Camera used", "Location requested", "Microphone used"]);
+  assert.deepEqual(levels(macho("_OBJC_CLASS_$_CBCentralManager", "_OBJC_CLASS_$_NWBrowser", "_OBJC_CLASS_$_PHPhotoLibrary", "_OBJC_CLASS_$_SFSpeechRecognizer")),
+    ["Bluetooth used", "LocalNetwork used", "Photos used", "SpeechRecognition used"]);
+  // EventKit's store alone can be either calendars or reminders; what it asks for says which.
+  assert.deepEqual(levels(macho("_OBJC_CLASS_$_EKEventStore")), ["Calendar possible", "Reminders possible"]);
+  assert.deepEqual(levels(macho("_OBJC_CLASS_$_EKEventStore", "requestFullAccessToEventsWithCompletion")), ["Calendar possible", "Calendar requested", "Reminders possible"]);
+  // Electron's own JavaScript.
+  const js = Buffer.from(`systemPreferences.askForMediaAccess("camera");systemPreferences.getMediaAccessStatus('microphone')`);
+  assert.deepEqual(fileSignals(js, "Contents/Resources/app.asar", "script").map((h) => `${h.service} ${h.level}`).sort(), ["Camera requested", "Microphone requested"]);
+  // Qt (its modules, Python bindings and plugins), FFmpeg and SDL hold these for whoever uses them: only possible.
+  for (const path of [
+    "Contents/Frameworks/QtCore.framework/Versions/A/QtCore",
+    "Contents/Frameworks/PyQt6/QtCore.abi3.so",
+    "Contents/Resources/lib/python3.13/site-packages/PySide6/QtCore.cpython-313-darwin.so",
+    "Contents/Resources/PyQt6/Qt6/plugins/multimedia/libdarwinmediaplugin.dylib",
+    "Contents/PlugIns/permissions/libqdarwincamerapermission.dylib",
+    "Contents/Frameworks/libavdevice.63.dylib",
+    "Contents/Frameworks/libSDL3.0.dylib",
+  ]) assert.deepEqual(levels(macho("_OBJC_CLASS_$_CNContactStore", "_OBJC_CLASS_$_AVCaptureVideoDataOutput"), path), ["AddressBook possible", "Camera possible"], path);
+  // An app's own plug-in is not a runtime.
+  assert.deepEqual(levels(macho("_OBJC_CLASS_$_AVCaptureVideoDataOutput"), "Contents/PlugIns/Scanner.bundle/Contents/MacOS/Scanner"), ["Camera used"]);
+});
+
+test("where facts were read, and a later re-read of their privacy, are recorded and checked", () => {
+  const v = analysed();
+  const a = v.analysed as Record<string, unknown>;
+  Object.assign(a, { detector: 4, platform: "macos", privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux" } });
+  const e = checkMdmEntry(v, firefox);
+  assert.deepEqual([e.analysed!.platform, e.analysed!.privacy_reread], ["macos", { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux" }]);
+  assert.equal(effectiveDetector(e.analysed), 5);
+  assert.equal(rereadable(e.analysed), false);
+  const bad = (o: Record<string, unknown>, re: RegExp) => assert.throws(() => checkMdmEntry({ ...v, analysed: { ...a, ...o } }, firefox), re);
+  bad({ platform: "windows" }, /analysed\.platform/);
+  bad({ privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 4, platform: "linux" } }, /newer detection/);
+  bad({ privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "beos" } }, /privacy_reread\.platform/);
+  bad({ privacy_reread: { at: "yesterday", detector: 5, platform: "linux" } }, /privacy_reread\.at/);
+  bad({ privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux", by: "me" } }, /privacy_reread/);
+  bad({ source_sha256: null }, /only for facts whose file is known/);
+  // Only a re-read of facts read with FULL_DETECTOR or later counts: older ones missed more than the code part.
+  assert.equal(effectiveDetector({ ...e.analysed!, detector: 3 }), 3);
+  assert.equal(effectiveDetector({ ...e.analysed!, privacy_reread: undefined }), 4);
+  assert.equal(rereadable({ ...e.analysed!, privacy_reread: undefined }), DETECTOR > 4);
+  assert.equal(rereadable({ ...e.analysed!, privacy_reread: undefined, detector: 3 }), false);
+  assert.equal(rereadable({ ...e.analysed!, privacy_reread: undefined, source_sha256: null }), false);
+  // Facts written before the platform was recorded still pass.
+  assert.equal(checkMdmEntry(analysed(), firefox).analysed!.platform, undefined);
 });
