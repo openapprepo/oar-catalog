@@ -38,7 +38,7 @@
 //
 // Usage: node tools/mdm-refresh.ts find-state --repo <owner/name>          (prints the artifact id of the check state)
 //        node tools/mdm-refresh.ts plan --out plan.json [--state <mdm-checked.json>] [--versions <versions.json>] [--ids "a b"]
-//        node tools/mdm-refresh.ts plan --backfill --out plan.json [--state <mdm-checked.json>] [--max 24]
+//        node tools/mdm-refresh.ts plan --backfill --out plan.json [--state <mdm-checked.json>] [--max 24 | --linux]
 //        node tools/mdm-refresh.ts open-pr --plan plan.json --dir <analyse output> --state-out <mdm-checked.json> [--direct | --batch] [--repo <owner/name> --base main | --dry-run]
 //
 // Withholding (open-pr --direct only): when a new version of an app whose facts were analysed before fails its signature
@@ -55,11 +55,17 @@
 // facts changed goes into one pull request (BATCH_BRANCH) instead of one per app. The workflow starts the next run until
 // none is left. The hourly runs leave these apps to it; an app with a new version is read with the current detection
 // there anyway, and its check then counts for the backfill too.
+//
+// The privacy re-read (plan --backfill --linux): when a detection only changed the code part (mdm.ts FULL_DETECTOR stays),
+// the apps whose other facts were read with FULL_DETECTOR or later get their privacy read again on Linux
+// (tools/mdm-reread.ts), all in one run, from the very file macOS read; the rest of their facts stays. Their files say so
+// in analysed.privacy_reread. Apps it leaves out (the vendor serves a newer file, 7-Zip cannot open it) are read with the
+// current detection by the hourly runs at their next version, or by a macOS backfill.
 import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
-import { checkMdmEntry, DETECTOR, readEntry, type MdmEntry } from "./mdm.ts";
+import { checkMdmEntry, DETECTOR, effectiveDetector, readEntry, rereadable, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, type Recipe } from "./recipe.ts";
 import { checkBotPrs, type Pushed } from "./bot-pr.ts";
 import { CI_BY, CI_REASONS, loadWithholdings, type Withholding } from "./withheld.ts";
@@ -74,6 +80,12 @@ const ROOT = resolve(import.meta.dirname, "..");
 export const MAX_APPS = 2;
 export const MAX_BY_HAND = 24;
 export const GROUP_SIZE = 1;
+/**
+ * A privacy re-read on Linux (plan --backfill --linux) takes every app it can in one run: it needs no Mac, about five
+ * seconds an app, so LINUX_GROUP_SIZE apps per job.
+ */
+export const LINUX_MAX = 2000;
+export const LINUX_GROUP_SIZE = 40;
 /** A failed analysis of the same version is tried again after this long. */
 export const RETRY_FAILED = 7 * 86400_000;
 export const STATE_ARTIFACT = "mdm-checked";
@@ -275,7 +287,7 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
   const checkOne = async (r: Recipe) => {
     const a = analysedEntry(r, read);
     if (wanted) return void due.push({ id: r.id, why: "asked for by hand", version: null, sha256: null, at: "" });
-    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed", ...(a.entry.analysed!.detector !== undefined && { detector: a.entry.analysed!.detector }) } : null;
+    const fromFile: Checked | null = "entry" in a ? { version: a.entry.analysed!.version, sha256: a.entry.analysed!.source_sha256, at: a.entry.analysed!.at, result: "analysed", ...(a.entry.analysed!.detector !== undefined && { detector: effectiveDetector(a.entry.analysed) }) } : null;
     const last = state.get(r.id) ?? fromFile;
     // Never analysed and never tried: first in line.
     if (!last) return void due.push({ id: r.id, why: "why" in a ? a.why : "never checked", version: null, sha256: null, at: "" });
@@ -352,12 +364,14 @@ export async function planRefresh(recipes: Recipe[], read: (id: string) => unkno
  * their mdm file), the ones read longest ago first, at most `max`. No source is asked: the analysis reads whatever the
  * vendor serves now. Apps that are pending or failed are left to the hourly runs. The check state is handed on as it is.
  */
-export function planBackfill(recipes: Recipe[], read: (id: string) => unknown, state: CheckState, max: number): RefreshPlan & { more: number } {
+export function planBackfill(recipes: Recipe[], read: (id: string) => unknown, state: CheckState, max: number, o: { linux?: boolean } = {}): RefreshPlan & { more: number } {
   const due: { id: string; at: string; detector: number }[] = [];
   for (const r of recipes) {
     const a = analysedEntry(r, read);
     if (!("entry" in a)) continue;
-    const last = state.get(r.id) ?? { result: "analysed", at: a.entry.analysed!.at, detector: a.entry.analysed!.detector };
+    // On Linux only the code part is read again, from the file macOS read the rest from (tools/mdm-reread.ts).
+    if (o.linux && !rereadable(a.entry.analysed)) continue;
+    const last = state.get(r.id) ?? { result: "analysed", at: a.entry.analysed!.at, detector: effectiveDetector(a.entry.analysed) };
     if (last.result !== "analysed" || (last.detector ?? 1) >= DETECTOR) continue;
     due.push({ id: r.id, at: last.at, detector: last.detector ?? 1 });
   }
@@ -478,18 +492,18 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
       if (!st.isFile() || st.size > MAX_FILE) throw new Error();
     } catch {
       // The runner stopped before this app: not a result, so it is planned again in the next run.
-      out.settled.push({ id: t.id, why: "the macOS run wrote no facts for it", checked: null });
+      out.settled.push({ id: t.id, why: "the run wrote no facts for it", checked: null });
       continue;
     }
     let entry: MdmEntry;
     try {
       entry = checkMdmEntry(JSON.parse(readFileSync(file, "utf8")), r);
     } catch {
-      failed("the facts from the macOS run do not pass the check");
+      failed("the facts from the run do not pass the check");
       continue;
     }
     if (entry.status !== "analysed") {
-      failed(entry.status === "failed" ? `the analysis failed (${entry.reason})` : "the macOS run did not analyse it");
+      failed(entry.status === "failed" ? `the analysis failed (${entry.reason})` : "the run did not analyse it");
       if (entry.status === "failed") {
         const holdFile = join(dir, `${t.id}.withhold.json`);
         try {
@@ -512,16 +526,19 @@ export function collect(dir: string, todo: Todo[], recipes: Map<string, Recipe>,
     }
     // What plan compared with is what is recorded: the source's version where it gave one (a feed may number otherwise
     // than the app, and must then not look new every run), else the app's; the same for the file.
-    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed", ...(entry.analysed!.detector !== undefined && { detector: entry.analysed!.detector }) };
+    const checked: Checked = { version: t.version ?? entry.analysed!.version, sha256: t.sha256 ?? entry.analysed!.source_sha256, at, result: "analysed", ...(entry.analysed!.detector !== undefined && { detector: effectiveDetector(entry.analysed) }) };
     if (old) {
       const changed = changedFacts(old, entry);
-      if (!changed.length) {
+      const redetected = effectiveDetector(old.analysed) < effectiveDetector(entry.analysed);
+      // Equal facts read with a newer detection are still written: the file then says which detection, on which
+      // platform, read them (analysed.detector, analysed.privacy_reread), and a later backfill need not read them again.
+      if (!changed.length && !redetected) {
         out.settled.push({ id: t.id, why: `facts unchanged at ${entry.analysed!.version ?? "?"}`, checked: { ...checked, facts: "same" } });
         continue;
       }
       // Advice is written by a person, never by inspect(): it stays.
       entry.advice = old.advice;
-      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...((old.analysed!.detector ?? 1) < (entry.analysed!.detector ?? 1) && { redetected: true }) }, checked: { ...checked, facts: "new" } });
+      out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: old.analysed!.version, to: entry.analysed!.version, changed, first: false, ...(redetected && { redetected: true }) }, checked: { ...checked, facts: "new" } });
     } else {
       out.writes.push({ id: t.id, data: Buffer.from(JSON.stringify(entry, null, 2) + "\n"), change: { id: t.id, from: null, to: entry.analysed!.version, changed: [], first: true }, checked: { ...checked, facts: "new" } });
     }
@@ -610,14 +627,20 @@ const LABELS: Record<(typeof FACTS)[number], string> = {
   notification_senders: "bundles that post notifications",
 };
 
+/** What changed for one app, in a line of a batch pull request or a commit message. */
+const what = (c: Change): string =>
+  c.first ? "first facts" : c.changed.length ? `${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}` : "the same facts, read with a newer detection";
+
 /** The pull request text of one app. Everything in it comes from a checked entry (id, versions) and fixed text. */
 export function prBody(c: Change, runUrl: string): string {
   const v = (s: string | null) => (s === null ? "?" : `\`${s}\``);
   const lines = [
     c.first
       ? `First MDM facts for \`${c.id}\`, read at version ${v(c.to)}.`
+      : c.redetected && !c.changed.length
+      ? `The MDM facts of \`${c.id}\` were read again at version ${v(c.to)} with a newer detection, which found the same as before. Only the record of how they were read changed.`
       : c.redetected
-      ? `The MDM facts of \`${c.id}\` were read again at version ${v(c.to)} with a newer detection, and it found more than before: **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. The app did not necessarily change; the catalog now reads more of it. An administrator may have to change a profile for this app.`
+      ? `The MDM facts of \`${c.id}\` were read again at version ${v(c.to)} with a newer detection, which found other facts than before: **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. The app did not necessarily change; the catalog now reads more of it. An administrator may have to change a profile for this app.`
       : `The MDM facts of \`${c.id}\` changed with version ${v(c.to)} (they were read at ${v(c.from)}): **${c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}**. An administrator may have to change a profile for this app.`,
     "",
     `Read on a throwaway macOS runner after the app was downloaded, checked and installed (\`tools/verify.ts --install --mdm\`)${runUrl ? `, [run log](${runUrl})` : ""}. The file passed \`checkMdmEntry\` against the recipe and was written again from the checked entry.`,
@@ -631,13 +654,13 @@ export function prBody(c: Change, runUrl: string): string {
 /** The text of the one pull request of a batch run, or of a comment that adds a run to it. Only checked values. */
 export function batchBody(changes: Change[], runUrl: string, more: boolean): string {
   const v = (s: string | null) => (s === null ? "?" : `\`${s}\``);
-  const line = (c: Change) => `- \`${c.id}\` at ${v(c.to)}: ${c.first ? "first facts" : c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}`;
+  const line = (c: Change) => `- \`${c.id}\` at ${v(c.to)}: ${what(c)}`;
   const head = more
     ? `${changes.length} more app${changes.length === 1 ? "" : "s"} read again${runUrl ? ` ([run log](${runUrl}))` : ""}:`
     : [
-        "MDM facts read again on a throwaway macOS runner (`tools/verify.ts --install --mdm`), collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed are in it. While this pull request is open, later runs add their apps here instead of committing them.",
+        "MDM facts read again, collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. A macOS run reads everything on a throwaway macOS runner (`tools/verify.ts --install --mdm`); a privacy re-read reads only the privacy shown by the code again, on Linux, from the very file macOS checked (`tools/mdm-reread.ts`, recorded in `analysed.privacy_reread`). Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed, or that were read with a newer detection, are in it. While this pull request is open, later runs add their apps here instead of committing them.",
         "",
-        "Where it says newer detection, the app did not necessarily change: the catalog now reads more of it (privacy permissions read from the code). An administrator may have to change a profile for these apps.",
+        "Where it says newer detection, the app did not necessarily change: the catalog now reads more of it (privacy permissions read from the code). An administrator may have to change a profile for these apps; the privacy profile only grants what the app's Info.plist declares as well.",
         "",
         "Merging this makes a new catalog release. A pull request opened by a workflow does not start the other workflows; close and reopen it to run the checks. Later runs add their apps to this branch until it is merged.",
         "",
@@ -659,10 +682,10 @@ export function commitMessage(changes: Change[], runUrl: string): string {
   const v = (s: string | null) => s ?? "?";
   const ids = changes.map((c) => c.id);
   const subject = `MDM facts of ${changes.length} app${changes.length === 1 ? "" : "s"}: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ", ..." : ""}`;
-  const line = (c: Change) => `- ${c.id} at ${v(c.to)}: ${c.first ? "first facts" : c.changed.map((k) => LABELS[k as keyof typeof LABELS]).join(", ")}${c.redetected ? " (newer detection)" : ""}`;
+  const line = (c: Change) => `- ${c.id} at ${v(c.to)}: ${what(c)}`;
   const shown = changes.slice(0, COMMIT_LIST_MAX).map(line);
   if (changes.length > COMMIT_LIST_MAX) shown.push(`- and ${changes.length - COMMIT_LIST_MAX} more`);
-  return [subject, "", "Read again on a throwaway macOS runner; every entry passed checkMdmEntry against its recipe.", "", ...shown, ...(runUrl ? ["", runUrl] : [])].join("\n");
+  return [subject, "", "Read again (on a throwaway macOS runner, or the privacy alone on Linux: analysed.privacy_reread); every entry passed checkMdmEntry against its recipe.", "", ...shown, ...(runUrl ? ["", runUrl] : [])].join("\n");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -796,11 +819,12 @@ async function mainPlan(a: string[]): Promise<void> {
   if (maxText && !(Number.isInteger(maxArg) && maxArg >= 1 && maxArg <= MAX_BY_HAND)) throw new Error(`--max: a number from 1 to ${MAX_BY_HAND}`);
   const recipes = loadRecipes();
   if (a.includes("--backfill")) {
-    const p = planBackfill(recipes, (id) => readEntry(join(ROOT, "mdm"), id), readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))), maxArg || MAX_BY_HAND);
+    const linux = a.includes("--linux");
+    const p = planBackfill(recipes, (id) => readEntry(join(ROOT, "mdm"), id), readState(readJson(arg(a, "--state")), new Map(recipes.map((r) => [r.id, r]))), linux ? LINUX_MAX : maxArg || MAX_BY_HAND, { linux });
     const { more, ...plan } = p;
     writeFileSync(out, JSON.stringify(plan, null, 2) + "\n");
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo))}\nmore=${more}\n`);
-    summary(`## MDM facts backfill (detection ${DETECTOR})\n\n${p.todo.length} to read again now, ${more} after this run.\n`);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `groups=${JSON.stringify(groups(p.todo, linux ? LINUX_GROUP_SIZE : GROUP_SIZE))}\nmore=${more}\n`);
+    summary(`## MDM facts ${linux ? "privacy re-read on Linux" : "backfill"} (detection ${DETECTOR})\n\n${p.todo.length} to read again now, ${more} after this run.\n`);
     for (const t of p.todo) summary(`- \`${t.id}\`: ${oneLine(t.why)}`);
     return;
   }
