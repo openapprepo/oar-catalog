@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask nvidia-geforce-now. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: geforcenow
 name: GeForceNOW
 vendor: NVIDIA Corporation
 bundle_id: com.nvidia.gfnpc.mall
 team_id: 6KR3T733EC
 homepage: https://www.nvidia.com/en-us/geforce-now/download/
-description: REVIEW
-category: REVIEW
+description: NVIDIA's cloud-gaming client that streams games from remote servers.
+category: media
 install:
   format: dmg
   version_from:
@@ -29,12 +23,10 @@ uninstall:
   remove_user_data:
     - ~/Library/Application Support/NVIDIA/GeForceNOW
     - ~/Library/Caches/com.apple.nsurlsessiond/Downloads/com.nvidia.gfnpc.mall
-    - ~/Library/Caches/com.nvidia.nvcontainer
     - ~/Library/Caches/NVIDIA/GeForceNOW
     - ~/Library/HTTPStorages/com.nvidia.gfnpc.mall
     - ~/Library/Preferences/com.nvidia.gfnpc.mall.helper.plist
     - ~/Library/Preferences/com.nvidia.gfnpc.mall.helper.renderer.plist
-    - ~/Library/Preferences/com.nvidia.nvcontainer.plist
     - ~/Library/Saved Application State/com.nvidia.gfnpc.mall.savedState
 aliases: []
 sources:
