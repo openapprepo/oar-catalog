@@ -14,7 +14,7 @@
 //            privacy (com.apple.TCC.configuration-profile-policy)  only AllowStandardUserToSetSystemService (Screen
 //                     Recording, Input Monitoring): a standard user may turn it on, nothing is turned on.
 //   <App>_Privacy-REVIEW_v<n>      opt-in, to review before deploying: privacy services turned on without asking,
-//            for every service the app's code requests or uses (a service its code only possibly uses is left out),
+//            for every service the app's code shows, also one it only possibly uses (the administrator decides),
 //            or that a person confirmed in the facts' advice. A usage description in the Info.plist alone grants
 //            nothing: it only says what the app might ask for. A service that has one needs both: the code that asks
 //            for it, and the usage description without which macOS ends the app when it does. Full Disk Access only
@@ -146,7 +146,7 @@ const CONFIRMED_ONLY = new Set(["SystemPolicyAllFiles"]);
  * `service` is the name of the service in the capability's key (Bluetooth for app-settings, BluetoothAlways for PPPC),
  * which is how a person names it in advice.
  */
-function factHolds(fact: string, service: string, e: MdmEntry, r: Recipe): string | null {
+function factHolds(fact: string, service: string, e: MdmEntry): string | null {
   const [field, value] = fact.split(":") as [string, string | undefined];
   if (!value) return null;
   // A person confirmed it, for the app itself.
@@ -154,15 +154,11 @@ function factHolds(fact: string, service: string, e: MdmEntry, r: Recipe): strin
   if (a) return `a person confirmed it: ${a.reason}`;
   if (CONFIRMED_ONLY.has(value)) return null;
   const d = e.detected_privacy?.find((x) => x.service === value);
-  // A web engine lets a page ask to share the screen. Most apps that bundle one never let a page do that, so it is only
-  // possible, except in a web browser (recipe category browsers): there pages do ask, and the browser passes it on.
-  // A browser gets only what a standard user may turn on (AllowStandardUserToSetSystemService), never the screen itself.
-  const engine = d?.level === "possible" && value === "ScreenCapture" && r.category === "browsers" ? d.evidence.find((x) => x.endsWith("(web engine)")) : undefined;
-  if (engine && field === "detected_privacy") return `it is a web browser, whose pages ask to share the screen through its web engine (${engine})`;
-  // A name only inside a bundled runtime, or an API that needs the permission only in some uses, is not enough to
-  // grant anything.
-  if (!d || d.level === "possible") return null;
-  const code = `its code ${d.level === "requested" ? "requests" : "uses"} ${value}${d.evidence[0] ? ` (${d.evidence[0]})` : ""}`;
+  // Whatever the code shows goes in, also what it only may use (a bundled runtime or web engine, an API that needs the
+  // permission only in some uses): whether the organization wants it is for its administrator to decide, which the
+  // site and the REVIEW part say. The evidence says how strong the finding is.
+  if (!d) return null;
+  const code = `its code ${d.level === "requested" ? "requests" : d.level === "used" ? "uses" : "may use"} ${value}${d.evidence[0] ? ` (${d.evidence[0]})` : ""}`;
   if (field === "detected_privacy") return code;
   // A usage description in the Info.plist only says what the app might ask for: it grants nothing on its own. It is
   // still needed: without it macOS ends the app when it calls the API, so code alone grants nothing either.
@@ -211,7 +207,7 @@ export function buildProfile(r: Recipe, e: MdmEntry, caps: Capabilities, o: Buil
     if (!pppc && !c.id.startsWith("app-settings.privacy.")) continue;
     const service = pppc ? c.key.split(".")[1]! : c.key.split(".").pop()!;
     if (service === "AppleEvents") continue;
-    const why = factHolds(c.fact, service, e, r);
+    const why = factHolds(c.fact, service, e);
     const value = why && grantable(c);
     if (!why || !value) continue;
     if (pppc) {

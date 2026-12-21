@@ -54,7 +54,7 @@ const plistOk = (xml: string) => {
   }
 };
 
-test("privacy: only what the code requests or uses, or a person confirmed; never a usage description alone", () => {
+test("privacy: whatever the code shows, or a person confirmed; never a usage description alone", () => {
   const p = buildProfile(r, facts(), caps, O);
   const granted = grantsOf(p);
   // Declared in the Info.plist only: nothing, in no part.
@@ -65,8 +65,9 @@ test("privacy: only what the code requests or uses, or a person confirmed; never
   assert.equal(granted["pppc.Accessibility Allow"]?.part, "privacy");
   assert.match(granted["pppc.Accessibility Allow"]!.because, /its code requests Accessibility \(Contents\/MacOS\/firefox: AXIsProcessTrusted\)/);
   assert.equal(granted["app-settings.privacy.Accessibility Allow"]?.part, "declaration");
-  // Input Monitoring is only possible: nothing is granted.
-  assert.ok(!Object.keys(granted).some((k) => k.includes("ListenEvent")));
+  // Input Monitoring the code only may use: in as well, for the administrator to decide, with how strong the finding is.
+  assert.equal(granted["pppc.ListenEvent AllowStandardUserToSetSystemService"]?.part, "permissions");
+  assert.match(granted["pppc.ListenEvent AllowStandardUserToSetSystemService"]!.because, /its code may use ListenEvent \(Contents\/MacOS\/XUL: CGEventTapCreate\)/);
   const d = p.declaration as any;
   assert.deepEqual(Object.keys(d.Payload.Privacy.PermissionDefaults), [`org.mozilla.firefox {${DR}}`]);
   assert.deepEqual(Object.keys(d.Payload.Privacy.PermissionDefaults[`org.mozilla.firefox {${DR}}`]), ["OrganizationJustification", "Accessibility"]);
@@ -159,19 +160,14 @@ test("names, UUIDs and property lists", () => {
   assert.throws(() => plistXml({ a: 1.5 }), /whole numbers/);
 });
 
-test("a web browser may let a standard user turn on screen recording for a web engine; any other app may not", () => {
+test("a web engine's screen capture lets a standard user turn on Screen Recording, in a browser and in any other app", () => {
   const engine = { service: "ScreenCapture", level: "possible", evidence: ["Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"] };
   const only = { detected_privacy: [engine], system_extensions: [], background_items: [], notification_senders: undefined, notifications: false };
-  const screen = (rr: Recipe) => buildProfile(rr, facts(only), caps, O).grants.filter((g) => g.capability === "pppc.ScreenCapture");
-  const browser = screen({ ...r, category: "browsers" } as Recipe);
-  assert.deepEqual(browser.map((g) => [g.value, g.part]), [["AllowStandardUserToSetSystemService", "permissions"]]);
-  assert.match(browser[0]!.because, /it is a web browser, whose pages ask to share the screen through its web engine \(.*\(web engine\)\)/);
-  const p = buildProfile({ ...r, category: "browsers" } as Recipe, facts(only), caps, O);
+  const p = buildProfile(r, facts(only), caps, O);
+  const screen = p.grants.filter((g) => g.capability === "pppc.ScreenCapture");
+  assert.deepEqual(screen.map((g) => [g.value, g.part]), [["AllowStandardUserToSetSystemService", "permissions"]]);
+  assert.match(screen[0]!.because, /its code may use ScreenCapture \(.*\(web engine\)\)/);
   assert.ok(p.mobileconfig && /AllowStandardUserToSetSystemService/.test(p.mobileconfig));
-  // Not for an app that only bundles a web engine, and not for another possible hit in a browser.
-  assert.deepEqual(screen({ ...r, category: "communication" } as Recipe), []);
-  const runtime = { ...engine, evidence: ["Contents/Frameworks/libavdevice.dylib: CGRequestScreenCaptureAccess (bundled runtime)"] };
-  assert.deepEqual(buildProfile({ ...r, category: "browsers" } as Recipe, facts({ ...only, detected_privacy: [runtime] }), caps, O).grants.filter((g) => g.capability === "pppc.ScreenCapture"), []);
 });
 
 test("a service with a usage description goes in only when the code uses it and the Info.plist declares it", () => {
@@ -184,7 +180,7 @@ test("a service with a usage description goes in only when the code uses it and 
   assert.ok(both.every((g) => /its code uses Camera .*AVCaptureVideoDataOutput.*, and it declares a usage description for it/.test(g.because)), JSON.stringify(both));
   // Code without a usage description: macOS would end the app, so nothing.
   assert.ok(!keys(facts({ declared_privacy: [], detected_privacy: [camera] })).some((k) => /Camera/.test(k)));
-  // Only inside a bundled runtime: nothing.
-  assert.ok(!keys(facts({ detected_privacy: [{ ...camera, level: "possible" }] })).some((k) => /Camera/.test(k)));
+  // Only inside a bundled runtime: in as well, when the usage description is there too.
+  assert.equal(keys(facts({ detected_privacy: [{ ...camera, level: "possible" }] })).some((k) => /Camera/.test(k)), keys(facts({ detected_privacy: [camera] })).some((k) => /Camera/.test(k)));
   assert.ok(!without.some((k) => /Camera/.test(k)));
 });
