@@ -430,6 +430,8 @@ export const BUNDLE_PLACES = [
   { folder: "/Library/Filesystems/", ext: ".fs" },
   { folder: "/Library/Frameworks/", ext: ".framework" },
   { folder: "/Library/PreferencePanes/", ext: ".prefPane" },
+  { folder: "/Library/Java/JavaVirtualMachines/", ext: ".jdk" },
+  { folder: "/Library/Audio/Plug-Ins/HAL/", ext: ".driver" },
 ] as const;
 
 /**
