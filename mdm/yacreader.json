@@ -1,0 +1,59 @@
+{
+  "id": "yacreader",
+  "status": "analysed",
+  "analysed": {
+    "version": "10.6.0",
+    "at": "2026-12-21T10:29:33Z",
+    "source_sha256": "c1f22effe72c9dc41be06dd98e3187b93bc76159510689eb796bc3c87d4889e1",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.yacreader.YACReader",
+    "team_id": "9B6KKVW3WM",
+    "designated_requirement": "identifier \"com.yacreader.YACReader\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9B6KKVW3WM\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCStream",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,32 @@
+id: yacreader
+name: YACReader
+vendor: LUIS ANGEL SAN MARTIN ROD
+bundle_id: com.yacreader.YACReader
+team_id: 9B6KKVW3WM
+homepage: https://www.yacreader.com/
+description: Reader and library manager for digital comics in formats such as CBR, CBZ and PDF.
+category: media
+install:
+  format: dmg
+  download: https://github.com/YACReader/yacreader/releases/download/*/YACReader-*.MacOSX-U.Qt6.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/YACReader/yacreader/releases/latest
+  blocking:
+    - com.yacreader.YACReader
+  app: YACReader.app
+uninstall:
+  quit:
+    - com.yacreader.YACReader
+  remove:
+    - /Applications/YACReader.app
+  remove_user_data:
+    - ~/Library/Application Support/YACReader
+    - ~/Library/Caches/YACReader
+    - ~/Library/Preferences/com.yacreader.YACReader.plist
+    - ~/Library/Preferences/com.yacreader.YACReaderLibrary.plist
+    - ~/Library/Saved Application State/com.yacreader.YACReader.savedState
+    - ~/Library/Saved Application State/com.yacreader.YACReaderLibrary.savedState
+aliases: []
+sources:
+  homebrew: yacreader
