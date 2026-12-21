@@ -26,6 +26,12 @@
 # By hand with batch, every app whose facts changed goes into one pull request (branch mdm/_backfill) instead of being
 # committed. With backfill, the apps read with an older detection than tools/mdm.ts DETECTOR are read again, 24 per run, into
 # that one pull request, and each run starts the next until none is left (or a run records no app as checked).
+#
+# By hand with linux_privacy, the privacy the code shows is read again on Linux (job reread, tools/mdm-reread.ts) for
+# every app whose other facts are current (tools/mdm.ts FULL_DETECTOR) but whose code part was read with an older
+# detection, all in one run, into that one pull request. It reads the very file macOS checked (same SHA-256) with 7-Zip,
+# and never runs, mounts or installs it; each file says so in analysed.privacy_reread. Apps it cannot read stay as they
+# are, for the hourly runs or a backfill.
 name: mdm facts
 run-name: "${{ github.event_name == 'pull_request' && format('mdm facts self-test #{0}', github.event.pull_request.number) || 'mdm facts' }}"
 on:
@@ -44,6 +50,11 @@ on:
         default: false
       backfill:
         description: "Read again every app read with an older detection, 24 per run, into that one pull request, until none is left (recipes is then ignored)"
+        type: boolean
+        required: false
+        default: false
+      linux_privacy:
+        description: "Read only the privacy shown by the code again, on Linux, for every app whose code part was read with an older detection, into that one pull request (recipes and backfill are then ignored)"
         type: boolean
         required: false
         default: false
@@ -84,6 +95,7 @@ jobs:
           IDS: ${{ inputs.recipes }}
           BATCH: ${{ inputs.batch && 'true' || 'false' }}
           BACKFILL: ${{ inputs.backfill && 'true' || 'false' }}
+          LINUX: ${{ inputs.linux_privacy && 'true' || 'false' }}
         run: |
           set -euo pipefail
           # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
@@ -99,10 +111,10 @@ jobs:
             rm -f "$err"
             return 1
           }
-          jq -n --arg ref "$BRANCH" --arg ids "$IDS" --arg batch "$BATCH" --arg backfill "$BACKFILL" \
-            '{ref: $ref, inputs: {recipes: $ids, batch: $batch, backfill: $backfill}}' > "$RUNNER_TEMP/dispatch.json"
+          jq -n --arg ref "$BRANCH" --arg ids "$IDS" --arg batch "$BATCH" --arg backfill "$BACKFILL" --arg linux "$LINUX" \
+            '{ref: $ref, inputs: {recipes: $ids, batch: $batch, backfill: $backfill, linux_privacy: $linux}}' > "$RUNNER_TEMP/dispatch.json"
           retry gh api "repos/$REPO/actions/workflows/mdm.yml/dispatches" --input "$RUNNER_TEMP/dispatch.json" > /dev/null
-          echo "Started mdm facts on $BRANCH as github-actions[bot]${IDS:+ for: $IDS} (batch: $BATCH, backfill: $BACKFILL)."
+          echo "Started mdm facts on $BRANCH as github-actions[bot]${IDS:+ for: $IDS} (batch: $BATCH, backfill: $BACKFILL, linux_privacy: $LINUX)."
 
   plan:
     # Only from the default branch: what is committed is checked against the recipes a maintainer merged. A scheduled
@@ -159,10 +171,13 @@ jobs:
           EVENT: ${{ github.event_name }}
           IDS: ${{ inputs.recipes }}
           BACKFILL: ${{ inputs.backfill && 'true' || 'false' }}
+          LINUX: ${{ inputs.linux_privacy && 'true' || 'false' }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = "pull_request" ]; then
             node tools/mdm-refresh.ts plan --ids alttab --versions "$RUNNER_TEMP/versions.json" --out plan.json
+          elif [ "$LINUX" = "true" ]; then
+            node tools/mdm-refresh.ts plan --backfill --linux --state "$RUNNER_TEMP/mdm-checked.json" --out plan.json
           elif [ "$BACKFILL" = "true" ]; then
             node tools/mdm-refresh.ts plan --backfill --max 24 --state "$RUNNER_TEMP/mdm-checked.json" --out plan.json
           else
@@ -178,7 +193,7 @@ jobs:
 
   analyse:
     needs: plan
-    if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != ''
+    if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != '' && !inputs.linux_privacy
     runs-on: xcode-27
     # A job GitHub found no macOS runner for ("The job was not acquired by Runner of type hosted even after multiple
     # attempts") loses nothing: open-pr records no check for its app, so the next run takes it again. That alone must
@@ -226,6 +241,51 @@ jobs:
       - name: What would be written (nothing is)
         if: github.event_name == 'pull_request'
         run: node tools/mdm-refresh.ts open-pr --dry-run --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/mdm"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mdm-facts-${{ matrix.group }}
+          path: ${{ runner.temp }}/mdm/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # The privacy re-read (input linux_privacy): the same read-only token and no secrets as analyse, on Linux. Each app's
+  # download must be the file its facts were read from (analysed.source_sha256); it is unpacked with 7-Zip (25 or
+  # later, for the compressed disk images) and only read as bytes. An app it cannot read gets no file, so open-pr records
+  # no check for it.
+  reread:
+    needs: plan
+    if: needs.plan.outputs.groups != '[]' && needs.plan.outputs.groups != '' && inputs.linux_privacy
+    runs-on: ubuntu-latest
+    # About five seconds an app, a few minutes for the largest; 40 apps per job.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - run: bash .github/scripts/install-7zip.sh
+      - name: Download, unpack and read the code
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -euo pipefail
+          for id in $IDS; do
+            echo "$id" | grep -qE '^[a-z0-9][a-z0-9-]{0,39}$' || { echo "bad recipe id: $id"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/mdm"
+          # shellcheck disable=SC2086 # one argument per recipe ID
+          node tools/mdm-reread.ts "$RUNNER_TEMP/mdm" $IDS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -288,7 +348,7 @@ jobs:
   # lasts, so watchers get one mail per cause. A missing macOS runner opens and closes nothing. The run itself still
   # fails on a real failure, for the run list.
   outcome:
-    needs: [plan, analyse, runners, open-pr]
+    needs: [plan, analyse, reread, runners, open-pr]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -306,6 +366,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PLAN: ${{ needs.plan.result }}
           OPEN_PR: ${{ needs.open-pr.result }}
+          REREAD: ${{ needs.reread.result }}
         run: |
           set -euo pipefail
           # The same retry as in retry.yml (issue #98): a 5xx is tried again, a 4xx other than 429 is an answer.
@@ -356,6 +417,12 @@ jobs:
             *) failing "mdm facts: the open-pr job fails" "The job open-pr of mdm facts failed in [this run]($RUN_URL): facts may not have been written, and the check state may not have been handed on. This issue is closed by the first later run in which open-pr succeeds." ;;
           esac
 
+          case "$REREAD" in
+            success) fine "mdm facts: the privacy re-read fails" ;;
+            skipped) ;;
+            *) failing "mdm facts: the privacy re-read fails" "A reread job of mdm facts failed in [this run]($RUN_URL): the apps of that job keep their facts. Start mdm facts by hand with linux_privacy again once it is fixed. This issue is closed by the first later run in which the privacy re-read succeeds." ;;
+          esac
+
           # Each analyse job is named "analyse (<group>, <ids>)".
           jobs=$(retry gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[] | select(.name | startswith("analyse (")) | [.id, .conclusion, (.steps | length), .name] | @tsv')
@@ -380,7 +447,7 @@ jobs:
           exit "$bad"
 
   open-pr:
-    needs: [plan, analyse]
+    needs: [plan, analyse, reread]
     # Also when nothing was analysed: the check state is handed on in every run. Not when the run was cancelled. An
     # analyse job that ran out of time counts as cancelled and makes the whole matrix cancelled; the apps of the other
     # jobs still get their facts and checks, and the app that timed out records no check, so the next run takes it again
@@ -415,7 +482,7 @@ jobs:
           name: mdm-plan
           path: ${{ runner.temp }}/plan
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.analyse.result != 'skipped'
+        if: needs.analyse.result != 'skipped' || needs.reread.result != 'skipped'
         continue-on-error: true
         with:
           pattern: mdm-facts-*
@@ -440,11 +507,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPO: ${{ github.repository }}
           BASE: ${{ github.event.repository.default_branch }}
-          BATCH: ${{ (inputs.batch || inputs.backfill) && 'true' || 'false' }}
+          BATCH: ${{ (inputs.batch || inputs.backfill || inputs.linux_privacy) && 'true' || 'false' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/facts" "$RUNNER_TEMP/state"
-          # Straight on the default branch, except a batch or backfill by hand, which is meant for one pull request.
+          # Straight on the default branch, except a batch, backfill or privacy re-read by hand, which is meant for one
+          # pull request.
           batch=(--direct)
           if [ "$BATCH" = "true" ]; then batch=(--batch); fi
           node tools/mdm-refresh.ts open-pr --plan "$RUNNER_TEMP/plan/plan.json" --dir "$RUNNER_TEMP/facts" \

@@ -158,3 +158,18 @@ test("names, UUIDs and property lists", () => {
   assert.match(plistXml({ a: [true, 1, "<b>"], e: [] }), /<key>a<\/key>\n\t<array>\n\t\t<true\/>\n\t\t<integer>1<\/integer>\n\t\t<string>&lt;b&gt;<\/string>\n\t<\/array>\n\t<key>e<\/key>\n\t<array\/>/);
   assert.throws(() => plistXml({ a: 1.5 }), /whole numbers/);
 });
+
+test("a service with a usage description goes in only when the code uses it and the Info.plist declares it", () => {
+  const camera = { service: "Camera", level: "used", evidence: ["Contents/MacOS/firefox: AVCaptureVideoDataOutput"] };
+  const keys = (f: MdmEntry) => buildProfile(r, f, caps, O).grants.filter((g) => g.part === "privacy").map((g) => `${g.capability} ${g.value}`);
+  const without = keys(facts());
+  // Code and usage description: in, with the code as evidence.
+  const both = buildProfile(r, facts({ detected_privacy: [camera] }), caps, O).grants.filter((g) => /Camera/.test(g.capability));
+  assert.ok(both.length > 0);
+  assert.ok(both.every((g) => /its code uses Camera .*AVCaptureVideoDataOutput.*, and its Info\.plist declares it/.test(g.because)), JSON.stringify(both));
+  // Code without a usage description: macOS would end the app, so nothing.
+  assert.ok(!keys(facts({ declared_privacy: [], detected_privacy: [camera] })).some((k) => /Camera/.test(k)));
+  // Only inside a bundled runtime: nothing.
+  assert.ok(!keys(facts({ detected_privacy: [{ ...camera, level: "possible" }] })).some((k) => /Camera/.test(k)));
+  assert.ok(!without.some((k) => /Camera/.test(k)));
+});
