@@ -1,26 +1,21 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask waterfox. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: waterfox
 name: Waterfox
 vendor: BrowserWorks Ltd
 bundle_id: net.waterfox.waterfox
 team_id: PZWYM7N4GF
 homepage: https://www.waterfox.net/
-description: REVIEW
-category: REVIEW
+description: Firefox-based web browser focused on privacy and user choice.
+category: browsers
 install:
   format: dmg
   version_from:
-    type: extract
+    type: page
+    url: https://www.waterfox.com/download/
   blocking:
     - net.waterfox.waterfox
   self_updates: true
   app: Waterfox.app
-  download: https://cdn1.waterfox.net/waterfox/releases/6.7.10/Darwin_x86_64-aarch64/Waterfox%206.7.10.dmg
+  download: https://cdn1.waterfox.net/waterfox/releases/*/Darwin_x86_64-aarch64/Waterfox%20*.dmg
 uninstall:
   quit:
     - net.waterfox.waterfox
