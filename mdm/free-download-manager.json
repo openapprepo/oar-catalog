@@ -1,0 +1,70 @@
+{
+  "id": "free-download-manager",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.37.0",
+    "at": "2026-12-21T10:35:00Z",
+    "source_sha256": "fdfd221db0abb2fec3f455e4ba2744be1357d859cd0f0a1510e8e7c47e9fdf3f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.freedownloadmanager.fdm6",
+    "team_id": "8CK79SY7LA",
+    "designated_requirement": "identifier \"org.freedownloadmanager.fdm6\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8CK79SY7LA\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureScreenInput",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.freedownloadmanager.fdm6"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.freedownloadmanager.fdm6.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "org.freedownloadmanager.fdm6"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
