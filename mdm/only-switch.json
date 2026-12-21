@@ -1,0 +1,120 @@
+{
+  "id": "only-switch",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.9.2",
+    "at": "2026-12-21T17:28:26Z",
+    "source_sha256": "2878e1297dc3955cce60c7cafca81430dfe8ca765c46c25d053633bca292ff37",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "jacklandrin.OnlySwitch",
+    "team_id": "B22726TNGH",
+    "designated_requirement": "anchor apple generic and identifier \"jacklandrin.OnlySwitch\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B22726TNGH)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "jacklandrin.OnlySwitch-LaunchAtLoginHelper",
+      "team_id": "B22726TNGH",
+      "designated_requirement": "identifier \"jacklandrin.OnlySwitch-LaunchAtLoginHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B22726TNGH"
+    },
+    {
+      "path": "Contents/MacOS/OnlySwitchPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.jacklandrin.OnlySwitch.PrivilegedHelper",
+      "team_id": "B22726TNGH",
+      "designated_requirement": "anchor apple generic and identifier \"com.jacklandrin.OnlySwitch.PrivilegedHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B22726TNGH)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: AXIsProcessTrusted",
+        "Contents/MacOS/OnlySwitch: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/OnlySwitch: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/OnlySwitch: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OnlySwitch: CBCentralManager",
+        "Contents/MacOS/OnlySwitch: IOBluetoothDevice"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.jacklandrin.OnlySwitch.PrivilegedHelper",
+      "program": "Contents/MacOS/OnlySwitchPrivilegedHelper",
+      "team_id": "B22726TNGH"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "jacklandrin.OnlySwitch-LaunchAtLoginHelper",
+      "bundle_id": "jacklandrin.OnlySwitch-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "B22726TNGH"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "jacklandrin.OnlySwitch"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "jacklandrin.OnlySwitch.OnlyWidget",
+      "team_id": "B22726TNGH",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/OnlyWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"jacklandrin.OnlySwitch.OnlyWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B22726TNGH)"
+    }
+  ],
+  "advice": []
+}
