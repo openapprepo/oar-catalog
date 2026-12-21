@@ -272,8 +272,11 @@ function profileRow(id: string, file: string, name: string, does: string, inside
 <a class="get" href="${profileHref(id, file)}" download="${esc(file)}" aria-label="Download ${name} (${type})"><strong>Download</strong><span>${type}</span></a></li>`;
 }
 
-/** The files of the current version, one row each. */
-function profileRows(r: Recipe, v: ProfileVersion, m: MdmInfo | undefined): string {
+/** The place of a file this app has none of, so every app shows the same four and nobody looks for one that was never made. */
+const emptyRow = (name: string, why: string) => `<li class="part none"><div class="what"><h3>${name}</h3><p>${why}</p></div><span class="get">No file</span></li>`;
+
+/** The files of the current version: always the same four rows, in the same order, also for a file it does not have. */
+function profileRows(r: Recipe, v: Pick<ProfileVersion, "file" | "privacy_file" | "notifications_file" | "declaration" | "grants">, m: MdmInfo | undefined): string {
   const grants = v.grants.map(readGrant);
   const of = (part: RowPart) => grants.filter((g) => g.part === part);
   const li = (what: string, note = "") => `<li>${what}${note ? ` <span class="note">${note}</span>` : ""}</li>`;
@@ -292,21 +295,20 @@ function profileRows(r: Recipe, v: ProfileVersion, m: MdmInfo | undefined): stri
   const names = (part: RowPart) => esc(words(of(part).map((g) => g.label)));
   const split = v.privacy_file !== undefined;
   const senders = of("notifications");
+  // Found, but only the user can turn them on: say so, or a missing Privacy profile looks like an oversight.
+  const denyOnly = ["Camera", "Microphone"].filter((x) => m?.declared_privacy?.includes(x) || m?.detected_privacy?.some((f) => f.service === x));
+  if (!split) {
+    return [
+      v.file ? profileRow(r.id, v.file, "Everything in one profile", "From before the profiles were split: permissions, privacy and notifications together.", grants.filter((g) => g.part !== "declaration").map(line), true) : "",
+      v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", "For supervised Macs on macOS 27 or later.", of("declaration").map(line), true) : "",
+    ].filter(Boolean).join("\n");
+  }
   return [
-    v.file && !split ? profileRow(r.id, v.file, "Everything in one profile", "From before the profiles were split: permissions, privacy and notifications together.", grants.filter((g) => g.part !== "declaration").map(line), true) : "",
-    v.file && split ? profileRow(r.id, v.file, "Permissions", [runs.length ? `Allows ${words(runs)}.` : "", may.length ? `Lets a standard user turn on ${esc(words(may))}.` : "", "Gives no access to data by itself."].filter(Boolean).join(" "), perm.map(line)) : "",
-    v.privacy_file ? profileRow(r.id, v.privacy_file, "Privacy", `Turns on ${names("privacy")}, without asking the user.`, of("privacy").map(line), true) : "",
-    v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", `Sets ${names("declaration")} for supervised Macs on macOS 27 or later; the user is asked once.${v.privacy_file ? " Use this or the Privacy profile, not both." : ""}`, of("declaration").map(line), true) : "",
-    v.notifications_file ? profileRow(r.id, v.notifications_file, "Notifications", "Turns notifications on, but not on the lock screen. The user cannot change these settings.", senders.length > 1 ? senders.map(line) : []) : "",
-  ].filter(Boolean).join("\n");
-}
-
-/** The parts a split version does not have, and why: a part is only made when the facts give it something to grant. */
-export function missingParts(v: ProfileVersion): string {
-  const none = [!v.file && "Permissions", !v.privacy_file && "Privacy", !v.notifications_file && "Notifications"].filter((x): x is string => !!x);
-  if (!none.length) return "";
-  const list = none.length === 1 ? none[0]! : `${none.slice(0, -1).join(", ")} or ${none.at(-1)}`;
-  return `<p class="note pnone">No ${list} profile: the analysis found nothing for ${none.length === 1 ? "it" : "them"} to grant.</p>`;
+    v.file ? profileRow(r.id, v.file, "Permissions", [runs.length ? `Allows ${words(runs)}.` : "", may.length ? `Lets a standard user turn on ${esc(words(may))}.` : "", "Gives no access to data by itself."].filter(Boolean).join(" "), perm.map(line)) : emptyRow("Permissions", "The app brings no extensions or background items to allow, and nothing a standard user has to be let turn on."),
+    v.privacy_file ? profileRow(r.id, v.privacy_file, "Privacy", `Turns on ${names("privacy")}, without asking the user.`, of("privacy").map(line), true) : emptyRow("Privacy", `The analysis found nothing a profile can turn on.${denyOnly.length ? ` ${words(denyOnly)}: Apple leaves that to the user.` : ""}`),
+    v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", `Sets ${names("declaration")} for supervised Macs on macOS 27 or later; the user is asked once.${v.privacy_file ? " Use this or the Privacy profile, not both." : ""}`, of("declaration").map(line), true) : emptyRow("Privacy declaration", "The analysis found nothing a declaration can set."),
+    v.notifications_file ? profileRow(r.id, v.notifications_file, "Notifications", "Turns notifications on, but not on the lock screen. The user cannot change these settings.", senders.length > 1 ? senders.map(line) : []) : emptyRow("Notifications", "The analysis found no sign that the app posts notifications."),
+  ].join("\n");
 }
 
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
@@ -347,20 +349,25 @@ export function profileCheck(cur: ProfileVersion, m: MdmInfo | undefined, c: Che
   return say("wait", `The latest version, ${code(v)}, was checked ${timeEl(c.at)}.`, from);
 }
 
-/** The configuration profiles of an app: the files of the current version first, what they are and the older ones folded. */
-function profileSection(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo, c?: Checked | null, latest?: string): string {
+/** The configuration profiles of an app: the files of the current version first, what they are and the older ones folded. `made`: this run made profiles, so an app without any has none. */
+function profileSection(r: Recipe, p: AppProfiles | undefined, made: boolean, m?: MdmInfo, c?: Checked | null, latest?: string): string {
   const cur = p?.versions[0];
-  if (!p || !cur) return "";
+  // Analysed, and never anything to grant: the same four rows, all without a file.
+  if (!p || !cur) return made && m?.status === "analysed" ? `<section class="profiles" aria-labelledby="profile"><h2 id="profile">Configuration profiles</h2>
+<ul class="parts">
+${profileRows(r, { file: null, privacy_file: null, notifications_file: null, declaration: null, grants: [] }, m)}
+</ul>
+</section>` : "";
   const rows = profileRows(r, cur, m);
+  const any = [cur.file, cur.privacy_file, cur.notifications_file, cur.declaration].some(Boolean);
   const history = p.versions.map((v, i) => `<li><div><strong>v${esc(v.version)}</strong> <span class="note">${esc(day(v.date))} · app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span></div>${i ? `<div class="files">${profileLinks(r.id, v)}</div>` : ""}${changeOf(v)}</li>`).join("");
   return `<section class="profiles" aria-labelledby="profile"><h2 id="profile">Configuration profiles</h2>
-${rows ? `${profileCheck(cur, m, c, latest)}
-${PROFILE_WARNING}
+${any ? `${profileCheck(cur, m, c, latest)}
+${PROFILE_WARNING}` : ""}
 <ul class="parts">
 ${rows}
-</ul>` : ""}
-${cur.privacy_file !== undefined ? missingParts(cur) : ""}
-${rows ? `<details class="more"><summary>How to use these profiles</summary><ul>
+</ul>
+${any ? `<details class="more"><summary>How to use these profiles</summary><ul>
 <li>Deploy the files separately. They are not signed: your MDM signs a profile when it sends it.</li>
 <li><strong>Screen Recording and Input Monitoring:</strong> the most Apple lets a profile do is let a standard user turn them on.</li>
 <li><strong>Camera and Microphone:</strong> Apple lets a profile only deny these, so they are never in the Privacy profile and the user decides. The declaration can set them.</li>
@@ -502,7 +509,7 @@ ${banner}
 ${versionBox}
 </div>
 <div class="cols">
-${profileSection(r, p, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
+${profileSection(r, p, d.profiles !== undefined, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
 <aside>${identifierCard(r, m)}</aside>
 <div class="main">
 ${factsSection(r, m)}

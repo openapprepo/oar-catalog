@@ -153,7 +153,9 @@ details summary { cursor: pointer; }
 .get:hover { text-decoration: none; background: var(--tile); }
 .get strong { font-size: 14px; font-weight: 600; }
 .get span { font-size: 11px; }
-.pnone { margin: 0 0 12px; }
+.part.none h3, .part.none p { color: var(--muted); }
+.part.none .get { border: 1px dashed var(--line); color: var(--muted); font-size: 13px; }
+.part.none .get:hover { background: none; }
 .more { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .more > ul { margin: 8px 0 4px; padding-left: 18px; }
 .more > ul li { margin-bottom: 6px; max-width: 68ch; }
@@ -175,4 +177,6 @@ details summary { cursor: pointer; }
   .part { flex-direction: column; gap: 12px; }
   .part .what, .get { width: 100%; }
   .get { flex-direction: row; gap: 8px; min-height: 44px; }
+  .part.none { flex-direction: row; }
+  .part.none .get { width: auto; min-width: 76px; min-height: 32px; }
 }

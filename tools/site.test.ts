@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, missingParts, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -209,10 +209,11 @@ test("a profile split in parts links each part, and every profile card warns to 
   assert.match(row("Privacy"), /Review first.*Turns on Bluetooth, without asking the user\..*download="X-App_Privacy-REVIEW_v4\.mobileconfig"/s);
   assert.match(row("Privacy declaration"), /Review first.*Sets Camera for supervised Macs.*not both\..*download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/s);
   assert.equal(row("Notifications"), "");
-  assert.match(block, /No Notifications profile: the analysis found nothing for it to grant\./);
-  // A part that is missing says so, so nobody looks for a file that was never made.
-  assert.equal(missingParts({ ...v, file: null, privacy_file: null, notifications_file: "X.mobileconfig" }), `<p class="note pnone">No Permissions or Privacy profile: the analysis found nothing for them to grant.</p>`);
-  assert.equal(missingParts({ ...v, notifications_file: "X.mobileconfig" }), "");
+  // A file that is missing keeps its place and says why, so every app shows the same four.
+  assert.equal(block.match(/<li class="part/g)?.length, 4);
+  assert.match(block, /<li class="part none"><div class="what"><h3>Notifications<\/h3><p>The analysis found no sign[^<]*<\/p><\/div><span class="get">No file<\/span>/);
+  const noPrivacy = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 4, versions: [{ ...v, privacy_file: null }] }]]) });
+  assert.match(appPage(noPrivacy.recipes[0], noPrivacy), /<h3>Privacy<\/h3><p>The analysis found nothing a profile can turn on\. Camera: Apple leaves that to the user\.<\/p>/);
 });
 
 test("the profile card says whether the current profile holds for the latest version, from the MDM check state", () => {
@@ -239,8 +240,12 @@ test("an app whose current profiles grant nothing offers no download and no warn
   const old = { ...v, version: 1, file: "X-App_Permissions_v1.mobileconfig", removed: [], added: ["pppc.Accessibility Allow"], grants: ["pppc.Accessibility Allow"] };
   const d = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 2, versions: [v, old] }]]) });
   const html = appPage(d.recipes[0], d);
-  assert.ok(!html.includes(PROFILE_WARNING) && !html.includes(`class="parts"`));
-  assert.match(html, /No Permissions, Privacy or Notifications profile/);
+  assert.ok(!html.includes(PROFILE_WARNING) && !html.includes("How to use these profiles"));
+  assert.equal(html.match(/<li class="part none">/g)?.length, 4);
+  // An analysed app that never had a profile shows the same four places; one that was not analysed shows none.
+  const never = data({ profiles: new Map() });
+  assert.equal(appPage(never.recipes[0], never).match(/<li class="part none">/g)?.length, 4);
+  assert.ok(!appPage(never.recipes[1], never).includes("Configuration profiles"));
   assert.match(html, /download="X-App_Permissions_v1\.mobileconfig"/);
 });
 
