@@ -1,0 +1,29 @@
+id: ea-app
+name: EA app
+vendor: EA Swiss Sarl
+bundle_id: com.ea.mac.eaapp
+team_id: TSTV75T6Q5
+homepage: https://www.ea.com/ea-app
+description: Electronic Arts' launcher for buying, downloading and playing EA games.
+category: other
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.ea.mac.eaapp
+  download: https://origin-a.akamaihd.net/EA-Desktop-Client-Download/installer-releases/EA%20app.pkg
+uninstall:
+  quit:
+    - com.ea.mac.eaapp
+  remove:
+    - /Applications/EA app.app
+  pkgutil:
+    - com.ea.mac.eaapp
+  remove_user_data:
+    - ~/Library/Caches/com.ea.mac.eaapp
+    - ~/Library/HTTPStorages/com.ea.mac.eaapp
+    - ~/Library/Preferences/com.ea.mac.eaapp.plist
+    - ~/Library/Saved Application State/com.ea.mac.eaapp.savedState
+aliases: []
+sources: {}

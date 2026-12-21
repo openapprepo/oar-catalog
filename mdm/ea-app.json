@@ -1,0 +1,73 @@
+{
+  "id": "ea-app",
+  "status": "analysed",
+  "analysed": {
+    "version": "13.847.2.6362",
+    "at": "2026-12-21T08:23:08Z",
+    "source_sha256": "58d32d1cf0d5688a614211144cc2fc837eae0b5d15b288dfb79609a6b1e7b9b6",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.ea.mac.eaapp",
+    "team_id": "TSTV75T6Q5",
+    "designated_requirement": "identifier \"com.ea.mac.eaapp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TSTV75T6Q5",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libIGO.dylib: CGEventTapCreate",
+        "Contents/Frameworks/libIGO.dylib: CGEventTapCreateForPSN",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libIGO.dylib: CGEventPost",
+        "Contents/Frameworks/libIGO.dylib: CGEventPostToPSN",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Applications/EABackgroundAgent.app/Contents/MacOS/EABackgroundAgent: Privacy_AllFiles",
+        "Contents/Applications/EABackgroundService.app/Contents/MacOS/EABackgroundService: Privacy_AllFiles",
+        "Contents/Applications/EACrashReporter.app/Contents/MacOS/EACrashReporter: Privacy_AllFiles",
+        "Contents/Applications/EALaunchHelper.app/Contents/MacOS/EALaunchHelper: Privacy_AllFiles",
+        "Contents/Applications/EALauncher.app/Contents/MacOS/EALauncher: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ea.mac.eaapp"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
