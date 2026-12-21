@@ -2,12 +2,12 @@
 // uninstall paths and the report. The downloads themselves only run on the macOS runner (tools/verify.ts).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { checkedAsRoot, findPkg, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -142,4 +142,62 @@ test("install.pkg may hold a * where the version is, and exactly one package mus
   mkdirSync(join(dmg, "AcroRdrDC_2500000000_MUI"));
   writeFileSync(join(dmg, "AcroRdrDC_2500000000_MUI/AcroRdrDC_2500000000_MUI.pkg"), "");
   assert.equal(findPkg(dmg, READER).length, 2);
+});
+
+test("a package without an app: its bundle is found by name and bundle ID, never inside another bundle or through a link", () => {
+  const root = mkdtempSync(join(tmpdir(), "bundle-"));
+  const ids = new Map<string, string>();
+  const make = (rel: string, id: string) => {
+    mkdirSync(join(root, rel, "Contents"), { recursive: true });
+    writeFileSync(join(root, rel, "Contents/Info.plist"), "");
+    ids.set(join(root, rel), id);
+  };
+  const idOf = (p: string) => ids.get(p) ?? null;
+  make("core.pkg/Payload/Library/Filesystems/x.fs", "com.x.fs");
+  make("core.pkg/Payload/Library/Frameworks/X.framework", "com.x.framework");
+  // The same name inside another bundle (the framework) and inside an app: not looked at.
+  make("core.pkg/Payload/Library/Frameworks/X.framework/Versions/A/x.fs", "com.x.fs");
+  make("other.pkg/Payload/Applications/X.app/Contents/Resources/x.fs", "com.x.fs");
+  assert.deepEqual(bundlesIn(root, "x.fs", "com.x.fs", idOf), [join(root, "core.pkg/Payload/Library/Filesystems/x.fs")]);
+  assert.deepEqual(bundlesIn(root, "x.fs", "com.y.fs", idOf), [], "another bundle ID");
+  // A link with the bundle's name is never followed or taken.
+  mkdirSync(join(root, "link.pkg/Payload"), { recursive: true });
+  symlinkSync(join(root, "core.pkg/Payload/Library/Filesystems/x.fs"), join(root, "link.pkg/Payload/x.fs"));
+  assert.equal(bundlesIn(root, "x.fs", "com.x.fs", idOf).length, 1);
+  // Two real ones: both are returned, and the check refuses that.
+  make("second.pkg/Payload/Library/Filesystems/x.fs", "com.x.fs");
+  assert.equal(bundlesIn(root, "x.fs", "com.x.fs", idOf).length, 2);
+});
+
+test("a package without an app is installed to and checked at its bundle's path", () => {
+  const r = { name: "X", install: { format: "pkg", bundle: "/Library/Filesystems/x.fs", version_from: { type: "extract" } }, uninstall: { remove: ["/Applications/X.app"] } } as unknown as Recipe;
+  assert.equal(installTarget(r), "/Library/Filesystems/x.fs");
+});
+
+test("a vendor script runs only from a path that is root's alone, with one of three shells", () => {
+  const tree: Record<string, { uid: number; mode: number; link: boolean }> = {
+    "/": { uid: 0, mode: 0o40755, link: false },
+    "/Library": { uid: 0, mode: 0o40755, link: false },
+    "/Library/Filesystems": { uid: 0, mode: 0o40755, link: false },
+    "/Library/Filesystems/x.fs": { uid: 0, mode: 0o40755, link: false },
+    "/Library/Filesystems/x.fs/u.sh": { uid: 0, mode: 0o100755, link: false },
+  };
+  const stat = (t: typeof tree) => (p: string) => t[p] ?? null;
+  assert.ok(rootOnly("/Library/Filesystems/x.fs/u.sh", stat(tree)));
+  assert.ok(!rootOnly("/Library/Filesystems/x.fs/missing.sh", stat(tree)));
+  assert.ok(!rootOnly("Library/Filesystems/x.fs/u.sh", stat(tree)), "relative");
+  for (const [path, change] of [
+    ["/Library/Filesystems/x.fs/u.sh", { uid: 501 }],
+    ["/Library/Filesystems/x.fs/u.sh", { mode: 0o100777 }],
+    ["/Library/Filesystems", { mode: 0o40775 }],
+    ["/Library/Filesystems/x.fs", { link: true }],
+  ] as const) {
+    const t = structuredClone(tree);
+    Object.assign(t[path]!, change);
+    assert.ok(!rootOnly("/Library/Filesystems/x.fs/u.sh", stat(t)), `${path} ${JSON.stringify(change)}`);
+  }
+  assert.equal(scriptShell("#!/bin/bash"), "/bin/bash");
+  assert.equal(scriptShell("#!/bin/sh "), "/bin/sh");
+  assert.equal(scriptShell("#!/bin/zsh\r"), "/bin/zsh");
+  for (const no of ["#!/usr/bin/env bash", "#!/bin/bash -e", "#!/usr/bin/python3", "#! /bin/sh", "echo hi", ""]) assert.equal(scriptShell(no), null, no);
 });
