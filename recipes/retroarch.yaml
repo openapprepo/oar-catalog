@@ -1,7 +1,7 @@
 id: retroarch
 name: RetroArch
 vendor: Daniel De Matteis
-bundle_id: com.libretro.RetroArch
+bundle_id: com.libretro.dist.RetroArch
 team_id: UK699V5ZS8
 homepage: https://www.retroarch.com/
 description: Front end that runs emulators, game engines and media players through one interface.
@@ -14,16 +14,16 @@ install:
     url: https://buildbot.libretro.com/stable/
     version: 'href="/stable/*/"'
   blocking:
-    - com.libretro.RetroArch
+    - com.libretro.dist.RetroArch
   app: RetroArch.app
 uninstall:
   quit:
-    - com.libretro.RetroArch
+    - com.libretro.dist.RetroArch
   remove:
     - /Applications/RetroArch.app
   remove_user_data:
     - ~/Library/Application Support/RetroArch
-    - ~/Library/Saved Application State/com.libretro.RetroArch.savedState
+    - ~/Library/Saved Application State/com.libretro.dist.RetroArch.savedState
 aliases: []
 sources:
   homebrew: retroarch
