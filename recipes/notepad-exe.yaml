@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask notepadexe. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://softwareupdate.notepadexe.com/appcast/notepadexe-appcast.xml); consider it if the current source is unreliable
+id: notepad-exe
+name: Notepad.exe
+vendor: Marcin Krzyzanowski
+bundle_id: best.swift.Notepad
+team_id: 67RAULRX93
+homepage: https://notepadexe.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: notepadhq/notepadexe-public
+    asset: Notepad.zip
+  blocking:
+    - best.swift.Notepad
+  self_updates: true
+  app: Notepad.exe.app
+uninstall:
+  quit:
+    - best.swift.Notepad
+  remove:
+    - /Applications/Notepad.exe.app
+  remove_user_data:
+    - ~/Library/Application Support/Notepad.exe
+    - ~/Library/Autosave Information/Notepad.exe
+    - ~/Library/Caches/best.swift.Notepad
+    - ~/Library/Caches/Notepad.exe
+    - ~/Library/Caches/SentryCrash/Notepad.exe
+    - ~/Library/HTTPStorages/best.swift.Notepad
+    - ~/Library/Notepad.exe
+    - ~/Library/Preferences/best.swift.Notepad.plist
+aliases: []
+sources:
+  homebrew: notepadexe
