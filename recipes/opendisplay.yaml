@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask opendisplay. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://opendisplay.app/appcast.xml); consider it if the current source is unreliable
+id: opendisplay
+name: OpenDisplay
+vendor: Philip Poloczek
+bundle_id: com.peetzweg.opensidecar.mac
+team_id: FCL75KKM67
+homepage: https://opendisplay.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: peetzweg/opendisplay
+    asset: OpenDisplay.dmg
+  blocking:
+    - com.peetzweg.opensidecar.mac
+  self_updates: true
+  app: OpenDisplay.app
+uninstall:
+  quit:
+    - com.peetzweg.opensidecar.mac
+  remove:
+    - /Applications/OpenDisplay.app
+  remove_user_data:
+    - ~/Library/Caches/com.peetzweg.opensidecar.mac
+    - ~/Library/HTTPStorages/com.peetzweg.opensidecar.mac
+    - ~/Library/Logs/OpenDisplay
+    - ~/Library/Preferences/com.peetzweg.opensidecar.mac.plist
+aliases: []
+sources:
+  homebrew: opendisplay
