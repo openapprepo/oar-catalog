@@ -1,0 +1,50 @@
+{
+  "id": "token-monitor",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.111.0",
+    "at": "2026-12-21T15:58:25Z",
+    "source_sha256": "3b3afe117462ea8da9877eb879a94ce4a15593d3315b3d5297768ba7f23ae37f",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.javis.tokenmonitor",
+    "team_id": "Z9JR236A9N",
+    "designated_requirement": "identifier \"com.javis.tokenmonitor\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z9JR236A9N",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.javis.tokenmonitor"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.javis.tokenmonitor.widget",
+      "team_id": "Z9JR236A9N",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/TokenMonitorWidget.appex",
+      "designated_requirement": "identifier \"com.javis.tokenmonitor.widget\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z9JR236A9N"
+    }
+  ],
+  "advice": []
+}
