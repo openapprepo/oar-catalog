@@ -1,0 +1,33 @@
+id: transmission
+name: Transmission
+vendor: Digital Ignition LLC
+bundle_id: org.m0k.transmission
+team_id: 5DPYRBHEAR
+homepage: https://transmissionbt.com/
+description: Open-source BitTorrent client that downloads and shares files over the BitTorrent network.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: transmission/transmission
+    asset: Transmission-*.dmg
+  blocking:
+    - org.m0k.transmission
+  self_updates: true
+  app: Transmission.app
+uninstall:
+  quit:
+    - org.m0k.transmission
+  remove:
+    - /Applications/Transmission.app
+  remove_user_data:
+    - ~/Library/Application Support/Transmission
+    - ~/Library/Caches/org.m0k.transmission
+    - ~/Library/Cookies/org.m0k.transmission.binarycookies
+    - ~/Library/Preferences/org.m0k.transmission.LSSharedFileList.plist
+    - ~/Library/Preferences/org.m0k.transmission.plist
+    - ~/Library/Saved Application State/org.m0k.transmission.savedState
+aliases: []
+sources:
+  homebrew: transmission
