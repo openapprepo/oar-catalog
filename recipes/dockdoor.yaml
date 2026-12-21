@@ -1,0 +1,31 @@
+id: dockdoor
+name: DockDoor
+vendor: Ethan Bills
+bundle_id: com.ethanbills.DockDoor
+team_id: 2Q775S63Q3
+homepage: https://dockdoor.net/
+description: Shows window previews when you hover over an app in the Dock, and adds a window switcher.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ejbills/DockDoor
+    asset: DockDoor.dmg
+  blocking:
+    - com.ethanbills.DockDoor
+  self_updates: true
+  app: DockDoor.app
+uninstall:
+  quit:
+    - com.ethanbills.DockDoor
+  remove:
+    - /Applications/DockDoor.app
+  remove_user_data:
+    - ~/Library/Application Support/DockDoor
+    - ~/Library/Caches/com.ethanbills.DockDoor
+    - ~/Library/HTTPStorages/com.ethanbills.DockDoor
+    - ~/Library/Preferences/com.ethanbills.DockDoor.plist
+aliases: []
+sources:
+  homebrew: dockdoor
