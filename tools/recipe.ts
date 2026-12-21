@@ -101,6 +101,8 @@ export interface Recipe {
   version_key?: "CFBundleShortVersionString" | "CFBundleVersion";
   /** "leading": only the number at the start of the version counts (see leadingNumber). */
   version_number?: "leading";
+  /** "suffix": the number after "+", "-" or "_" is a build number, compared only when the version numbers are equal (see buildSplit). */
+  version_build?: "suffix";
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -459,22 +461,24 @@ export function versionInFileName(url: string): string | null {
 }
 
 /**
- * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), joined by ".", "_", "-",
- * "+", " ", "(" or ")", at most 60 characters. "1.60.1 (92169)", "90.0-82050" and "0.4.30+2" are; "0.1.936-beta",
- * "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. AppToDate compares versions by exactly
+ * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), each two joined by exactly
+ * one ".", "_", "-" or "+", and nothing else: no spaces, no brackets, no empty part and no separator at the start or the
+ * end. At most 60 characters. "1.2.3", "90.0-82050", "12_3_1" and "0.4.30+2" are; "1.60.1 (92169)", "1..2", "1.2.",
+ * "0.1.936-beta", "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. The separators only
+ * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. AppToDate compares versions by exactly
  * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
 /** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */
 export const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
-export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$/;
+export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+-][0-9]{1,12}){0,11}$/;
 
 /** Whether a reader can compare `v` with another version (see COMPARABLE_VERSION_RE). */
 export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPARABLE_VERSION_RE.test(v);
 
 /** Why `v` cannot be compared, for a failure or a warning. */
 export const notComparable = (v: string): string =>
-  `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
+  `${JSON.stringify(v)} is not a version a reader can compare: only numbers, each two joined by one ".", "_", "-" or "+", without spaces, brackets, words or letters such as "beta", "latest", "b" or a leading "v"`;
 
 /**
  * With `version_number: leading` a recipe says that only the number at the start of a version counts, for an app whose
@@ -495,6 +499,34 @@ export function leadingNumber(v: string): string | null {
 }
 
 /**
+ * With `version_build: suffix` a recipe says that its app's version is a version number with a separate build number:
+ * numbers joined by "." (at most 11, each of 1 to 12 digits), then optionally one build number of 1 to 12 digits after
+ * "+", "-" or "_". "0.4.32+3" and "0.4.32-3" are both version 0.4.32, build 3; "0.4.32" is build 0. A reader compares
+ * the version numbers first, a missing number counting as 0, and the build numbers only when those are equal, so
+ * "2.0+7" is below "2.0.1+1", and shows the version as "0.4.32 (build 3)". Null when the version does not fit: no
+ * version, so no update. Without the field the separators only separate, as always. A reader that does not know the
+ * field leaves the recipe out.
+ */
+export function buildSplit(v: string): { number: string; build: string | null } | null {
+  if (v.length > 60) return null;
+  const m = /^([0-9]{1,12}(?:\.[0-9]{1,12}){0,10})(?:[+_-]([0-9]{1,12}))?$/.exec(v);
+  return m ? { number: m[1]!, build: m[2] ?? null } : null;
+}
+
+/** Whether a reader can compare `v` for this recipe: comparableVersion, and with `version_build: suffix` buildSplit too. */
+export function readerComparable(r: Pick<Recipe, "version_number" | "version_build">, v: string): boolean {
+  const said = readerVersion(r, v);
+  return comparableVersion(said) && (r.version_build !== "suffix" || buildSplit(said) !== null);
+}
+
+/** Why `v` cannot be compared for this recipe, for a failure or a warning. */
+export function notReaderComparable(r: Pick<Recipe, "version_build">, v: string): string {
+  return r.version_build === "suffix" && comparableVersion(v)
+    ? `${JSON.stringify(v)} does not fit version_build: suffix: a version number (numbers joined by ".") and at most one build number after "+", "-" or "_"`
+    : notComparable(v);
+}
+
+/**
  * The version a reader compares, from what an app or a source says: as it is, or with `version_number: leading` its
  * leading number. When that rule finds no number the version is returned as it is, so the check that follows
  * (comparableVersion) fails on it and names it.
@@ -503,9 +535,9 @@ export function readerVersion(r: Pick<Recipe, "version_number">, v: string): str
   return r.version_number === "leading" ? (leadingNumber(v) ?? v) : v;
 }
 
-/** Are two version strings the same when ".", "_" and "-" count as one separator ("90.0-82050" and "90.0.82050")? */
+/** Are two version strings the same when ".", "_", "-" and "+" count as one separator ("90.0-82050" and "90.0.82050", "2026.12.0-298" and "2026.12.0+298")? */
 export function sameVersion(a: string, b: string): boolean {
-  const parts = (v: string) => v.trim().split(/[._-]/).join(".");
+  const parts = (v: string) => v.trim().split(/[._+-]/).join(".");
   return parts(a) === parts(b);
 }
 
@@ -518,7 +550,7 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -573,6 +605,8 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (!CATEGORIES.includes(r.category as Recipe["category"])) throw bad("category", `one of ${CATEGORIES.join(", ")}`);
   if (r.version_key !== undefined && r.version_key !== "CFBundleShortVersionString" && r.version_key !== "CFBundleVersion") throw bad("version_key");
   if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
+  if (r.version_build !== undefined && r.version_build !== "suffix") throw bad("version_build", "only suffix");
+  if (r.version_build !== undefined && r.version_number !== undefined) throw bad("version_build", "not together with version_number");
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
