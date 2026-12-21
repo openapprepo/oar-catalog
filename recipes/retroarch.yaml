@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask retroarch. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.22.2), so it is not a latest link; find the vendor's feed
+id: retroarch
+name: RetroArch
+vendor: Daniel De Matteis
+bundle_id: com.libretro.RetroArch
+team_id: UK699V5ZS8
+homepage: https://www.retroarch.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.libretro.RetroArch
+  app: RetroArch.app
+uninstall:
+  quit:
+    - com.libretro.RetroArch
+  remove:
+    - /Applications/RetroArch.app
+  remove_user_data:
+    - ~/Library/Application Support/RetroArch
+    - ~/Library/Saved Application State/com.libretro.RetroArch.savedState
+aliases: []
+sources:
+  homebrew: retroarch
