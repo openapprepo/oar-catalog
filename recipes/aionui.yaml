@@ -1,0 +1,32 @@
+id: aionui
+name: AionUi
+vendor: AionUi Inc.
+bundle_id: com.aionui.app
+team_id: 52JQX2HUSC
+homepage: https://www.aionui.com/
+description: Desktop app that gives several command-line AI agents one graphical interface.
+category: development
+install:
+  format: dmg
+  download: https://static.aionui.com/releases/*/AionUi-*-mac-arm64.dmg
+  version_from:
+    type: page
+    url: https://static.aionui.com/releases/latest-mac.yml
+    version: "version: *"
+  blocking:
+    - com.aionui.app
+  self_updates: true
+  app: AionUi.app
+uninstall:
+  quit:
+    - com.aionui.app
+  remove:
+    - /Applications/AionUi.app
+  remove_user_data:
+    - ~/Library/Application Support/AionUi
+    - ~/Library/Logs/AionUi
+    - ~/Library/Preferences/com.aionui.app.plist
+    - ~/Library/Saved Application State/com.aionui.app.savedState
+aliases: []
+sources:
+  homebrew: aionui
