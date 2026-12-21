@@ -1,0 +1,119 @@
+{
+  "id": "cleanmymac-5",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.7.7",
+    "at": "2026-12-21T09:51:40Z",
+    "source_sha256": "8b2af96794c34418c43ebb5a03cbe1e79ff2d078a027301ef0dd527b8c48c59f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.macpaw.CleanMyMac5",
+    "team_id": "S8EX82NJP6",
+    "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.macpaw.CleanMyMac5.Agent",
+      "identifier_type": "path",
+      "identifier": "com.macpaw.CleanMyMac5.Agent",
+      "team_id": "S8EX82NJP6",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5.Agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.macpaw.CleanMyMac5.HealthMonitor",
+      "team_id": "S8EX82NJP6",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5.HealthMonitor\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/CleanMyMac_5_Menu.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.macpaw.CleanMyMac5.Menu",
+      "team_id": "S8EX82NJP6",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5.Menu\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Bluetooth",
+    "Calendar",
+    "Location",
+    "MediaLibrary",
+    "Microphone",
+    "Photos",
+    "Reminders",
+    "SpeechRecognition",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/EneyDesignKit.framework/Versions/A/EneyDesignKit: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/MacOS/CleanMyMac_5_Menu: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/CleanMyMac_5: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles",
+        "Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_AllFiles",
+        "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.macpaw.CleanMyMac5.HealthMonitor",
+      "bundle_id": "com.macpaw.CleanMyMac5.HealthMonitor",
+      "program": "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app",
+      "team_id": "S8EX82NJP6"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.macpaw.CleanMyMac5.Menu",
+      "bundle_id": "com.macpaw.CleanMyMac5.Menu",
+      "program": "Contents/Library/LoginItems/CleanMyMac_5_Menu.app",
+      "team_id": "S8EX82NJP6"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.macpaw.CleanMyMac5",
+    "com.macpaw.CleanMyMac5.HealthMonitor",
+    "com.macpaw.CleanMyMac5.Menu"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.macpaw.CleanMyMac5.FinderSyncExtension",
+      "team_id": "S8EX82NJP6",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/CleanMyMac_5_FinderSyncExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5.FinderSyncExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    },
+    {
+      "bundle_id": "com.macpaw.CleanMyMac5.AppIntentsExtension",
+      "team_id": "S8EX82NJP6",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/CleanMyMac_5_AppIntentsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.macpaw.CleanMyMac5.AppIntentsExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8EX82NJP6)"
+    }
+  ],
+  "advice": []
+}

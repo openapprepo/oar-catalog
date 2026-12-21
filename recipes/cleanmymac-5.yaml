@@ -1,0 +1,44 @@
+id: cleanmymac-5
+name: CleanMyMac_5
+vendor: MacPaw Way Ltd
+bundle_id: com.macpaw.CleanMyMac5
+team_id: S8EX82NJP6
+homepage: https://macpaw.com/cleanmymac
+description: MacPaw's cleaning and maintenance app that frees disk space, removes malware and keeps apps up to date.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.cleanmymac.com/com.macpaw.cleanmymac5/updates.xml
+  blocking:
+    - com.macpaw.CleanMyMac5
+    - com.macpaw.CleanMyMac5.HealthMonitor
+    - com.macpaw.CleanMyMac5.Menu
+  self_updates: true
+  app: CleanMyMac_5.app
+uninstall:
+  quit:
+    - com.macpaw.CleanMyMac5
+    - com.macpaw.CleanMyMac5.HealthMonitor
+    - com.macpaw.CleanMyMac5.Menu
+  remove:
+    - /Applications/CleanMyMac_5.app
+    - /Library/PrivilegedHelperTools/com.macpaw.CleanMyMac5.Agent
+  launchd:
+    - com.macpaw.CleanMyMac5.HealthMonitor
+    - com.macpaw.CleanMyMac5.Menu
+  remove_user_data:
+    - ~/Library/Application Scripts/com.macpaw.CleanMyMac5.AppIntentsExtension
+    - ~/Library/Application Scripts/com.macpaw.CleanMyMac5.FinderSyncExtension
+    - ~/Library/Application Support/CleanMyMac_5
+    - ~/Library/Caches/SentryCrash/CleanMyMac_5
+    - ~/Library/Containers/com.macpaw.CleanMyMac5.AppIntentsExtension
+    - ~/Library/Containers/com.macpaw.CleanMyMac5.FinderSyncExtension
+    - ~/Library/LaunchAgents/com.macpaw.CleanMyMac5.Updater.plist
+    - ~/Library/Logs/com.macpaw.CleanMyMac5
+    - ~/Library/Preferences/com.macpaw.CleanMyMac5.plist
+    - ~/Library/Saved Application State/com.macpaw.CleanMyMac5.savedState
+aliases: []
+sources:
+  homebrew: cleanmymac
