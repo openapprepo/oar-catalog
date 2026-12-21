@@ -234,20 +234,71 @@ const code = (v: unknown) => `<code>${esc(v)}</code>`;
 const copyable = (label: string, v: string, extra = "") => `<div class="id"><div><div class="k">${esc(label)}</div><code>${esc(v)}</code></div><div class="actions">${extra}<button type="button" class="copy" data-copy="${esc(v)}" hidden>Copy</button></div></div>`;
 const list = (items: string[]) => (items.length ? `<ul class="paths">${items.map((p) => `<li><code>${esc(p)}</code></li>`).join("")}</ul>` : "");
 
-/**
- * Download links of one profile version: its parts and, when it has one, its app settings declaration. Versions made
- * before the parts were split have one .mobileconfig that holds everything.
- */
+/** What a grant of a profile (tools/profiles.ts grants: "<capability> <value>") says to a person, and which part it is in. */
+type RowPart = "permissions" | "privacy" | "declaration" | "notifications";
+interface GrantText { part: RowPart; kind: "service" | "background" | "sysext" | "kext" | "sender" | "other"; label: string; service?: string }
+export function readGrant(g: string): GrantText {
+  const cut = g.indexOf(" ");
+  const cap = cut < 0 ? g : g.slice(0, cut);
+  const value = cut < 0 ? "" : g.slice(cut + 1);
+  // "<team> <bundle id>" and "<rule type> <identifier> (<team>)": the identifier is what a person looks for.
+  const second = value.split(" ")[1] ?? value;
+  const service = cap.split(".").pop() ?? cap;
+  const label = PRIVACY_LABELS[service] ?? PRIVACY_LABELS[service.replace(/Always$/, "")] ?? service;
+  if (cap.startsWith("pppc.")) return { part: value === "AllowStandardUserToSetSystemService" ? "permissions" : "privacy", kind: "service", label, service };
+  if (cap.startsWith("app-settings.")) return { part: "declaration", kind: "service", label, service };
+  if (cap.startsWith("login-items.")) return { part: "permissions", kind: "background", label: second };
+  if (cap.startsWith("system-extensions.")) return { part: "permissions", kind: "sysext", label: second };
+  if (cap.startsWith("kernel-extensions.")) return { part: "permissions", kind: "kext", label: second };
+  if (cap.startsWith("notifications.")) return { part: "notifications", kind: "sender", label: value };
+  return { part: "permissions", kind: "other", label: g };
+}
+
+const words = (l: string[]) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const profileHref = (id: string, f: string) => `../../profiles/${esc(id)}/${esc(f)}`;
+
+/** Download links of an older version, in one line: its parts, or the one .mobileconfig from before the parts were split. */
 function profileLinks(id: string, v: ProfileVersion): string {
-  const a = (f: string | null | undefined, label: string, title: string, cls = "") => (f ? `<a class="dl${cls}" href="../../profiles/${esc(id)}/${esc(f)}" download="${esc(f)}" title="${esc(title)}">${label}</a>` : "");
   const split = v.privacy_file !== undefined;
+  return ([[v.file, split ? "Permissions" : ".mobileconfig"], [v.privacy_file, "Privacy"], [v.declaration, split ? "Privacy declaration" : ".app-settings.json"], [v.notifications_file, "Notifications"]] as const)
+    .flatMap(([f, label]) => (f ? [`<a href="${profileHref(id, f)}" download="${esc(f)}">${label}</a>`] : [])).join(" ");
+}
+
+/** One file to download: what it does in a sentence, what is in it when opened, and the button. */
+function profileRow(id: string, file: string, name: string, does: string, inside: string[], review = false): string {
+  const type = file.endsWith(".json") ? ".app-settings.json" : ".mobileconfig";
+  return `<li class="part"><div class="what"><h3>${name}${review ? ` <span class="badge warn">Review first</span>` : ""}</h3><p>${does}</p>${inside.length ? `<details><summary>What is in it (${inside.length})</summary><ul>${inside.join("")}</ul></details>` : ""}</div>
+<a class="get" href="${profileHref(id, file)}" download="${esc(file)}" aria-label="Download ${name} (${type})"><strong>Download</strong><span>${type}</span></a></li>`;
+}
+
+/** The files of the current version, one row each. */
+function profileRows(r: Recipe, v: ProfileVersion, m: MdmInfo | undefined): string {
+  const grants = v.grants.map(readGrant);
+  const of = (part: RowPart) => grants.filter((g) => g.part === part);
+  const li = (what: string, note = "") => `<li>${what}${note ? ` <span class="note">${note}</span>` : ""}</li>`;
+  /** Why a service is in it, from the facts: how strong the finding is, and where. */
+  const because = (g: GrantText) => {
+    const f = m?.detected_privacy?.find((x) => x.service === g.service || x.service === g.service?.replace(/Always$/, ""));
+    const said = m?.advice?.find((x) => x.target === "app" && x.service === g.service);
+    if (said) return li(`<strong>${esc(g.label)}</strong>`, `confirmed by a person: ${esc(said.reason)}`);
+    return li(`<strong>${esc(g.label)}</strong>`, f ? `${esc(LEVEL_SHORT[f.level] ?? f.level)}${f.evidence[0] ? `: <code>${esc(f.evidence[0])}</code>` : ""}` : "");
+  };
+  const KIND: Readonly<Record<string, string>> = { background: "background item", sysext: "system extension", kext: "kernel extension" };
+  const line = (g: GrantText) => g.kind === "service" ? because(g) : li(`<code>${esc(g.label)}</code>`, KIND[g.kind] ?? "");
+  const perm = of("permissions");
+  const runs = Object.entries(KIND).map(([k, one]) => [perm.filter((g) => g.kind === k).length, one] as const).filter(([n]) => n).map(([n, one]) => plural(n, one));
+  const may = perm.filter((g) => g.kind === "service").map((g) => g.label);
+  const names = (part: RowPart) => esc(words(of(part).map((g) => g.label)));
+  const split = v.privacy_file !== undefined;
+  const senders = of("notifications");
   return [
-    a(v.file, split ? "Permissions" : ".mobileconfig", split ? "Extensions and background items, and what a standard user may turn on: grants no access to data" : "Everything in one profile"),
-    a(v.privacy_file, "Privacy (review)", "Turns on privacy services without asking: review before deploying", " review"),
-    a(v.notifications_file, "Notifications", "Turns on notifications; the user cannot change them"),
-    a(v.declaration, split ? "Privacy (review) .app-settings.json" : ".app-settings.json", "Declaration for supervised Macs on macOS 27 or later", split ? " review" : ""),
-    split ? missingParts(v) : "",
-  ].filter(Boolean).join(" ");
+    v.file && !split ? profileRow(r.id, v.file, "Everything in one profile", "From before the profiles were split: permissions, privacy and notifications together.", grants.filter((g) => g.part !== "declaration").map(line), true) : "",
+    v.file && split ? profileRow(r.id, v.file, "Permissions", [runs.length ? `Allows ${words(runs)}.` : "", may.length ? `Lets a standard user turn on ${esc(words(may))}.` : "", "Gives no access to data by itself."].filter(Boolean).join(" "), perm.map(line)) : "",
+    v.privacy_file ? profileRow(r.id, v.privacy_file, "Privacy", `Turns on ${names("privacy")}, without asking the user.`, of("privacy").map(line), true) : "",
+    v.declaration ? profileRow(r.id, v.declaration, "Privacy declaration", `Sets ${names("declaration")} for supervised Macs on macOS 27 or later; the user is asked once.${v.privacy_file ? " Use this or the Privacy profile, not both." : ""}`, of("declaration").map(line), true) : "",
+    v.notifications_file ? profileRow(r.id, v.notifications_file, "Notifications", "Turns notifications on, but not on the lock screen. The user cannot change these settings.", senders.length > 1 ? senders.map(line) : []) : "",
+  ].filter(Boolean).join("\n");
 }
 
 /** The parts a split version does not have, and why: a part is only made when the facts give it something to grant. */
@@ -255,59 +306,69 @@ export function missingParts(v: ProfileVersion): string {
   const none = [!v.file && "Permissions", !v.privacy_file && "Privacy", !v.notifications_file && "Notifications"].filter((x): x is string => !!x);
   if (!none.length) return "";
   const list = none.length === 1 ? none[0]! : `${none.slice(0, -1).join(", ")} or ${none.at(-1)}`;
-  return `<span class="note pnone">No ${list} profile: the analysis found nothing for ${none.length === 1 ? "it" : "them"} to grant.</span>`;
+  return `<p class="note pnone">No ${list} profile: the analysis found nothing for ${none.length === 1 ? "it" : "them"} to grant.</p>`;
 }
 
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
-export const PROFILE_WARNING = `<p class="banner pwarn"><strong>Review before you deploy.</strong> These profiles are made automatically from an analysis of the app. They grant what the analysis found the app may need, which can be more than your organization wants or than the app really needs. Check every permission critically and remove what you do not want, above all in the Privacy profile.</p>`;
+export const PROFILE_WARNING = `<p class="pwarn"><strong>Review before you deploy.</strong> These profiles are made automatically from an analysis of the app. They can allow more than the app needs, or than your organization wants.</p>`;
 const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => `<li><span class="sign">+</span> <code>${esc(g)}</code></li>`).join("")}${v.removed.map((g) => `<li><span class="sign">−</span> <code>${esc(g)}</code></li>`).join("")}</ul>`;
 const grantCount = (v: ProfileVersion) => v.added.length + v.removed.length;
 
-/** The app's configuration profile in the MDM facts card: the current version to download, and the older ones kept. */
 const CAUSE_TEXT: Readonly<Record<string, string>> = {
   app: "the app's MDM facts changed", schema: "Apple's schemas changed", generator: "how the catalog makes profiles changed",
 };
+const LEVEL_SHORT: Readonly<Record<string, string>> = { requested: "the app asks for it", used: "the app uses it", possible: "the app may use it" };
 
-/** Why a version came and what it grants differently from the one before, folded. */
-const changeOf = (v: ProfileVersion, first: boolean) => `<details class="pchg"><summary>${first ? "First version" : `Why: ${esc(v.causes.map((c) => CAUSE_TEXT[c] ?? c).join(" and "))}`}${grantCount(v) ? ` (${grantCount(v)} ${first ? (grantCount(v) === 1 ? "grant" : "grants") : grantCount(v) === 1 ? "change" : "changes"})` : ""}</summary>${grantList(v)}</details>`;
-
-/** What a profile version was made from, in short: "app 1.2.3 · macOS 27.3". */
-const basedOn = (v: ProfileVersion) => `<span class="based">app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span>`;
+/** Why a version came and what it grants differently from the one before: folded when there is a list to show. */
+function changeOf(v: ProfileVersion): string {
+  const n = grantCount(v);
+  const why = v.version === 1 ? "First version" : `Why: ${esc(v.causes.map((c) => CAUSE_TEXT[c] ?? c).join(" and "))}`;
+  return n ? `<details class="pchg"><summary>${why} (${plural(n, v.version === 1 ? "grant" : "change")})</summary>${grantList(v)}</details>` : `<p class="pchg">${why}</p>`;
+}
 
 /**
- * Whether the current profile holds for the app's latest version, from what the MDM check last checked: one line, or
- * "" when there is nothing to say. The check only rewrites mdm/<id>.json when the facts change, so a new version with
- * the same facts shows only here.
+ * Whether the current profile holds for the app's latest version, from what the MDM check last checked: one line with
+ * a sign, or "" when there is nothing to say. The check only rewrites mdm/<id>.json when the facts change, so a new
+ * version with the same facts shows only here.
  */
 export function profileCheck(cur: ProfileVersion, m: MdmInfo | undefined, c: Checked | null | undefined, latest: string | undefined): string {
   // No check state in this run: nothing to say about versions after the one the profile was made from.
   if (c === undefined) return "";
-  const row = (v: string, text: string) => `<dt>Latest version</dt><dd>${code(v)} <span class="note">${text}</span></dd>`;
-  if (!c) return latest ? row(latest, latest === cur.app_version ? "the version it was made from" : "not checked yet by the MDM check") : "";
+  const say = (state: "ok" | "wait" | "bad", text: string, note = "") => `<p class="pstate ${state}"><span>${text}${note ? ` <span class="note">${note}</span>` : ""}</span></p>`;
+  const from = `This profile is from ${code(cur.app_version ?? "an earlier version")}.`;
+  if (!c) return !latest ? "" : latest === cur.app_version ? say("ok", `Made from the latest version, ${code(latest)}.`) : say("wait", `Not checked yet against the latest version, ${code(latest)}.`);
   const v = c.version ?? latest ?? "unknown";
-  if (latest && c.version && c.version !== latest) return row(latest, `not checked yet by the MDM check; last checked ${esc(c.version)}, ${timeEl(c.at)}`);
-  if (c.result === "failed") return row(v, `the MDM check of this version failed ${timeEl(c.at)}; this profile is from ${esc(cur.app_version ?? "an earlier version")}`);
+  if (latest && c.version && c.version !== latest) return say("wait", `Not checked yet against the latest version, ${code(latest)}.`, `Last checked: ${esc(c.version)}, ${timeEl(c.at)}.`);
+  if (c.result === "failed") return say("bad", `The check of the latest version, ${code(v)}, failed ${timeEl(c.at)}.`, from);
   // The facts in this build are the ones that check read: the same file, else the same version.
   const inBuild = m?.status === "analysed" && (c.sha256 && m.analysed?.source_sha256 ? c.sha256 === m.analysed.source_sha256 : c.version !== null && c.version === m.analysed?.version);
-  if (c.facts === "same" || inBuild) return row(v, `checked ${timeEl(c.at)}: ${c.facts === "same" ? "MDM facts unchanged" : "these are its MDM facts"}, this profile applies`);
-  if (c.facts === "new") return row(v, `checked ${timeEl(c.at)}: its MDM facts changed and wait for review; this profile does not have them yet`);
-  return row(v, `checked ${timeEl(c.at)}`);
+  if (c.facts === "same" || inBuild) return say("ok", `Applies to the latest version, ${code(v)}.`, `Checked ${timeEl(c.at)}.`);
+  if (c.facts === "new") return say("wait", `What the app needs changed in the latest version, ${code(v)}, and waits for review.`, from);
+  return say("wait", `The latest version, ${code(v)}, was checked ${timeEl(c.at)}.`, from);
 }
 
-function profileBlock(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo, c?: Checked | null, latest?: string): string {
+/** The configuration profiles of an app: the files of the current version first, what they are and the older ones folded. */
+function profileSection(r: Recipe, p: AppProfiles | undefined, m?: MdmInfo, c?: Checked | null, latest?: string): string {
   const cur = p?.versions[0];
   if (!p || !cur) return "";
-  const older = p.versions.slice(1);
-  const olderList = older.length
-    ? `<details class="named"><summary>${older.length} older ${older.length === 1 ? "version" : "versions"}</summary><ul class="pv">${older.map((v) => `<li><span>v${esc(v.version)}, ${esc(day(v.date))}</span> ${basedOn(v)} ${profileLinks(r.id, v)}${changeOf(v, v.version === 1)}</li>`).join("")}</ul></details>`
-    : "";
-  return `<div class="profile"><h3 id="profile">Configuration profile</h3>
+  const rows = profileRows(r, cur, m);
+  const history = p.versions.map((v, i) => `<li><div><strong>v${esc(v.version)}</strong> <span class="note">${esc(day(v.date))} · app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span></div>${i ? `<div class="files">${profileLinks(r.id, v)}</div>` : ""}${changeOf(v)}</li>`).join("");
+  return `<section class="profiles" aria-labelledby="profile"><h2 id="profile">Configuration profiles</h2>
+${rows ? `${profileCheck(cur, m, c, latest)}
 ${PROFILE_WARNING}
-<div class="pdl"><div><strong>v${esc(cur.version)}</strong> <span class="note">made ${esc(day(cur.date))}</span></div><div class="actions">${profileLinks(r.id, cur)}</div></div>
-<dl class="facts pbase"><dt>App version</dt><dd>${code(cur.app_version ?? "unknown")} <span class="note">the MDM facts it was made from</span></dd><dt>macOS</dt><dd>${esc(cur.schema)} <span class="note">Apple's device management schemas it was made for</span></dd>${profileCheck(cur, m, c, latest)}</dl>
-${changeOf(cur, cur.version === 1)}
-${olderList}
-<p class="note">Deploy the parts separately. <strong>Permissions</strong> lets the app run its extensions and background items and lets a standard user turn on Screen Recording or Input Monitoring, the most Apple lets a profile do for those two; it grants no access to data. <strong>Privacy (review)</strong> turns on what was found in the app's code without asking the user, also what it only may use; a usage description in the Info.plist alone never puts a service in, Camera and Microphone are never in it: Apple lets a profile only deny those, so the user always decides. <strong>Notifications</strong> turns them on, not on the lock screen, and locks those settings for the user. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later; deploy either it or the Privacy profile, not both. Not signed: your MDM signs a profile when it sends it. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
+<ul class="parts">
+${rows}
+</ul>` : ""}
+${cur.privacy_file !== undefined ? missingParts(cur) : ""}
+${rows ? `<details class="more"><summary>How to use these profiles</summary><ul>
+<li>Deploy the files separately. They are not signed: your MDM signs a profile when it sends it.</li>
+<li><strong>Screen Recording and Input Monitoring:</strong> the most Apple lets a profile do is let a standard user turn them on.</li>
+<li><strong>Camera and Microphone:</strong> Apple lets a profile only deny these, so they are never in the Privacy profile and the user decides. The declaration can set them.</li>
+<li><strong>Privacy</strong> has what was found in the app's code, also what the app only may use. A usage description in the Info.plist alone never puts a service in.</li>
+</ul></details>` : ""}
+<details class="more"><summary>Versions of these profiles (${p.versions.length})</summary><ol class="pv">${history}</ol></details>
+<p class="note pmeta">Version ${esc(cur.version)}, made ${esc(day(cur.date))} from app version ${code(cur.app_version ?? "unknown")} for macOS ${esc(cur.schema)}. <a href="../../profiles/${esc(r.id)}/index.json">Data</a></p>
+</section>`;
 }
 
 const PLATFORM_NAMES: Readonly<Record<string, string>> = { macos: "macOS", linux: "Linux" };
@@ -324,12 +385,22 @@ export function readWith(an: MdmInfo["analysed"]): string {
   return re ? `${own} Its privacy was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
 }
 
-function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Checked | null, latest?: string): string {
+/** What an administrator copies into an MDM: the identifiers of the app, its helpers and its designated requirement. */
+function identifierCard(r: Recipe, m: MdmInfo | undefined): string {
+  const helpers = (m?.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
+  const dr = m?.status === "analysed" ? m.code?.designated_requirement : undefined;
+  return `<section class="card ids"><h2>Identifiers</h2>
+${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${helpers}
+${dr ? `${copyable("Designated requirement", dr)}${m?.code?.requirement_from === "catalog" ? `<p class="note">The app's own requirement is weaker; this is the standard Developer ID requirement, checked to hold.</p>` : ""}` : ""}
+</section>`;
+}
+
+/** What the analysis found in the app, also what no profile can manage. */
+function factsSection(r: Recipe, m: MdmInfo | undefined): string {
   if (!m || m.status !== "analysed") {
     const why = m?.status === "failed" ? `The analysis did not succeed (${esc(m.reason)}).` : "Not analysed yet.";
-    return `<section class="card"><h2>MDM facts</h2>${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${profileBlock(r, p, m, c, latest)}<p class="note">${why}</p></section>`;
+    return `<section><h2>MDM facts</h2><p class="note">${why}</p></section>`;
   }
-  const helpers = (m.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
   const declared = m.declared_privacy?.length
     ? `<ul class="tags">${m.declared_privacy.map((p) => `<li title="${esc(p)}">${esc(PRIVACY_LABELS[p] ?? p)}</li>`).join("")}</ul>`
     : `<p class="note">None declared in its Info.plist.</p>`;
@@ -349,10 +420,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Chec
   const kx = m.kernel_extensions?.length ? `<h3>Kernel extensions</h3><ul class="paths">${m.kernel_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code></li>`).join("")}</ul>` : "";
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";
   const an = m.analysed;
-  return `<section class="card mdm"><h2>MDM facts</h2>
-${profileBlock(r, p, m, c, latest)}
-${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${helpers}
-<h3>Designated requirement</h3><pre>${esc(m.code?.designated_requirement)}</pre>${m.code?.requirement_from === "catalog" ? `<p class="note">The app's own requirement is weaker; this is the standard Developer ID requirement, checked to hold.</p>` : ""}
+  return `<section class="mdm"><h2>MDM facts</h2>
 <h3>Privacy the app may ask for</h3>${privacy}
 <h3>Runs in the background</h3>${bg}
 ${sx}${kx}
@@ -434,12 +502,14 @@ ${banner}
 ${versionBox}
 </div>
 <div class="cols">
+${profileSection(r, p, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
+<aside>${identifierCard(r, m)}</aside>
 <div class="main">
+${factsSection(r, m)}
 <section><h2>Versions and MDM changes</h2>${versions}</section>
 <section><h2>Install and update</h2>${install}</section>
 <section><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
 </div>
-<aside>${mdmSection(r, m, p, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}</aside>
 </div>
 </main>`;
   return page(`${r.name}: OAR Catalog`, `${r.name} by ${r.vendor} for macOS: latest version, install and uninstall data and MDM facts.`, "../../", body, ["app.js"], d.at);
