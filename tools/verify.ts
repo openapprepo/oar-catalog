@@ -597,17 +597,17 @@ export function packageLocation(p: string): boolean {
  * The install-location of a component package, from its PackageInfo, when it is an app in /Applications (see
  * packageLocation); null otherwise. The attribute is read as XML says it, entities decoded.
  */
-export function packageInstallLocation(packageInfo: string): string | null {
+export function packageInstallLocation(packageInfo: string, accept: (location: string) => boolean = packageLocation): string | null {
   const raw = /<pkg-info\b[^>]*?\sinstall-location\s*=\s*(["'])([\s\S]*?)\1/.exec(packageInfo)?.[2];
   if (raw === undefined) return null;
   const location = xmlText(raw);
-  return packageLocation(location) ? location : null;
+  return accept(location) ? location : null;
 }
 
 export interface PayloadBundle {
   /** The payload folder that is itself a bundle: it has Contents/Info.plist. */
   payload: string;
-  /** The package's install-location, from PackageInfo: /Applications/[<folder>/[<folder>/]]<App>.app. Gives the app's name; the install test still checks installTarget(r). */
+  /** The package's install-location, from PackageInfo: /Applications/[<folder>/[<folder>/]]<App>.app, or install.bundle for a package without an app. Gives the bundle's name; the install test still checks installTarget(r). */
   location: string;
   /** The component folder (or the expanded root for a flat component package). */
   component: string;
@@ -616,10 +616,11 @@ export interface PayloadBundle {
 /**
  * Payload folders of an expanded package (pkgutil --expand-full) that are themselves an app bundle: <component>.pkg/Payload,
  * or Payload at the root of a flat component package, with Contents/Info.plist and an install-location in
- * /Applications. Payload, Contents and Info.plist must be real (no symbolic link), as on the Mac. Some vendors build
- * packages that way, without a folder named *.app.
+ * /Applications (or, with accept, another install-location: install.bundle for a package without an app). Payload,
+ * Contents and Info.plist must be real (no symbolic link), as on the Mac. Some vendors build packages that way, without
+ * a folder named *.app (or *.jdk).
  */
-export function payloadBundles(expanded: string): PayloadBundle[] {
+export function payloadBundles(expanded: string, accept: (location: string) => boolean = packageLocation): PayloadBundle[] {
   if (!existsSync(expanded)) return [];
   const components = [expanded, ...readdirSync(expanded, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.endsWith(".pkg") && !e.name.startsWith(".")).map((e) => join(expanded, e.name))];
   const out: PayloadBundle[] = [];
@@ -635,7 +636,7 @@ export function payloadBundles(expanded: string): PayloadBundle[] {
       }
     };
     if (!real(payload, true) || !real(join(payload, "Contents"), true) || !real(join(payload, "Contents/Info.plist"), false) || !real(info, false)) continue;
-    const location = packageInstallLocation(readFileSync(info, "utf8"));
+    const location = packageInstallLocation(readFileSync(info, "utf8"), accept);
     if (location) out.push({ payload, location, component });
   }
   return out;
@@ -694,6 +695,20 @@ export function bundlesIn(expanded: string, name: string, bundleId: string, bund
   };
   walk(expanded, depth);
   return out;
+}
+
+/**
+ * The bundle of a package without an app (install.bundle) in an expanded package: a folder named like install.bundle
+ * with the recipe's bundle ID (bundlesIn), and only when there is none, a component payload that is itself that bundle,
+ * with install.bundle as its package install-location (Oracle and Azul build their JDK packages that way). The same
+ * rule as the Mac. Returns every folder found by the first rule, or the one payload (renamed to its installed name, see
+ * adoptPayload) with its install-location.
+ */
+export function packageBundle(expanded: string, bundle: string, bundleId: string, bundleIdOf: (b: string) => string | null): { bundles: string[]; location: string | null } {
+  const bundles = bundlesIn(expanded, basename(bundle), bundleId, bundleIdOf);
+  if (bundles.length) return { bundles, location: null };
+  const payload = payloadBundles(expanded, (l) => l === bundle).find((b) => bundleIdOf(b.payload) === bundleId);
+  return payload ? { bundles: [adoptPayload(payload)], location: payload.location } : { bundles: [], location: null };
 }
 
 /**
@@ -1072,11 +1087,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
         const idOf = (a: string) => plistValue(join(a, "Contents/Info.plist"), "CFBundleIdentifier");
         const bundleName = r.install.bundle === undefined ? null : basename(r.install.bundle);
-        const bundles = bundleName === null ? [] : bundlesIn(expanded, bundleName, r.bundle_id, idOf);
-        const found = bundleName !== null ? (bundles.length === 1 ? { app: bundles[0]!, location: null } : null) : packageApp(expanded, r.bundle_id, idOf);
+        const inPackage = r.install.bundle === undefined ? null : packageBundle(expanded, r.install.bundle, r.bundle_id, idOf);
+        const bundles = inPackage?.bundles ?? [];
+        const found = inPackage !== null ? (bundles.length === 1 ? { app: bundles[0]!, location: inPackage.location } : null) : packageApp(expanded, r.bundle_id, idOf);
         const exe = found && bundleName === null ? packedApp(found.app) : null;
         if (bundleName !== null && bundles.length > 1) res.failures.push(`download: ${bundles.length} folders named ${bundleName} with bundle ID ${r.bundle_id} in the package; a reader checks exactly one`);
-        else if (bundleName !== null && !found) res.failures.push(`download: no bundle ${bundleName} with bundle ID ${r.bundle_id} in the package, outside other bundles`);
+        else if (bundleName !== null && !found) res.failures.push(`download: no bundle ${bundleName} with bundle ID ${r.bundle_id} in the package, outside other bundles, and no package payload that is that bundle with install-location ${r.install.bundle}`);
         else if (!found) res.failures.push(`download: no app with bundle ID ${r.bundle_id} in the package`);
         else if (exe) {
           // Only a bundle ID to check here: the code and its signature exist once the package's scripts ran.
@@ -1084,7 +1100,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
           res.notes.push(`download: the app in the package has no ${exe} yet; the package's scripts unpack it on install, so its signature, version and MDM facts come from the installed app`);
           if (!o.install) res.failures.push("a package whose app is packed is only checked with the install test: the app's code exists only after the package's scripts ran");
         } else {
-          if (found.location) res.notes.push(`download: the package payload is the app itself (package install-location ${found.location})`);
+          if (found.location) res.notes.push(`download: the package payload is the ${bundleName === null ? "app" : "bundle"} itself (package install-location ${found.location})`);
           checkApp(r, found.app, res, "package payload");
           looked = { app: found.app, payload: expanded };
         }

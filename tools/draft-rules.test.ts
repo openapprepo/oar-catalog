@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { installTarget, packageApp, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
+import { installTarget, packageApp, packageBundle, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
 const tree = (files: Record<string, string>): string => {
   const root = mkdtempSync(join(tmpdir(), "draft-rules-"));
@@ -335,4 +335,24 @@ test("the format is read from the first four bytes only, so a download over 2 Gi
   assert.equal(formatOf(f("b", "xar!")), "pkg");
   assert.equal(formatOf(f("c", "koly")), "dmg");
   assert.equal(formatOf(f("d", "")), "dmg");
+});
+
+test("a package without an app whose payload is the bundle itself (Oracle and Azul JDKs)", () => {
+  const jdk = "/Library/Java/JavaVirtualMachines/jdk-27.jdk";
+  const ids: Record<string, string> = {};
+  const bundleIdOf = (b: string) => ids[b.slice(b.lastIndexOf(".pkg/") + 5)] ?? null;
+  const make = (location = jdk) => tree({ "jdk.pkg/PackageInfo": pkgInfo(location), "jdk.pkg/Payload/Contents/Info.plist": "", "jdk.pkg/Payload/Contents/Home/bin/java": "" });
+  ids["Payload"] = "com.oracle.java.jdk";
+  // Taken only when the install-location is install.bundle and the bundle ID matches, renamed to its installed name.
+  const a = make();
+  assert.deepEqual(packageBundle(a, jdk, "com.oracle.java.jdk", bundleIdOf), { bundles: [join(a, "jdk.pkg/jdk-27.jdk")], location: jdk });
+  const b = make();
+  assert.deepEqual(packageBundle(b, jdk, "com.oracle.other", bundleIdOf), { bundles: [], location: null });
+  assert.ok(existsSync(join(b, "jdk.pkg/Payload")), "nothing renamed");
+  const c = make("/Library/Java/JavaVirtualMachines/jdk-26.jdk");
+  assert.deepEqual(packageBundle(c, jdk, "com.oracle.java.jdk", bundleIdOf), { bundles: [], location: null });
+  // A folder named like install.bundle wins: the payload is not looked at.
+  const d = tree({ "x.pkg/PackageInfo": pkgInfo("/"), "x.pkg/Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk/Contents/Info.plist": "" });
+  ids["Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk"] = "com.oracle.java.jdk";
+  assert.deepEqual(packageBundle(d, jdk, "com.oracle.java.jdk", bundleIdOf), { bundles: [join(d, "x.pkg/Payload/Library/Java/JavaVirtualMachines/jdk-27.jdk")], location: null });
 });

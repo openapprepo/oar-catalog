@@ -142,6 +142,21 @@ test("pkgVersion reads the app's Info.plist from the Payload when PackageInfo do
   await assert.rejects(pkgVersion({ ...recipe({ format: "pkg" }), bundle_id: "com.none" } as Recipe, reader(realvnc)), /no bundle com.none with CFBundleShortVersionString in PackageInfo or the app's Info.plist in its Payload/);
 });
 
+test("pkgVersion reads a JDK's Info.plist when the payload is the bundle itself (Oracle JDK)", async () => {
+  const jdk = { ...recipe({ format: "pkg", bundle: "/Library/Java/JavaVirtualMachines/jdk-27.jdk" }), bundle_id: "com.oracle.java.jdk" } as Recipe;
+  const oracle = xar([
+    { path: ["jdk.pkg", "Payload"], data: payload({ "./Contents/Home/lib/x.plist": appPlist("com.oracle.java.jdk", "0.1"), "./Contents/Info.plist": appPlist("com.oracle.java.jdk", "27.0.1") }), encoding: "none" },
+    { path: ["jdk.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="com.oracle.jdk-27" version="27.0.1" install-location="/Library/Java/JavaVirtualMachines/jdk-27.jdk"></pkg-info>`) },
+  ]);
+  assert.equal(await pkgVersion(jdk, reader(oracle)), "27.0.1");
+  // An install-location elsewhere is not install.bundle: no version.
+  const elsewhere = xar([
+    { path: ["jdk.pkg", "Payload"], data: payload({ "./Contents/Info.plist": appPlist("com.oracle.java.jdk", "26.0.2") }), encoding: "none" },
+    { path: ["jdk.pkg", "PackageInfo"], data: Buffer.from(`<pkg-info identifier="com.oracle.jdk-26" install-location="/Library/Java/JavaVirtualMachines/jdk-26.jdk"></pkg-info>`) },
+  ]);
+  await assert.rejects(pkgVersion(jdk, reader(elsewhere)), /no bundle com.oracle.java.jdk/);
+});
+
 test("payloadVersion reads past large files in pieces and refuses what it cannot read", async () => {
   const { payloadVersion } = await import("./measure.ts");
   const big = randomBytes(20 * 1024 * 1024); // more than one piece of 8 MB, and not compressible
