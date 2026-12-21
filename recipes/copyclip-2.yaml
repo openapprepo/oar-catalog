@@ -1,0 +1,31 @@
+id: copyclip-2
+name: CopyClip 2
+vendor: FIPLAB Ltd
+bundle_id: com.fiplab.copyclip2
+team_id: VM4H2VWS56
+homepage: https://fiplab.com/apps/copyclip-for-mac
+description: Menu bar clipboard manager that keeps a history of everything you copy.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fiplab.com/updates/copyclip2/appcast.xml
+  blocking:
+    - com.fiplab.copyclip3
+  self_updates: true
+  app: CopyClip 2.app
+uninstall:
+  quit:
+    - com.fiplab.copyclip3
+  remove:
+    - /Applications/CopyClip 2.app
+  remove_user_data:
+    - ~/Library/Containers/com.fiplab.copyclip2
+    - ~/Library/Caches/com.fiplab.copyclip2
+    - ~/Library/HTTPStorages/com.fiplab.copyclip2
+    - ~/Library/Preferences/com.fiplab.copyclip2.plist
+    - ~/Library/Saved Application State/com.fiplab.copyclip2.savedState
+aliases: []
+sources:
+  homebrew: copyclip
