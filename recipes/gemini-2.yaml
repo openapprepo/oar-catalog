@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask gemini. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: gemini-2
+name: Gemini 2
+vendor: MacPaw Way Ltd
+bundle_id: com.macpaw.site.Gemini2
+team_id: S8EX82NJP6
+homepage: https://macpaw.com/gemini
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.macpaw.site.Gemini2
+  self_updates: true
+  app: Gemini 2.app
+  download: https://dl.devmate.com/com.macpaw.site.Gemini2/406/1781745541/Gemini2-406.zip
+uninstall:
+  quit:
+    - com.macpaw.site.Gemini2
+  remove:
+    - /Applications/Gemini 2.app
+  remove_user_data:
+    - ~/Library/Caches/com.macpaw.site.Gemini2
+    - ~/Library/HTTPStorages/com.macpaw.site.Gemini2
+    - ~/Library/Preferences/com.macpaw.site.Gemini2.plist
+    - ~/Library/Saved Application State/com.macpaw.site.Gemini2.savedState
+aliases: []
+sources:
+  homebrew: gemini
