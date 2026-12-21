@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openchamber. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: openchamber
+name: OpenChamber
+vendor: Bohdan  Tryapitsyn
+bundle_id: dev.openchamber.desktop
+team_id: 5J7WJGPA2Q
+homepage: https://openchamber.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: openchamber/openchamber
+    asset: OpenChamber-*-mac-arm64.dmg
+  blocking:
+    - dev.openchamber.desktop
+  self_updates: true
+  app: OpenChamber.app
+uninstall:
+  quit:
+    - dev.openchamber.desktop
+  remove:
+    - /Applications/OpenChamber.app
+  remove_user_data:
+    - ~/Library/Application Support/ai.opencode.openchamber
+    - ~/Library/Application Support/dev.openchamber.desktop
+    - ~/Library/Application Support/OpenChamber
+    - ~/Library/Caches/ai.opencode.openchamber
+    - ~/Library/Logs/OpenChamber
+    - ~/Library/Preferences/ai.opencode.openchamber.plist
+    - ~/Library/Preferences/dev.openchamber.desktop.plist
+    - ~/Library/Saved Application State/ai.opencode.openchamber.savedState
+    - ~/Library/WebKit/ai.opencode.openchamber
+aliases: []
+sources:
+  homebrew: openchamber
