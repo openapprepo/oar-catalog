@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask bleunlock. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: bleunlock
+name: BLEUnlock
+vendor: Takeshi Sone
+bundle_id: jp.sone.BLEUnlock
+team_id: 42LGPQYC7M
+homepage: https://github.com/ts1/BLEUnlock
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ts1/BLEUnlock
+    asset: BLEUnlock-*.zip
+  blocking:
+    - jp.sone.BLEUnlock
+  app: BLEUnlock.app
+uninstall:
+  quit:
+    - jp.sone.BLEUnlock
+  remove:
+    - /Applications/BLEUnlock.app
+  remove_user_data:
+    - ~/Library/Application Scripts/jp.sone.BLEUnlock
+    - ~/Library/Caches/jp.sone.BLEUnlock
+    - ~/Library/Preferences/jp.sone.BLEUnlock.plist
+aliases: []
+sources:
+  homebrew: bleunlock

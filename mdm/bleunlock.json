@@ -1,0 +1,63 @@
+{
+  "id": "bleunlock",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.12.2",
+    "at": "2026-12-21T09:59:20Z",
+    "source_sha256": "9ceddc874cf519efc7411c8340abab9e1ff8a4b5b252eff6ca32a94b8cafef5b",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "jp.sone.BLEUnlock",
+    "team_id": "42LGPQYC7M",
+    "designated_requirement": "anchor apple generic and identifier \"jp.sone.BLEUnlock\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"42LGPQYC7M\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "jp.sone.BLEUnlock.Launcher",
+      "team_id": "42LGPQYC7M",
+      "designated_requirement": "anchor apple generic and identifier \"jp.sone.BLEUnlock.Launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"42LGPQYC7M\")"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BLEUnlock: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BLEUnlock: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "jp.sone.BLEUnlock.Launcher",
+      "bundle_id": "jp.sone.BLEUnlock.Launcher",
+      "program": "Contents/Library/LoginItems/Launcher.app",
+      "team_id": "42LGPQYC7M"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "jp.sone.BLEUnlock"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
