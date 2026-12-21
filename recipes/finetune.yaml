@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask finetune. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://raw.githubusercontent.com/ronitsingh10/FineTune/main/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: finetune
+name: FineTune
+vendor: Ronit Singh
+bundle_id: com.finetuneapp.FineTune
+team_id: MA94NC8B2C
+homepage: https://github.com/ronitsingh10/FineTune
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ronitsingh10/FineTune
+    asset: FineTune.dmg
+  blocking:
+    - com.finetuneapp.FineTune
+  self_updates: true
+  app: FineTune.app
+uninstall:
+  quit:
+    - com.finetuneapp.FineTune
+  remove:
+    - /Applications/FineTune.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.finetuneapp.FineTune
+    - ~/Library/Containers/com.finetuneapp.FineTune
+aliases: []
+sources:
+  homebrew: finetune
