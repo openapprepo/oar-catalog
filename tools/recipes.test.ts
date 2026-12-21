@@ -276,7 +276,7 @@ test("install.bundle: a package without an app, one bundle in a fixed place", ()
   delete without.uninstall;
   assert.ok(checkRecipe("x-app.yaml", without), "uninstall stays optional");
 
-  for (const ok of ["/Library/Filesystems/macfuse.fs", "/Library/Frameworks/macFUSE.framework", "/Library/PreferencePanes/macFUSE.prefPane", "/Library/Filesystems/a b.fs"]) assert.ok(bundlePlace(ok), ok);
+  for (const ok of ["/Library/Filesystems/macfuse.fs", "/Library/Frameworks/macFUSE.framework", "/Library/PreferencePanes/macFUSE.prefPane", "/Library/Filesystems/a b.fs", "/Library/Java/JavaVirtualMachines/temurin-25.jdk", "/Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver"]) assert.ok(bundlePlace(ok), ok);
   for (const no of [
     "/Applications/X.app",
     "/Library/Filesystems/.x.fs",
@@ -287,6 +287,12 @@ test("install.bundle: a package without an app, one bundle in a fixed place", ()
     "/Library/Filesystems/x:y.fs",
     "/Library/Filesystems/x\ny.fs",
     "/Library/Extensions/x.kext",
+    "/Library/Java/JavaVirtualMachines/x.jdk/Contents/Home",
+    "/Library/Java/JavaVirtualMachines/x.driver",
+    "/Library/Java/x.jdk",
+    "/Library/Audio/Plug-Ins/HAL/x.jdk",
+    "/Library/Audio/Plug-Ins/Components/x.component",
+    "/Library/Audio/Plug-Ins/HAL/.x.driver",
     "/usr/local/lib/libfuse.dylib",
     "Library/Filesystems/x.fs",
     `/Library/Filesystems/${"x".repeat(98)}.fs`,
