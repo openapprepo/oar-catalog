@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask peel. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://github.com/TuguiDragos/Peel/releases/latest/download/appcast.xml); consider it if the current source is unreliable
+id: peel
+name: Peel
+vendor: Dragos-Constantin Tugui
+bundle_id: com.tuguidragos.Peel
+team_id: 6R6J264YA2
+homepage: https://peel.tuguidragos.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: TuguiDragos/Peel
+    asset: Peel-*.zip
+  blocking:
+    - com.tuguidragos.Peel
+  self_updates: true
+  app: Peel.app
+uninstall:
+  quit:
+    - com.tuguidragos.Peel
+  remove:
+    - /Applications/Peel.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.tuguidragos.Peel.FinderExtension
+    - ~/Library/Application Support/Peel
+    - ~/Library/Caches/com.tuguidragos.Peel
+    - ~/Library/Caches/com.tuguidragos.Peel.CLI
+    - ~/Library/Containers/com.tuguidragos.Peel.FinderExtension
+    - ~/Library/HTTPStorages/com.tuguidragos.Peel
+    - ~/Library/HTTPStorages/com.tuguidragos.Peel.binarycookies
+    - ~/Library/HTTPStorages/com.tuguidragos.Peel.CLI
+    - ~/Library/HTTPStorages/com.tuguidragos.Peel.CLI.binarycookies
+    - ~/Library/Logs/Peel
+    - ~/Library/Preferences/com.tuguidragos.Peel.plist
+    - ~/Library/Saved Application State/com.tuguidragos.Peel.savedState
+aliases: []
+sources:
+  homebrew: peel
