@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask yacreader. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: yacreader
+name: YACReader
+vendor: LUIS ANGEL SAN MARTIN ROD
+bundle_id: com.yacreader.YACReader
+team_id: 9B6KKVW3WM
+homepage: https://www.yacreader.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: YACReader/yacreader
+    asset: YACReader-*.261216547.MacOSX-U.Qt6.dmg
+  blocking:
+    - com.yacreader.YACReader
+  app: YACReader.app
+uninstall:
+  quit:
+    - com.yacreader.YACReader
+  remove:
+    - /Applications/YACReader.app
+  remove_user_data:
+    - ~/Library/Application Support/YACReader
+    - ~/Library/Caches/YACReader
+    - ~/Library/Preferences/com.yacreader.YACReader.plist
+    - ~/Library/Preferences/com.yacreader.YACReaderLibrary.plist
+    - ~/Library/Saved Application State/com.yacreader.YACReader.savedState
+    - ~/Library/Saved Application State/com.yacreader.YACReaderLibrary.savedState
+aliases: []
+sources:
+  homebrew: yacreader
