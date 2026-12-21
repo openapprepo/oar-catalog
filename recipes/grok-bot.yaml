@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label grokbot and Homebrew cask grok-bot. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (1.14.0), so it is not a latest link; find the vendor's feed
 id: grok-bot
 name: Grok Bot
 vendor: Anysphere Incorporated
 bundle_id: com.anysphere.sand
 team_id: DCNK4UB866
 homepage: https://x.ai/bot
-description: REVIEW
-category: REVIEW
+description: xAI's desktop app for AI agents that carry out tasks across your apps and tools.
+category: productivity
 install:
-  format: dmg
-  version_from: REVIEW
+  format: zip
+  version_from:
+    type: json
+    url: https://api2.cursor.sh/updates/api/update/darwin-arm64/sand/0.0.0/stable
+    version: name
+    download: url
   blocking:
     - com.anysphere.sand
   self_updates: true
