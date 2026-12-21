@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
-import { ANALYSED_KEYS, CODE_SERVICES, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
+import { ANALYSED_KEYS, CODE_SERVICES, PLATFORMS, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
 import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_FILE_KEYS as OPTIONAL_STATUS_FILE_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
@@ -121,7 +121,10 @@ test("the MDM schema names exactly the fields and fixed values of the MDM check"
   assert.deepEqual(p.declared_privacy.items.enum, [...new Set(Object.values(USAGE_KEYS))].sort());
   assert.deepEqual(p.detected_privacy.items.properties.service.enum, [...CODE_SERVICES]);
   assert.deepEqual(p.detected_privacy.items.properties.level.enum, [...PRIVACY_LEVELS]);
-  assert.deepEqual(fields(p.analysed), sorted(["version", "at", "source_sha256", "method", "detector"]));
+  assert.deepEqual(fields(p.analysed), sorted(["version", "at", "source_sha256", "method", "detector", "platform", "privacy_reread"]));
+  assert.deepEqual(p.analysed.properties.platform.enum, [...PLATFORMS]);
+  assert.deepEqual(p.analysed.properties.privacy_reread.properties.platform.enum, [...PLATFORMS]);
+  assert.deepEqual(fields(p.analysed.properties.privacy_reread), sorted(["at", "detector", "platform"]));
 });
 
 test("the versions schema names exactly the fields of the versions check", () => {
