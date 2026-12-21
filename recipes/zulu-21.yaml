@@ -1,0 +1,23 @@
+id: zulu-21
+name: Azul Zulu JDK 21
+vendor: Azul Systems, Inc.
+bundle_id: com.azul.zulu.jdk
+team_id: TDTHCUPYFR
+homepage: https://www.azul.com/downloads/
+description: Java Development Kit 21 (LTS), Azul's certified OpenJDK build, installed as a JDK that every Java tool on the Mac can use.
+category: development
+install:
+  format: dmg
+  pkg: Double-Click to Install Azul Zulu JDK 21.pkg
+  bundle: /Library/Java/JavaVirtualMachines/zulu-21.jdk
+  download: https://cdn.azul.com/zulu/bin/zulu*-ca-jdk21.*-macosx_aarch64.dmg
+  version_from:
+    type: page
+    url: https://cdn.azul.com/zulu/bin/
+uninstall:
+  remove:
+    - /Library/Java/JavaVirtualMachines/zulu-21.jdk
+  pkgutil:
+    - com.azulsystems.zulu.21
+sources:
+  homebrew: zulu@21

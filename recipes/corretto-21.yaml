@@ -1,0 +1,22 @@
+id: corretto-21
+name: Amazon Corretto 21
+vendor: Amazon.com Services LLC
+bundle_id: com.amazon.corretto.21
+team_id: 94KV3E626L
+homepage: https://aws.amazon.com/corretto/
+description: Java Development Kit 21 (LTS), Amazon's free OpenJDK distribution with long-term support, installed as a JDK that every Java tool on the Mac can use.
+category: development
+version_key: CFBundleVersion
+install:
+  format: pkg
+  bundle: /Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk
+  download: https://corretto.aws/downloads/latest/amazon-corretto-21-aarch64-macos-jdk.pkg
+  version_from:
+    type: redirect
+uninstall:
+  remove:
+    - /Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk
+  pkgutil:
+    - com.amazon.corretto.21
+sources:
+  homebrew: corretto@21
