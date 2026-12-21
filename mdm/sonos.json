@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:44:43Z",
     "source_sha256": "5da3db3feec9f2b46dbe9c06d9c36dbca5e14aa79081247fb1ddd3d94f921189",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:41:05Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.sonos.macController2",
@@ -22,6 +27,14 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Sonos: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/SCDependencyKitMDCR.framework/Versions/A/SCDependencyKitMDCR: CLLocationManager",
+        "Contents/Resources/Sonos Installer.app/Contents/Frameworks/SCDependencyKitMDCR.framework/Versions/A/SCDependencyKitMDCR: CLLocationManager"
       ]
     }
   ],

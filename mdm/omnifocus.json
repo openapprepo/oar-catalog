@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:56:41Z",
     "source_sha256": "6304bb18302be65175b17c4a3ed8125aa61bcbb5b249a2c7e1a021d544e1e4d5",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:15:37Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.omnigroup.OmniFocus4",
@@ -28,6 +33,51 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/OmniFocusModel.framework/Versions/A/OmniFocusModel: requestWhenInUseAuthorization",
+        "Contents/Frameworks/OmniFocusUI.framework/Versions/A/OmniFocusUI: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OmniFoundation.framework/Versions/A/OmniFoundation: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OmniStyle.framework/Versions/A/OmniStyle: ABAddressBook"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/OmniFocusModel.framework/Versions/A/OmniFocusModel: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/OmniCalDav.framework/Versions/A/OmniCalDav: EKEventStore",
+        "Contents/Frameworks/OmniFocusModel.framework/Versions/A/OmniFocusModel: EKEventStore",
+        "Contents/Frameworks/OmniFocusUI.framework/Versions/A/OmniFocusUI: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OmniFocusUI.framework/Versions/A/OmniFocusUI: PHPhotoLibrary"
       ]
     }
   ],

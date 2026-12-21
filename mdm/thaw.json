@@ -6,7 +6,12 @@
     "at": "2026-12-18T18:30:33Z",
     "source_sha256": "618110c1cce4508544d2599a4e16c89e273804ea912ecb2a5321f069459fcc7b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:02:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.stonerl.Thaw",
@@ -61,6 +66,17 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Thaw: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/Extras/Thaw AirDrop.app/Contents/MacOS/ThawExtraHelper: IOBluetoothDevice",
+        "Contents/Library/Extras/Thaw Bluetooth.app/Contents/MacOS/ThawExtraHelper: IOBluetoothDevice",
+        "Contents/Library/Extras/Thaw Focus.app/Contents/MacOS/ThawExtraHelper: IOBluetoothDevice",
+        "Contents/Library/Extras/Thaw Now Playing.app/Contents/MacOS/ThawExtraHelper: IOBluetoothDevice",
+        "Contents/Library/Extras/Thaw Sound.app/Contents/MacOS/ThawExtraHelper: IOBluetoothDevice"
       ]
     }
   ],

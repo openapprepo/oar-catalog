@@ -6,7 +6,12 @@
     "at": "2026-12-19T20:26:00Z",
     "source_sha256": "203f3e8491146cedc85e5a6264a98d6c24d93cbd49a9a9a03d4243d0451e7559",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:19Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.superduper.superwhisper",
@@ -51,6 +56,35 @@
         "Contents/MacOS/superwhisper: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/superwhisper: CGRequestScreenCaptureAccess",
         "Contents/MacOS/superwhisper: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/superwhisper: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/superwhisper: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/superwhisper: Privacy_Calendars",
+        "Contents/MacOS/superwhisper: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/superwhisper: EKEventStore"
       ]
     }
   ],

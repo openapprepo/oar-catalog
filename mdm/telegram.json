@@ -6,7 +6,12 @@
     "at": "2026-12-18T15:02:48Z",
     "source_sha256": "22d3f1f6af7a04841829d4dc6ee3b05731d20d7d6d2bb412c9e58c4ba650e75a",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:53:46Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ru.keepcoder.Telegram",
@@ -54,6 +59,34 @@
         "Contents/MacOS/Telegram: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Telegram: CGRequestScreenCaptureAccess",
         "Contents/MacOS/Telegram: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Telegram: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Telegram: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Telegram: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Telegram: Privacy_SpeechRecognition"
       ]
     }
   ],

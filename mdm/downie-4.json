@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:54:38Z",
     "source_sha256": "845a098238f7d2552bed66ea7c561266a69c41c04c191d24abebb94392004a46",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:11Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.charliemonroe.Downie-4",
@@ -35,6 +40,23 @@
       "evidence": [
         "Contents/Frameworks/DownmuteUI.framework/Versions/A/DownmuteUI: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/DownmuteUI.framework/Versions/A/DownmuteUI: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/ffmpeg: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/Resources/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureAudioDataOutput",
+        "Contents/Resources/ffmpeg: AVCaptureDeviceTypeBuiltInMicrophone"
       ]
     }
   ],

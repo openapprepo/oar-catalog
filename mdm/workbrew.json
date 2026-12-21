@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:08:05Z",
     "source_sha256": "fd1261f922d89cdf4216c74bc7b9847103c94e3651ce566e0febdd4c2c55c8e9",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:58:48Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.workbrew.desktop",
@@ -30,6 +35,13 @@
       "level": "possible",
       "evidence": [
         "/opt/workbrew/libexec/osqueryd: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "/opt/workbrew/libexec/osqueryd: CLLocationManager"
       ]
     }
   ],

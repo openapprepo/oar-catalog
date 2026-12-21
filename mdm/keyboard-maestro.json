@@ -6,7 +6,12 @@
     "at": "2026-12-18T09:47:00Z",
     "source_sha256": "0b9ccdbce9e6f81159041e0369bf571ce411a96eb21c20dfce9cf23af3dbe172",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:52Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.stairways.keyboardmaestro.editor",
@@ -65,6 +70,43 @@
         "Contents/MacOS/Keyboard Maestro: CGRequestScreenCaptureAccess",
         "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro: requestWhenInUseAuthorization",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro: CNContactStore",
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Keyboard Maestro Engine.app/Contents/MacOS/Keyboard Maestro Engine: EKEventStore"
       ]
     }
   ],

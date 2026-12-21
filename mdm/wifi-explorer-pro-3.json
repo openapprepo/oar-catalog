@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:59:27Z",
     "source_sha256": "d8a0709604a3d4e6dfbe1a37e51063379a65e704b21bfae03b362e415c3fe153",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:08Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.intuitibits.wifiexplorerpro3",
@@ -19,7 +24,29 @@
     "Bluetooth",
     "Location"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WiFi Explorer Pro 3: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WiFi Explorer Pro 3: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/WiFi Explorer Pro 3: NSNetServiceBrowser"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:25:04Z",
     "source_sha256": "2fd0961e4d58ad95ee5529f2c6e05d6999cd3fb2d511b77d3cbcbfbdbb74d686",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:10:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "fyi.lunar.Lunar",
@@ -34,6 +39,30 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Lunar: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Lunar: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Lunar: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/Lunar: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/Lunar: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Lunar: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Lunar: NSNetServiceBrowser"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T21:34:47Z",
     "source_sha256": "9c28f0a498c7b483337bde8d126bdb36e3e11e7e8178f644129053983e97178b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:00:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.canva.affinity",
@@ -26,6 +31,20 @@
         "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGDisplayCreateImageForRect",
         "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGWindowListCreateImage",
         "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: CLLocationManager"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libcocoaui.framework/Versions/A/libcocoaui: PHPhotoLibrary"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T09:47:35Z",
     "source_sha256": "6855bbca21e31239cafb10277ab9c2726d91cb1e81681ec6f9bdcdf9451d31a9",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:14Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.rogueamoeba.audiohijack",
@@ -40,6 +45,21 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: CBCentralManager",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: NSNetServiceBrowser"
       ]
     }
   ],

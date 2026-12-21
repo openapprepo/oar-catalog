@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:20:54Z",
     "source_sha256": "d3010da056aa5e3d0b69464cc1c6b7f382b38a7e7379dcd12f596db474c672d0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:15:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.softube.com.softubecentral",
@@ -22,11 +27,39 @@
   ],
   "detected_privacy": [
     {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/deps/Softube Installer Helper Installer 2.6.20 b8287631.pkg/Activation Experience.pkg/Payload/Library/Frameworks/PACEEdenExperience.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/deps/Softube Installer Helper Installer 2.6.20 b8287631.pkg/Activation Experience.pkg/Payload/Library/Frameworks/PACEEdenExperience.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/deps/Softube Installer Helper Installer 2.6.20 b8287631.pkg/Softube Installer Helper Installer 2.6.20 b8287631.pkg.tmp.pkg/Payload/Library/PrivilegedHelperTools/Installer Helper.app/Contents/MacOS/InstallerDaemon_APP_Protect: CGEventPostToPSN"
+      ]
+    },
+    {
       "service": "ScreenCapture",
       "level": "used",
       "evidence": [
         "Contents/Resources/app-arm64.asar: desktopCapturer",
         "Contents/Resources/app-x64.asar: desktopCapturer"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/deps/Softube Installer Helper Installer 2.6.20 b8287631.pkg/License Service.pkg/Payload/Library/PrivilegedHelperTools/licenseDaemon.app/Contents/MacOS/licenseDaemon: DNSServiceBrowse"
       ]
     }
   ],

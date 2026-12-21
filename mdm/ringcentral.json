@@ -6,7 +6,12 @@
     "at": "2026-12-18T21:47:31Z",
     "source_sha256": "2f71a0dfafa526aa1a7612c2025ee9c7a95d7326ab4a8c6ca32074dfc32ebbaa",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:08:23Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.ringcentral.glip",
@@ -71,6 +76,78 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: Privacy_Camera",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rc-network/build/Release/platform-network.node: CLLocationManager",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CLLocationManager"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: CNContactStore",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rse-desktop/out/ringcentral-rse-desktop.node: CNContactStore",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rcvnc-jupiter-connector/app/current/RingCentralVideo.app/Contents/Frameworks/RingCentralVideoClient.framework/Versions/A/RingCentralVideoClient: EKEventStore",
+        "Contents/Resources/app.asar.unpacked/node_modules/@ringcentral/rse-desktop/out/ringcentral-rse-desktop.node: EKEventStore",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:59:52Z",
     "source_sha256": "7c1972150a7f6f31828ed11b5c6d28c3b4ec4f662e77a1a2ef92ad7b4ccc9547",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:10Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.intuitibits.wifisignalpro",
@@ -24,6 +29,14 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/WiFi Signal Pro: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WiFi Signal Pro: Privacy_LocationServices",
+        "Contents/MacOS/WiFi Signal Pro: requestAlwaysAuthorization"
       ]
     }
   ],

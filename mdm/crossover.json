@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:16:30Z",
     "source_sha256": "8688e0848c4e5f79f1cc351cb52d32447da00c6c00cfd3b4bb2d164d44589a26",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:05:54Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.codeweavers.CrossOver",
@@ -34,6 +39,20 @@
       "evidence": [
         "Contents/SharedSupport/CrossOver/lib/wine/x86_64-unix/winemac.so: CGWindowListCreateImageFromArray",
         "Contents/SharedSupport/CrossOver/lib64/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/SharedSupport/CrossOver/lib64/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pyobjc_framework_Cocoa-11.0-py3.13-macosx-10.15-universal2.egg/Foundation/_Foundation.cpython-313-darwin.so: NSNetServiceBrowser"
       ]
     }
   ],

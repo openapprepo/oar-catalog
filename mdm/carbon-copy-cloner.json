@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:28:40Z",
     "source_sha256": "5faef598fb9166c70b3990287b5f7ee962f90868b53dcfe61c63079ef329303c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:07:20Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.bombich.ccc",
@@ -62,6 +67,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/BSUtilitySuite.framework/Versions/A/BSUtilitySuite: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Carbon Copy Cloner: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Carbon Copy Cloner: Privacy_Photos"
       ]
     }
   ],

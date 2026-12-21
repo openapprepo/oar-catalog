@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:40:26Z",
     "source_sha256": "802d99fbf6fe941082fc668d4796391a39b4b8ad0641d5b49493839570d9b80d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:57:46Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "app.recordist.desktop",
@@ -40,6 +45,27 @@
       "evidence": [
         "Contents/MacOS/recordist: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/recordist: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/recordist: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/recordist: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/recordist: EKEventStore"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:38:41Z",
     "source_sha256": "3a39688e6a0f94aba8a3192ba3ec945cf1cc84bd2adba9359feef3681c71cc7c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:23:42Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.anythingllm",
@@ -60,6 +65,36 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_SpeechRecognition"
       ]
     }
   ],

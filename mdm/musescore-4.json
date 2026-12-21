@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:46:45Z",
     "source_sha256": "9d6f24d9cdf7293a1c6e9c5486e8f281ea18c91bf6794c48bc20ded255e63207",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:57:05Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.musescore.MuseScore",
@@ -22,7 +27,7 @@
       "level": "possible",
       "evidence": [
         "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
@@ -30,23 +35,21 @@
       "level": "possible",
       "evidence": [
         "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGEventPost",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
       "level": "used",
       "evidence": [
-        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
       ]
     }
   ],

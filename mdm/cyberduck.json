@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:28:27Z",
     "source_sha256": "d5b96898ebf50c742168805825f865c89b890bb3195dcec7e38c9e5538b3341d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:13:47Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ch.sudo.cyberduck",
@@ -26,6 +31,13 @@
       "level": "used",
       "evidence": [
         "Contents/PlugIns/Runtime.jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libjdns_sd.dylib: DNSServiceBrowse"
       ]
     }
   ],

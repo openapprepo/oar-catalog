@@ -6,7 +6,12 @@
     "at": "2026-12-21T09:53:18Z",
     "source_sha256": "da9ea995a621f0aeec38c99e388eeb87f4177e335ed4c014d5ab49dbf987a6d3",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:30:22Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "net.blip.macos",
@@ -31,7 +36,15 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Blip: Privacy_Photos"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [

@@ -6,7 +6,12 @@
     "at": "2026-12-18T14:47:06Z",
     "source_sha256": "9ba7e31579d205f8e45aa2701f476f0bd42800f816a98167adec51202c98eb0a",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:51:19Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.carriez.rustdesk",
@@ -51,6 +56,21 @@
         "Contents/Frameworks/App.framework/Versions/A/App: Privacy_ScreenCapture",
         "Contents/Frameworks/liblibrustdesk.dylib: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/liblibrustdesk.dylib: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/liblibrustdesk.dylib: AVCapturePhotoOutput",
+        "Contents/Frameworks/liblibrustdesk.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/liblibrustdesk.dylib: AVCaptureAudioDataOutput"
       ]
     }
   ],

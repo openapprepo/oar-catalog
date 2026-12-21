@@ -6,7 +6,12 @@
     "at": "2026-12-20T01:27:15Z",
     "source_sha256": "5b0eca578539512bfe88159b19c21ca808d44f8c6fe87295456afeeff19cefa2",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:23Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ai.elementlabs.lmstudio",
@@ -34,6 +39,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app/.webpack/main/index.js: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/index.js: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/index.js: Privacy_Reminders"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-21T09:51:40Z",
     "source_sha256": "8b2af96794c34418c43ebb5a03cbe1e79ff2d078a027301ef0dd527b8c48c59f",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:43Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.macpaw.CleanMyMac5",
@@ -70,6 +75,79 @@
         "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles",
         "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles",
         "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PermissionsUtils.framework/Versions/A/PermissionsUtils: CBCentralManager",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/BluetoothMonitor.framework/Versions/A/BluetoothMonitor: IOBluetoothDevice",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsUtils.framework/Versions/A/PermissionsUtils: CBCentralManager",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/XPCServices/com.macpaw.CleanMyMac5.BluetoothDevicesXPCService.xpc/Contents/MacOS/com.macpaw.CleanMyMac5.BluetoothDevicesXPCService: IOBluetoothDevice",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/Frameworks/PermissionsUtils.framework/Versions/A/PermissionsUtils: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_LocationServices",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/NetworkMonitor.framework/Versions/A/NetworkMonitor: requestWhenInUseAuthorization",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_LocationServices",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_LocationServices",
+        "Contents/MacOS/CleanMyMac_5_Updater.app/Contents/Frameworks/RoutingServiceAPI.framework/Versions/A/RoutingServiceAPI: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore",
+        "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_HealthMonitor.app/Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore",
+        "Contents/Library/LoginItems/CleanMyMac_5_Menu.app/Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/FileManagerService.framework/Versions/A/FileManagerService: PHPhotoLibrary",
+        "Contents/Frameworks/OrganizeModule.framework/Versions/A/OrganizeModule: PHPhotoLibrary",
+        "Contents/Frameworks/OrganizeScanning.framework/Versions/A/OrganizeScanning: PHPhotoLibrary",
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: PHPhotoLibrary",
+        "Contents/Frameworks/SystemPermissionsKit.framework/Versions/A/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/EneyTranscription.framework/Versions/A/EneyTranscription: SFSpeechRecognizer"
       ]
     }
   ],

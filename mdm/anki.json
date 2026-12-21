@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:03:12Z",
     "source_sha256": "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:05:12Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "net.ankiweb.anki",
@@ -24,29 +29,91 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "requested",
+      "level": "possible",
       "evidence": [
-        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess",
-        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess"
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libffmpegmediaplugin.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/multimedia/libdarwinmediaplugin.dylib: AVCaptureStillImageOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app_packages/anki_mac_helper/libankihelper.dylib: AVAudioRecorder"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtBluetooth.framework/Versions/A/QtBluetooth: CBCentralManager (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtBluetooth.framework/Versions/A/QtBluetooth: CBPeripheralManager (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/Qt6/lib/QtBluetooth.framework/Versions/A/QtBluetooth: IOBluetoothDevice (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: CBCentralManager (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/Qt6/plugins/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: CLLocationManager (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: requestAlwaysAuthorization (bundled runtime)",
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: requestWhenInUseAuthorization (bundled runtime)"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: CNContactStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app_packages/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)"
       ]
     }
   ],

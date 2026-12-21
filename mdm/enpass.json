@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:19:41Z",
     "source_sha256": "b3f4f96a925bf874132135b517a160db6d2281ea53fb2f8af95a7aeb86597d92",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:48Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "in.sinew.Enpass-Desktop.App",
@@ -51,6 +56,24 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Enpass: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Enpass: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Enpass: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/Enpass: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/Enpass: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/Enpass: AVCaptureStillImageOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Enpass: AVCaptureAudioDataOutput"
       ]
     }
   ],

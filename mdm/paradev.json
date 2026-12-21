@@ -1,0 +1,98 @@
+{
+  "id": "paradev",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.21",
+    "at": "2026-12-21T18:29:20Z",
+    "source_sha256": "01e05c71b73183a33d97c93eacbe6b797a64fbf648122ae9ac4ba438313a17f9",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.superset.desktop",
+    "team_id": "2HVBK29S3C",
+    "designated_requirement": "identifier \"com.superset.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2HVBK29S3C\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/bin/LiveKitWebRTC.framework/LiveKitWebRTC: CGDisplayCreateImage (bundled runtime)",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/bin/LiveKitWebRTC.framework/LiveKitWebRTC: CGDisplayStreamCreate (bundled runtime)",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/bin/LiveKitWebRTC.framework/LiveKitWebRTC: CGWindowListCreateImage (bundled runtime)",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/bin/LiveKitWebRTC.framework/LiveKitWebRTC: CGWindowListCreateImageFromArray (bundled runtime)"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/simcam/libSimCameraInjector.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/simcam/libSimCameraInjector.dylib: AVCapturePhotoOutput",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/simcam/libSimCameraInjector.dylib: AVCaptureVideoDataOutput",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/simcam/serve-sim-camera-helper: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/app.asar.unpacked/node_modules/expo-device-hub/vendor/serve-sim/dist/simcam/serve-sim-camera-helper: AVCaptureDeviceTypeContinuityCamera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/resources/bin/superset-transcriber: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.superset.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

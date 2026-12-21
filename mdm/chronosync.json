@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:31:54Z",
     "source_sha256": "686c6452debc28da75b49b25268d6d9d50e876d80714c045c679453852f3b7bc",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.econtechnologies.chronosync",
@@ -37,6 +42,17 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/ChronoSync: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/ECNetServices.framework/Versions/A/ECNetServices: DNSServiceBrowse",
+        "Contents/Frameworks/ECNetServices.framework/Versions/A/ECNetServices: NSNetServiceBrowser",
+        "Contents/Frameworks/SharedClasses.framework/Versions/A/SharedClasses: NSNetServiceBrowser",
+        "Contents/Library/LoginItems/ChronoSync Scheduler.app/Contents/Frameworks/ECNetServices.framework/Versions/A/ECNetServices: DNSServiceBrowse",
+        "Contents/Library/LoginItems/ChronoSync Scheduler.app/Contents/Frameworks/ECNetServices.framework/Versions/A/ECNetServices: NSNetServiceBrowser"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:41:15Z",
     "source_sha256": "6becea2d52ab3da12b564af02bada48d25d69af8c2ec35c6ec69599d03fece1c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:57:51Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.loki-project.messenger-desktop",
@@ -26,6 +31,22 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess('camera')",
+        "Contents/Resources/app.asar: getMediaAccessStatus('camera')"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess('microphone')",
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')"
       ]
     }
   ],

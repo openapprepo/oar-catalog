@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:15:27Z",
     "source_sha256": "ebf9da0c531959c2dacc798523040eb8cb8a4178a712fc82fb971625c67e0726",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:03:07Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.cisdem.documentreader",
@@ -23,21 +28,21 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
       ]
     }
   ],

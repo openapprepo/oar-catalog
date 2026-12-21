@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:29:28Z",
     "source_sha256": "d9c2f0f3aed819a89fce0769dd27c2978d7bd6ac5ef9998ead3936b772b114d1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:16:47Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.lab421.forel",
@@ -25,6 +30,13 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/ForelApp: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ForelApp: PHPhotoLibrary"
       ]
     }
   ],

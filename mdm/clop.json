@@ -6,7 +6,12 @@
     "at": "2026-12-18T18:37:20Z",
     "source_sha256": "0b349171533da891bad8ad98cecfbae200aa2cb1e1425e1ba0304da71b3e9bf3",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:00:00Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.lowtechguys.Clop",
@@ -50,6 +55,65 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Clop: Privacy_AppBundles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_LocationServices",
+        "Contents/MacOS/Clop: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clop: Privacy_Calendars",
+        "Contents/MacOS/Clop: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Clop: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clop: PHPhotoLibrary"
       ]
     }
   ],

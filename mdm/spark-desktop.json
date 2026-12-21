@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:41:08Z",
     "source_sha256": "e6a9088eb22433dfd61ff10a84547b03c4c520aaec1b72763c6c959b121ce942",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:32:02Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.readdle.SparkDesktop",
@@ -31,6 +36,50 @@
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
         "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: CGPreflightScreenCaptureAccess",
         "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@readdle/sparkcore-mac/bin/Release/SparkCore.bundle/Contents/MacOS/SparkCoreAddon.node: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T09:02:27Z",
     "source_sha256": "09b036f1e934472d55a0417e2a3ce736559caf81a38537c94ab2c6331f258851",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:23Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.gaosun.eul",
@@ -26,7 +31,16 @@
   "declared_privacy": [
     "Bluetooth"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eul: CBCentralManager",
+        "Contents/MacOS/eul: IOBluetoothDevice"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [

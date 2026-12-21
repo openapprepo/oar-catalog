@@ -6,7 +6,12 @@
     "at": "2026-12-18T08:57:14Z",
     "source_sha256": "d25d7344f3759ef820c3b3f27eab10e86bfaba22788f88d5b917f4937a429076",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:45:15Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.epicgames.EpicGamesLauncher",
@@ -27,6 +32,20 @@
       "evidence": [
         "Contents/MacOS/EpicGamesLauncher-Mac-Shipping: addGlobalMonitorForEventsMatchingMask",
         "Contents/UE/Engine/Binaries/Mac/CrashReportClient.app/Contents/MacOS/CrashReportClient: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/EpicGamesLauncher-Mac-Shipping: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/EpicGamesLauncher-Mac-Shipping: Privacy_SpeechRecognition"
       ]
     }
   ],

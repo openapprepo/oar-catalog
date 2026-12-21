@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:21:29Z",
     "source_sha256": "f41d506005a12af865cf3f295f7afdbd1de08482595838211ec3d1ad679c192d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:13:30Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.quicken.Quicken",
@@ -38,6 +43,13 @@
       "evidence": [
         "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: Privacy_ScreenCapture",
         "Contents/MacOS/Quicken: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CobrowseIO.framework/Versions/A/CobrowseIO: AVCaptureVideoDataOutput"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:42:35Z",
     "source_sha256": "bc81a23ec647a995c5f8237857e749bc3de7ba8ec40f2aab39886c1a04beaac7",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:14:29Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "exolabs.EXO",
@@ -22,9 +27,31 @@
   "detected_privacy": [
     {
       "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/exo/_internal/cv2/.dylibs/libavdevice.61.3.100.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
       "level": "used",
       "evidence": [
-        "Contents/Resources/exo/_internal/cv2/.dylibs/libavdevice.61.3.100.dylib: AVCaptureScreenInput"
+        "Contents/Resources/exo/_internal/cv2/cv2.abi3.so: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/exo/_internal/cv2/.dylibs/libavdevice.61.3.100.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Resources/exo/_internal/cv2/.dylibs/libavdevice.61.3.100.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/EXO: Privacy_LocalNetwork"
       ]
     }
   ],

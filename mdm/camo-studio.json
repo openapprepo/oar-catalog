@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:55:40Z",
     "source_sha256": "61bd08793b20093b50902aabcbc1070c8fd5c48bce33ce28c8156f8ce1981a69",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:16Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.reincubate.macos.cam",
@@ -33,6 +38,27 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/CoreAvalanche.framework/Versions/A/CoreAvalanche: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CoreAvalanche.framework/Versions/A/CoreAvalanche: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CoreAvalanche.framework/Versions/A/CoreAvalanche: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/CoreAvalanche.framework/Versions/A/CoreAvalanche: Privacy_Photos"
       ]
     }
   ],

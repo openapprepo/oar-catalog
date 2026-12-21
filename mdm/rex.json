@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:28:37Z",
     "source_sha256": "cc238bab7283b756937d3af2b960f61fd894b4ac36c20d9b585e3a0cc0c07f05",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:10:14Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.superlogical.rex",
@@ -55,6 +60,20 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Rex: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rex: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rex: Privacy_LocalNetwork"
       ]
     }
   ],

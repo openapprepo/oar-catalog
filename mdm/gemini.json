@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:17:42Z",
     "source_sha256": "42143a2fe2ff4d103713c5025b0d18b2ed4816ed05d2469e9d71d2da88793ecd",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:05:47Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.google.GeminiMacOS",
@@ -72,6 +77,45 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Gemini: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Gemini: AVCapturePhotoOutput",
+        "Contents/MacOS/Gemini: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: Privacy_LocationServices",
+        "Contents/MacOS/Gemini: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: Privacy_Calendars",
+        "Contents/MacOS/Gemini: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gemini: Privacy_Reminders",
+        "Contents/MacOS/Gemini: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:38:14Z",
     "source_sha256": "7251fcfa50a9922f6d36c159400d3608e724a31e9bbb37660ceff1f0da353b3d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:41Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.macility.typinator2",
@@ -34,6 +39,13 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/Typinator: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Typinator: NSNetServiceBrowser"
       ]
     }
   ],

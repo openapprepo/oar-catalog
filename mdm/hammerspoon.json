@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:33:53Z",
     "source_sha256": "11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:24:42Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.hammerspoon.Hammerspoon",
@@ -54,6 +59,27 @@
         "Contents/Frameworks/hs/libscreen.dylib: CGDisplayCreateImageForRect",
         "Contents/MacOS/Hammerspoon: CGDisplayStreamCreate",
         "Contents/MacOS/Hammerspoon: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/hs/libbattery.dylib: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/hs/liblocation.dylib: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/hs/libbonjour.dylib: NSNetServiceBrowser"
       ]
     }
   ],

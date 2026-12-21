@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:09:49Z",
     "source_sha256": "b298086e8540cdf1ce7db1a104f7872bf141a694944d0333af8049efa74a979b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:24Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.nordvpn.macos.teams",
@@ -49,10 +54,25 @@
       ]
     },
     {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/Packages/osquery-5.23.0.pkg/Payload/opt/osquery/lib/osquery.app/Contents/MacOS/osqueryd: CGEventTapCreate"
+      ]
+    },
+    {
       "service": "SystemPolicyAllFiles",
       "level": "requested",
       "evidence": [
         "Contents/MacOS/NordLayer: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/NordLayer: Privacy_LocationServices",
+        "Contents/MacOS/NordLayer: requestWhenInUseAuthorization"
       ]
     }
   ],

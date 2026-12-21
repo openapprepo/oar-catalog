@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:54:52Z",
     "source_sha256": "8f71c28e8ac9d9d283ad7cda1f2f3d89a8b0b12a386b97277b197eb283886d1c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:14:53Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "at.obdev.LaunchBar",
@@ -68,6 +73,86 @@
       "evidence": [
         "Contents/MacOS/LaunchBar: Privacy_AppBundles",
         "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_AppBundles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Microphone",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Bluetooth",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_LocationServices",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_LocalNetwork",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Contacts",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Calendars",
+        "Contents/MacOS/LaunchBar: requestWriteOnlyAccessToEventsWithCompletion",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Reminders",
+        "Contents/MacOS/LaunchBar: requestFullAccessToRemindersWithCompletion",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LaunchBar: Privacy_SpeechRecognition",
+        "Contents/Resources/Action Editor.app/Contents/MacOS/Action Editor: Privacy_SpeechRecognition"
       ]
     }
   ],

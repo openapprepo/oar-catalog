@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:26:19Z",
     "source_sha256": "564768ebfd4db626c460824f4ccaac39de8f136afc715afc0c5e731b07acde46",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:52Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.araeliumgroup.screenflick",
@@ -41,6 +46,20 @@
         "Contents/MacOS/Screenflick: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Screenflick: CGRequestScreenCaptureAccess",
         "Contents/MacOS/Screenflick: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Screenflick: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Screenflick: Privacy_Microphone"
       ]
     }
   ],

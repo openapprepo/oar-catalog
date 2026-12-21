@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:32:49Z",
     "source_sha256": "b38de0dcad68b28ac74f37f81232c20d55715cd59c3f759b5ada8ade207e0459",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:09:14Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ai.perplexity.macv3",
@@ -73,6 +78,54 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Perplexity: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PerplexityUtils.framework/Versions/A/PerplexityUtils: Privacy_Microphone",
+        "Contents/Library/LaunchAgents/Perplexity Helper.app/Contents/MacOS/perplexityd: Privacy_Microphone",
+        "Contents/MacOS/Perplexity: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ChromiumCore.framework/Versions/A/ChromiumCore: Privacy_LocationServices",
+        "Contents/Frameworks/LocationService.framework/Versions/A/LocationService: requestWhenInUseAuthorization",
+        "Contents/Frameworks/PerplexityUtils.framework/Versions/A/PerplexityUtils: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Perplexity: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Perplexity: Privacy_Calendars",
+        "Contents/MacOS/Perplexity: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Perplexity: Privacy_Reminders",
+        "Contents/MacOS/Perplexity: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/AttachmentsCore.framework/Versions/A/AttachmentsCore: PHPhotoLibrary"
       ]
     }
   ],

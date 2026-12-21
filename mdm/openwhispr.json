@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:23:24Z",
     "source_sha256": "6bd5547dff9c9bdaeb7199a20120a389385c8a1a5c877ef48fc6f1baedee2913",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:08:25Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.gizmolabs.openwhispr",
@@ -55,6 +60,37 @@
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture",
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Calendars",
+        "Contents/Resources/bin/macos-calendar-listener: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/bin/macos-calendar-listener: EKEventStore"
       ]
     }
   ],

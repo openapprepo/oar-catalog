@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:56:17Z",
     "source_sha256": "1a13a4ce72ee3eb06b3ead78197db613662c662ca7493e4d8f46f9b2e0706684",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:49Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.rogueamoeba.Piezo",
@@ -39,6 +44,21 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: CBCentralManager",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: NSNetServiceBrowser"
       ]
     }
   ],

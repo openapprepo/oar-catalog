@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:55:41Z",
     "source_sha256": "30aa280287255b8ecc38456a4edf5da1960b19f08ae4c8bd86e6a10a2ec92940",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:40:46Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "tv.parsec.www",
@@ -48,6 +53,20 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/skel/parsecd-150-101a.dylib: Privacy_Microphone"
       ]
     }
   ],

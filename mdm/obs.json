@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:37:28Z",
     "source_sha256": "92212873b6f84c54285203cac3f846590ac00dfad76b312cf266100ff5edf0c8",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:33:55Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.obsproject.obs-studio",
@@ -26,7 +31,7 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
@@ -40,9 +45,9 @@
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
@@ -51,6 +56,25 @@
       "evidence": [
         "Contents/MacOS/OBS: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/OBS: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/mac-avcapture-legacy.plugin/Contents/MacOS/mac-avcapture-legacy: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/PlugIns/mac-avcapture-legacy.plugin/Contents/MacOS/mac-avcapture-legacy: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/PlugIns/mac-avcapture-legacy.plugin/Contents/MacOS/mac-avcapture-legacy: AVCaptureVideoDataOutput",
+        "Contents/PlugIns/mac-avcapture.plugin/Contents/MacOS/mac-avcapture: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/PlugIns/mac-avcapture.plugin/Contents/MacOS/mac-avcapture: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/mac-avcapture-legacy.plugin/Contents/MacOS/mac-avcapture-legacy: AVCaptureAudioDataOutput",
+        "Contents/PlugIns/mac-avcapture.plugin/Contents/MacOS/mac-avcapture: AVCaptureAudioDataOutput"
       ]
     }
   ],

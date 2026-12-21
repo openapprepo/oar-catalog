@@ -6,7 +6,12 @@
     "at": "2026-12-18T19:38:57Z",
     "source_sha256": "dfeed8673bc0795672fd895cec7ec0b0a7fe11185b1bff75cfe9883af6f1868a",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:06:06Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.godotengine.godot",
@@ -26,6 +31,17 @@
       "evidence": [
         "Contents/MacOS/Godot: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Godot: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Godot: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Godot: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/Godot: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/Godot: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/Godot: AVCaptureVideoDataOutput"
       ]
     }
   ],

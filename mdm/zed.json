@@ -6,7 +6,12 @@
     "at": "2026-12-18T22:27:41Z",
     "source_sha256": "5d80497d046a802b9b9f418a35a3ff6ff31ccb691bcbba4328a8f0168e626938",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:04:45Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "dev.zed.Zed",
@@ -36,6 +41,14 @@
         "Contents/MacOS/zed: CGWindowListCreateImage",
         "Contents/MacOS/zed: CGWindowListCreateImageFromArray",
         "Contents/MacOS/zed: SCShareableContent"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/zed: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/zed: AVCaptureVideoDataOutput"
       ]
     }
   ],

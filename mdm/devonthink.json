@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:53:34Z",
     "source_sha256": "b7c6990ce7cad9e69071a8c7e0c2f9d6c18348cc11b839049163d73adcc3add7",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:37Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.devon-technologies.think",
@@ -61,6 +66,56 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/DEVONappkit.framework/Versions/A/DEVONappkit: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/PlugIns/DTUnifiedCapture.bundle/Contents/MacOS/DTUnifiedCapture: AVCaptureDeviceTypeMicrophone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DEVONthink: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/Cloudy.bundle/Contents/MacOS/Cloudy: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/DEVONappkit.framework/Versions/A/DEVONappkit: CNContactStore",
+        "Contents/Library/LoginItems/DEVONthink MCP.app/Contents/MacOS/DEVONthink MCP: CNContactStore",
+        "Contents/MacOS/DEVONthink: CNContactStore",
+        "Contents/PlugIns/ImportAddressbook.bundle/Contents/MacOS/ImportAddressbook: ABAddressBook",
+        "Contents/PlugIns/MailImport4.bundle/Contents/MacOS/MailImport4: ABAddressBook"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DEVONthink: SFSpeechRecognizer",
+        "Contents/PlugIns/ThinkAI.prefPane/Contents/MacOS/ThinkAI: SFSpeechRecognizer"
       ]
     }
   ],

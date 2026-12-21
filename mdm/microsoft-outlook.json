@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:01:07Z",
     "source_sha256": "331909afb39f285afaebf9059cae8408d314bcef92d2c2c3ae55f92ce882400c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:00:27Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.microsoft.Outlook",
@@ -43,6 +48,54 @@
       "evidence": [
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeExternal",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/WordMail.framework/Versions/A/WordMail: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft Outlook: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeAddressBook.framework/Versions/A/OfficeAddressBook: ABAddressBook",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CNContactStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeArt.framework/Versions/A/OfficeArt: PHPhotoLibrary",
+        "Contents/Frameworks/WordMail.framework/Versions/A/WordMail: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/WordMail.framework/Versions/A/WordMail: SFSpeechRecognizer",
+        "Contents/MacOS/Microsoft Outlook: SFSpeechRecognizer"
       ]
     }
   ],

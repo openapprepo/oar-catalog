@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:46:33Z",
     "source_sha256": "d5d366ea61f67398a49c2303a07e7c0bd87e0790820f6521896e72ba87bd6952",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:45Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.flyingmeat.Acorn8",
@@ -33,6 +38,14 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Acorn: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Acorn: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Acorn: AVCapturePhotoOutput"
       ]
     }
   ],

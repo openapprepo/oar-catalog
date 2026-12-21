@@ -6,7 +6,12 @@
     "at": "2026-12-19T12:26:40Z",
     "source_sha256": "5571f287963588eb3d67099422c11de9dbb9e187276061ba07bbf86720c9c2ed",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:26:28Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "company.thebrowser.dia",
@@ -66,6 +71,43 @@
         "Contents/Frameworks/libAIInfra.dylib: Privacy_AllFiles",
         "Contents/Frameworks/libContentConversion.dylib: Privacy_AllFiles",
         "Contents/MacOS/Dia: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libAIInfra.dylib: Privacy_Camera",
+        "Contents/Frameworks/libContentConversion.dylib: Privacy_Camera",
+        "Contents/MacOS/Dia: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libAIInfra.dylib: Privacy_Microphone",
+        "Contents/Frameworks/libContentConversion.dylib: Privacy_Microphone",
+        "Contents/MacOS/Dia: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libAIInfra.dylib: Privacy_LocationServices",
+        "Contents/Frameworks/libContentConversion.dylib: Privacy_LocationServices",
+        "Contents/MacOS/Dia: Privacy_LocationServices",
+        "Contents/MacOS/Dia: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libAIInfra.dylib: Privacy_SpeechRecognition",
+        "Contents/Frameworks/libContentConversion.dylib: Privacy_SpeechRecognition",
+        "Contents/MacOS/Dia: Privacy_SpeechRecognition"
       ]
     }
   ],

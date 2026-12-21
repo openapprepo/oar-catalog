@@ -6,7 +6,12 @@
     "at": "2026-12-18T22:17:58Z",
     "source_sha256": "8c6d8b8e03d3b66b9f1cad9bd9cb4ab9e16846ec3e17ddb1255762c2ba93369d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:04:15Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.raycast.macos",
@@ -93,6 +98,59 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Raycast: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: requestWhenInUseAuthorization",
+        "Contents/Resources/Updater: requestWhenInUseAuthorization",
+        "Contents/XPCServices/Raycast Accessibility.xpc/Contents/MacOS/com.raycast.macos.Accessibility: requestWhenInUseAuthorization",
+        "Contents/XPCServices/Raycast Pasteboard.xpc/Contents/MacOS/com.raycast.macos.Pasteboard: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_Calendars",
+        "Contents/MacOS/Raycast: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/Updater: requestFullAccessToEventsWithCompletion",
+        "Contents/XPCServices/Raycast Accessibility.xpc/Contents/MacOS/com.raycast.macos.Accessibility: requestFullAccessToEventsWithCompletion",
+        "Contents/XPCServices/Raycast Pasteboard.xpc/Contents/MacOS/com.raycast.macos.Pasteboard: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Raycast: Privacy_Reminders",
+        "Contents/MacOS/Raycast: requestFullAccessToRemindersWithCompletion",
+        "Contents/Resources/Updater: requestFullAccessToRemindersWithCompletion",
+        "Contents/XPCServices/Raycast Accessibility.xpc/Contents/MacOS/com.raycast.macos.Accessibility: requestFullAccessToRemindersWithCompletion",
+        "Contents/XPCServices/Raycast Pasteboard.xpc/Contents/MacOS/com.raycast.macos.Pasteboard: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

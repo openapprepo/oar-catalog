@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:27:25Z",
     "source_sha256": "5978e1c33a9967b69915815edc69658c864587ec5ce6083a536323c52edecdb6",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:53:56Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "notion.id",
@@ -51,6 +56,13 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
       ]
     }
   ],

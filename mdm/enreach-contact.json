@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:33:22Z",
     "source_sha256": "a4fb3de66874039c350b6d46a922bc5e10be137e593d96b3e6e25356ce50292a",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:16:39Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.enreach.contact",
@@ -44,6 +49,13 @@
       "level": "possible",
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:48:23Z",
     "source_sha256": "38c37f12b1f99245be756f69a4c805bb7572bd306dcde923cd5cb365bea5b6fb",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:13:54Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.ragesw.everweb",
@@ -38,6 +43,27 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Barcode.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/Barcode.dylib: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/Frameworks/Barcode.dylib: AVCaptureVideoDataOutput",
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureDeviceTypeContinuityCamera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVAudioRecorder",
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureAudioDataOutput",
+        "Contents/Frameworks/MBS_AVFoundation_AVFoundation_Plugin_21311.dylib: AVCaptureDeviceTypeMicrophone",
+        "Contents/MacOS/EverWeb: AVCaptureDeviceTypeMicrophone"
       ]
     }
   ],

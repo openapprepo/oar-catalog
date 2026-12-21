@@ -6,7 +6,12 @@
     "at": "2026-12-18T10:19:43Z",
     "source_sha256": "25607bcdaeb6732b5531136526585879bf0ce49d6af0281e3442c1d00307c44d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:47:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.synology.CloudStation",
@@ -21,21 +26,21 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:30:48Z",
     "source_sha256": "de3803cc6dfd73fc37909ffa6ae8f455ed52c2e50a000ca1b28eeef2afe1c2eb",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:48:40Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.amazon.workspaces",
@@ -24,32 +29,121 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/libdcv.dylib: addGlobalMonitorForEventsMatchingMask"
+        "/Applications/WorkSpaces.app/Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/libdcv.dylib: addGlobalMonitorForEventsMatchingMask"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventTapCreate"
+        "/Applications/WorkSpaces.app/Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventTapCreate"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventPost"
+        "/Applications/WorkSpaces.app/Contents/Frameworks/PCoIPCore.framework/Versions/A/PCoIPCore: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
       "level": "used",
       "evidence": [
-        "Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureScreenInput",
-        "Contents/MacOS/WorkSpaces: AVCaptureScreenInput",
-        "Contents/MacOS/WorkSpaces: SCScreenshotManager",
-        "Contents/MacOS/WorkSpaces: SCShareableContent",
-        "Contents/MacOS/WorkSpaces: SCStream"
+        "/Applications/WorkSpaces.app/Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureScreenInput",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVCaptureScreenInput",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: SCScreenshotManager",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: SCShareableContent",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureVideoDataOutput",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVCapturePhotoOutput",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVCaptureStillImageOutput",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVCaptureVideoDataOutput",
+        "Contents/MacOS/WorkSpacesClientUpdater: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVAudioRecorder",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: AVCaptureAudioDataOutput",
+        "Contents/MacOS/WorkSpacesClientUpdater: AVAudioRecorder",
+        "Contents/MacOS/WorkSpacesClientUpdater: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: CBCentralManager",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: CBPeripheralManager",
+        "Contents/MacOS/WorkSpacesClientUpdater: CBCentralManager",
+        "Contents/MacOS/WorkSpacesClientUpdater: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: CLLocationManager",
+        "Contents/MacOS/WorkSpacesClientUpdater: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/libdcv.dylib: DNSServiceBrowse",
+        "/Applications/WorkSpaces.app/Contents/Frameworks/DcvCocoaFramework.framework/Versions/A/lib/libdcv.dylib: NSNetServiceBrowser",
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: NSNetServiceBrowser",
+        "Contents/MacOS/WorkSpacesClientUpdater: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: CNContactStore",
+        "Contents/MacOS/WorkSpacesClientUpdater: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: EKEvent",
+        "Contents/MacOS/WorkSpacesClientUpdater: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: EKReminder",
+        "Contents/MacOS/WorkSpacesClientUpdater: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: PHPhotoLibrary",
+        "Contents/MacOS/WorkSpacesClientUpdater: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "/Applications/WorkSpaces.app/Contents/MacOS/WorkSpaces: SFSpeechRecognizer",
+        "Contents/MacOS/WorkSpacesClientUpdater: SFSpeechRecognizer"
       ]
     }
   ],

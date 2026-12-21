@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:13:37Z",
     "source_sha256": "3545e07be1178e9a32bf848e9fca74bc433b557903ac85504857fa6209757fb2",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:22:49Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.qt-project.qtcreator",
@@ -23,7 +28,6 @@
       "service": "Accessibility",
       "level": "requested",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions",
         "Contents/PlugIns/qtcreator/libQmlDesigner.dylib: AXIsProcessTrusted"
       ]
     },
@@ -31,22 +35,22 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent (bundled runtime)"
       ]
     }
   ],

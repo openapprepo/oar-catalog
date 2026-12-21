@@ -6,7 +6,12 @@
     "at": "2026-12-18T22:28:44Z",
     "source_sha256": "92e7f7bea1930fa06c6a4340c3f346ef5495c81dc68701b40fa2cb8a4d079ea1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:04:20Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.rogueamoeba.soundsource",
@@ -52,6 +57,23 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: CBCentralManager",
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: IOBluetoothDevice",
+        "Contents/MacOS/SoundSource: CBCentralManager",
+        "Contents/MacOS/SoundSource: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: Privacy_LocalNetwork"
       ]
     }
   ],

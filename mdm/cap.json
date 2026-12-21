@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:15:59Z",
     "source_sha256": "aceaec9f1fdcda7ab1a16574b58db0ce29ab90c64481c09263cd8c4fb9a07366",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:13:30Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "so.cap.desktop",
@@ -52,6 +57,39 @@
         "Contents/MacOS/Cap: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Cap: CGRequestScreenCaptureAccess",
         "Contents/MacOS/cap-cli: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Cap: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Cap: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/Cap: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/Cap: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/Cap: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Cap: AVCaptureAudioDataOutput",
+        "Contents/MacOS/cap-cli: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cap: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Cap: EKEventStore"
       ]
     }
   ],

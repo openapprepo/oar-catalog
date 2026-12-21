@@ -6,7 +6,12 @@
     "at": "2026-12-18T21:43:39Z",
     "source_sha256": "27047fd8c4c9b7619f5020dd719935859ea274f10a6aea82ba78de1fa9ea8c31",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:01:34Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.marketcircle.daylite",
@@ -43,6 +48,29 @@
       "evidence": [
         "Contents/Library/LoginItems/Daylite Mail Assistant Helper.app/Contents/MacOS/Daylite Mail Assistant Helper: AXIsProcessTrustedWithOptions",
         "Contents/Library/LoginItems/Daylite Mail Assistant Helper.app/Contents/MacOS/Daylite Mail Assistant Helper: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/DLViews.framework/Versions/A/DLViews: Privacy_Contacts",
+        "Contents/Frameworks/DayliteFeatures.framework/Versions/A/DayliteFeatures: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/DLSubstrate.framework/Versions/A/DLSubstrate: requestFullAccessToEventsWithCompletion",
+        "Contents/Frameworks/DLViews.framework/Versions/A/DLViews: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/DLSubstrate.framework/Versions/A/DLSubstrate: EKEventStore"
       ]
     }
   ],

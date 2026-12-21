@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:35:21Z",
     "source_sha256": "273f61d6b6a0bfacb21084336cc6522b66c1d74b9f92a59e641b69cd66988175",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:28:33Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "org.krita",
@@ -23,8 +28,8 @@
       "evidence": [
         "Contents/Frameworks/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
         "Contents/Frameworks/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
-        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
@@ -33,8 +38,8 @@
       "evidence": [
         "Contents/Frameworks/libqcocoa.dylib: CGEventTapCreateForPid",
         "Contents/Frameworks/libqcocoa_debug.dylib: CGEventTapCreateForPid",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
-        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
@@ -42,9 +47,7 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/libqcocoa.dylib: CGEventPost",
-        "Contents/Frameworks/libqcocoa_debug.dylib: CGEventPost",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
-        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGEventPost"
+        "Contents/Frameworks/libqcocoa_debug.dylib: CGEventPost"
       ]
     },
     {
@@ -52,9 +55,7 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/libqcocoa.dylib: CGDisplayCreateImageForRect",
-        "Contents/Frameworks/libqcocoa_debug.dylib: CGDisplayCreateImageForRect",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
-        "Contents/PlugIns/platforms/libqcocoa_debug.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/libqcocoa_debug.dylib: CGDisplayCreateImageForRect"
       ]
     }
   ],

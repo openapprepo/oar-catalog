@@ -6,7 +6,12 @@
     "at": "2026-12-19T00:23:32Z",
     "source_sha256": "af7b01ff0346e428426fbd91ea6c3830c4e10243258e39e9fe52fd8eeb5d9dda",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:10:32Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.panic.Transmit",
@@ -22,7 +27,23 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Transmit: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/SyncKit.framework/Versions/A/SyncKit: NSNetServiceBrowser",
+        "Contents/MacOS/Transmit: NSNetServiceBrowser"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

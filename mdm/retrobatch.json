@@ -6,7 +6,12 @@
     "at": "2026-12-18T11:17:31Z",
     "source_sha256": "36d18c815292156351a94d9a22b67c7e342156e9b7411d019e0b4c401dc82de5",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:44:29Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.flyingmeat.Retrobatch",
@@ -34,6 +39,20 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Retrobatch: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Retrobatch: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Retrobatch: PHPhotoLibrary"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-18T13:15:43Z",
     "source_sha256": "e06379832143702cfaab5ec684a8cd4b66c09bc546667cd94ae10b4de6f1f1bc",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:59:14Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.zoho.workdrive.genie",
@@ -23,28 +28,63 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/QtCore.abi3.so: CBCentralManager (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
       "level": "used",
       "evidence": [
-        "Contents/Resources/lib/python3.13/PySide6/Qt/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Resources/lib/python3.13/lib-dynload/Foundation/_Foundation.so: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/QtCore.abi3.so: CNContactStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/QtCore.abi3.so: EKEventStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/PySide6/QtCore.abi3.so: EKEventStore (bundled runtime)"
       ]
     }
   ],

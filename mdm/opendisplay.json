@@ -6,7 +6,12 @@
     "at": "2026-12-21T10:29:11Z",
     "source_sha256": "4c057bc0669d6d27d3c27fc13fe289279b8d4f5730b478c5d26545585bbd3b31",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:32:52Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.peetzweg.opensidecar.mac",
@@ -49,6 +54,13 @@
         "Contents/MacOS/OpenDisplay: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/OpenDisplay: CGRequestScreenCaptureAccess",
         "Contents/MacOS/OpenDisplay: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenDisplay: Privacy_LocalNetwork"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:07:23Z",
     "source_sha256": "e87745a0890d69c67a4b34ea7e6900e3fa610431a83df7ce1f3b240ffe68e397",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:12:49Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.mindjet.mindmanager.26",
@@ -25,7 +30,7 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
         "Contents/Resources/LocalTransformations/rt/Home/lib/libawt_lwawt.dylib: AXUIElementCreateSystemWide (bundled runtime)"
       ]
     },
@@ -33,22 +38,50 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
         "Contents/Resources/LocalTransformations/rt/Home/lib/libosxapp.dylib: CGEventPostToPSN"
       ]
     },
     {
       "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)",
+        "Contents/Resources/LocalTransformations/rt/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
       "level": "used",
       "evidence": [
-        "Contents/Frameworks/QtitanRibbonControl.framework/Versions/A/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/MacOS/MindManager: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindManager: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindManager: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindManager: Privacy_Reminders"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-21T08:59:22Z",
     "source_sha256": "2891b0f69ad369bd6b6848e1bfe410d58dbb5496fb8b62c25df123eaa4977d0f",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:06Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.intuitibits.airtool2",
@@ -18,7 +23,15 @@
   "declared_privacy": [
     "LocalNetwork"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Airtool 2: NSNetServiceBrowser"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

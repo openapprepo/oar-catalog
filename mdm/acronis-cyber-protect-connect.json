@@ -6,7 +6,12 @@
     "at": "2026-12-18T15:37:11Z",
     "source_sha256": "56b8d3f281279fbc9a6aadb0462d205f2c194f64d9a69d4f1b420f825cdcec24",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:56:54Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.nulana.remotixmacwild",
@@ -18,7 +23,15 @@
   "declared_privacy": [
     "Microphone"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Acronis Cyber Protect Connect: NSNetServiceBrowser"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],

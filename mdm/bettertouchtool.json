@@ -6,7 +6,12 @@
     "at": "2026-12-18T15:55:20Z",
     "source_sha256": "bc74ebfd92de70c2558db0475aa9047e50202057b6fbd9731af35276e2256931",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:58:44Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.hegenberg.BetterTouchTool",
@@ -75,6 +80,48 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/BetterTouchTool: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BetterTouchTool: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],

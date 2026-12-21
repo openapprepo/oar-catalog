@@ -6,7 +6,12 @@
     "at": "2026-12-18T20:26:04Z",
     "source_sha256": "fa72d2d12aed675c5c03119fdba78d38c0db12068a22112c2556ae72f8b1dbb8",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:53:50Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.linear",
@@ -26,6 +31,13 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
       ]
     }
   ],

@@ -6,7 +6,12 @@
     "at": "2026-12-19T01:58:39Z",
     "source_sha256": "af5ca5142c22e5bed3ba7d2642223c0a481e49935f5a5a6cf1bc766c7ecd9d69",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:11:45Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "ru.starmel.OpenSuperWhisper",
@@ -40,6 +45,20 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/OpenSuperWhisper: CGEventPost"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OpenSuperWhisper: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenSuperWhisper: Privacy_Microphone"
       ]
     }
   ],

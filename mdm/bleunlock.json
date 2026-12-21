@@ -6,7 +6,12 @@
     "at": "2026-12-21T09:59:20Z",
     "source_sha256": "9ceddc874cf519efc7411c8340abab9e1ff8a4b5b252eff6ca32a94b8cafef5b",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:32:06Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "jp.sone.BLEUnlock",
@@ -39,6 +44,13 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/BLEUnlock: CGEventPost"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BLEUnlock: CBCentralManager"
       ]
     }
   ],

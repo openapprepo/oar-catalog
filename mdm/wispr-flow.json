@@ -6,7 +6,12 @@
     "at": "2026-12-19T10:26:29Z",
     "source_sha256": "dce40a7e21e3fa49598d942d8439a9cb68567d6e1553af963ed7cfcc3cddb5f1",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:25:38Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.electron.wispr-flow",
@@ -62,6 +67,22 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/Helpers/FlowPermissionGuide.app/Contents/MacOS/FlowPermissionGuide: Privacy_AppBundles"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/swift-helper-app-dist/Wispr Flow Companion.app/Contents/MacOS/Wispr Flow: CBCentralManager"
       ]
     }
   ],

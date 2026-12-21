@@ -6,7 +6,12 @@
     "at": "2026-12-18T12:21:08Z",
     "source_sha256": "74a10914855594a2b772858a8a55c0f761339ce7e8070c2a5772133b84282c6c",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T15:44:45Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.telepo.softphone",
@@ -26,6 +31,20 @@
       "level": "used",
       "evidence": [
         "Contents/MacOS/Softphone: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Spokes3GSDK.framework/Versions/A/Frameworks/libUtilityDynamic.dylib: CBCentralManager"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Softphone: CNContactStore"
       ]
     }
   ],

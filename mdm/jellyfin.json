@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:26:24Z",
     "source_sha256": "504c0e201e4d9374403300622317b9a6b8b86f860a2a52eea5734f9abf70769d",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:09:42Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "Jellyfin.Server",
@@ -23,6 +28,27 @@
       "evidence": [
         "Contents/MacOS/ffmpeg: AVCaptureScreenInput",
         "Contents/MacOS/ffprobe: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/ffmpeg: AVCaptureVideoDataOutput",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureAudioDataOutput",
+        "Contents/MacOS/ffmpeg: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/MacOS/ffprobe: AVCaptureAudioDataOutput",
+        "Contents/MacOS/ffprobe: AVCaptureDeviceTypeBuiltInMicrophone"
       ]
     }
   ],

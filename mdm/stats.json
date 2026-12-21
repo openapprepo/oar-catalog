@@ -6,7 +6,12 @@
     "at": "2026-12-20T11:26:02Z",
     "source_sha256": "b4fb5f7a64ecb3e990d7b3158eb274acd113f0644c81babbb596b3a371cd6990",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:30:17Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "eu.exelban.Stats",
@@ -42,6 +47,24 @@
       "evidence": [
         "Contents/Frameworks/Kit.framework/Versions/A/Kit: CGPreflightPostEventAccess",
         "Contents/Frameworks/Kit.framework/Versions/A/Kit: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Bluetooth.framework/Versions/A/Bluetooth: CBCentralManager",
+        "Contents/Frameworks/Bluetooth.framework/Versions/A/Bluetooth: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Net.framework/Versions/A/Net: Privacy_LocationServices",
+        "Contents/Frameworks/Net.framework/Versions/A/Net: requestWhenInUseAuthorization",
+        "Contents/PlugIns/WidgetsExtension.appex/Contents/Frameworks/Net.framework/Versions/A/Net: Privacy_LocationServices",
+        "Contents/PlugIns/WidgetsExtension.appex/Contents/Frameworks/Net.framework/Versions/A/Net: requestWhenInUseAuthorization"
       ]
     }
   ],

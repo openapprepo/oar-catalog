@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:55:34Z",
     "source_sha256": "b3f05160c3c382712a7217bf29d8370ec2fcdede1c63a14e513446ae151094cf",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:16:11Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "Cisco-Systems.Spark",
@@ -57,6 +62,66 @@
         "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CGPreflightScreenCaptureAccess",
         "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CGRequestScreenCaptureAccess",
         "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/Cisco3rdPartyPlugin.dylib: IOBluetoothDevice",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/CiscoPluginController.dylib: IOBluetoothDevice",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/libscf.dylib: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_LocationServices",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: Privacy_Calendars",
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/MacOS/CiscoSparkPlugin: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/CiscoSparkPlugin.bundle/Contents/Frameworks/libscf.dylib: SFSpeechRecognizer"
       ]
     }
   ],

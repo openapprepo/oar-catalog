@@ -6,7 +6,12 @@
     "at": "2026-12-19T03:18:51Z",
     "source_sha256": "b19af29a07e67b46ad27a8379cc6f8003dd824b9dce4e14084b203a79ea676f3",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:29:31Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.microsoft.Excel",
@@ -53,6 +58,46 @@
       "evidence": [
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/mso99.framework/Versions/A/mso99: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCaptureDeviceTypeExternal",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft Excel: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeAddressBook.framework/Versions/A/OfficeAddressBook: ABAddressBook",
+        "Contents/Frameworks/mso99.framework/Versions/A/mso99: CNContactStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OfficeArt.framework/Versions/A/OfficeArt: PHPhotoLibrary",
+        "Contents/MacOS/Microsoft Excel: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Microsoft Excel: SFSpeechRecognizer"
       ]
     }
   ],

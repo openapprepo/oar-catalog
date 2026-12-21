@@ -6,7 +6,12 @@
     "at": "2026-12-18T23:46:10Z",
     "source_sha256": "dc71a9f8f8e1c2d1b5ab52c043a4d7b163f1c042381eae5676886e1c37ce5fcd",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:04:54Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "at.obdev.littlesnitch",
@@ -62,6 +67,93 @@
         "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_AppBundles",
         "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_AppBundles",
         "Contents/MacOS/Little Snitch: Privacy_AppBundles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Little Snitch: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Microphone",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_Microphone",
+        "Contents/MacOS/Little Snitch: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Bluetooth",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_Bluetooth",
+        "Contents/MacOS/Little Snitch: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_LocationServices",
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: requestAlwaysAuthorization",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_LocationServices",
+        "Contents/MacOS/Little Snitch: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_LocalNetwork",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_LocalNetwork",
+        "Contents/MacOS/Little Snitch: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Contacts",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_Contacts",
+        "Contents/MacOS/Little Snitch: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Calendars",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_Calendars",
+        "Contents/MacOS/Little Snitch: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Reminders",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_Reminders",
+        "Contents/MacOS/Little Snitch: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Little Snitch: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_SpeechRecognition",
+        "Contents/Components/Little Snitch Network Monitor.app/Contents/MacOS/Little Snitch Network Monitor: Privacy_SpeechRecognition",
+        "Contents/MacOS/Little Snitch: Privacy_SpeechRecognition"
       ]
     }
   ],

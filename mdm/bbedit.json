@@ -6,7 +6,12 @@
     "at": "2026-12-19T02:02:31Z",
     "source_sha256": "add892d8191da3ab134512a3e199c90d82f07f465ec9e982cd2f51f225a2a8a8",
     "method": "install",
-    "detector": 4
+    "detector": 4,
+    "privacy_reread": {
+      "at": "2026-12-21T16:33:50Z",
+      "detector": 5,
+      "platform": "linux"
+    }
   },
   "code": {
     "identifier": "com.barebones.bbedit",
@@ -24,7 +29,15 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/XPCServices/CrashReporterXPCService.xpc/Contents/SharedSupport/Crash Reporter.app/Contents/MacOS/Crash Reporter: CNContactStore"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
