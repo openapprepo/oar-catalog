@@ -1,0 +1,33 @@
+id: topnotch
+name: TopNotch
+vendor: Make The Web Oślizło & Magiera s.c.
+bundle_id: pl.maketheweb.TopNotch
+team_id: AFJU4P8ZV4
+homepage: https://topnotch.app/
+description: Hides the MacBook display notch by turning the menu bar background black.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.topnotch.app/appcast.xml
+  blocking:
+    - pl.maketheweb.TopNotch
+  self_updates: true
+  app: TopNotch.app
+uninstall:
+  quit:
+    - pl.maketheweb.TopNotch
+  remove:
+    - /Applications/TopNotch.app
+  remove_user_data:
+    - ~/Library/Application Scripts/pl.maketheweb.TopNotch-LaunchAtLoginHelper
+    - ~/Library/Application Support/TopNotch
+    - ~/Library/Caches/pl.maketheweb.TopNotch
+    - ~/Library/Containers/pl.maketheweb.TopNotch-LaunchAtLoginHelper
+    - ~/Library/HTTPStorages/pl.maketheweb.TopNotch
+    - ~/Library/Preferences/pl.maketheweb.TopNotch.plist
+    - ~/Library/WebKit/pl.maketheweb.TopNotch
+aliases: []
+sources:
+  homebrew: topnotch
