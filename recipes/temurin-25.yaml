@@ -1,0 +1,21 @@
+id: temurin-25
+name: Eclipse Temurin JDK 25
+vendor: Eclipse Foundation
+bundle_id: net.java.openjdk.jdk
+team_id: JCDTMS22B4
+homepage: https://adoptium.net/
+description: Java Development Kit 25 (LTS), the OpenJDK build of the Eclipse Adoptium project, installed as a JDK that every Java tool on the Mac can use.
+category: development
+install:
+  format: pkg
+  bundle: /Library/Java/JavaVirtualMachines/temurin-25.jdk
+  download: https://api.adoptium.net/v3/installer/latest/25/ga/mac/aarch64/jdk/hotspot/normal/eclipse
+  version_from:
+    type: extract
+uninstall:
+  remove:
+    - /Library/Java/JavaVirtualMachines/temurin-25.jdk
+  pkgutil:
+    - net.temurin.25.jdk
+sources:
+  homebrew: temurin
