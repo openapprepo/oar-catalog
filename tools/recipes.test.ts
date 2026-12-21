@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { buildSplit, checkRecipe, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { buildSplit, bundlePlace, bundleRelativePath, checkRecipe, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -245,6 +245,116 @@ test("self_updates_when takes running or background next to self_updates", () =>
     const r = structuredClone(good());
     r.install.self_updates_when = when;
     assert.equal(checkRecipe("x-app.yaml", r).install.self_updates_when, when);
+  }
+});
+
+const fuse = (): Recipe => ({
+  id: "x-app",
+  name: "X FS",
+  vendor: "X Inc.",
+  bundle_id: "com.x.filesystems.fs.x",
+  team_id: "ABCDE12345",
+  homepage: "https://x.example/",
+  description: "A file system for testing package recipes without an app.",
+  category: "utilities",
+  install: { format: "dmg", pkg: "Install X.pkg", bundle: "/Library/Filesystems/x.fs", version_from: { type: "github", repo: "x/x", asset: "x-*.dmg", tag_prefix: "x-" } },
+  uninstall: {
+    remove: ["/Library/Filesystems/x.fs", "/Library/Frameworks/X.framework", "/Library/PreferencePanes/X.prefPane"],
+    launchd: ["com.x.daemon"],
+    pkgutil: ["com.x.core", "com.x.prefpane"],
+    vendor_script: "Contents/Resources/uninstall_x.app/Contents/Resources/Scripts/uninstall_x.sh",
+  },
+  sources: {},
+});
+
+test("install.bundle: a package without an app, one bundle in a fixed place", () => {
+  assert.equal(checkRecipe("x-app.yaml", fuse()).install.bundle, "/Library/Filesystems/x.fs");
+  const pkg = structuredClone(fuse());
+  pkg.install = { format: "pkg", bundle: "/Library/Frameworks/X.framework", download: "https://x.example/x.pkg", version_from: { type: "extract" } };
+  assert.ok(checkRecipe("x-app.yaml", pkg), "a flat package");
+  const without = structuredClone(fuse());
+  delete without.uninstall;
+  assert.ok(checkRecipe("x-app.yaml", without), "uninstall stays optional");
+
+  for (const ok of ["/Library/Filesystems/macfuse.fs", "/Library/Frameworks/macFUSE.framework", "/Library/PreferencePanes/macFUSE.prefPane", "/Library/Filesystems/a b.fs"]) assert.ok(bundlePlace(ok), ok);
+  for (const no of [
+    "/Applications/X.app",
+    "/Library/Filesystems/.x.fs",
+    "/Library/Filesystems/.fs",
+    "/Library/Filesystems/x.framework",
+    "/Library/Filesystems/sub/x.fs",
+    "/Library/Filesystems/../Frameworks/x.fs",
+    "/Library/Filesystems/x:y.fs",
+    "/Library/Filesystems/x\ny.fs",
+    "/Library/Extensions/x.kext",
+    "/usr/local/lib/libfuse.dylib",
+    "Library/Filesystems/x.fs",
+    `/Library/Filesystems/${"x".repeat(98)}.fs`,
+  ]) {
+    assert.ok(!bundlePlace(no), no);
+    const r = structuredClone(fuse());
+    r.install.bundle = no;
+    assert.throws(() => checkRecipe("x-app.yaml", r), RecipeError, no);
+  }
+  assert.ok(bundlePlace(`/Library/Filesystems/${"x".repeat(97)}.fs`), "100 characters with the extension");
+});
+
+test("install.bundle: only a package installs it, and never with an app or an installer", () => {
+  const app = structuredClone(fuse());
+  app.install = { format: "dmg", app: "X.app", bundle: "/Library/Filesystems/x.fs", download: "https://x.example/x.dmg", version_from: { type: "extract" } };
+  assert.throws(() => checkRecipe("x-app.yaml", app), /install/);
+  const zip = structuredClone(fuse());
+  zip.install = { format: "zip", app: "X.app", bundle: "/Library/Filesystems/x.fs", download: "https://x.example/x.zip", version_from: { type: "extract" } };
+  assert.throws(() => checkRecipe("x-app.yaml", zip), /install\.bundle/);
+  const installer = structuredClone(fuse());
+  installer.install = { format: "dmg", installer: { app: "Install.app", kind: "installbuilder" }, bundle: "/Library/Filesystems/x.fs", download: "https://x.example/x.dmg", version_from: { type: "extract" } };
+  installer.uninstall = { remove: ["/Applications/X.app"] };
+  assert.throws(() => checkRecipe("x-app.yaml", installer), /install\.installer/);
+});
+
+test("install.bundle: uninstall.remove holds only bundles in the fixed places, and at most 20; pkgutil at most 20", () => {
+  const withRemove = (remove: string[]) => {
+    const r = structuredClone(fuse());
+    r.uninstall!.remove = remove;
+    return r;
+  };
+  assert.throws(() => checkRecipe("x-app.yaml", withRemove(["/Library/Filesystems/x.fs", "/usr/local/lib/libx.dylib"])), /uninstall\.remove/);
+  assert.throws(() => checkRecipe("x-app.yaml", withRemove(["/Library/LaunchDaemons/com.x.daemon.plist"])), /uninstall\.remove/);
+  assert.throws(() => checkRecipe("x-app.yaml", withRemove(Array.from({ length: 21 }, (_, n) => `/Library/Frameworks/X${n}.framework`))), /uninstall\.remove/);
+  assert.ok(checkRecipe("x-app.yaml", withRemove(Array.from({ length: 20 }, (_, n) => `/Library/Frameworks/X${n}.framework`))));
+  const ids = structuredClone(fuse());
+  ids.uninstall!.pkgutil = Array.from({ length: 21 }, (_, n) => `com.x.c${n}`);
+  assert.throws(() => checkRecipe("x-app.yaml", ids), /uninstall\.pkgutil/);
+  // An app recipe keeps the looser rule: a path under /Library/ that is not a bundle place.
+  const appRecipe = structuredClone(good());
+  appRecipe.uninstall!.remove = ["/Applications/X.app", "/Library/LaunchDaemons/com.x.daemon.plist"];
+  assert.ok(checkRecipe("x-app.yaml", appRecipe));
+});
+
+test("uninstall.vendor_script: only with install.bundle, a plain path inside the bundle", () => {
+  const app = structuredClone(good());
+  app.uninstall!.vendor_script = "Contents/Resources/uninstall.sh";
+  assert.throws(() => checkRecipe("x-app.yaml", app), /uninstall\.vendor_script/);
+  for (const ok of ["Contents/Resources/uninstall.sh", "Contents/a b/c.sh", `Contents/${Array.from({ length: 19 }, () => "a").join("/")}`]) assert.ok(bundleRelativePath(ok), ok);
+  for (const no of [
+    "Resources/uninstall.sh",
+    "/Contents/uninstall.sh",
+    "Contents",
+    "Contents/",
+    "Contents//x.sh",
+    "Contents/../x.sh",
+    "Contents/./x.sh",
+    "Contents/.hidden.sh",
+    "Contents/a:b.sh",
+    "Contents/a\tb.sh",
+    "Contents/a\u200bb.sh",
+    `Contents/${Array.from({ length: 20 }, () => "a").join("/")}`,
+    `Contents/${"a".repeat(292)}`,
+  ]) {
+    assert.ok(!bundleRelativePath(no), no);
+    const r = structuredClone(fuse());
+    r.uninstall!.vendor_script = no;
+    assert.throws(() => checkRecipe("x-app.yaml", r), /uninstall\.vendor_script/, no);
   }
 });
 
