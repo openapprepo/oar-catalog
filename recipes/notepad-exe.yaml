@@ -1,0 +1,35 @@
+id: notepad-exe
+name: Notepad.exe
+vendor: Marcin Krzyzanowski
+bundle_id: best.swift.Notepad
+team_id: 67RAULRX93
+homepage: https://notepadexe.com/
+description: Lightweight code and text editor with syntax highlighting for many languages.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: notepadhq/notepadexe-public
+    asset: Notepad.zip
+  blocking:
+    - best.swift.Notepad
+  self_updates: true
+  app: Notepad.exe.app
+uninstall:
+  quit:
+    - best.swift.Notepad
+  remove:
+    - /Applications/Notepad.exe.app
+  remove_user_data:
+    - ~/Library/Application Support/Notepad.exe
+    - ~/Library/Autosave Information/Notepad.exe
+    - ~/Library/Caches/best.swift.Notepad
+    - ~/Library/Caches/Notepad.exe
+    - ~/Library/Caches/SentryCrash/Notepad.exe
+    - ~/Library/HTTPStorages/best.swift.Notepad
+    - ~/Library/Notepad.exe
+    - ~/Library/Preferences/best.swift.Notepad.plist
+aliases: []
+sources:
+  homebrew: notepadexe
