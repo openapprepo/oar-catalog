@@ -1,0 +1,27 @@
+id: swift-quit
+name: Swift Quit
+vendor: John Baird
+bundle_id: onebadidea.Swift-Quit
+team_id: M4FH9KS7W7
+homepage: https://github.com/onebadidea/swiftquit
+description: Quits an app automatically when you close its last window, as on Windows.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: onebadidea/swiftquit
+    asset: Swift.Quit.zip
+  blocking:
+    - onebadidea.Swift-Quit
+  app: Swift Quit.app
+uninstall:
+  quit:
+    - onebadidea.Swift-Quit
+  remove:
+    - /Applications/Swift Quit.app
+  remove_user_data:
+    - ~/Library/Preferences/onebadidea.Swift-Quit.plist
+aliases: []
+sources:
+  homebrew: swift-quit
