@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Reflector 4 – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Reflector 4 (com.squirrels.Reflector-4, Team ID 67X2M9MT5G) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 4.1.4, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.reflector-4</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>29B208D6-ABE0-5CB7-B839-61DDE244B5C0</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Reflector 4: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.reflector-4.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>3E3D9863-093C-509C-BB55-78F0C65C5B81</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.squirrels.Reflector-4-Helper</string>
+					<key>TeamIdentifier</key>
+					<string>67X2M9MT5G</string>
+					<key>Comment</key>
+					<string>Reflector 4: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

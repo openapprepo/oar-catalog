@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "nextcloud-talk",
   "name": "Nextcloud Talk",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Nextcloud-Talk_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Nextcloud-Talk_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "c1d176fdf3c60da03216f8bfe59701820db8c9746bbf59b7c57569b4cea90d71",
+      "schema": "27.3",
+      "app_version": "2.3.7",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "3f14d19197e34c32392c89fc4f11cc53ce2098221714b42f3dd66ca33285b2c7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.nextcloud.talk.mac",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

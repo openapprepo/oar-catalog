@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Xmind – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Xmind (net.xmind.vana.app, Team ID 4WV38P2X5K) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 27.01.05089, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.xmind</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>74BDDDF4-A12F-56D0-8391-ECDB6777F39D</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Xmind: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.xmind.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>220E1D91-8B01-52B4-9A3C-D9ED18F0AF97</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>net.xmind.vana.app</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "net.xmind.vana.app" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4WV38P2X5K"</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Xmind: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.xmind.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>2FD4FD7A-E67F-5759-A6A6-29EA11BD8ADB</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>net.xmind.vana.app.QuickEntryHelper</string>
+					<key>TeamIdentifier</key>
+					<string>4WV38P2X5K</string>
+					<key>Comment</key>
+					<string>Xmind: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

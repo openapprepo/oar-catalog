@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Sawgrass Print Studio – Notifications v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Turns on notifications of Sawgrass Print Studio (com.sawgrass.printmate), as banners and not on the lock screen. The user cannot change these settings while the profile is installed. from its facts read at version 2026.5.2, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.notifications.sawgrass-print-studio</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D97AAE74-83E3-534A-9995-6A76D24CF5EE</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Sawgrass Print Studio: notifications</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.notifications.sawgrass-print-studio.notifications</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>C70244F9-283E-5A20-97BC-9DDA1E4142AE</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>BundleIdentifier</key>
+					<string>com.sawgrass.printmate</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<false/>
+					<key>AlertType</key>
+					<integer>1</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Little Snitch – Privacy REVIEW v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>REVIEW BEFORE YOU DEPLOY. Turns on privacy services for Little Snitch (at.obdev.littlesnitch, Team ID MLZF7K7B5R) without asking the user. These come from what an analysis found in the app, not from what your organization needs, and can be more than is wanted or necessary: remove what you do not want. Accessibility: its code requests Accessibility (Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_Accessibility). SystemPolicyAppBundles: its code requests SystemPolicyAppBundles (Contents/Components/Little Snitch Agent.app/Contents/MacOS/Little Snitch Agent: Privacy_AppBundles). from its facts read at version 7.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.privacy.little-snitch</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>323E1948-E135-506C-A4C5-2902BC7D9AC4</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Little Snitch: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.privacy.little-snitch.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>24B03A4E-BF02-530E-8E65-CC3D2ED5CB8E</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>Accessibility</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>at.obdev.littlesnitch</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "at.obdev.littlesnitch" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZF7K7B5R</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+				<key>SystemPolicyAppBundles</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>at.obdev.littlesnitch</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "at.obdev.littlesnitch" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZF7K7B5R</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

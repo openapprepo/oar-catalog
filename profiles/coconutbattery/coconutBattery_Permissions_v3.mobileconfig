@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>coconutBattery – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets coconutBattery (com.coconut-flavour.coconutBattery, Team ID R5SC3K86L5) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 4.5.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.coconutbattery</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>000FF862-0D82-5208-B728-904D7735CBD2</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>coconutBattery: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.coconutbattery.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>85DF5338-E56D-56AE-A19C-6D5292FECD6B</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.coconut-flavour.coconutBattery-Menu</string>
+					<key>TeamIdentifier</key>
+					<string>R5SC3K86L5</string>
+					<key>Comment</key>
+					<string>coconutBattery: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

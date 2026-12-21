@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "spokenly",
   "name": "Spokenly",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Spokenly_Permissions_v3.mobileconfig",
+      "privacy_file": "Spokenly_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Spokenly_Notifications_v3.mobileconfig",
+      "declaration": "Spokenly_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "deb578e6993582cc2b77430ecb8270eb6323f14abddea1a8fb3fa59f5264b91d",
+      "schema": "27.3",
+      "app_version": "2.36.12",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier app.spokenly.autolaunch (E225268FKL)"
+      ],
+      "removed": [
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier E225268FKL",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "8b48f8b25e13861c2db7a49d9c07745de1fc5b87223ba269ac3889e8dedca55b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier app.spokenly.autolaunch (E225268FKL)",
+        "notifications.settings app.spokenly",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

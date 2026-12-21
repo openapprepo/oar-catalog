@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "soundsource",
   "name": "SoundSource",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "SoundSource_Permissions_v3.mobileconfig",
+      "privacy_file": "SoundSource_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "SoundSource_Notifications_v3.mobileconfig",
+      "declaration": "SoundSource_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "438dfbaa3f71f840d3b036dcdb5920b1dc3f8f60c81595924da425abb4846916",
+      "schema": "27.3",
+      "app_version": "6.3.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "58ef28e4612e54cbfa59376bce12e62c99cd24b835b4ea0b75b986c1f0c59879",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.rogueamoeba.soundsource",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

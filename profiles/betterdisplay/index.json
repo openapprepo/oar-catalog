@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "betterdisplay",
   "name": "BetterDisplay",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "BetterDisplay_Permissions_v3.mobileconfig",
+      "privacy_file": "BetterDisplay_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "BetterDisplay_Notifications_v3.mobileconfig",
+      "declaration": "BetterDisplay_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "839ac90bf95e48511d60e352c3fb9f2a0b65567beffca9343b90f35ae8ddefb1",
+      "schema": "27.3",
+      "app_version": "5.4.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label pro.betterdisplay.BetterDisplay.PrivilegedHelper (299YSU96J7)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules TeamIdentifier 299YSU96J7"
+      ],
+      "facts_sha256": "3fe5aef3fc4115ece4f21aa4b0f5403b395cf12d3eb8b1904bc27b5f2c1dd098",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label pro.betterdisplay.BetterDisplay.PrivilegedHelper (299YSU96J7)",
+        "notifications.settings pro.betterdisplay.BetterDisplay",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>TickTick – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets TickTick (com.TickTick.task.mac, Team ID 75TY9UT8AY) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 8.2.70, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.ticktick</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>2D93B78B-9D48-5771-83B4-04C40F71216F</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>TickTick: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.ticktick.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>BA8DC0A0-C44A-550B-B66D-EF299DD8541B</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.TickTick.task.mac-LaunchAtLoginHelper</string>
+					<key>TeamIdentifier</key>
+					<string>75TY9UT8AY</string>
+					<key>Comment</key>
+					<string>TickTick: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

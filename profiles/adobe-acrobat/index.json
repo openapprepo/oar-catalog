@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "adobe-acrobat",
   "name": "Adobe Acrobat",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Adobe-Acrobat_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Adobe-Acrobat_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "3f977131833797699ea4707a41f9f7f12ee30fa47d72e47774dcfefae38be947",
+      "schema": "27.3",
+      "app_version": "26.003.22210",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.adobe.ARMDC.Communicator (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.ARMDC.SMJobBlessHelper (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d (JQ525L2MZD)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier JQ525L2MZD",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow"
+      ],
+      "facts_sha256": "31c414328efd1aaeeac3008ad7fb4fcb8fa60658c299a243cecaf2acda6d5923",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.adobe.ARMDC.Communicator (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.ARMDC.SMJobBlessHelper (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d (JQ525L2MZD)",
+        "notifications.settings com.adobe.Acrobat.Pro",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-19",

@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "shield",
   "name": "Shield",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Shield_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Shield_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "35ff79b9119f8de75f630be831e42c1ef4165e87bd2a1a0a756f2c62c48c9239",
+      "schema": "27.3",
+      "app_version": "1.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.csaba.fitzl.shield.ShieldHelper (33YRLYRBYV)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 33YRLYRBYV"
+      ],
+      "facts_sha256": "cacd888c241352bb7d75a24c891c7f3bb8f313a12b90e54dc98cf364e061b2b7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.csaba.fitzl.shield.ShieldHelper (33YRLYRBYV)",
+        "notifications.settings com.csaba.fitzl.shield",
+        "system-extensions.allowed 33YRLYRBYV com.csaba.fitzl.shield.Extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

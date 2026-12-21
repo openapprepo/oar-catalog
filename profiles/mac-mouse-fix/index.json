@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "mac-mouse-fix",
   "name": "Mac Mouse Fix",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Mac-Mouse-Fix_Permissions_v3.mobileconfig",
+      "privacy_file": "Mac-Mouse-Fix_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": "Mac-Mouse-Fix_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "6ea1af155daeb71002303cb4dd6456e58de9b79e6cd68fc725ea1465c3393ac7",
+      "schema": "27.3",
+      "app_version": "3.1.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.nuebling.mac-mouse-fix.helper (LM5Z78756B)",
+        "login-items.rules Label mouse.fix.helper (LM5Z78756B)"
+      ],
+      "removed": [
+        "login-items.rules Label mouse.fix.helper",
+        "login-items.rules TeamIdentifier LM5Z78756B"
+      ],
+      "facts_sha256": "dc45cb400513eb043dc829eb6b837a60e0e416361060cb8b7e60aba2f12248eb",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.nuebling.mac-mouse-fix.helper (LM5Z78756B)",
+        "login-items.rules Label mouse.fix.helper (LM5Z78756B)",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

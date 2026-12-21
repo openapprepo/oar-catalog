@@ -2,8 +2,58 @@
   "schema": "oar.profiles.v1",
   "id": "bettertouchtool",
   "name": "BetterTouchTool",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "BetterTouchTool_Permissions_v3.mobileconfig",
+      "privacy_file": "BetterTouchTool_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "BetterTouchTool_Notifications_v3.mobileconfig",
+      "declaration": "BetterTouchTool_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "3ab8302a022fcec2555fd2d6bd8146647fcc3c43280cce6898b96baab72c2805",
+      "schema": "27.3",
+      "app_version": "6.1230",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.hegenberg.BetterTouchProcessPrioWatcher (DAFVSXZ82P)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.hegenberg.BetterTouchProcessPrioWatcher",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.MediaLibrary Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "ddb310b242579c9aa815fdb14ad0aa5f427c4a5e4a5206b47074adea500057b7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.hegenberg.BetterTouchProcessPrioWatcher (DAFVSXZ82P)",
+        "notifications.settings com.hegenberg.BetterTouchTool",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

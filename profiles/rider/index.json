@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "rider",
   "name": "Rider",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": null,
+      "privacy_file": "Rider_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Rider_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "c4b028ef28d0b83579b5fe29a23d51756d37ac46b1ff5232545221b98b3c65ba",
+      "schema": "27.3",
+      "app_version": "2026.3.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "0bc3df51c6f4ab4657948d475b6e0839f258a143c6443c196b8c3a1a89dca51f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.jetbrains.cefserver",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-word",
   "name": "Microsoft Word",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-Word_Permissions_v3.mobileconfig",
+      "privacy_file": "Microsoft-Word_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Microsoft-Word_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "91ee1300cbf358f6457303725ffc8b9d31ceb7022744919b832a3aa5440f07bc",
+      "schema": "27.3",
+      "app_version": "16.118.26121439",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)"
+      ],
+      "removed": [
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "bc4553e129f71ae871aa371ca64da8e59eb0b178ab4d4407ecd5dc9bc4278dae",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.Word",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

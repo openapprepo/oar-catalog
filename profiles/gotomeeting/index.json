@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "gotomeeting",
   "name": "GoToMeeting",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "GoToMeeting_Permissions_v3.mobileconfig",
+      "privacy_file": "GoToMeeting_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": "GoToMeeting_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "a82ab9741a2971ef67d095887aa9f13024aa7e4dca3554bbc5776f42ef3af83b",
+      "schema": "27.3",
+      "app_version": "10.19.0.19950",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.logmein.GoToMeeting.G2MAIRUploader (GFNFVT632V)",
+        "login-items.rules Label com.logmein.GoToMeeting.G2MUpdate (GFNFVT632V)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.logmein.GoToMeeting.G2MAIRUploader",
+        "login-items.rules Label com.logmein.GoToMeeting.G2MUpdate"
+      ],
+      "facts_sha256": "055b87dce3f9f186ebf0ac55dbb5b56dba12ba8017a50a0ba64b4156c8f2a854",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.logmein.GoToMeeting.G2MAIRUploader (GFNFVT632V)",
+        "login-items.rules Label com.logmein.GoToMeeting.G2MUpdate (GFNFVT632V)",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

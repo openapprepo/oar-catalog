@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Adobe Acrobat – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Adobe Acrobat (com.adobe.Acrobat.Pro, Team ID JQ525L2MZD) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 26.003.22210, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.adobe-acrobat</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>CCF34B8B-5092-517B-A8E2-6E9882AFB66F</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Adobe Acrobat: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.adobe-acrobat.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>8CBE6A50-3E24-5C7B-B61A-4F8AA853242C</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.adobe.Acrobat.Pro</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "com.adobe.Acrobat.Pro" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "JQ525L2MZD"</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Adobe Acrobat: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.adobe-acrobat.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>C38B8393-2981-5F7D-BEB2-15F57C1E4AA5</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.ARMDC.Communicator</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Acrobat: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.ARMDC.SMJobBlessHelper</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Acrobat: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Acrobat: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

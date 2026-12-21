@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "beeper-desktop",
   "name": "Beeper Desktop",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Beeper-Desktop_Permissions_v3.mobileconfig",
+      "privacy_file": "Beeper-Desktop_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Beeper-Desktop_Notifications_v3.mobileconfig",
+      "declaration": "Beeper-Desktop_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "1051e16db345b3e7298bc4be4c5ca85458184f617fcd0203da6cace550a0b648",
+      "schema": "27.3",
+      "app_version": "4.3.446",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "cb528ced5125ce471a56e85d4ffaf6222e596cb8bab8b23b38cdef73d4719f4f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.automattic.beeper.desktop",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

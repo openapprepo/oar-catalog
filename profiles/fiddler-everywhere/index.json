@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "fiddler-everywhere",
   "name": "Fiddler Everywhere",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Fiddler-Everywhere_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Fiddler-Everywhere_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "4edcf15793fed3320fde78d1fa50cde7c07fc95b353bb1099d0b725787407394",
+      "schema": "27.3",
+      "app_version": "8.5.2",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "22095da98921ccad43d1ac80b168489496eb879e870ef5f8b6ee0536c0eef411",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.progress-telerik.fiddler",
+        "system-extensions.allowed CHSQ3M3P37 com.progress-telerik.fiddler.fiddler-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

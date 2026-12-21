@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "proton-drive",
   "name": "Proton Drive",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Proton-Drive_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Proton-Drive_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "637e68b1815cca9104817cfd6547f430d860909372f425d7f6a4939945bc656d",
+      "schema": "27.3",
+      "app_version": "3.2.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier ch.protonmail.drive.launcher.ProtonDriveMacLauncher (2SB5Z68H26)",
+        "login-items.rules Label ch.protonmail.drive.agent (2SB5Z68H26)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 2SB5Z68H26",
+        "pppc.SystemPolicyDocumentsFolder Allow"
+      ],
+      "facts_sha256": "a4f96bde26ef8e36187a4d51a28537928c5e84ae105d522c1d2f3742218d554d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier ch.protonmail.drive.launcher.ProtonDriveMacLauncher (2SB5Z68H26)",
+        "login-items.rules Label ch.protonmail.drive.agent (2SB5Z68H26)",
+        "notifications.settings ch.protonmail.drive"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

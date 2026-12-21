@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "tuple",
   "name": "Tuple",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Tuple_Permissions_v3.mobileconfig",
+      "privacy_file": "Tuple_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Tuple_Notifications_v3.mobileconfig",
+      "declaration": "Tuple_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "4c1707ffc325ec79111e6fbef35f02f4ef19b637108ac37502b584a18127d93b",
+      "schema": "27.3",
+      "app_version": "4.0.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label app.tuple.app.triggers (DQYU7DR9Q7)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier DQYU7DR9Q7",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "42d1d705e3129a1057a4a9ee503602564465e8904ea2b0fc208492748f9b83f7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label app.tuple.app.triggers (DQYU7DR9Q7)",
+        "notifications.settings app.tuple.app",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

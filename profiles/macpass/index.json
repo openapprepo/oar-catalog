@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "macpass",
   "name": "MacPass",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "MacPass_Permissions_v3.mobileconfig",
+      "privacy_file": "MacPass_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "MacPass_Notifications_v3.mobileconfig",
+      "declaration": "MacPass_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "06bb83b747a04b990c71ce5131e706b999b8e3156e974d6b89ff25e1e2e18bc2",
+      "schema": "27.3",
+      "app_version": "0.8.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "43a0d13096047830f04c094921a9dd17353d9f0da667e568ddda4a0a97cdac3f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.hicknhacksoftware.MacPass",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

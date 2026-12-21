@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "ua-connect",
   "name": "UA Connect",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "UA-Connect_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "UA-Connect_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "e501f879af8ff5a4d6c4c4bb49ea59d971592a51d6a5a058956dc84f80ac0612",
+      "schema": "27.3",
+      "app_version": "1.11.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.uaudio.uac.launch-helper (4KAC9AX6CG)",
+        "login-items.rules Label com.uaudio.bsd.helper (4KAC9AX6CG)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.uaudio.bsd.helper",
+        "login-items.rules TeamIdentifier 4KAC9AX6CG",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "4cfd34eba9d5d7048cc7f2632d83848d9abcb2da218716eee03c18e0b86fd689",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.uaudio.uac.launch-helper (4KAC9AX6CG)",
+        "login-items.rules Label com.uaudio.bsd.helper (4KAC9AX6CG)",
+        "notifications.settings com.uaudio.ua-cloud-helper",
+        "notifications.settings com.uaudio.ua-connect",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

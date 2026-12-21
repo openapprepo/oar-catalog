@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "parsec",
   "name": "Parsec",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Parsec_Permissions_v3.mobileconfig",
+      "privacy_file": "Parsec_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Parsec_Notifications_v3.mobileconfig",
+      "declaration": "Parsec_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "183c6cb1f6495106b7fb099d2ab1c54f31db7c84004244e451bd10191041f7a1",
+      "schema": "27.3",
+      "app_version": "150.101.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "facts_sha256": "f0386377643de3e66abebe7c20040e8071ac12bda74f71b192c233202e69c0c2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings tv.parsec.www",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

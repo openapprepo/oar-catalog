@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "balenaetcher",
   "name": "Etcher",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Etcher_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Etcher_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "b3d8e8e4abc5b3ad4d9d8981b51847b113bd624df38ea3ac083aaccdb4838418",
+      "schema": "27.3",
+      "app_version": "2.1.12",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "981d1971739faa0e00f9d278ac47ab964194ac6cfc80c10bb2ca22f08842fda3",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings io.balena.etcher",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

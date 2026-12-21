@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "doctolib",
   "name": "Doctolib",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Doctolib_Permissions_v3.mobileconfig",
+      "privacy_file": "Doctolib_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Doctolib_Notifications_v3.mobileconfig",
+      "declaration": "Doctolib_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "9fc314748a9f6fea180a67d1cce289e3bfcd25f8c3780c11ef2174c02afb0c1d",
+      "schema": "27.3",
+      "app_version": "2.134.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "b642a4685424deb200f206ea3dca49c4a59cad89f3901b93018403b44a76177e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.doctolib.pro.desktop",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

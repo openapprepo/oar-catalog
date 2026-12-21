@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "herd",
   "name": "Herd",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Herd_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Herd_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "a6c2515874f9ed39928a018706f8fb099a8825ba26ccfb6e3a5c8d9864d60914",
+      "schema": "27.3",
+      "app_version": "2.4.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier de.beyondco.herd-LaunchAtLoginHelper (8Z259RPWAC)",
+        "login-items.rules Label com.laravel.valet.loopback (8Z259RPWAC)"
+      ],
+      "removed": [
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.laravel.valet.loopback",
+        "login-items.rules TeamIdentifier 8Z259RPWAC",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "add6f21c2bd39d79b7a3401b306e65582ac33eedd5eaa2734950f98ac868377b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier de.beyondco.herd-LaunchAtLoginHelper (8Z259RPWAC)",
+        "login-items.rules Label com.laravel.valet.loopback (8Z259RPWAC)",
+        "notifications.settings de.beyondco.herd"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

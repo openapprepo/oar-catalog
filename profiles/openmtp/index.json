@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "openmtp",
   "name": "OpenMTP",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "OpenMTP_Permissions_v3.mobileconfig",
+      "privacy_file": "OpenMTP_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "OpenMTP_Notifications_v3.mobileconfig",
+      "declaration": "OpenMTP_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "d4d917b61927125b3630de16c4f70ae2237360d3f0ac9c25b7aa117435062e69",
+      "schema": "27.3",
+      "app_version": "3.3.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Photos Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "eee062aab984e97e03149ff7ea2fae983572459733a6437ddc45a039f0776c3b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings io.ganeshrvel.openmtp",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

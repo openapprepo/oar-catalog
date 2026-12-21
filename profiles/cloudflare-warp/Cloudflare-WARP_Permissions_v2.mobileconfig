@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Cloudflare WARP – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Cloudflare WARP (com.cloudflare.1dot1dot1dot1.macos, Team ID 68WVV388M8) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 2026.9.3927.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.cloudflare-warp</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>DA6CF17F-2CF4-54AB-A768-CEBAA828384F</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Cloudflare WARP: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.cloudflare-warp.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>9844264E-AFCE-5CB3-8FE0-70417FE07904</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>68WVV388M8</key>
+				<array>
+					<string>com.cloudflare.warp.PacketTunnel</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>68WVV388M8</key>
+				<array>
+					<string>NetworkExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Cloudflare WARP: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.cloudflare-warp.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>D59B87CE-DE84-56F5-A48C-A3FFB7DE4D89</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.cloudflare.1dot1dot1dot1.macos.warp.daemon</string>
+					<key>TeamIdentifier</key>
+					<string>68WVV388M8</string>
+					<key>Comment</key>
+					<string>Cloudflare WARP: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.cloudflare.warp.updater</string>
+					<key>TeamIdentifier</key>
+					<string>68WVV388M8</string>
+					<key>Comment</key>
+					<string>Cloudflare WARP: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "launchbar",
   "name": "LaunchBar",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "LaunchBar_Permissions_v3.mobileconfig",
+      "privacy_file": "LaunchBar_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "LaunchBar_Notifications_v3.mobileconfig",
+      "declaration": "LaunchBar_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "97837f09e8a8d9687592577bfe345e2626966d94c4bd460c5035987fb67c7f20",
+      "schema": "27.3",
+      "app_version": "6.24",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow",
+        "pppc.Reminders Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "e67fab7dc5326d84f79568307bf94a65e0584d8f847eaefbb21304bee49dab16",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings at.obdev.LaunchBar",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAppBundles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

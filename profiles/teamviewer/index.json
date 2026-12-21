@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "teamviewer",
   "name": "TeamViewer",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "TeamViewer_Permissions_v2.mobileconfig",
+      "privacy_file": "TeamViewer_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "TeamViewer_Notifications_v2.mobileconfig",
+      "declaration": "TeamViewer_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "e7d9887cfb9b8b85e2926e27a7c6dbcf252364bb15e6018a7114206f6aef1b40",
+      "schema": "27.3",
+      "app_version": "15.85.3",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.teamviewer.Helper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.ScriptExecutionHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerWatcher (H7UGFBUGV6)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier H7UGFBUGV6",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "d5af73077022182516db7f1c9c33b898cedb78a3a42b54dd8e7ee83a59a29c6b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.teamviewer.Helper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.ScriptExecutionHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerWatcher (H7UGFBUGV6)",
+        "notifications.settings com.teamviewer.TeamViewer",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

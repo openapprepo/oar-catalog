@@ -2,8 +2,49 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-powerpoint",
   "name": "Microsoft PowerPoint",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-PowerPoint_Permissions_v3.mobileconfig",
+      "privacy_file": "Microsoft-PowerPoint_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Microsoft-PowerPoint_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "fdbc4a96680d064f6bf59042cb9371cbb7fd203de1915eac8a55c24cbb5afd2a",
+      "schema": "27.3",
+      "app_version": "16.115.26112915",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.Powerpoint.WindowDocumentResolverBroker (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "0d43d5e59a0c93eab76c91f0760ad2ddf1cf9b4c626853b8eb8e4de26834b7b6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.Powerpoint.WindowDocumentResolverBroker (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.Powerpoint",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

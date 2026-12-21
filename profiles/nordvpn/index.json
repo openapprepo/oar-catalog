@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "nordvpn",
   "name": "NordVPN",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "NordVPN_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "NordVPN_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "bdcbe5c429dbc7c4dac07809fd1a133faf3cac884958a668dc93e17c918176f8",
+      "schema": "27.3",
+      "app_version": "10.17.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.nordvpn.macos.NordVPNLauncher (W5W395V82Y)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier W5W395V82Y",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "59142c4057abb1729ad6bfcac122e2700e3548776d12aa01daf1dea29f6ff16c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.nordvpn.macos.NordVPNLauncher (W5W395V82Y)",
+        "notifications.settings com.nordvpn.macos",
+        "system-extensions.allowed W5W395V82Y com.nordvpn.macos.Shield"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "shottr",
   "name": "Shottr",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Shottr_Permissions_v3.mobileconfig",
+      "privacy_file": "Shottr_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Shottr_Notifications_v3.mobileconfig",
+      "declaration": "Shottr_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "5ce03707493bb3248346472d21a50a5d1200e142960bc9011eea45e9d5270de9",
+      "schema": "27.3",
+      "app_version": "1.10.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier cc.ffitch.shottr-LaunchAtLoginHelper (2Y683PRQWN)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 2Y683PRQWN"
+      ],
+      "facts_sha256": "a2089827a370d3c762c9507e445431f79d88b69992acbd9336c3b8bca92c0aa9",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier cc.ffitch.shottr-LaunchAtLoginHelper (2Y683PRQWN)",
+        "notifications.settings cc.ffitch.shottr",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

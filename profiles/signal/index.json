@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "signal",
   "name": "Signal",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Signal_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Signal_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "64336df63f332e58c1dc5bc458724b9c8387b0d2c2cf76bc7748ea007c70371e",
+      "schema": "27.3",
+      "app_version": "8.39.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "b561eb82764dd8ca83dac04a4515350ddf73b0ed640133899547778c73fcfab1",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings org.whispersystems.signal-desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

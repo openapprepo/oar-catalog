@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "rex",
   "name": "Rex",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Rex_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Rex_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "7163b47e00d19a5e50a80bc02d0e9089c8584f03b525812398b29c18d50930ae",
+      "schema": "27.3",
+      "app_version": "1.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.superlogical.rex.server.microphone (AG92C3PT77)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier AG92C3PT77",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "2190d91427b7f79a24f258994884d5e76f29b26009b35ddd7cfdf0e0aa57086e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.superlogical.rex.server.microphone (AG92C3PT77)",
+        "notifications.settings com.superlogical.rex",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

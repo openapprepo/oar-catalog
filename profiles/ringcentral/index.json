@@ -2,8 +2,49 @@
   "schema": "oar.profiles.v1",
   "id": "ringcentral",
   "name": "RingCentral",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "RingCentral_Permissions_v3.mobileconfig",
+      "privacy_file": "RingCentral_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "RingCentral_Notifications_v3.mobileconfig",
+      "declaration": "RingCentral_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "da6312bfb8084fd32be33f71be6b0c743921503cffe9d2b7b0c8dbe3eee15d8d",
+      "schema": "27.3",
+      "app_version": "26.4.3012.2035",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.ringcentral.glip.UpdaterHelper (M932RC5J66)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.ringcentral.glip.UpdaterHelper",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "ce12c6ee68aa619ad24d066687c8142647bc2a98bf2a938ef3f48d5343b9e9d2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.ringcentral.glip.UpdaterHelper (M932RC5J66)",
+        "notifications.settings com.ringcentral.RcAppSipMedia",
+        "notifications.settings com.ringcentral.RingCentralVideo",
+        "notifications.settings com.ringcentral.glip",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

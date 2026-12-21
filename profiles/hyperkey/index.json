@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "hyperkey",
   "name": "Hyperkey",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Hyperkey_Permissions_v3.mobileconfig",
+      "privacy_file": "Hyperkey_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Hyperkey_Notifications_v3.mobileconfig",
+      "declaration": "Hyperkey_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "61b455c9a6c2ab15d30350cd1666ed9d2638c36fa461665dfdf1c6683704c112",
+      "schema": "27.3",
+      "app_version": "1.60",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.knollsoft.HyperkeyLauncher (XSYZ3E4B7D)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier XSYZ3E4B7D"
+      ],
+      "facts_sha256": "883156324e2bff7fe1836d3d595387e2131cd1f8259b17c0db65114fb730ef29",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.knollsoft.HyperkeyLauncher (XSYZ3E4B7D)",
+        "notifications.settings com.knollsoft.Hyperkey",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

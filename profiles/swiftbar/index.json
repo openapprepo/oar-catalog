@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "swiftbar",
   "name": "SwiftBar",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "SwiftBar_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "SwiftBar_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "cd60412267d6ea2a7880933572b0695973ea3c2fcf8cf163c8c8d8254bbddc0b",
+      "schema": "27.3",
+      "app_version": "2.1.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.ameba.SwiftBar-LaunchAtLoginHelper (X93LWC49WV)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier X93LWC49WV",
+        "pppc.Calendar Allow",
+        "pppc.Reminders Allow"
+      ],
+      "facts_sha256": "da1ebe1b67e990d28b75acb82fc8c08c7009000ed291ba4a981ac010ee2bca87",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.ameba.SwiftBar-LaunchAtLoginHelper (X93LWC49WV)",
+        "notifications.settings com.ameba.SwiftBar"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

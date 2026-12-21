@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Disk Drill – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Disk Drill (com.cleverfiles.DiskDrill, Team ID Z6C22PNU8R) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 6.3.2326, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.disk-drill</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D0A56B5D-6492-5BE0-88A5-6104B237708A</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Disk Drill: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.disk-drill.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>843A7BEE-4653-53AC-A46B-26503FCA2BE7</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.cleverfiles.BackService_11</string>
+					<key>TeamIdentifier</key>
+					<string>Z6C22PNU8R</string>
+					<key>Comment</key>
+					<string>Disk Drill: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.cleverfiles.BackService_12</string>
+					<key>TeamIdentifier</key>
+					<string>Z6C22PNU8R</string>
+					<key>Comment</key>
+					<string>Disk Drill: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.cleverfiles.DiskDrill.SmartDaemon</string>
+					<key>TeamIdentifier</key>
+					<string>Z6C22PNU8R</string>
+					<key>Comment</key>
+					<string>Disk Drill: login item</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.cleverfiles.cfbackd</string>
+					<key>TeamIdentifier</key>
+					<string>Z6C22PNU8R</string>
+					<key>Comment</key>
+					<string>Disk Drill: unknown</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

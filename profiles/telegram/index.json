@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "telegram",
   "name": "Telegram",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Telegram_Permissions_v3.mobileconfig",
+      "privacy_file": "Telegram_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Telegram_Notifications_v3.mobileconfig",
+      "declaration": "Telegram_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "6363b7348ce54a01a7355a78aa4133724f7bbae858d649e8a2e4fbe5897c4581",
+      "schema": "27.3",
+      "app_version": "13.5.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "1421f42423ad9fe8ca24eee66cf3c6b8babc2aaccd49cfc7e983db4b7a07dcdb",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings ru.keepcoder.Telegram",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

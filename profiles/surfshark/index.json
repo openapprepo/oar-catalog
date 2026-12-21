@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "surfshark",
   "name": "Surfshark",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Surfshark_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Surfshark_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "62defd5973189fdb564aeab6ba1f49ebdd57162a9c999998cde158b1340e1478",
+      "schema": "27.3",
+      "app_version": "4.32.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.surfshark.vpnclient.macos.direct.launchAgent (YHUG37CKN8)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier YHUG37CKN8",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "2de5027cde5ef080eaec2487b5dc6deeff5d48819fe3e0521fb24ceed1119cc1",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.surfshark.vpnclient.macos.direct.launchAgent (YHUG37CKN8)",
+        "notifications.settings com.surfshark.vpnclient.macos.direct",
+        "system-extensions.allowed YHUG37CKN8 com.surfshark.vpnclient.macos.direct.Antivirus",
+        "system-extensions.allowed YHUG37CKN8 com.surfshark.vpnclient.macos.direct.PacketTunnel-DNSProxy",
+        "system-extensions.allowed YHUG37CKN8 com.surfshark.vpnclient.macos.direct.PacketTunnel-Dausos",
+        "system-extensions.allowed YHUG37CKN8 com.surfshark.vpnclient.macos.direct.PacketTunnel-WireGuard",
+        "system-extensions.allowed YHUG37CKN8 com.surfshark.vpnclient.macos.direct.TransparentProxy"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

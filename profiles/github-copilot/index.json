@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "github-copilot",
   "name": "GitHub Copilot",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "GitHub-Copilot_Permissions_v3.mobileconfig",
+      "privacy_file": "GitHub-Copilot_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "GitHub-Copilot_Notifications_v3.mobileconfig",
+      "declaration": "GitHub-Copilot_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "9a4a4d0215d35756f92cd18e50c09eb9da7f7014e9feca1043ed58a845f73e31",
+      "schema": "27.3",
+      "app_version": "1.8.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "8f86f50807e8b68c4ff30698070d626ada8883b14cc04871e929628a3e62fbed",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.github.githubapp",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

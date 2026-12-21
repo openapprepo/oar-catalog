@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "zoom-us",
   "name": "zoom.us",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "zoom-us_Permissions_v3.mobileconfig",
+      "privacy_file": "zoom-us_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "zoom-us_Notifications_v3.mobileconfig",
+      "declaration": "zoom-us_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "ef9278d5694daeb291726cf76fdf3c3797f6b2fd2f7bc9246703eef0f4b7d919",
+      "schema": "27.3",
+      "app_version": "7.2.5.90525",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label us.zoom.ZoomDaemon (BJ4HAAB9B3)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier BJ4HAAB9B3",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow"
+      ],
+      "facts_sha256": "9c953363f3c3b7673f6cbf4873a37c904e144ded705ffd0b8af7d6994725a90c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label us.zoom.ZoomDaemon (BJ4HAAB9B3)",
+        "notifications.settings us.zoom.ZoomMeeting",
+        "notifications.settings us.zoom.xos",
+        "notifications.settings zoom.us.ZoomAgent",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

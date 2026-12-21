@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Okta Verify – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Okta Verify (com.okta.mobile, Team ID B7F62B65BN) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 9.76.1, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.okta-verify</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D3AF01E3-5BFE-50F5-A241-E789B9FE70CA</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Okta Verify: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.okta-verify.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>719E54A7-BB86-562D-BF79-1D0EFF67738F</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.okta.authentication.service</string>
+					<key>TeamIdentifier</key>
+					<string>B7F62B65BN</string>
+					<key>Comment</key>
+					<string>Okta Verify: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.okta.autoupdate.daemon</string>
+					<key>TeamIdentifier</key>
+					<string>B7F62B65BN</string>
+					<key>Comment</key>
+					<string>Okta Verify: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.okta.deviceaccess.servicedaemon</string>
+					<key>TeamIdentifier</key>
+					<string>B7F62B65BN</string>
+					<key>Comment</key>
+					<string>Okta Verify: unknown</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

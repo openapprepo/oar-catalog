@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "anydesk",
   "name": "AnyDesk",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "AnyDesk_Permissions_v3.mobileconfig",
+      "privacy_file": "AnyDesk_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "AnyDesk_Notifications_v3.mobileconfig",
+      "declaration": "AnyDesk_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "46cb8b3dcc2a19871857e47af4787012b9a0b00622c4a7b187d1d5c53191ed24",
+      "schema": "27.3",
+      "app_version": "9.8.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "54f023c8a674b428a7be916b16c94c4739a7653738dfd68567a6b3bafa48eec2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.philandro.anydesk",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "kap",
   "name": "Kap",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Kap_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Kap_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "b5d32dad379737b666544056e27a4fcba45bfe71317669be0cd8662916e8c7c2",
+      "schema": "27.3",
+      "app_version": "3.6.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "11fec5203de0529712d66247a4a0723b07cf0d88987112edfbf0c0d7958f284f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.wulkano.kap",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

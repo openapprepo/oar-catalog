@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "remote-desktop-manager",
   "name": "Remote Desktop Manager",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Remote-Desktop-Manager_Permissions_v3.mobileconfig",
+      "privacy_file": "Remote-Desktop-Manager_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Remote-Desktop-Manager_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "476b24c2708724266a5f2b6d199942d6a632a74bc2bff60b619e3c51b3d556d7",
+      "schema": "27.3",
+      "app_version": "2027.1.0.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "facts_sha256": "56df31acbc9d3129e1817582217ae483a606e5eb54dfb0c6a3c04e85a32d97a2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.devolutions.remotedesktopmanager",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

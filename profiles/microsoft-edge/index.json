@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-edge",
   "name": "Microsoft Edge",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-Edge_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Microsoft-Edge_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "175d5a42d3efedab330126d24c385e813344fa93a1b7e5208e18e411e3fe7a1f",
+      "schema": "27.3",
+      "app_version": "159.0.4402.72",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.EdgeUpdater.wake.system (UBF8T346G9)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier UBF8T346G9"
+      ],
+      "facts_sha256": "e312c9b0f07a5e002f0d84d575a01d84ebe4c5c8a30a6e7143532dead8d21de8",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.EdgeUpdater.wake.system (UBF8T346G9)",
+        "notifications.settings com.microsoft.edgemac",
+        "notifications.settings com.microsoft.edgemac.framework.AlertNotificationService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

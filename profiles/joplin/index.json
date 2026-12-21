@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "joplin",
   "name": "Joplin",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Joplin_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Joplin_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "7a0b0ea6e07075c05d6c28bcdf9e4797243b0f9660e649c8395ab0605d3b9acb",
+      "schema": "27.3",
+      "app_version": "3.7.24",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "f67cbe4bcbab23331d5e34f8d9b0ddf577129ff1910ee8f529570d409e0006cd",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings net.cozic.joplin-desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

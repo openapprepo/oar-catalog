@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "filemaker-pro",
   "name": "FileMaker Pro",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "FileMaker-Pro_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "FileMaker-Pro_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "5608a81779e04fb2b13bd5cad8df8e481ff1749a3ad6ce1794f0c6a20c46928b",
+      "schema": "27.3",
+      "app_version": "26.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "87908dd91abba990732118d0596e24faf60cb20cc9f18e1013488f9b37d0fa11",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.filemaker.client.pro12",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

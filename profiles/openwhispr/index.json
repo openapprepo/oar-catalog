@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "openwhispr",
   "name": "OpenWhispr",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "OpenWhispr_Permissions_v3.mobileconfig",
+      "privacy_file": "OpenWhispr_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "OpenWhispr_Notifications_v3.mobileconfig",
+      "declaration": "OpenWhispr_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "a59497e6406e922276254137ac5d5d1a862b7602d0e61298d680884caf18f9c9",
+      "schema": "27.3",
+      "app_version": "1.12.7",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow"
+      ],
+      "facts_sha256": "5938d317ddc47aa43548df814322eb6ea9a34219c0e9c3eeb94ba170f86b49b4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.gizmolabs.openwhispr",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

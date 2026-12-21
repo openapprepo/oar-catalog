@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "clevershare",
   "name": "Clevershare",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Clevershare_Permissions_v3.mobileconfig",
+      "privacy_file": "Clevershare_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Clevershare_Notifications_v3.mobileconfig",
+      "declaration": "Clevershare_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "4e80f108f306baba77241e70cd54b5acdff7ec51ab8085e37059a4f608999d76",
+      "schema": "27.3",
+      "app_version": "5.14.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "f0d6d2ad4287194d15d9636aae027c0b8ed1777fb094a54ed65476f8cc0eeb5c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.cvte.clevershare.mac",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed P76M9BE8DQ com.cvte.ScreenShare.mac.CameraExtension-Mac"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

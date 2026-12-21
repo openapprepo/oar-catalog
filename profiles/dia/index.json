@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "dia",
   "name": "Dia",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Dia_Permissions_v3.mobileconfig",
+      "privacy_file": "Dia_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Dia_Notifications_v3.mobileconfig",
+      "declaration": "Dia_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "981036376788876648f86e6c00023478fcc5ae2eab6413065dd6e1cc2c1d4f31",
+      "schema": "27.3",
+      "app_version": "1.62.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "36611b53ebbc70bfb8fa38f4f2056858c309550a717fc4d842edb684ed06e342",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings company.thebrowser.browser.framework.AlertNotificationService",
+        "notifications.settings company.thebrowser.dia",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

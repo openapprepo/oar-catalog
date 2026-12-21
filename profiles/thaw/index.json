@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "thaw",
   "name": "Thaw",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Thaw_Permissions_v3.mobileconfig",
+      "privacy_file": "Thaw_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Thaw_Notifications_v3.mobileconfig",
+      "declaration": "Thaw_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "3bbcae75a725c35fec3178c532f7333565abfef68378d4f63701b26e14f1314d",
+      "schema": "27.3",
+      "app_version": "3.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "4a92fcbe1b5c86e0feb5bed6b036292316c19f774af75074acdf9f093e329478",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.stonerl.Thaw",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

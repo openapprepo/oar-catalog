@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "github-desktop",
   "name": "GitHub Desktop",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "GitHub-Desktop_Permissions_v3.mobileconfig",
+      "privacy_file": "GitHub-Desktop_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "GitHub-Desktop_Notifications_v3.mobileconfig",
+      "declaration": "GitHub-Desktop_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "810f1377a4a26b5dc1d531544d9ea4a393ee7772ba2a14930cdc61a9aa691ab5",
+      "schema": "27.3",
+      "app_version": "4.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "23429453b22156caf1fd81e189d4444073fc9188459815c72482b984925f6468",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.github.GitHubClient",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

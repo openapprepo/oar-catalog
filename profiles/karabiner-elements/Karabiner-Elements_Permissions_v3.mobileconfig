@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Karabiner-Elements – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Karabiner-Elements (org.pqrs.Karabiner-Elements.Settings, Team ID G43BCU2T37) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 17.0.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.karabiner-elements</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>155DDCF1-142A-54CA-9989-B2D4E9897C77</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Karabiner-Elements: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.karabiner-elements.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>6795B9D4-F64F-5A3F-8517-65DDEED7D1C3</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>ListenEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>org.pqrs.Karabiner-Elements.Settings</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>identifier "org.pqrs.Karabiner-Elements.Settings" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = G43BCU2T37</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Karabiner-Elements: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.karabiner-elements.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>F3A95861-9BB7-5BC0-B2DF-D58A8CA5588D</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>G43BCU2T37</key>
+				<array>
+					<string>org.pqrs.Karabiner-DriverKit-VirtualHIDDevice</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>G43BCU2T37</key>
+				<array>
+					<string>DriverExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Karabiner-Elements: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.karabiner-elements.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>F28CB61A-0D11-58AC-81C9-02984078E247</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.pqrs.service.agent.Karabiner-Console-User-Server-v3</string>
+					<key>TeamIdentifier</key>
+					<string>G43BCU2T37</string>
+					<key>Comment</key>
+					<string>Karabiner-Elements: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.pqrs.service.agent.Karabiner-Core-Service-v3</string>
+					<key>TeamIdentifier</key>
+					<string>G43BCU2T37</string>
+					<key>Comment</key>
+					<string>Karabiner-Elements: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.pqrs.service.agent.Karabiner-MultitouchExtension-v3</string>
+					<key>TeamIdentifier</key>
+					<string>G43BCU2T37</string>
+					<key>Comment</key>
+					<string>Karabiner-Elements: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.pqrs.service.daemon.Karabiner-Core-Service-v3</string>
+					<key>TeamIdentifier</key>
+					<string>G43BCU2T37</string>
+					<key>Comment</key>
+					<string>Karabiner-Elements: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon-v3</string>
+					<key>TeamIdentifier</key>
+					<string>G43BCU2T37</string>
+					<key>Comment</key>
+					<string>Karabiner-Elements: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

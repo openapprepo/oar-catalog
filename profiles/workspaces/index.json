@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "workspaces",
   "name": "WorkSpaces",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "WorkSpaces_Permissions_v3.mobileconfig",
+      "privacy_file": "WorkSpaces_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "WorkSpaces_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "11050bd1ce8ef5838c4314df8f9203f9b98497f1e9d0d91d9bc4f3b9f18526b6",
+      "schema": "27.3",
+      "app_version": "5.33.1.6190",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.amazon.workspaces.updater (94KV3E626L)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 94KV3E626L"
+      ],
+      "facts_sha256": "4ff39b96def30acf7a032bc5e15512d21ad626fe6e72803d39990c995f1425dd",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.amazon.workspaces.updater (94KV3E626L)",
+        "notifications.settings com.amazon.workspaces",
+        "notifications.settings com.amazon.workspaces.updater",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

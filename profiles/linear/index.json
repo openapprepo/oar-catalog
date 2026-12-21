@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "linear",
   "name": "Linear",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Linear_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Linear_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "341ca3fc2ca3e82dca3e5a4b7d2f3383ae4b162595f4ade9be7bbdf0de02946e",
+      "schema": "27.3",
+      "app_version": "1.32.10",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "423f204dec23dd59589e065053d767b0a6bd7269f4b6a1c20eb304b6ad4bf228",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.linear",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "airtame",
   "name": "Airtame",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Airtame_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Airtame_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "c7ed3ce413a07d8ff8dad0c4e8368a87c5b2fcfee453e3f95c528ea5747acb3a",
+      "schema": "27.3",
+      "app_version": "4.16.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "23a3a91c745c0f5f42db653b506af3ba1bf97a4ecf2a33b21f87787f7a37494a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.airtame.airtame-application",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

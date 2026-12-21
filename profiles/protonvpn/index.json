@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "protonvpn",
   "name": "ProtonVPN",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "ProtonVPN_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "ProtonVPN_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "a9ccb42606da52f25af601ba1b809179c8c9c8a7d230fef21f4eae240c6f159a",
+      "schema": "27.3",
+      "app_version": "6.5.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier ch.protonvpn.ProtonVPNStarter (J6S6Q257EK)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier J6S6Q257EK"
+      ],
+      "facts_sha256": "9885a5c05d8fcb294b3db11bf148ef2c84d3368495092a0fd869881707dbf2f3",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier ch.protonvpn.ProtonVPNStarter (J6S6Q257EK)",
+        "notifications.settings ch.protonvpn.mac",
+        "system-extensions.allowed J6S6Q257EK ch.protonvpn.mac.Transparent-Proxy",
+        "system-extensions.allowed J6S6Q257EK ch.protonvpn.mac.WireGuard-Extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

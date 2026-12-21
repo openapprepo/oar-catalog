@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "sdm",
   "name": "SDM",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "SDM_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "SDM_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "4626dcc21f79590336575559d5edcb3d6806bf8c92fc403a1678cab2f1fd8cf6",
+      "schema": "27.3",
+      "app_version": "25.15.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "2c054417731dc47282e2100a57e6609aa84bf9d459f224be9670d285a450f2d4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.electron.sdm",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-edge-beta",
   "name": "Microsoft Edge Beta",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-Edge-Beta_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Microsoft-Edge-Beta_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "8ee46fe208bfe9dfbdda39c8d2e56b2a8c7fe9c8a6d144952e7f2171681bc1ea",
+      "schema": "27.3",
+      "app_version": "160.0.4443.27",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.EdgeUpdater.wake.system (UBF8T346G9)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier UBF8T346G9"
+      ],
+      "facts_sha256": "1a0940658171c443617f46487bf5963827c1b8baf129c02619659775d6c85c5a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.EdgeUpdater.wake.system (UBF8T346G9)",
+        "notifications.settings com.microsoft.edgemac.Beta",
+        "notifications.settings com.microsoft.edgemac.framework.AlertNotificationService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

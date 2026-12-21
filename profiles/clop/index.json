@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "clop",
   "name": "Clop",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Clop_Permissions_v3.mobileconfig",
+      "privacy_file": "Clop_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Clop_Notifications_v3.mobileconfig",
+      "declaration": "Clop_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "d5288d4c40e008426dcab3b918c3dc2ba7acbbf9b66927f200f76e583453d740",
+      "schema": "27.3",
+      "app_version": "3.8.9",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "pppc.Photos Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "070cda74e03654e15e5ea6fe96fe5348cfc2b516af9596d2d166b34cb3490c21",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.lowtechguys.Clop",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAppBundles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

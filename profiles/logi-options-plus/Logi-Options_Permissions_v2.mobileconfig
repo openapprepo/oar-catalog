@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Logi Options+ – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Logi Options+ (com.logi.optionsplus, Team ID QED4VVPZWA) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 3.0.1033036, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.logi-options-plus</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>BD84954A-8C1C-5F1E-B97A-F4168ECAEE90</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Logi Options+: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.logi-options-plus.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>94A9CCFB-C94C-5234-8773-7B2628D093DF</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.logi.cp-dev-mgr</string>
+					<key>TeamIdentifier</key>
+					<string>QED4VVPZWA</string>
+					<key>Comment</key>
+					<string>Logi Options+: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.logi.optionsplus.updater</string>
+					<key>TeamIdentifier</key>
+					<string>QED4VVPZWA</string>
+					<key>Comment</key>
+					<string>Logi Options+: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.logitech.LogiRightSight.Agent</string>
+					<key>TeamIdentifier</key>
+					<string>QED4VVPZWA</string>
+					<key>Comment</key>
+					<string>Logi Options+: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

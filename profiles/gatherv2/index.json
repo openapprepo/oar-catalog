@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "gatherv2",
   "name": "GatherV2",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "GatherV2_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "GatherV2_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "83a051b92eb2483f71e16cac6792fcf3d822aac2945cda03ebb8d76333394c4a",
+      "schema": "27.3",
+      "app_version": "0.71.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "273678189658bf61f9123575ac4ef18fbc0aa8ff89e3295cd8f8160f9e86b526",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.gather.GatherV2",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

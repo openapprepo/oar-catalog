@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "macusb",
   "name": "macUSB",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "macUSB_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "macUSB_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "1b8249f0abd41642b7f7e53d889f14c08b8f99227a3aefec56e1f186ccc168c4",
+      "schema": "27.3",
+      "app_version": "2.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.kruszoneq.macusb.helper (27NC66L8P2)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 27NC66L8P2",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "00be429635296296e4fc6fc0dd0fd691298ca689c1cd87622db34403a6a40b99",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.kruszoneq.macusb.helper (27NC66L8P2)",
+        "notifications.settings com.kruszoneq.macUSB"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

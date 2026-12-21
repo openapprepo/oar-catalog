@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Tunnelblick – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Tunnelblick (net.tunnelblick.tunnelblick, Team ID Z2SG5H3HC8) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 6610, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.tunnelblick</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>FC893DBD-D037-58F3-9290-39F0F749E8DA</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Tunnelblick: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.tunnelblick.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>A816EEE4-964A-5CBE-9475-08CF9CDB29B6</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>net.tunnelblick.launcher</string>
+					<key>TeamIdentifier</key>
+					<string>Z2SG5H3HC8</string>
+					<key>Comment</key>
+					<string>Tunnelblick: login item</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>net.tunnelblick.openvpn.leasewatch</string>
+					<key>TeamIdentifier</key>
+					<string>Z2SG5H3HC8</string>
+					<key>Comment</key>
+					<string>Tunnelblick: unknown</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>net.tunnelblick.openvpn.leasewatch3</string>
+					<key>TeamIdentifier</key>
+					<string>Z2SG5H3HC8</string>
+					<key>Comment</key>
+					<string>Tunnelblick: unknown</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>net.tunnelblick.openvpn.process-network-changes</string>
+					<key>TeamIdentifier</key>
+					<string>Z2SG5H3HC8</string>
+					<key>Comment</key>
+					<string>Tunnelblick: unknown</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>net.tunnelblick.tunnelblick.tunnelblickd</string>
+					<key>TeamIdentifier</key>
+					<string>Z2SG5H3HC8</string>
+					<key>Comment</key>
+					<string>Tunnelblick: unknown</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

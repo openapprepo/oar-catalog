@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "adguard",
   "name": "Adguard",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Adguard_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Adguard_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "c232e0b8ccdb30b2ea3633906ea6bd627b1c2740e98704439172f6bde9faf363",
+      "schema": "27.3",
+      "app_version": "2.20.5",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.adguard.mac.adguard.loginhelper (TC3Q7MAJXF)",
+        "login-items.rules Label com.adguard.mac.adguard.helper (TC3Q7MAJXF)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier TC3Q7MAJXF"
+      ],
+      "facts_sha256": "74702122ae1cad9eefabd37ef9396a884134bfb887c7716f968d898110dd4784",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.adguard.mac.adguard.loginhelper (TC3Q7MAJXF)",
+        "login-items.rules Label com.adguard.mac.adguard.helper (TC3Q7MAJXF)",
+        "notifications.settings com.adguard.mac.adguard",
+        "system-extensions.allowed TC3Q7MAJXF com.adguard.mac.adguard.network-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

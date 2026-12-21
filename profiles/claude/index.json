@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "claude",
   "name": "Claude",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Claude_Permissions_v3.mobileconfig",
+      "privacy_file": "Claude_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Claude_Notifications_v3.mobileconfig",
+      "declaration": "Claude_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "728a6a3f4f59a6ac34da87d267a0ebb39a29c51809d7193534117f50e9f20ecc",
+      "schema": "27.3",
+      "app_version": "19.39161.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "e4b1e851f1a0b6e4a445f905b4b885c15471c3707f25bc70a90691c55676e3ec",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.anthropic.claudefordesktop",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

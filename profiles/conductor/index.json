@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "conductor",
   "name": "Conductor",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Conductor_Permissions_v3.mobileconfig",
+      "privacy_file": "Conductor_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Conductor_Notifications_v3.mobileconfig",
+      "declaration": "Conductor_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "f4e8d49cc035e5e7239cef4818a6cb2ac7c0d184998ffa90306a2f128224cca8",
+      "schema": "27.3",
+      "app_version": "0.107.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "1a2624e07ede52cfa55397c4164592a3cd8808919c037ddd4f7a1a6d264158da",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.conductor.app",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

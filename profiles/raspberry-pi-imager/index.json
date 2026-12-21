@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "raspberry-pi-imager",
   "name": "Raspberry Pi Imager",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Raspberry-Pi-Imager_Permissions_v3.mobileconfig",
+      "privacy_file": "Raspberry-Pi-Imager_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": "Raspberry-Pi-Imager_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "c46153664c3e5c787d568ad98379ed3093569db39dc34e2263578a5708fc9878",
+      "schema": "27.3",
+      "app_version": "2.1.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.raspberrypi.rpi-imager.writer (8RDZTRXE62)"
+      ],
+      "removed": [
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier 8RDZTRXE62",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "7d48ef829e10485a74b7b61a3739f0d5a9cd13b5750991d31c3cf136e0fdaa2f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.raspberrypi.rpi-imager.writer (8RDZTRXE62)",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "foxit-pdf-reader",
   "name": "Foxit PDF Reader",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Foxit-PDF-Reader_Permissions_v3.mobileconfig",
+      "privacy_file": "Foxit-PDF-Reader_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Foxit-PDF-Reader_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "4a7c7c78a73956cb882cfeea47ad8677ffd380f591fc11a7d116148dc0e2e48b",
+      "schema": "27.3",
+      "app_version": "2026.2.0.72029",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.foxit.PDFReaderUpdateService (8GN47HTP75)"
+      ],
+      "removed": [
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 8GN47HTP75",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "ebff1d4acbf58d84243ba8e8af34146e277ff288d4f0539b228868721564e155",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.foxit.PDFReaderUpdateService (8GN47HTP75)",
+        "notifications.settings com.foxit-software.Foxit.PDF.Reader",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

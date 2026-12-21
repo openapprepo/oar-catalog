@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "cherry-studio",
   "name": "Cherry Studio",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Cherry-Studio_Permissions_v3.mobileconfig",
+      "privacy_file": "Cherry-Studio_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Cherry-Studio_Notifications_v3.mobileconfig",
+      "declaration": "Cherry-Studio_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "a8d7422dd068d8bb5639a649c4e200b66e5b8aed22ca8ee79d677026cf20a969",
+      "schema": "27.3",
+      "app_version": "2.2.9",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.Reminders Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "f6093f5f6f5398e1fd883887b4571d514f0f42162f9821465ebb89255f7f581d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.kangfenmao.CherryStudio",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

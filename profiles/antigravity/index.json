@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "antigravity",
   "name": "Antigravity",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Antigravity_Permissions_v3.mobileconfig",
+      "privacy_file": "Antigravity_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Antigravity_Notifications_v3.mobileconfig",
+      "declaration": "Antigravity_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "43e8dbcf9719db1f6e30f864e622eba4c20f9640e166bc828f4f0f48d947be7a",
+      "schema": "27.3",
+      "app_version": "2.42.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "ef8bcb65f7b55176c2cf500bed61e7e9ab94d28687a990d1180f4ba92f74c404",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.google.antigravity",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

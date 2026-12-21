@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-outlook",
   "name": "Microsoft Outlook",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-Outlook_Permissions_v3.mobileconfig",
+      "privacy_file": "Microsoft-Outlook_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Microsoft-Outlook_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "d86e626711ddb1b9d3de72e99fde8cb795b1405124fe804913d772fea466bfe4",
+      "schema": "27.3",
+      "app_version": "16.118",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.Photos Allow"
+      ],
+      "facts_sha256": "7d531514e1731bd2c2686ba656c7445f9ebd7c6925970c148762a48114f9ed09",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.microsoft.Outlook",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

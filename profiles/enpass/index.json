@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "enpass",
   "name": "Enpass",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Enpass_Permissions_v3.mobileconfig",
+      "privacy_file": "Enpass_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Enpass_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "0cb40f8097203856673e38b151c6c766c276f839424ebb12668e152889ae611b",
+      "schema": "27.3",
+      "app_version": "6.12.8",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier in.sinew.Enpass-Launcher (7ADB8CC6TF)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 7ADB8CC6TF"
+      ],
+      "facts_sha256": "d8eade4dd5121ae3f9deb5e4ffbb4fe4e37c326e5fcd2b01b89d1a9505c79180",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier in.sinew.Enpass-Launcher (7ADB8CC6TF)",
+        "notifications.settings in.sinew.Enpass-Desktop.App",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

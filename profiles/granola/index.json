@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "granola",
   "name": "Granola",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Granola_Permissions_v3.mobileconfig",
+      "privacy_file": "Granola_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Granola_Notifications_v3.mobileconfig",
+      "declaration": "Granola_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "eb7b52b8c2b3fb489e130830bb3fe6cfe0cb1907a1cab253d8f13741ee0c3029",
+      "schema": "27.3",
+      "app_version": "7.971.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "6e39f42ac1b25f4ee1d44512b237dc54a8df60e3b25a2b715aa4ea18109e09ab",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.granola.app",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed QZ7DHHLN25 com.granola.app.GranolaMacWebcam.Extension"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "spark-desktop",
   "name": "Spark Desktop",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Spark-Desktop_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Spark-Desktop_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "aa7357ccb1a854f6311303ba10aeb9f03930375972acf8aab060f5a9908fbed1",
+      "schema": "27.3",
+      "app_version": "3.34.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Reminders Allow"
+      ],
+      "facts_sha256": "cdb62db194da3518634ef63ef38cdba860a492591ebfeb69bf678e393876a46e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.readdle.SparkDesktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

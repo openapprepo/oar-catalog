@@ -2,8 +2,48 @@
   "schema": "oar.profiles.v1",
   "id": "perplexity",
   "name": "Perplexity",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Perplexity_Permissions_v3.mobileconfig",
+      "privacy_file": "Perplexity_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Perplexity_Notifications_v3.mobileconfig",
+      "declaration": "Perplexity_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "68bbfce2183e01dc86e258a8d10addaa090d6b7d9331c020482c1bdf2d275e66",
+      "schema": "27.3",
+      "app_version": "26.50.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label ai.perplexity.perplexityd (7S8W4W365S)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 7S8W4W365S",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "81c23e1978e3b4ce45393e40b792f123aa7f1c63aab8981aa7548e0b5e8cb431",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label ai.perplexity.perplexityd (7S8W4W365S)",
+        "notifications.settings ai.perplexity.macv3",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

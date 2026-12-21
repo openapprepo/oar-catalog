@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "1password",
   "name": "1Password",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "1Password_Permissions_v2.mobileconfig",
+      "privacy_file": "1Password_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "1Password_Notifications_v2.mobileconfig",
+      "declaration": "1Password_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "6a05ade5d143bed2a7a9ccefb955b0e34d96c2f53b84c6aa60cdbe6b29247f88",
+      "schema": "27.3",
+      "app_version": "8.12.50",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier 2BUA8C4S2C.com.1password.browser-helper (2BUA8C4S2C)",
+        "login-items.rules BundleIdentifier com.1password.1password-launcher (2BUA8C4S2C)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "login-items.rules TeamIdentifier 2BUA8C4S2C"
+      ],
+      "facts_sha256": "ad446702d24cd3427a0c74cabf7f29f42be5a8fa36a1e46c48bb0266730cb6bc",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier 2BUA8C4S2C.com.1password.browser-helper (2BUA8C4S2C)",
+        "login-items.rules BundleIdentifier com.1password.1password-launcher (2BUA8C4S2C)",
+        "notifications.settings com.1password.1password",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

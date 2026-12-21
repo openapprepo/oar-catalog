@@ -2,8 +2,48 @@
   "schema": "oar.profiles.v1",
   "id": "duckduckgo",
   "name": "DuckDuckGo",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "DuckDuckGo_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "DuckDuckGo_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "6998f1ecc6731f84f723156280fc98a1e30c9afb6f3ac292644feb4fd8889f1e",
+      "schema": "27.3",
+      "app_version": "1.221.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.DBP.backgroundAgent (HKE973VLUW)",
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.vpn (HKE973VLUW)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier HKE973VLUW",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "d338ad88b31753d47403fe9ec43469af9e508d923768c921452ca52ffcc49641",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.DBP.backgroundAgent (HKE973VLUW)",
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.vpn (HKE973VLUW)",
+        "notifications.settings com.duckduckgo.macos.DBP.backgroundAgent",
+        "notifications.settings com.duckduckgo.macos.browser",
+        "notifications.settings com.duckduckgo.macos.vpn",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed HKE973VLUW com.duckduckgo.macos.vpn.network-extension"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

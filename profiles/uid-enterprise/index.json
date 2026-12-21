@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "uid-enterprise",
   "name": "UID Enterprise",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "UID-Enterprise_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "UID-Enterprise_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "d3059c368a8b28cf49fa5316c318eab1e2c79398c8dac6db2bf90143e5f70b12",
+      "schema": "27.3",
+      "app_version": "0.90.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.ui.uid.desktop.startup (4P645293E8)",
+        "login-items.rules Label com.ui.uid.desktop.privilegedtool (4P645293E8)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier 4P645293E8",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "9f33b0eda9d605c393bddc3e1d8e9b81e807e90b71cca6a74de1782da1090917",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.ui.uid.desktop.startup (4P645293E8)",
+        "login-items.rules Label com.ui.uid.desktop.privilegedtool (4P645293E8)",
+        "notifications.settings com.ui.uid.desktop",
+        "system-extensions.allowed 4P645293E8 com.ui.uid.desktop.network-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-20",

@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "global-secure-access-client",
   "name": "Global Secure Access Client",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Global-Secure-Access-Client_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Global-Secure-Access-Client_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "3742f52badc252d02291ab1e475f8a665b3f22bca7fca896c1a7853fef3ac2a8",
+      "schema": "27.3",
+      "app_version": "1.1.26060207",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.globalsecureaccess (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)"
+      ],
+      "removed": [
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9"
+      ],
+      "facts_sha256": "89377c7582854d7a371d93a16eb2956b63dea23f272d96ec997a801cfc7dcfdf",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.globalsecureaccess (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.globalsecureaccess",
+        "notifications.settings com.microsoft.globalsecureaccess.uninstaller",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed UBF8T346G9 com.microsoft.globalsecureaccess.tunnel"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "virtualbox",
   "name": "VirtualBox",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "VirtualBox_Permissions_v3.mobileconfig",
+      "privacy_file": "VirtualBox_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": null,
+      "hash": "1327912b21851b1dd20cd1f2dac2a24334e023513a942f11c306f5aeb11bbfa9",
+      "schema": "27.3",
+      "app_version": "7.2.24",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label org.virtualbox.vboxautostart (VB5E2TV963)",
+        "login-items.rules Label org.virtualbox.vboxballoonctrl (VB5E2TV963)",
+        "login-items.rules Label org.virtualbox.vboxwebsvc (VB5E2TV963)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label org.virtualbox.vboxautostart",
+        "login-items.rules Label org.virtualbox.vboxballoonctrl",
+        "login-items.rules Label org.virtualbox.vboxwebsvc"
+      ],
+      "facts_sha256": "306fb0177f83949263f1f8839c3ff1a432415e32dc7ca4fc8e7ad30ae92a12d5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label org.virtualbox.vboxautostart (VB5E2TV963)",
+        "login-items.rules Label org.virtualbox.vboxballoonctrl (VB5E2TV963)",
+        "login-items.rules Label org.virtualbox.vboxwebsvc (VB5E2TV963)",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

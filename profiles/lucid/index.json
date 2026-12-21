@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "lucid",
   "name": "Lucid",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Lucid_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Lucid_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "a6b85acebd52b2811525bd14334003bf1948057e9ac2e21856f8ab5472d29f00",
+      "schema": "27.3",
+      "app_version": "2.10.9190",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.lucidlink.lucidfs.Mounter.Helper (3T5GSNBU6W)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 3T5GSNBU6W",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "4325a2eb39be77b22f9e40c48e686465f2efa06bda974b968f5ff5f235e3fd50",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.lucidlink.lucidfs.Mounter.Helper (3T5GSNBU6W)",
+        "notifications.settings com.lucidlink",
+        "notifications.settings com.lucidlink.build",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

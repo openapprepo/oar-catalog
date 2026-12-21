@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "beekeeper-studio",
   "name": "Beekeeper Studio",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Beekeeper-Studio_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Beekeeper-Studio_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "18386c156f3a081203e5b89baeb171242406723fcfe6f2b0bc381fdf17a7871a",
+      "schema": "27.3",
+      "app_version": "6.3.5",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "b1beca985bb79ac2dee727d27b0341b46c44643d4e3d4bd474486acc704fc333",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings io.beekeeperstudio.desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

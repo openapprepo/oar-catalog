@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "daylite",
   "name": "Daylite",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Daylite_Permissions_v3.mobileconfig",
+      "privacy_file": "Daylite_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Daylite_Notifications_v3.mobileconfig",
+      "declaration": "Daylite_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "3af18100ac722196638cc97ac825222c6af8473f8a60bd2329b63b427eb166b2",
+      "schema": "27.3",
+      "app_version": "2026.50.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.marketcircle.Daylite-Helper (GR26KTJYTV)",
+        "login-items.rules BundleIdentifier com.marketcircle.Daylite-Mail-Assistant-Helper (GR26KTJYTV)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "login-items.rules TeamIdentifier GR26KTJYTV",
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow"
+      ],
+      "facts_sha256": "a5a1f87edc34fc73b1051555bf7dde271f2e4b37acc7d4c73a1b912faad59a1b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.marketcircle.Daylite-Helper (GR26KTJYTV)",
+        "login-items.rules BundleIdentifier com.marketcircle.Daylite-Mail-Assistant-Helper (GR26KTJYTV)",
+        "notifications.settings com.marketcircle.Daylite-Helper",
+        "notifications.settings com.marketcircle.daylite",
+        "pppc.Accessibility Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

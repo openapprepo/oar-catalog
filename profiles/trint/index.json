@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "trint",
   "name": "Trint",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Trint_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Trint_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "b0df30a3817de23da5433cda27bc892e6dfb14075f593acfb558069d5d9c1e95",
+      "schema": "27.3",
+      "app_version": "0.1.26",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "c814ed082c9ad6105cb4f97890f828d7997320182d0c6277810550c9d1007c4b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.electron.trint",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

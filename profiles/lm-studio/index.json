@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "lm-studio",
   "name": "LM Studio",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "LM-Studio_Permissions_v3.mobileconfig",
+      "privacy_file": "LM-Studio_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "LM-Studio_Notifications_v3.mobileconfig",
+      "declaration": "LM-Studio_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "af49ff34c07fc401ff5291e13628831e7e6e254f05c4cbbfdf298fb1ce0e3675",
+      "schema": "27.3",
+      "app_version": "0.4.32+3",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "126272e8e575bf940a5eae34656a3386e4a50d9f34c3aca916b705326e9bb41f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings ai.elementlabs.lmstudio",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

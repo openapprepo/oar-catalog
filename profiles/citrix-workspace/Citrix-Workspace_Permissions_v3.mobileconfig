@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Citrix Workspace – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Citrix Workspace (com.citrix.receiver.nomas, Team ID S272Y5R93J) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 26.11.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.citrix-workspace</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>C0CE082F-9F99-569A-9DED-502F6EC64F54</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Citrix Workspace: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.citrix-workspace.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>6059C64C-1CB6-5589-A3F5-E6086BBF03B0</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.citrix.receiver.nomas</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>anchor apple generic and identifier "com.citrix.receiver.nomas" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S272Y5R93J)</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Citrix Workspace: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.citrix-workspace.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>1EC739D3-D063-5F95-B89A-158C8C7CACAA</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.citrix.HDXCastHelper</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: login item</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.AuthManager_Mac</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.PluginBroker</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.ReceiverHelper</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.CtxWorkspaceHelperDaemon</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.safariadapter</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.ServiceRecords</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.ReceiverUninstallHelper</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.UninstallMonitor</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.ctxusbd</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.ctxworkspaceupdater</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.citrix.devicetrust.launchagent</string>
+					<key>TeamIdentifier</key>
+					<string>S272Y5R93J</string>
+					<key>Comment</key>
+					<string>Citrix Workspace: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

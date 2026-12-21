@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "okta-verify",
   "name": "Okta Verify",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Okta-Verify_Permissions_v3.mobileconfig",
+      "privacy_file": "Okta-Verify_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Okta-Verify_Notifications_v3.mobileconfig",
+      "declaration": "Okta-Verify_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "24d9409ff04d904ca9bc83bf569b504bd469d0c7376f101f406206758f791c29",
+      "schema": "27.3",
+      "app_version": "9.76.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.okta.authentication.service (B7F62B65BN)",
+        "login-items.rules Label com.okta.autoupdate.daemon (B7F62B65BN)",
+        "login-items.rules Label com.okta.deviceaccess.servicedaemon (B7F62B65BN)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.okta.deviceaccess.servicedaemon",
+        "login-items.rules TeamIdentifier B7F62B65BN",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "50867578415de870ff03e48e595823fa8788d30a8efbb59d31cd89f06dd0eaec",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.okta.authentication.service (B7F62B65BN)",
+        "login-items.rules Label com.okta.autoupdate.daemon (B7F62B65BN)",
+        "login-items.rules Label com.okta.deviceaccess.servicedaemon (B7F62B65BN)",
+        "notifications.settings com.okta.mobile",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

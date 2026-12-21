@@ -2,8 +2,47 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-excel",
   "name": "Microsoft Excel",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-Excel_Permissions_v3.mobileconfig",
+      "privacy_file": "Microsoft-Excel_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Microsoft-Excel_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "d6a5608173904203bb21f1a6c357aa083affdb0cfdb3fdc4d703999bee4e3a72",
+      "schema": "27.3",
+      "app_version": "16.118.26121439",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9",
+        "pppc.AddressBook Allow",
+        "pppc.Photos Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "aff7a390f78778c6b8936755970c51021061a6123f640d5abaf8fce1f3ea771a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.office.licensingV3.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.Excel",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

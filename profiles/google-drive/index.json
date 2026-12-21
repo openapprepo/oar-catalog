@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "google-drive",
   "name": "Google Drive",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Google-Drive_Permissions_v3.mobileconfig",
+      "privacy_file": "Google-Drive_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": "Google-Drive_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "fbf8825100623b270e87bed6dc998f4ab65c52688d8802b85a264517e49017ca",
+      "schema": "27.3",
+      "app_version": "135.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.google.GoogleUpdater.wake.system (EQHXZ8M8AV)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules TeamIdentifier EQHXZ8M8AV",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Photos Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "8542baf6c342a59fea32dbcc7d34dc95df2f0ebbc81f75953994982d3217bb89",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.google.GoogleUpdater.wake.system (EQHXZ8M8AV)",
+        "pppc.Accessibility Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

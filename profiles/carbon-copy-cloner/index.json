@@ -2,8 +2,50 @@
   "schema": "oar.profiles.v1",
   "id": "carbon-copy-cloner",
   "name": "Carbon Copy Cloner",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Carbon-Copy-Cloner_Permissions_v3.mobileconfig",
+      "privacy_file": "Carbon-Copy-Cloner_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Carbon-Copy-Cloner_Notifications_v3.mobileconfig",
+      "declaration": "Carbon-Copy-Cloner_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "28697df84731cae47bc30c36d8b5781e71b553fdf1d2a00ac7c058ece80a9aa8",
+      "schema": "27.3",
+      "app_version": "7.2.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.bombich.cccdashboard (L4F2DED5Q7)",
+        "login-items.rules Label com.bombich.ccc.helper (L4F2DED5Q7)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules TeamIdentifier L4F2DED5Q7",
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "4193da1fe14a799b78525fdade234eff7a11a2b74d2a46a31ae772b0921426da",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.bombich.cccdashboard (L4F2DED5Q7)",
+        "login-items.rules Label com.bombich.ccc.helper (L4F2DED5Q7)",
+        "notifications.settings com.bombich.cccdashboard",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

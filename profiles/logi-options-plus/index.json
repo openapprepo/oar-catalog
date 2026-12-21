@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "logi-options-plus",
   "name": "Logi Options+",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Logi-Options_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Logi-Options_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "b0f468bb1e78b13daa5d7290e154e5f0bf9691594d85a0a6da722af9b188f1b1",
+      "schema": "27.3",
+      "app_version": "3.0.1033036",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.logi.cp-dev-mgr (QED4VVPZWA)",
+        "login-items.rules Label com.logi.optionsplus.updater (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.LogiRightSight.Agent (QED4VVPZWA)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier QED4VVPZWA",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "805616289cae428e1ee04076f1958006261d3bf690fb7fbefd101dceca67cf4e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.logi.cp-dev-mgr (QED4VVPZWA)",
+        "login-items.rules Label com.logi.optionsplus.updater (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.LogiRightSight.Agent (QED4VVPZWA)",
+        "notifications.settings com.logi.optionsplus"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-20",

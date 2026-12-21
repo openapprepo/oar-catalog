@@ -2,8 +2,45 @@
   "schema": "oar.profiles.v1",
   "id": "disk-drill",
   "name": "Disk Drill",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Disk-Drill_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Disk-Drill_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "9efd946d8a36507379c6e6a2c71989d3edaa9272338271901a50c8efa5254d41",
+      "schema": "27.3",
+      "app_version": "6.3.2326",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.cleverfiles.DiskDrill.SmartDaemon (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_11 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_12 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.cfbackd (Z6C22PNU8R)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules Label com.cleverfiles.cfbackd",
+        "login-items.rules TeamIdentifier Z6C22PNU8R",
+        "pppc.AddressBook Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "ce08c37e6f6c21b49124269fa18bf7991ff49cd1499903c9182d458131ff529b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.cleverfiles.DiskDrill.SmartDaemon (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_11 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.BackService_12 (Z6C22PNU8R)",
+        "login-items.rules Label com.cleverfiles.cfbackd (Z6C22PNU8R)",
+        "notifications.settings com.cleverfiles.DiskDrill",
+        "notifications.settings com.cleverfiles.DiskDrill.SmartDaemon"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

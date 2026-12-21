@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "gpg-keychain",
   "name": "GPG Keychain",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "GPG-Keychain_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": null,
+      "declaration": null,
+      "hash": "2593708ed7f001413c8a72bb6fc49ce1e9e439d635db31cbde4bdfa66e4a6b74",
+      "schema": "27.3",
+      "app_version": "1.12",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label org.gpgtools.Libmacgpg.xpc (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.macgpg2.fix (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.macgpg2.shutdown-gpg-agent (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.updater (PKV8ZPD836)"
+      ],
+      "removed": [
+        "login-items.rules Label org.gpgtools.macgpg2.fix",
+        "login-items.rules Label org.gpgtools.macgpg2.shutdown-gpg-agent",
+        "login-items.rules Label org.gpgtools.updater",
+        "login-items.rules TeamIdentifier PKV8ZPD836",
+        "pppc.AddressBook Allow"
+      ],
+      "facts_sha256": "13c3dd078c794c2dae9ed7bfdc394f6662100967da6e216d8e0626b1f4ced5fa",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label org.gpgtools.Libmacgpg.xpc (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.macgpg2.fix (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.macgpg2.shutdown-gpg-agent (PKV8ZPD836)",
+        "login-items.rules Label org.gpgtools.updater (PKV8ZPD836)"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

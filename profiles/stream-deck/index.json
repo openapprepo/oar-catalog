@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "stream-deck",
   "name": "Stream Deck",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Stream-Deck_Permissions_v3.mobileconfig",
+      "privacy_file": "Stream-Deck_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Stream-Deck_Notifications_v3.mobileconfig",
+      "declaration": "Stream-Deck_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "16fb69226d12d5b9f2b839d050d86af96f2f6c5964a3656b1d0c61b4f92af269",
+      "schema": "27.3",
+      "app_version": "8.0.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.elgato.StreamDeck.trampoline (Y93VXCB8Q5)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier Y93VXCB8Q5",
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow",
+        "pppc.Photos Allow",
+        "pppc.Reminders Allow"
+      ],
+      "facts_sha256": "cae99ff419aa03e91b308d15ba3f37d6096a12b8688236bf6fa940f35cbc1ad2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.elgato.StreamDeck.trampoline (Y93VXCB8Q5)",
+        "notifications.settings com.elgato.StreamDeck",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

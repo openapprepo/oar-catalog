@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "docker",
   "name": "Docker",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Docker_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Docker_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "c214119f89e9ceb034c08e0a8ff3c7b9d4d7df6f9e6df7a71edc357c60291f8d",
+      "schema": "27.3",
+      "app_version": "4.103.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.docker.helper (9BNSXJN65R)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 9BNSXJN65R"
+      ],
+      "facts_sha256": "c6e003b14568e129e2506ad5acd34b3325b55c13cc5b96c30088ed639b596c4c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.docker.helper (9BNSXJN65R)",
+        "notifications.settings com.electron.dockerdesktop"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

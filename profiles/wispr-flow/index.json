@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "wispr-flow",
   "name": "Wispr Flow",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Wispr-Flow_Permissions_v3.mobileconfig",
+      "privacy_file": "Wispr-Flow_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Wispr-Flow_Notifications_v3.mobileconfig",
+      "declaration": "Wispr-Flow_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "94f7859df2f439b5ffac92d6430a2107ee0a5d0ed998a3c2f23a5605ae71bf52",
+      "schema": "27.3",
+      "app_version": "1.6.1898",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "24a81c736df2358b9b7b58ba0a7ad8d51ff12b6c702eea8e508cfe4f954081c6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.electron.wispr-flow",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAppBundles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "splashtop-sos",
   "name": "Splashtop SOS",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Splashtop-SOS_Permissions_v3.mobileconfig",
+      "privacy_file": "Splashtop-SOS_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": null,
+      "declaration": "Splashtop-SOS_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "cd628392b287957c021e5880f7961eed7745cc8cea1d76283581406cdaac3b09",
+      "schema": "27.3",
+      "app_version": "3.8.6.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.splashtop.sos (CPQQ3AW49Y)",
+        "login-items.rules Label com.splashtop.sos-agent (CPQQ3AW49Y)"
+      ],
+      "removed": [
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.splashtop.sos",
+        "login-items.rules Label com.splashtop.sos-agent",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "3f557a2944ed47c64f94600d2a7a7c25cb4a43ad98113d2ec33ea54205bb672d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.splashtop.sos (CPQQ3AW49Y)",
+        "login-items.rules Label com.splashtop.sos-agent (CPQQ3AW49Y)",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

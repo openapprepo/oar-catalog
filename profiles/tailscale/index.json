@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "tailscale",
   "name": "Tailscale",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Tailscale_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Tailscale_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "3e70bf9b20dc362330076045aaeaad29b568252b01dc299981aea9d26cb200f2",
+      "schema": "27.3",
+      "app_version": "1.106.7",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label io.tailscale.ipn.macsys.tssentineld (W5364U7YZB)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules TeamIdentifier W5364U7YZB",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "5a502673dc81842e2b8e58976293f9cf906665e62c51a544f4b67175c20c77c6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label io.tailscale.ipn.macsys.tssentineld (W5364U7YZB)",
+        "notifications.settings io.tailscale.ipn.macsys",
+        "system-extensions.allowed W5364U7YZB io.tailscale.ipn.macsys.network-extension"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

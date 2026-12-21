@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>GPG Keychain – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets GPG Keychain (org.gpgtools.gpgkeychain, Team ID PKV8ZPD836) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 1.12, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.gpg-keychain</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>38B5647E-5346-58D4-A02E-83D4BBDC205B</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>GPG Keychain: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.gpg-keychain.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>51796006-C540-5BB5-8B34-BCE29BD4B181</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.gpgtools.Libmacgpg.xpc</string>
+					<key>TeamIdentifier</key>
+					<string>PKV8ZPD836</string>
+					<key>Comment</key>
+					<string>GPG Keychain: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.gpgtools.macgpg2.fix</string>
+					<key>TeamIdentifier</key>
+					<string>PKV8ZPD836</string>
+					<key>Comment</key>
+					<string>GPG Keychain: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.gpgtools.macgpg2.shutdown-gpg-agent</string>
+					<key>TeamIdentifier</key>
+					<string>PKV8ZPD836</string>
+					<key>Comment</key>
+					<string>GPG Keychain: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>org.gpgtools.updater</string>
+					<key>TeamIdentifier</key>
+					<string>PKV8ZPD836</string>
+					<key>Comment</key>
+					<string>GPG Keychain: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

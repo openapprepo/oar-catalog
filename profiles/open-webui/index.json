@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "open-webui",
   "name": "Open WebUI",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Open-WebUI_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Open-WebUI_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "0bb002c588238abae4c93adf11f2fdfd3dc3f1bf9d8eabc5df8b1d403afa8292",
+      "schema": "27.3",
+      "app_version": "0.1.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "bf8ab411040d50b33e9ad5618ed230be4f06e4fdf83682b2566261e804254a23",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.openwebui.desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

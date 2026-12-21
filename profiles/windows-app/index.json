@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "windows-app",
   "name": "Windows App",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Windows-App_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Windows-App_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "1d6fefb4bb7135958a04aee9954553852e167239e73f689effad01f0699e464c",
+      "schema": "27.3",
+      "app_version": "11.4.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper",
+        "login-items.rules TeamIdentifier UBF8T346G9"
+      ],
+      "facts_sha256": "1af86e4b114c48282854d101ddfe2eda0697311b26af4521b237de5ba45faca5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.rdc.macos",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

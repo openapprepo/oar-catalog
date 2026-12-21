@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "teamviewer-quicksupport",
   "name": "TeamViewer QuickSupport",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "TeamViewer-QuickSupport_Permissions_v3.mobileconfig",
+      "privacy_file": "TeamViewer-QuickSupport_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "TeamViewer-QuickSupport_Notifications_v3.mobileconfig",
+      "declaration": "TeamViewer-QuickSupport_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "368199e0b8c4973435a1501cc5f14aa4a480ba30fe0f8b5a1c03654a2f19e62e",
+      "schema": "27.3",
+      "app_version": "15.85.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "af5be2be2effd3fa8a19baf5ce50ee6de071be6b697f617379d39ace72d38d29",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.teamviewer.TeamViewerQS",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

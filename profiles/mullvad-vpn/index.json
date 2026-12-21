@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "mullvad-vpn",
   "name": "Mullvad VPN",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Mullvad-VPN_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Mullvad-VPN_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "5a896cc5f49143a8643261da6939190a5ac9c5506336c7afc5525493f8ccaa23",
+      "schema": "27.3",
+      "app_version": "2026.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label net.mullvad.daemon (CKG9MXH72F)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier CKG9MXH72F",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "1c787d69140a87f9f58f7263e3ed64d847fd5d3073966e17480da27f9e23f1d6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label net.mullvad.daemon (CKG9MXH72F)",
+        "notifications.settings net.mullvad.vpn"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "sococo",
   "name": "Sococo",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Sococo_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Sococo_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "0141ab78715011aca41fa8bac884b3949c1643c316471275e64c10fb8209f2db",
+      "schema": "27.3",
+      "app_version": "6.12.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "289c01842d59911536bcbfccedf57c256c4d9d988d3b5c0a5db396b825064c3d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.electron.sococo",
+        "notifications.settings nl.superalloy.oss.terminal-notifier",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

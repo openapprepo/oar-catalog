@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "nordlayer",
   "name": "NordLayer",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "NordLayer_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "NordLayer_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "57983dc133bc24fc0b21eec9821f103cce31cbb14d5dcee212c109752e5e5b84",
+      "schema": "27.3",
+      "app_version": "3.14.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.nordvpn.macos.teams.NordVPNTeamsLauncher (W5W395V82Y)"
+      ],
+      "removed": [
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier W5W395V82Y",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "f4b1128c6b307f592e9dfd8a69462e2afdef02ab25bd3bce6d213cf9a23d693c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.nordvpn.macos.teams.NordVPNTeamsLauncher (W5W395V82Y)",
+        "notifications.settings com.nordvpn.macos.teams",
+        "system-extensions.allowed W5W395V82Y com.nordlayer.macos.sideload.nordLynxTunnelProvider",
+        "system-extensions.allowed W5W395V82Y com.nordvpn.macos.teams.nordguardian"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "catoclient",
   "name": "CatoClient",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "CatoClient_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "CatoClient_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "5afaf035b5eed24670a7ed43f50b576a00970c7470282d48473e5c8e99ccff0c",
+      "schema": "27.3",
+      "app_version": "6.3.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.catonetworks.mac.CatoClient.helper (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.CoreService (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.UserAgent (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.dem-app (CKGSB8CH43)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier CKGSB8CH43",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "096d770e70c04935a89d8fb2479716f3be1d28bab842b25011d1dfa7d83fd3ca",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.catonetworks.mac.CatoClient.helper (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.CoreService (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.UserAgent (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.dem-app (CKGSB8CH43)",
+        "notifications.settings com.catonetworks.mac.CatoClient",
+        "notifications.settings com.catonetworks.mac.CatoClient.UserAgent",
+        "notifications.settings com.catonetworks.mac.CatoClient.helper",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.CatoClientSysExtension",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.CatoDNSRelaySysExtension",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.ProtectionSysExtension"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

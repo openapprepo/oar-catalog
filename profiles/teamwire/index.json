@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "teamwire",
   "name": "Teamwire",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Teamwire_Permissions_v3.mobileconfig",
+      "privacy_file": "Teamwire_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Teamwire_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "7f9bba28f488e867105d604b9f0d67e0f6cb0a508da101a0048b3dd80d6e292f",
+      "schema": "27.3",
+      "app_version": "5.1.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "d1d0aa48d9f4a71d142140fc6c9991e05e93c213d9e957fc8c1c159664761853",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings eu.teamwire.app",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

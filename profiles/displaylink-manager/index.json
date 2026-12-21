@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "displaylink-manager",
   "name": "DisplayLink Manager",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "DisplayLink-Manager_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "DisplayLink-Manager_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "e94f56a0bf37c8cdc7785667e300de1064aa9305bb878bc9980a846598b3049b",
+      "schema": "27.3",
+      "app_version": "18.0.13",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.displaylink.DisplayLinkManager.PrivilegedHelper (73YQY62QM3)",
+        "login-items.rules Label com.displaylink.DisplayLinkUserAgent (73YQY62QM3)",
+        "login-items.rules Label com.displaylink.XpcService (73YQY62QM3)"
+      ],
+      "removed": [
+        "login-items.rules Label com.displaylink.DisplayLinkUserAgent",
+        "login-items.rules TeamIdentifier 73YQY62QM3"
+      ],
+      "facts_sha256": "12f3e0f0fcb3a88889f3e86f549589a8b6ed2174ef1b4aaa96794a180b83cf0f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.displaylink.DisplayLinkManager.PrivilegedHelper (73YQY62QM3)",
+        "login-items.rules Label com.displaylink.DisplayLinkUserAgent (73YQY62QM3)",
+        "login-items.rules Label com.displaylink.XpcService (73YQY62QM3)",
+        "notifications.settings com.displaylink.DisplayLinkUserAgent",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

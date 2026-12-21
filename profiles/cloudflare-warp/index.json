@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "cloudflare-warp",
   "name": "Cloudflare WARP",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Cloudflare-WARP_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Cloudflare-WARP_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "8044e52040af8a39c7ad2e84da0eee98e481d6495ec732147ae81f26245efc7f",
+      "schema": "27.3",
+      "app_version": "2026.9.3927.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.cloudflare.1dot1dot1dot1.macos.warp.daemon (68WVV388M8)",
+        "login-items.rules Label com.cloudflare.warp.updater (68WVV388M8)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 68WVV388M8"
+      ],
+      "facts_sha256": "b20f9328e00ab66f3fac77775aff660682df7fb066cab4933f47119277ed0488",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.cloudflare.1dot1dot1dot1.macos.warp.daemon (68WVV388M8)",
+        "login-items.rules Label com.cloudflare.warp.updater (68WVV388M8)",
+        "notifications.settings com.cloudflare.1dot1dot1dot1.macos",
+        "system-extensions.allowed 68WVV388M8 com.cloudflare.warp.PacketTunnel"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

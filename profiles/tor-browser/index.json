@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "tor-browser",
   "name": "Tor Browser",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": null,
+      "privacy_file": null,
+      "notifications_file": "Tor-Browser_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "8770844c52d0b218129becdd4e31d779e999c3511e6563174ad94be1252a5f35",
+      "schema": "27.3",
+      "app_version": "16.0.4",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "8a3875a0ff644a45ec678a30dcb8454678eafe1f36eec7b283e32eb8ed61651e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings org.torproject.torbrowser"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

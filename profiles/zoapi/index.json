@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "zoapi",
   "name": "Zoapi",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Zoapi_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Zoapi_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "ea04f8f2076ed1f6639b4120c0144525078745a9e768969eb0bf1b615d713766",
+      "schema": "27.3",
+      "app_version": "10.98.90",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "362f67353dd9cf35f0fddf09abc8451adf551f0f156b16af40f671ae3f1cc563",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.zoapi.zoapiclient",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

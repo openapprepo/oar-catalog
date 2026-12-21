@@ -2,8 +2,45 @@
   "schema": "oar.profiles.v1",
   "id": "duet",
   "name": "duet",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "duet_Permissions_v3.mobileconfig",
+      "privacy_file": "duet_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "duet_Notifications_v3.mobileconfig",
+      "declaration": "duet_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "9ef6f7322090502b641e5771f48d00fd477cfcaae41463bb651c0ae185209abb",
+      "schema": "27.3",
+      "app_version": "3.20.3.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.kairos.DuetDaemon (J6L96W8A86)",
+        "login-items.rules Label com.kairos.DuetHelper (J6L96W8A86)",
+        "login-items.rules Label com.kairos.awdltool.xpc (J6L96W8A86)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules Label com.kairos.DuetDaemon",
+        "login-items.rules Label com.kairos.DuetHelper",
+        "login-items.rules TeamIdentifier J6L96W8A86"
+      ],
+      "facts_sha256": "490046040314fd81d20a78653ecb9d26a5d13aa9296705a778f9f10f6f65384f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.kairos.DuetDaemon (J6L96W8A86)",
+        "login-items.rules Label com.kairos.DuetHelper (J6L96W8A86)",
+        "login-items.rules Label com.kairos.awdltool.xpc (J6L96W8A86)",
+        "notifications.settings com.kairos.duetMac",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

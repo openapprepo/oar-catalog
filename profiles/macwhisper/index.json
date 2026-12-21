@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "macwhisper",
   "name": "MacWhisper",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "MacWhisper_Permissions_v3.mobileconfig",
+      "privacy_file": "MacWhisper_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "MacWhisper_Notifications_v3.mobileconfig",
+      "declaration": "MacWhisper_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "ef6c8b225a6b3398276072e91c466c933f2f3f60ed5c0fe6c6532e3cec304a81",
+      "schema": "27.3",
+      "app_version": "16.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Microphone Allow",
+        "pppc.Calendar Allow"
+      ],
+      "facts_sha256": "83b75210b4d316b939a94d2a9e82697066a4f0012395090b8d0f614ab2260752",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.goodsnooze.MacWhisper",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

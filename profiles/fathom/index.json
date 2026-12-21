@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "fathom",
   "name": "Fathom",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Fathom_Permissions_v3.mobileconfig",
+      "privacy_file": "Fathom_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Fathom_Notifications_v3.mobileconfig",
+      "declaration": "Fathom_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "73656879b4cbd69cb8b5835de9e17b75fd7bab4ec9d046d3a390cade7f57d3fe",
+      "schema": "27.3",
+      "app_version": "3.16.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "93fe569ac277c4cfad93e53e2914517e41fb8c59e55ab5df2b82e0e2bd7fed0d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings video.fathom.electron",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

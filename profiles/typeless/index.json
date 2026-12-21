@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "typeless",
   "name": "Typeless",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Typeless_Permissions_v3.mobileconfig",
+      "privacy_file": "Typeless_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Typeless_Notifications_v3.mobileconfig",
+      "declaration": "Typeless_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "3aa7c75d7fa2ecb66a94893a944dd9f6d70fff50c8f1dd019a79366f2de20e29",
+      "schema": "27.3",
+      "app_version": "2.16.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "01a85049da597c79c6965a0ddf17187b8c156e637b81032e9da6131f01da9a92",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings now.typeless.desktop",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

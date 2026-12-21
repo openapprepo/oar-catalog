@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "acorn",
   "name": "Acorn",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Acorn_Permissions_v3.mobileconfig",
+      "privacy_file": "Acorn_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Acorn_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "fd853492344d9b884dd068cd01271f28c0ba65faae0b90864a01eb67a7f96a1e",
+      "schema": "27.3",
+      "app_version": "8.7.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow"
+      ],
+      "facts_sha256": "69dba63ef68144b6736c354c69b5a5de75620d2919bd980da53c3f8e3bf18b07",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.flyingmeat.Acorn8",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>CatoClient – Permissions v3 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets CatoClient (com.catonetworks.mac.CatoClient, Team ID CKGSB8CH43) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 6.3.1, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.catoclient</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>E2259CC2-5183-5211-B227-FA5792D35ECD</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>CatoClient: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.catoclient.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>67AB41CF-41DC-5827-94FB-259310E30FB1</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>CKGSB8CH43</key>
+				<array>
+					<string>com.catonetworks.mac.CatoClient.CatoClientSysExtension</string>
+					<string>com.catonetworks.mac.CatoClient.CatoDNSRelaySysExtension</string>
+					<string>com.catonetworks.mac.CatoClient.ProtectionSysExtension</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>CKGSB8CH43</key>
+				<array>
+					<string>NetworkExtension</string>
+					<string>EndpointSecurityExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>CatoClient: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.catoclient.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>EA23F712-1E74-57D9-BD6B-435172B4BA7F</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.catonetworks.mac.UserAgent</string>
+					<key>TeamIdentifier</key>
+					<string>CKGSB8CH43</string>
+					<key>Comment</key>
+					<string>CatoClient: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.catonetworks.mac.CatoClient.helper</string>
+					<key>TeamIdentifier</key>
+					<string>CKGSB8CH43</string>
+					<key>Comment</key>
+					<string>CatoClient: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.catonetworks.mac.CoreService</string>
+					<key>TeamIdentifier</key>
+					<string>CKGSB8CH43</string>
+					<key>Comment</key>
+					<string>CatoClient: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.catonetworks.mac.dem-app</string>
+					<key>TeamIdentifier</key>
+					<string>CKGSB8CH43</string>
+					<key>Comment</key>
+					<string>CatoClient: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

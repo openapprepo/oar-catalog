@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "nextcloud",
   "name": "Nextcloud",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Nextcloud_Permissions_v3.mobileconfig",
+      "privacy_file": "Nextcloud_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Nextcloud_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "0795f5d4a25798b21c2c3038209f57c52aaa2d89ef3e585e6f96f96908f441f1",
+      "schema": "27.3",
+      "app_version": "35.0.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker (NKUJUXUJ3B)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules TeamIdentifier NKUJUXUJ3B"
+      ],
+      "facts_sha256": "533e5e55cc5bbcbac6a11467b75ff17136c28a6c0aa36177043ee1372fe83823",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker (NKUJUXUJ3B)",
+        "notifications.settings com.nextcloud.desktopclient",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

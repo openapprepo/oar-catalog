@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "setapp",
   "name": "Setapp",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Setapp_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Setapp_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "b37eaffa32599240476fb9c712fb8085ec5839d2f7c2783005bc058f12294aa0",
+      "schema": "27.3",
+      "app_version": "4.0.5",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.setapp.DesktopClient.SetappAgent (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappAssistant (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappLauncher (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappUpdater (MEHY5QF425)"
+      ],
+      "removed": [
+        "login-items.rules Label com.setapp.DesktopClient.SetappAgent",
+        "login-items.rules Label com.setapp.DesktopClient.SetappAssistant",
+        "login-items.rules Label com.setapp.DesktopClient.SetappLauncher",
+        "login-items.rules Label com.setapp.DesktopClient.SetappUpdater",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "d3e9950caa50c2c756c6e6c0e14cd7465f432af44f15e9f9c38a31caa9ffa3f5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.setapp.DesktopClient.SetappAgent (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappAssistant (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappLauncher (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappUpdater (MEHY5QF425)",
+        "notifications.settings com.setapp.DesktopClient",
+        "notifications.settings com.setapp.DesktopClient.SetappAgent",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-20",

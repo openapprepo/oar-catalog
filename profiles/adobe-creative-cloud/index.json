@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "adobe-creative-cloud",
   "name": "Adobe Creative Cloud",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "Adobe-Creative-Cloud_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Adobe-Creative-Cloud_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "39f0a9d3dd4e5cf8ce5423ebf1df1f3ea9142e4b3f503e476d7594f846b32e30",
+      "schema": "27.3",
+      "app_version": "6.11.0.479",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.adobe.AdobeCreativeCloud (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.AdobeDesktopService (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.acc.installer.v2 (JQ525L2MZD)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier JQ525L2MZD",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "8b059cc294b02d14dc0b2ff1eeb77513eeffb3a8b1972597616ea078f216710b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.adobe.AdobeCreativeCloud (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.AdobeDesktopService (JQ525L2MZD)",
+        "login-items.rules Label com.adobe.acc.installer.v2 (JQ525L2MZD)",
+        "notifications.settings com.adobe.acc.AdobeCreativeCloud"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-20",

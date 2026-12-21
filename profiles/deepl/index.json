@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "deepl",
   "name": "DeepL",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "DeepL_Permissions_v3.mobileconfig",
+      "privacy_file": "DeepL_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "DeepL_Notifications_v3.mobileconfig",
+      "declaration": "DeepL_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "60f53849ed2e5398fb5541c823515852575b558097549465666f3badabb3cb05",
+      "schema": "27.3",
+      "app_version": "26.11.23117384962",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.linguee.DeepLLauncher (4N8BGCG336)",
+        "login-items.rules BundleIdentifier com.linguee.DeepLUninstall (4N8BGCG336)"
+      ],
+      "removed": [
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 4N8BGCG336",
+        "pppc.SystemPolicyDocumentsFolder Allow"
+      ],
+      "facts_sha256": "dee3ae02fceb6352cce9f3ef3dfc7e891c218c6aaacb00beff1ac8eff69c403e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.linguee.DeepLLauncher (4N8BGCG336)",
+        "login-items.rules BundleIdentifier com.linguee.DeepLUninstall (4N8BGCG336)",
+        "notifications.settings com.linguee.DeepLCopyTranslator",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

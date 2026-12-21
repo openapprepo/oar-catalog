@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "cap",
   "name": "Cap",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Cap_Permissions_v3.mobileconfig",
+      "privacy_file": "Cap_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Cap_Notifications_v3.mobileconfig",
+      "declaration": "Cap_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "ee70675a602cd93b98641c145d770226d50273b603de0257152e0a8e3f88e9fb",
+      "schema": "27.3",
+      "app_version": "0.7.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.Calendar Allow"
+      ],
+      "facts_sha256": "b893ec19ba3c8e0a6f2a1eed6b0ab55c5ef3d6b8fb434ae3ebc9100501ab18b5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings so.cap.desktop",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

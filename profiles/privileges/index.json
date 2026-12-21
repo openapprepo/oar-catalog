@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "privileges",
   "name": "Privileges",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Privileges_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Privileges_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "2849fec385e70bd0e419d3f6b73e1f864ebf4699c18c3926551584e7eb4206d4",
+      "schema": "27.3",
+      "app_version": "2.6.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label corp.sap.privileges.agent (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.daemon (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.helper (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.watcher (7R5ZEU67FQ)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier 7R5ZEU67FQ"
+      ],
+      "facts_sha256": "b536e9ec088cda198e33afa6c7e0c15f7fcdfadeba24c557e9d5d4dc51e0fbff",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label corp.sap.privileges.agent (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.daemon (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.helper (7R5ZEU67FQ)",
+        "login-items.rules Label corp.sap.privileges.watcher (7R5ZEU67FQ)",
+        "notifications.settings corp.sap.privileges.agent",
+        "system-extensions.allowed 7R5ZEU67FQ corp.sap.privileges.extension"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

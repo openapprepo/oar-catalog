@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "bettershot",
   "name": "BetterShot",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "BetterShot_Permissions_v3.mobileconfig",
+      "privacy_file": "BetterShot_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "BetterShot_Notifications_v3.mobileconfig",
+      "declaration": "BetterShot_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "26ed3e3ac60ccbb746680eddd977883ad2c32bad0eda9f8461af41443e14b9c5",
+      "schema": "27.3",
+      "app_version": "0.5.9",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "f46e9092e6000c75464e5e0327a1f7dddc3d190c891a645b8c66bd6435663ac7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.bettershot.app",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

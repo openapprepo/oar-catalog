@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "gemini",
   "name": "Gemini",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Gemini_Permissions_v3.mobileconfig",
+      "privacy_file": "Gemini_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Gemini_Notifications_v3.mobileconfig",
+      "declaration": "Gemini_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "e8bf123c0edaaefa89aa6a66698989bc1c89ceef615162720fd2a6ac601b42b2",
+      "schema": "27.3",
+      "app_version": "1.159.4.1815",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.google.gemini.backupmanager (EQHXZ8M8AV)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier EQHXZ8M8AV",
+        "pppc.Calendar Allow",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "f4bfa97098663be1a9ac85485bd0d0ca308f9956bf49ffd43476246537e83c5f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.google.gemini.backupmanager (EQHXZ8M8AV)",
+        "notifications.settings com.google.GeminiMacOS",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Adobe Creative Cloud – Permissions v2 (schema 27.3, 2026-12-21)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Adobe Creative Cloud (com.adobe.acc.AdobeCreativeCloud, Team ID JQ525L2MZD) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 6.11.0.479, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.adobe-creative-cloud</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>2BB4769C-A561-5351-82DF-498D3D468386</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Adobe Creative Cloud: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.adobe-creative-cloud.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>F7A016A6-9C92-50AB-AF53-BFE639ECA6AA</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.AdobeCreativeCloud</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Creative Cloud: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.acc.installer.v2</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Creative Cloud: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.adobe.AdobeDesktopService</string>
+					<key>TeamIdentifier</key>
+					<string>JQ525L2MZD</string>
+					<key>Comment</key>
+					<string>Adobe Creative Cloud: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

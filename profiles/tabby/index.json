@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "tabby",
   "name": "Tabby",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Tabby_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Tabby_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "688d338146c33b394daa89a7f917dba0967c8043787bad2956e976f3e3abb27a",
+      "schema": "27.3",
+      "app_version": "1.0.238",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "2a26553aead901e000f3e491780d8331e7d677ef156b4ef92d3a133707ca0a81",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings org.tabby",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

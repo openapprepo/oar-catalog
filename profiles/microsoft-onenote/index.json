@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-onenote",
   "name": "Microsoft OneNote",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Microsoft-OneNote_Permissions_v3.mobileconfig",
+      "privacy_file": "Microsoft-OneNote_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Microsoft-OneNote_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "aa3e05d4e9e5b19dfb03ce4b6626b0eb6725d1218ceacdcafb106c7e12b1ccce",
+      "schema": "27.3",
+      "app_version": "16.115.26112915",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow"
+      ],
+      "facts_sha256": "a6ddbe255cd8f0b2664124c62bc3c260b111aa068031b919e089b851bd90b352",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.microsoft.onenote.mac",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

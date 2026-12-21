@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "unifi-endpoint",
   "name": "UniFi Endpoint",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "UniFi-Endpoint_Permissions_v3.mobileconfig",
+      "privacy_file": "UniFi-Endpoint_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "UniFi-Endpoint_Notifications_v3.mobileconfig",
+      "declaration": "UniFi-Endpoint_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "f745230fa3c24a689e350cecc4d6fd309424e67216aa976bd0b417fb510c6738",
+      "schema": "27.3",
+      "app_version": "4.4.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.ui.uid.drive-desktop (4P645293E8)",
+        "login-items.rules Label com.ui.uid.standard-desktop.privilegedtool (4P645293E8)"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "login-items.rules TeamIdentifier 4P645293E8"
+      ],
+      "facts_sha256": "892193fbfc6baaeebbe375422176bab67cab4683c1088dd4907965ed8f83461d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.ui.uid.drive-desktop (4P645293E8)",
+        "login-items.rules Label com.ui.uid.standard-desktop.privilegedtool (4P645293E8)",
+        "notifications.settings com.ui.uid.standard-desktop",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed 4P645293E8 com.ui.uid.standard-desktop.network-extension"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

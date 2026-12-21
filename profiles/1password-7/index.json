@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "1password-7",
   "name": "1Password 7",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "1Password-7_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "1Password-7_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "33cc4c0f6017b88eef1d3063e5c634faaf907cf7d2fde8eabb1bffd8fc10618f",
+      "schema": "27.3",
+      "app_version": "7.10.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier 2BUA8C4S2C.com.agilebits.onepassword7-helper (2BUA8C4S2C)",
+        "login-items.rules BundleIdentifier com.agilebits.onepassword7-launcher (2BUA8C4S2C)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules TeamIdentifier 2BUA8C4S2C",
+        "pppc.SystemPolicyDownloadsFolder Allow"
+      ],
+      "facts_sha256": "f0c16ad41625a7b1dd84db3d787eb962d33b22a35c4e79b6808971e6586101ec",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier 2BUA8C4S2C.com.agilebits.onepassword7-helper (2BUA8C4S2C)",
+        "login-items.rules BundleIdentifier com.agilebits.onepassword7-launcher (2BUA8C4S2C)",
+        "notifications.settings com.agilebits.onepassword7",
+        "notifications.settings com.agilebits.onepassword7-updater",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

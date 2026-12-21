@@ -2,8 +2,46 @@
   "schema": "oar.profiles.v1",
   "id": "devonthink",
   "name": "DEVONthink",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "DEVONthink_Permissions_v3.mobileconfig",
+      "privacy_file": "DEVONthink_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "DEVONthink_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "bc46eb90f83a92a00113e112b9108e04509682feb93736463e52724f0a6ad4ce",
+      "schema": "27.3",
+      "app_version": "4.5",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules BundleIdentifier com.devon-technologies.think.mcp-server (679S2QUWR8)"
+      ],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules TeamIdentifier 679S2QUWR8",
+        "pppc.AddressBook Allow",
+        "pppc.Calendar Allow",
+        "pppc.Reminders Allow",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "716926e828c0ae566900fa46eccff0398feb42d1e00dd8dd92149a03d9664e58",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules BundleIdentifier com.devon-technologies.think.mcp-server (679S2QUWR8)",
+        "notifications.settings com.devon-technologies.think",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

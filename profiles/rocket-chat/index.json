@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "rocket-chat",
   "name": "Rocket.Chat",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Rocket-Chat_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Rocket-Chat_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "a65d6bbd60973b90d78a359b41f7fcadf75267400323b83b24b9337c2a0df74c",
+      "schema": "27.3",
+      "app_version": "4.20.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "f09114c4c102200ce137121f5259c020bb5c74c73aa386f7fd117a0ad6b2fb46",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings chat.rocket",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

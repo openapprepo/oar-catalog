@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "dialpad",
   "name": "Dialpad",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Dialpad_Permissions_v3.mobileconfig",
+      "privacy_file": "Dialpad_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Dialpad_Notifications_v3.mobileconfig",
+      "declaration": "Dialpad_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "7ac15caa5378d5f83f909d18e22490b8e3d3bd2009501703effc108bfdab1d4a",
+      "schema": "27.3",
+      "app_version": "2611.4.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "4fa520faefa5e7d43b78a50858216524e0231f74671efb3354c26c7d0f908b79",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.electron.dialpad",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

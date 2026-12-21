@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "expressvpn",
   "name": "ExpressVPN",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": "ExpressVPN_Permissions_v2.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "ExpressVPN_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "804779bfe6cc5dd117c268de7ac84800d9ca4a2abeee20ad7c059f97410f1384",
+      "schema": "27.3",
+      "app_version": "14.4.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.express.vpn.daemon (TC292Y5427)"
+      ],
+      "removed": [
+        "login-items.rules TeamIdentifier TC292Y5427"
+      ],
+      "facts_sha256": "7b5a6e653a39f3bf5468490deb603fe80552b55c2a878caf7eea3147eaada981",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.express.vpn.daemon (TC292Y5427)",
+        "notifications.settings com.express.vpn"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-20",

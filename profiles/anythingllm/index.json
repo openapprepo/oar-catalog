@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "anythingllm",
   "name": "AnythingLLM",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "AnythingLLM_Permissions_v3.mobileconfig",
+      "privacy_file": "AnythingLLM_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "AnythingLLM_Notifications_v3.mobileconfig",
+      "declaration": "AnythingLLM_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "c9ab3a3b352713a71e1567efa84f1050a22fd4ad8d4a2c7e638e2248607e4a37",
+      "schema": "27.3",
+      "app_version": "1.21.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "8e502ffd818a2badbec75a833eeaea1fd22891cfc3f399063b10c85571715000",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.anythingllm",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

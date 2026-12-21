@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "mullvad-browser",
   "name": "Mullvad Browser",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-21",
+      "file": null,
+      "privacy_file": null,
+      "notifications_file": "Mullvad-Browser_Notifications_v2.mobileconfig",
+      "declaration": null,
+      "hash": "42456ed8ebbf7c1beee863ad2af7de2810764d53b970336ef273fe59658b713f",
+      "schema": "27.3",
+      "app_version": "16.0.4",
+      "causes": [
+        "app"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.SystemPolicyDesktopFolder Allow",
+        "pppc.SystemPolicyDocumentsFolder Allow",
+        "pppc.SystemPolicyDownloadsFolder Allow",
+        "pppc.SystemPolicyNetworkVolumes Allow",
+        "pppc.SystemPolicyRemovableVolumes Allow"
+      ],
+      "facts_sha256": "854e240ab79ee06387881dd1c1e56da06f93abd85f88aa06ce48067dea16e20c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings net.mullvad.mullvadbrowser"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-18",

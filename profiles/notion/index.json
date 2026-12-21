@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "notion",
   "name": "Notion",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Notion_Permissions_v3.mobileconfig",
+      "privacy_file": "Notion_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Notion_Notifications_v3.mobileconfig",
+      "declaration": "Notion_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "cb8bb386dffc364ea177420ebe9ebf97a7e8a13b8f8ae45dabb569968374f641",
+      "schema": "27.3",
+      "app_version": "7.48.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "facts_sha256": "9026aeeded2bfe6e6ba72a84203e6078d61dfdedf8ec5d5e1465bd5754349b66",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings notion.id",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

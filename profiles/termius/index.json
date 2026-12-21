@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "termius",
   "name": "Termius",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Termius_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Termius_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "98e6a134db2a51ed35f8e7f9a85e38cca2b6d4fe670addfdcddfa0f8861ed1eb",
+      "schema": "27.3",
+      "app_version": "10.4.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "c348323af5ca1835ed089c3e257710049fac234b01f5ace0175d86a97ea44390",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.termius-dmg.mac",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

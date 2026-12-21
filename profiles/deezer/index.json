@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "deezer",
   "name": "Deezer",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Deezer_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Deezer_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "bde4e150597abda69594999c946c83402c59bfac5c587e04fb032e9436ed19bd",
+      "schema": "27.3",
+      "app_version": "8.0.10",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "8d0179371bb3d53ce0689067e5a22563a29a474e97ab6710ec81eeb52489985f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.deezer.deezer-desktop",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

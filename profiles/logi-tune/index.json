@@ -2,8 +2,53 @@
   "schema": "oar.profiles.v1",
   "id": "logi-tune",
   "name": "Logi Tune",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Logi-Tune_Permissions_v3.mobileconfig",
+      "privacy_file": "Logi-Tune_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Logi-Tune_Notifications_v3.mobileconfig",
+      "declaration": "Logi-Tune_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "a793a33e17b597c56517159d7a5a121d4181f32a7070823d76a442f666c7befe",
+      "schema": "27.3",
+      "app_version": "3.15.96",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "login-items.rules Label com.logitech.LogiRightSight (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.LogiRightSight.Agent (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.agent (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.crashpad (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.launcher (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.updater (QED4VVPZWA)"
+      ],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.logitech.LogiRightSight.Agent",
+        "login-items.rules TeamIdentifier QED4VVPZWA",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "facts_sha256": "73ef1179c6296a3c007f03bff7f66e253b2f86edb72b2e9c8a79aea752149073",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.logitech.LogiRightSight (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.LogiRightSight.Agent (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.agent (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.crashpad (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.launcher (QED4VVPZWA)",
+        "login-items.rules Label com.logitech.logitune.updater (QED4VVPZWA)",
+        "notifications.settings com.logitech.logitune",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",

@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "zed",
   "name": "Zed",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-21",
+      "file": "Zed_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Zed_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "0c4d96bf78061ec07429bacf71f5a8d8ac4240be82fb66adbf83e5d83b23c015",
+      "schema": "27.3",
+      "app_version": "1.33.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [],
+      "removed": [
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "pppc.AddressBook Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow",
+        "pppc.Reminders Allow",
+        "pppc.SpeechRecognition Allow"
+      ],
+      "facts_sha256": "3c8d7695ddb56d4925fd5c04fe4634f1bb88f3bcf2d689e0516f8290052c63ae",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings dev.zed.Zed",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-20",
