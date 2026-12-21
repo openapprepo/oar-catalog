@@ -1,0 +1,29 @@
+id: keyboardcleantool
+name: KeyboardCleanTool
+vendor: folivora.AI GmbH
+bundle_id: com.hegenberg.KeyboardCleanTool
+team_id: DAFVSXZ82P
+homepage: https://folivora.ai/keyboardcleantool
+description: Locks the keyboard, trackpad and Touch Bar for a while so you can clean them without typing anything.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.folivora.ai/keyboardcleantool.xml
+  blocking:
+    - com.hegenberg.KeyboardCleanTool
+  self_updates: true
+  app: KeyboardCleanTool.app
+uninstall:
+  quit:
+    - com.hegenberg.KeyboardCleanTool
+  remove:
+    - /Applications/KeyboardCleanTool.app
+  remove_user_data:
+    - ~/Library/Caches/com.hegenberg.KeyboardCleanTool
+    - ~/Library/HTTPStorages/com.hegenberg.KeyboardCleanTool
+    - ~/Library/Preferences/com.hegenberg.KeyboardCleanTool.plist
+aliases: []
+sources:
+  homebrew: keyboardcleantool
