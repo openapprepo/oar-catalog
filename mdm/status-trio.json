@@ -1,0 +1,64 @@
+{
+  "id": "status-trio",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.13.0",
+    "at": "2026-12-21T10:22:00Z",
+    "source_sha256": "19c88df2d4e898634db9f5d918eafaa7e48011b73b194980c8f19de797f966cf",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.lingsmbp.StatusTrio",
+    "team_id": "HCB7JKMQ2F",
+    "designated_requirement": "identifier \"com.lingsmbp.StatusTrio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HCB7JKMQ2F",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Helpers/StatusTrioPowerHelper",
+      "identifier_type": "path",
+      "identifier": "StatusTrioPowerHelper",
+      "team_id": "HCB7JKMQ2F",
+      "designated_requirement": "identifier StatusTrioPowerHelper and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HCB7JKMQ2F"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/libStatusTrioCore.dylib: AXIsProcessTrusted",
+        "Contents/Frameworks/libStatusTrioCore.dylib: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/libStatusTrioCore.dylib: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libStatusTrioCore.dylib: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.lingsmbp.StatusTrio.PowerHelper",
+      "bundle_id": "com.lingsmbp.StatusTrio",
+      "program": "Contents/Helpers/StatusTrioPowerHelper",
+      "team_id": "HCB7JKMQ2F"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
