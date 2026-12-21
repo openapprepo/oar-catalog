@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask zcode. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.2.1), so it is not a latest link; find the vendor's feed
+id: zcode
+name: ZCode
+vendor: Beijing Knowledge Atlas Technology Joint Stock Company Limited
+bundle_id: dev.zcode.app
+team_id: 8A5X4JJ39T
+homepage: https://zcode.z.ai/en/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - dev.zcode.app
+  self_updates: true
+  app: ZCode.app
+uninstall:
+  quit:
+    - dev.zcode.app
+  remove:
+    - /Applications/ZCode.app
+  remove_user_data:
+    - ~/Library/Application Support/ZCode
+    - ~/Library/Caches/@zcodedesktop-updater
+    - ~/Library/Preferences/dev.zcode.app.plist
+    - ~/Library/Services/Open in ZCode.workflow
+aliases: []
+sources:
+  homebrew: zcode
