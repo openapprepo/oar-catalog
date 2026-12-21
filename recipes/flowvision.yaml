@@ -1,0 +1,29 @@
+id: flowvision
+name: FlowVision
+vendor: CHUNYU DU
+bundle_id: netdcy.FlowVision
+team_id: M9PR3WG2FN
+homepage: https://flowvision.app/
+description: Image viewer that shows folders of pictures in a waterfall-style grid.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: netdcy/FlowVision
+    asset: FlowVision.*.zip
+  blocking:
+    - netdcy.FlowVision
+  app: FlowVision.app
+uninstall:
+  quit:
+    - netdcy.FlowVision
+  remove:
+    - /Applications/FlowVision.app
+  remove_user_data:
+    - ~/Library/Application Support/FlowVision
+    - ~/Library/Preferences/netdcy.FlowVision.plist
+    - ~/Library/Saved Application State/netdcy.FlowVision.savedState
+aliases: []
+sources:
+  homebrew: flowvision
