@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask happ. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: happ
+name: Happ
+vendor: Flyfrog LLC
+bundle_id: com.happ.www
+team_id: A6NW69KD84
+homepage: https://www.happ.su/main/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Happ-proxy/happ-desktop
+    asset: Happ.macOS.universal.dmg
+  blocking:
+    - com.happ.www
+  app: Happ.app
+uninstall:
+  quit:
+    - com.happ.www
+  remove:
+    - /Applications/Happ.app
+  remove_user_data:
+    - ~/Library/Application Support/Happ
+    - ~/Library/Caches/Happ
+    - ~/Library/Preferences/com.happ.plist
+    - ~/Library/Preferences/Happ
+aliases: []
+sources:
+  homebrew: happ
