@@ -1,0 +1,31 @@
+id: bettercmdtab
+name: BetterCmdTab
+vendor: Artur Rok
+bundle_id: pro.bettercmdtab.BetterCmdTab
+team_id: N529W98U62
+homepage: https://bettercmdtab.app/
+description: Replaces the built-in Command-Tab app switcher with one that also shows windows.
+category: utilities
+install:
+  format: dmg
+  download: https://github.com/rokartur/BetterCmdTab/releases/download/*/BetterCmdTab-*.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/rokartur/BetterCmdTab/releases/latest
+  blocking:
+    - pro.bettercmdtab.BetterCmdTab
+  app: BetterCmdTab.app
+uninstall:
+  quit:
+    - pro.bettercmdtab.BetterCmdTab
+  remove:
+    - /Applications/BetterCmdTab.app
+  remove_user_data:
+    - ~/Library/Application Support/BetterCmdTab
+    - ~/Library/Application Support/pro.bettercmdtab.BetterCmdTab
+    - ~/Library/Caches/pro.bettercmdtab.BetterCmdTab
+    - ~/Library/HTTPStorages/pro.bettercmdtab.BetterCmdTab
+    - ~/Library/Preferences/pro.bettercmdtab.BetterCmdTab.plist
+aliases: []
+sources:
+  homebrew: bettercmdtab
