@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label warp and Homebrew cask warp. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: warp
+name: Warp
+vendor: Denver Technologies, Inc
+bundle_id: dev.warp.Warp-Stable
+team_id: 2BBY89MBSN
+homepage: https://www.warp.dev/terminal
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - dev.warp.Warp-Stable
+  self_updates: true
+  app: Warp.app
+  download: https://releases.warp.dev/stable/v0.2026.12.16.08.18.stable_00/Warp.dmg
+uninstall:
+  quit:
+    - dev.warp.Warp-Stable
+  remove:
+    - /Applications/Warp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/2BBY89MBSN.dev.warp
+    - ~/Library/Application Support/dev.warp.Warp-Stable
+    - ~/Library/Caches/dev.warp.Warp-Stable
+    - ~/Library/Group Containers/2BBY89MBSN.dev.warp
+    - ~/Library/Preferences/dev.warp.Warp-Stable.plist
+    - ~/Library/Saved Application State/dev.warp.Warp-Stable.savedState
+aliases: []
+sources:
+  installomator: warp
+  homebrew: warp

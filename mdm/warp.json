@@ -1,0 +1,54 @@
+{
+  "id": "warp",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.2026.12.16.08.18.00",
+    "at": "2026-12-21T08:21:22Z",
+    "source_sha256": "ad1d8b65bb33661f44236ed15f0d46f6c8e002360279e32a973b37750e23f040",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "dev.warp.Warp-Stable",
+    "team_id": "2BBY89MBSN",
+    "designated_requirement": "identifier \"dev.warp.Warp-Stable\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2BBY89MBSN\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/stable: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/stable: CGEventPost",
+        "Contents/MacOS/stable: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.warp.Warp-Stable"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
