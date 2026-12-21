@@ -2,11 +2,12 @@
   "id": "tuple",
   "status": "analysed",
   "analysed": {
-    "version": "4.0.6",
-    "at": "2026-12-18T20:42:45Z",
-    "source_sha256": "3dbbf93e9d50be1f5977674240b936ae6c41457401729844f93a9e18e24ccdf1",
+    "version": "4.0.7",
+    "at": "2026-12-21T18:29:16Z",
+    "source_sha256": "659e2872dadf6f4626a9fd43c468b36d5efae557c2e33f36f24c57875a6c8bd3",
     "method": "install",
-    "detector": 4
+    "detector": 5,
+    "platform": "macos"
   },
   "code": {
     "identifier": "app.tuple.app",
@@ -60,6 +61,29 @@
         "Contents/MacOS/Tuple: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Tuple: CGRequestScreenCaptureAccess",
         "Contents/MacOS/Tuple: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/XPCServices/tuple-webcam-capturer.xpc/Contents/MacOS/tuple-webcam-capturer: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/XPCServices/tuple-webcam-capturer.xpc/Contents/MacOS/tuple-webcam-capturer: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/XPCServices/tuple-webcam-capturer.xpc/Contents/MacOS/tuple-webcam-capturer: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tuple: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Tuple Sidekick.app/Contents/MacOS/Tuple Sidekick: SFSpeechRecognizer"
       ]
     }
   ],
