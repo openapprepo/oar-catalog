@@ -1,0 +1,28 @@
+id: aws-cli
+kind: tool
+component_type: cli
+name: AWS CLI
+vendor: Amazon Web Services
+bundle_id: com.amazon.aws.cli2
+team_id: 94KV3E626L
+homepage: https://aws.amazon.com/cli/
+description: Command-line tool (aws) to manage Amazon Web Services from a terminal or script, version 2.
+category: development
+install:
+  format: pkg
+  receipt: com.amazon.aws.cli2
+  binary: /usr/local/aws-cli/aws
+  download: https://awscli.amazonaws.com/AWSCLIV2.pkg
+  version_from:
+    type: extract
+uninstall:
+  remove:
+    - /usr/local/bin/aws
+    - /usr/local/bin/aws_completer
+  pkgutil:
+    - com.amazon.aws.cli2
+  remove_user_data:
+    - ~/.aws
+aliases: []
+sources:
+  homebrew: awscli
