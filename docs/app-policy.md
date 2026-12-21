@@ -31,6 +31,8 @@ This is a judgement and not a count. The maintainers say in the request why they
 
 **Not added.** Apps that need Gatekeeper or System Integrity Protection switched off, builds that the developer did not publish or endorse, apps that only exist in the Mac App Store, and server software that hosts a service for a whole network or team (such as UniFi OS Server or Home Assistant itself), because the catalog is for apps on users' Macs. A client or admin app for such a service, such as a companion app, can be added.
 
+**Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
+
 ## Staying in
 
 An app leaves the catalog for one of three kinds of reason. They are handled differently.
@@ -64,6 +66,7 @@ A person decides the rest:
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
 | A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is deprecated |
 | Only an Intel build | A maintainer deprecates it |
+| It is a game, not a store or launcher for games | A maintainer deprecates it, without a `Removal:` issue |
 
 **Why a term and not a number of releases per year.** A rule such as "at least four releases a year" removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. So the term is per app: 180 days by default, and longer in the recipe for a stable, widely used app that rarely needs a release. Setting a longer term is a change to the recipe, reviewed like any other.
 
@@ -77,7 +80,7 @@ A person decides the rest:
 
 **Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
 
-**A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why, in a file `deprecated/<id>.yaml` with the reason and, when there is one, the recipe that replaces the app (its `successor`); the [field reference](reference.md#how-the-catalog-keeps-itself-current) has its fields. A major version whose successor already has a recipe in this catalog needs no such issue: the maintainer adds the file directly, because the successor is one install away. For a reason under "It is not safe" a maintainer acts at once.
+**A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why, in a file `deprecated/<id>.yaml` with the reason and, when there is one, the recipe that replaces the app (its `successor`); the [field reference](reference.md#how-the-catalog-keeps-itself-current) has its fields. A major version whose successor already has a recipe in this catalog needs no such issue: the maintainer adds the file directly, because the successor is one install away. A game needs no such issue either, because games are not added at all (see "Getting in"). For a reason under "It is not safe" a maintainer acts at once.
 
 **Coming back.** A removed app can be requested again as soon as the reason is gone. Its recipe is still in the history of this repository.
 
