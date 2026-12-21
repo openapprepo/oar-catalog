@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask token-monitor. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: token-monitor
+name: Token Monitor
+vendor: Nai Wing Ng
+bundle_id: com.javis.tokenmonitor
+team_id: Z9JR236A9N
+homepage: https://javis-ai.com/token-monitor/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Javis603/token-monitor
+    asset: Token-Monitor-*-arm64.dmg
+  blocking:
+    - com.javis.tokenmonitor
+  self_updates: true
+  app: Token Monitor.app
+uninstall:
+  quit:
+    - com.javis.tokenmonitor
+  remove:
+    - /Applications/Token Monitor.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.javis.tokenmonitor.widget
+    - ~/Library/Application Scripts/group.com.javis.tokenmonitor.macos
+    - ~/Library/Application Support/Token Monitor
+    - ~/Library/Caches/com.javis.tokenmonitor
+    - ~/Library/Caches/com.javis.tokenmonitor.ShipIt
+    - ~/Library/Containers/com.javis.tokenmonitor.widget
+    - ~/Library/Group Containers/group.com.javis.tokenmonitor.macos
+    - ~/Library/HTTPStorages/com.javis.tokenmonitor
+    - ~/Library/Logs/Token Monitor
+    - ~/Library/Preferences/com.javis.tokenmonitor.plist
+    - ~/Library/Saved Application State/com.javis.tokenmonitor.savedState
+    - ~/Library/WebKit/com.javis.tokenmonitor
+aliases: []
+sources:
+  homebrew: token-monitor
