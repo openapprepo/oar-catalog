@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tolaria. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: tolaria
+name: Tolaria
+vendor: Refactoring ETS
+bundle_id: club.refactoring.tolaria
+team_id: D84V3C272P
+homepage: https://tolaria.md/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: refactoringhq/tolaria
+    asset: Tolaria_2026.12.4_macOS_Silicon.dmg
+  blocking:
+    - club.refactoring.tolaria
+  self_updates: true
+  app: Tolaria.app
+uninstall:
+  quit:
+    - club.refactoring.tolaria
+  remove:
+    - /Applications/Tolaria.app
+  remove_user_data:
+    - ~/Library/Application Support/com.tolaria.app
+    - ~/Library/Caches/club.refactoring.tolaria
+    - ~/Library/Preferences/club.refactoring.tolaria.plist
+    - ~/Library/WebKit/club.refactoring.tolaria
+aliases: []
+sources:
+  homebrew: tolaria
