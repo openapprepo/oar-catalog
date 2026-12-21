@@ -1,21 +1,17 @@
-# Draft from an app request: the download, Installomator label bambustudio and Homebrew cask bambu-studio. Check before merging:
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
 id: bambustudio
 name: BambuStudio
 vendor: Shanghai Lunkuo Technology Co., Ltd
 bundle_id: com.bambulab.bambu-studio
 team_id: T3UBR9Y3B2
 homepage: https://bambulab.com/en/download/studio
-description: REVIEW
-category: REVIEW
+description: Slicer from Bambu Lab that prepares 3D models for printing and sends jobs to Bambu Lab printers.
+category: design
 install:
   format: dmg
+  download: https://github.com/bambulab/BambuStudio/releases/download/v*/Bambu_Studio_v*-*.dmg
   version_from:
-    type: github
-    repo: bambulab/BambuStudio
-    asset: Bambu_Studio_v*-20261207204539.dmg
+    type: page
+    url: https://api.github.com/repos/bambulab/BambuStudio/releases/latest
   blocking:
     - com.bambulab.bambu-studio
   app: BambuStudio.app
