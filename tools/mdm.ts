@@ -41,7 +41,8 @@ const MAX_ITEMS = 100;
 const MAX_TEXT = 2000;
 
 // ---------------------------------------------------------------------------------------------------------------
-// Privacy permissions an app declares through usage descriptions in its Info.plist, by the service name of the
+// Privacy permissions an app declares through usage descriptions in its Info.plist (or, from DETECTOR 6, only in
+// its localized InfoPlist.strings), by the service name of the
 // privacy profile (com.apple.TCC.configuration-profile-policy) or, from macOS 27, of the app settings declaration.
 // A declared permission is what the app may ask for, not what it should get. Full Disk Access, Accessibility,
 // Screen Recording, Input Monitoring and App Management have no usage description, so they never show up here: those
@@ -80,6 +81,86 @@ export function declaredPrivacy(infoKeys: Iterable<string>): string[] {
   return [...out].sort();
 }
 
+/**
+ * The strings of a localized Info.plist file (InfoPlist.strings, InfoPlist.loctable): every string of a binary
+ * property list (keys and values; a .loctable nests the keys per language), else the keys of a text or XML one, in
+ * UTF-8 or UTF-16. Read from the bytes, so it gives the same on macOS and on Linux. Only the usage keys among them
+ * matter (declaredPrivacy), so a value read as a key does no harm.
+ */
+export function localizedKeys(buf: Buffer): string[] {
+  if (buf.subarray(0, 8).toString("latin1") === "bplist00") return bplistStrings(buf);
+  let text: string;
+  if (buf[0] === 0xff && buf[1] === 0xfe) text = buf.subarray(2).toString("utf16le");
+  else if (buf[0] === 0xfe && buf[1] === 0xff) text = Buffer.from(buf.subarray(2)).swap16().toString("utf16le");
+  else if (buf.length > 1 && buf[1] === 0 && buf[0] !== 0) text = buf.toString("utf16le");
+  else text = buf.toString("utf8");
+  const keys = new Set<string>();
+  for (const m of text.matchAll(/^\s*"?([A-Za-z0-9_.-]+)"?\s*=/gm)) keys.add(m[1]!);
+  for (const m of text.matchAll(/<key>\s*([^<\s]+)\s*<\/key>/g)) keys.add(m[1]!);
+  return [...keys];
+}
+
+/** Every string object of a binary property list; [] when the file is not one this can read. */
+function bplistStrings(buf: Buffer): string[] {
+  if (buf.length < 40) return [];
+  const t = buf.length - 32;
+  const offsetSize = buf[t + 6]!;
+  const objects = Number(buf.readBigUInt64BE(t + 8));
+  const table = Number(buf.readBigUInt64BE(t + 24));
+  if (offsetSize < 1 || offsetSize > 8 || objects > 1_000_000 || table + objects * offsetSize > t) return [];
+  const uint = (at: number, size: number) => {
+    let v = 0;
+    for (let i = 0; i < size; i++) v = v * 256 + buf[at + i]!;
+    return v;
+  };
+  const out: string[] = [];
+  for (let i = 0; i < objects; i++) {
+    let at = uint(table + i * offsetSize, offsetSize);
+    if (at >= t) continue;
+    const marker = buf[at]!;
+    const kind = marker >> 4;
+    if (kind !== 0x5 && kind !== 0x6) continue;
+    let n = marker & 0x0f;
+    at++;
+    if (n === 0x0f) {
+      // The length follows as an integer object: 0x1N with 2^N bytes.
+      const size = 1 << (buf[at]! & 0x0f);
+      if (buf[at]! >> 4 !== 0x1 || size > 4) continue;
+      n = uint(at + 1, size);
+      at += 1 + size;
+    }
+    const end = at + (kind === 0x5 ? n : n * 2);
+    if (end > t) continue;
+    out.push(kind === 0x5 ? buf.toString("latin1", at, end) : Buffer.from(buf.subarray(at, end)).swap16().toString("utf16le"));
+  }
+  return out;
+}
+
+/**
+ * The privacy a bundle declares in localized Info.plist files only: Chromium (Chrome, Edge, Brave and the other
+ * browsers built on it) puts its usage descriptions in Resources/<language>.lproj/InfoPlist.strings and none in its
+ * Info.plist, and macOS shows them from there. Read from DETECTOR 6.
+ */
+export function localizedPrivacy(bundle: string): string[] {
+  const res = join(bundle, "Contents/Resources");
+  const out = new Set<string>();
+  for (const lproj of dirs(res, ".lproj")) {
+    for (const name of ["InfoPlist.strings", "InfoPlist.loctable"]) {
+      const f = join(lproj, name);
+      try {
+        if (!statSync(f).isFile() || statSync(f).size > 1_000_000) continue;
+      } catch {
+        continue;
+      }
+      for (const p of declaredPrivacy(localizedKeys(readFileSync(f)))) out.add(p);
+    }
+  }
+  for (const f of dirs(res, ".loctable").filter((f) => basename(f) === "InfoPlist.loctable")) {
+    if (statSync(f).isFile() && statSync(f).size <= 1_000_000) for (const p of declaredPrivacy(localizedKeys(readFileSync(f)))) out.add(p);
+  }
+  return [...out].sort();
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Privacy permissions without a usage description, read from the code. macOS asks for Screen Recording,
 // Accessibility, Input Monitoring, Full Disk Access and App Management when the app calls a guarded API, not because
@@ -110,17 +191,18 @@ export const PRIVACY_LEVELS = ["requested", "used", "possible"] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 /**
  * Raise this when the detection changes in a way that can change its result: tools/mdm-refresh.ts then reads every
- * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component; 4 added app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles of the app post notifications, also from dylibs and helper apps; 5 added code signals for the services that also have a usage description (camera, microphone, Bluetooth, location, local network, contacts, calendars, reminders, photos, speech recognition).
+ * app again whose facts were read with an older one, also without a new version. 1 read only the Info.plist; 2 added the code; 3 added helper apps inside the bundle, launchd property lists the app writes itself, and the install-location of each package component; 4 added app extensions, the designated requirement and network provider types of system extensions, the Apple Music usage description (MediaLibrary), and which bundles of the app post notifications, also from dylibs and helper apps; 5 added code signals for the services that also have a usage description (camera, microphone, Bluetooth, location, local network, contacts, calendars, reminders, photos, speech recognition); 6 added the usage descriptions an app has only in its localized Info.plist files (InfoPlist.strings), as Chromium-based browsers do.
  *
- * 5 only changed what the code shows (detected_privacy). That part needs no Mac, so tools/mdm-reread.ts reads it again on
- * Linux from the very file macOS checked, and records it in analysed.privacy_reread; a re-read counts as this detection
- * for facts read with FULL_DETECTOR or later (effectiveDetector). A detection that changes anything else raises
+ * 5 and 6 only changed the privacy an app shows: what its code shows (detected_privacy) and what its localized
+ * Info.plist files declare (declared_privacy, which 6 only adds to). Neither needs a Mac, so tools/mdm-reread.ts reads
+ * them again on Linux from the very file macOS checked, and records it in analysed.privacy_reread; a re-read counts as
+ * this detection for facts read with FULL_DETECTOR or later (effectiveDetector). A detection that changes anything else raises
  * FULL_DETECTOR too.
  */
-export const DETECTOR = 5;
+export const DETECTOR = 6;
 /** The last detection that changed more than the code signals: facts older than this need macOS again. */
 export const FULL_DETECTOR = 4;
-/** Where the facts were read: inspect() on a macOS runner, or the code part again with tools/mdm-reread.ts on Linux. */
+/** Where the facts were read: inspect() on a macOS runner, or the privacy part again with tools/mdm-reread.ts on Linux. */
 export const PLATFORMS = ["macos", "linux"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
@@ -548,8 +630,8 @@ export interface PrivacyReread {
 }
 
 /**
- * The detection the facts count as read with: analysed.detector, or a newer re-read of the code (privacy_reread) when
- * everything else was read with FULL_DETECTOR or later, since the detections after it only changed the code part.
+ * The detection the facts count as read with: analysed.detector, or a newer re-read of the privacy (privacy_reread) when
+ * everything else was read with FULL_DETECTOR or later, since the detections after it only changed the privacy part.
  */
 export function effectiveDetector(a: MdmEntry["analysed"] | undefined): number {
   const own = a?.detector ?? 1;
@@ -558,8 +640,8 @@ export function effectiveDetector(a: MdmEntry["analysed"] | undefined): number {
 }
 
 /**
- * Whether the code part of analysed facts can be read again without a Mac (tools/mdm-reread.ts): everything else was
- * read with FULL_DETECTOR or later, the file it was read from is known, and the code part is older than DETECTOR.
+ * Whether the privacy part of analysed facts can be read again without a Mac (tools/mdm-reread.ts): everything else was
+ * read with FULL_DETECTOR or later, the file it was read from is known, and the privacy part is older than DETECTOR.
  */
 export function rereadable(a: MdmEntry["analysed"] | undefined): boolean {
   return !!a && (a.detector ?? 1) >= FULL_DETECTOR && a.source_sha256 !== null && effectiveDetector(a) < DETECTOR;
@@ -1092,7 +1174,7 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
       const s = signing(a);
       const bid = typeof info?.CFBundleIdentifier === "string" && BUNDLE_RE.test(info.CFBundleIdentifier) ? info.CFBundleIdentifier : null;
       if (bid) addItem({ kind: "login_item", label: bid, bundle_id: bid, program: show(a), ...(s.team ? { team_id: s.team } : {}), found_in: foundIn });
-      for (const p of declaredPrivacy(Object.keys(info ?? {}))) declared.add(p);
+      for (const p of [...declaredPrivacy(Object.keys(info ?? {})), ...localizedPrivacy(a)]) declared.add(p);
     }
     // Network and endpoint security extensions end in .systemextension, DriverKit drivers in .dext.
     for (const x of [...dirs(join(c, "Library/SystemExtensions"), ".systemextension"), ...dirs(join(c, "Library/SystemExtensions"), ".dext")]) {
@@ -1150,7 +1232,7 @@ export function inspect(app: string, r: Recipe, o: { payload?: string; version: 
   }
 
   const info = readPlist(join(contents, "Info.plist")) ?? {};
-  for (const p of declaredPrivacy(Object.keys(info))) declared.add(p);
+  for (const p of [...declaredPrivacy(Object.keys(info)), ...localizedPrivacy(app)]) declared.add(p);
 
   // Permissions without a usage description, from the code of the app and of everything the package installs.
   const scanned = new Set<string>();
