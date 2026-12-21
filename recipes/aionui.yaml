@@ -1,20 +1,18 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask aionui. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (2.2.2), so it is not a latest link; find the vendor's feed
 id: aionui
 name: AionUi
 vendor: AionUi Inc.
 bundle_id: com.aionui.app
 team_id: 52JQX2HUSC
 homepage: https://www.aionui.com/
-description: REVIEW
-category: REVIEW
+description: Desktop app that gives command-line AI agents such as Claude Code, Codex and Gemini CLI one graphical interface.
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://static.aionui.com/releases/*/AionUi-*-mac-arm64.dmg
+  version_from:
+    type: page
+    url: https://static.aionui.com/releases/latest-mac.yml
+    version: "version: *"
   blocking:
     - com.aionui.app
   self_updates: true
