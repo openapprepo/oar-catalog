@@ -15,10 +15,9 @@
 //                     Recording, Input Monitoring): a standard user may turn it on, nothing is turned on.
 //   <App>_Privacy-REVIEW_v<n>      opt-in, to review before deploying: privacy services turned on without asking,
 //            for every service the app's code shows, also one it only possibly uses (the administrator decides),
-//            or that a person confirmed in the facts' advice. A usage description in the Info.plist alone grants
+//            or that a person confirmed in the facts' advice (Full Disk Access too). A usage description in the Info.plist alone grants
 //            nothing: it only says what the app might ask for. A service that has one needs both: the code that asks
-//            for it, and the usage description without which macOS ends the app when it does. Full Disk Access only
-//            when a person confirmed it.
+//            for it, and the usage description without which macOS ends the app when it does.
 //            Left out: services a profile can only deny (Camera, Microphone), and AppleEvents, which needs the
 //            receiving app. The description names the evidence of each service.
 //   <App>_Notifications_v<n>       opt-in: notifications on, as banners, for every bundle that posts them, but not
@@ -138,9 +137,6 @@ export function plistXml(v: Plist): string {
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">', '<plist version="1.0">', ...out, "</plist>", ""].join("\n");
 }
 
-/** Services a profile only turns on without asking when a person confirmed them in the facts' advice. */
-const CONFIRMED_ONLY = new Set(["SystemPolicyAllFiles"]);
-
 /**
  * Whether the facts show the app needs what a capability's `fact` names, and why; null when they do not.
  * `service` is the name of the service in the capability's key (Bluetooth for app-settings, BluetoothAlways for PPPC),
@@ -152,7 +148,6 @@ function factHolds(fact: string, service: string, e: MdmEntry): string | null {
   // A person confirmed it, for the app itself.
   const a = e.advice?.find((x) => x.target === "app" && (x.service === service || x.service === value));
   if (a) return `a person confirmed it: ${a.reason}`;
-  if (CONFIRMED_ONLY.has(value)) return null;
   const d = e.detected_privacy?.find((x) => x.service === value);
   // Whatever the code shows goes in, also what it only may use (a bundled runtime or web engine, an API that needs the
   // permission only in some uses): whether the organization wants it is for its administrator to decide, which the

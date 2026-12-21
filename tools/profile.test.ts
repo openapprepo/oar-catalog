@@ -74,14 +74,14 @@ test("privacy: whatever the code shows, or a person confirmed; never a usage des
   assert.equal(d.Identifier, "com.openapprepo.profile.privacy.firefox.app-settings");
   assert.equal(p.declaration_file, "Firefox-Co_Privacy-REVIEW_v3.app-settings.json");
 
-  // Full Disk Access found in the code still needs a person; a person can also confirm what the Info.plist declares.
+  // Full Disk Access found in the code goes in like any other service; a person can also confirm what the Info.plist declares.
   const fda = { service: "SystemPolicyAllFiles", level: "requested", evidence: ["Contents/MacOS/firefox: Privacy_AllFiles"] };
-  assert.ok(!grantsOf(buildProfile(r, facts({ detected_privacy: [fda] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]);
+  assert.match(grantsOf(buildProfile(r, facts({ detected_privacy: [fda] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]!.because, /its code requests SystemPolicyAllFiles/);
   const confirmed = grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "app", reason: "Backs up the whole disk." }, { service: "Camera", target: "app", reason: "Scans QR codes with the camera." }] }), caps, O));
   assert.equal(confirmed["pppc.SystemPolicyAllFiles Allow"]?.because, "a person confirmed it: Backs up the whole disk.");
   assert.equal(confirmed["app-settings.privacy.Camera Allow"]?.part, "declaration");
-  // A note about a helper is not about the app.
-  assert.ok(!grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "Contents/Helpers/x", reason: "The helper reads every file." }] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]);
+  // A note about a helper is not about the app: the code is the reason then.
+  assert.match(grantsOf(buildProfile(r, facts({ detected_privacy: [fda], advice: [{ service: "SystemPolicyAllFiles", target: "Contents/Helpers/x", reason: "The helper reads every file." }] }), caps, O))["pppc.SystemPolicyAllFiles Allow"]!.because, /its code requests/);
 });
 
 test("three profiles: Permissions grants no data, Privacy says it needs a review, Notifications stay off the lock screen", () => {
