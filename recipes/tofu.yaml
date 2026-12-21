@@ -1,0 +1,27 @@
+id: tofu
+name: Tofu
+vendor: Amar Sagoo
+bundle_id: com.asagoo.tofu
+team_id: BT2QA6QHBE
+homepage: https://amarsagoo.info/tofu/
+description: Reader that shows text in narrow side-scrolling columns for comfortable reading on screen.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.asagoo.tofu
+  app: Tofu.app
+  download: https://amarsagoo.info/tofu/Tofu.dmg
+uninstall:
+  quit:
+    - com.asagoo.tofu
+  remove:
+    - /Applications/Tofu.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.asagoo.tofu
+    - ~/Library/Containers/com.asagoo.tofu
+aliases: []
+sources:
+  homebrew: tofu
