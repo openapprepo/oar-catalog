@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask keyboardcleantool. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.folivora.ai/keyboardcleantool.xml comes from the app's Info.plist; check that it lists the newest version first
+id: keyboardcleantool
+name: KeyboardCleanTool
+vendor: folivora.AI GmbH
+bundle_id: com.hegenberg.KeyboardCleanTool
+team_id: DAFVSXZ82P
+homepage: https://folivora.ai/keyboardcleantool
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.folivora.ai/keyboardcleantool.xml
+  blocking:
+    - com.hegenberg.KeyboardCleanTool
+  self_updates: true
+  app: KeyboardCleanTool.app
+uninstall:
+  quit:
+    - com.hegenberg.KeyboardCleanTool
+  remove:
+    - /Applications/KeyboardCleanTool.app
+  remove_user_data:
+    - ~/Library/Caches/com.hegenberg.KeyboardCleanTool
+    - ~/Library/HTTPStorages/com.hegenberg.KeyboardCleanTool
+    - ~/Library/Preferences/com.hegenberg.KeyboardCleanTool.plist
+aliases: []
+sources:
+  homebrew: keyboardcleantool
