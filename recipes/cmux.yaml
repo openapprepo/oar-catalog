@@ -1,0 +1,47 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask cmux. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://github.com/manaflow-ai/cmux/releases/latest/download/appcast.xml); consider it if the current source is unreliable
+id: cmux
+name: cmux
+vendor: Manaflow, Inc.
+bundle_id: com.cmuxterm.app
+team_id: 7WLXT3NR37
+homepage: https://www.cmux.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: manaflow-ai/cmux
+    asset: cmux-macos.dmg
+  blocking:
+    - com.cmuxterm.app
+  self_updates: true
+  app: cmux.app
+uninstall:
+  quit:
+    - com.cmuxterm.app
+  remove:
+    - /Applications/cmux.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.cmuxterm.app.share
+    - ~/Library/Application Support/cmux
+    - ~/Library/Application Support/com.cmuxterm.app
+    - ~/Library/Caches/cmux
+    - ~/Library/Caches/cmux-home
+    - ~/Library/Caches/com.cmuxterm.app
+    - ~/Library/Caches/SentryCrash/cmux
+    - ~/Library/Containers/com.cmuxterm.app.share
+    - ~/Library/HTTPStorages/com.cmuxterm.app
+    - ~/Library/HTTPStorages/com.cmuxterm.app.binarycookies
+    - ~/Library/Logs/cmux-focus.log
+    - ~/Library/Logs/cmux-update.log
+    - ~/Library/Logs/com.cmuxterm.app
+    - ~/Library/Preferences/com.cmuxterm.app.plist
+    - ~/Library/WebKit/com.cmuxterm.app
+aliases: []
+sources:
+  homebrew: cmux
