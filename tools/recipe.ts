@@ -121,6 +121,12 @@ export interface Recipe {
      */
     installer?: { app: string; kind: InstallerKind };
     /**
+     * A package without an app: the absolute path of the one bundle it installs, in one of BUNDLE_PLACES, such as
+     * /Library/Filesystems/macfuse.fs. That bundle carries the recipe's bundle ID, its version and its signature, as the
+     * app does for any other recipe. Only a package installs one (format pkg, or a dmg with pkg).
+     */
+    bundle?: string;
+    /**
      * A fixed URL that always serves the latest version. Required with version_from redirect, extract and
      * json without a download path; optional with sparkle (without it the appcast gives the URL); refused with github
      * and json with a download path, where the feed gives the URL. With version_from page it is a link pattern (see linkPattern): versions.json names the link.
@@ -138,6 +144,12 @@ export interface Recipe {
     launchd?: string[];
     pkgutil?: string[];
     remove_user_data?: string[];
+    /**
+     * Only with install.bundle: the vendor's own uninstall script, as a path inside the installed bundle (Contents/...).
+     * A reader runs it as root only after the bundle passed its full code requirement in place, so it is the script the
+     * vendor sealed in the signed bundle, never a command or a path the recipe chooses.
+     */
+    vendor_script?: string;
   };
   aliases?: string[];
   shares_bundle_id_with?: string[];
@@ -409,6 +421,42 @@ export function fitsPkgSegment(w: string, h: string): boolean {
 }
 
 /** An absolute path to remove: only under the given roots, never with wildcards or "..". */
+/**
+ * Where a package without an app may leave the bundle that install.bundle names, or the bundles its uninstall.remove
+ * names: one bundle directly in one of these system folders, with that folder's extension. A fixed list, the same as
+ * AppToDate's BundlePlaces: a new place is a change on every reader first, never only a recipe.
+ */
+export const BUNDLE_PLACES = [
+  { folder: "/Library/Filesystems/", ext: ".fs" },
+  { folder: "/Library/Frameworks/", ext: ".framework" },
+  { folder: "/Library/PreferencePanes/", ext: ".prefPane" },
+] as const;
+
+/**
+ * `<folder><name><ext>` for one of BUNDLE_PLACES: one plain name (not hidden, no control characters, no "/" or ":", at
+ * most 100 characters with its extension), so never ".." and never a path further down.
+ */
+export const bundlePlace = (v: unknown): v is string => {
+  if (typeof v !== "string") return false;
+  for (const { folder, ext } of BUNDLE_PLACES) {
+    if (!v.startsWith(folder)) continue;
+    const name = v.slice(folder.length);
+    // Length in characters (code points), as Swift's String.count counts them closely enough for plain names.
+    return [...name].length <= 100 && name.length > ext.length && name.endsWith(ext) && !name.startsWith(".") && !/[\u0000-\u001f\u007f/:]/.test(name);
+  }
+  return false;
+};
+
+/**
+ * uninstall.vendor_script: a path inside a bundle, under Contents/, with at most 20 plain names (never "." or "..",
+ * never hidden, no ":" or control characters, each at most 255 characters) and at most 300 characters in all.
+ */
+export const bundleRelativePath = (v: unknown): v is string => {
+  if (typeof v !== "string" || v.length > 300) return false;
+  const parts = v.split("/");
+  return parts.length >= 2 && parts.length <= 20 && parts[0] === "Contents" && parts.every((p) => p !== "" && !p.startsWith(".") && p.length <= 255 && !/[\p{Cc}\p{Cf}:]/u.test(p));
+};
+
 const removable = (v: unknown, roots: string[]): v is string =>
   typeof v === "string" && roots.some((r) => v.startsWith(r) && v.length > r.length) && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
 
@@ -552,7 +600,7 @@ export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as cons
 export const RECIPE_FIELDS = {
   top: ["id", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
   updates: ["by", "reason"],
-  install: ["format", "app", "pkg", "installer", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
+  install: ["format", "app", "pkg", "installer", "bundle", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
@@ -563,7 +611,7 @@ export const RECIPE_FIELDS = {
     extract: ["type"],
     page: ["type", "url", "version", "folder"],
   },
-  uninstall: ["quit", "remove", "launchd", "pkgutil", "remove_user_data"],
+  uninstall: ["quit", "remove", "launchd", "pkgutil", "remove_user_data", "vendor_script"],
   sources: ["installomator", "homebrew"],
 } as const;
 
@@ -625,6 +673,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (!isObj(i.installer)) throw bad("install.installer", "a mapping with app and kind");
     only(i.installer, "install.installer.", RECIPE_FIELDS.installer);
     if (i.format === "pkg") throw bad("install.installer", "only in a dmg or zip; a pkg is installed whole");
+    if (i.bundle !== undefined) throw bad("install.installer", "not with install.bundle; only a package installs a bundle");
     if (i.app !== undefined || i.pkg !== undefined) throw bad("install.installer", "instead of app or pkg, never with them");
     if (!innerPath(i.installer.app, ".app")) throw bad("install.installer.app", "the installer app: a relative path ending in .app");
     if (typeof i.installer.kind !== "string" || !Object.hasOwn(INSTALLER_KINDS, i.installer.kind)) throw bad("install.installer.kind", Object.keys(INSTALLER_KINDS).join(" | "));
@@ -639,6 +688,12 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
+  const bundle = i.bundle;
+  if (bundle !== undefined) {
+    // A package without an app: the bundle it installs stands in for the app. Only a package installs it.
+    if (!bundlePlace(bundle)) throw bad("install.bundle", `one bundle directly in ${BUNDLE_PLACES.map((b) => `${b.folder}*${b.ext}`).join(", ")}`);
+    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg with pkg");
+  }
   const vf = i.version_from;
   // Whether install.download is the fixed "latest" URL (required) or the feed gives the URL (refused).
   let fixed: boolean;
@@ -700,6 +755,15 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     list(u.remove, "uninstall.remove", (x) => removable(x, ["/Applications/", "/Library/"]), "paths under /Applications/ or /Library/, no wildcards");
     list(u.launchd, "uninstall.launchd", (x) => str(x, LAUNCHD_RE), "launchd labels");
     list(u.pkgutil, "uninstall.pkgutil", (x) => str(x, PKG_ID_RE), "package IDs, no wildcards");
+    if (bundle !== undefined) {
+      // A reader removes these as root for a package without an app: only bundles in BUNDLE_PLACES, and fewer of them.
+      if (u.remove !== undefined && !(Array.isArray(u.remove) && u.remove.length <= 20 && u.remove.every(bundlePlace))) throw bad("uninstall.remove", "with install.bundle: at most 20 bundles, each directly in one of the bundle places");
+      if (u.pkgutil !== undefined && !(Array.isArray(u.pkgutil) && u.pkgutil.length <= 20)) throw bad("uninstall.pkgutil", "with install.bundle: at most 20 package IDs");
+    }
+    if (u.vendor_script !== undefined) {
+      if (bundle === undefined) throw bad("uninstall.vendor_script", "only with install.bundle: the script is checked in place inside that signed bundle");
+      if (!bundleRelativePath(u.vendor_script)) throw bad("uninstall.vendor_script", "a path inside the bundle: Contents/ and at most 20 plain names, at most 300 characters");
+    }
     list(u.remove_user_data, "uninstall.remove_user_data", userDataPath, "paths under ~/Library/, with one * only as ~/Library/<Application Support|Caches|Logs>/<folder>/<prefix>* (a prefix of 3 or more characters that ends in a digit)");
   }
 
