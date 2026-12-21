@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask surge. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://sgupd.com/latest/appcast-signed.xml is not on the site of the download or the homepage; check who runs it before using it
+#   - version_from: the download URL contains the version (6.13.0), so it is not a latest link; find the vendor's feed
+id: surge
+name: Surge
+vendor: Surge Networks Inc.
+bundle_id: com.nssurge.surge-mac
+team_id: YCKFLA6N72
+homepage: https://nssurge.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.nssurge.surge-mac
+  self_updates: true
+  app: Surge.app
+uninstall:
+  quit:
+    - com.nssurge.surge-mac
+  remove:
+    - /Applications/Surge.app
+    - /Library/PrivilegedHelperTools/com.nssurge.surge-mac.helper
+  launchd:
+    - com.nssurge.surge-mac.helper
+  remove_user_data:
+    - ~/Library/Application Support/bugsnag-shared-com.nssurge.surge-mac
+    - ~/Library/Application Support/com.bugsnag.Bugsnag/com.nssurge.surge-mac
+    - ~/Library/Application Support/com.nssurge.surge-mac
+    - ~/Library/Application Support/Surge
+    - ~/Library/Caches/bugsnag-shared-com.nssurge.surge-mac
+    - ~/Library/HTTPStorages/com.nssurge.surge-mac
+    - ~/Library/HTTPStorages/com.nssurge.surge-mac.binarycookies
+    - ~/Library/Logs/Surge
+aliases: []
+sources:
+  homebrew: surge
