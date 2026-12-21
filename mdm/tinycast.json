@@ -1,0 +1,65 @@
+{
+  "id": "tinycast",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.22.0",
+    "at": "2026-12-21T08:56:20Z",
+    "source_sha256": "efa55575f1ae3dd80d7dbf5ace7bf10303ee3b1a1001ade8a02c9258a2c222f8",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.abueammar.tinycast",
+    "team_id": "J656U8XZ93",
+    "designated_requirement": "anchor apple generic and identifier \"com.abueammar.tinycast\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J656U8XZ93)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tinycast: AXIsProcessTrusted",
+        "Contents/MacOS/Tinycast: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Tinycast: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tinycast: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Tinycast: CGEventPost",
+        "Contents/MacOS/Tinycast: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tinycast: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
