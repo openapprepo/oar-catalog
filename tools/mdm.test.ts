@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
-import { addInstalled, assemble, checkMdm, checkMdmEntry, DETECTOR, effectiveDetector, rereadable, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
+import { addInstalled, assemble, localizedKeys, localizedPrivacy, checkMdm, checkMdmEntry, DETECTOR, effectiveDetector, rereadable, checkRequirement, declaredPrivacy, extensionPoint, extensionTypes, fileSignals, networkProviders, foldSignals, hasName, installLocation, nestedBundles, payloadRoots, scanCode, standardRequirement, templatePlists, type MdmEntry } from "./mdm.ts";
 import type { Recipe } from "./recipe.ts";
 
 // As codesign -d -r- prints them for real apps.
@@ -44,6 +44,34 @@ test("the standard requirement CI builds has the accepted shape", () => {
 test("usage descriptions map to services", () => {
   assert.deepEqual(declaredPrivacy(["CFBundleIdentifier", "NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSLocationWhenInUseUsageDescription", "NSLocationAlwaysUsageDescription", "NSAppleEventsUsageDescription"]), ["AppleEvents", "Camera", "Location", "Microphone"]);
   assert.deepEqual(declaredPrivacy(["toString", "__proto__"]), []);
+});
+
+test("detection 6 reads usage descriptions that are only in localized Info.plist files", () => {
+  // Text, as Chrome ships it: no usage key in its Info.plist, all of them in en.lproj/InfoPlist.strings.
+  const chrome = '"CFBundleGetInfoString" = "Google Chrome";\nNSCameraUsageDescription = "Once Chrome has access...";\n"NSMicrophoneUsageDescription" = "x = y";\n';
+  assert.deepEqual(declaredPrivacy(localizedKeys(Buffer.from(chrome))), ["Camera", "Microphone"]);
+  // UTF-16 with and without a byte order mark, and XML.
+  assert.deepEqual(declaredPrivacy(localizedKeys(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(chrome, "utf16le")]))), ["Camera", "Microphone"]);
+  assert.deepEqual(declaredPrivacy(localizedKeys(Buffer.from(chrome, "utf16le"))), ["Camera", "Microphone"]);
+  assert.deepEqual(declaredPrivacy(localizedKeys(Buffer.from("<plist><dict><key>NSBluetoothAlwaysUsageDescription</key><string>b</string></dict></plist>"))), ["Bluetooth"]);
+  // Binary, as Xcode compiles them: a long key, a value in UTF-16, and a .loctable with the keys per language.
+  const bin = Buffer.from("YnBsaXN0MDDTAQIDBAUGXENGQnVuZGxlTmFtZV8QGE5TQ2FtZXJhVXNhZ2VEZXNjcmlwdGlvbl8QHk5TTG9jYWxOZXR3b3JrVXNhZ2VEZXNjcmlwdGlvblNGb29eQ2FtZXJhLCBwbGVhc2VvEDYAQQAgAGwAbwBuAGcAIABkAGUAcwBjAHIAaQBwAHQAaQBvAG4AIAB0AGgAYQB0ACAAaQBzACAAbABvAG4AZwBlAHIAIAB0AGgAYQBuACAAZgBpAGYAdABlAGUAbgAgAGMAaABhAHIAcwAgAOkIDxw3WFxrAAAAAAAAAQEAAAAAAAAABwAAAAAAAAAAAAAAAAAAANo=", "base64");
+  assert.deepEqual(declaredPrivacy(localizedKeys(bin)), ["Camera", "LocalNetwork"]);
+  assert.ok(localizedKeys(bin).includes("A long description that is longer than fifteen chars é"));
+  const loctable = Buffer.from("YnBsaXN0MDDSAQIDBlJlblJubNEEBV8QHE5TTWljcm9waG9uZVVzYWdlRGVzY3JpcHRpb25TTWlj0QQHWU1pY3JvZm9vbggNEBMWNTk8AAAAAAAAAQEAAAAAAAAACAAAAAAAAAAAAAAAAAAAAEY=", "base64");
+  assert.deepEqual(declaredPrivacy(localizedKeys(loctable)), ["Microphone"]);
+  // A broken binary file gives nothing rather than failing.
+  assert.deepEqual(localizedKeys(Buffer.concat([Buffer.from("bplist00"), Buffer.alloc(40, 0xff)])), []);
+
+  const dir = mkdtempSync(join(tmpdir(), "lproj-"));
+  const app = join(dir, "Foo.app");
+  mkdirSync(join(app, "Contents/Resources/en.lproj"), { recursive: true });
+  mkdirSync(join(app, "Contents/Resources/nl.lproj"), { recursive: true });
+  writeFileSync(join(app, "Contents/Resources/en.lproj/InfoPlist.strings"), chrome);
+  writeFileSync(join(app, "Contents/Resources/nl.lproj/InfoPlist.loctable"), loctable);
+  writeFileSync(join(app, "Contents/Resources/en.lproj/Localizable.strings"), '"NSLocationUsageDescription" = "not an Info.plist file";');
+  assert.deepEqual(localizedPrivacy(app), ["Camera", "Microphone"]);
+  assert.deepEqual(localizedPrivacy(join(dir, "Missing.app")), []);
 });
 
 test("system extension types come from entitlements", () => {
@@ -346,7 +374,9 @@ test("where facts were read, and a later re-read of their privacy, are recorded 
   const e = checkMdmEntry(v, firefox);
   assert.deepEqual([e.analysed!.platform, e.analysed!.privacy_reread], ["macos", { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux" }]);
   assert.equal(effectiveDetector(e.analysed), 5);
-  assert.equal(rereadable(e.analysed), false);
+  // A re-read with detection 5 is read again once a newer detection only changed the privacy part; with the current one it is not.
+  assert.equal(rereadable(e.analysed), DETECTOR > 5);
+  assert.equal(rereadable({ ...e.analysed!, privacy_reread: { ...e.analysed!.privacy_reread!, detector: DETECTOR } }), false);
   const bad = (o: Record<string, unknown>, re: RegExp) => assert.throws(() => checkMdmEntry({ ...v, analysed: { ...a, ...o } }, firefox), re);
   bad({ platform: "windows" }, /analysed\.platform/);
   bad({ privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 4, platform: "linux" } }, /newer detection/);
@@ -354,7 +384,7 @@ test("where facts were read, and a later re-read of their privacy, are recorded 
   bad({ privacy_reread: { at: "yesterday", detector: 5, platform: "linux" } }, /privacy_reread\.at/);
   bad({ privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux", by: "me" } }, /privacy_reread/);
   bad({ source_sha256: null }, /only for facts whose file is known/);
-  // Only a re-read of facts read with FULL_DETECTOR or later counts: older ones missed more than the code part.
+  // Only a re-read of facts read with FULL_DETECTOR or later counts: older ones missed more than the privacy part.
   assert.equal(effectiveDetector({ ...e.analysed!, detector: 3 }), 3);
   assert.equal(effectiveDetector({ ...e.analysed!, privacy_reread: undefined }), 4);
   assert.equal(rereadable({ ...e.analysed!, privacy_reread: undefined }), DETECTOR > 4);
