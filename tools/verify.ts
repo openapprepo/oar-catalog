@@ -672,7 +672,7 @@ export function packageApp(expanded: string, bundleId: string, bundleIdOf: (app:
  */
 export function bundlesIn(expanded: string, name: string, bundleId: string, bundleIdOf: (bundle: string) => string | null, depth = 12): string[] {
   const out: string[] = [];
-  const bundleLike = /\.(app|appex|bundle|fs|framework|kext|plugin|prefPane|driver|xpc|systemextension)$/i;
+  const bundleLike = /\.(app|appex|bundle|fs|framework|jdk|kext|plugin|prefPane|driver|xpc|systemextension)$/i;
   const walk = (dir: string, left: number) => {
     if (left < 0) return;
     let entries;
