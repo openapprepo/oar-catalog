@@ -101,6 +101,32 @@ uninstall:
 - **A kind with a fixed place:** Adobe's Creative Cloud installer always puts the app three folders down, at `/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app`, deeper than the one folder a recipe may otherwise name. That place belongs to the kind in the code, not to the recipe: a recipe of the kind must name exactly it in `uninstall.remove`, and a reader checks the app there. It opens no deeper paths for any other recipe. The version in `versions.json` is, as for every app, the version of the app with the recipe's bundle ID, never of the installer: Creative Cloud's `Install.app` (2.14) carries `Creative Cloud.app` (6.11) packed in a zip archive in the image, and CI reads the version there.
 - **Not `app` or `pkg` with it,** and not in a `pkg` download. A new kind is a reviewed change to the table, the schema and this README, never a recipe field. A reader that does not know `installer` or a kind leaves the recipe out.
 
+### Packages without an app: `install.bundle`
+
+Some vendors ship a signed installer package whose payload holds no app: macFUSE installs a file-system bundle (`/Library/Filesystems/macfuse.fs`), a framework and a preference pane. A recipe for such a package names, in `install.bundle`, the one bundle that stands in for the app: it carries the recipe's `bundle_id` in its Info.plist, the version under `version_key`, and a signature that satisfies the recipe's bundle ID and Team ID.
+
+```yaml
+id: macfuse
+bundle_id: io.macfuse.filesystems.fs.macfuse   # the CFBundleIdentifier of the installed bundle
+team_id: 3T5GSNBU6W
+install:
+  format: dmg
+  pkg: Install macFUSE.pkg
+  bundle: /Library/Filesystems/macfuse.fs
+  version_from: {type: github, repo: macfuse/macfuse, asset: "macfuse-*.dmg", tag_prefix: "macfuse-"}
+uninstall:
+  remove: [/Library/Filesystems/macfuse.fs, /Library/Frameworks/macFUSE.framework, /Library/PreferencePanes/macFUSE.prefPane]
+  pkgutil: [io.macfuse.installer.components.core, io.macfuse.installer.components.preferencepane]
+  vendor_script: Contents/Resources/uninstall_macfuse.app/Contents/Resources/Scripts/uninstall_macfuse.sh
+```
+
+- **Where:** one bundle directly in one of a fixed list of places, with that place's extension: `/Library/Filesystems/` (`.fs`), `/Library/Frameworks/` (`.framework`), `/Library/PreferencePanes/` (`.prefPane`). The name is plain (not hidden, at most 100 characters, no `/`, `:` or control characters). The list is code (`BUNDLE_PLACES` in `tools/recipe.ts`), the same as AppToDate's: a new place is a change on every reader first, never only a recipe. `/Applications` is not on it: an app there is an app recipe.
+- **Only a package installs it:** `format: pkg`, or a `dmg` with `pkg`; never with `app` or `installer`.
+- **Before the package runs:** the package must be the vendor's (Developer ID Installer, the recipe's Team ID, notarised), and the bundle with the same name in the expanded package, a real folder outside any other bundle, must have the recipe's bundle ID and a valid signature by the recipe's Team ID. Gatekeeper assesses apps only (`spctl` says a file system or framework "does not seem to be an app"), so for a bundle the package's notarisation is what counts.
+- **After the install:** the bundle at its path is checked like an installed app, and the reader finds it there only, never elsewhere.
+- **Removal:** `uninstall.remove` holds only bundles in the same places (at most 20) and `uninstall.pkgutil` at most 20 receipts. `uninstall.vendor_script`, only for a bundle recipe, names the vendor's own uninstall script as a path inside the installed bundle: a reader runs it as root, with no arguments, a fixed environment and `/` as its folder, only after the bundle passed its full code requirement in place and only when every folder from `/` to the script belongs to root and nobody else may write it; its first line must be `#!/bin/bash`, `#!/bin/sh` or `#!/bin/zsh`. Then the reader removes the bundles itself, the recipe's own bundle last, and forgets the receipts. The recipe check does the same and flags every file of the added receipts that is still there afterwards.
+- **Readers:** AppToDate reads these fields since 0.6.1; a reader that does not know them leaves the recipe out. Command-line tools and runtimes without a bundle (a program in `/usr/local/bin`) are not supported yet; see the [app policy](docs/app-policy.md).
+
 ### Informative data: `info`
 
 Data that is only informative, which no reader acts on, goes under a top-level `info` mapping (free contents, at most 2000 characters as JSON), so it never needs a new field. Every other field is part of the format; all of them are in the [field reference](docs/reference.md#the-recipe). A reader should read a recipe whole or not at all: a recipe with a field or a `version_from` type it does not know is best left out, never half applied.
