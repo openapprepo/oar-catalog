@@ -2,11 +2,12 @@
   "id": "tablepro",
   "status": "analysed",
   "analysed": {
-    "version": "0.91.1",
-    "at": "2026-12-19T02:02:44Z",
-    "source_sha256": "547cc2423f32a9c897bc807b8a78cfbaf7fe16dde0b506a66d51283deca27c95",
+    "version": "0.92.0",
+    "at": "2026-12-21T21:35:06Z",
+    "source_sha256": "144f9ef51d0efb2ce94402ccbab514bca5a3fee3dd66ed8e99fe5890a4f574b4",
     "method": "install",
-    "detector": 4
+    "detector": 5,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.TablePro",
@@ -21,7 +22,15 @@
     "SystemPolicyDocumentsFolder",
     "SystemPolicyDownloadsFolder"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TablePro: Privacy_LocalNetwork"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
