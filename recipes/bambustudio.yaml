@@ -1,0 +1,33 @@
+id: bambustudio
+name: BambuStudio
+vendor: Shanghai Lunkuo Technology Co., Ltd
+bundle_id: com.bambulab.bambu-studio
+team_id: T3UBR9Y3B2
+homepage: https://bambulab.com/en/download/studio
+description: Slicer from Bambu Lab that prepares 3D models for printing and sends jobs to Bambu Lab printers.
+category: design
+install:
+  format: dmg
+  download: https://github.com/bambulab/BambuStudio/releases/download/v*/Bambu_Studio_v*-*.dmg
+  version_from:
+    type: page
+    url: https://api.github.com/repos/bambulab/BambuStudio/releases/latest
+  blocking:
+    - com.bambulab.bambu-studio
+  app: BambuStudio.app
+uninstall:
+  quit:
+    - com.bambulab.bambu-studio
+  remove:
+    - /Applications/BambuStudio.app
+  remove_user_data:
+    - ~/Library/Application Support/BambuStudio
+    - ~/Library/Caches/com.bambulab.bambu-studio
+    - ~/Library/HTTPStorages/com.bambulab.bambu-studio.binarycookies
+    - ~/Library/Preferences/com.bambulab.bambu-studio.plist
+    - ~/Library/Saved Application State/com.bambulab.bambu-studio.savedState
+    - ~/Library/WebKit/com.bambulab.bambu-studio
+aliases: []
+sources:
+  installomator: bambustudio
+  homebrew: bambu-studio
