@@ -1,0 +1,77 @@
+{
+  "id": "mos",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.4.1",
+    "at": "2026-12-21T08:21:07Z",
+    "source_sha256": "afe26832ecc154bf85d7c44e112f6c2baf3d6a42adcea9fed3e2603b0caf6c35",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.caldis.Mos",
+    "team_id": "N7Z52F27XK",
+    "designated_requirement": "anchor apple generic and identifier \"com.caldis.Mos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N7Z52F27XK)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mos: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Mos: Privacy_Accessibility",
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: AXIsProcessTrusted",
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: AXIsProcessTrustedWithOptions",
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Mos: CGEventPost",
+        "Contents/MacOS/Mos: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/PlugIns/MosOnboardingExtras.bundle/Contents/MacOS/MosOnboardingExtras: Privacy_AppBundles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
