@@ -1,0 +1,78 @@
+{
+  "id": "grok-bot",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.14.0",
+    "at": "2026-12-21T08:52:06Z",
+    "source_sha256": "b4c7c536c1c49d988ae637b8d93cd978a1d266ea3889f73e83f462ae60b0aa8f",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.anysphere.sand",
+    "team_id": "DCNK4UB866",
+    "designated_requirement": "identifier \"com.anysphere.sand\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DCNK4UB866",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: AXIsProcessTrusted",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: AXIsProcessTrustedWithOptions",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_Accessibility",
+        "Contents/Resources/app.asar: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: CGEventTapCreate",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: CGEventPost",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/dist/deps/sand-window-capture/build/Release/sand_window_capture.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/dist/deps/sand-window-capture/build/Release/sand_window_capture.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.anysphere.sand"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
