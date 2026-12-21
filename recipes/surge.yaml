@@ -1,0 +1,37 @@
+id: surge
+name: Surge
+vendor: Surge Networks Inc.
+bundle_id: com.nssurge.surge-mac
+team_id: YCKFLA6N72
+homepage: https://nssurge.com/
+description: Network proxy and debugging tool with rule-based routing and traffic inspection.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://sgupd.com/latest/appcast-signed.xml
+  blocking:
+    - com.nssurge.surge-mac
+  self_updates: true
+  app: Surge.app
+uninstall:
+  quit:
+    - com.nssurge.surge-mac
+  remove:
+    - /Applications/Surge.app
+    - /Library/PrivilegedHelperTools/com.nssurge.surge-mac.helper
+  launchd:
+    - com.nssurge.surge-mac.helper
+  remove_user_data:
+    - ~/Library/Application Support/bugsnag-shared-com.nssurge.surge-mac
+    - ~/Library/Application Support/com.bugsnag.Bugsnag/com.nssurge.surge-mac
+    - ~/Library/Application Support/com.nssurge.surge-mac
+    - ~/Library/Application Support/Surge
+    - ~/Library/Caches/bugsnag-shared-com.nssurge.surge-mac
+    - ~/Library/HTTPStorages/com.nssurge.surge-mac
+    - ~/Library/HTTPStorages/com.nssurge.surge-mac.binarycookies
+    - ~/Library/Logs/Surge
+aliases: []
+sources:
+  homebrew: surge

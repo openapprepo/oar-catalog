@@ -1,0 +1,76 @@
+{
+  "id": "surge",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.13.0",
+    "at": "2026-12-21T15:44:34Z",
+    "source_sha256": "71256fc3d4355fafe95a73e3431d5275e6d91207e6d6467bf20abec2b54c2333",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.nssurge.surge-mac",
+    "team_id": "YCKFLA6N72",
+    "designated_requirement": "anchor apple generic and identifier \"com.nssurge.surge-mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YCKFLA6N72)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.nssurge.surge-mac.helper",
+      "identifier_type": "path",
+      "identifier": "com.nssurge.surge-mac.helper",
+      "team_id": "YCKFLA6N72",
+      "designated_requirement": "anchor apple generic and identifier \"com.nssurge.surge-mac.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YCKFLA6N72)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Surge: Privacy_LocationServices",
+        "Contents/MacOS/Surge: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Surge: Privacy_LocalNetwork"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.nssurge.surge-mac.ne",
+      "team_id": "YCKFLA6N72",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.nssurge.surge-mac.ne\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YCKFLA6N72)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.nssurge.surge-mac.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.nssurge.surge-mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
