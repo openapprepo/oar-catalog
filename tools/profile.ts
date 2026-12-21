@@ -16,7 +16,9 @@
 //   <App>_Privacy-REVIEW_v<n>      opt-in, to review before deploying: privacy services turned on without asking,
 //            for every service the app's code requests or uses (a service its code only possibly uses is left out),
 //            or that a person confirmed in the facts' advice. A usage description in the Info.plist alone grants
-//            nothing: it only says what the app might ask for. Full Disk Access only when a person confirmed it.
+//            nothing: it only says what the app might ask for. A service that has one needs both: the code that asks
+//            for it, and the usage description without which macOS ends the app when it does. Full Disk Access only
+//            when a person confirmed it.
 //            Left out: services a profile can only deny (Camera, Microphone), and AppleEvents, which needs the
 //            receiving app. The description names the evidence of each service.
 //   <App>_Notifications_v<n>       opt-in: notifications on, as banners, for every bundle that posts them, but not
@@ -150,12 +152,17 @@ function factHolds(fact: string, service: string, e: MdmEntry): string | null {
   // A person confirmed it, for the app itself.
   const a = e.advice?.find((x) => x.target === "app" && (x.service === service || x.service === value));
   if (a) return `a person confirmed it: ${a.reason}`;
-  // A usage description in the Info.plist only says what the app might ask for: it grants nothing on its own.
-  if (field !== "detected_privacy" || CONFIRMED_ONLY.has(value)) return null;
+  if (CONFIRMED_ONLY.has(value)) return null;
   const d = e.detected_privacy?.find((x) => x.service === value);
   // A name only inside a bundled runtime, or an API that needs the permission only in some uses, is not enough to
   // grant anything.
-  return d && d.level !== "possible" ? `its code ${d.level === "requested" ? "requests" : "uses"} ${value}${d.evidence[0] ? ` (${d.evidence[0]})` : ""}` : null;
+  if (!d || d.level === "possible") return null;
+  const code = `its code ${d.level === "requested" ? "requests" : "uses"} ${value}${d.evidence[0] ? ` (${d.evidence[0]})` : ""}`;
+  if (field === "detected_privacy") return code;
+  // A usage description in the Info.plist only says what the app might ask for: it grants nothing on its own. It is
+  // still needed: without it macOS ends the app when it calls the API, so code alone grants nothing either.
+  if (field === "declared_privacy") return e.declared_privacy?.includes(value) ? `${code}, and its Info.plist declares it` : null;
+  return null;
 }
 
 /** The most a profile can give for a privacy capability: Allow, else letting the user decide; null when it can only deny. */

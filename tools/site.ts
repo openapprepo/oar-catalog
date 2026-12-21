@@ -80,7 +80,7 @@ export interface StatusInfo { install_failing_since?: string; deprecated?: { sin
 export interface MdmInfo {
   status: string;
   reason?: string;
-  analysed?: { version: string | null; at: string; method: string; source_sha256?: string | null };
+  analysed?: { version: string | null; at: string; method: string; source_sha256?: string | null; detector?: number; platform?: string; privacy_reread?: { at: string; detector: number; platform: string } };
   code?: { identifier: string; team_id: string; designated_requirement: string; requirement_from?: string };
   helpers?: { path: string; identifier_type: string; identifier: string; team_id?: string }[];
   declared_privacy?: string[];
@@ -301,6 +301,20 @@ ${olderList}
 <p class="note">Deploy the parts separately. <strong>Permissions</strong> lets the app run its extensions and background items and lets a standard user turn on Screen Recording or Input Monitoring; it grants no access to data. <strong>Privacy (review)</strong> turns on what the app's code asks for without asking the user; a usage description in the Info.plist alone never puts a service in, and Full Disk Access only goes in when a person confirmed it. <strong>Notifications</strong> turns them on, not on the lock screen, and locks those settings for the user. The <code>.app-settings.json</code> is a declaration for supervised Macs on macOS 27 or later; deploy either it or the Privacy profile, not both. Not signed: your MDM signs a profile when it sends it. Data: <a href="../../profiles/${esc(r.id)}/index.json">profiles/${esc(r.id)}/index.json</a>.</p></div>`;
 }
 
+const PLATFORM_NAMES: Readonly<Record<string, string>> = { macos: "macOS", linux: "Linux" };
+
+/**
+ * Where and with which detection (tools/mdm.ts DETECTOR) the facts were read, and the re-read of their privacy if any.
+ * Facts written before analysed.platform was recorded were read on macOS; before analysed.detector, with detection 1.
+ */
+export function readWith(an: MdmInfo["analysed"]): string {
+  if (!an) return "";
+  const platform = (p: string | undefined) => esc(PLATFORM_NAMES[p ?? "macos"] ?? p ?? "macOS");
+  const own = `Read on ${platform(an.platform)} with detection ${an.detector ?? 1}.`;
+  const re = an.privacy_reread;
+  return re ? `${own} The privacy in its code was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
+}
+
 function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Checked | null, latest?: string): string {
   if (!m || m.status !== "analysed") {
     const why = m?.status === "failed" ? `The analysis did not succeed (${esc(m.reason)}).` : "Not analysed yet.";
@@ -314,7 +328,7 @@ function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Chec
     ? `<p class="note">Screen Recording, Accessibility, Input Monitoring, Full Disk Access and App Management have no usage description; this app's code was not read for them yet.</p>`
     : m.detected_privacy.length
       ? `<ul class="detected">${m.detected_privacy.map((d) => `<li class="lvl-${esc(d.level)}"><div><strong title="${esc(d.service)}">${esc(PRIVACY_LABELS[d.service] ?? d.service)}</strong> <span class="lvl">${esc(LEVEL_TEXT[d.level] ?? d.level)}</span></div><details><summary>Where</summary><ul class="paths">${d.evidence.map((e) => `<li><code>${esc(e)}</code></li>`).join("")}</ul></details></li>`).join("")}</ul>`
-      : `<p class="note">No sign in its code of Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management.</p>`;
+      : `<p class="note">No sign in its code of ${(m.analysed?.detector ?? 1) >= 5 || m.analysed?.privacy_reread ? "any privacy permission the catalog looks for" : "Screen Recording, Accessibility, Input Monitoring, Full Disk Access or App Management"}.</p>`;
   const privacy = `${declared}${detected}`;
   const items = m.background_items ?? [];
   const seen = items.filter((b) => b.found_in !== "recipe");
@@ -335,7 +349,7 @@ ${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class=
 ${sx}${kx}
 <h3>Notifications</h3><p class="plain">${m.notifications ? "The app can post notifications." : "No sign that the app posts notifications."}</p>
 ${advice}
-<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
 </section>`;
 }
 

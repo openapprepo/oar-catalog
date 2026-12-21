@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { batchBody, changedFacts, checkHold, commitMessage, checkChecked, collect, decideHolds, groups, holdBody, holdTitle, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, withholdingYaml, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
-import { DETECTOR, type MdmEntry } from "./mdm.ts";
+import { batchBody, changedFacts, checkHold, commitMessage, checkChecked, collect, decideHolds, groups, holdBody, holdTitle, LINUX_GROUP_SIZE, LINUX_MAX, planBackfill, planRefresh, planTodo, prBody, readState, RETRY_FAILED, stateJson, withholdingYaml, type Checked, type PlanOptions, type Todo } from "./mdm-refresh.ts";
+import { DETECTOR, FULL_DETECTOR, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 import { CI_BY, checkWithholding } from "./withheld.ts";
 
@@ -78,6 +78,21 @@ test("facts read with an older detection wait for the backfill, which takes them
   // Read with the current detection (state or file), failed, or never analysed: not the backfill's.
   const none = planBackfill(all, files({ coteditor: E.cot, fork: old(E.fork) }), new Map([["fork", checked({ result: "failed", detector: undefined })]]), 24);
   assert.deepEqual([none.todo, none.more], [[], 0]);
+});
+
+test("the privacy re-read on Linux takes, in one run, only apps whose other facts are current and whose file is known", () => {
+  const at = (e: MdmEntry, detector: number | undefined, o: Partial<NonNullable<MdmEntry["analysed"]>> = {}): MdmEntry => ({ ...e, analysed: { ...e.analysed!, detector, ...o } });
+  const re = files({ coteditor: at(E.cot, FULL_DETECTOR), "a-better-finder-rename-11": at(E.abfr, 3), fork: at(E.fork, FULL_DETECTOR, { source_sha256: null }) });
+  const b = planBackfill(all, re, new Map(), LINUX_MAX, { linux: true });
+  // abfr: read before FULL_DETECTOR, which macOS reads again. fork: the file it was read from is unknown.
+  assert.deepEqual([ids(b.todo), b.more, b.current], [["coteditor"], 0, 2]);
+  // A re-read that already happened, in the file or in the check state, is not done again.
+  const done = { at: "2026-12-21T10:00:00Z", detector: DETECTOR, platform: "linux" as const };
+  assert.deepEqual(planBackfill(all, files({ coteditor: at(E.cot, FULL_DETECTOR, { privacy_reread: done }) }), new Map(), LINUX_MAX, { linux: true }).todo, []);
+  assert.deepEqual(planBackfill(all, re, new Map([["coteditor", checked({ detector: DETECTOR })]]), LINUX_MAX, { linux: true }).todo, []);
+  // In groups of LINUX_GROUP_SIZE for the Linux jobs.
+  const many = Array.from({ length: LINUX_GROUP_SIZE + 1 }, (_, i) => ({ id: `app-${i}` }));
+  assert.deepEqual(groups(many, LINUX_GROUP_SIZE).map((g) => g.ids.split(" ").length), [LINUX_GROUP_SIZE, 1]);
 });
 
 test("a failed analysis is tried again after a week, or at once for a newer version", async () => {
@@ -203,7 +218,7 @@ test("a new version with the same facts writes nothing, also when lists come in 
 
 test("changed facts are written as the checked entry, with what changed and the advice of a person", () => {
   const added = fresh(E.cot, { declared_privacy: [...E.cot.declared_privacy!, "Camera"].sort() });
-  assert.deepEqual(collect(outDir({ "coteditor.json": { ...added, smuggled: true } }), todo("coteditor"), recipes, read, NOW).settled[0]!.why, "the facts from the macOS run do not pass the check");
+  assert.deepEqual(collect(outDir({ "coteditor.json": { ...added, smuggled: true } }), todo("coteditor"), recipes, read, NOW).settled[0]!.why, "the facts from the run do not pass the check");
   const advice = [{ service: "Accessibility", target: "app", reason: "It moves windows of other apps." }];
   const c = collect(outDir({ "coteditor.json": added }), todo("coteditor"), recipes, files({ coteditor: { ...E.cot, advice } }), NOW);
   assert.equal(c.writes.length, 1);
@@ -259,8 +274,14 @@ test("privacy read from the code counts by service and level, and a newer detect
   const c = collect(outDir({ "coteditor.json": found }), todo("coteditor"), recipes, files({ coteditor: before }), NOW);
   assert.deepEqual(c.writes[0]!.change, { id: "coteditor", from: "7.2.0", to: "7.2.1", changed: ["detected_privacy"], first: false, redetected: true });
   assert.match(prBody(c.writes[0]!.change, ""), /read again at version `7\.2\.1` with a newer detection.*\*\*privacy permissions read from the code\*\*/);
+  // A newer detection that finds the same is still written, so the file says which detection read it.
   const none = collect(outDir({ "coteditor.json": fresh(E.cot, { detected_privacy: [] }, { detector: DETECTOR }) }), todo("coteditor"), recipes, files({ coteditor: before }), NOW);
-  assert.deepEqual([none.writes, none.settled[0]!.checked?.detector], [[], DETECTOR]);
+  assert.deepEqual([none.writes[0]!.change, none.writes[0]!.checked.detector], [{ id: "coteditor", from: "7.2.0", to: "7.2.1", changed: [], first: false, redetected: true }, DETECTOR]);
+  assert.match(prBody(none.writes[0]!.change, ""), /found the same as before/);
+  assert.match(batchBody([none.writes[0]!.change], "", false), /`coteditor` at `7\.2\.1`: the same facts, read with a newer detection/);
+  // The same detection that finds the same writes nothing.
+  const same = collect(outDir({ "coteditor.json": fresh(E.cot, { detected_privacy: [] }, { detector: DETECTOR }) }), todo("coteditor"), recipes, files({ coteditor: current(E.cot) }), NOW);
+  assert.deepEqual([same.writes, same.settled[0]!.checked?.facts], [[], "same"]);
 });
 
 test("a batch pull request lists every app with what changed", () => {
