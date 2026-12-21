@@ -1,0 +1,63 @@
+{
+  "id": "ladybird",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.51.1",
+    "at": "2026-12-21T10:00:28Z",
+    "source_sha256": "7a7834b15ea0b2f65c9be26799f580efdae5d62b362d45bcf95695a949612b09",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "org.ladybird.Ladybird",
+    "team_id": "KQT83NTQL8",
+    "designated_requirement": "identifier \"org.ladybird.Ladybird\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KQT83NTQL8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.ladybird.Ladybird"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
