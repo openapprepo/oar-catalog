@@ -146,7 +146,7 @@ const CONFIRMED_ONLY = new Set(["SystemPolicyAllFiles"]);
  * `service` is the name of the service in the capability's key (Bluetooth for app-settings, BluetoothAlways for PPPC),
  * which is how a person names it in advice.
  */
-function factHolds(fact: string, service: string, e: MdmEntry): string | null {
+function factHolds(fact: string, service: string, e: MdmEntry, r: Recipe): string | null {
   const [field, value] = fact.split(":") as [string, string | undefined];
   if (!value) return null;
   // A person confirmed it, for the app itself.
@@ -154,6 +154,11 @@ function factHolds(fact: string, service: string, e: MdmEntry): string | null {
   if (a) return `a person confirmed it: ${a.reason}`;
   if (CONFIRMED_ONLY.has(value)) return null;
   const d = e.detected_privacy?.find((x) => x.service === value);
+  // A web engine lets a page ask to share the screen. Most apps that bundle one never let a page do that, so it is only
+  // possible, except in a web browser (recipe category browsers): there pages do ask, and the browser passes it on.
+  // A browser gets only what a standard user may turn on (AllowStandardUserToSetSystemService), never the screen itself.
+  const engine = d?.level === "possible" && value === "ScreenCapture" && r.category === "browsers" ? d.evidence.find((x) => x.endsWith("(web engine)")) : undefined;
+  if (engine && field === "detected_privacy") return `it is a web browser, whose pages ask to share the screen through its web engine (${engine})`;
   // A name only inside a bundled runtime, or an API that needs the permission only in some uses, is not enough to
   // grant anything.
   if (!d || d.level === "possible") return null;
@@ -161,7 +166,7 @@ function factHolds(fact: string, service: string, e: MdmEntry): string | null {
   if (field === "detected_privacy") return code;
   // A usage description in the Info.plist only says what the app might ask for: it grants nothing on its own. It is
   // still needed: without it macOS ends the app when it calls the API, so code alone grants nothing either.
-  if (field === "declared_privacy") return e.declared_privacy?.includes(value) ? `${code}, and its Info.plist declares it` : null;
+  if (field === "declared_privacy") return e.declared_privacy?.includes(value) ? `${code}, and it declares a usage description for it` : null;
   return null;
 }
 
@@ -206,7 +211,7 @@ export function buildProfile(r: Recipe, e: MdmEntry, caps: Capabilities, o: Buil
     if (!pppc && !c.id.startsWith("app-settings.privacy.")) continue;
     const service = pppc ? c.key.split(".")[1]! : c.key.split(".").pop()!;
     if (service === "AppleEvents") continue;
-    const why = factHolds(c.fact, service, e);
+    const why = factHolds(c.fact, service, e, r);
     const value = why && grantable(c);
     if (!why || !value) continue;
     if (pppc) {

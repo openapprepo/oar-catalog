@@ -246,7 +246,16 @@ function profileLinks(id: string, v: ProfileVersion): string {
     a(v.privacy_file, "Privacy (review)", "Turns on privacy services without asking: review before deploying", " review"),
     a(v.notifications_file, "Notifications", "Turns on notifications; the user cannot change them"),
     a(v.declaration, split ? "Privacy (review) .app-settings.json" : ".app-settings.json", "Declaration for supervised Macs on macOS 27 or later", split ? " review" : ""),
+    split ? missingParts(v) : "",
   ].filter(Boolean).join(" ");
+}
+
+/** The parts a split version does not have, and why: a part is only made when the facts give it something to grant. */
+export function missingParts(v: ProfileVersion): string {
+  const none = [!v.file && "Permissions", !v.privacy_file && "Privacy", !v.notifications_file && "Notifications"].filter((x): x is string => !!x);
+  if (!none.length) return "";
+  const list = none.length === 1 ? none[0]! : `${none.slice(0, -1).join(", ")} or ${none.at(-1)}`;
+  return `<span class="note pnone">No ${list} profile: the analysis found nothing for ${none.length === 1 ? "it" : "them"} to grant.</span>`;
 }
 
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
@@ -312,7 +321,7 @@ export function readWith(an: MdmInfo["analysed"]): string {
   const platform = (p: string | undefined) => esc(PLATFORM_NAMES[p ?? "macos"] ?? p ?? "macOS");
   const own = `Read on ${platform(an.platform)} with detection ${an.detector ?? 1}.`;
   const re = an.privacy_reread;
-  return re ? `${own} The privacy in its code was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
+  return re ? `${own} Its privacy was read again on ${platform(re.platform)} with detection ${re.detector}, from the same file, ${timeEl(re.at)}.` : own;
 }
 
 function mdmSection(r: Recipe, m: MdmInfo | undefined, p?: AppProfiles, c?: Checked | null, latest?: string): string {

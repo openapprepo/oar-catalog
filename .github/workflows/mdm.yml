@@ -27,9 +27,9 @@
 # committed. With backfill, the apps read with an older detection than tools/mdm.ts DETECTOR are read again, 24 per run, into
 # that one pull request, and each run starts the next until none is left (or a run records no app as checked).
 #
-# By hand with linux_privacy, the privacy the code shows is read again on Linux (job reread, tools/mdm-reread.ts) for
-# every app whose other facts are current (tools/mdm.ts FULL_DETECTOR) but whose code part was read with an older
-# detection, all in one run, into that one pull request. It reads the very file macOS checked (same SHA-256) with 7-Zip,
+# By hand with linux_privacy, the privacy is read again on Linux (job reread, tools/mdm-reread.ts): what the code shows,
+# and the usage descriptions in localized Info.plist files. For every app whose other facts are current (tools/mdm.ts
+# FULL_DETECTOR) but whose privacy part was read with an older detection, all in one run, into that one pull request. It reads the very file macOS checked (same SHA-256) with 7-Zip,
 # and never runs, mounts or installs it; each file says so in analysed.privacy_reread. Apps it cannot read stay as they
 # are, for the hourly runs or a backfill.
 name: mdm facts
@@ -54,7 +54,7 @@ on:
         required: false
         default: false
       linux_privacy:
-        description: "Read only the privacy shown by the code again, on Linux, for every app whose code part was read with an older detection, into that one pull request (recipes and backfill are then ignored)"
+        description: "Read only the privacy (shown by the code and in localized usage descriptions) again, on Linux, for every app whose privacy part was read with an older detection, into that one pull request (recipes and backfill are then ignored)"
         type: boolean
         required: false
         default: false

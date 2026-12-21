@@ -56,7 +56,7 @@
 // none is left. The hourly runs leave these apps to it; an app with a new version is read with the current detection
 // there anyway, and its check then counts for the backfill too.
 //
-// The privacy re-read (plan --backfill --linux): when a detection only changed the code part (mdm.ts FULL_DETECTOR stays),
+// The privacy re-read (plan --backfill --linux): when a detection only changed the privacy part (mdm.ts FULL_DETECTOR stays),
 // the apps whose other facts were read with FULL_DETECTOR or later get their privacy read again on Linux
 // (tools/mdm-reread.ts), all in one run, from the very file macOS read; the rest of their facts stays. Their files say so
 // in analysed.privacy_reread. Apps it leaves out (the vendor serves a newer file, 7-Zip cannot open it) are read with the
@@ -369,7 +369,7 @@ export function planBackfill(recipes: Recipe[], read: (id: string) => unknown, s
   for (const r of recipes) {
     const a = analysedEntry(r, read);
     if (!("entry" in a)) continue;
-    // On Linux only the code part is read again, from the file macOS read the rest from (tools/mdm-reread.ts).
+    // On Linux only the privacy part is read again, from the file macOS read the rest from (tools/mdm-reread.ts).
     if (o.linux && !rereadable(a.entry.analysed)) continue;
     const last = state.get(r.id) ?? { result: "analysed", at: a.entry.analysed!.at, detector: effectiveDetector(a.entry.analysed) };
     if (last.result !== "analysed" || (last.detector ?? 1) >= DETECTOR) continue;
@@ -658,7 +658,7 @@ export function batchBody(changes: Change[], runUrl: string, more: boolean): str
   const head = more
     ? `${changes.length} more app${changes.length === 1 ? "" : "s"} read again${runUrl ? ` ([run log](${runUrl}))` : ""}:`
     : [
-        "MDM facts read again, collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. A macOS run reads everything on a throwaway macOS runner (`tools/verify.ts --install --mdm`); a privacy re-read reads only the privacy shown by the code again, on Linux, from the very file macOS checked (`tools/mdm-reread.ts`, recorded in `analysed.privacy_reread`). Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed, or that were read with a newer detection, are in it. While this pull request is open, later runs add their apps here instead of committing them.",
+        "MDM facts read again, collected in one pull request instead of one per app: normally they are committed straight on the default branch, and they come here when that could not be done (no token of the catalog's GitHub App, or the push was refused) or during a backfill. A macOS run reads everything on a throwaway macOS runner (`tools/verify.ts --install --mdm`); a privacy re-read reads only the privacy again (what the code shows and the localized usage descriptions), on Linux, from the very file macOS checked (`tools/mdm-reread.ts`, recorded in `analysed.privacy_reread`). Every file passed `checkMdmEntry` against its recipe and was written again from the checked entry. Only apps whose facts changed, or that were read with a newer detection, are in it. While this pull request is open, later runs add their apps here instead of committing them.",
         "",
         "Where it says newer detection, the app did not necessarily change: the catalog now reads more of it (privacy permissions read from the code). An administrator may have to change a profile for these apps; the privacy profile only grants what the app's Info.plist declares as well.",
         "",

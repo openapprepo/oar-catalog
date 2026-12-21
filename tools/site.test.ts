@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, missingParts, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -205,6 +205,10 @@ test("a profile split in parts links each part, and every profile card warns to 
   assert.match(block, /class="dl review"[^>]*download="X-App_Privacy-REVIEW_v4\.mobileconfig"[^>]*>Privacy \(review\)<\/a>/);
   assert.match(block, /download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/);
   assert.ok(!block.includes(">Notifications</a>"));
+  assert.match(block, /No Notifications profile: the analysis found nothing for it to grant\./);
+  // A part that is missing says so, so nobody looks for a file that was never made.
+  assert.equal(missingParts({ ...v, file: null, privacy_file: null, notifications_file: "X.mobileconfig" }), `<span class="note pnone">No Permissions or Privacy profile: the analysis found nothing for them to grant.</span>`);
+  assert.equal(missingParts({ ...v, notifications_file: "X.mobileconfig" }), "");
 });
 
 test("the profile card says whether the current profile holds for the latest version, from the MDM check state", () => {
@@ -232,6 +236,6 @@ test("an app's page says where and with which detection its facts were read, and
   assert.equal(readWith(base), "Read on macOS with detection 1.");
   assert.equal(readWith({ ...base, detector: 4, platform: "macos" }), "Read on macOS with detection 4.");
   const re = readWith({ ...base, detector: 4, platform: "macos", privacy_reread: { at: "2026-12-21T10:00:00Z", detector: 5, platform: "linux" } });
-  assert.match(re, /^Read on macOS with detection 4\. The privacy in its code was read again on Linux with detection 5, from the same file, <time datetime="2026-12-21T10:00:00Z">/);
+  assert.match(re, /^Read on macOS with detection 4\. Its privacy was read again on Linux with detection 5, from the same file, <time datetime="2026-12-21T10:00:00Z">/);
   assert.equal(readWith({ ...base, platform: "<b>" }), "Read on &lt;b&gt; with detection 1.");
 });
