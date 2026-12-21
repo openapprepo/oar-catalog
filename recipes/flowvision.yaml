@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask flowvision. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: flowvision
+name: FlowVision
+vendor: CHUNYU DU
+bundle_id: netdcy.FlowVision
+team_id: M9PR3WG2FN
+homepage: https://flowvision.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: netdcy/FlowVision
+    asset: FlowVision.*.zip
+  blocking:
+    - netdcy.FlowVision
+  app: FlowVision.app
+uninstall:
+  quit:
+    - netdcy.FlowVision
+  remove:
+    - /Applications/FlowVision.app
+  remove_user_data:
+    - ~/Library/Application Support/FlowVision
+    - ~/Library/Preferences/netdcy.FlowVision.plist
+    - ~/Library/Saved Application State/netdcy.FlowVision.savedState
+aliases: []
+sources:
+  homebrew: flowvision
