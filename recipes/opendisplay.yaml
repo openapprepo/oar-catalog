@@ -1,0 +1,31 @@
+id: opendisplay
+name: OpenDisplay
+vendor: Philip Poloczek
+bundle_id: com.peetzweg.opensidecar.mac
+team_id: FCL75KKM67
+homepage: https://opendisplay.app/
+description: Uses an iPhone or iPad as a second display for the Mac over USB or Wi-Fi.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: peetzweg/opendisplay
+    asset: OpenDisplay.dmg
+  blocking:
+    - com.peetzweg.opensidecar.mac
+  self_updates: true
+  app: OpenDisplay.app
+uninstall:
+  quit:
+    - com.peetzweg.opensidecar.mac
+  remove:
+    - /Applications/OpenDisplay.app
+  remove_user_data:
+    - ~/Library/Caches/com.peetzweg.opensidecar.mac
+    - ~/Library/HTTPStorages/com.peetzweg.opensidecar.mac
+    - ~/Library/Logs/OpenDisplay
+    - ~/Library/Preferences/com.peetzweg.opensidecar.mac.plist
+aliases: []
+sources:
+  homebrew: opendisplay
