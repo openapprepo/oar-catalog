@@ -2,11 +2,12 @@
   "id": "spokenly",
   "status": "analysed",
   "analysed": {
-    "version": "2.36.12",
-    "at": "2026-12-20T17:25:58Z",
-    "source_sha256": "68d8a8c5b14a4ed6f9455603d6f2d6b9dcdbc4173cb670010ec7d43db8fafe11",
+    "version": "2.36.13",
+    "at": "2026-12-21T11:51:49Z",
+    "source_sha256": "4c88d65abce64b50f24534b25d4ded24026e9607b56022ff7ac7501d57239c38",
     "method": "install",
-    "detector": 4
+    "detector": 5,
+    "platform": "macos"
   },
   "code": {
     "identifier": "app.spokenly",
@@ -59,6 +60,20 @@
         "Contents/MacOS/Spokenly: CGPreflightScreenCaptureAccess",
         "Contents/MacOS/Spokenly: CGRequestScreenCaptureAccess",
         "Contents/MacOS/Spokenly: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spokenly: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spokenly: Privacy_SpeechRecognition"
       ]
     }
   ],
