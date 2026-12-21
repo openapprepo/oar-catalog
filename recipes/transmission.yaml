@@ -1,16 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask transmission. Check before merging:
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the app also names a Sparkle feed (https://update.transmissionbt.com/appcast.xml); consider it if the current source is unreliable
 id: transmission
 name: Transmission
 vendor: Digital Ignition LLC
 bundle_id: org.m0k.transmission
 team_id: 5DPYRBHEAR
 homepage: https://transmissionbt.com/
-description: REVIEW
-category: REVIEW
+description: Open-source BitTorrent client that downloads and shares files over the BitTorrent network.
+category: utilities
 install:
   format: dmg
   version_from:
@@ -28,7 +23,6 @@ uninstall:
     - /Applications/Transmission.app
   remove_user_data:
     - ~/Library/Application Support/Transmission
-    - ~/Library/Caches/com.apple.helpd/SDMHelpData/Other/English/HelpSDMIndexFile/org.m0k.transmission.help
     - ~/Library/Caches/org.m0k.transmission
     - ~/Library/Cookies/org.m0k.transmission.binarycookies
     - ~/Library/Preferences/org.m0k.transmission.LSSharedFileList.plist
