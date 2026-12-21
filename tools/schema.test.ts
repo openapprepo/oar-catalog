@@ -268,7 +268,7 @@ test("a versions file with every field passes the check and fits the schema", ()
     sequence: 1796465192,
     generated_at: "2026-12-05T10:00:00Z",
     versions: [
-      { id: "g-extract", version: "134.0.1 (12+3)", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
+      { id: "g-extract", version: "134.0.1+123", download: "https://x.example/x.dmg", size: 139128902, last_modified: "2026-12-03T15:39:51Z", etag: '"5f1c-abc"', app_signed_at: "2026-12-03T15:31:07Z", first_seen: "2026-12-03T18:02:11Z", last_seen: "2026-12-05T10:00:00Z" },
     ],
     seen: [{ id: "h-page", version: "4.2.1", first_seen: "2026-12-01T06:00:00Z" }],
   };

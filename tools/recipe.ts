@@ -459,22 +459,24 @@ export function versionInFileName(url: string): string | null {
 }
 
 /**
- * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), joined by ".", "_", "-",
- * "+", " ", "(" or ")", at most 60 characters. "1.60.1 (92169)", "90.0-82050" and "0.4.30+2" are; "0.1.936-beta",
- * "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. AppToDate compares versions by exactly
+ * A version a reader can put in order: only numbers (at most 12, each of 1 to 12 digits), each two joined by exactly
+ * one ".", "_", "-" or "+", and nothing else: no spaces, no brackets, no empty part and no separator at the start or the
+ * end. At most 60 characters. "1.2.3", "90.0-82050", "12_3_1" and "0.4.30+2" are; "1.60.1 (92169)", "1..2", "1.2.",
+ * "0.1.936-beta", "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. The separators only
+ * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. AppToDate compares versions by exactly
  * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
 /** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */
 export const VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9._+() -]{0,59}$/;
-export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+() -]+[0-9]{1,12}){0,11}[._+() -]*$/;
+export const COMPARABLE_VERSION_RE = /^[0-9]{1,12}(?:[._+-][0-9]{1,12}){0,11}$/;
 
 /** Whether a reader can compare `v` with another version (see COMPARABLE_VERSION_RE). */
 export const comparableVersion = (v: string): boolean => v.length <= 60 && COMPARABLE_VERSION_RE.test(v);
 
 /** Why `v` cannot be compared, for a failure or a warning. */
 export const notComparable = (v: string): string =>
-  `${JSON.stringify(v)} is not a version a reader can compare: only numbers joined by ".", "_", "-", "+", " ", "(" or ")", without words or letters such as "beta", "latest", "b" or a leading "v"`;
+  `${JSON.stringify(v)} is not a version a reader can compare: only numbers, each two joined by one ".", "_", "-" or "+", without spaces, brackets, words or letters such as "beta", "latest", "b" or a leading "v"`;
 
 /**
  * With `version_number: leading` a recipe says that only the number at the start of a version counts, for an app whose
