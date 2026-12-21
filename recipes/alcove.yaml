@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask alcove. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: alcove
 name: Alcove
 vendor: Henrik Ruscon
 bundle_id: com.henrikruscon.Alcove
 team_id: 287NUTSP69
 homepage: https://tryalcove.com/
-description: REVIEW
-category: REVIEW
+description: Turns the area around the MacBook notch into an interactive panel with media controls and system status.
+category: utilities
 install:
   format: dmg
   version_from:
