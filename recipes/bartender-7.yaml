@@ -1,0 +1,42 @@
+id: bartender-7
+name: Bartender 7
+vendor: Bartender App LLC
+bundle_id: com.surteesstudios.Bartender
+team_id: 24J875RH8J
+homepage: https://www.macbartender.com/
+description: Organises menu bar items, hides, rearranges and groups them, and shows them again on demand.
+category: utilities
+install:
+  format: zip
+  download: https://downloads.macbartender.com/Bartender7/updates/*/Bartender%207.zip
+  version_from:
+    type: page
+    url: https://downloads.macbartender.com/Bartender7/updates/AppcastB7.xml
+    version: "updates/*/Bartender%207.zip"
+  blocking:
+    - com.surteesstudios.Bartender
+  self_updates: true
+  app: Bartender 7.app
+uninstall:
+  quit:
+    - com.surteesstudios.Bartender
+  remove:
+    - /Applications/Bartender 7.app
+    - /Library/Audio/Plug-Ins/HAL/BartenderAudioPlugIn.plugin
+    - /Library/PrivilegedHelperTools/com.surteesstudios.Bartender.BartenderInstallHelper
+    - /Library/ScriptingAdditions/BartenderHelper.osax
+  launchd:
+    - com.surteesstudios.Bartender.BartenderInstallHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/24J875RH8J.com.surteesstudios.Bartender
+    - ~/Library/Application Support/Bartender 7
+    - ~/Library/Application Support/com.surteesstudios.Bartender.revenuecat
+    - ~/Library/Caches/com.surteesstudios.Bartender
+    - ~/Library/Caches/com.surteesstudios.Bartender.revenuecat
+    - ~/Library/Cookies/com.surteesstudios.Bartender.binarycookies
+    - ~/Library/Group Containers/24J875RH8J.com.surteesstudios.Bartender
+    - ~/Library/HTTPStorages/com.surteesstudios.Bartender
+    - ~/Library/Preferences/com.surteesstudios.Bartender.plist
+aliases: []
+sources:
+  homebrew: bartender
