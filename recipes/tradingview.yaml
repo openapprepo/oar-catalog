@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tradingview. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.5.1), so it is not a latest link; find the vendor's feed
+id: tradingview
+name: TradingView
+vendor: TradingView, Inc.
+bundle_id: com.tradingview.tradingviewapp.desktop
+team_id: 5ATN337F8Z
+homepage: https://www.tradingview.com/desktop/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.tradingview.tradingviewapp.desktop
+  self_updates: true
+  app: TradingView.app
+uninstall:
+  quit:
+    - com.tradingview.tradingviewapp.desktop
+  remove:
+    - /Applications/TradingView.app
+  remove_user_data:
+    - ~/Library/Application Support/TradingView
+    - ~/Library/Preferences/com.tradingview.tradingviewapp.desktop.plist
+    - ~/Library/Saved Application State/com.tradingview.tradingviewapp.desktop.savedState
+aliases: []
+sources:
+  homebrew: tradingview
