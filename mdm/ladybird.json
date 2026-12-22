@@ -2,11 +2,12 @@
   "id": "ladybird",
   "status": "analysed",
   "analysed": {
-    "version": "2026.51.1",
-    "at": "2026-12-21T10:00:28Z",
-    "source_sha256": "7a7834b15ea0b2f65c9be26799f580efdae5d62b362d45bcf95695a949612b09",
+    "version": "2026.51.2",
+    "at": "2026-12-22T07:25:11Z",
+    "source_sha256": "fa00b04d2ad7f18c5bbc8e1f725e32e17a69cbc93c291cfc9d5c71714b6eae43",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "org.ladybird.Ladybird",
@@ -26,28 +27,58 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ladybird: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ladybird: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
       "level": "used",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/MacOS/ladybird: CBCentralManager",
+        "Contents/MacOS/ladybird-hub: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ladybird: requestWhenInUseAuthorization",
+        "Contents/MacOS/ladybird-hub: requestWhenInUseAuthorization"
       ]
     }
   ],
