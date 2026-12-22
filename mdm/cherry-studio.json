@@ -2,11 +2,12 @@
   "id": "cherry-studio",
   "status": "analysed",
   "analysed": {
-    "version": "2.2.9",
-    "at": "2026-12-20T04:25:26Z",
-    "source_sha256": "71ebc01f9ca1f8c07cecc1af6eff1b6569acd739244c041900337a3c36b23be2",
+    "version": "2.2.10",
+    "at": "2026-12-22T02:36:26Z",
+    "source_sha256": "855b1202c4b3d2f348867f4229e6848d8a8766136788a258f0277ec30f5ff376",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.kangfenmao.CherryStudio",
@@ -44,7 +45,9 @@
       "evidence": [
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
-        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent",
+        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/MacOS/OpenComputerUse: CGPreflightListenEventAccess",
+        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/Resources/LockedUse/Cherry Guardian.app/Contents/MacOS/OCUGuardian: CGPreflightListenEventAccess"
       ]
     },
     {
@@ -54,7 +57,8 @@
         "Contents/Resources/app.asar.unpacked/node_modules/selection-hook/prebuilds/darwin-arm64/selection-hook.node: CGEventPost",
         "Contents/Resources/app.asar.unpacked/node_modules/selection-hook/prebuilds/darwin-arm64/selection-hook.node: CGEventPostToPid",
         "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/MacOS/OpenComputerUse: CGEventPost",
-        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/MacOS/OpenComputerUse: CGEventPostToPid"
+        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/MacOS/OpenComputerUse: CGEventPostToPid",
+        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/Resources/LockedUse/Cherry Guardian.app/Contents/MacOS/OCUGuardian: CGEventPost"
       ]
     },
     {
@@ -62,10 +66,10 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture",
-        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGRequestScreenCaptureAccess",
-        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ScreenCapture"
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ScreenCapture",
+        "Contents/Resources/computer-use/Cherry Computer Use.app/Contents/MacOS/OpenComputerUse: CGPreflightScreenCaptureAccess"
       ]
     },
     {
@@ -73,6 +77,72 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestAlwaysAuthorization",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
       ]
     }
   ],
