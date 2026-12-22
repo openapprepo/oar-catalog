@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ukelele. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed (SUFeedURL) is not a URL: "https://software.sil.org/downloads/r/ukelele/Ukelele_appcast.xml"
+#   - version_from: the download URL contains the version (3.7.2), so it is not a latest link; find the vendor's feed
+id: ukelele
+name: Ukelele
+vendor: Summer Institute of Linguistics, Inc (SIL)
+bundle_id: org.sil.ukelele
+team_id: 3YE4W86L3G
+homepage: https://software.sil.org/ukelele/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.sil.ukelele
+  self_updates: true
+  app: Ukelele.app
+uninstall:
+  quit:
+    - org.sil.ukelele
+  remove:
+    - /Applications/Ukelele.app
+  remove_user_data:
+    - ~/Library/Caches/org.sil.Ukelele
+    - ~/Library/Preferences/org.sil.ukelele.plist
+    - ~/Library/Preferences/Ukelele
+aliases: []
+sources:
+  homebrew: ukelele
