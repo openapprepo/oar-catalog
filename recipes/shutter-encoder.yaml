@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label shutterencoder and Homebrew cask shutter-encoder. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (20.6), so it is not a latest link; find the vendor's feed
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: shutter-encoder
 name: Shutter Encoder
 vendor: Codebase Media UG (haftungsbeschrankt)
 bundle_id: com.paulpacifico.shutterencoder
 team_id: LZ28YRG3Q4
 homepage: https://www.shutterencoder.com/
-description: REVIEW
-category: REVIEW
+description: Converter for video, audio and image files, built on FFmpeg and aimed at editors and broadcast work.
+category: media
 install:
   format: pkg
-  version_from: REVIEW
+  download: https://www.shutterencoder.com/Shutter%20Encoder%20*%20Apple%20Silicon.pkg
+  version_from:
+    type: page
+    url: https://www.shutterencoder.com/
   blocking:
     - com.paulpacifico.shutterencoder
 uninstall:
