@@ -22,6 +22,18 @@ OpenAppRepo is an open-source project, and the recipes are written and reviewed 
 
 Organisations should review the recipes of the apps they use instead of trusting a community catalog blindly.
 
+## Changing the catalog keys
+
+There is no fixed schedule: the maintainers change the keys when they see a reason, such as the move to Google Cloud KMS, a key that may have leaked, a lost key, or someone with access to it who leaves. Nothing in the catalog or its workflows does this by itself.
+
+Readers have the public keys configured or built in, and take no key from a download. So a new key signs only after readers know it:
+
+1. **Make the new pair** (ECDSA P-256 and ML-DSA-65), with new key IDs. Only the public halves are published; they can check a signature, not make one.
+2. **Announce it.** Publish the new public keys and their fingerprints in this repository, next to the current ones, and say from when they will sign. Readers add them and trust both pairs. The current pair keeps signing.
+3. **Wait** until readers had time to update. Two months is a good guide for a planned change: one to release a new version of a reader, one for its users to install it.
+4. **Switch.** Sign every published file with the new pair, and make [`keys/catalog-keys.json`](keys/catalog-keys.json) and [`keys/README.md`](keys/README.md) name it. A file carries one signature per algorithm, so it is never signed with both pairs. A reader that does not know the new pair refuses the new files and keeps its last good copy until that expires.
+5. **Retire the old pair.** Destroy its private half, and have readers take the public half out. Until a reader does, it still accepts what the old pair signs.
+
 ## If the catalog key is compromised
 
-There is no key rotation mechanism yet: readers have the public catalog keys configured or built in. Until rotation exists, the maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new keys with new releases. Designing key rotation is an open point.
+Then there is no time to wait. The maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new public keys. Readers need a new version that trusts only the new keys: adding the new pair is not enough, because a reader that still trusts the stolen one accepts what the thief signs. Only after that do readers accept a newly signed catalog.
