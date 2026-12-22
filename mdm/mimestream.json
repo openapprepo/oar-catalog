@@ -1,0 +1,63 @@
+{
+  "id": "mimestream",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.10.8",
+    "at": "2026-12-22T20:04:24Z",
+    "source_sha256": "174c86d2117c92c5bba7a22c8ce017093b192c32cfc2a0528e2bab9baa0d9f3f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mimestream.Mimestream",
+    "team_id": "P2759L65T8",
+    "designated_requirement": "anchor apple generic and identifier \"com.mimestream.Mimestream\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P2759L65T8)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar"
+  ],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mimestream: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mimestream: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Mimestream: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.mimestream.Mimestream"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mimestream.Mimestream.ShareExtension",
+      "team_id": "P2759L65T8",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/ShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mimestream.Mimestream.ShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P2759L65T8)"
+    }
+  ],
+  "advice": []
+}
