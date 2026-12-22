@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label jupyterlab and Homebrew cask jupyterlab-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: jupyterlab
+name: JupyterLab
+vendor: NumFOCUS, Inc.
+bundle_id: org.jupyter.jupyterlab-desktop
+team_id: 2YJ64GUAVW
+homepage: https://github.com/jupyterlab/jupyterlab-desktop
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jupyterlab/jupyterlab-desktop
+    asset: JupyterLab-Setup-macOS-arm64.dmg
+  blocking:
+    - org.jupyter.jupyterlab-desktop
+  app: JupyterLab.app
+uninstall:
+  quit:
+    - org.jupyter.jupyterlab-desktop
+  remove:
+    - /Applications/JupyterLab.app
+  pkgutil:
+    - com.electron.jupyterlab-desktop
+  remove_user_data:
+    - ~/Library/Application Support/jupyterlab-desktop
+    - ~/Library/Caches/org.jupyter.jupyterlab-desktop
+    - ~/Library/Caches/org.jupyter.jupyterlab-desktop.ShipIt
+    - ~/Library/HTTPStorages/org.jupyter.jupyterlab-desktop
+    - ~/Library/Jupyter
+    - ~/Library/Logs/JupyterLab
+    - ~/Library/Logs/jupyterlab-desktop
+    - ~/Library/Preferences/com.electron.jupyterlab-desktop.plist
+    - ~/Library/Saved Application State/com.electron.jupyterlab-desktop.savedState
+aliases: []
+sources:
+  installomator: jupyterlab
+  homebrew: jupyterlab-app
