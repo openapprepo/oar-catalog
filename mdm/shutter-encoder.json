@@ -1,0 +1,61 @@
+{
+  "id": "shutter-encoder",
+  "status": "analysed",
+  "analysed": {
+    "version": "20.6",
+    "at": "2026-12-22T19:01:10Z",
+    "source_sha256": "891e67663c3f40bff9f3dd4efb874897363d2cae51f8ce45c8d222639d0702c0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.paulpacifico.shutterencoder",
+    "team_id": "LZ28YRG3Q4",
+    "designated_requirement": "identifier \"com.paulpacifico.shutterencoder\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LZ28YRG3Q4",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/runtime/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/app/Library/libavdevice.63.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
