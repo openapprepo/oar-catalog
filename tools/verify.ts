@@ -1057,12 +1057,23 @@ function installTest(r: Recipe, payload: { app?: string; pkg?: string; installer
  */
 function toolInstallTest(r: Recipe, pkg: string, res: Result): void {
   const failuresBefore = res.failures.length;
-  const beforePkgs = receipts();
-  const beforeLaunchd = launchdFiles();
-  run("/usr/sbin/installer", ["-pkg", pkg, "-target", "/"], { sudo: true });
   const receipt = r.install.receipt!;
   const binary = r.install.binary!;
   const ownFolder = toolBinary(binary) ?? "";
+  // The runner image may come with the tool (the AWS CLI does): take that copy away first, so the test sees only what
+  // the package puts in place and the removal is judged on this install.
+  const preinstalled = [...receipts()].filter((p) => receiptMatches(p, receipt) || (r.uninstall?.pkgutil ?? []).some((x) => receiptMatches(p, x)));
+  const hadBinary = existsSync(binary);
+  if (preinstalled.length || hadBinary) {
+    for (const p of preinstalled) run("/usr/sbin/pkgutil", ["--forget", p], { sudo: true, ok: true });
+    if (ownFolder !== "") run("/bin/rm", ["-rf", ownFolder], { sudo: true, ok: true });
+    else run("/bin/rm", ["-f", binary], { sudo: true, ok: true });
+    for (const link of r.uninstall?.remove ?? []) run("/bin/rm", ["-f", link], { sudo: true, ok: true });
+    res.notes.push(`install test: the runner already had the tool (${[...preinstalled, ...(hadBinary ? [binary] : [])].join(", ")}); it was removed before the test`);
+  }
+  const beforePkgs = receipts();
+  const beforeLaunchd = launchdFiles();
+  run("/usr/sbin/installer", ["-pkg", pkg, "-target", "/"], { sudo: true });
   const fits = [...receipts()].filter((id) => receiptMatches(id, receipt));
   if (fits.length !== 1) res.failures.push(`${PKG_INSTALLED}: ${fits.length} receipts fit install.receipt ${receipt}; a reader sees the tool only when exactly one does`);
   const id = fits[0];
