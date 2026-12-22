@@ -315,3 +315,16 @@ test("the published public keys are the development key the app is built against
   assert.deepEqual(doc.keys.map((k: { kid: string; alg: string }) => [k.kid, k.alg]), [["catalog-oar-dev-ec-20261207", "ecdsa-p256-sha256"], ["catalog-oar-dev-mldsa-20261207", "ml-dsa-65"]]);
   assert.ok(!JSON.stringify(doc).includes("PRIVATE"));
 });
+
+test("keys/README.md names the fingerprints of the keys in catalog-keys.json", () => {
+  const { keys } = JSON.parse(readFileSync(join(ROOT, "keys", "catalog-keys.json"), "utf8")) as { keys: { kid: string; public_key_pem: string }[] };
+  const rows = readFileSync(join(ROOT, "keys", "README.md"), "utf8").split("\n").filter((l) => l.startsWith("| `catalog-"));
+  assert.equal(rows.length, keys.length, "one row per key");
+  for (const { kid, public_key_pem } of keys) {
+    const der = Buffer.from(public_key_pem.split("\n").filter((l) => !l.startsWith("-----")).join(""), "base64");
+    const hash = createHash("sha256").update(der).digest("hex").toUpperCase();
+    const short = hash.slice(0, 20).match(/.{4}/g)!.join(" ");
+    const row = rows.find((l) => l.startsWith(`| \`${kid}\` `));
+    assert.ok(row?.includes(`\`${hash}\``) && row.includes(`\`${short}\``), `${kid}: ${short} ${hash}`);
+  }
+});

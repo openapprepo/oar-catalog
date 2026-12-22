@@ -2,6 +2,21 @@
 
 `catalog-keys.json` holds the **public** keys that the published catalog is signed with (`oar.catalog-keys.v1`: one ECDSA P-256 key and one ML-DSA-65 key, both required). A reader trusts `catalog.json`, `recipes.json`, `mdm.json` and `versions.json` only when both signatures in the `.sig` file next to them are valid for these keys. `npm run check-signature` does that check on `dist/`, and CI runs it before anything is published. How any other program checks the published files, step by step and with OpenSSL, is in [Checking a published file yourself](../README.md#checking-a-published-file-yourself).
 
+## Fingerprints
+
+Compare these with the keys a program shows for this catalog. A fingerprint is the SHA-256 of the public key as DER (SubjectPublicKeyInfo); the short form is its first 20 digits.
+
+| Key ID | Algorithm | Short | SHA-256 |
+| --- | --- | --- | --- |
+| `catalog-oar-dev-ec-20261207` | ECDSA P-256 | `538A 14A9 369A 9AD0 76CC` | `538A14A9369A9AD076CC15D8580F50095813CF1AE879FADDD8044931807F8807` |
+| `catalog-oar-dev-mldsa-20261207` | ML-DSA-65 | `B914 BC4F DB55 A45B 38D7` | `B914BC4FDB55A45B38D779A48184CAF6BA2788BFCFCA19CA96D14ECCF22D554B` |
+
+To work them out yourself from `catalog-keys.json`, in the root of this repository:
+
+```bash
+jq -r '.keys[] | .kid + " " + (.public_key_pem | split("\n") | map(select(startswith("-----") | not)) | join(""))' keys/catalog-keys.json | while read -r kid der; do echo "$kid $(echo "$der" | base64 -d | shasum -a 256 | cut -d' ' -f1 | tr a-f A-F)"; done
+```
+
 ## This is a temporary development key (beta)
 
 During the beta the catalog is signed on the CI runner itself, which is not secure. The final signing happens in Google Cloud KMS.
