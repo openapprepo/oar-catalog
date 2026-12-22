@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask moom. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://manytricks.com/moom/appcast/?version=4 comes from the app's Info.plist; check that it lists the newest version first
+id: moom
+name: Moom
+vendor: Many Tricks
+bundle_id: com.manytricks.Moom
+team_id: METK467GW2
+homepage: https://manytricks.com/moom/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://manytricks.com/moom/appcast/?version=4
+  blocking:
+    - com.manytricks.Moom
+  self_updates: true
+  app: Moom.app
+uninstall:
+  quit:
+    - com.manytricks.Moom
+  remove:
+    - /Applications/Moom.app
+  remove_user_data:
+    - ~/Library/Application Support/Many Tricks
+    - ~/Library/Preferences/com.manytricks.Moom.plist
+aliases: []
+sources:
+  homebrew: moom
