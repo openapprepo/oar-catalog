@@ -314,6 +314,8 @@ function profileRows(r: Recipe, v: Pick<ProfileVersion, "file" | "privacy_file" 
   ].join("\n");
 }
 
+/** Who the profiles are for: the catalog is for individuals too, and they need none of this. */
+export const PROFILE_AUDIENCE = `<p class="note paud">For system administrators and organizations that manage Macs with an MDM (mobile device management). You do not need these to use the app on your own Mac.</p>`;
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
 export const PROFILE_WARNING = `<p class="pwarn"><strong>Review before you deploy.</strong> These profiles are made automatically from an analysis of the app. They can allow more than the app needs, or than your organization wants.</p>`;
 const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => `<li><span class="sign">+</span> <code>${esc(g)}</code></li>`).join("")}${v.removed.map((g) => `<li><span class="sign">−</span> <code>${esc(g)}</code></li>`).join("")}</ul>`;
@@ -356,7 +358,8 @@ export function profileCheck(cur: ProfileVersion, m: MdmInfo | undefined, c: Che
 function profileSection(r: Recipe, p: AppProfiles | undefined, made: boolean, m?: MdmInfo, c?: Checked | null, latest?: string): string {
   const cur = p?.versions[0];
   // Analysed, and never anything to grant: the same four rows, all without a file.
-  if (!p || !cur) return made && m?.status === "analysed" ? `<section class="profiles" aria-labelledby="profile"><h2 id="profile">Configuration profiles</h2>
+  if (!p || !cur) return made && m?.status === "analysed" ? `<section class="profiles" aria-labelledby="profile"><h2 id="profile">MDM configuration profiles</h2>
+${PROFILE_AUDIENCE}
 <ul class="parts">
 ${profileRows(r, { file: null, privacy_file: null, notifications_file: null, declaration: null, grants: [] }, m)}
 </ul>
@@ -364,7 +367,8 @@ ${profileRows(r, { file: null, privacy_file: null, notifications_file: null, dec
   const rows = profileRows(r, cur, m);
   const any = [cur.file, cur.privacy_file, cur.notifications_file, cur.declaration].some(Boolean);
   const history = p.versions.map((v, i) => `<li><div><strong>v${esc(v.version)}</strong> <span class="note">${esc(day(v.date))} · app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span></div>${i ? `<div class="files">${profileLinks(r.id, v)}</div>` : ""}${changeOf(v)}</li>`).join("");
-  return `<section class="profiles" aria-labelledby="profile"><h2 id="profile">Configuration profiles</h2>
+  return `<section class="profiles" aria-labelledby="profile"><h2 id="profile">MDM configuration profiles</h2>
+${PROFILE_AUDIENCE}
 ${any ? `${profileCheck(cur, m, c, latest)}
 ${PROFILE_WARNING}` : ""}
 <ul class="parts">
@@ -514,7 +518,6 @@ ${banner}
 ${versionBox}
 </div>
 <div class="cols">
-${profileSection(r, p, d.profiles !== undefined, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
 <aside>${identifierCard(r, m)}</aside>
 <div class="main">
 ${factsSection(r, m)}
@@ -522,6 +525,7 @@ ${factsSection(r, m)}
 <section><h2>Install and update</h2>${install}</section>
 <section><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
 </div>
+${profileSection(r, p, d.profiles !== undefined, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
 </div>
 </main>`;
   return page(`${r.name}: OAR Catalog`, `${r.name} by ${r.vendor} for macOS: latest version, install and uninstall data and MDM facts.`, "../../", body, ["app.js"], d.at);
