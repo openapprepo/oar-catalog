@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask locationsimulator. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: locationsimulator
+name: LocationSimulator
+vendor: David Klopp
+bundle_id: de.davidklopp.locationsimulator
+team_id: YJ8XYES89R
+homepage: https://github.com/Schlaubischlump/LocationSimulator
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Schlaubischlump/LocationSimulator
+    asset: LocationSimulator.app.zip
+  blocking:
+    - de.davidklopp.locationsimulator
+  app: LocationSimulator.app
+uninstall:
+  quit:
+    - de.davidklopp.locationsimulator
+  remove:
+    - /Applications/LocationSimulator.app
+  remove_user_data:
+    - ~/Library/Application Scripts/de.davidklopp.locationsimulator
+    - ~/Library/Application Support/LocationSimulator
+    - ~/Library/Containers/de.davidklopp.locationsimulator
+    - ~/Library/Preferences/com.schlaubi.LocationSimulator.plist
+aliases: []
+sources:
+  homebrew: locationsimulator
