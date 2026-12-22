@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask dash. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://kapeli.com/Dash.xml comes from the app's Info.plist; check that it lists the newest version first
+id: dash
+name: Dash
+vendor: Bogdan Popescu
+bundle_id: com.kapeli.dashdoc
+team_id: JP58VMK957
+homepage: https://kapeli.com/dash
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://kapeli.com/Dash.xml
+  blocking:
+    - com.kapeli.dashdoc
+  self_updates: true
+  app: Dash.app
+uninstall:
+  quit:
+    - com.kapeli.dashdoc
+  remove:
+    - /Applications/Dash.app
+  remove_user_data:
+    - ~/Library/Application Support/com.kapeli.dashdoc
+    - ~/Library/Application Support/Dash
+    - ~/Library/Caches/com.kapeli.dashdoc
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.kapeli.dashdoc
+    - ~/Library/Cookies/com.kapeli.dashdoc.binarycookies
+    - ~/Library/HTTPStorages/com.kapeli.dashdoc
+    - ~/Library/HTTPStorages/com.kapeli.dashdoc.binarycookies
+    - ~/Library/Logs/Dash
+    - ~/Library/Preferences/com.kapeli.dashdoc.plist
+    - ~/Library/Saved Application State/com.kapeli.dashdoc.savedState
+    - ~/Library/WebKit/com.kapeli.dashdoc
+aliases: []
+sources:
+  homebrew: dash
