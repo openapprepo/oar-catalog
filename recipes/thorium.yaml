@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label thoriumreader and Homebrew cask (none). Check before merging:
+#   - name: the request says Thorium Reader, the app is called Thorium
+#   - sources.homebrew: the Homebrew cask alex313031-thorium names org.chromium.Thorium and nothing of io.github.edrlab.thorium or io.github.edrlab.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (3.5.1), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: thorium
+name: Thorium
+vendor: European Digital Reading Lab
+bundle_id: io.github.edrlab.thorium
+team_id: 327YA3JNGT
+homepage: https://www.edrlab.org/software/thorium-reader/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - io.github.edrlab.thorium
+  app: Thorium.app
+uninstall:
+  quit:
+    - io.github.edrlab.thorium
+  remove:
+    - /Applications/Thorium.app
+  remove_user_data:
+    - ~/Library/Caches/io.github.edrlab.thorium
+    - ~/Library/HTTPStorages/io.github.edrlab.thorium
+    - ~/Library/Preferences/io.github.edrlab.thorium.plist
+    - ~/Library/Saved Application State/io.github.edrlab.thorium.savedState
+aliases: []
+sources:
+  installomator: thoriumreader
