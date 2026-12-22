@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ferdium. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: ferdium
+name: Ferdium
+vendor: Ambroise Grau
+bundle_id: org.ferdium.ferdium-app
+team_id: 55E9FPJ93P
+homepage: https://ferdium.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ferdium/ferdium-app
+    asset: Ferdium-mac-*-arm64.dmg
+  blocking:
+    - com.ferdium.ferdium-app
+  self_updates: true
+  app: Ferdium.app
+uninstall:
+  quit:
+    - com.ferdium.ferdium-app
+  remove:
+    - /Applications/Ferdium.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/ferdium-updater
+    - ~/Library/Application Support/Ferdium
+    - ~/Library/Caches/com.ferdium.ferdium-app
+    - ~/Library/Caches/com.ferdium.ferdium-app.ShipIt
+    - ~/Library/Logs/Ferdium
+    - ~/Library/Preferences/com.electron.ferdium.helper.plist
+    - ~/Library/Preferences/com.electron.ferdium.plist
+    - ~/Library/Preferences/com.ferdium.ferdium-app.plist
+    - ~/Library/Preferences/org.ferdium.ferdium-app.plist
+    - ~/Library/Saved Application State/com.ferdium.ferdium-app.savedState
+    - ~/Library/Saved Application State/org.ferdium.ferdium-app.savedState
+aliases: []
+sources:
+  homebrew: ferdium
