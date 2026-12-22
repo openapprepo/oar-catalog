@@ -34,6 +34,10 @@ Readers have the public keys configured or built in, and take no key from a down
 4. **Switch.** Sign every published file with the new pair, and make [`keys/catalog-keys.json`](keys/catalog-keys.json) and [`keys/README.md`](keys/README.md) name it. A file carries one signature per algorithm, so it is never signed with both pairs. A reader that does not know the new pair refuses the new files and keeps its last good copy until that expires.
 5. **Retire the old pair.** Destroy its private half, and have readers take the public half out. Until a reader does, it still accepts what the old pair signs.
 
+After the switch, run `publish` by hand, so that a catalog signed with the new pair is published at once, and make a new icon release: an earlier one keeps its old signature.
+
+**To build before the first change.** Each `publish` run takes over what it knew from the published `versions.json` and `status.json`, but only when their signatures check out with `keys/catalog-keys.json`. After a switch those two still carry the old signature, so the first run would start without them: downloads are looked at again a part at a time, and the dates that say since when a version or a mark is there are lost. The workflow must first accept the old pair for that one step.
+
 ## If the catalog key is compromised
 
 Then there is no time to wait. The maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new public keys. Readers need a new version that trusts only the new keys: adding the new pair is not enough, because a reader that still trusts the stolen one accepts what the thief signs. Only after that do readers accept a newly signed catalog.
