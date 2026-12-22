@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask mimestream. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://mimestream.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
 id: mimestream
 name: Mimestream
 vendor: Mimestream, LLC
 bundle_id: com.mimestream.Mimestream
 team_id: P2759L65T8
 homepage: https://mimestream.com/
-description: REVIEW
-category: REVIEW
+description: Native Mac email client for Gmail that uses the Gmail API and supports several accounts.
+category: communication
 install:
   format: dmg
   version_from:
@@ -27,8 +21,12 @@ uninstall:
   remove:
     - /Applications/Mimestream.app
   remove_user_data:
+    - ~/Library/Application Scripts/com.mimestream.Mimestream
+    - ~/Library/Application Scripts/com.mimestream.Mimestream.ShareExtension
     - ~/Library/Application Scripts/group.com.mimestream.Mimestream
     - ~/Library/Caches/com.mimestream.Mimestream
+    - ~/Library/Containers/com.mimestream.Mimestream
+    - ~/Library/Containers/com.mimestream.Mimestream.ShareExtension
     - ~/Library/Group Containers/group.com.mimestream.Mimestream
     - ~/Library/Preferences/com.mimestream.Mimestream.plist
     - ~/Library/Saved Application State/com.mimestream.Mimestream.savedState
