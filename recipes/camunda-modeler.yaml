@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label camunda and Homebrew cask camunda-modeler. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.54.0), so it is not a latest link; find the vendor's feed
+id: camunda-modeler
+name: Camunda Modeler
+vendor: Camunda Services GmbH
+bundle_id: com.camunda.CamundaModeler
+team_id: 3JVGD57JQZ
+homepage: https://camunda.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.camunda.CamundaModeler
+  app: Camunda Modeler.app
+uninstall:
+  quit:
+    - com.camunda.CamundaModeler
+  remove:
+    - /Applications/Camunda Modeler.app
+  remove_user_data:
+    - ~/Library/Application Support/camunda-modeler
+    - ~/Library/Logs/Camunda Modeler
+    - ~/Library/Preferences/com.camunda.CamundaModeler.plist
+    - ~/Library/Saved Application State/com.camunda.CamundaModeler.savedState
+aliases: []
+sources:
+  installomator: camunda
+  homebrew: camunda-modeler
