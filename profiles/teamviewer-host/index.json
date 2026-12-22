@@ -2,8 +2,49 @@
   "schema": "oar.profiles.v1",
   "id": "teamviewer-host",
   "name": "TeamViewer Host",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "TeamViewer-Host_Permissions_v4.mobileconfig",
+      "privacy_file": "TeamViewer-Host_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "TeamViewer-Host_Notifications_v4.mobileconfig",
+      "declaration": "TeamViewer-Host_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "c1879bdf66d14aca9b531fd2ae122a99da3ced6b220346b614f1ad336507ba85",
+      "schema": "27.3",
+      "app_version": "15.85.6",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "08376b38db97e2a65de67b744cd44f6ae4c0e885029121b2f3f3f85bd98e5c53",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules Label com.teamviewer.Helper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.ScriptExecutionHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerWatcher (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.desktop (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.service (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.teamviewer (H7UGFBUGV6)",
+        "notifications.settings com.teamviewer.TeamViewerHost",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-22",
