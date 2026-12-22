@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, PROFILE_AUDIENCE, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -170,6 +170,9 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
   });
   const html = appPage(d.recipes[0], d);
   const card = html.slice(html.indexOf(`<h2 id="profile">`));
+  // Named as MDM profiles, said to be for administrators, and last in the page: a phone shows the sections in this order.
+  assert.ok(card.startsWith(`<h2 id="profile">MDM configuration profiles</h2>\n${PROFILE_AUDIENCE}`));
+  assert.equal(html.lastIndexOf("<h2"), html.indexOf(`<h2 id="profile">`));
   assert.match(card, /<strong>v3<\/strong>/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.mobileconfig" download="X-App_Permissions_v3\.mobileconfig"/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.app-settings\.json"/);
@@ -187,7 +190,7 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
   // Without a check state nothing is said about later versions.
   assert.ok(!card.includes("the latest version"));
   const none = data();
-  assert.ok(!appPage(none.recipes[0], none).includes("Configuration profiles"));
+  assert.ok(!appPage(none.recipes[0], none).includes("MDM configuration profiles"));
 });
 
 test("a profile split in parts links each part, and every profile card warns to review before deploying", () => {
@@ -245,7 +248,8 @@ test("an app whose current profiles grant nothing offers no download and no warn
   // An analysed app that never had a profile shows the same four places; one that was not analysed shows none.
   const never = data({ profiles: new Map() });
   assert.equal(appPage(never.recipes[0], never).match(/<li class="part none">/g)?.length, 4);
-  assert.ok(!appPage(never.recipes[1], never).includes("Configuration profiles"));
+  assert.ok(appPage(never.recipes[0], never).includes(PROFILE_AUDIENCE));
+  assert.ok(!appPage(never.recipes[1], never).includes("MDM configuration profiles"));
   assert.match(html, /download="X-App_Permissions_v1\.mobileconfig"/);
 });
 
