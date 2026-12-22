@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask diffusionbee. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: diffusionbee
+name: DiffusionBee
+vendor: Divam Gupta
+bundle_id: com.diffusionbee.diffusionbee
+team_id: 6QF6Z7X8UW
+homepage: https://diffusionbee.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: divamgupta/diffusionbee-stable-diffusion-ui
+    asset: DiffusionBee_MPS_arm64-*.dmg
+  blocking:
+    - com.diffusionbee.diffusionbee
+  app: DiffusionBee.app
+uninstall:
+  quit:
+    - com.diffusionbee.diffusionbee
+  remove:
+    - /Applications/DiffusionBee.app
+  remove_user_data:
+    - ~/Library/Application Support/DiffusionBee
+aliases: []
+sources:
+  homebrew: diffusionbee
