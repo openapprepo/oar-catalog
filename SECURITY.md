@@ -24,4 +24,12 @@ Organisations should review the recipes of the apps they use instead of trusting
 
 ## If the catalog key is compromised
 
-There is no key rotation mechanism yet: readers have the public catalog keys configured or built in. Until rotation exists, the maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new keys with new releases. Designing key rotation is an open point.
+Readers have the public catalog keys built in or configured, so a stolen key works until a reader no longer trusts it. The maintainers then:
+
+1. stop publishing (disable the `publish` workflow) and take the key out of use: delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, or disable the key version once the key is in Google Cloud KMS;
+2. warn users in this repository, and say from when the key may have been misused;
+3. check what was published since then, and that the published files are the ones this repository built;
+4. make a new key and publish its public half and fingerprints in [`keys/`](keys/README.md);
+5. ask readers to release a version that trusts only the new key, and publish the catalog again, signed with that key.
+
+Until a reader is updated it keeps its last good catalog, at most until that expires, and it would still accept a file signed with the stolen key. A planned change of the key, without a theft, is in [Changing the key](keys/README.md#changing-the-key). There is no fixed schedule for it.

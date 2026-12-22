@@ -600,7 +600,7 @@ It does the full signature check of each file, as CI does before publishing, and
 
 #### When the keys change
 
-The key is a development key now and will move to Google Cloud KMS (see [`keys/README.md`](keys/README.md)). Then `keys/catalog-keys.json` gets new public keys, and `versions.json` gets a key of its own, so its signature will name another `kid` than that of `catalog.json`, `recipes.json` and `mdm.json`. A program with the keys built in needs the new ones before files signed with them are published; one that meets a `kid` it does not know must refuse the file and keep its last good copy. Watch this repository for that change.
+The key is a development key now and will move to Google Cloud KMS (see [`keys/README.md`](keys/README.md)). Then `keys/catalog-keys.json` gets new public keys, and `versions.json` gets a key of its own, so its signature will name another `kid` than that of `catalog.json`, `recipes.json` and `mdm.json`. A program with the keys built in needs the new ones before files signed with them are published; one that meets a `kid` it does not know must refuse the file and keep its last good copy. Watch this repository for that change; the steps are in [Changing the key](keys/README.md#changing-the-key).
 
 ### Signing by hand
 
