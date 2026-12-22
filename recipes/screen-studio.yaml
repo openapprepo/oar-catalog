@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask screen-studio. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.2.1-5132), so it is not a latest link; find the vendor's feed
+id: screen-studio
+name: Screen Studio
+vendor: Adam Pietrasiak
+bundle_id: com.timpler.screenstudio
+team_id: SXF593CX2N
+homepage: https://screen.studio/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.timpler.screenstudio
+  self_updates: true
+  app: Screen Studio.app
+uninstall:
+  quit:
+    - com.timpler.screenstudio
+  remove:
+    - /Applications/Screen Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/Screen Studio
+    - ~/Library/Caches/com.timpler.screenstudio
+    - ~/Library/Caches/com.timpler.screenstudio.ShipIt
+    - ~/Library/HTTPStorages/com.timpler.screenstudio
+    - ~/Library/Preferences/com.timpler.screenstudio.plist
+    - ~/Library/Saved Application State/com.timpler.screenstudio.savedState
+aliases: []
+sources:
+  homebrew: screen-studio
