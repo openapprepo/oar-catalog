@@ -1,0 +1,33 @@
+id: eclipse-java
+name: Eclipse IDE for Java Developers
+vendor: Eclipse Foundation, Inc.
+bundle_id: epp.package.java
+team_id: JCDTMS22B4
+homepage: https://eclipse.org/
+description: Eclipse package for writing Java, with the Java tools, Git, Maven and Gradle support built in.
+category: development
+install:
+  format: dmg
+  # The file is named after the release train (2026-12), the app says its platform version (4.42.0). release.xml names the
+  # current train; CI reads the version from the app itself, so versions.json has 4.42.0.
+  download: https://download.eclipse.org/technology/epp/downloads/release/*/R/eclipse-java-*-R-macosx-cocoa-aarch64.dmg
+  version_from:
+    type: page
+    url: https://download.eclipse.org/technology/epp/downloads/release/release.xml
+    version: "<present>*/R</present>"
+  blocking:
+    - epp.package.java
+  self_updates: true
+  app: Eclipse.app
+uninstall:
+  quit:
+    - epp.package.java
+  remove:
+    - /Applications/Eclipse.app
+  remove_user_data:
+    - ~/Library/Preferences/epp.package.java.plist
+    - ~/Library/Saved Application State/epp.package.java.savedState
+aliases: []
+sources:
+  installomator: eclipseideforjavadevelopers
+  homebrew: eclipse-java
