@@ -1,0 +1,78 @@
+{
+  "id": "kirocrew",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.16.1",
+    "at": "2026-12-22T23:30:35Z",
+    "source_sha256": "74005fc2cc9d92f5ce2452f5e1fb5e11a49cb37e2d5f6bb3338ebea5ee1a013a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.amazon.kiro.crew",
+    "team_id": "94KV3E626L",
+    "designated_requirement": "identifier \"com.amazon.kiro.crew\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"94KV3E626L\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/kiro_crew/static/dist/assets/computerUseSetup-BfAorbeA.js: Privacy_Accessibility",
+        "Contents/Resources/backend-dist/kirocrew-backend-x64/lib/python3.12/site-packages/kiro_crew/static/dist/assets/computerUseSetup-BfAorbeA.js: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus('screen')",
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/kiro_crew/static/dist/assets/computerUseSetup-BfAorbeA.js: Privacy_ScreenCapture",
+        "Contents/Resources/backend-dist/kirocrew-backend-x64/lib/python3.12/site-packages/kiro_crew/static/dist/assets/computerUseSetup-BfAorbeA.js: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.5.100.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.5.100.dylib: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.5.100.dylib: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Resources/backend-dist/kirocrew-backend-arm64/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.5.100.dylib: AVCaptureVideoDataOutput (bundled runtime)",
+        "Contents/Resources/backend-dist/kirocrew-backend-x64/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.5.100.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: askForMediaAccess('microphone')",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.amazon.kiro.crew"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
