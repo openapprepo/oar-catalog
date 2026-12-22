@@ -22,6 +22,33 @@ OpenAppRepo is an open-source project, and the recipes are written and reviewed 
 
 Organisations should review the recipes of the apps they use instead of trusting a community catalog blindly.
 
+## Changing the catalog keys
+
+There is no fixed schedule: the maintainers change the keys when they see a reason, such as the move to Google Cloud KMS, a key that may have leaked, a lost key, or someone with access to it who leaves. Nothing in the catalog or its workflows does this by itself.
+
+Readers have the public keys configured or built in, and take no key from a download. So a new key signs only after readers know it:
+
+1. **Make the new pair** (ECDSA P-256 and ML-DSA-65), with new key IDs. Only the public halves are published; they can check a signature, not make one.
+2. **Announce it.** Publish the new public keys and their fingerprints in this repository, next to the current ones, with a signature of the current pair over that announcement, and say from when they will sign. Readers add them and trust both pairs. The current pair keeps signing.
+3. **Wait** until readers had time to update. Two months is a good guide for a planned change: one to release a new version of a reader, one for its users to install it.
+4. **Switch.** Sign every published file with the new pair, and make [`keys/catalog-keys.json`](keys/catalog-keys.json) and [`keys/README.md`](keys/README.md) name it. A file carries one signature per algorithm, so it is never signed with both pairs. A reader that does not know the new pair refuses the new files and keeps its last good copy until that expires.
+5. **Retire the old pair.** Destroy its private half, and have readers take the public half out. Until a reader does, it still accepts what the old pair signs.
+
+After the switch, run `publish` by hand, so that a catalog signed with the new pair is published at once, and make a new icon release: an earlier one keeps its old signature.
+
+**To build before the first change.** Each `publish` run takes over what it knew from the published `versions.json` and `status.json`, but only when their signatures check out with `keys/catalog-keys.json`. After a switch those two still carry the old signature, so the first run would start without them: downloads are looked at again a part at a time, and the dates that say since when a version or a mark is there are lost. The workflow must first accept the old pair for that one step.
+
+## Taking the keys into a reader
+
+For whoever builds a program that reads this catalog. The keys go in when the program is built, by a person who checked them, and reach its users only through the program's own signed update. A program never fetches a key while it runs.
+
+- **The first time.** Take [`keys/catalog-keys.json`](keys/catalog-keys.json) from a reviewed commit of this repository, not from a release or a download next to the catalog. Work out the fingerprints yourself, compare them with [`keys/README.md`](keys/README.md) and confirm them with a maintainer over a channel that does not run through this repository: the file and the table are in the same place, so whoever could change one could change the other.
+- **A new pair.** Check that the announcement is signed by the pair you already trust, and confirm the fingerprints as the first time. Add the new pair next to the current one, and take the old one out after the switch.
+- **After a theft.** A signature of the old pair then proves nothing: the thief can make it too. Only the confirmation outside this repository counts. Release a version that trusts only the new pair.
+- **Keep it fixed.** Put a test in your program that names the expected fingerprints, so a key never changes unnoticed, and let a second person review that change.
+
+**To build before the first change.** `tools/sign.ts` cannot sign such an announcement yet.
+
 ## If the catalog key is compromised
 
-There is no key rotation mechanism yet: readers have the public catalog keys configured or built in. Until rotation exists, the maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new keys with new releases. Designing key rotation is an open point.
+Then there is no time to wait. The maintainers stop publishing (disable the `publish` workflow), delete the CI secret `CATALOG_DEV_KEY` of the environment `catalog-signing`, warn users in this repository, and publish new public keys. Readers need a new version that trusts only the new keys: adding the new pair is not enough, because a reader that still trusts the stolen one accepts what the thief signs. Only after that do readers accept a newly signed catalog.

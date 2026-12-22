@@ -25,7 +25,7 @@ The key IDs say so: `catalog-oar-dev-ec-20261207` and `catalog-oar-dev-mldsa-202
 
 - The private half is not in this repository. It is kept as the secret `CATALOG_DEV_KEY` of the GitHub environment `catalog-signing`, and the workflow [`publish.yml`](../.github/workflows/publish.yml) signs with it.
 - The environment only deploys from `main`, so pull requests (also from branches in this repository) and runs on other branches never get the key. Still, a CI secret is not the final protection: whoever can change `main` can sign a catalog. It is good enough to develop against, and nothing more.
-- The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a runner. This file then gets the new public keys, and readers need those too. `versions.json` then gets a key of its own: it is renewed every 6 hours by a job that reads vendor downloads, and that job must not be able to sign recipes. There is no key rotation mechanism yet; see [SECURITY.md](../SECURITY.md).
+- The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a runner. This file then gets the new public keys, and readers need those too. `versions.json` then gets a key of its own: it is renewed every 6 hours by a job that reads vendor downloads, and that job must not be able to sign recipes. How the keys are changed is in [SECURITY.md](../SECURITY.md#changing-the-catalog-keys).
 
 ## The secret
 
