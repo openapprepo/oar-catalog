@@ -1,0 +1,42 @@
+{
+  "id": "httpie",
+  "status": "analysed",
+  "analysed": {
+    "version": "2025.2.0",
+    "at": "2026-12-22T23:11:49Z",
+    "source_sha256": "4c0c73f115f37729124601c3843a74a38b45bbc9f82db3901cc53a6eae377b05",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.httpie.desktop",
+    "team_id": "8T89SYW982",
+    "designated_requirement": "identifier \"io.httpie.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8T89SYW982\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.httpie.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
