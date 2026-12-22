@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label viscosity and Homebrew cask viscosity. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://swupdate.sparklabs.com/appcast/mac/release/viscosity/ comes from the app's Info.plist; check that it lists the newest version first
+id: viscosity
+name: Viscosity
+vendor: SparkLabs Pty Ltd
+bundle_id: com.viscosityvpn.Viscosity
+team_id: 34XR7GXFPX
+homepage: https://www.sparklabs.com/viscosity/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://swupdate.sparklabs.com/appcast/mac/release/viscosity/
+  blocking:
+    - com.viscosityvpn.Viscosity
+  self_updates: true
+  app: Viscosity.app
+uninstall:
+  quit:
+    - com.viscosityvpn.Viscosity
+  remove:
+    - /Applications/Viscosity.app
+    - /Library/Application Support/Viscosity
+    - /Library/PrivilegedHelperTools/com.sparklabs.ViscosityHelper
+  launchd:
+    - com.sparklabs.ViscosityHelper
+  remove_user_data:
+    - ~/Library/Application Support/Viscosity
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.viscosityvpn.Viscosity
+    - ~/Library/Caches/com.viscosityvpn.Viscosity
+    - ~/Library/HTTPStorages/com.viscosityvpn.Viscosity
+    - ~/Library/Preferences/com.viscosityvpn.Viscosity.plist
+aliases: []
+sources:
+  installomator: viscosity
+  homebrew: viscosity
