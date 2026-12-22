@@ -2,11 +2,12 @@
   "id": "grok-bot",
   "status": "analysed",
   "analysed": {
-    "version": "1.14.0",
-    "at": "2026-12-21T08:52:06Z",
-    "source_sha256": "b4c7c536c1c49d988ae637b8d93cd978a1d266ea3889f73e83f462ae60b0aa8f",
+    "version": "1.15.0",
+    "at": "2026-12-22T22:29:57Z",
+    "source_sha256": "5666d2cf209d9ae61d2d0b3927f70cba512392ef850f301c2dc1ffaaf8caa4ab",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.anysphere.sand",
@@ -63,6 +64,56 @@
       "level": "requested",
       "evidence": [
         "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: requestWhenInUseAuthorization",
+        "Contents/Resources/app.asar: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_Contacts",
+        "Contents/Resources/app.asar: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_Calendars",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/app.asar: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: Privacy_Reminders",
+        "Contents/Helpers/Grok Bot Computer Use.app/Contents/MacOS/CUGrokBotService: requestFullAccessToRemindersWithCompletion",
+        "Contents/Resources/app.asar: Privacy_Reminders"
       ]
     }
   ],
