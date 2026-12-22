@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "antigravity",
   "name": "Antigravity",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Antigravity_Permissions_v5.mobileconfig",
+      "privacy_file": "Antigravity_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Antigravity_Notifications_v5.mobileconfig",
+      "declaration": "Antigravity_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "61b6d3d57f777bf145533c7bf750388230e82d1614b6eee5ff64626f0ab59e77",
+      "schema": "27.3",
+      "app_version": "2.42.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "07f8b3603df19475ebfea77877dd729c7eaeebc06c395616bd57298fdcf6e5be",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.google.antigravity",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

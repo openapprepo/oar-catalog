@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Nextcloud – Notifications v5 (schema 27.3, 2026-12-22)</string>
+	<key>PayloadDescription</key>
+	<string>Turns on notifications of Nextcloud (com.nextcloud.desktopclient), as banners and not on the lock screen. The user cannot change these settings while the profile is installed. from its facts read at version 35.0.6, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.notifications.nextcloud</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>6DED9A43-E4FB-5081-BABC-A6925CA88774</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Nextcloud: notifications</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.notifications.nextcloud.notifications</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>18A6353D-9EEA-5D39-8664-D4A976F27139</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>BundleIdentifier</key>
+					<string>com.nextcloud.desktopclient</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<false/>
+					<key>AlertType</key>
+					<integer>1</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

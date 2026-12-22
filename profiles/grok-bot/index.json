@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "grok-bot",
   "name": "Grok Bot",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-22",
+      "file": "Grok-Bot_Permissions_v2.mobileconfig",
+      "privacy_file": "Grok-Bot_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "Grok-Bot_Notifications_v2.mobileconfig",
+      "declaration": "Grok-Bot_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "685c0fe5dea110013dc91d524945addfe3c57643864755ad3f188caf8c889bd3",
+      "schema": "27.3",
+      "app_version": "1.14.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "e1f0909aa0d70da47caf4c856fbd90cf587997e2db20754a9939bc2d89ed77fa",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.anysphere.sand",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-21",

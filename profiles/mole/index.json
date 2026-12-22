@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "mole",
   "name": "Mole",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Mole_Permissions_v4.mobileconfig",
+      "privacy_file": "Mole_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Mole_Notifications_v4.mobileconfig",
+      "declaration": "Mole_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "5d906f4b18c800c369fe66f0a05fe5b36d4d25d1849a3b359c447390ebd0bafd",
+      "schema": "27.3",
+      "app_version": "1.25.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "20a8e647a326ce6ebe28b6aa0d9053993d39823fa1dfb95cb422762fb1a83fd0",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.tw93.MoleApp",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyAppBundles Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "bartender-7",
   "name": "Bartender 7",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-22",
+      "file": "Bartender-7_Permissions_v2.mobileconfig",
+      "privacy_file": "Bartender-7_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "Bartender-7_Notifications_v2.mobileconfig",
+      "declaration": "Bartender-7_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "b5f42e5064520190d16a85a01bcc5738cd0116fc2acf571d0b38a3ccd021df89",
+      "schema": "27.3",
+      "app_version": "7.0.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "5b1697eec536ef0a9dab8b7e7298733952719713e1c7bc135410026ca42d7976",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.surteesstudios.Bartender",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-21",

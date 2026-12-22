@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "realvnc-connect-viewer",
   "name": "RealVNC Connect Viewer",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "RealVNC-Connect-Viewer_Permissions_v4.mobileconfig",
+      "privacy_file": "RealVNC-Connect-Viewer_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "RealVNC-Connect-Viewer_Notifications_v4.mobileconfig",
+      "declaration": "RealVNC-Connect-Viewer_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "d74909bc2b2912787ab74033c0d7d02543791c89864e763d2d40b6994354a887",
+      "schema": "27.3",
+      "app_version": "8.7.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "12b584c9e0d1e6e40e38c7cd4a4ca082d97805bf7b765dc5f57f49e62cb414f6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.realvnc.rvncconnect",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

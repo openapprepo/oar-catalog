@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "ice",
   "name": "Ice",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Ice_Permissions_v4.mobileconfig",
+      "privacy_file": "Ice_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Ice_Notifications_v4.mobileconfig",
+      "declaration": "Ice_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "ec3a0a99d0635f24cbc3ad21d30a995ddffcaa504084161e89d285de28a5cac1",
+      "schema": "27.3",
+      "app_version": "0.11.12",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "22a58b6bf7a007407531fa35747173b7957899fb8256633da037d50439a01a45",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.jordanbaird.Ice",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

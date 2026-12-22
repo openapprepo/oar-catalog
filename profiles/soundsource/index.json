@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "soundsource",
   "name": "SoundSource",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "SoundSource_Permissions_v5.mobileconfig",
+      "privacy_file": "SoundSource_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "SoundSource_Notifications_v5.mobileconfig",
+      "declaration": "SoundSource_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "924af40a514996cfbc775e2c1ded06cc6ec9a02282f548412f201d6c10bcd501",
+      "schema": "27.3",
+      "app_version": "6.3.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "f72da7be02d9db683236c90c3913cd5b66e4d97d69d732bb1557d3bb9518ab8d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "notifications.settings com.rogueamoeba.soundsource",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

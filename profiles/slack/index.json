@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "slack",
   "name": "Slack",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Slack_Permissions_v5.mobileconfig",
+      "privacy_file": "Slack_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Slack_Notifications_v5.mobileconfig",
+      "declaration": "Slack_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "c436926bd70179b91e099e9181a29c321a5b9204ae219e8398bfadc3e30784f6",
+      "schema": "27.3",
+      "app_version": "4.53.304",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "480161852f9d27537072271fa9854278f714117b490e774e6e330e443b799f15",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.tinyspeck.slackmacgap",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

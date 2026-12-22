@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Surfshark – Permissions v4 (schema 27.3, 2026-12-22)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Surfshark (com.surfshark.vpnclient.macos.direct, Team ID YHUG37CKN8) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 4.32.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.surfshark</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>EEF2A625-EFA8-510A-B5DE-3AD038AB61DC</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Surfshark: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.surfshark.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>194B2CB6-EE4A-575A-8191-F8F1EF39833F</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>YHUG37CKN8</key>
+				<array>
+					<string>com.surfshark.vpnclient.macos.direct.Antivirus</string>
+					<string>com.surfshark.vpnclient.macos.direct.PacketTunnel-DNSProxy</string>
+					<string>com.surfshark.vpnclient.macos.direct.PacketTunnel-Dausos</string>
+					<string>com.surfshark.vpnclient.macos.direct.PacketTunnel-WireGuard</string>
+					<string>com.surfshark.vpnclient.macos.direct.TransparentProxy</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>YHUG37CKN8</key>
+				<array>
+					<string>EndpointSecurityExtension</string>
+					<string>NetworkExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Surfshark: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.surfshark.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>0BB7EA40-729B-5764-B565-CAAF8724FBA0</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.surfshark.vpnclient.macos.direct.launchAgent</string>
+					<key>TeamIdentifier</key>
+					<string>YHUG37CKN8</string>
+					<key>Comment</key>
+					<string>Surfshark: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

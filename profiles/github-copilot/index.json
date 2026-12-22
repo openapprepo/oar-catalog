@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "github-copilot",
   "name": "GitHub Copilot",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "GitHub-Copilot_Permissions_v4.mobileconfig",
+      "privacy_file": "GitHub-Copilot_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "GitHub-Copilot_Notifications_v4.mobileconfig",
+      "declaration": "GitHub-Copilot_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "fd333094f60fdcd324fb1e5c09b8150f1861dca9dbec463b359042b174dd2ebf",
+      "schema": "27.3",
+      "app_version": "1.8.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "8f86f50807e8b68c4ff30698070d626ada8883b14cc04871e929628a3e62fbed",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.github.githubapp",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

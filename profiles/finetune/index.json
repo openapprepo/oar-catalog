@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "finetune",
   "name": "FineTune",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "FineTune_Permissions_v3.mobileconfig",
+      "privacy_file": "FineTune_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "FineTune_Notifications_v3.mobileconfig",
+      "declaration": "FineTune_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "a72d574970d841372f266bbcce4468b0a88405ad30469d246c86f294832c92e0",
+      "schema": "27.3",
+      "app_version": "1.9.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "06f807f4ffa7fd2e0cce734cba7b0d7d7edc6f83209d90d288ab29b24edb3600",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "notifications.settings com.finetuneapp.FineTune",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "alfred-6",
   "name": "Alfred 6",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Alfred-6_Permissions_v5.mobileconfig",
+      "privacy_file": "Alfred-6_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Alfred-6_Notifications_v5.mobileconfig",
+      "declaration": "Alfred-6_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "e6337360dc66ec02d8fa3657f0ff1d6d4e152b2c59f02e9bd5ada439e0ace5d3",
+      "schema": "27.3",
+      "app_version": "6.0.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "621d5beca4f725191d83b5982831b0d0faa790bf0f59bbaf10338090fd424d70",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.runningwithcrayons.Alfred",
+        "pppc.Accessibility Allow",
+        "pppc.AddressBook Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

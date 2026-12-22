@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "wechat",
   "name": "WeChat",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "WeChat_Permissions_v5.mobileconfig",
+      "privacy_file": "WeChat_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "WeChat_Notifications_v5.mobileconfig",
+      "declaration": "WeChat_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "5adb80ce98647eb930b36cf688fc3e43bae90838a110a5afb457099fbddf111b",
+      "schema": "27.3",
+      "app_version": "4.2.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "0a30bf0e85370ff53b7b173836a9540fdf52e83f4aea5d2ee0b7934309f518f8",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.tencent.xinWeChat",
+        "notifications.settings com.tencent.xinWeChat.WeChatHelper",
+        "notifications.settings com.tencent.xinWeChat.xplayer",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

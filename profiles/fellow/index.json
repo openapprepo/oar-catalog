@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "fellow",
   "name": "Fellow",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Fellow_Permissions_v5.mobileconfig",
+      "privacy_file": "Fellow_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Fellow_Notifications_v5.mobileconfig",
+      "declaration": "Fellow_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "a17dcf892471614e20e217723a72eade1e4caac85539bdd294f5865bfac97f76",
+      "schema": "27.3",
+      "app_version": "5.7.37",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "085d2a8bf8e71eb662f15a45622c58a2a60d57af2a875da516c19c6cc2a0d3e4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.electron.fellow",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

@@ -2,8 +2,32 @@
   "schema": "oar.profiles.v1",
   "id": "tor-browser",
   "name": "Tor Browser",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Tor-Browser_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Tor-Browser_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "ba886077c80f09d7a9bc2a6e09da7a9717379bb846a56e3de8d892263321af90",
+      "schema": "27.3",
+      "app_version": "16.0.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "8a3875a0ff644a45ec678a30dcb8454678eafe1f36eec7b283e32eb8ed61651e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings org.torproject.torbrowser",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

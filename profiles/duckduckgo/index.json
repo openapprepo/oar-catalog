@@ -2,8 +2,45 @@
   "schema": "oar.profiles.v1",
   "id": "duckduckgo",
   "name": "DuckDuckGo",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "DuckDuckGo_Permissions_v5.mobileconfig",
+      "privacy_file": "DuckDuckGo_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "DuckDuckGo_Notifications_v5.mobileconfig",
+      "declaration": "DuckDuckGo_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "c0829bf2b16b0636e21f71bcb6d41590550770781051e3cba09ff68849adac52",
+      "schema": "27.3",
+      "app_version": "1.221.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "003c97b47aad7d167bdf8edf78f1492ff1b02a61800abca278dbedd9a37c7e84",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.DBP.backgroundAgent (HKE973VLUW)",
+        "login-items.rules BundleIdentifier com.duckduckgo.macos.vpn (HKE973VLUW)",
+        "notifications.settings com.duckduckgo.macos.DBP.backgroundAgent",
+        "notifications.settings com.duckduckgo.macos.browser",
+        "notifications.settings com.duckduckgo.macos.vpn",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow",
+        "system-extensions.allowed HKE973VLUW com.duckduckgo.macos.vpn.network-extension"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

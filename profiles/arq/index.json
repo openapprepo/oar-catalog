@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "arq",
   "name": "Arq",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Arq_Permissions_v5.mobileconfig",
+      "privacy_file": "Arq_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Arq_Notifications_v5.mobileconfig",
+      "declaration": "Arq_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "78e08460d10ff1cdd8bf12344c63d7bd821ce41a7e4a849c7bb808d17125b591",
+      "schema": "27.3",
+      "app_version": "7.54",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "ba794810157bc58f7ec93bce1cd474096547962e0670523040938b297e0b0358",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Location Always",
+        "login-items.rules Label com.haystacksoftware.ArqMonitor (48ZCSDVL96)",
+        "login-items.rules Label com.haystacksoftware.arqagent (48ZCSDVL96)",
+        "notifications.settings com.haystacksoftware.ArqMonitor",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

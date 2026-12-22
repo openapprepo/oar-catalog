@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "claude",
   "name": "Claude",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Claude_Permissions_v5.mobileconfig",
+      "privacy_file": "Claude_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Claude_Notifications_v5.mobileconfig",
+      "declaration": "Claude_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "4d64b761aef00d5933b0b738aa9aad2fa41de702eb23e28a2b304ae41aea8199",
+      "schema": "27.3",
+      "app_version": "19.39161.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "adf20cc5411f166c914bcb26cd6b0aa5f8412bb72c7cccc9b2bfd8cf38a814e9",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.anthropic.claudefordesktop",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "teamviewer-host",
   "name": "TeamViewer Host",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "TeamViewer-Host_Permissions_v3.mobileconfig",
+      "privacy_file": "TeamViewer-Host_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "TeamViewer-Host_Notifications_v3.mobileconfig",
+      "declaration": "TeamViewer-Host_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "f0184b6894ddb38f62a01c689dbc197640275771dd3485ce768b3368fff796a2",
+      "schema": "27.3",
+      "app_version": "15.85.3",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "2827d861125314041c6d44d24571cb9d5aa6caca0d46378d1bfcc2b0de03fe53",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.teamviewer.Helper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.ScriptExecutionHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerHelper (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.UninstallerWatcher (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.desktop (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.service (H7UGFBUGV6)",
+        "login-items.rules Label com.teamviewer.teamviewer (H7UGFBUGV6)",
+        "notifications.settings com.teamviewer.TeamViewerHost",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

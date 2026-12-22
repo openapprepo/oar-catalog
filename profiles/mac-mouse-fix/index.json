@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "mac-mouse-fix",
   "name": "Mac Mouse Fix",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Mac-Mouse-Fix_Permissions_v4.mobileconfig",
+      "privacy_file": "Mac-Mouse-Fix_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": null,
+      "declaration": "Mac-Mouse-Fix_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "fe91effc78df51d17f572e1fb079e1076b66ee57a977cac45f7d376ca539be3d",
+      "schema": "27.3",
+      "app_version": "3.1.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "dc45cb400513eb043dc829eb6b837a60e0e416361060cb8b7e60aba2f12248eb",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.nuebling.mac-mouse-fix.helper (LM5Z78756B)",
+        "login-items.rules Label mouse.fix.helper (LM5Z78756B)",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

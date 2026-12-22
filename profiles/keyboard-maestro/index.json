@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "keyboard-maestro",
   "name": "Keyboard Maestro",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Keyboard-Maestro_Permissions_v5.mobileconfig",
+      "privacy_file": "Keyboard-Maestro_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Keyboard-Maestro_Notifications_v5.mobileconfig",
+      "declaration": "Keyboard-Maestro_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "2db2b828902ded220a58b52b64be88b0cdae3774cccb163a8b4fb94864d57f8d",
+      "schema": "27.3",
+      "app_version": "11.1.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.Reminders Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "4fa4cec549661104b7394589c1fc0e9eb2a03c8d4a73e39711f9ccdb00ac7608",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Location Always",
+        "notifications.settings com.stairways.keyboardmaestro.editor",
+        "notifications.settings com.stairways.keyboardmaestro.engine",
+        "pppc.Accessibility Allow",
+        "pppc.AddressBook Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.Reminders Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "conductor",
   "name": "Conductor",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Conductor_Permissions_v4.mobileconfig",
+      "privacy_file": "Conductor_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Conductor_Notifications_v4.mobileconfig",
+      "declaration": "Conductor_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "241a76b3e737f449899b52bf8cf926bbf7b3dfa428c1753f365513a5e71e08de",
+      "schema": "27.3",
+      "app_version": "0.107.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "1a2624e07ede52cfa55397c4164592a3cd8808919c037ddd4f7a1a6d264158da",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.conductor.app",
+        "pppc.Accessibility Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

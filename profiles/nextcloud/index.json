@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "nextcloud",
   "name": "Nextcloud",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Nextcloud_Permissions_v5.mobileconfig",
+      "privacy_file": "Nextcloud_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Nextcloud_Notifications_v5.mobileconfig",
+      "declaration": "Nextcloud_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "c5e141c0df371d7643c59bad4486e1cb29d8879e39d867b1debdde50b15a58c1",
+      "schema": "27.3",
+      "app_version": "35.0.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "68d2edb59e890414cd48e11ba07b84e78c812fa499118fdd4957d57ba701a656",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier NKUJUXUJ3B.com.nextcloud.desktopclient.FinderSyncBroker (NKUJUXUJ3B)",
+        "notifications.settings com.nextcloud.desktopclient",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

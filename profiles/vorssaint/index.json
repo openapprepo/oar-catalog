@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "vorssaint",
   "name": "Vorssaint",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Vorssaint_Permissions_v4.mobileconfig",
+      "privacy_file": "Vorssaint_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Vorssaint_Notifications_v4.mobileconfig",
+      "declaration": "Vorssaint_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "740d99ade4ebdc260ee41191710a530287c70b5bc1f3c4de4dda4de55ed65138",
+      "schema": "27.3",
+      "app_version": "3.4.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "f4faa8339689d1d1538db35695a796042855d46cb6ddf59d43b74504730e49a2",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.vorssaint.utils.fan-control (3D485NHW29)",
+        "notifications.settings com.vorssaint.utils",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyAppBundles Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

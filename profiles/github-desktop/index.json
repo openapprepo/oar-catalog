@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "github-desktop",
   "name": "GitHub Desktop",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "GitHub-Desktop_Permissions_v4.mobileconfig",
+      "privacy_file": "GitHub-Desktop_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "GitHub-Desktop_Notifications_v4.mobileconfig",
+      "declaration": "GitHub-Desktop_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "09f448f842e4f7be1705141bfe148242c69d6bfc631d9d2c1c868f79af0de26a",
+      "schema": "27.3",
+      "app_version": "4.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "23429453b22156caf1fd81e189d4444073fc9188459815c72482b984925f6468",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.github.GitHubClient",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

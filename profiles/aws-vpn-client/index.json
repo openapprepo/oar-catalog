@@ -2,8 +2,33 @@
   "schema": "oar.profiles.v1",
   "id": "aws-vpn-client",
   "name": "AWS VPN Client",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "AWS-VPN-Client_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "AWS-VPN-Client_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "42662f002195a4e49efa925978fa75c236486355297d34203ae3f3b8130d00d6",
+      "schema": "27.3",
+      "app_version": "6.4.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "a9a0472b662571dae0005cacf010ab0fb672bf74b6a6b9e9d93efd24f174ff43",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.amazonaws.acvc.osx.core (94KV3E626L)",
+        "notifications.settings com.amazonaws.acvc.osx",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

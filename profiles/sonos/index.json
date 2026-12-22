@@ -2,8 +2,32 @@
   "schema": "oar.profiles.v1",
   "id": "sonos",
   "name": "Sonos",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Sonos_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Sonos_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "7f30eb05a73b4658366d2a94fd77837af33cf6d909b6db48b0218edc7168a749",
+      "schema": "27.3",
+      "app_version": "90.0.82050",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "07e30b202339faff7354288304928d7da50d700b756688c19cd2604a1b190ab6",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.sonos.macController2",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

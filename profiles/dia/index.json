@@ -2,8 +2,44 @@
   "schema": "oar.profiles.v1",
   "id": "dia",
   "name": "Dia",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Dia_Permissions_v5.mobileconfig",
+      "privacy_file": "Dia_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Dia_Notifications_v5.mobileconfig",
+      "declaration": "Dia_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "29378e11565e6d2e5f69b3f04a78d2b6b22e94e1f8537344e4e04d6924bad10c",
+      "schema": "27.3",
+      "app_version": "1.62.2",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "c38e15c271a0c1efd3db1e3b9c4adf4d60adc8bfe9b600659960f9cb213b12cb",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Dictation Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings company.thebrowser.browser.framework.AlertNotificationService",
+        "notifications.settings company.thebrowser.dia",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SpeechRecognition Allow",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

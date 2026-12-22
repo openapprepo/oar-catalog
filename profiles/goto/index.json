@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "goto",
   "name": "GoTo",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "GoTo_Permissions_v5.mobileconfig",
+      "privacy_file": "GoTo_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "GoTo_Notifications_v5.mobileconfig",
+      "declaration": "GoTo_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "400b27fd2f9a3c35dd902e562a6ef56b5c00bb4eba93fcb6694e01629c67df0e",
+      "schema": "27.3",
+      "app_version": "4.21.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "28ba209dfe9a19ade11a359c369d0409b57656f1ec4d572e4e3c85e9cbcec466",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.logmein.goto",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

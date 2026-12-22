@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "microsoft-teams",
   "name": "Microsoft Teams",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Microsoft-Teams_Permissions_v4.mobileconfig",
+      "privacy_file": "Microsoft-Teams_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Microsoft-Teams_Notifications_v4.mobileconfig",
+      "declaration": "Microsoft-Teams_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "941f252e299fca987644c63676a647d34cb71c903e55f5020bf1bdf328c4652a",
+      "schema": "27.3",
+      "app_version": "26334.2006.5488.1498",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "79cecbde09ea074af45f536a40c4a4e4a274317d62955df0b2836d3ca9a8b705",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.microsoft.autoupdate.helper (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.teams2.agent (UBF8T346G9)",
+        "login-items.rules Label com.microsoft.update.agent (UBF8T346G9)",
+        "notifications.settings com.microsoft.teams2",
+        "notifications.settings com.microsoft.teams2.helper",
+        "notifications.settings com.microsoft.teams2.modulehost",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "thaw",
   "name": "Thaw",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Thaw_Permissions_v5.mobileconfig",
+      "privacy_file": "Thaw_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Thaw_Notifications_v5.mobileconfig",
+      "declaration": "Thaw_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "0c936159685f236c1fb397757d62e7fba07e5ed96115ffad7a36ff57027a37a3",
+      "schema": "27.3",
+      "app_version": "3.0.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "3f7912a42adf0460d9b4d2db1278ee7aed939e9c15f3046058fefba87ddd8c45",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "notifications.settings com.stonerl.Thaw",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

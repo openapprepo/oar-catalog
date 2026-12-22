@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "setapp",
   "name": "Setapp",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Setapp_Permissions_v3.mobileconfig",
+      "privacy_file": "Setapp_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Setapp_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "cfe5ce0a9fc25844eb849953c4d6101dd1e77fc3c1af8971bbf9a332e55d04d3",
+      "schema": "27.3",
+      "app_version": "4.0.5",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "d3e9950caa50c2c756c6e6c0e14cd7465f432af44f15e9f9c38a31caa9ffa3f5",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.setapp.DesktopClient.SetappAgent (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappAssistant (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappLauncher (MEHY5QF425)",
+        "login-items.rules Label com.setapp.DesktopClient.SetappUpdater (MEHY5QF425)",
+        "notifications.settings com.setapp.DesktopClient",
+        "notifications.settings com.setapp.DesktopClient.SetappAgent",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "keeper-password-manager",
   "name": "Keeper Password Manager",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Keeper-Password-Manager_Permissions_v4.mobileconfig",
+      "privacy_file": "Keeper-Password-Manager_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Keeper-Password-Manager_Notifications_v4.mobileconfig",
+      "declaration": "Keeper-Password-Manager_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "e6b06c127821163d0ed7fa9392da2923a7a8c71874af311be6ea91a80a86c767",
+      "schema": "27.3",
+      "app_version": "18.6.6",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "8bc67b669d509d40706c3cc6fc183fbd5105f55e7d715a1f337a0403b270e90e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.keepersecurity.passwordmanager",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

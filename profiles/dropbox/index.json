@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "dropbox",
   "name": "Dropbox",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "Dropbox_Permissions_v5.mobileconfig",
+      "privacy_file": "Dropbox_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Dropbox_Notifications_v5.mobileconfig",
+      "declaration": "Dropbox_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "140831deec4762d9e357d88aeea8a64a0446d364ffabf826b012b9b707615629",
+      "schema": "27.3",
+      "app_version": "283.4.6250",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "74b5e8b78e5b9879bc0bf48cd1dfd06c4625363d132c00dd4ced549d18b7de02",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.LocalNetwork Allow",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.getdropbox.dropbox",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",

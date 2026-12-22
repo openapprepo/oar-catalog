@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "little-snitch",
   "name": "Little Snitch",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Little-Snitch_Permissions_v4.mobileconfig",
+      "privacy_file": "Little-Snitch_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Little-Snitch_Notifications_v4.mobileconfig",
+      "declaration": "Little-Snitch_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "ac6020056283944bd4dd82f91c295f4b7965e682ea5774ce54ae7a3000b7b6dc",
+      "schema": "27.3",
+      "app_version": "7.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "1e57451ed7b11c153a9166fe736d37698c7c916c2364de0d322874cceaf9f7e4",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings at.obdev.littlesnitch.agent",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow",
+        "pppc.SystemPolicyAppBundles Allow",
+        "system-extensions.allowed MLZF7K7B5R at.obdev.littlesnitch.endpointsecurity",
+        "system-extensions.allowed MLZF7K7B5R at.obdev.littlesnitch.networkextension"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "nvivo-14",
   "name": "NVivo 14",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "NVivo-14_Permissions_v4.mobileconfig",
+      "privacy_file": "NVivo-14_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "NVivo-14_Notifications_v4.mobileconfig",
+      "declaration": null,
+      "hash": "721da3cfdb7f63df377b1c4960b66fb304c68fe516a31274c65fc691485d8976",
+      "schema": "27.3",
+      "app_version": "14.24.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "5288084d17dbef455bbb931beeacd239240f682bfcae81e70de20c3b4688d21b",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings com.qsrinternational.NVivo-20",
+        "notifications.settings com.qsrinternational.Nvivo-Helper",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

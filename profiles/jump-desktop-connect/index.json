@@ -2,8 +2,38 @@
   "schema": "oar.profiles.v1",
   "id": "jump-desktop-connect",
   "name": "Jump Desktop Connect",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Jump-Desktop-Connect_Permissions_v3.mobileconfig",
+      "privacy_file": "Jump-Desktop-Connect_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Jump-Desktop-Connect_Notifications_v3.mobileconfig",
+      "declaration": "Jump-Desktop-Connect_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "35735b778538d07d3e47267ed4ec5ee5c11be937bb9252b97527ddce32634459",
+      "schema": "27.3",
+      "app_version": "10.15.28.0",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "7115018709d2a717e3cc15e61ccd76d28d195a2205a742b1e1c1b0c7621bf48c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules Label com.p5sys.jump.connect.agent (2HCKV38EEC)",
+        "login-items.rules Label com.p5sys.jump.connect.service (2HCKV38EEC)",
+        "notifications.settings com.p5sys.jump.connect",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

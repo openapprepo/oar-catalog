@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "loom",
   "name": "Loom",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Loom_Permissions_v4.mobileconfig",
+      "privacy_file": "Loom_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Loom_Notifications_v4.mobileconfig",
+      "declaration": "Loom_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "9493fa4d2f68e3845bf832b5005a7e3bb9f436931cf22f80d2b1cb82a2afd50f",
+      "schema": "27.3",
+      "app_version": "2.0.85",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "70719f14149c04a1fa7d58e116157940d19b2d3d32279daab50679a0131efe54",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.loom.desktop.native",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

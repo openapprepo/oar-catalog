@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "textexpander",
   "name": "TextExpander",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "TextExpander_Permissions_v4.mobileconfig",
+      "privacy_file": "TextExpander_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "TextExpander_Notifications_v4.mobileconfig",
+      "declaration": "TextExpander_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "693f8cb9ee4ceec2c7e291e79e78a33fc887690e7ee3f919924654c83834b669",
+      "schema": "27.3",
+      "app_version": "8.7",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "93756f2a4974d09834ce271c73f6ce16363fa55f14fb9e544b47f2f4b5cf927a",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.smileonmymac.textexpander",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

@@ -2,8 +2,41 @@
   "schema": "oar.profiles.v1",
   "id": "catoclient",
   "name": "CatoClient",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "CatoClient_Permissions_v4.mobileconfig",
+      "privacy_file": "CatoClient_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "CatoClient_Notifications_v4.mobileconfig",
+      "declaration": null,
+      "hash": "e63f2451e8d4302a4a4b6f2da807dc15a83252de805f85468f9ea9080e94056f",
+      "schema": "27.3",
+      "app_version": "6.3.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.SystemPolicyAllFiles Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "5e22bf0dbcd2cf0fb53a04a929eb9cc30a41c9a4c9fcefcbda0774630b46b2f7",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.catonetworks.mac.CatoClient.helper (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.CoreService (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.UserAgent (CKGSB8CH43)",
+        "login-items.rules Label com.catonetworks.mac.dem-app (CKGSB8CH43)",
+        "notifications.settings com.catonetworks.mac.CatoClient",
+        "notifications.settings com.catonetworks.mac.CatoClient.UserAgent",
+        "notifications.settings com.catonetworks.mac.CatoClient.helper",
+        "pppc.SystemPolicyAllFiles Allow",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.CatoClientSysExtension",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.CatoDNSRelaySysExtension",
+        "system-extensions.allowed CKGSB8CH43 com.catonetworks.mac.CatoClient.ProtectionSysExtension"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

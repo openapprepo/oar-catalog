@@ -2,8 +2,35 @@
   "schema": "oar.profiles.v1",
   "id": "workbrew",
   "name": "Workbrew",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Workbrew_Permissions_v3.mobileconfig",
+      "privacy_file": null,
+      "notifications_file": "Workbrew_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "8785e15a9e43b9abb527b77b0ed45bbc241f99cc08dbc27716e63ccecbb4f928",
+      "schema": "27.3",
+      "app_version": "2.1.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "071c3cc2987a7269e2ab7971b89316aae90c6208593e3c6cc61184c6cc2d6b76",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "login-items.rules Label com.workbrew.notification-agent (676JW3JDLF)",
+        "login-items.rules Label com.workbrew.workbrew-agent (676JW3JDLF)",
+        "login-items.rules Label com.workbrew.workbrew-agent.privileged (676JW3JDLF)",
+        "notifications.settings com.workbrew.desktop",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

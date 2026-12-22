@@ -2,8 +2,34 @@
   "schema": "oar.profiles.v1",
   "id": "burp-suite",
   "name": "Burp Suite",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-22",
+      "file": "Burp-Suite_Permissions_v3.mobileconfig",
+      "privacy_file": "Burp-Suite_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Burp-Suite_Notifications_v3.mobileconfig",
+      "declaration": null,
+      "hash": "600582ba1c042c51393be3a3f66dcb4c9822253cbd6ccdd1eb27115192f296e7",
+      "schema": "27.3",
+      "app_version": "2026.12.4",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "0e90f22d810894c330795b46f111e1a57cadce258f46401e17351bd355e5e98c",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "notifications.settings org.chromium.Chromium",
+        "notifications.settings org.chromium.Chromium.framework.AlertNotificationService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-21",

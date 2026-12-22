@@ -2,8 +2,39 @@
   "schema": "oar.profiles.v1",
   "id": "enpass",
   "name": "Enpass",
-  "current": 3,
+  "current": 4,
   "versions": [
+    {
+      "version": 4,
+      "date": "2026-12-22",
+      "file": "Enpass_Permissions_v4.mobileconfig",
+      "privacy_file": "Enpass_Privacy-REVIEW_v4.mobileconfig",
+      "notifications_file": "Enpass_Notifications_v4.mobileconfig",
+      "declaration": "Enpass_Privacy-REVIEW_v4.app-settings.json",
+      "hash": "e7d67320d73c12133b8188d646c65ced650da30077a1bf0e0d37f8020a08ae3e",
+      "schema": "27.3",
+      "app_version": "6.12.8",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Accessibility Allow",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "adf39c4a4fb2f8e1fc9b1500ba3f245f3e7fcd904096e8f8cfa7c95fb7862eed",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier in.sinew.Enpass-Launcher (7ADB8CC6TF)",
+        "notifications.settings in.sinew.Enpass-Desktop.App",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 3,
       "date": "2026-12-21",

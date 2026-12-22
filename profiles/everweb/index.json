@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "everweb",
   "name": "EverWeb",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-22",
+      "file": "EverWeb_Permissions_v5.mobileconfig",
+      "privacy_file": "EverWeb_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "EverWeb_Notifications_v5.mobileconfig",
+      "declaration": "EverWeb_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "79173583bf3f07ca00f7d9c5ac8996dae883fbd59f6b78cef1a780fc2d48f52c",
+      "schema": "27.3",
+      "app_version": "4.6.1",
+      "causes": [
+        "generator"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService"
+      ],
+      "removed": [],
+      "facts_sha256": "de1e40dc59872a08823d30d5b39bb50a8494e065ec3785af041616b0aacb8ca0",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "notifications.settings com.ragesw.everweb",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",
