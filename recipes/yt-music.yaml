@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask yt-music. Check before merging:
+#   - name: the request says YouTube Music, the app is called YT Music
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://raw.githubusercontent.com/steve228uk/YouTube-Music/master/Appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: yt-music
+name: YT Music
+vendor: Cocoon Development Ltd
+bundle_id: uk.co.wearecocoon.YT-Music
+team_id: B598AEF9ZM
+homepage: https://github.com/steve228uk/YouTube-Music
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: steve228uk/YouTube-Music
+    asset: YT-Music-*.zip
+  blocking:
+    - uk.co.wearecocoon.YT-Music
+  self_updates: true
+  app: YT Music.app
+uninstall:
+  quit:
+    - uk.co.wearecocoon.YT-Music
+  remove:
+    - /Applications/YT Music.app
+  remove_user_data:
+    - ~/Library/Caches/uk.co.wearecocoon.YT-Music
+    - ~/Library/HTTPStorages/uk.co.wearecocoon.YT-Music
+    - ~/Library/HTTPStorages/uk.co.wearecocoon.YT-Music.binarycookies
+    - ~/Library/Preferences/uk.co.wearecocoon.YT-Music.plist
+    - ~/Library/Saved Application State/uk.co.wearecocoon.YT-Music.savedState
+    - ~/Library/WebKit/uk.co.wearecocoon.YT-Music
+aliases: []
+sources:
+  homebrew: yt-music
