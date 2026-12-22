@@ -1,0 +1,32 @@
+id: screen-studio
+name: Screen Studio
+vendor: Adam Pietrasiak
+bundle_id: com.timpler.screenstudio
+team_id: SXF593CX2N
+homepage: https://screen.studio/
+description: Screen recorder that adds automatic zoom, smooth cursor movement and styling for demo videos.
+category: media
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://screenstudioassets.com/releases/latest-mac.yml
+  blocking:
+    - com.timpler.screenstudio
+  self_updates: true
+  app: Screen Studio.app
+uninstall:
+  quit:
+    - com.timpler.screenstudio
+  remove:
+    - /Applications/Screen Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/Screen Studio
+    - ~/Library/Caches/com.timpler.screenstudio
+    - ~/Library/Caches/com.timpler.screenstudio.ShipIt
+    - ~/Library/HTTPStorages/com.timpler.screenstudio
+    - ~/Library/Preferences/com.timpler.screenstudio.plist
+    - ~/Library/Saved Application State/com.timpler.screenstudio.savedState
+aliases: []
+sources:
+  homebrew: screen-studio
