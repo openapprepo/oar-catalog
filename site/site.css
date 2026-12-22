@@ -64,12 +64,18 @@ ol { list-style: none; margin: 0; padding: 0; }
 .intro h1 { margin: 0; font-size: 30px; line-height: 1.2; }
 .intro p { margin: 4px 0 0; max-width: 640px; }
 .by { color: var(--muted); }
-.latest { flex: none; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; min-width: 200px; }
+.latest { flex: 0 1 auto; box-sizing: border-box; max-width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; min-width: 200px; }
 .latest .k { font-size: 13px; color: var(--muted); }
 .latest .v { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
-.cols { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
-.cols .main { flex: 999 1 480px; min-width: 0; }
-.cols aside { flex: 1 1 340px; min-width: 0; }
+/* One column follows the page: the MDM configuration profiles come last. With room for two they are at the top. */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; column-gap: 40px; }
+  .cols > .profiles, .cols > .main { grid-column: 1; }
+  .cols > .profiles { grid-row: 1; }
+  .cols > .main { grid-row: 2; }
+  .cols > aside { grid-column: 2; grid-row: 1 / span 2; }
+}
 .apppage h2 { font-size: 18px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .apppage h3 { font-size: 14px; margin: 16px 0 6px; }
 .apppage section { margin-bottom: 28px; }
@@ -125,21 +131,54 @@ pre { margin: 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere
 .vfind input { font: inherit; padding: 4px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
 details summary { cursor: pointer; }
 .latest .src { font-size: 12px; }
-/* Configuration profile downloads (MDM facts card and the history) */
-.dl { display: inline-flex; align-items: center; font-size: 13px; min-height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; white-space: nowrap; }
-.pdl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0 8px; }
-.pv { list-style: none; margin: 6px 0 0; padding: 0; }
-.pv li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
-.pv li > span { min-width: 120px; color: var(--muted); }
-.profile { padding: 2px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
-.profile h3 { margin-top: 0; }
-.profile .pwarn { font-size: 13px; margin: 6px 0 8px; }
-.dl.review { border-color: var(--warn-line); color: var(--warn-fg); background: var(--warn-bg); }
-.profile .note { margin: 6px 0 0; font-size: 12px; }
-.pbase { grid-template-columns: max-content 1fr; font-size: 13px; margin: 2px 0 6px; }
-.pbase .note { font-size: 12px; margin: 0; }
-.based { font-size: 13px; color: var(--muted); }
-.pv .based { min-width: 0; }
-.pchg { font-size: 13px; }
-.pchg summary { color: var(--muted); }
-.pv .pchg { flex-basis: 100%; }
+/* MDM configuration profiles of an app: a row per file, with what it does and a download button */
+.paud { margin: 0 0 12px; }
+.pstate { display: flex; gap: 10px; align-items: baseline; margin: 0 0 12px; }
+.pstate::before { flex: none; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; text-align: center; font-size: 12px; font-weight: 700; color: var(--bg); }
+.pstate.ok::before { content: "✓" / ""; background: var(--added); }
+.pstate.wait::before { content: "…" / ""; background: var(--muted); }
+.pstate.bad::before { content: "!" / ""; background: var(--removed); }
+.pwarn { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px; background: var(--warn-bg); color: var(--warn-fg); }
+.parts { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 10px; }
+.part { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 16px; }
+.part + .part { border-top: 1px solid var(--line); }
+.part .what { min-width: 0; flex: 1; }
+.apppage .part h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 0; font-size: 16px; }
+.part .badge { font-weight: 400; }
+.part p { margin: 2px 0 0; font-size: 14px; max-width: 60ch; }
+.part details { margin-top: 6px; font-size: 13px; }
+.part summary, .more summary, .pchg summary { color: var(--muted); }
+.part details ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.part details li { padding: 5px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.part details code { font-size: 12px; }
+.get { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; min-width: 132px; min-height: 48px; padding: 4px 12px; border: 1px solid var(--version); border-radius: 8px; line-height: 1.3; }
+.get:hover { text-decoration: none; background: var(--tile); }
+.get strong { font-size: 14px; font-weight: 600; }
+.get span { font-size: 11px; }
+.part.none h3, .part.none p { color: var(--muted); }
+.part.none .get { border: 1px dashed var(--line); color: var(--muted); font-size: 13px; }
+.part.none .get:hover { background: none; }
+.more { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.more > ul { margin: 8px 0 4px; padding-left: 18px; }
+.more > ul li { margin-bottom: 6px; max-width: 68ch; }
+.pmeta { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.pmeta code, .pv .note code { font-size: 12px; }
+.pv { margin-top: 6px; }
+.pv > li { padding: 8px 0; border-top: 1px solid var(--line); }
+.pv > li:first-child { border-top: 0; }
+.pv .files { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.pchg { font-size: 13px; margin: 0; color: var(--muted); }
+.ids .id { align-items: flex-start; }
+.ids > .id:last-of-type { border-bottom: 0; }
+@media (max-width: 520px) {
+  .hero { gap: 14px; }
+  .icon.big { width: 64px; height: 64px; border-radius: 15px; }
+  .intro { flex-basis: 200px; }
+  .intro h1 { font-size: 24px; }
+  .latest { width: 100%; }
+  .part { flex-direction: column; gap: 12px; }
+  .part .what, .get { width: 100%; }
+  .get { flex-direction: row; gap: 8px; min-height: 44px; }
+  .part.none { flex-direction: row; }
+  .part.none .get { width: auto; min-width: 76px; min-height: 32px; }
+}

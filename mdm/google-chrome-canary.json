@@ -2,11 +2,12 @@
   "id": "google-chrome-canary",
   "status": "analysed",
   "analysed": {
-    "version": "162.0.8226.0",
-    "at": "2026-12-19T10:27:55Z",
-    "source_sha256": "1478bfdb4b377630cbe55590f87f07158468ae43e0d8fc275b32a4cd5299a9a6",
+    "version": "162.0.8231.0",
+    "at": "2026-12-22T05:31:26Z",
+    "source_sha256": "8200d3da5a72387cea738f4a3f6d83b43657c2c586c896865c5f6bbba204ba5d",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.google.Chrome.canary",
@@ -23,13 +24,19 @@
       "designated_requirement": "identifier \"com.google.Chrome.UpdaterPrivilegedHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EQHXZ8M8AV"
     }
   ],
-  "declared_privacy": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
   "detected_privacy": [
     {
       "service": "ScreenCapture",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/Google Chrome Framework.framework/Versions/162.0.8226.0/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"
+        "Contents/Frameworks/Google Chrome Framework.framework/Versions/162.0.8231.0/Google Chrome Framework: CGRequestScreenCaptureAccess (web engine)"
       ]
     }
   ],

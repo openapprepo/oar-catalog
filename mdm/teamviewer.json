@@ -2,11 +2,12 @@
   "id": "teamviewer",
   "status": "analysed",
   "analysed": {
-    "version": "15.85.3",
-    "at": "2026-12-19T02:32:54Z",
-    "source_sha256": "1eb1e2aa15c4a93dbcf48eab2bb04f61c4f2e5f4fa8910f2e8c1bf1309521bf3",
+    "version": "15.85.6",
+    "at": "2026-12-22T13:30:07Z",
+    "source_sha256": "7919709b0b9437538e623444f4d7d0b4c90e54b68a6e16864bc1ff58874e2484",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.teamviewer.TeamViewer",
@@ -44,7 +45,13 @@
       "designated_requirement": "anchor apple generic and identifier \"com.teamviewer.ScriptExecutionHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H7UGFBUGV6)"
     }
   ],
-  "declared_privacy": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "Microphone",
+    "SpeechRecognition"
+  ],
   "detected_privacy": [
     {
       "service": "Accessibility",
@@ -91,6 +98,43 @@
       "evidence": [
         "Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles",
         "Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/Frameworks/TVOSPermissions.framework/Versions/A/TVOSPermissions: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVUISessionBase.framework/Versions/A/TVUISessionBase: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVUISessionBase.framework/Versions/A/TVUISessionBase: Privacy_Microphone",
+        "Contents/Frameworks/TVUIWidgets.framework/Versions/A/TVUIWidgets: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/TeamViewer: DNSServiceBrowse",
+        "Contents/MacOS/TeamViewer_Service: DNSServiceBrowse"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/TVCrux.framework/Versions/A/TVCrux: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/TVCrux.framework/Versions/A/TVCrux: EKEventStore"
       ]
     }
   ],

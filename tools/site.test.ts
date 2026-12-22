@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { appPage, missingParts, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
+import { appPage, PROFILE_AUDIENCE, PROFILE_WARNING, profileCheck, day, readWith, esc, haystack, homePage, httpsLink, released, writeSite, type MdmInfo, type SiteData } from "./site.ts";
 import type { Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -169,15 +169,17 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
     }]]),
   });
   const html = appPage(d.recipes[0], d);
-  const card = html.slice(html.indexOf(`<h3 id="profile">`));
+  const card = html.slice(html.indexOf(`<h2 id="profile">`));
+  // Named as MDM profiles, said to be for administrators, and last in the page: a phone shows the sections in this order.
+  assert.ok(card.startsWith(`<h2 id="profile">MDM configuration profiles</h2>\n${PROFILE_AUDIENCE}`));
+  assert.equal(html.lastIndexOf("<h2"), html.indexOf(`<h2 id="profile">`));
   assert.match(card, /<strong>v3<\/strong>/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.mobileconfig" download="X-App_Permissions_v3\.mobileconfig"/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.app-settings\.json"/);
-  assert.match(card, /<dt>App version<\/dt><dd><code>1\.2\.3<\/code>/);
-  assert.match(card, /<dt>macOS<\/dt><dd>27\.3 /);
+  assert.match(card, /Version 3, made 16 Dec 2026 from app version <code>1\.2\.3<\/code> for macOS 27\.3\./);
   assert.match(card, /Why: the app&#39;s MDM facts changed \(2 changes\)/);
-  assert.match(card, /2 older versions/);
-  assert.match(card, /v2, 10 Dec 2026<\/span> <span class="based">app <code>1\.2\.2<\/code> · macOS 27\.3<\/span>/);
+  assert.match(card, /Versions of these profiles \(3\)/);
+  assert.match(card, /<strong>v2<\/strong> <span class="note">10 Dec 2026 · app <code>1\.2\.2<\/code> · macOS 27\.3<\/span>/);
   assert.match(card, /Why: Apple&#39;s schemas changed/);
   assert.ok(!html.includes("X-App_Permissions_v2.app-settings.json"));
   assert.match(card, /First version \(1 grant\)/);
@@ -186,29 +188,35 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
   const table = html.slice(html.indexOf(`<table class="history">`), html.indexOf("</table>"));
   assert.ok(!table.includes("Permissions_v"));
   // Without a check state nothing is said about later versions.
-  assert.ok(!card.includes("<dt>Latest version</dt>"));
+  assert.ok(!card.includes("the latest version"));
   const none = data();
-  assert.ok(!appPage(none.recipes[0], none).includes("Configuration profile"));
+  assert.ok(!appPage(none.recipes[0], none).includes("MDM configuration profiles"));
 });
 
 test("a profile split in parts links each part, and every profile card warns to review before deploying", () => {
   const v = {
     version: 4, date: "2026-12-21", file: "X-App_Permissions_v4.mobileconfig", privacy_file: "X-App_Privacy-REVIEW_v4.mobileconfig", notifications_file: null, declaration: "X-App_Privacy-REVIEW_v4.app-settings.json",
-    hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["generator" as const], added: [], removed: [], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: [],
+    hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["generator" as const], added: [], removed: [], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: ["pppc.ScreenCapture AllowStandardUserToSetSystemService", "pppc.BluetoothAlways Allow", "app-settings.privacy.Camera Allow", "login-items.rules Label com.example.x.daemon (ABCDE12345)", "login-items.rules Label com.example.x.<b> (ABCDE12345)"],
   };
   const d = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 4, versions: [v] }]]) });
-  const card = appPage(d.recipes[0], d).slice(0);
-  const block = card.slice(card.indexOf(`<h3 id="profile">`));
+  const card = appPage(d.recipes[0], d);
+  const block = card.slice(card.indexOf(`<h2 id="profile">`));
   assert.ok(block.includes(PROFILE_WARNING));
   assert.match(block, /Review before you deploy\./);
-  assert.match(block, /download="X-App_Permissions_v4\.mobileconfig"[^>]*>Permissions<\/a>/);
-  assert.match(block, /class="dl review"[^>]*download="X-App_Privacy-REVIEW_v4\.mobileconfig"[^>]*>Privacy \(review\)<\/a>/);
-  assert.match(block, /download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/);
-  assert.ok(!block.includes(">Notifications</a>"));
-  assert.match(block, /No Notifications profile: the analysis found nothing for it to grant\./);
-  // A part that is missing says so, so nobody looks for a file that was never made.
-  assert.equal(missingParts({ ...v, file: null, privacy_file: null, notifications_file: "X.mobileconfig" }), `<span class="note pnone">No Permissions or Privacy profile: the analysis found nothing for them to grant.</span>`);
-  assert.equal(missingParts({ ...v, notifications_file: "X.mobileconfig" }), "");
+  const row = (name: string) => block.match(new RegExp(`<li class="part"><div class="what"><h3>${name}[ <].*?</a></li>`, "s"))?.[0] ?? "";
+  assert.match(row("Permissions"), /Allows 2 background items\. Lets a standard user turn on Screen Recording\. Gives no access to data by itself\./);
+  assert.match(row("Permissions"), /<strong>Screen Recording<\/strong> <span class="note">the app asks for it: <code>Contents\/Frameworks\/index\.node/);
+  assert.ok(row("Permissions").includes("<code>com.example.x.daemon</code>") && row("Permissions").includes("com.example.x.&lt;b&gt;"));
+  assert.match(row("Permissions"), /download="X-App_Permissions_v4\.mobileconfig"/);
+  assert.ok(!row("Permissions").includes("Review first"));
+  assert.match(row("Privacy"), /Review first.*Turns on Bluetooth, without asking the user\..*download="X-App_Privacy-REVIEW_v4\.mobileconfig"/s);
+  assert.match(row("Privacy declaration"), /Review first.*Sets Camera for supervised Macs.*not both\. The declaration does not set Bluetooth\..*download="X-App_Privacy-REVIEW_v4\.app-settings\.json"/s);
+  assert.equal(row("Notifications"), "");
+  // A file that is missing keeps its place and says why, so every app shows the same four.
+  assert.equal(block.match(/<li class="part/g)?.length, 4);
+  assert.match(block, /<li class="part none"><div class="what"><h3>Notifications<\/h3><p>The analysis found no sign[^<]*<\/p><\/div><span class="get">No file<\/span>/);
+  const noPrivacy = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 4, versions: [{ ...v, privacy_file: null }] }]]) });
+  assert.match(appPage(noPrivacy.recipes[0], noPrivacy), /<h3>Privacy<\/h3><p>The analysis found nothing a profile can turn on\. Camera: Apple leaves that to the user\.<\/p>/);
 });
 
 test("the profile card says whether the current profile holds for the latest version, from the MDM check state", () => {
@@ -218,16 +226,31 @@ test("the profile card says whether the current profile holds for the latest ver
   // No check state: nothing.
   assert.equal(profileCheck(cur, m, undefined, "1.2.4"), "");
   // Never checked since the state began, and the latest is newer than the profile's facts.
-  assert.match(profileCheck(cur, m, null, "1.2.4"), /<code>1\.2\.4<\/code> <span class="note">not checked yet by the MDM check/);
-  assert.match(profileCheck(cur, m, null, "1.2.3"), /the version it was made from/);
+  assert.match(profileCheck(cur, m, null, "1.2.4"), /class="pstate wait".*Not checked yet against the latest version, <code>1\.2\.4<\/code>/);
+  assert.match(profileCheck(cur, m, null, "1.2.3"), /class="pstate ok".*Made from the latest version, <code>1\.2\.3<\/code>/);
   // A newer version came after the last check.
-  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.5"), /<code>1\.2\.5<\/code> <span class="note">not checked yet by the MDM check; last checked 1\.2\.4/);
+  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.5"), /class="pstate wait".*latest version, <code>1\.2\.5<\/code>.*Last checked: 1\.2\.4/);
   // The latest was checked: the same facts, changed facts not yet in mdm/, failed, or a state from before `facts`.
-  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.4"), /<code>1\.2\.4<\/code> <span class="note">checked <time datetime="2026-12-18T09:00:00Z">18 Dec 2026<\/time>: MDM facts unchanged, this profile applies/);
-  assert.match(profileCheck(cur, m, c({ facts: "new" }), "1.2.4"), /its MDM facts changed and wait for review; this profile does not have them yet/);
-  assert.match(profileCheck(cur, { ...m, analysed: { ...m.analysed, version: "1.2.4", source_sha256: "b".repeat(64) } }, c({ facts: "new" }), "1.2.4"), /these are its MDM facts, this profile applies/);
-  assert.match(profileCheck(cur, m, c({ result: "failed" }), "1.2.4"), /the MDM check of this version failed .*this profile is from 1\.2\.3/);
-  assert.match(profileCheck(cur, m, c({}), "1.2.4"), /<span class="note">checked <time[^>]*>18 Dec 2026<\/time><\/span>/);
+  assert.match(profileCheck(cur, m, c({ facts: "same" }), "1.2.4"), /class="pstate ok".*Applies to the latest version, <code>1\.2\.4<\/code>.*Checked <time datetime="2026-12-18T09:00:00Z">18 Dec 2026<\/time>/);
+  assert.match(profileCheck(cur, m, c({ facts: "new" }), "1.2.4"), /class="pstate wait".*<code>1\.2\.4<\/code>, and waits for review.*This profile is from <code>1\.2\.3<\/code>/);
+  assert.match(profileCheck(cur, { ...m, analysed: { ...m.analysed, version: "1.2.4", source_sha256: "b".repeat(64) } }, c({ facts: "new" }), "1.2.4"), /class="pstate ok"/);
+  assert.match(profileCheck(cur, m, c({ result: "failed" }), "1.2.4"), /class="pstate bad".*failed .*This profile is from <code>1\.2\.3<\/code>/);
+  assert.match(profileCheck(cur, m, c({}), "1.2.4"), /class="pstate wait".*was checked <time[^>]*>18 Dec 2026<\/time>/);
+});
+
+test("an app whose current profiles grant nothing offers no download and no warning, and still lists the older versions", () => {
+  const v = { version: 2, date: "2026-12-21", file: null, privacy_file: null, notifications_file: null, declaration: null, hash: "0".repeat(64), schema: "27.3", app_version: "1.2.3", causes: ["app" as const], added: [], removed: ["pppc.Accessibility Allow"], facts_sha256: "1".repeat(64), schema_commit: "abc", grants: [] };
+  const old = { ...v, version: 1, file: "X-App_Permissions_v1.mobileconfig", removed: [], added: ["pppc.Accessibility Allow"], grants: ["pppc.Accessibility Allow"] };
+  const d = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 2, versions: [v, old] }]]) });
+  const html = appPage(d.recipes[0], d);
+  assert.ok(!html.includes(PROFILE_WARNING) && !html.includes("How to use these profiles"));
+  assert.equal(html.match(/<li class="part none">/g)?.length, 4);
+  // An analysed app that never had a profile shows the same four places; one that was not analysed shows none.
+  const never = data({ profiles: new Map() });
+  assert.equal(appPage(never.recipes[0], never).match(/<li class="part none">/g)?.length, 4);
+  assert.ok(appPage(never.recipes[0], never).includes(PROFILE_AUDIENCE));
+  assert.ok(!appPage(never.recipes[1], never).includes("MDM configuration profiles"));
+  assert.match(html, /download="X-App_Permissions_v1\.mobileconfig"/);
 });
 
 test("an app's page says where and with which detection its facts were read, and a re-read of their privacy", () => {

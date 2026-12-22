@@ -2,11 +2,12 @@
   "id": "devin",
   "status": "analysed",
   "analysed": {
-    "version": "3.17.22",
-    "at": "2026-12-18T23:33:07Z",
-    "source_sha256": "3f91ae3618c9e4e0de2fd1ba36180e50bb2d5105e57686a1465d5eaf9ab82a42",
+    "version": "3.18.2",
+    "at": "2026-12-22T06:25:41Z",
+    "source_sha256": "7158bbf352152f626403fb9af5b0429faaf2fc5080fad1a9c9e4368d92babe8a",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.exafunction.windsurf",
@@ -24,13 +25,30 @@
   ],
   "detected_privacy": [
     {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Devin Computer Use.app/Contents/MacOS/devin-computer-use: AXIsProcessTrusted",
+        "Contents/Helpers/Devin Computer Use.app/Contents/MacOS/devin-computer-use: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/Devin Computer Use.app/Contents/MacOS/devin-computer-use: CGEventPost",
+        "Contents/Helpers/Devin Computer Use.app/Contents/MacOS/devin-computer-use: CGEventPostToPid"
+      ]
+    },
+    {
       "service": "ScreenCapture",
       "level": "requested",
       "evidence": [
+        "Contents/Helpers/Devin Computer Use.app/Contents/MacOS/devin-computer-use: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app/out/mainImpl.js: getMediaAccessStatus(\"screen\")",
         "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: Privacy_ScreenCapture",
         "Contents/Resources/app/out/vs/sessions/sessions.desktop.main.js: getMediaAccessStatus(\"screen\")",
-        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture",
-        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: getMediaAccessStatus(\"screen\")"
+        "Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js: Privacy_ScreenCapture"
       ]
     }
   ],

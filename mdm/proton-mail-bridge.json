@@ -2,11 +2,12 @@
   "id": "proton-mail-bridge",
   "status": "analysed",
   "analysed": {
-    "version": "3.27.2",
-    "at": "2026-12-21T09:54:26Z",
-    "source_sha256": "e9d9a0edf7fc9cd6cd42d518bfebafa5c2b5657f39b54637d1f4cd85b0a45c61",
+    "version": "3.27.3",
+    "at": "2026-12-22T06:26:00Z",
+    "source_sha256": "5c33718a260c9f1ace35e8a885275a3eb3641ff8ba9bd3aea499d1023e7dc1bd",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.protonmail.bridge",
@@ -21,40 +22,34 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
       ]
     }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [
-    {
-      "kind": "unknown",
-      "found_in": "recipe",
-      "label": "Proton Mail Bridge"
-    }
-  ],
+  "background_items": [],
   "notifications": false,
   "notification_senders": [],
   "app_extensions": [],

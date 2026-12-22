@@ -2,11 +2,12 @@
   "id": "bartender-7",
   "status": "analysed",
   "analysed": {
-    "version": "7.0.0",
-    "at": "2026-12-21T08:55:56Z",
-    "source_sha256": "86418c9bc7c93aac1df7c34605cb9b419a48a4619814e3b41aeec058cca66769",
+    "version": "7.3.0",
+    "at": "2026-12-22T05:34:32Z",
+    "source_sha256": "e71e44ddc419a442096fa4206bef70cd91069c19ccd98f89ed81eb45d7ea15e7",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.surteesstudios.Bartender",
@@ -62,6 +63,36 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Bartender 7: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: Privacy_LocationServices",
+        "Contents/MacOS/Bartender 7: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: Privacy_Calendars",
+        "Contents/MacOS/Bartender 7: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Bartender 7: EKEventStore"
       ]
     }
   ],
