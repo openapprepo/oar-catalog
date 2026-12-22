@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask batfi. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://files.micropixels.software/batfi/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: batfi
+name: BatFi
+vendor: Adam Rozynski
+bundle_id: software.micropixels.BatFi
+team_id: YL78V8PY6H
+homepage: https://micropixels.software/batfi
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://files.micropixels.software/batfi/appcast.xml
+  blocking:
+    - software.micropixels.BatFi
+  self_updates: true
+  app: BatFi.app
+uninstall:
+  quit:
+    - software.micropixels.BatFi
+  remove:
+    - /Applications/BatFi.app
+  remove_user_data:
+    - ~/Library/Application Support/BatFi
+    - ~/Library/Preferences/software.micropixels.BatFi.plist
+aliases: []
+sources:
+  homebrew: batfi
