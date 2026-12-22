@@ -1,0 +1,45 @@
+{
+  "id": "oversight-installer",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.4.0",
+    "at": "2026-12-22T19:57:01Z",
+    "source_sha256": "2352214830d0c6c827b8e010d8dea59351dcba15019683a6e4686119174b99b9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.objective-see.oversight.installer",
+    "team_id": "VBG97UB4TA",
+    "designated_requirement": "anchor apple generic and identifier \"com.objective-see.oversight.installer\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.objective-see.oversight.uninstallHelper",
+      "identifier_type": "path",
+      "identifier": "com.objective-see.oversight.uninstallHelper",
+      "team_id": "VBG97UB4TA",
+      "designated_requirement": "anchor apple generic and identifier \"com.objective-see.oversight.uninstallHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)"
+    },
+    {
+      "path": "Contents/Resources/OverSight.app/Contents/Resources/OverSight Installer.app/Contents/Library/LaunchServices/com.objective-see.oversight.uninstallHelper",
+      "identifier_type": "path",
+      "identifier": "com.objective-see.oversight.uninstallHelper",
+      "team_id": "VBG97UB4TA",
+      "designated_requirement": "anchor apple generic and identifier \"com.objective-see.oversight.uninstallHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.objective-see.oversight"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
