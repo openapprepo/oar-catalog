@@ -1,0 +1,107 @@
+{
+  "id": "airbuddy",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2",
+    "at": "2026-12-22T23:38:18Z",
+    "source_sha256": "5f92c86311af475189844c03e4d5a4f7bbcf93cb3b15dafbc7eaa94919f7fabb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "codes.rambo.AirBuddy",
+    "team_id": "8C7439RJLG",
+    "designated_requirement": "anchor apple generic and identifier \"codes.rambo.AirBuddy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/AirBuddyHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "codes.rambo.AirBuddyHelper",
+      "team_id": "8C7439RJLG",
+      "designated_requirement": "anchor apple generic and identifier \"codes.rambo.AirBuddyHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/MacOS/AirBuddyHelper",
+      "identifier_type": "path",
+      "identifier": "codes.rambo.AirBuddyHelper",
+      "team_id": "8C7439RJLG",
+      "designated_requirement": "anchor apple generic and identifier \"codes.rambo.AirBuddyHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "LocalNetwork",
+    "MediaLibrary"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/Helpers/AirBuddy Media Keys.app/Contents/MacOS/AirBuddy Media Keys: AXIsProcessTrustedWithOptions",
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirUI.framework/Versions/A/AirUI: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/Helpers/AirBuddy Media Keys.app/Contents/MacOS/AirBuddy Media Keys: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirCore.framework/Versions/A/AirCore: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirClassic.framework/Versions/A/AirClassic: IOBluetoothDevice",
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirCore.framework/Versions/A/AirCore: CBCentralManager",
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirCore.framework/Versions/A/AirCore: IOBluetoothDevice",
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirIMDClient.framework/Versions/A/AirIMDClient: CBCentralManager",
+        "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/SharedFrameworks/AirUI.framework/Versions/A/AirUI: CBCentralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "codes.rambo.AirBuddy.AirBuddyHelper",
+      "program": "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/MacOS/AirBuddyHelper",
+      "team_id": "8C7439RJLG"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "codes.rambo.AirBuddyHelper",
+      "bundle_id": "codes.rambo.AirBuddyHelper",
+      "program": "Contents/Library/LoginItems/AirBuddyHelper.app",
+      "team_id": "8C7439RJLG"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "codes.rambo.AirBuddy"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "codes.rambo.AirBuddyHelper.AirBuddyWidgetKit",
+      "team_id": "8C7439RJLG",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/Library/LoginItems/AirBuddyHelper.app/Contents/PlugIns/AirBuddyWidgetKitExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"codes.rambo.AirBuddyHelper.AirBuddyWidgetKit\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8C7439RJLG\")"
+    }
+  ],
+  "advice": []
+}
