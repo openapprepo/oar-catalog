@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label vanilla and Homebrew cask vanilla. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://macrelease.matthewpalmer.net/distribution/appcasts/vanilla.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://dl.devmate.com/net.matthewpalmer.Vanilla/33/1567125972/Vanilla-33.zip) where the requested link is a dmg; format is zip with app Vanilla.app
+id: vanilla
+name: Vanilla
+vendor: Matthew Palmer
+bundle_id: net.matthewpalmer.Vanilla
+team_id: Z4JV2M65MH
+homepage: https://matthewpalmer.net/vanilla/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macrelease.matthewpalmer.net/distribution/appcasts/vanilla.xml
+  blocking:
+    - net.matthewpalmer.Vanilla
+  self_updates: true
+  app: Vanilla.app
+uninstall:
+  quit:
+    - net.matthewpalmer.Vanilla
+  remove:
+    - /Applications/Vanilla.app
+  remove_user_data:
+    - ~/Library/Application Support/Vanilla
+    - ~/Library/Preferences/net.matthewpalmer.Vanilla.plist
+aliases: []
+sources:
+  installomator: vanilla
+  homebrew: vanilla
