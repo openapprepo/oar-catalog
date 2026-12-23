@@ -1,0 +1,54 @@
+{
+  "id": "swish",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.13.3",
+    "at": "2026-12-23T04:02:24Z",
+    "source_sha256": "8e968454db7617b6a293f3e0e551c214c5aa86f443bc669b3e1316114a18d52c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "co.highlyopinionated.swish",
+    "team_id": "P699HX7P5T",
+    "designated_requirement": "anchor apple generic and identifier \"co.highlyopinionated.swish\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P699HX7P5T)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Swish: AXIsProcessTrusted",
+        "Contents/MacOS/Swish: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Swish: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Swish: CGEventPost",
+        "Contents/MacOS/Swish: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
