@@ -91,6 +91,9 @@ export type VersionFrom =
    */
   | { type: "page"; url: string; version?: string; folder?: string };
 
+/** `info.role` of an app whose main job is to install and update other software (docs/reference.md, `info`). */
+export const UPDATE_MANAGER = "update-manager";
+
 export interface Recipe {
   id: string;
   /**
@@ -740,6 +743,8 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
+  // The one key with a fixed value: the site shows it, so a typo must not pass.
+  if (r.info?.role !== undefined && r.info.role !== UPDATE_MANAGER) throw bad("info.role", `only ${UPDATE_MANAGER}`);
   if (r.updates !== undefined) {
     if (!isObj(r.updates)) throw bad("updates");
     only(r.updates, "updates.", RECIPE_FIELDS.updates);

@@ -14,11 +14,12 @@
 //                    own habit. A stable app can be quiet for years, so alone it is only a line in the weekly report
 //
 // The real release date is when the developer signed the app, else the date of the file on the vendor's server, else the
-// latest GitHub release, and only then first_seen, which starts when this catalog first saw the version.
+// date in the vendor's update feed, else the latest GitHub release, and only then first_seen, which starts when this
+// catalog first saw the version.
 import { compareVersions, type Recipe } from "./recipe.ts";
 import type { Repo } from "./repos.ts";
 import { released } from "./site.ts";
-import { siteOf } from "./verify.ts";
+import { jsonPath, siteOf } from "./verify.ts";
 
 const DAY = 86_400_000;
 /** Without a release for this long an app is quiet, unless its recipe has a min_update_frequency of its own. */
@@ -116,15 +117,45 @@ export interface Version {
   version: string;
   app_signed_at?: string;
   last_modified?: string;
+  /** The date the vendor's own update feed gives for this version (feedDate). Never in versions.json. */
+  feed_date?: string;
   first_seen?: string;
   last_seen?: string;
 }
 type App = Pick<Recipe, "id" | "name" | "homepage" | "install" | "min_update_frequency">;
 
+/**
+ * The release date a vendor's update feed gives for `version`, as YYYY-MM-DD: `pubDate` in the first item of an appcast,
+ * `releaseDate` in an electron update file, `pub_date` at the top of a JSON feed (Tauri's updater format). Undefined when
+ * the feed is about another version, or has no date that can be read or one after `now`.
+ */
+export function feedDate(r: Pick<Recipe, "install">, text: string, version: string, now: number): string | undefined {
+  const vf = r.install.version_from;
+  let raw: unknown;
+  if (vf.type === "sparkle") {
+    const item = /<item\b[\s\S]*?<\/item>/.exec(text.replace(/<!--[\s\S]*?-->|<description\b[\s\S]*?<\/description>/g, ""))?.[0] ?? "";
+    const versions = [...item.matchAll(/sparkle:(?:shortVersionString|version)(?:\s*=\s*["']([^"']*)["']|>([^<]*)<)/g)].map((m) => (m[1] ?? m[2])!.trim());
+    if (versions.includes(version)) raw = /<pubDate>([^<]*)<\/pubDate>/.exec(item)?.[1];
+  } else if (vf.type === "electron") {
+    const top = (key: string) => new RegExp(`^${key}:[ \\t]*(['"]?)(.*?)\\1[ \\t]*\\r?$`, "m").exec(text)?.[2];
+    if (top("version") === version) raw = top("releaseDate");
+  } else if (vf.type === "json") {
+    try {
+      const doc = JSON.parse(text);
+      if (jsonPath(doc, vf.version) === version) raw = doc.pub_date;
+    } catch {
+      return undefined;
+    }
+  }
+  const at = typeof raw === "string" ? Date.parse(raw.trim()) : NaN;
+  return Number.isNaN(at) || at > now ? undefined : new Date(at).toISOString().slice(0, 10);
+}
+
 /** The nearest thing to the release date of the current version, and where it comes from. */
 export function releaseDate(v: Version | undefined, repo: Repo | null | undefined): { at: string; from: string } | undefined {
   const r = released(v);
   if (r) return { at: r.at.slice(0, 10), from: r.from === "signature" ? "signed by the developer" : "date of the file" };
+  if (v?.feed_date) return { at: v.feed_date, from: "vendor's update feed" };
   if (repo?.releases[0]) return { at: repo.releases[0].at, from: "GitHub release" };
   return v?.first_seen ? { at: v.first_seen.slice(0, 10), from: "first seen by this catalog" } : undefined;
 }

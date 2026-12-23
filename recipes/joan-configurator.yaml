@@ -1,0 +1,28 @@
+id: joan-configurator
+name: Joan configurator
+vendor: Visionect d.o.o.
+bundle_id: com.electron.joan-configurator
+team_id: Z86PF9M8GG
+homepage: https://getjoan.com/help/joan-devices/download-joan-configurator-for-desktop-1
+description: "Desktop tool to set up Joan room and desk displays over USB: network settings, reboots and device logs."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.joan-configurator
+  app: Joan configurator.app
+  download: https://configurator.getjoan.com/download/flavor/joan/latest/osx_arm64
+uninstall:
+  quit:
+    - com.electron.joan-configurator
+  remove:
+    - /Applications/Joan configurator.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.joan-configurator
+    - ~/Library/HTTPStorages/com.electron.joan-configurator
+    - ~/Library/Preferences/com.electron.joan-configurator.plist
+    - ~/Library/Saved Application State/com.electron.joan-configurator.savedState
+aliases: []
+sources: {}
