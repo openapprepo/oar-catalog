@@ -1,0 +1,43 @@
+{
+  "id": "dbvisualizer",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.3.1",
+    "at": "2026-12-23T02:02:49Z",
+    "source_sha256": "5e77755fd1cbd87dc145f8b13fc62b231db94057aacb43ef6e960e27ff086860",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.dbvis.DbVisualizer",
+    "team_id": "U9TP5KYV49",
+    "designated_requirement": "identifier \"com.dbvis.DbVisualizer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"U9TP5KYV49\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

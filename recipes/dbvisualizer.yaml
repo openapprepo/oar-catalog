@@ -1,0 +1,29 @@
+id: dbvisualizer
+name: DbVisualizer
+vendor: DbVis Software AB
+bundle_id: com.dbvis.DbVisualizer
+team_id: U9TP5KYV49
+homepage: https://www.dbvis.com/
+description: Database client for many SQL and NoSQL databases, with a query editor, schema browser and data editing.
+category: development
+install:
+  format: dmg
+  download: https://www.dbvis.com/product_download/dbvis-*/media/dbvis_macos-aarch64_*.dmg
+  version_from:
+    type: page
+    url: https://www.dbvis.com/download/
+  blocking:
+    - com.dbvis.DbVisualizer
+  app: DbVisualizer.app
+uninstall:
+  quit:
+    - com.dbvis.DbVisualizer
+  remove:
+    - /Applications/DbVisualizer.app
+  remove_user_data:
+    - ~/Library/Preferences/com.dbvis.DbVisualizer.plist
+    - ~/Library/Saved Application State/com.dbvis.DbVisualizer.savedState
+aliases: []
+sources:
+  installomator: dbvisualizer
+  homebrew: dbvisualizer
