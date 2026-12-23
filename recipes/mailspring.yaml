@@ -1,0 +1,30 @@
+id: mailspring
+name: Mailspring
+vendor: Ben Gotow
+bundle_id: com.mailspring.mailspring
+team_id: X9RJ36K9D4
+homepage: https://getmailspring.com/
+description: Open-source email client with a unified inbox, snoozing, scheduled sending and fast search across accounts.
+category: communication
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Foundry376/Mailspring
+    asset: Mailspring-AppleSilicon.zip
+  blocking:
+    - com.mailspring.mailspring
+  self_updates: true
+  app: Mailspring.app
+uninstall:
+  quit:
+    - com.mailspring.mailspring
+  remove:
+    - /Applications/Mailspring.app
+  remove_user_data:
+    - ~/Library/Application Support/Mailspring
+    - ~/Library/HTTPStorages/com.mailspring.mailspring
+    - ~/Library/Logs/Mailspring
+aliases: []
+sources:
+  homebrew: mailspring

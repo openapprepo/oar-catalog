@@ -1,0 +1,29 @@
+id: slicer
+name: Slicer
+vendor: Kitware Inc.
+bundle_id: org.slicer.slicer
+team_id: W38PE5Y733
+homepage: https://www.slicer.org/
+description: Open-source platform for medical imaging that views, segments and measures 3D scans such as CT and MRI.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - org.slicer.slicer
+  app: Slicer.app
+  download: https://download.slicer.org/download?os=macosx&stability=release
+uninstall:
+  quit:
+    - org.slicer.slicer
+  remove:
+    - /Applications/Slicer.app
+  remove_user_data:
+    - ~/Library/Application Support/NA-MIC
+    - ~/Library/Preferences/org.slicer.slicer.plist
+    - ~/Library/Preferences/Slicer.plist
+    - ~/Library/Saved Application State/org.slicer.slicer.savedState
+aliases: []
+sources:
+  homebrew: slicer
