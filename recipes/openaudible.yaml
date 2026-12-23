@@ -1,0 +1,27 @@
+id: openaudible
+name: OpenAudible
+vendor: Olivia Alexa
+bundle_id: org.openaudible.openaudible
+team_id: XQ3TNHB55H
+homepage: https://openaudible.org/
+description: Audiobook manager that downloads a purchased Audible library and converts the books to MP3 or M4B files.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: openaudible/openaudible
+    asset: OpenAudible_*.dmg
+  blocking:
+    - org.openaudible.openaudible
+  app: OpenAudible.app
+uninstall:
+  quit:
+    - org.openaudible.openaudible
+  remove:
+    - /Applications/OpenAudible.app
+  remove_user_data:
+    - ~/Library/Preferences/org.openaudible.openaudible.plist
+aliases: []
+sources:
+  homebrew: openaudible

@@ -1,0 +1,65 @@
+{
+  "id": "slicer",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.12.4",
+    "at": "2026-12-23T04:57:01Z",
+    "source_sha256": "a15ea10dc67db53c477fc7cb80b2c64a2cfb2516a9a67056a6432c5272c223e4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.slicer.slicer",
+    "team_id": "W38PE5Y733",
+    "designated_requirement": "identifier \"org.slicer.slicer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W38PE5Y733",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/bin/PythonSlicer: addGlobalMonitorForEventsMatchingMask",
+        "Contents/bin/SlicerDesigner: addGlobalMonitorForEventsMatchingMask",
+        "Contents/lib/QtPlugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/bin/PythonSlicer: CGEventTapCreateForPid",
+        "Contents/bin/SlicerDesigner: CGEventTapCreateForPid",
+        "Contents/lib/QtPlugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/bin/PythonSlicer: CGEventPost",
+        "Contents/bin/SlicerDesigner: CGEventPost",
+        "Contents/lib/QtPlugins/platforms/libqcocoa.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/bin/PythonSlicer: CGDisplayCreateImageForRect",
+        "Contents/bin/SlicerDesigner: CGDisplayCreateImageForRect",
+        "Contents/lib/QtPlugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,67 @@
+{
+  "id": "extradock",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.4.26",
+    "at": "2026-12-23T05:21:39Z",
+    "source_sha256": "92631b42a24890934c9e14f06542500a8b2ceb1b1cadce49ecdcdeec97099a3b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dignicy.extraDock",
+    "team_id": "RNPUB985DV",
+    "designated_requirement": "anchor apple generic and identifier \"dignicy.extraDock\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RNPUB985DV)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ExtraDock: AXIsProcessTrusted",
+        "Contents/MacOS/ExtraDock: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/ExtraDock: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ExtraDock: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ExtraDock: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/ExtraDock: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/ExtraDock: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ExtraDock: CBCentralManager",
+        "Contents/MacOS/ExtraDock: IOBluetoothDevice"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dignicy.extraDock"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
