@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lattice. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: lattice
+name: Lattice
+vendor: Yiming Liu
+bundle_id: app.leo1oel.researchwriter
+team_id: 4UN5Q3ZX42
+homepage: https://lattice-writer.github.io/lattice/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lattice-writer/lattice
+    asset: Lattice-native_*_aarch64.dmg
+  blocking:
+    - app.leo1oel.researchwriter
+  self_updates: true
+  app: Lattice.app
+uninstall:
+  quit:
+    - app.leo1oel.researchwriter
+  remove:
+    - /Applications/Lattice.app
+  remove_user_data:
+    - ~/Library/Application Support/app.leo1oel.lattice
+    - ~/Library/Application Support/app.leo1oel.researchwriter
+    - ~/Library/Caches/app.leo1oel.researchwriter
+    - ~/Library/Logs/app.leo1oel.researchwriter
+    - ~/Library/Preferences/app.leo1oel.researchwriter.plist
+    - ~/Library/WebKit/app.leo1oel.researchwriter
+aliases: []
+sources:
+  homebrew: lattice
