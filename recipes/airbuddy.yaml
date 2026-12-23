@@ -1,0 +1,37 @@
+id: airbuddy
+name: AirBuddy
+vendor: Buddy Software LTDA
+bundle_id: codes.rambo.AirBuddy
+team_id: 8C7439RJLG
+homepage: https://airbuddy.app/
+description: Shows battery levels and connection controls for AirPods and other Apple and Beats devices in the menu bar.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://su.airbuddy.app/lleMaylxgd/appcast_taeyang.xml
+  blocking:
+    - codes.rambo.AirBuddy
+  self_updates: true
+  app: AirBuddy.app
+uninstall:
+  quit:
+    - codes.rambo.AirBuddy
+  remove:
+    - /Applications/AirBuddy.app
+  remove_user_data:
+    - ~/Library/Application Support/AirBuddy
+    - ~/Library/Caches/codes.rambo.AirBuddy
+    - ~/Library/Caches/codes.rambo.AirCore
+    - ~/Library/HTTPStorages/codes.rambo.AirBuddy
+    - ~/Library/HTTPStorages/codes.rambo.AirBuddy.binarycookies
+    - ~/Library/LaunchAgents/codes.rambo.AirBuddyHelper.plist
+    - ~/Library/Preferences/codes.rambo.AirBuddy.BluetoothClassicService.plist
+    - ~/Library/Preferences/codes.rambo.AirBuddy.plist
+    - ~/Library/SyncedPreferences/codes.rambo.AirBuddy.plist
+    - ~/Library/SyncedPreferences/com.apple.kvs/ChangeTokens/NoEncryption/AirBuddy
+    - ~/Library/WebKit/codes.rambo.AirBuddy
+aliases: []
+sources:
+  homebrew: airbuddy
