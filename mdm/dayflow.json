@@ -1,0 +1,72 @@
+{
+  "id": "dayflow",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.9.11",
+    "at": "2026-12-23T03:00:17Z",
+    "source_sha256": "71200191594c6b22652a38d59d27ef11a32b52e9df4e7c957e181035c05fd6be",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "teleportlabs.com.Dayflow",
+    "team_id": "L75WYD8X4Y",
+    "designated_requirement": "identifier \"teleportlabs.com.Dayflow\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = L75WYD8X4Y",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dayflow: AXIsProcessTrusted",
+        "Contents/MacOS/Dayflow: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Dayflow: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Dayflow: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dayflow: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Dayflow: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Dayflow: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dayflow: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "teleportlabs.com.Dayflow"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
