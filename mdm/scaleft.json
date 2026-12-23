@@ -1,0 +1,40 @@
+{
+  "id": "scaleft",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.118.1",
+    "at": "2026-12-23T00:19:16Z",
+    "source_sha256": "46d87a1442d31f9d104d2b2e4c23e3b2f36a5ad4aa18e02c1a6f39b00cfaefec",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.scaleft.ScaleFT",
+    "team_id": "B7F62B65BN",
+    "designated_requirement": "identifier \"com.scaleft.ScaleFT\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7F62B65BN",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ScaleFT: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.scaleft.ScaleFT"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

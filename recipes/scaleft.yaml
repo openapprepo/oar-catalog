@@ -1,0 +1,30 @@
+id: scaleft
+name: ScaleFT
+vendor: Okta, Inc.
+bundle_id: com.scaleft.ScaleFT
+team_id: B7F62B65BN
+homepage: https://help.okta.com/asa/en-us/Content/Topics/Adv_Server_Access/docs/sft-osx.htm
+description: Client for Okta Advanced Server Access that signs users in to servers over SSH and RDP with short-lived certificates.
+category: security
+install:
+  format: pkg
+  download: https://dist.scaleft.com/client-tools/mac/latest/ScaleFT.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.scaleft.ScaleFT
+uninstall:
+  quit:
+    - com.scaleft.ScaleFT
+  remove:
+    - /Applications/ScaleFT.app
+  pkgutil:
+    - com.scaleft.ScaleFT
+  remove_user_data:
+    - ~/Library/Caches/com.scaleft.ScaleFT
+    - ~/Library/HTTPStorages/com.scaleft.ScaleFT
+    - ~/Library/Preferences/com.scaleft.ScaleFT.plist
+    - ~/Library/Saved Application State/com.scaleft.ScaleFT.savedState
+aliases: []
+sources:
+  installomator: scaleft
