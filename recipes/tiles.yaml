@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tiles. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.sempliva.com/tiles/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+id: tiles
+name: Tiles
+vendor: Michelangelo De Simone
+bundle_id: com.sempliva.Tiles
+team_id: 2CLM6AE45H
+homepage: https://www.sempliva.com/tiles/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.sempliva.com/tiles/updates.xml
+  blocking:
+    - com.sempliva.Tiles
+  self_updates: true
+  app: Tiles.app
+uninstall:
+  quit:
+    - com.sempliva.Tiles
+  remove:
+    - /Applications/Tiles.app
+  launchd:
+    - com.sempliva.TilesHelper
+  remove_user_data:
+    - ~/Library/Application Support/com.sempliva.Tiles
+    - ~/Library/Caches/com.sempliva.Tiles
+    - ~/Library/Preferences/com.semplive.Tiles.plist
+aliases: []
+sources:
+  homebrew: tiles
