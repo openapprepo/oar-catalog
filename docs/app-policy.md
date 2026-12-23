@@ -6,7 +6,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 
 ## Getting in
 
-**What every app needs.** These are checked by the tools, and no vote or judgement replaces them:
+**What every app needs.** No vote or judgement replaces these. The tools check them, except whether there is a build for Apple silicon, which a person looks at (see [What is not measured yet](#what-is-not-measured-yet)):
 
 - The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple. A Developer ID in another name counts when the vendor itself publishes its app signed that way, such as the personal ID of a founder or employee, or one of a build service the vendor uses; the recipe's `vendor` is then that name, as the signature says. A new Team ID for an app in the catalog is a change to its recipe, reviewed like any other: the reviewer checks that the vendor publishes the app under it.
 - A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)), or a download from which the version can be read without installing the app. An app whose version can only be learned by installing it is not added. The version, in the app (under the recipe's `version_key`) and at the source, is numbers only (`1.4.4`, `90.0-82050`, `0.4.30+2`), so that a reader can tell which of two versions is newer; see [only versions made of numbers](../README.md#how-the-latest-version-is-found).
@@ -18,7 +18,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 - its latest release is not older than 180 days;
 - it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
-A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor.
+A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor (see [A new major version](#a-new-major-version)).
 
 **People use it, or will.** An app with a track record shows this by itself: it has existed for more than a year and is installed widely. Signs that count are a cask in Homebrew or a label in Installomator (another community already reviewed it), and 👍 on the request.
 
@@ -34,6 +34,21 @@ This is a judgement and not a count. The maintainers say in the request why they
 **Not an app.** A package whose payload holds no app can be added when it installs one signed bundle in a fixed place, such as macFUSE's file system in `/Library/Filesystems/` (README, "Packages without an app"). A JDK in `/Library/Java/JavaVirtualMachines/` or an audio driver is such a bundle too. A command-line tool (such as 1Password CLI) can be added as `kind: tool` (README, "Command-line tools"), only from the vendor's own signed and notarised installer package, which leaves a receipt that says what is installed and what to remove, and only when that receipt's version is the version the source names. A package without an installer signature is not added (GitHub CLI). A tool that the vendor ships only as a bare program in a zip or other archive is not added, also then: a reader would have to place the files itself, with nothing that records them.
 
 **Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
+
+## A new major version
+
+**A recipe follows the vendor's latest version**, also when that is a new major version, and also when the vendor asks money for the upgrade. The one exception is Java, below. This is by design: the catalog says what the latest version is, and does not keep track of who has a licence for which version.
+
+What happens depends on the bundle ID, because that is how a Mac recognises the installed app:
+
+| The new major version has | What happens |
+| --- | --- |
+| The same bundle ID | The recipe moves on to the new version. A tool that reads the catalog offers it as a normal update to whoever has the old one |
+| Another bundle ID | It gets a recipe of its own, and the old one is deprecated with the new one as its `successor`. Nobody is moved to the new version by an update |
+
+**Java follows the latest long-term support (LTS) version.** For a Java development kit the catalog follows the latest LTS version (25 in December 2026) and not the latest major version, because the versions in between get updates for only about half a year. When the next LTS version is out, the table above applies to it: with another bundle ID it gets its own recipe and the old one is deprecated.
+
+**A new licence may be needed.** With the same bundle ID, an update can replace a version the user paid for with one that asks for a new licence or a paid upgrade. The catalog does not check this and does not warn about it. Whoever manages Macs with such an app checks the vendor's terms before a new major version is installed.
 
 ## Staying in
 
@@ -60,7 +75,7 @@ When the recipe is fine and only one new version is bad (the versions before it 
 | No new version for more than 180 days | The weekly report names the app, every week until a new version comes or a person decides. The app stays |
 | Much quieter than it normally is | The weekly report names it sooner |
 | Signs that the vendor stopped, such as an archived repository or a sentence on its website | One issue with the evidence |
-| The current version no longer installs on the current macOS | `status.json` says so. The app stays until a person decides |
+| The current version no longer installs on the current macOS | Not built yet: `status.json` will say so. The app stays until a person decides |
 
 How the checks do this is in the [field reference](reference.md#when-an-app-may-have-stopped). A maintainer then decides:
 
@@ -69,7 +84,7 @@ How the checks do this is in the [field reference](reference.md#when-an-app-may-
 | Quiet for long | Not a reason by itself. When the app still works and the vendor still supports it, it stays. When it does not, a maintainer deprecates it |
 | The vendor says the app is discontinued | A maintainer deprecates it |
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
-| A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is deprecated |
+| A new major version has another bundle ID | The new version gets a recipe, the old one is deprecated (see [A new major version](#a-new-major-version)) |
 | Only an Intel build | A maintainer deprecates it |
 | It is a game, not a store or launcher for games | A maintainer deprecates it, without a `Removal:` issue |
 
@@ -80,10 +95,10 @@ How the checks do this is in the [field reference](reference.md#when-an-app-may-
 **Deprecated first.** An app is not taken out from one day to the next. It is first marked deprecated in `status.json`, by a maintainer, with the reason and the date. What that means exactly is in the [field reference](reference.md#how-the-catalog-keeps-itself-current):
 
 - the recipe stays for 90 days, with its `install` and `uninstall`, so a tool can still remove the app;
-- its version is no longer checked and it is no longer tested;
+- its version is still read, but it is no longer tested on macOS;
 - a tool that reads the catalog no longer checks it for updates, no longer offers to install it, and uses the recipe only to remove it.
 
-**Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
+**Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. Only a maintainer ends the mark before that, by taking `deprecated/<id>.yaml` away, for example when the vendor publishes a new version after all.
 
 **A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. A maintainer may decide at once, and writes down why, in a file `deprecated/<id>.yaml` with the reason and, when there is one, the recipe that replaces the app (its `successor`); the [field reference](reference.md#how-the-catalog-keeps-itself-current) has its fields. Whoever uses the app can object, before the decision and for at least 14 days after it, in the issue or in a new one. When a maintainer agrees, the file is taken away and the app is back as it was: its recipe is still there, because it stays for 90 days. A major version whose successor already has a recipe in this catalog needs no such issue: the maintainer adds the file directly, because the successor is one install away. A game needs no such issue either, because games are not added at all (see "Getting in"). A reason under "It is not safe" needs none either.
 
