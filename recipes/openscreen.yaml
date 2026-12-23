@@ -1,0 +1,31 @@
+id: openscreen
+name: Openscreen
+vendor: Etienne Lescot
+bundle_id: com.etiennelescot.openscreen
+team_id: M4LK7C6S84
+homepage: https://getopenscreen.com/
+description: Open-source screen recorder for demos, with zooms, cursor highlighting and backgrounds.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: getopenscreen/openscreen
+    asset: Openscreen-Mac-arm64-*.zip
+  blocking:
+    - com.etiennelescot.openscreen
+  app: Openscreen.app
+uninstall:
+  quit:
+    - com.etiennelescot.openscreen
+  remove:
+    - /Applications/Openscreen.app
+  remove_user_data:
+    - ~/Library/Application Support/openscreen
+    - ~/Library/Caches/com.etiennelescot.openscreen
+    - ~/Library/Logs/Openscreen
+    - ~/Library/Preferences/com.etiennelescot.openscreen.plist
+    - ~/Library/Saved Application State/com.etiennelescot.openscreen.savedState
+aliases: []
+sources:
+  homebrew: openscreen

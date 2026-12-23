@@ -1,0 +1,29 @@
+id: processspy
+name: ProcessSpy
+vendor: Robert Varga
+bundle_id: com.itone.ProcessSpy
+team_id: CU2ZY4UU43
+homepage: https://process-spy.app/
+description: Process monitor that shows running processes with their arguments, open files and network use.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://process-spy.app/archive/appcast.xml
+  blocking:
+    - com.itone.ProcessSpy
+  self_updates: true
+  app: ProcessSpy.app
+uninstall:
+  quit:
+    - com.itone.ProcessSpy
+  remove:
+    - /Applications/ProcessSpy.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.itone.ProcessSpy
+    - ~/Library/Preferences/com.itone.ProcessSpy.plist
+    - ~/Library/Saved Application State/com.itone.ProcessSpy.savedState
+aliases: []
+sources:
+  homebrew: processspy

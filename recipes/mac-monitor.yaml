@@ -1,0 +1,31 @@
+id: mac-monitor
+name: Mac Monitor
+vendor: Brandon Dalton
+bundle_id: com.swiftlydetecting.agent
+team_id: 4HMJQ7V3SX
+homepage: https://github.com/Brandon7CC/mac-monitor
+description: Open-source tool that collects Endpoint Security events to study process, file and network activity.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Brandon7CC/mac-monitor
+    asset: Mac-Monitor.pkg
+  blocking:
+    - com.swiftlydetecting.agent
+  self_updates: true
+uninstall:
+  quit:
+    - com.swiftlydetecting.agent
+  remove:
+    - /Applications/Mac Monitor.app
+  pkgutil:
+    - com.swiftlydetecting.agent
+  remove_user_data:
+    - ~/Library/Application Support/Mac Monitor
+    - ~/Library/Preferences/com.swiftlydetecting.agent.plist
+    - ~/Library/Saved Application State/com.swiftlydetecting.agent.savedState
+aliases: []
+sources:
+  homebrew: mac-monitor

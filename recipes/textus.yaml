@@ -1,0 +1,32 @@
+id: textus
+name: Textus
+vendor: ChengAo Shen
+bundle_id: com.catvinci.textus
+team_id: 74WR45TF7C
+homepage: https://textus.md/
+description: Markdown editor for writing notes and documents in plain text files.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: CatVinci-Studio/Textus
+    asset: Textus_*_aarch64.dmg
+  blocking:
+    - com.catvinci.textus
+  self_updates: true
+  app: Textus.app
+uninstall:
+  quit:
+    - com.catvinci.textus
+  remove:
+    - /Applications/Textus.app
+  remove_user_data:
+    - ~/Library/Application Support/com.catvinci.textus
+    - ~/Library/Caches/com.catvinci.textus
+    - ~/Library/Preferences/com.catvinci.textus.plist
+    - ~/Library/Saved Application State/com.catvinci.textus.savedState
+    - ~/Library/WebKit/com.catvinci.textus
+aliases: []
+sources:
+  homebrew: textus
