@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label bibdesk and Homebrew cask bibdesk. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://bibdesk.sourceforge.io/bibdesk.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://sourceforge.net/projects/bibdesk/files/BibDesk/BibDesk-1.9.14/BibDesk-1.9.14.dmg/download, which is not a dmg, and the requested link names version 1.9.14, so it is no latest link to pair with the appcast; settle version_from by hand
+id: bibdesk
+name: BibDesk
+vendor: Christiaan Hofman
+bundle_id: edu.ucsd.cs.mmccrack.bibdesk
+team_id: J33JTA7SY9
+homepage: https://bibdesk.sourceforge.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - edu.ucsd.cs.mmccrack.bibdesk
+  self_updates: true
+  app: BibDesk.app
+uninstall:
+  quit:
+    - edu.ucsd.cs.mmccrack.bibdesk
+  remove:
+    - /Applications/BibDesk.app
+  remove_user_data:
+    - ~/Library/Application Support/BibDesk
+    - ~/Library/Caches/edu.ucsd.cs.mmccrack.bibdesk
+    - ~/Library/Cookies/edu.ucsd.cs.mmccrack.bibdesk.binarycookies
+    - ~/Library/HTTPStorages/edu.ucsd.cs.mmccrack.bibdesk
+    - ~/Library/Preferences/edu.ucsd.cs.mmccrack.bibdesk.plist
+aliases: []
+sources:
+  installomator: bibdesk
+  homebrew: bibdesk
