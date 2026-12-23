@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label freeplane and Homebrew cask freeplane. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.13.3), so it is not a latest link; find the vendor's feed
+id: freeplane
+name: Freeplane
+vendor: Dimitry Polivaev
+bundle_id: org.freeplane.launcher
+team_id: CSHVD99Y7K
+homepage: https://docs.freeplane.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.freeplane.launcher
+  app: Freeplane.app
+uninstall:
+  quit:
+    - org.freeplane.launcher
+  remove:
+    - /Applications/Freeplane.app
+  remove_user_data:
+    - ~/Library/Saved Application State/org.freeplane.launcher.savedState
+aliases: []
+sources:
+  installomator: freeplane
+  homebrew: freeplane
