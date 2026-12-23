@@ -288,9 +288,9 @@ For a reason under "It is not safe" in the [app policy](app-policy.md) a maintai
 
 What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`), optionally `issues_url` and `min_update_frequency`, and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
 
-`issues_url` (optional, an https link without a trailing slash) says where the catalog's issues are: this catalog publishes `https://github.com/openapprepo/oar-catalog/issues`. A reader links an entry's `issue` as `<issues_url>/<issue>`, and only when the file has `issues_url`; it never guesses where another catalog's issues are.
-
 `min_update_frequency` (optional, a whole number of days from 30 to 1825) is the term of every app whose entry has none of its own: within how many days a new version is expected. This catalog publishes 180. An app whose recipe sets a longer or shorter term has it in its own entry. Without either, a reader does not know the term and shows none. The terms are here and not in `recipes.json`, because a reader that does not know a recipe field leaves the whole app out, while a reader of this file ignores a field it does not know.
+
+`issues_url` (optional, an https link without a trailing slash) says where the catalog's issues are: this catalog publishes `https://github.com/openapprepo/oar-catalog/issues`. A reader links an entry's `issue` as `<issues_url>/<issue>`, and only when the file has `issues_url`; it never guesses where another catalog's issues are.
 
 **One set of rules for every catalog.** Any catalog can publish this file, made from the same `withheld/` and `deprecated/` files as here (AppToDate's `apptodatectl catalog sign` does, for own catalogs). The cases in [`tests/status-fixtures/`](../tests/status-fixtures) say what goes in and what must come out, or be refused; `tools/status.test.ts` runs them here, and a tool that writes or reads this file elsewhere runs the same ones. Only `no-update` and `install-failing` need this repository's `versions.json` and install test, so another catalog sets `deprecated` with the reason `maintainer` only.
 
