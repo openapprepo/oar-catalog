@@ -1,0 +1,31 @@
+id: camunda-modeler
+name: Camunda Modeler
+vendor: Camunda Services GmbH
+bundle_id: com.camunda.CamundaModeler
+team_id: 3JVGD57JQZ
+homepage: https://camunda.com/
+description: Desktop editor for BPMN and DMN process models used with the Camunda workflow engine.
+category: development
+install:
+  format: dmg
+  download: https://downloads.camunda.cloud/release/camunda-modeler/*/camunda-modeler-*-mac-arm64.dmg
+  version_from:
+    type: page
+    url: https://docs.camunda.io/downloads/
+  blocking:
+    - com.camunda.CamundaModeler
+  app: Camunda Modeler.app
+uninstall:
+  quit:
+    - com.camunda.CamundaModeler
+  remove:
+    - /Applications/Camunda Modeler.app
+  remove_user_data:
+    - ~/Library/Application Support/camunda-modeler
+    - ~/Library/Logs/Camunda Modeler
+    - ~/Library/Preferences/com.camunda.CamundaModeler.plist
+    - ~/Library/Saved Application State/com.camunda.CamundaModeler.savedState
+aliases: []
+sources:
+  installomator: camunda
+  homebrew: camunda-modeler
