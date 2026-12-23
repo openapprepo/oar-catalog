@@ -4,12 +4,11 @@
 //
 //   - Apps whose entry in versions.json was not confirmed for more than 24 hours (the source or download fails).
 //   - Open issues of the hourly runs ("run warning"), with their age.
-//   - Apps that status.json marks deprecated or install-failing, and apps that will be deprecated within 30 days because
-//     no new version came within min_update_frequency.
+//   - Apps that status.json marks deprecated or install-failing.
 //   - Apps with a withheld version (withheld/<id>.yaml), and whether versions.json still names that version: when it no
 //     longer does, the vendor moved on and the file can go.
 //   - What the last daily run of tools/discontinued.ts found: apps that may have stopped, and apps that are quiet for
-//     longer than their term by the real release date.
+//     long by the real release date. This list is all that happens to a quiet app: only a person deprecates one.
 //   - The last 7 days of stats.jsonl (tools/stats.ts), when the workflow found one.
 //
 // The published files are read as data for a report, not trusted for anything else: a field that does not fit is left out.
@@ -21,13 +20,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { report as discontinued, type Found } from "./discontinued.ts";
-import { checkRecipe, MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
+import { checkRecipe, type Recipe } from "./recipe.ts";
 import { parseLines, week } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DAY = 86_400_000;
 const STALE_AFTER = DAY;
-const SOON_DAYS = 30;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
@@ -82,24 +80,13 @@ export function report(recipes: Recipe[], input: Inputs, now = Date.now()): stri
     for (const i of issues) out.push(`| #${i.number} ${cell(i.title)} | ${age(i.at!, now)} |`);
   } else out.push("None.");
 
-  // Status: deprecated, install failing, and deprecated soon.
+  // Status: deprecated and install failing.
   const apps = isObj(input.status) && Array.isArray(input.status.apps) ? input.status.apps.filter(isObj) : [];
   const marked = apps
     .map((a) => ({ id: typeof a.id === "string" && byId.has(a.id) ? a.id : "", failing: time(a.install_failing_since), dep: isObj(a.deprecated) ? { since: time(a.deprecated.since), reason: typeof a.deprecated.reason === "string" ? a.deprecated.reason : "?", removed: time(a.deprecated.removed_after) } : undefined }))
     .filter((a) => a.id);
   const deprecated = marked.filter((a) => a.dep?.since).sort((a, b) => (a.dep!.since! < b.dep!.since! ? -1 : 1));
   const failing = marked.filter((a) => a.failing && !a.dep).sort((a, b) => (a.failing! < b.failing! ? -1 : 1));
-  const done = new Set(deprecated.map((a) => a.id));
-  const soon = entries
-    .map((e) => {
-      const r = typeof e.id === "string" ? byId.get(e.id) : undefined;
-      const first = time(e.first_seen);
-      if (!r || !first || done.has(r.id)) return undefined;
-      const at = Date.parse(first) + (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
-      return at - now <= SOON_DAYS * DAY ? { id: r.id, version: typeof e.version === "string" ? e.version : "?", first, at } : undefined;
-    })
-    .filter((x) => x !== undefined)
-    .sort((a, b) => a.at - b.at);
   out.push("", `## Deprecated (${deprecated.length})`, "");
   if (deprecated.length) {
     out.push("| App | Why | Since | Removed after |", "| --- | --- | --- | --- |");
@@ -125,11 +112,6 @@ export function report(recipes: Recipe[], input: Inputs, now = Date.now()): stri
       const state = w.now === undefined ? "no entry" : sep(w.now) === sep(w.version) ? "still the current version" : `${cell(w.now)}: the file can go`;
       out.push(`| \`${w.id}\` | ${cell(w.version)} | ${cell(w.reason)} | ${w.since} | ${state} |`);
     }
-  } else out.push("None.");
-  out.push("", `## Deprecated within ${SOON_DAYS} days without a new version (${soon.length})`, "");
-  if (soon.length) {
-    out.push("| App | Version | Since | Deprecated on |", "| --- | --- | --- | --- |");
-    for (const s of soon) out.push(`| \`${s.id}\` | ${cell(s.version)} | ${s.first.slice(0, 10)} | ${new Date(s.at).toISOString().slice(0, 10)} |`);
   } else out.push("None.");
 
   // Apps that may have stopped, and quiet apps.

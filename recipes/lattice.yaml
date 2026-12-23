@@ -1,0 +1,33 @@
+id: lattice
+name: Lattice
+vendor: Yiming Liu
+bundle_id: app.leo1oel.researchwriter
+team_id: 4UN5Q3ZX42
+homepage: https://lattice-writer.github.io/lattice/
+description: Writing app for research papers and long documents, with structured sections, citations and an AI assistant.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lattice-writer/lattice
+    asset: Lattice-native_*_aarch64.dmg
+  blocking:
+    - app.leo1oel.researchwriter
+  self_updates: true
+  app: Lattice.app
+uninstall:
+  quit:
+    - app.leo1oel.researchwriter
+  remove:
+    - /Applications/Lattice.app
+  remove_user_data:
+    - ~/Library/Application Support/app.leo1oel.lattice
+    - ~/Library/Application Support/app.leo1oel.researchwriter
+    - ~/Library/Caches/app.leo1oel.researchwriter
+    - ~/Library/Logs/app.leo1oel.researchwriter
+    - ~/Library/Preferences/app.leo1oel.researchwriter.plist
+    - ~/Library/WebKit/app.leo1oel.researchwriter
+aliases: []
+sources:
+  homebrew: lattice

@@ -1,6 +1,5 @@
 // Which apps in the catalog stopped? Every day (.github/workflows/discontinued.yml), because an app stops when its vendor
-// says so and not when something changes here. Without this it is only noticed once no new version came for
-// min_update_frequency, counted from when this catalog first saw the version.
+// says so and not when something changes here.
 //
 // The signs and what they are worth are in tools/signals.ts: our own (the vendor's GitHub repository, homepage and
 // download, and the real release date) and Homebrew's mark. No sign deprecates an app (docs/app-policy.md): an app with
@@ -24,6 +23,7 @@
 //
 // Usage: node tools/discontinued.ts look --versions <versions.json> [--previous <state.json>] --out <dir>
 //            read-only: writes <dir>/found.json (for the issues and the weekly report) and <dir>/state.json
+//            [--rhythm <rhythm.json>]: how often each app normally gets a new version (tools/rhythm.ts)
 //        node tools/discontinued.ts issues --found <found.json> --repo <owner/name>
 //            opens, updates and closes the issues, with GITHUB_TOKEN
 import { createHash } from "node:crypto";
@@ -35,6 +35,7 @@ import { loadDeprecations } from "./deprecated.ts";
 import { otherMark, readCasks, stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
+import { readRhythm, type Rhythm } from "./rhythm.ts";
 import { released } from "./site.ts";
 import { enough, feedDate, isStrong, quiet, quote, signals, type Kind, type Page, type Quiet, type Signal, type Version } from "./signals.ts";
 
@@ -49,6 +50,8 @@ const MIN_DAYS: Partial<Record<Kind, number>> = { statement: 2, page: 3 };
 /** What was already so when this check first looked at an app is no news. 50 of the 839 homepages led to another site then: the vendor moved, and the app goes on. */
 const KNOWN: Kind[] = ["statement", "page"];
 const GONE_DAYS = 7;
+/** The report is written once a week: an app that came on a list in this time is new there. */
+const NEW_DAYS = 7;
 const KEEP_DAYS = 90;
 const PARALLEL = 24;
 const MAX_PAGE = 3 * 1024 * 1024;
@@ -102,6 +105,8 @@ export interface Read {
   repos: Map<string, Repo | null>;
   pages: Map<string, Page>;
   versions: Map<string, Version>;
+  /** How often each app normally gets a new version (tools/rhythm.ts); empty when it was not measured. */
+  rhythm?: Map<string, Rhythm>;
 }
 
 export function look(recipes: Recipe[], read: Read, previous: State, decided: { deprecated: (id: string) => boolean; accepted: (id: string) => AcceptedFile | null }, at: string): { found: Found; state: State } {
@@ -120,8 +125,11 @@ export function look(recipes: Recipe[], read: Read, previous: State, decided: { 
 
     const repoName = repoOf(r);
     const repo = repoName ? read.repos.get(repoName) : undefined;
-    const version = read.versions.get(r.id);
-    const still = quiet(r, version, repo, typeof cask?.version === "string" ? cask.version : undefined, Date.parse(at));
+    const rhythm = read.rhythm?.get(r.id);
+    const seenVersion = read.versions.get(r.id);
+    const same = rhythm?.source === "homebrew" && seenVersion !== undefined && rhythm.last.version?.split(",")[0] === seenVersion.version;
+    const version = same ? { ...seenVersion, homebrew_date: rhythm.last.at } : seenVersion;
+    const still = quiet(r, version, repo, typeof cask?.version === "string" ? cask.version : undefined, Date.parse(at), rhythm);
     const seen = signals(r, { repoName, repo, page: read.pages.get(r.id), version, quiet: still }, Date.parse(at));
     const stop = cask && stopMark(cask);
     if (stop) seen.push({ kind: "homebrew", key: stop.reason, text: `${stopText(stop)} ([cask](https://formulae.brew.sh/cask/${stop.cask})).`, ...(stop.since && { since: stop.since }) });
@@ -145,14 +153,25 @@ export function report(f: Found): string {
   const list = (apps: Found["apps"]) => (apps.length ? apps.map((a) => `- \`${a.id}\`: ${a.signs.map((s) => `${s.text}${s.before ? " (already there when this check first looked, so no issue)" : ""}`).join(" ")}`).join("\n") : "None.");
   const out = [`## Apps that may have stopped (${enoughSigns.length})`, "", list(enoughSigns)];
   if (weak.length) out.push("", `One weak sign, no issue (${weak.length}):`, "", list(weak));
-  const still = f.quiet.filter((q) => !q.elsewhere);
+  const odd = f.quiet.filter((q) => !q.elsewhere && q.habit);
+  const long = f.quiet.filter((q) => !q.elsewhere && !q.habit);
+  const still = long.filter((q) => q.before === undefined);
+  const normal = long.filter((q) => q.before !== undefined);
+  const fresh = still.filter((q) => q.days - q.term <= NEW_DAYS);
   const old = f.quiet.filter((q) => q.elsewhere);
-  out.push("", `## Quiet for longer than their term, by the real release date (${still.length})`, "", "Not a reason by itself. For an app that is finished and works, set a longer `min_update_frequency` in its recipe.", "");
-  if (still.length) {
-    out.push("| App | Version | Released | Days | Term | Date from |", "| --- | --- | --- | --- | --- | --- |");
-    for (const q of still) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.habit ? `longest pause ${q.habit}` : q.term} | ${q.from} |`);
+  out.push("", `## Quieter than usual (${odd.length})`, "", "Silent for more than twice the longest pause they had in the last years, and at least two months. Such an app may have stopped, or its recipe reads an old source.", "");
+  if (odd.length) {
+    out.push("| App | Version | Released | Days | Normally every | Longest pause | Measured from |", "| --- | --- | --- | --- | --- | --- | --- |");
+    for (const q of odd) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.habit!.every} days | ${q.habit!.longest} days | ${q.habit!.releases} releases since ${q.habit!.since} (${q.habit!.source}) |`);
   } else out.push("None.");
-  if (old.length) out.push("", `Quiet here, but Homebrew has a newer version (${old.length}), so the recipe may read an old source: ${old.map((q) => `\`${q.id}\` (${q.version}, Homebrew ${q.elsewhere})`).join(", ")}.`);
+  out.push("", `## Quiet for long, by the real release date (${still.length})`, "", "Nothing happens to these apps by itself: they stay in the catalog and are checked like any other. A person decides. To let one go, open an issue \"Removal: <app>\". For an app that is finished and works, set `min_update_frequency` in its recipe: the days after which it is named here again.", "");
+  const table = (list: Found["quiet"]) => ["| App | Version | Released | Days | Named after | Date from |", "| --- | --- | --- | --- | --- | --- |", ...list.map((q) => `| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.term} | ${q.from} |`)];
+  // What was here last week too is folded, so that a list that hardly changes does not hide what is new.
+  out.push(`New in the last ${NEW_DAYS} days (${fresh.length}):`, "", ...(fresh.length ? table(fresh) : ["None."]));
+  const rest = still.filter((q) => !fresh.includes(q));
+  if (rest.length) out.push("", "<details>", `<summary>Here for longer (${rest.length})</summary>`, "", ...table(rest), "", "</details>");
+  if (normal.length) out.push("", `Quiet for long, but not longer than they were before (${normal.length}): ${normal.map((q) => `\`${q.id}\` (${q.days} days, was ${q.before} before)`).join(", ")}.`);
+  if (old.length) out.push("", `Quiet here, but there is a newer version elsewhere (${old.length}), so the recipe may read an old source: ${old.map((q) => `\`${q.id}\` (${q.version} of ${q.released}, elsewhere ${q.elsewhere})`).join(", ")}.`);
   if (f.other.length) out.push("", `Marked by Homebrew for a reason of its own (${f.other.length}), which says nothing about the app: ${f.other.map((a) => `\`${a.id}\` (${a.reason})`).join(", ")}.`);
   if (f.casks.length) out.push("", `No cask with the name in the recipe (${f.casks.length}): ${f.casks.map((a) => `\`${a.id}\` (${a.cask}${a.renamed ? `, now ${a.renamed}` : ""})`).join(", ")}.`);
   return out.join("\n") + "\n";
@@ -460,13 +479,14 @@ async function main(): Promise<void> {
     for (const r of recipes) if (byUrl.has(r.homepage)) pages.set(r.id, byUrl.get(r.homepage)!);
     const versions = new Map<string, Version>((readJson(arg("--versions"))?.versions ?? []).map((v: Version & { id: string }) => [v.id, v]));
     await readFeedDates(recipes, versions, Date.now());
+    const rhythm = readRhythm(readJson(arg("--rhythm")));
     const deprecated = loadDeprecations(ROOT, ids);
-    const { found, state } = look(casks ? recipes : recipes.map((r) => ({ ...r, sources: { ...r.sources, homebrew: undefined } }) as Recipe), { casks: casks ?? [], repos, pages, versions }, readJson(arg("--previous")) ?? {}, { deprecated: (id) => deprecated.has(id), accepted: (id) => readAccepted(ROOT, id) }, new Date().toISOString());
+    const { found, state } = look(casks ? recipes : recipes.map((r) => ({ ...r, sources: { ...r.sources, homebrew: undefined } }) as Recipe), { casks: casks ?? [], repos, pages, versions, rhythm }, readJson(arg("--previous")) ?? {}, { deprecated: (id) => deprecated.has(id), accepted: (id) => readAccepted(ROOT, id) }, new Date().toISOString());
     const out = arg("--out")!;
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "found.json"), JSON.stringify(found, null, 1) + "\n");
     writeFileSync(join(out, "state.json"), JSON.stringify(state) + "\n");
-    say(`${recipes.length} recipes; read ${byUrl.size} of ${urls.length} homepages, ${repos.size} repositories, ${versions.size} versions and ${casks?.length ?? 0} casks.\n\n${report(found)}`);
+    say(`${recipes.length} recipes; read ${byUrl.size} of ${urls.length} homepages, ${repos.size} repositories, ${versions.size} versions, ${rhythm.size} rhythms and ${casks?.length ?? 0} casks.\n\n${report(found)}`);
   } else if (step === "issues" && arg("--found")) {
     const repo = arg("--repo") ?? "";
     if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("issues: --repo <owner/name> and GITHUB_TOKEN are needed");

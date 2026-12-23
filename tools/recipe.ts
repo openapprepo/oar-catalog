@@ -676,9 +676,9 @@ export function sameVersion(a: string, b: string): boolean {
 
 /** Every field the recipe format knows, per place. checkRecipe() refuses any other. */
 /**
- * min_update_frequency: within how many days an app is expected to have a new version. Without the field it is the
- * default. When the version a recipe's source gives has not changed for longer, the app is deprecated in status.json
- * (docs/reference.md, "How the catalog keeps itself current").
+ * min_update_frequency: after how many days without a new version the weekly report names an app. Without the field it is
+ * the default. Nothing else follows from it: only a person deprecates an app (docs/reference.md, "When an app may have
+ * stopped"). Only for the checks of this repository: build.ts leaves it out of recipes.json.
  */
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 

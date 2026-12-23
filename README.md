@@ -396,7 +396,7 @@ A new kind of difference in how the CI handles an app (another check frequency, 
 
 Adobe is the only vendor with a CI override so far: both apps have a `download_template` and `check: daily`.
 
-- **Only two Adobe apps have a recipe:** Adobe Acrobat Reader and Adobe Creative Cloud. Every other Adobe app (Photoshop, Illustrator, Premiere Pro, and so on) is installed and updated through Creative Cloud and gets no recipe of its own: a reader such as the app updater leaves them to Creative Cloud.
+- **Only three Adobe apps have a recipe:** Adobe Acrobat Reader, Adobe Acrobat and Adobe Creative Cloud. Every other Adobe app (Photoshop, Illustrator, Premiere Pro, and so on) is installed and updated through Creative Cloud and gets no recipe of its own: a reader such as the app updater leaves them to Creative Cloud.
 - **No page names the download:** Adobe publishes only the version (`current_version.txt` for Reader, `ccdConfig.json` for Creative Cloud), and its own tools build the link from it. A `download_template` does the same; see "A vendor that names its download nowhere" above.
 - **Checked once a day, not every hour:** `check: daily`. The maintainers chose this, to keep the requests to Adobe's servers down. Its `last_seen` in `versions.json` can be up to a day old, which is normal for these two.
 - **Nothing else is different:** the versions are numbers only, as for every app, and a Mac checks the download (pattern, Team ID, notarisation, version) as for every other `page` recipe.
