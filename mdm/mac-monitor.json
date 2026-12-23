@@ -1,0 +1,46 @@
+{
+  "id": "mac-monitor",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.3.0",
+    "at": "2026-12-23T11:07:57Z",
+    "source_sha256": "4f2acdd1d82be88ddab1e76cac6b6bc78b8dbf9692b65eb39d89f8f285aa4489",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.swiftlydetecting.agent",
+    "team_id": "4HMJQ7V3SX",
+    "designated_requirement": "anchor apple generic and identifier \"com.swiftlydetecting.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4HMJQ7V3SX\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/SutroESFramework.framework/Versions/A/SutroESFramework: Privacy_AllFiles",
+        "Contents/Library/SystemExtensions/com.swiftlydetecting.agent.securityextension.systemextension/Contents/Frameworks/SutroESFramework.framework/Versions/A/SutroESFramework: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.swiftlydetecting.agent.securityextension",
+      "team_id": "4HMJQ7V3SX",
+      "types": [
+        "endpoint_security"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.swiftlydetecting.agent.securityextension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4HMJQ7V3SX\")"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

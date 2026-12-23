@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask mac-monitor. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: mac-monitor
+name: Mac Monitor
+vendor: Brandon Dalton
+bundle_id: com.swiftlydetecting.agent
+team_id: 4HMJQ7V3SX
+homepage: https://github.com/Brandon7CC/mac-monitor
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Brandon7CC/mac-monitor
+    asset: Mac-Monitor.pkg
+  blocking:
+    - com.swiftlydetecting.agent
+  self_updates: true
+uninstall:
+  quit:
+    - com.swiftlydetecting.agent
+  remove:
+    - /Applications/Mac Monitor.app
+  pkgutil:
+    - com.swiftlydetecting.agent
+  remove_user_data:
+    - ~/Library/Application Support/Mac Monitor
+    - ~/Library/Preferences/com.swiftlydetecting.agent.plist
+    - ~/Library/Saved Application State/com.swiftlydetecting.agent.savedState
+aliases: []
+sources:
+  homebrew: mac-monitor
