@@ -35,7 +35,8 @@ import { loadDeprecations } from "./deprecated.ts";
 import { otherMark, readCasks, stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
-import { enough, isStrong, quiet, quote, signals, type Kind, type Page, type Quiet, type Signal, type Version } from "./signals.ts";
+import { released } from "./site.ts";
+import { enough, feedDate, isStrong, quiet, quote, signals, type Kind, type Page, type Quiet, type Signal, type Version } from "./signals.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DAY = 86_400_000;
@@ -406,6 +407,23 @@ async function readPage(url: string): Promise<Page | undefined> {
   }
 }
 
+/** The date in the update feed of each app whose version has no signing time and no file date; a feed that does not answer gives none. */
+export async function readFeedDates(recipes: Recipe[], versions: Map<string, Version>, now: number, fetchFn: typeof fetch = fetch): Promise<void> {
+  await Promise.all(recipes.map(async (r) => {
+    const v = versions.get(r.id);
+    const vf = r.install.version_from;
+    const url = vf.type === "sparkle" || vf.type === "electron" ? vf.feed : vf.type === "json" ? vf.url : undefined;
+    if (!v || !url || released(v)) return;
+    try {
+      const res = await fetchFn(url, { headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(20_000) });
+      const at = res.ok ? feedDate(r, (await res.text()).slice(0, MAX_PAGE), v.version, now) : undefined;
+      if (at) versions.set(r.id, { ...v, feed_date: at });
+    } catch {
+      // No date from the feed: the next source of releaseDate counts.
+    }
+  }));
+}
+
 function readJson(file: string | undefined): any {
   return file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
 }
@@ -441,6 +459,7 @@ async function main(): Promise<void> {
     ]);
     for (const r of recipes) if (byUrl.has(r.homepage)) pages.set(r.id, byUrl.get(r.homepage)!);
     const versions = new Map<string, Version>((readJson(arg("--versions"))?.versions ?? []).map((v: Version & { id: string }) => [v.id, v]));
+    await readFeedDates(recipes, versions, Date.now());
     const deprecated = loadDeprecations(ROOT, ids);
     const { found, state } = look(casks ? recipes : recipes.map((r) => ({ ...r, sources: { ...r.sources, homebrew: undefined } }) as Recipe), { casks: casks ?? [], repos, pages, versions }, readJson(arg("--previous")) ?? {}, { deprecated: (id) => deprecated.has(id), accepted: (id) => readAccepted(ROOT, id) }, new Date().toISOString());
     const out = arg("--out")!;
