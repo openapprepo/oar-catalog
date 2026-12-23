@@ -1,0 +1,33 @@
+id: 4k-video-downloader
+name: 4K Video Downloader+
+vendor: Open Media OOO
+bundle_id: com.openmedia.4kvideodownloaderplus
+team_id: GHQ37VJF83
+homepage: https://www.4kdownload.com/products/videodownloader
+description: Downloads videos, playlists and subtitles from video sites in high quality for watching offline.
+category: media
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://dl.4kdownload.com/app/4kvideodownloaderplus_*_arm64.dmg
+  version_from:
+    type: page
+    url: https://www.4kdownload.com/downloads
+  blocking:
+    - com.openmedia.4kvideodownloaderplus
+  app: 4K Video Downloader+.app
+uninstall:
+  quit:
+    - com.openmedia.4kvideodownloaderplus
+  remove:
+    - /Applications/4K Video Downloader+.app
+  remove_user_data:
+    - ~/Library/Application Support/4kdownload.com/4K Video Downloader+
+    - ~/Library/Preferences/com.4kdownload.4K Video Downloader+.plist
+    - ~/Library/Preferences/com.4kdownload.ApplicationDirectories.plist
+    - ~/Library/Preferences/com.openmedia.4kvideodownloaderplus.plist
+    - ~/Library/Saved Application State/com.openmedia.4kvideodownloaderplus.savedState
+aliases: []
+sources:
+  installomator: 4kvideodownloaderplus
+  homebrew: 4k-video-downloader+
