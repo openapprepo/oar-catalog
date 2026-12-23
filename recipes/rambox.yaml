@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - sources.homebrew: the Homebrew cask rambox names com.grupovrs.ramboxce, com.grupovrs.ramboxce.ShipIt, com.saenzramiro.rambox, ... and nothing of com.rambox or com.rambox.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (3.2.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: rambox
+name: Rambox
+vendor: Rambox LLC
+bundle_id: com.rambox
+team_id: 7F292FPD69
+homepage: https://rambox.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.rambox
+  app: Rambox.app
+uninstall:
+  quit:
+    - com.rambox
+  remove:
+    - /Applications/Rambox.app
+  remove_user_data:
+    - ~/Library/Caches/com.rambox
+    - ~/Library/HTTPStorages/com.rambox
+    - ~/Library/Preferences/com.rambox.plist
+    - ~/Library/Saved Application State/com.rambox.savedState
+aliases: []
+sources: {}
