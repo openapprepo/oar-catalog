@@ -1,0 +1,72 @@
+{
+  "id": "copilot",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.0.2",
+    "at": "2026-12-23T04:24:41Z",
+    "source_sha256": "3778ea5576d353e4ff195f74fb5329609d42e5edd72c4e68387dc8d2b76abed3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.copilot.production",
+    "team_id": "HC6S5EYZJR",
+    "designated_requirement": "anchor apple generic and identifier \"com.copilot.production\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HC6S5EYZJR)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Copilot: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Copilot: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Copilot: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.copilot.production"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.copilot.production.CopilotIntents",
+      "team_id": "HC6S5EYZJR",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/IntentsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.copilot.production.CopilotIntents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HC6S5EYZJR)"
+    },
+    {
+      "bundle_id": "com.copilot.production.notifications",
+      "team_id": "HC6S5EYZJR",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/NotificationsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.copilot.production.notifications\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HC6S5EYZJR)"
+    },
+    {
+      "bundle_id": "com.copilot.production.widgets",
+      "team_id": "HC6S5EYZJR",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/WidgetsExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.copilot.production.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HC6S5EYZJR)"
+    }
+  ],
+  "advice": []
+}
