@@ -109,7 +109,7 @@ test("a feed is only read for an app without a better date, and comes before the
 test("quiet goes by the real release date, the recipe's own term and how often the app normally comes out", () => {
   const v = { version: "4.3.9", app_signed_at: "2025-03-18T08:40:14Z", first_seen: "2026-12-10T15:56:55Z" };
   const r = recipe("a");
-  assert.deepEqual(quiet(r, v, null, undefined, NOW), { version: "4.3.9", released: "2025-03-18", from: "signed by the developer", days: 645, term: 365 });
+  assert.deepEqual(quiet(r, v, null, undefined, NOW), { version: "4.3.9", released: "2025-03-18", from: "signed by the developer", days: 645, term: 180 });
   assert.equal(quiet(recipe("a", { min_update_frequency: 1095 }), v, null, undefined, NOW), undefined);
   assert.equal(quiet(r, { version: "1", first_seen: "2026-12-10T15:56:55Z" }, null, undefined, NOW), undefined);
   assert.equal(quiet(r, { version: "1", first_seen: "2026-12-10T15:56:55Z" }, repo({ releases: [{ at: "2024-01-01", text: "" }] }), undefined, NOW)?.from, "GitHub release");
@@ -128,6 +128,14 @@ test("quiet goes by the real release date, the recipe's own term and how often t
   // Homebrew writes this version in another way, but got one long after ours: an old source, not a quiet app.
   assert.equal(quiet(r, { version: "150.1", app_signed_at: "2026-02-04T00:00:00Z" }, null, "150-103c", NOW, often)?.elsewhere, "a version of 2026-08-15");
   const { every: _, longest: __, ...few } = often;
+  // After 180 days the report names it; only after a year is it a sign. One that was quiet this long before says so.
+  const half = { version: "1", app_signed_at: "2026-06-01T00:00:00Z" };
+  const early = quiet(r, half, null, undefined, NOW, few)!;
+  assert.deepEqual([early.days, early.term, early.early, early.before], [205, 180, true, undefined]);
+  const sign = (q: ReturnType<typeof quiet>) => signals(r, { repoName: null, repo: undefined, page: undefined, version: half, quiet: q }, NOW).map((s) => s.kind);
+  assert.deepEqual(sign(early), []);
+  assert.deepEqual(sign(quiet(r, v, null, undefined, NOW)), ["quiet"]);
+  assert.equal(quiet(r, half, null, undefined, NOW, { ...often, longest: 400 })?.before, 400);
   assert.equal(quiet(r, recent, null, undefined, NOW, few), undefined, "too few releases is unknown, not a guess");
   // The day Homebrew got the same version is a better date than the day this catalog first saw it.
   const read = { casks: [], repos: new Map(), pages: new Map(), versions: new Map([["a", { version: "2", first_seen: "2026-12-10T15:56:55Z" }]]), rhythm: new Map([["a", often]]) };
@@ -136,6 +144,12 @@ test("quiet goes by the real release date, the recipe's own term and how often t
   assert.deepEqual([f.quiet[0]?.released, f.quiet[0]?.from], ["2026-08-15", "day Homebrew got it"]);
   assert.match(report(f), /## Quieter than usual \(1\)[\s\S]*\| `a` \| 2 \| 2026-08-15 \| 130 \| 14 days \| 17 days \| 20 releases since 2025-01-01 \(homebrew\) \|/);
   assert.deepEqual(look([r], { ...read, versions: new Map([["a", { version: "3", first_seen: "2026-12-10T15:56:55Z" }]]) }, {}, none, new Date(NOW).toISOString()).found.quiet, [], "another version");
+});
+
+test("the report keeps every quiet app in sight: new ones first, the rest folded, and those that are often quiet on a line", () => {
+  const q = (id: string, days: number, o: object = {}) => ({ id, version: "1", released: "2026-01-01", from: "GitHub release", days, term: 180, ...o });
+  const md = report({ at: "", apps: [], other: [], casks: [], quiet: [q("old", 900), q("usual", 300, { before: 400 }), q("new", 185)] });
+  assert.match(md, /## Quiet for long, by the real release date \(2\)[\s\S]*New in the last 7 days \(1\):[\s\S]*\| `new` \|[\s\S]*<summary>Here for longer \(1\)<\/summary>[\s\S]*\| `old` \|[\s\S]*<\/details>[\s\S]*not longer than they were before \(1\): `usual` \(300 days, was 400 before\)/);
 });
 
 test("each sign of our own comes from what was read, and what could not be read gives none", () => {
