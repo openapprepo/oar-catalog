@@ -1,0 +1,42 @@
+{
+  "id": "appflowy",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.15.3",
+    "at": "2026-12-22T19:42:58Z",
+    "source_sha256": "e32e9feba36996154f5fe257b7b699e32636a0a914d872a95ae5c7f3c8e8a439",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.appflowy.appflowy.flutter",
+    "team_id": "VHB67HRSZG",
+    "designated_requirement": "identifier \"com.appflowy.appflowy.flutter\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VHB67HRSZG",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/App.framework/Versions/A/App: Privacy_ScreenCapture",
+        "Contents/MacOS/AppFlowy: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AppFlowy: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.appflowy.appflowy.flutter"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

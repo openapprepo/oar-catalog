@@ -1,0 +1,30 @@
+id: appflowy
+name: AppFlowy
+vendor: APPFLOWY PTE. LTD
+bundle_id: com.appflowy.appflowy.flutter
+team_id: VHB67HRSZG
+homepage: https://www.appflowy.io/
+description: Open-source workspace for notes, documents, tasks and databases that can run fully local.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: AppFlowy-IO/AppFlowy
+    asset: AppFlowy-*-macos-universal.zip
+  blocking:
+    - com.appflowy.appflowy.flutter
+  app: AppFlowy.app
+uninstall:
+  quit:
+    - com.appflowy.appflowy.flutter
+  remove:
+    - /Applications/AppFlowy.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.appflowy.macos
+    - ~/Library/Application Support/com.appflowy.appflowy.flutter
+    - ~/Library/Containers/com.appflowy.macos
+    - ~/Library/Preferences/com.appflowy.appflowy.flutter.plist
+aliases: []
+sources:
+  homebrew: appflowy
