@@ -26,6 +26,8 @@ const DAY = 86_400_000;
 /** Without a release for this long an app is quiet, unless its recipe has a min_update_frequency of its own. */
 export const QUIET_DAYS = 365;
 const DOWNLOAD_DAYS = 7;
+/** Homebrew or GitHub had a new version this long after the date of ours: then ours is not the latest. */
+const LATER_DAYS = 30;
 
 export const STRONG = ["homebrew", "archived", "repository-gone", "statement"] as const;
 export const WEAK = ["page", "download", "quiet"] as const;
@@ -163,7 +165,7 @@ export function releaseDate(v: Version | undefined, repo: Repo | null | undefine
 export interface Quiet { version: string; released: string; from: string; days: number; term: number; /** Set when it is quieter than this app ever was: its normal rhythm. */ habit?: Rhythm; elsewhere?: string }
 /**
  * How long the app is quiet when that is longer than its term, or much longer than it ever was before; undefined otherwise. `elsewhere`: the newer
- * version Homebrew has. Then the app is not quiet, but the recipe may read an old source.
+ * version Homebrew has, or the date of a later one. Then the app is not quiet, but the recipe may read an old source.
  */
 export function quiet(r: App, v: Version | undefined, repo: Repo | null | undefined, homebrew: string | undefined, now: number, rhythm?: Rhythm): Quiet | undefined {
   const date = releaseDate(v, repo);
@@ -175,7 +177,9 @@ export function quiet(r: App, v: Version | undefined, repo: Repo | null | undefi
   if (days <= term && !odd) return undefined;
   const brew = homebrew?.split(",")[0];
   const newer = brew !== undefined && /^\d+(\.\d+)+$/.test(brew) && /^\d+(\.\d+)+$/.test(v.version) && compareVersions(brew, v.version) > 0;
-  return { version: v.version, released: date.at, from: date.from, days, term, ...(odd && { habit: rhythm }), ...(newer && { elsewhere: brew }) };
+  // Or the source of its rhythm had a version long after ours, whatever that one is called.
+  const later = !newer && rhythm !== undefined && Date.parse(rhythm.last.at) - Date.parse(date.at) > LATER_DAYS * DAY;
+  return { version: v.version, released: date.at, from: date.from, days, term, ...(odd && { habit: rhythm }), ...((newer || later) && { elsewhere: newer ? brew : `a version of ${rhythm!.last.at}` }) };
 }
 
 /** Every sign of our own about one app, from what was read. What could not be read gives no sign. */

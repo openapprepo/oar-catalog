@@ -20,7 +20,9 @@ test("a new version is read from the message of a commit, whatever Homebrew's fo
 
 test("the rhythm is the usual and the longest pause of the last 3 years, or 5 with few releases", () => {
   const r = rhythm("a", "homebrew", [...every(10, 21, "2026-10-01"), { at: "2023-01-01" }], NOW)!;
-  assert.deepEqual([r.releases, r.every, r.longest, r.last.at], [10, 21, 21, "2026-10-01"], "the pause before 3 years ago is no longer counted");
+  assert.deepEqual([r.releases, r.every, r.last.at], [10, 21, "2026-10-01"]);
+  assert.equal(r.longest, 1180, "a pause that ended in these 3 years counts, also when it began before");
+  assert.equal(rhythm("a", "homebrew", [...every(60, 21, "2026-10-01"), { at: "2020-01-01" }], NOW)?.longest, 21, "one that ended earlier does not");
   const slow = rhythm("a", "homebrew", every(8, 200, "2026-10-01"), NOW)!;
   assert.deepEqual([slow.releases, slow.every], [8, 200]);
   assert.equal(rhythm("a", "homebrew", [...every(6, 10, "2026-10-01"), ...every(6, 10, "2026-10-01")], NOW)?.longest, undefined, "two on one day are one");

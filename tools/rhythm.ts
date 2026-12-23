@@ -6,7 +6,7 @@
 // main, not published, not signed). It is not in a recipe on purpose. min_update_frequency is what a person decides; this
 // is what was seen. tools/discontinued.ts reads it every day, and the weekly maintenance report lists what is off.
 //
-// Where the dates come from, the first with enough releases:
+// Where the dates come from, the first with enough releases; for a recipe that reads GitHub itself, github comes first:
 //   homebrew  the git history of homebrew-cask: a commit "<cask> <version>" or "Update <cask> from <old> to <version>" per
 //             new version, years back. Only the messages are read, so a cask that moved to another folder keeps its
 //             history. A day or so late, and Homebrew skips versions of an app that comes out very often.
@@ -47,7 +47,11 @@ export interface Rhythm {
   /** Days with a release in the time looked at, and since when that is. */
   releases: number;
   since: string;
-  /** The median and the longest number of days between two releases; not there with fewer than MIN_RELEASES. */
+  /**
+   * The median and the longest number of days between two releases, also when a pause began before that time and ended in
+   * it: an app that comes back after years with a few quick versions can be quiet for years again. Not there with fewer
+   * than MIN_RELEASES.
+   */
   every?: number;
   longest?: number;
   last: Release;
@@ -90,15 +94,17 @@ export function feedReleases(xml: string): Release[] {
 }
 
 /** The rhythm of the releases of one source; undefined without any in the last 5 years. */
-export function rhythm(id: string, source: Source, all: Release[], now: number): Rhythm | undefined {
-  const known = all.filter((r) => DATE_RE.test(r.at) && Date.parse(r.at) <= now).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+export function rhythm(id: string, source: Source, releases: Release[], now: number): Rhythm | undefined {
+  const known = releases.filter((r) => DATE_RE.test(r.at) && Date.parse(r.at) <= now).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   for (const [i, window] of WINDOWS.entries()) {
     const from = now - window * DAY;
     const recent = known.filter((r) => Date.parse(r.at) >= from);
     const days = [...new Set(recent.map((r) => r.at))];
+    const before = known.findLast((r) => Date.parse(r.at) < from)?.at;
     if (days.length < MIN_RELEASES && i < WINDOWS.length - 1) continue;
     if (!days.length) return undefined;
-    const pauses = days.slice(1).map((d, k) => Math.round((Date.parse(d) - Date.parse(days[k]!)) / DAY)).sort((a, b) => a - b);
+    const all = before ? [before, ...days] : days;
+    const pauses = all.slice(1).map((d, k) => Math.round((Date.parse(d) - Date.parse(all[k]!)) / DAY)).sort((a, b) => a - b);
     const enough = days.length >= MIN_RELEASES;
     return { id, source, releases: days.length, since: days[0]!, ...(enough && { every: pauses[Math.floor(pauses.length / 2)]!, longest: pauses.at(-1)! }), last: recent.at(-1)! };
   }
@@ -141,9 +147,12 @@ async function readFeed(url: string): Promise<Release[]> {
 function ownReleases(dir: string | undefined, id: string): Release[] {
   const file = dir && join(dir, `${id}.json`);
   if (!file || !existsSync(file)) return [];
-  const doc = JSON.parse(readFileSync(file, "utf8")) as { entries?: { kind?: string; at?: string; version?: string; first_seen_unknown?: boolean }[] };
-  // A version that was already out when the catalog began keeping dates has no date of its own.
-  return (doc.entries ?? []).flatMap((e) => (e.kind === "version" && e.at && e.version && !e.first_seen_unknown ? [{ at: e.at.slice(0, 10), version: e.version }] : []));
+  const doc = JSON.parse(readFileSync(file, "utf8")) as { entries?: { kind?: string; at?: string; version?: string; signed_at?: string; file_date?: string; first_seen_unknown?: boolean }[] };
+  // When it was signed or the date of its file, else when the catalog first saw it; one that was already out then has none.
+  return (doc.entries ?? []).flatMap((e) => {
+    const at = e.signed_at ?? e.file_date ?? (e.first_seen_unknown ? undefined : e.at);
+    return e.kind === "version" && at && e.version ? [{ at: at.slice(0, 10), version: e.version }] : [];
+  });
 }
 
 async function main(): Promise<void> {
@@ -163,7 +172,8 @@ async function main(): Promise<void> {
   const cask = (r: Recipe) => bumps.get(renamed.get(r.sources.homebrew ?? "") ?? r.sources.homebrew ?? "") ?? [];
   const homebrew = new Map(recipes.map((r) => [r.id, rhythm(r.id, "homebrew", cask(r), now)]));
   const without = recipes.filter((r) => homebrew.get(r.id)?.longest === undefined);
-  const repos = await readReleaseDates([...new Set(without.map(repoOf).filter((n) => n !== null))], token);
+  const onGithub = (r: Recipe) => r.install.version_from.type === "github";
+  const repos = await readReleaseDates([...new Set([...without, ...recipes.filter(onGithub)].map(repoOf).filter((n) => n !== null))], token);
   const feeds = new Map<string, Release[]>();
   const ask = without.filter((r) => r.install.version_from.type === "sparkle");
   let next = 0;
@@ -174,9 +184,9 @@ async function main(): Promise<void> {
     }
   }));
   const apps = recipes.flatMap((r) => {
+    const github = rhythm(r.id, "github", (repos.get(repoOf(r) ?? "") ?? []).map((at) => ({ at })), now);
     const found = choose([
-      homebrew.get(r.id),
-      rhythm(r.id, "github", (repos.get(repoOf(r) ?? "") ?? []).map((at) => ({ at })), now),
+      ...(onGithub(r) ? [github, homebrew.get(r.id)] : [homebrew.get(r.id), github]),
       rhythm(r.id, "feed", feeds.get(r.id) ?? [], now),
       rhythm(r.id, "catalog", ownReleases(arg("--history"), r.id), now),
     ]);
