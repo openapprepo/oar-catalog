@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask letos. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: letos
+name: Letos
+vendor: Pawel Salawa
+bundle_id: org.letos.Letos
+team_id: 985DVLRM9G
+homepage: https://letos.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pawelsalawa/letos
+    asset: letos-*-macos-universal.dmg
+  blocking:
+    - org.letos.Letos
+  app: Letos.app
+uninstall:
+  quit:
+    - org.letos.Letos
+  remove:
+    - /Applications/Letos.app
+  remove_user_data:
+    - ~/Library/Preferences/letos.org
+    - ~/Library/Preferences/org.letos.Letos.plist
+aliases: []
+sources:
+  homebrew: letos
