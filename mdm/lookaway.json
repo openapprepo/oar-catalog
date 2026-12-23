@@ -1,0 +1,95 @@
+{
+  "id": "lookaway",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.3",
+    "at": "2026-12-23T00:05:03Z",
+    "source_sha256": "f8a49106ee588d71da0bb7465e8b04947d57b0ec07ace29622220996931316c1",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mysticalbits.lookaway",
+    "team_id": "D35B5Y6JX8",
+    "designated_requirement": "anchor apple generic and identifier \"com.mysticalbits.lookaway\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D35B5Y6JX8)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.mysticalbits.lookaway-LaunchAtLoginHelper",
+      "team_id": "D35B5Y6JX8",
+      "designated_requirement": "anchor apple generic and identifier \"com.mysticalbits.lookaway-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D35B5Y6JX8)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Calendar"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LookAway: AXIsProcessTrusted",
+        "Contents/MacOS/LookAway: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LookAway: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/LookAway: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/LookAway: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LookAway: Privacy_Calendars",
+        "Contents/MacOS/LookAway: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/LookAway: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.mysticalbits.lookaway-LaunchAtLoginHelper",
+      "bundle_id": "com.mysticalbits.lookaway-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "D35B5Y6JX8"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mysticalbits.lookaway.LookAwayFocusFilter",
+      "team_id": "D35B5Y6JX8",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/LookAwayFocusFilter.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mysticalbits.lookaway.LookAwayFocusFilter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D35B5Y6JX8)"
+    }
+  ],
+  "advice": []
+}
