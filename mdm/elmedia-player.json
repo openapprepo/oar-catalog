@@ -1,0 +1,79 @@
+{
+  "id": "elmedia-player",
+  "status": "analysed",
+  "analysed": {
+    "version": "3472",
+    "at": "2026-12-23T08:45:17Z",
+    "source_sha256": "6f4921532a8a924af4d949a08b9bcfe13330654d7408b90f57f560c1b525849f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.Eltima.ElmediaPlayer",
+    "team_id": "XS85JU6YZ3",
+    "designated_requirement": "anchor apple generic and identifier \"com.Eltima.ElmediaPlayer\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Elmedia Player: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/Flash Player.plugin/Contents/PlugIns/FlashPlayer-10.6.plugin/Contents/MacOS/FlashPlayer-10.6: CGDisplayCreateImageForRect",
+        "Contents/Resources/ffmpeg: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/PlugIns/Flash Player.plugin/Contents/PlugIns/FlashPlayer-10.6.plugin/Contents/MacOS/FlashPlayer-10.6: AVCaptureVideoDataOutput",
+        "Contents/Resources/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/OpenCast.framework/Versions/A/OpenCast: NSNetServiceBrowser",
+        "Contents/MacOS/Elmedia Player: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/FeedbackReporter.framework/Versions/A/FeedbackReporter: ABAddressBook",
+        "Contents/MacOS/Elmedia Player: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.Eltima.ElmediaPlayer"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
