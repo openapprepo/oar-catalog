@@ -33,6 +33,16 @@ This is a judgement and not a count. The maintainers say in the request why they
 
 **Not an app.** A package whose payload holds no app can be added when it installs one signed bundle in a fixed place, such as macFUSE's file system in `/Library/Filesystems/` (README, "Packages without an app"). A JDK in `/Library/Java/JavaVirtualMachines/` or an audio driver is such a bundle too. A command-line tool (such as 1Password CLI) can be added as `kind: tool` (README, "Command-line tools"), only from the vendor's own signed and notarised installer package, which leaves a receipt that says what is installed and what to remove, and only when that receipt's version is the version the source names. A package without an installer signature is not added (GitHub CLI). A tool that the vendor ships only as a bare program in a zip or other archive is not added, also then: a reader would have to place the files itself, with nothing that records them.
 
+**Update managers.** An update manager is an app whose main job is to install and update other software from a source of its own, such as Setapp, JetBrains Toolbox or a graphical front end for Homebrew. Installing one says nothing about whether the software it manages is up to date, and this catalog cannot tell either. So one is added only when all of these hold:
+
+- The version of the manager itself can be checked, and it meets everything else on this page, like any other app.
+- A reader of this catalog can show which installed apps belong to the manager, through support for the manager itself or for the source it works with (support for Homebrew covers its front ends). A request for a manager without that support waits until there is some.
+- Its recipe is marked as an update manager (`info.role: update-manager`), so that the site shows it as one and nobody takes it for the software it installs.
+
+Software that can only be had through an update manager, such as Photoshop or Vectorworks, gets no recipe of its own: the manager keeps it up to date. A maintainer can also leave a vendor's long list of small products to the vendor's own manager when that manager is in the catalog, even if each product has a download of its own; Cherry Audio's instruments were deprecated for this reason, with Cherry Audio Sync as their successor. An app that replaces itself with versions that this catalog cannot read is not an update manager, and is not added.
+
+Update managers that were in the catalog on 23 December 2026 without that support, such as the installers of audio plug-in makers, Unity Hub and Xcodes, stay. They get the same mark. Stores and launchers for games, such as Steam, follow the rule below: they get the mark, but do not need that support.
+
 **Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
 
 ## A new major version
