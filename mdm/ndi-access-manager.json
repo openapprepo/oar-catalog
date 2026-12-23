@@ -1,0 +1,89 @@
+{
+  "id": "ndi-access-manager",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.4.0",
+    "at": "2026-12-23T05:04:15Z",
+    "source_sha256": "33d908ba0cc58226ba55bcfa7cd5e9daa9a0bea991319cc0eda455f8c4b8b850",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.newtek.Application-Mac-NDI-AccessManager",
+    "team_id": "W8U66ET244",
+    "designated_requirement": "anchor apple generic and identifier \"com.newtek.Application-Mac-NDI-AccessManager\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W8U66ET244)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/CoreMediaIO/Plug-Ins/DAL/NDIVideoOut.plugin/Contents/Resources/NDIAssistant",
+      "identifier_type": "path",
+      "identifier": "NDIAssistant",
+      "team_id": "W8U66ET244",
+      "designated_requirement": "identifier NDIAssistant and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W8U66ET244"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "/Applications/NDI Scan Converter.app/Contents/MacOS/NDI Scan Converter: CGPreflightScreenCaptureAccess",
+        "/Applications/NDI Scan Converter.app/Contents/MacOS/NDI Scan Converter: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Applications/NDI Virtual Input.app/Contents/MacOS/NDI Virtual Input: AVCaptureDeviceTypeExternal",
+        "/Applications/NDI Virtual Input.app/Contents/MacOS/NDI Virtual Input: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "/Library/Application Support/NewTek/NDI/HX_Driver/libavdevice-ndi.61.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "/Library/Application Support/NewTek/NDI/HX_Driver/libavdevice-ndi.61.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "/Applications/NDI Discovery.app/Contents/Frameworks/libndi_advanced.dylib: DNSServiceBrowse",
+        "/Applications/NDI Router.app/Contents/Frameworks/NTFramework.framework/Versions/A/Frameworks/libndi.dylib: DNSServiceBrowse",
+        "/Applications/NDI Scan Converter.app/Contents/Frameworks/libndi.dylib: DNSServiceBrowse",
+        "/Applications/NDI Test Patterns.app/Contents/Frameworks/libndi_advanced.dylib: DNSServiceBrowse",
+        "/Applications/NDI Video Monitor.app/Contents/Frameworks/libndi_advanced.dylib: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.newtek.Application-Mac-NDI-VirtualInput.Extension",
+      "team_id": "W8U66ET244",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.newtek.Application-Mac-NDI-VirtualInput.Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W8U66ET244)"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.newtek.cmio.DPA.NDI",
+      "program": "/Library/CoreMediaIO/Plug-Ins/DAL/NDIVideoOut.plugin/Contents/Resources/NDIAssistant",
+      "team_id": "W8U66ET244"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
