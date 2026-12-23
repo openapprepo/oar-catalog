@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask hyprmac. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://zacharytgray.github.io/HyprMac/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: hyprmac
+name: HyprMac
+vendor: Zachary Gray
+bundle_id: com.zachgray.HyprMac
+team_id: WYY8494SWG
+homepage: https://hyprmac.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zacharytgray/HyprMac
+    asset: HyprMac.dmg
+  blocking:
+    - com.zachgray.HyprMac
+  self_updates: true
+  app: HyprMac.app
+uninstall:
+  quit:
+    - com.zachgray.HyprMac
+  remove:
+    - /Applications/HyprMac.app
+  remove_user_data:
+    - ~/Library/Application Support/HyprMac
+    - ~/Library/Caches/com.zachgray.HyprMac
+    - ~/Library/HTTPStorages/com.zachgray.HyprMac
+    - ~/Library/Logs/HyprMac
+    - ~/Library/Preferences/com.zachgray.HyprMac.plist
+aliases: []
+sources:
+  homebrew: hyprmac
