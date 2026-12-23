@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask cotypist. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://cotypist.app/updates/cotypist.xml comes from the app's Info.plist; check that it lists the newest version first
+id: cotypist
+name: Cotypist
+vendor: Accelerated Thought GmbH
+bundle_id: app.cotypist.Cotypist
+team_id: MRLF43FW3G
+homepage: https://cotypist.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://cotypist.app/updates/cotypist.xml
+  blocking:
+    - app.cotypist.Cotypist
+  self_updates: true
+  app: Cotypist.app
+uninstall:
+  quit:
+    - app.cotypist.Cotypist
+  remove:
+    - /Applications/Cotypist.app
+  remove_user_data:
+    - ~/Library/Application Support/app.cotypist.Cotypist
+    - ~/Library/Caches/app.cotypist.Cotypist
+    - ~/Library/HTTPStorages/app.cotypist.Cotypist
+    - ~/Library/Preferences/app.cotypist.Cotypist.plist
+aliases: []
+sources:
+  homebrew: cotypist

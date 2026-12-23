@@ -1,0 +1,63 @@
+{
+  "id": "cotypist",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.6",
+    "at": "2026-12-23T05:03:33Z",
+    "source_sha256": "15b1e4b14cdfa0e44021e1b0b3842fcddae2be83cb18c60d46a1077cbb1c3bbc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.cotypist.Cotypist",
+    "team_id": "MRLF43FW3G",
+    "designated_requirement": "anchor apple generic and identifier \"app.cotypist.Cotypist\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MRLF43FW3G)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cotypist: AXIsProcessTrusted",
+        "Contents/MacOS/Cotypist: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Cotypist: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Cotypist: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cotypist: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cotypist: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Cotypist: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Cotypist: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.cotypist.Cotypist"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
