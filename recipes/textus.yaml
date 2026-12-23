@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask textus. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: textus
+name: Textus
+vendor: ChengAo Shen
+bundle_id: com.catvinci.textus
+team_id: 74WR45TF7C
+homepage: https://textus.md/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: CatVinci-Studio/Textus
+    asset: Textus_*_aarch64.dmg
+  blocking:
+    - com.catvinci.textus
+  self_updates: true
+  app: Textus.app
+uninstall:
+  quit:
+    - com.catvinci.textus
+  remove:
+    - /Applications/Textus.app
+  remove_user_data:
+    - ~/Library/Application Support/com.catvinci.textus
+    - ~/Library/Caches/com.catvinci.textus
+    - ~/Library/Preferences/com.catvinci.textus.plist
+    - ~/Library/Saved Application State/com.catvinci.textus.savedState
+    - ~/Library/WebKit/com.catvinci.textus
+aliases: []
+sources:
+  homebrew: textus
