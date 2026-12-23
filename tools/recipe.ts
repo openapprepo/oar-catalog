@@ -178,7 +178,6 @@ export interface Recipe {
     vendor_script?: string;
   };
   aliases?: string[];
-  shares_bundle_id_with?: string[];
   /** Where the data came from, to find an app quickly in those projects. Both optional: the catalog does not depend on them. */
   sources: { installomator?: string; homebrew?: string };
 }
@@ -683,7 +682,7 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "bundle", "receipt", "binary", "binary_identifier", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -887,7 +886,6 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   }
 
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
-  list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
   if (!isObj(r.sources)) throw bad("sources");
   only(r.sources, "sources.", RECIPE_FIELDS.sources);
   if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");

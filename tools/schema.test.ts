@@ -44,7 +44,6 @@ const full = (): Recipe => ({
   install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true, self_updates_when: "background" },
   uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], pkgutil: ["com.x.pkg"], remove_user_data: ["~/Library/Application Support/X", "~/Library/Caches/X/X20*"] },
   aliases: ["x"],
-  shares_bundle_id_with: ["x-app-beta"],
   sources: { installomator: "xapp", homebrew: "x-app" },
 });
 

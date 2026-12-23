@@ -61,7 +61,7 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
     .sort()
     .map((f) => {
       const r = checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8")));
-      if (bundleIds.has(r.bundle_id) && !r.shares_bundle_id_with?.length) throw new Error(`${f}: bundle_id ${r.bundle_id} is already used by another recipe`);
+      if (bundleIds.has(r.bundle_id)) throw new Error(`${f}: bundle_id ${r.bundle_id} is already used by another recipe`);
       bundleIds.add(r.bundle_id);
       recipes.push(r);
       const icon: Record<string, string | number> = {};
