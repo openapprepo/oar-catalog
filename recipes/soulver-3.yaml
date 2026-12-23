@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask soulver. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://soulver.app/mac/sparkle/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: soulver-3
+name: Soulver 3
+vendor: Zac Cohan
+bundle_id: app.soulver.mac
+team_id: SBA8TXW9N6
+homepage: https://soulver.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://soulver.app/mac/sparkle/appcast.xml
+  blocking:
+    - app.soulver.mac
+  self_updates: true
+  app: Soulver 3.app
+uninstall:
+  quit:
+    - app.soulver.mac
+  remove:
+    - /Applications/Soulver 3.app
+  remove_user_data:
+    - ~/Library/Application Scripts/app.soulver.mac.QuicklookInSpotlight
+    - ~/Library/Application Support/app.soulver.mac
+    - ~/Library/Application Support/Soulver 3
+    - ~/Library/Caches/app.soulver.mac
+    - ~/Library/Containers/app.soulver.mac.QuicklookInSpotlight
+    - ~/Library/Group Containers/group.app.soulver
+    - ~/Library/HTTPStorages/app.soulver.mac.binarycookies
+    - ~/Library/Preferences/app.soulver.mac.plist
+    - ~/Library/Saved Application State/app.soulver.mac.savedState
+aliases: []
+sources:
+  homebrew: soulver
