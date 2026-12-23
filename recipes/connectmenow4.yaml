@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask connectmenow. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.0.18), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: connectmenow4
+name: ConnectMeNow4
+vendor: Johannes Luijten
+bundle_id: com.Tweaking4all.ConnectMeNow4
+team_id: S5F66M6JG7
+homepage: https://www.tweaking4all.com/os-tips-and-tricks/macosx-tips-and-tricks/connectmenow-v4/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.Tweaking4all.ConnectMeNow4
+  app: ConnectMeNow4.app
+uninstall:
+  quit:
+    - com.Tweaking4all.ConnectMeNow4
+  remove:
+    - /Applications/ConnectMeNow4.app
+  remove_user_data:
+    - ~/Library/Caches/com.Tweaking4all.ConnectMeNow4
+    - ~/Library/HTTPStorages/com.Tweaking4all.ConnectMeNow4
+    - ~/Library/Preferences/com.Tweaking4all.ConnectMeNow4.plist
+    - ~/Library/Saved Application State/com.Tweaking4all.ConnectMeNow4.savedState
+aliases: []
+sources:
+  homebrew: connectmenow
