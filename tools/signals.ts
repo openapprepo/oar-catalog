@@ -82,14 +82,24 @@ export function readable(html: string): string {
     .replace(/[*_#>|]+/g, " ");
 }
 
+/** About a package, a mirror or a fork that someone else keeps: "not maintained by the Example developers". */
+const BY_RE = /\b(?:not|n't)\s+(?:(?:actively|officially)\s+)?maintained(?:,[^.]*?)?\s+(?:or \w+\s+)?by\b/i;
+/** Something that was already ended, as the subject of the sentence. */
+const PASSIVE_RE = /\b(?:is|are|was|were|been|being|now)\s+(?:\w+\s+)?(?:deprecated|discontinued|archived|abandoned|retired|unmaintained)\b/i;
+
 /** The sentences in `text` in which someone says that the app `name` stops. */
 export function statements(text: string, name: string): string[] {
-  const about = new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
+  // Not a part of another name (@example/cli, example-cli), nor one version of the app (Example v1, Example 2.x).
+  const about = new RegExp(`(?<![\\p{L}\\p{N}@/-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}@/]|-\\p{L}|\\s+v?\\d)`, "iu");
   const out = new Set<string>();
   for (const block of text.split(/\n/)) {
     for (const raw of block.split(/(?<=[.!?])\s+/)) {
       const s = raw.replace(/\s+/g, " ").trim();
       if (s.length < 10 || s.length > 600 || !(about.test(s) || THIS_RE.test(s))) continue;
+      if (BY_RE.test(s)) continue;
+      // "The repository for Other was archived, so Example uses a fork": the app is named only after what ended.
+      const ended = PASSIVE_RE.exec(s);
+      if (ended && !THIS_RE.test(s) && s.search(about) > ended.index) continue;
       if (ENDED_RE.test(s) || (SUPPORT_RE.test(s) && !SYSTEM_RE.test(s.replace(about, " ")))) out.add(s.slice(0, 300));
     }
   }

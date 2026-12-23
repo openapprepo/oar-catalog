@@ -52,6 +52,14 @@ test("a statement is a sentence about this app that says it ends", () => {
     "Search was discontinued.",
     "Arc shuts down your tabs neatly.",
     "Never lose a tab again with Arc.",
+    // Seen on 23 December 2026 in the READMEs of apps that go on.
+    "Homebrew (Not maintained by Arc developers): brew install arc-app",
+    "Note: The Homebrew cask and winget package are not maintained by the Arc developers.",
+    "Note: The legacy @arc/serverless package is deprecated.",
+    "These work with Arc and are not maintained, reviewed, or supported by us, so",
+    "The original repository for Shortcut was archived, so Arc uses my fork.",
+    "Arc v1 is deprecated and will not get any updates or bugfixes.",
+    "Limited to a single tab at a time, arc-cli is deprecated and exists primarily to support older hardware.",
   ]) assert.deepEqual(statements(s, "Arc"), [], s);
   assert.deepEqual(statements(readable("<script>Arc is discontinued.</script><p>Arc <b>is</b> discontinued&nbsp;now.</p><p>Hi</p>"), "Arc"), ["Arc is discontinued now."]);
 });
@@ -140,11 +148,13 @@ test("a new statement gives an issue on the second day; one that was there from 
 test("a homepage that is gone counts after 3 days and only with another weak sign; a sign is gone after a week", () => {
   const gone: Read = { ...nothing(), pages: new Map([["arc", { status: 404, url: "https://arc.example/", html: "" }]]) };
   const both: Read = { ...gone, versions: new Map([["arc", { version: "1.0", app_signed_at: "2025-01-01T00:00:00Z" }]]) };
-  assert.equal(days([both, both]).found.apps.length, 0);
-  assert.equal(days([both, null, both, both]).found.apps[0]?.issue, true);
-  assert.equal(days([gone, gone, gone]).found.apps[0]?.issue, false);
-  assert.equal(days([both, both, both, ...Array(7).fill(null)]).found.apps[0]?.open, true);
-  assert.equal(days([both, both, both, ...Array(8).fill(null)]).found.apps.length, 0);
+  assert.equal(days([both, both], undefined, { arc: [] }).found.apps.length, 0);
+  assert.equal(days([both, null, both, both], undefined, { arc: [] }).found.apps[0]?.issue, true);
+  assert.equal(days([gone, gone, gone], undefined, { arc: [] }).found.apps[0]?.issue, false);
+  assert.equal(days([both, both, both, ...Array(7).fill(null)], undefined, { arc: [] }).found.apps[0]?.open, true);
+  assert.equal(days([both, both, both, ...Array(8).fill(null)], undefined, { arc: [] }).found.apps.length, 0);
+  // It was already so when the check first looked: no news.
+  assert.equal(days([both, both, both]).found.apps[0]?.issue, false);
 });
 
 test("Homebrew: a renamed cask is followed, and a cask that is removed takes nothing back", () => {
@@ -224,12 +234,12 @@ test("one issue per app, whatever its title; what is new is a comment, once, and
   const two = found(app("arc", ["aaaaaaaa", "bbbbbbbb"]));
   await syncIssues(gh.api, two, ids);
   assert.match(gh.issues[0].body, /^The vendor confirmed it\.[\s\S]*Sign bbbbbbbb\.[\s\S]*<!-- discontinued: arc aaaaaaaa bbbbbbbb -->/);
-  assert.deepEqual(gh.comments.map((c) => c.body), ["New since the last check:\n\n- 2026-12-22: Sign bbbbbbbb."]);
+  assert.deepEqual(gh.comments.map((c) => c.body), ["New since the last check:\n\n- 2026-12-22: Sign bbbbbbbb. <!-- archived -->"]);
   await syncIssues(gh.api, two, ids);
   assert.equal(gh.comments.length, 1);
   // A sign that is gone is said once too, and is news when it comes back.
   await syncIssues(gh.api, found(app("arc", ["bbbbbbbb"])), ids);
-  assert.match(gh.comments[1]!.body, /^Not seen any more[^\n]*\n\n- 2026-12-22: Sign aaaaaaaa\.$/);
+  assert.match(gh.comments[1]!.body, /^Not seen any more[^\n]*\n\n- 2026-12-22: Sign aaaaaaaa\. <!-- archived -->$/);
   assert.match(gh.issues[0].body, /<!-- discontinued: arc bbbbbbbb -aaaaaaaa -->/);
   assert.doesNotMatch(gh.issues[0].body, /Sign aaaaaaaa/);
   await syncIssues(gh.api, two, ids);
@@ -248,7 +258,7 @@ test("the same issue is opened again: after a person closed it only for a new st
   await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "bbbbbbbb"])), ids);
   assert.equal(gh.issues[0].state, "open");
   assert.equal(gh.issues.length, 1);
-  assert.match(gh.comments.at(-1)!.body, /^Open again\.[\s\S]*Sign bbbbbbbb\.$/);
+  assert.match(gh.comments.at(-1)!.body, /^Open again\.[\s\S]*Sign bbbbbbbb\. <!-- archived -->$/);
 
   const back = fake();
   await syncIssues(back.api, found(app("arc")), ids);
