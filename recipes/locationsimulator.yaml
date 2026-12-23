@@ -1,0 +1,30 @@
+id: locationsimulator
+name: LocationSimulator
+vendor: David Klopp
+bundle_id: de.davidklopp.locationsimulator
+team_id: YJ8XYES89R
+homepage: https://github.com/Schlaubischlump/LocationSimulator
+description: Sets a simulated GPS location on a connected iPhone, iPad or the iOS Simulator.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Schlaubischlump/LocationSimulator
+    asset: LocationSimulator.app.zip
+  blocking:
+    - de.davidklopp.locationsimulator
+  app: LocationSimulator.app
+uninstall:
+  quit:
+    - de.davidklopp.locationsimulator
+  remove:
+    - /Applications/LocationSimulator.app
+  remove_user_data:
+    - ~/Library/Application Scripts/de.davidklopp.locationsimulator
+    - ~/Library/Application Support/LocationSimulator
+    - ~/Library/Containers/de.davidklopp.locationsimulator
+    - ~/Library/Preferences/com.schlaubi.LocationSimulator.plist
+aliases: []
+sources:
+  homebrew: locationsimulator
