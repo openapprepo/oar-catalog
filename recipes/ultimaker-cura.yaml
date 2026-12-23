@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ultimaker-cura. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: ultimaker-cura
+name: UltiMaker Cura
+vendor: Ultimaker B.V.
+bundle_id: nl.ultimaker.cura_UltiMaker_Cura
+team_id: V4B3JXRRQS
+homepage: https://ultimaker.com/software/ultimaker-cura
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Ultimaker/Cura
+    asset: UltiMaker-Cura-*-macos-ARM64.dmg
+  blocking:
+    - nl.ultimaker.cura.dmg
+  app: UltiMaker Cura.app
+uninstall:
+  quit:
+    - nl.ultimaker.cura.dmg
+  remove:
+    - /Applications/UltiMaker Cura.app
+  remove_user_data:
+    - ~/Library/Application Support/cura
+    - ~/Library/Caches/Ultimaker B.V./Ultimaker-Cura
+    - ~/Library/Logs/cura
+    - ~/Library/Preferences/nl.ultimaker.cura.dmg.plist
+    - ~/Library/Preferences/nl.ultimaker.cura.plist
+    - ~/Library/Saved Application State/nl.ultimaker.cura.dmg.savedState
+aliases: []
+sources:
+  homebrew: ultimaker-cura
