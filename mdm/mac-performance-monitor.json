@@ -1,0 +1,69 @@
+{
+  "id": "mac-performance-monitor",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.9.0",
+    "at": "2026-12-23T11:48:25Z",
+    "source_sha256": "87ebf45747f93391d26ec9e53b20656cb9871c0fc947abd4136a5f14b5c3a169",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "uk.co.bzwrd.macperfmonitor",
+    "team_id": "8352865GK4",
+    "designated_requirement": "identifier \"uk.co.bzwrd.macperfmonitor\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8352865GK4\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/MacPerfMonitorHelper",
+      "identifier_type": "path",
+      "identifier": "uk.co.bzwrd.macperfmonitor.helper",
+      "team_id": "8352865GK4",
+      "designated_requirement": "identifier \"uk.co.bzwrd.macperfmonitor.helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8352865GK4\""
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mac Performance Monitor: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Mac Performance Monitor: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "uk.co.bzwrd.macperfmonitor.helper",
+      "bundle_id": "uk.co.bzwrd.macperfmonitor",
+      "program": "Contents/MacOS/MacPerfMonitorHelper",
+      "team_id": "8352865GK4"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "uk.co.bzwrd.macperfmonitor"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
