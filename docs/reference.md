@@ -113,7 +113,6 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `install` | mapping | yes | Where the app comes from and how it is installed | See [`install`](#install) |
 | `uninstall` | mapping | no | How the app is removed | See [`uninstall`](#uninstall) |
 | `aliases` | list of recipe IDs | no | IDs this recipe had before. An `id` never changes; should an app ever have to get a new one, the old ID is listed here. Empty in every recipe so far | When an ID from a configuration or a report is not among the ids, look for it here, so the old name keeps working |
-| `shares_bundle_id_with` | list of recipe IDs | no | Other recipes that have the same `bundle_id` on purpose: two products of one vendor that share a bundle ID, such as a regular and an extended-support edition. The build refuses a recipe whose `bundle_id` an earlier recipe already has, unless that later recipe sets this field; the earlier one need not set it, and the IDs are not checked against the other recipes | Such recipes cannot be told apart by bundle ID alone: do not treat an installed copy as either without another sign, such as its version. No recipe sets it yet, so today a bundle ID names one recipe |
 | `sources` | mapping | yes | Where the data came from | Informative; nothing depends on it |
 | `sources.installomator` | text | no | The matching Installomator label | |
 | `sources.homebrew` | text | no | The matching Homebrew cask | |
