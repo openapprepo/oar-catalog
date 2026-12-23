@@ -1,0 +1,38 @@
+id: ferdium
+name: Ferdium
+vendor: Ambroise Grau
+bundle_id: org.ferdium.ferdium-app
+team_id: 55E9FPJ93P
+homepage: https://ferdium.org/
+description: Combines messaging and web services such as Slack, WhatsApp and Gmail in one window.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ferdium/ferdium-app
+    asset: Ferdium-mac-*-arm64.dmg
+  blocking:
+    - com.ferdium.ferdium-app
+  self_updates: true
+  app: Ferdium.app
+uninstall:
+  quit:
+    - com.ferdium.ferdium-app
+  remove:
+    - /Applications/Ferdium.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/ferdium-updater
+    - ~/Library/Application Support/Ferdium
+    - ~/Library/Caches/com.ferdium.ferdium-app
+    - ~/Library/Caches/com.ferdium.ferdium-app.ShipIt
+    - ~/Library/Logs/Ferdium
+    - ~/Library/Preferences/com.electron.ferdium.helper.plist
+    - ~/Library/Preferences/com.electron.ferdium.plist
+    - ~/Library/Preferences/com.ferdium.ferdium-app.plist
+    - ~/Library/Preferences/org.ferdium.ferdium-app.plist
+    - ~/Library/Saved Application State/com.ferdium.ferdium-app.savedState
+    - ~/Library/Saved Application State/org.ferdium.ferdium-app.savedState
+aliases: []
+sources:
+  homebrew: ferdium
