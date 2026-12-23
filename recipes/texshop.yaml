@@ -3,14 +3,16 @@ name: TeXShop
 vendor: Richard Koch
 bundle_id: TeXShop
 team_id: RBGCY5RJWM
-homepage: https://pages.uoregon.edu/koch/texshop/
+homepage: https://texshop.app/
 description: "Free TeX editor and previewer for writing LaTeX documents and typesetting them to PDF, distributed with the MacTeX package."
 category: productivity
 install:
   format: zip
   version_from:
-    type: sparkle
-    feed: https://pages.uoregon.edu/koch/texshop/texshop-64/texshopappcast.xml
+    type: github
+    repo: TeXShopProject/TeXShop
+    asset: TeXShop-*.zip
+    tag_prefix: v.
   blocking:
     - TeXShop
   self_updates: true

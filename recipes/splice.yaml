@@ -8,11 +8,9 @@ description: "Desktop client for the Splice service that lets music producers br
 category: media
 install:
   format: zip
-  download: https://desktop.splice.com/darwin/stable/arm64/Splice.app.zip
   version_from:
-    type: json
-    url: https://api.splice.com/v2/desktop/darwin/stable/latest?v=1.0.0&architecture=arm64
-    version: name
+    type: sparkle
+    feed: https://desktop.splice.com/conveyor/stable/appcast-aarch64.rss
   blocking:
     - com.splice.Splice
   self_updates: true
