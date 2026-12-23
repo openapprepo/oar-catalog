@@ -1,0 +1,71 @@
+{
+  "id": "4k-youtube-to-mp3",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.4",
+    "at": "2026-12-23T08:58:40Z",
+    "source_sha256": "5bd5f91d66afdca7dba030d8c621d7b3b8f277e1c03e6c2c64ff7fc98d605d3f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.openmedia.4kyoutubetomp3",
+    "team_id": "GHQ37VJF83",
+    "designated_requirement": "identifier \"com.openmedia.4kyoutubetomp3\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GHQ37VJF83",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.openmedia.4kyoutubetomp3"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
