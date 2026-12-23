@@ -112,7 +112,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `updates` | `{ by: "vendor", reason: <text> }` | no | Updates of this app are left to the vendor, for an app with its own managed update channel (such as Microsoft AutoUpdate or Adobe's updater). `reason` is a short sentence to show. Without the field the reader updates the app. No recipe sets it yet | Install the app where it is missing, but never replace a copy that is installed and offer no update for it; show the reason instead |
 | `install` | mapping | yes | Where the app comes from and how it is installed | See [`install`](#install) |
 | `uninstall` | mapping | no | How the app is removed | See [`uninstall`](#uninstall) |
-| `aliases` | list of recipe IDs | no | IDs this recipe had before. An `id` never changes; should an app ever have to get a new one, the old ID is listed here. Empty in every recipe so far | When an ID from a configuration or a report is not among the ids, look for it here, so the old name keeps working |
+| `aliases` | list of recipe IDs | no | IDs this recipe had before. An `id` never changes; should an app ever have to get a new one, the old ID is listed here. | When an ID from a configuration or a report is not among the ids, look for it here, so the old name keeps working |
 | `sources` | mapping | yes | Where the data came from | Informative; nothing depends on it |
 | `sources.installomator` | text | no | The matching Installomator label | |
 | `sources.homebrew` | text | no | The matching Homebrew cask | |
