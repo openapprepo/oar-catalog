@@ -1,0 +1,37 @@
+id: amp
+name: Amp
+vendor: Amp Frontier Corporation
+bundle_id: com.ampcode.amp.macos
+team_id: PZT9BJUAA5
+homepage: https://ampcode.com/app
+description: Desktop app for the Amp coding agent, which plans, edits and runs code in a project on request.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://static.ampcode.com/mac/appcast.xml
+  blocking:
+    - com.ampcode.amp.macos
+  self_updates: true
+  app: Amp.app
+uninstall:
+  quit:
+    - com.ampcode.amp.macos
+  remove:
+    - /Applications/Amp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ampcode.amp.macos.share
+    - ~/Library/Application Scripts/com.ampcode.amp.macos.widgets
+    - ~/Library/Application Scripts/group.com.ampcode.amp.macos
+    - ~/Library/Caches/com.ampcode.amp.macos
+    - ~/Library/Containers/com.ampcode.amp.macos.share
+    - ~/Library/Containers/com.ampcode.amp.macos.widgets
+    - ~/Library/Group Containers/group.com.ampcode.amp.macos
+    - ~/Library/HTTPStorages/com.ampcode.amp.macos
+    - ~/Library/HTTPStorages/com.ampcode.amp.macos.binarycookies
+    - ~/Library/Preferences/com.ampcode.amp.macos.plist
+    - ~/Library/WebKit/com.ampcode.amp.macos
+aliases: []
+sources:
+  homebrew: amp-app

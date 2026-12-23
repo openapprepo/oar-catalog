@@ -1,0 +1,40 @@
+{
+  "id": "monocle",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.5.1",
+    "at": "2026-12-23T09:42:48Z",
+    "source_sha256": "6c80a580d1b2e16fd956212efc71fc7e78adf10071b5cd53d3d29103fbbfb439",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dk.heyiam.monocle",
+    "team_id": "Y92YDG7RBQ",
+    "designated_requirement": "anchor apple generic and identifier \"dk.heyiam.monocle\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y92YDG7RBQ)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Monocle: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dk.heyiam.monocle"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

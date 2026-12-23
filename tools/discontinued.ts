@@ -8,7 +8,8 @@
 //
 // One look can be wrong (a page that is down, a site that shows something else now and then), so state.json remembers per
 // app what was seen and when. A sign counts after it was seen on MIN_DAYS days, and is gone after GONE_DAYS without it.
-// What a vendor already wrote when this check first looked at the app is not news: it goes in the report, not in an issue.
+// What a vendor already wrote, or a homepage that already led elsewhere, when this check first looked at the app is not
+// news: it goes in the report, not in an issue.
 //
 // The issue is found again by the marker in its body, so its title can change. It is
 //   - not opened, or closed, once a maintainer decided: deprecated/<id>.yaml (the app goes), the finding `discontinued` in
@@ -23,6 +24,7 @@
 //
 // Usage: node tools/discontinued.ts look --versions <versions.json> [--previous <state.json>] --out <dir>
 //            read-only: writes <dir>/found.json (for the issues and the weekly report) and <dir>/state.json
+//            [--rhythm <rhythm.json>]: how often each app normally gets a new version (tools/rhythm.ts)
 //        node tools/discontinued.ts issues --found <found.json> --repo <owner/name>
 //            opens, updates and closes the issues, with GITHUB_TOKEN
 import { createHash } from "node:crypto";
@@ -34,7 +36,9 @@ import { loadDeprecations } from "./deprecated.ts";
 import { otherMark, readCasks, stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { checkRecipe, type Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
-import { enough, isStrong, quiet, signals, type Kind, type Page, type Quiet, type Signal, type Version } from "./signals.ts";
+import { readRhythm, type Rhythm } from "./rhythm.ts";
+import { released } from "./site.ts";
+import { enough, feedDate, isStrong, quiet, quote, signals, type Kind, type Page, type Quiet, type Signal, type Version } from "./signals.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DAY = 86_400_000;
@@ -44,12 +48,14 @@ const BOT = "github-actions[bot]";
 export const MAX_NEW = 5;
 /** On how many days a sign must be seen before it counts; one when not named. */
 const MIN_DAYS: Partial<Record<Kind, number>> = { statement: 2, page: 3 };
+/** What was already so when this check first looked at an app is no news. 50 of the 839 homepages led to another site then: the vendor moved, and the app goes on. */
+const KNOWN: Kind[] = ["statement", "page"];
 const GONE_DAYS = 7;
 const KEEP_DAYS = 90;
 const PARALLEL = 24;
 const MAX_PAGE = 3 * 1024 * 1024;
 
-export interface Remembered { kind: Kind; key: string; text: string; since?: string; first: string; last: string; days: number; /** The vendor already said it when this check first looked at the app. */ before?: true }
+export interface Remembered { kind: Kind; key: string; text: string; since?: string; first: string; last: string; days: number; /** It was already so when this check first looked at the app. */ before?: true }
 /** Per app, every sign seen in the last KEEP_DAYS. An app without signs has an empty list: it was looked at. */
 export type State = Record<string, Remembered[]>;
 
@@ -78,7 +84,7 @@ export function remember(before: Remembered[] | undefined, seen: Signal[], today
     if (s) out.push({ ...r, text: s.text, ...(s.since && { since: s.since }), last: today, days: r.days + (r.last === today ? 0 : 1) });
     else if (age(r.last, today) <= KEEP_DAYS) out.push(r);
   }
-  for (const s of now.values()) out.push({ ...s, first: today, last: today, days: 1, ...(!before && s.kind === "statement" && { before: true as const }) });
+  for (const s of now.values()) out.push({ ...s, first: today, last: today, days: 1, ...(!before && KNOWN.includes(s.kind) && { before: true as const }) });
   return out;
 }
 
@@ -98,6 +104,8 @@ export interface Read {
   repos: Map<string, Repo | null>;
   pages: Map<string, Page>;
   versions: Map<string, Version>;
+  /** How often each app normally gets a new version (tools/rhythm.ts); empty when it was not measured. */
+  rhythm?: Map<string, Rhythm>;
 }
 
 export function look(recipes: Recipe[], read: Read, previous: State, decided: { deprecated: (id: string) => boolean; accepted: (id: string) => AcceptedFile | null }, at: string): { found: Found; state: State } {
@@ -116,8 +124,11 @@ export function look(recipes: Recipe[], read: Read, previous: State, decided: { 
 
     const repoName = repoOf(r);
     const repo = repoName ? read.repos.get(repoName) : undefined;
-    const version = read.versions.get(r.id);
-    const still = quiet(r, version, repo, typeof cask?.version === "string" ? cask.version : undefined, Date.parse(at));
+    const rhythm = read.rhythm?.get(r.id);
+    const seenVersion = read.versions.get(r.id);
+    const same = rhythm?.source === "homebrew" && seenVersion !== undefined && rhythm.last.version?.split(",")[0] === seenVersion.version;
+    const version = same ? { ...seenVersion, homebrew_date: rhythm.last.at } : seenVersion;
+    const still = quiet(r, version, repo, typeof cask?.version === "string" ? cask.version : undefined, Date.parse(at), rhythm);
     const seen = signals(r, { repoName, repo, page: read.pages.get(r.id), version, quiet: still }, Date.parse(at));
     const stop = cask && stopMark(cask);
     if (stop) seen.push({ kind: "homebrew", key: stop.reason, text: `${stopText(stop)} ([cask](https://formulae.brew.sh/cask/${stop.cask})).`, ...(stop.since && { since: stop.since }) });
@@ -141,12 +152,18 @@ export function report(f: Found): string {
   const list = (apps: Found["apps"]) => (apps.length ? apps.map((a) => `- \`${a.id}\`: ${a.signs.map((s) => `${s.text}${s.before ? " (already there when this check first looked, so no issue)" : ""}`).join(" ")}`).join("\n") : "None.");
   const out = [`## Apps that may have stopped (${enoughSigns.length})`, "", list(enoughSigns)];
   if (weak.length) out.push("", `One weak sign, no issue (${weak.length}):`, "", list(weak));
-  const still = f.quiet.filter((q) => !q.elsewhere);
+  const odd = f.quiet.filter((q) => !q.elsewhere && q.habit);
+  const still = f.quiet.filter((q) => !q.elsewhere && !q.habit);
   const old = f.quiet.filter((q) => q.elsewhere);
+  out.push("", `## Quieter than usual (${odd.length})`, "", "Silent for more than twice the longest pause they had in the last years, and at least two months. Such an app may have stopped, or its recipe reads an old source.", "");
+  if (odd.length) {
+    out.push("| App | Version | Released | Days | Normally every | Longest pause | Measured from |", "| --- | --- | --- | --- | --- | --- | --- |");
+    for (const q of odd) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.habit!.every} days | ${q.habit!.longest} days | ${q.habit!.releases} releases since ${q.habit!.since} (${q.habit!.source}) |`);
+  } else out.push("None.");
   out.push("", `## Quiet for longer than their term, by the real release date (${still.length})`, "", "Not a reason by itself. For an app that is finished and works, set a longer `min_update_frequency` in its recipe.", "");
   if (still.length) {
     out.push("| App | Version | Released | Days | Term | Date from |", "| --- | --- | --- | --- | --- | --- |");
-    for (const q of still) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.habit ? `longest pause ${q.habit}` : q.term} | ${q.from} |`);
+    for (const q of still) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.term} | ${q.from} |`);
   } else out.push("None.");
   if (old.length) out.push("", `Quiet here, but Homebrew has a newer version (${old.length}), so the recipe may read an old source: ${old.map((q) => `\`${q.id}\` (${q.version}, Homebrew ${q.elsewhere})`).join(", ")}.`);
   if (f.other.length) out.push("", `Marked by Homebrew for a reason of its own (${f.other.length}), which says nothing about the app: ${f.other.map((a) => `\`${a.id}\` (${a.reason})`).join(", ")}.`);
@@ -159,13 +176,49 @@ const EVIDENCE_RE = /<!-- evidence -->[\s\S]*?<!-- \/evidence -->/;
 const MARKER_RE = /<!-- discontinued: ([a-z0-9][a-z0-9-]{0,39})((?: -?[0-9a-f]{8})+) -->/;
 /** Text of others never holds a marker of ours. */
 const plain = (s: string) => s.replaceAll("<!--", "<! --");
-const line = (s: Sign) => `- ${s.since}: ${plain(s.text)}`;
+const line = (s: Sign) => `- ${s.since}: ${plain(s.text)} <!-- ${s.kind} -->`;
 const evidence = (a: Found["apps"][number]) => ["<!-- evidence -->", ...a.signs.map(line), "<!-- /evidence -->"].join("\n");
 const marker = (id: string, now: string[], gone: string[]) => `<!-- discontinued: ${[id, ...now, ...gone.map((h) => `-${h}`)].join(" ")} -->`;
 
+/** The labels with which a maintainer decides (.github/workflows/decide.yml, tools/decide.ts). */
+export type Choice = "stopped" | "stays" | "finished";
+export const CHOICES: { choice: Choice; label: string; color: string; description: string }[] = [
+  { choice: "stopped", label: "app stopped", color: "b60205", description: "Decision: the app goes out of the catalog" },
+  { choice: "stays", label: "app stays", color: "0e8a16", description: "Decision: the app has not stopped" },
+  { choice: "finished", label: "app finished", color: "1d76db", description: "Decision: finished and works, so it may be quiet for long" },
+];
+const DAY_FIELD = "- Last day: ";
+const SUCCESSOR_FIELD = "- Replaced by: ";
+
+/** What an issue of this check holds, for tools/decide.ts. Null when the marker is gone. */
+export function readIssue(body: string): { id: string; signs: { kind: string; text: string }[]; lastDay?: string; successor?: string } | null {
+  const text = body.replaceAll("\r\n", "\n");
+  const m = MARKER_RE.exec(text);
+  if (!m) return null;
+  const signs = [...(EVIDENCE_RE.exec(text)?.[0] ?? "").matchAll(/^- \d{4}-\d{2}-\d{2}: (.*) <!-- ([a-z-]+) -->$/gm)].map((s) => ({ kind: s[2]!, text: s[1]! }));
+  const field = (name: string) => text.split("\n").find((l) => l.startsWith(name))?.slice(name.length).split(" (")[0]!.replace(/`/g, "").trim();
+  const day = field(DAY_FIELD);
+  const next = field(SUCCESSOR_FIELD);
+  if (day && day !== "none" && !(/^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)))) throw new Error(`"Last day" is not a date as YYYY-MM-DD: ${quote(day, 40)}`);
+  return { id: m[1]!, signs, ...(day && day !== "none" && { lastDay: day }), ...(next && next !== "none" && { successor: next }) };
+}
+
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** The one date after `today` in what the vendor says, with its year: "December 22, 2026" or "22 December 2026". */
+export function lastDay(signs: Sign[], today: string): string | undefined {
+  const days = new Set<string>();
+  for (const s of signs.filter((x) => x.kind === "statement")) {
+    for (const m of s.text.matchAll(/\b(?:([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})|(\d{1,2})(?:st|nd|rd|th)? ([a-z]{3,9})\.?,? (\d{4})|(\d{4}-\d{2}-\d{2}))\b/gi)) {
+      const month = MONTHS.findIndex((n) => (m[1] ?? m[5] ?? "").length >= 3 && n.startsWith((m[1] ?? m[5])!.toLowerCase())) + 1;
+      const day = m[7] ?? (month ? `${m[3] ?? m[6]}-${String(month).padStart(2, "0")}-${(m[2] ?? m[4])!.padStart(2, "0")}` : "");
+      if (day > today && new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day) days.add(day);
+    }
+  }
+  return days.size === 1 ? [...days][0] : undefined;
+}
+
 /** `earlier`: the numbers of other issues about this app. */
-export function issueBody(a: Found["apps"][number], earlier: number[] = []): string {
-  const kinds = [...new Set(a.signs.map((s) => s.kind))].filter((k) => k !== "quiet");
+export function issueBody(a: Found["apps"][number], earlier: number[] = [], today = new Date().toISOString().slice(0, 10)): string {
   return [
     `**${a.name}** (\`${a.id}\`) may have stopped. What was seen, with the date it happened or was first seen:`,
     "",
@@ -174,21 +227,18 @@ export function issueBody(a: Found["apps"][number], earlier: number[] = []): str
     ...(earlier.length ? [`Other issues about this app: ${earlier.map((n) => `#${n}`).join(", ")}.`, ""] : []),
     "These are signs, not a reason by themselves ([app policy](https://github.com/openapprepo/oar-catalog/blob/main/docs/app-policy.md)): the app stays in the catalog until a maintainer has checked it with the vendor and decided.",
     "",
-    `- **The app stopped:** propose the removal as the app policy says (this issue can be used: change its title to \`Removal: ${a.name}\`), then add \`deprecated/${a.id}.yaml\`.`,
-    `- **The app stays:** add this finding to \`accepted/${a.id}.yaml\`, with why. A sign from after \`accepted_on\` asks again.`,
+    "**To decide, add one of these labels.** A pull request with the decision then follows; nothing changes before a maintainer merges it.",
     "",
-    "  ```yaml",
-    `  id: ${a.id}`,
-    "  findings:",
-    "    - finding: discontinued",
-    "      kinds:",
-    ...kinds.map((k) => `        - ${k}`),
-    "      reason: What the vendor says, as checked fact.",
-    "      accepted_by: your-github-login",
-    '      accepted_on: "YYYY-MM-DD"',
-    "  ```",
+    "- `app stopped`: it goes out of the catalog.",
+    "- `app stays`: it has not stopped. A sign from a later day asks again.",
+    "- `app finished`: it is finished and works, and gets a longer term without a new version.",
     "",
-    "This issue closes by itself after either, or when the signs are gone. What is new is added as a comment. Closed by hand, it is only opened again for a new strong sign.",
+    "For `app stopped`, fill these in first when they are known. Until its last day the app is still offered and updated.",
+    "",
+    `${DAY_FIELD}${lastDay(a.signs, today) ?? "none"} (YYYY-MM-DD)`,
+    `${SUCCESSOR_FIELD}none (the ID of a recipe)`,
+    "",
+    "This issue closes by itself once the decision is merged, or when the signs are gone. What is new is added as a comment. Closed by hand, it is only opened again for a new strong sign.",
     "",
     marker(a.id, a.signs.map((s) => s.hash), []),
   ].join("\n");
@@ -284,6 +334,7 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
     log.push(`#${i.number} ${i.id}: ${fresh.length} new, ${gone.length} gone`);
   }
 
+  const today = found.at.slice(0, 10);
   let opened = 0;
   let warnings: any[] | undefined;
   for (const a of found.apps) {
@@ -300,7 +351,7 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
       log.push(`${a.id}: waits for the next run, at most ${MAX_NEW} new issues per run`);
       continue;
     }
-    if (opened === 0) await api("POST", "/labels", { name: LABEL, color: "d4c5f9", description: "The app may have stopped; a person checks with the vendor" });
+    if (opened === 0) for (const l of [{ label: LABEL, color: "d4c5f9", description: "The app may have stopped; a person checks with the vendor" }, ...CHOICES]) await api("POST", "/labels", { name: l.label, color: l.color, description: l.description });
     const about = await aboutApp(api, a);
 
     const removal = about.find((i) => i.open && !i.bot && i.title.startsWith("Removal: "));
@@ -327,7 +378,7 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
     opened++;
     if (warning) {
       await say(warning.number, `This app may have stopped, so this is now the issue for that too.\n\n${news(a.signs)}`);
-      await api("PATCH", `/issues/${warning.number}`, { title, labels: [...new Set([...labelsOf(warning), LABEL])], body: `${issueBody(a, earlier(warning.number))}\n\n<!-- version check -->\n${plain(warning.body ?? "")}\n<!-- /version check -->` });
+      await api("PATCH", `/issues/${warning.number}`, { title, labels: [...new Set([...labelsOf(warning), LABEL])], body: `${issueBody(a, earlier(warning.number), today)}\n\n<!-- version check -->\n${plain(warning.body ?? "")}\n<!-- /version check -->` });
       log.push(`${a.id}: #${warning.number} of the version check is now about this too`);
     } else if (own[0]) {
       const i = own[0];
@@ -337,7 +388,7 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
       await api("PATCH", `/issues/${i.number}`, { state: "open", body: updated(i, a) });
       log.push(`${a.id}: opened #${i.number} again`);
     } else {
-      const made = await api("POST", "/issues", { title, labels: [LABEL], body: issueBody(a, earlier()) });
+      const made = await api("POST", "/issues", { title, labels: [LABEL], body: issueBody(a, earlier(), today) });
       log.push(`${a.id}: opened #${made.number}`);
     }
   }
@@ -367,6 +418,23 @@ async function readPage(url: string): Promise<Page | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** The date in the update feed of each app whose version has no signing time and no file date; a feed that does not answer gives none. */
+export async function readFeedDates(recipes: Recipe[], versions: Map<string, Version>, now: number, fetchFn: typeof fetch = fetch): Promise<void> {
+  await Promise.all(recipes.map(async (r) => {
+    const v = versions.get(r.id);
+    const vf = r.install.version_from;
+    const url = vf.type === "sparkle" || vf.type === "electron" ? vf.feed : vf.type === "json" ? vf.url : undefined;
+    if (!v || !url || released(v)) return;
+    try {
+      const res = await fetchFn(url, { headers: { "User-Agent": "oar-catalog-verify" }, signal: AbortSignal.timeout(20_000) });
+      const at = res.ok ? feedDate(r, (await res.text()).slice(0, MAX_PAGE), v.version, now) : undefined;
+      if (at) versions.set(r.id, { ...v, feed_date: at });
+    } catch {
+      // No date from the feed: the next source of releaseDate counts.
+    }
+  }));
 }
 
 function readJson(file: string | undefined): any {
@@ -404,13 +472,15 @@ async function main(): Promise<void> {
     ]);
     for (const r of recipes) if (byUrl.has(r.homepage)) pages.set(r.id, byUrl.get(r.homepage)!);
     const versions = new Map<string, Version>((readJson(arg("--versions"))?.versions ?? []).map((v: Version & { id: string }) => [v.id, v]));
+    await readFeedDates(recipes, versions, Date.now());
+    const rhythm = readRhythm(readJson(arg("--rhythm")));
     const deprecated = loadDeprecations(ROOT, ids);
-    const { found, state } = look(casks ? recipes : recipes.map((r) => ({ ...r, sources: { ...r.sources, homebrew: undefined } }) as Recipe), { casks: casks ?? [], repos, pages, versions }, readJson(arg("--previous")) ?? {}, { deprecated: (id) => deprecated.has(id), accepted: (id) => readAccepted(ROOT, id) }, new Date().toISOString());
+    const { found, state } = look(casks ? recipes : recipes.map((r) => ({ ...r, sources: { ...r.sources, homebrew: undefined } }) as Recipe), { casks: casks ?? [], repos, pages, versions, rhythm }, readJson(arg("--previous")) ?? {}, { deprecated: (id) => deprecated.has(id), accepted: (id) => readAccepted(ROOT, id) }, new Date().toISOString());
     const out = arg("--out")!;
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "found.json"), JSON.stringify(found, null, 1) + "\n");
     writeFileSync(join(out, "state.json"), JSON.stringify(state) + "\n");
-    say(`${recipes.length} recipes; read ${byUrl.size} of ${urls.length} homepages, ${repos.size} repositories, ${versions.size} versions and ${casks?.length ?? 0} casks.\n\n${report(found)}`);
+    say(`${recipes.length} recipes; read ${byUrl.size} of ${urls.length} homepages, ${repos.size} repositories, ${versions.size} versions, ${rhythm.size} rhythms and ${casks?.length ?? 0} casks.\n\n${report(found)}`);
   } else if (step === "issues" && arg("--found")) {
     const repo = arg("--repo") ?? "";
     if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("issues: --repo <owner/name> and GITHUB_TOKEN are needed");

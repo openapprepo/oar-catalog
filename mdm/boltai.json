@@ -1,0 +1,77 @@
+{
+  "id": "boltai",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.2",
+    "at": "2026-12-23T08:22:23Z",
+    "source_sha256": "cd3bfffe9976a411cb4822098af96bda6685dd7eeaffb02ce90f41c0212eb6ba",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "co.podzim.boltai-mobile",
+    "team_id": "6D5N473QP3",
+    "designated_requirement": "anchor apple generic and identifier \"co.podzim.boltai-mobile\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6D5N473QP3\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BoltAI: AXIsProcessTrusted",
+        "Contents/MacOS/BoltAI: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/BoltAI: Privacy_Accessibility",
+        "Contents/XPCServices/BoltAIComputerUse.xpc/Contents/MacOS/BoltAIComputerUse: AXIsProcessTrusted",
+        "Contents/XPCServices/BoltAIComputerUse.xpc/Contents/MacOS/BoltAIComputerUse: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BoltAI: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BoltAI: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/BoltAI: Privacy_ScreenCapture",
+        "Contents/XPCServices/BoltAIComputerUse.xpc/Contents/MacOS/BoltAIComputerUse: CGPreflightScreenCaptureAccess",
+        "Contents/XPCServices/BoltAIComputerUse.xpc/Contents/MacOS/BoltAIComputerUse: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BoltAI: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BoltAI: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "co.podzim.boltai-mobile"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

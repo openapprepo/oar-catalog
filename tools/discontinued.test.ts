@@ -3,13 +3,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyAccepted, checkAccepted, stopFlag, type AcceptedFile } from "./accepted.ts";
-import { issueBody, judge, look, MAX_NEW, remember, report, syncIssues, type Api, type Found, type Read, type State } from "./discontinued.ts";
+import { issueBody, judge, look, MAX_NEW, remember, readFeedDates, report, syncIssues, type Api, type Found, type Read, type State } from "./discontinued.ts";
 import { otherMark, stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { report as weekly } from "./maintenance.ts";
 import { precheck, type Context } from "./precheck.ts";
 import type { Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
-import { enough, quiet, quote, readable, signals, statements, type Signal } from "./signals.ts";
+import type { Rhythm } from "./rhythm.ts";
+import { enough, feedDate, quiet, quote, readable, signals, statements, type Signal, type Version } from "./signals.ts";
 
 const BOT = "github-actions[bot]";
 const NOW = Date.parse("2026-12-23T06:00:00Z");
@@ -52,6 +53,14 @@ test("a statement is a sentence about this app that says it ends", () => {
     "Search was discontinued.",
     "Arc shuts down your tabs neatly.",
     "Never lose a tab again with Arc.",
+    // Seen on 23 December 2026 in the READMEs of apps that go on.
+    "Homebrew (Not maintained by Arc developers): brew install arc-app",
+    "Note: The Homebrew cask and winget package are not maintained by the Arc developers.",
+    "Note: The legacy @arc/serverless package is deprecated.",
+    "These work with Arc and are not maintained, reviewed, or supported by us, so",
+    "The original repository for Shortcut was archived, so Arc uses my fork.",
+    "Arc v1 is deprecated and will not get any updates or bugfixes.",
+    "Limited to a single tab at a time, arc-cli is deprecated and exists primarily to support older hardware.",
   ]) assert.deepEqual(statements(s, "Arc"), [], s);
   assert.deepEqual(statements(readable("<script>Arc is discontinued.</script><p>Arc <b>is</b> discontinued&nbsp;now.</p><p>Hi</p>"), "Arc"), ["Arc is discontinued now."]);
 });
@@ -61,7 +70,43 @@ test("text of others cannot mention a person or add Markdown to an issue", () =>
   assert.equal(quote("a".repeat(400)).length, 303);
 });
 
-test("quiet goes by the real release date, the recipe's own term and the app's habit", () => {
+test("the date in a vendor's feed counts only for the version the catalog has", () => {
+  const from = (version_from: object) => recipe("a", { install: { version_from } });
+  const sparkle = from({ type: "sparkle", feed: "https://a.example/appcast.xml" });
+  const item = (v: string, date: string) => `<item><description><![CDATA[<item><pubDate>Mon, 01 Jan 2001 00:00:00 +0000</pubDate>]]></description><pubDate>${date}</pubDate>${v}</item>`;
+  const xml = `<rss><channel>${item("<sparkle:version>213</sparkle:version><sparkle:shortVersionString>2.1.3</sparkle:shortVersionString>", "Wed, 16 Sep 2026 18:29:28 -0700")}${item("<sparkle:version>2.0</sparkle:version>", "Tue, 01 Sep 2026 00:00:00 +0000")}</channel></rss>`;
+  assert.equal(feedDate(sparkle, xml, "2.1.3", NOW), "2026-09-17");
+  assert.equal(feedDate(sparkle, xml, "213", NOW), "2026-09-17");
+  assert.equal(feedDate(sparkle, xml, "2.0", NOW), undefined, "only the first item is what a reader installs");
+  assert.equal(feedDate(sparkle, item('<enclosure sparkle:version="7" sparkle:shortVersionString="1.6"/>', "Sat, 01 Jun 2024 10:00:00 +0000"), "1.6", NOW), "2024-06-01");
+  assert.equal(feedDate(sparkle, item("<sparkle:version>3</sparkle:version>", "Fri, 01 Jan 2027 00:00:00 +0000"), "3", NOW), undefined, "a date in the future");
+  assert.equal(feedDate(sparkle, item("<sparkle:version>3</sparkle:version>", "soon"), "3", NOW), undefined);
+  const electron = from({ type: "electron", feed: "https://a.example/latest-mac.yml" });
+  assert.equal(feedDate(electron, "version: 2.5.16\nreleaseDate: '2026-11-24T19:36:38.039Z'\n", "2.5.16", NOW), "2026-11-24");
+  assert.equal(feedDate(electron, "version: 2.5.17\nreleaseDate: '2026-11-24T19:36:38.039Z'\n", "2.5.16", NOW), undefined);
+  const json = from({ type: "json", url: "https://a.example/update.json", version: "version" });
+  assert.equal(feedDate(json, '{"version":"0.7.1","pub_date":"2026-12-13T16:32:31.486Z"}', "0.7.1", NOW), "2026-12-13");
+  for (const text of ['{"version":"0.7.1"}', '{"version":"0.7.2","pub_date":"2026-12-13T16:32:31Z"}', "<html>", "null"]) assert.equal(feedDate(json, text, "0.7.1", NOW), undefined, text);
+  assert.equal(feedDate(recipe("a"), xml, "2.1.3", NOW), undefined);
+});
+
+test("a feed is only read for an app without a better date, and comes before the GitHub release", async () => {
+  const install = { version_from: { type: "json", url: "https://a.example/u.json", version: "version" } };
+  const versions = new Map<string, Version>([["a", { version: "1", first_seen: "2026-12-10T15:56:55Z" }], ["b", { version: "1", app_signed_at: "2026-01-02T00:00:00Z" }], ["c", { version: "1" }]]);
+  const asked: string[] = [];
+  const get = (async (url: string) => {
+    asked.push(url);
+    if (url.includes("c.example")) throw new Error("no answer");
+    return new Response('{"version":"1","pub_date":"2025-01-02T00:00:00Z"}');
+  }) as unknown as typeof fetch;
+  await readFeedDates([recipe("a", { install }), recipe("b", { install }), recipe("c", { install: { version_from: { ...install.version_from, url: "https://c.example/u.json" } } })], versions, NOW, get);
+  assert.deepEqual(asked, ["https://a.example/u.json", "https://c.example/u.json"]);
+  const q = quiet(recipe("a"), versions.get("a"), repo({ releases: [{ at: "2024-01-01", text: "" }] }), undefined, NOW)!;
+  assert.deepEqual([q.released, q.from], ["2025-01-02", "vendor's update feed"]);
+  assert.equal(versions.get("c")?.feed_date, undefined);
+});
+
+test("quiet goes by the real release date, the recipe's own term and how often the app normally comes out", () => {
   const v = { version: "4.3.9", app_signed_at: "2025-03-18T08:40:14Z", first_seen: "2026-12-10T15:56:55Z" };
   const r = recipe("a");
   assert.deepEqual(quiet(r, v, null, undefined, NOW), { version: "4.3.9", released: "2025-03-18", from: "signed by the developer", days: 645, term: 365 });
@@ -74,11 +119,21 @@ test("quiet goes by the real release date, the recipe's own term and the app's h
   assert.deepEqual(signals(r, { repoName: null, repo: undefined, page: undefined, version: v, quiet: old }, NOW), []);
   assert.equal(quiet(r, v, null, "4.3.9,147", NOW)?.elsewhere, undefined);
   // Every two weeks, and then nothing for four months.
-  const often = repo({ releases: ["2026-08-15", "2026-08-01", "2026-07-15", "2026-07-01", "2026-06-15", "2026-06-01"].map((at) => ({ at, text: "" })) });
+  const often: Rhythm = { id: "a", source: "homebrew", releases: 20, since: "2025-01-01", every: 14, longest: 17, last: { at: "2026-08-15", version: "2" } };
   const recent = { version: "2", app_signed_at: "2026-08-15T00:00:00Z" };
-  assert.equal(quiet(r, recent, often, undefined, NOW)?.habit, 17);
-  assert.equal(quiet(recipe("a", { min_update_frequency: 365 }), recent, often, undefined, NOW), undefined);
-  assert.equal(quiet(r, recent, repo({ releases: often.releases.slice(0, 3) }), undefined, NOW), undefined);
+  assert.equal(quiet(r, recent, null, undefined, NOW, often)?.habit, often);
+  assert.equal(quiet(recipe("a", { min_update_frequency: 365 }), recent, null, undefined, NOW, often), undefined);
+  assert.equal(quiet(r, recent, null, undefined, NOW, { ...often, longest: 70 }), undefined);
+  assert.equal(quiet(r, { ...recent, app_signed_at: "2026-11-01T00:00:00Z" }, null, undefined, NOW, often), undefined, "less than two months");
+  const { every: _, longest: __, ...few } = often;
+  assert.equal(quiet(r, recent, null, undefined, NOW, few), undefined, "too few releases is unknown, not a guess");
+  // The day Homebrew got the same version is a better date than the day this catalog first saw it.
+  const read = { casks: [], repos: new Map(), pages: new Map(), versions: new Map([["a", { version: "2", first_seen: "2026-12-10T15:56:55Z" }]]), rhythm: new Map([["a", often]]) };
+  const none = { deprecated: () => false, accepted: () => null };
+  const f = look([r], read, {}, none, new Date(NOW).toISOString()).found;
+  assert.deepEqual([f.quiet[0]?.released, f.quiet[0]?.from], ["2026-08-15", "day Homebrew got it"]);
+  assert.match(report(f), /## Quieter than usual \(1\)[\s\S]*\| `a` \| 2 \| 2026-08-15 \| 130 \| 14 days \| 17 days \| 20 releases since 2025-01-01 \(homebrew\) \|/);
+  assert.deepEqual(look([r], { ...read, versions: new Map([["a", { version: "3", first_seen: "2026-12-10T15:56:55Z" }]]) }, {}, none, new Date(NOW).toISOString()).found.quiet, [], "another version");
 });
 
 test("each sign of our own comes from what was read, and what could not be read gives none", () => {
@@ -140,11 +195,13 @@ test("a new statement gives an issue on the second day; one that was there from 
 test("a homepage that is gone counts after 3 days and only with another weak sign; a sign is gone after a week", () => {
   const gone: Read = { ...nothing(), pages: new Map([["arc", { status: 404, url: "https://arc.example/", html: "" }]]) };
   const both: Read = { ...gone, versions: new Map([["arc", { version: "1.0", app_signed_at: "2025-01-01T00:00:00Z" }]]) };
-  assert.equal(days([both, both]).found.apps.length, 0);
-  assert.equal(days([both, null, both, both]).found.apps[0]?.issue, true);
-  assert.equal(days([gone, gone, gone]).found.apps[0]?.issue, false);
-  assert.equal(days([both, both, both, ...Array(7).fill(null)]).found.apps[0]?.open, true);
-  assert.equal(days([both, both, both, ...Array(8).fill(null)]).found.apps.length, 0);
+  assert.equal(days([both, both], undefined, { arc: [] }).found.apps.length, 0);
+  assert.equal(days([both, null, both, both], undefined, { arc: [] }).found.apps[0]?.issue, true);
+  assert.equal(days([gone, gone, gone], undefined, { arc: [] }).found.apps[0]?.issue, false);
+  assert.equal(days([both, both, both, ...Array(7).fill(null)], undefined, { arc: [] }).found.apps[0]?.open, true);
+  assert.equal(days([both, both, both, ...Array(8).fill(null)], undefined, { arc: [] }).found.apps.length, 0);
+  // It was already so when the check first looked: no news.
+  assert.equal(days([both, both, both]).found.apps[0]?.issue, false);
 });
 
 test("Homebrew: a renamed cask is followed, and a cask that is removed takes nothing back", () => {
@@ -224,12 +281,12 @@ test("one issue per app, whatever its title; what is new is a comment, once, and
   const two = found(app("arc", ["aaaaaaaa", "bbbbbbbb"]));
   await syncIssues(gh.api, two, ids);
   assert.match(gh.issues[0].body, /^The vendor confirmed it\.[\s\S]*Sign bbbbbbbb\.[\s\S]*<!-- discontinued: arc aaaaaaaa bbbbbbbb -->/);
-  assert.deepEqual(gh.comments.map((c) => c.body), ["New since the last check:\n\n- 2026-12-22: Sign bbbbbbbb."]);
+  assert.deepEqual(gh.comments.map((c) => c.body), ["New since the last check:\n\n- 2026-12-22: Sign bbbbbbbb. <!-- archived -->"]);
   await syncIssues(gh.api, two, ids);
   assert.equal(gh.comments.length, 1);
   // A sign that is gone is said once too, and is news when it comes back.
   await syncIssues(gh.api, found(app("arc", ["bbbbbbbb"])), ids);
-  assert.match(gh.comments[1]!.body, /^Not seen any more[^\n]*\n\n- 2026-12-22: Sign aaaaaaaa\.$/);
+  assert.match(gh.comments[1]!.body, /^Not seen any more[^\n]*\n\n- 2026-12-22: Sign aaaaaaaa\. <!-- archived -->$/);
   assert.match(gh.issues[0].body, /<!-- discontinued: arc bbbbbbbb -aaaaaaaa -->/);
   assert.doesNotMatch(gh.issues[0].body, /Sign aaaaaaaa/);
   await syncIssues(gh.api, two, ids);
@@ -248,7 +305,7 @@ test("the same issue is opened again: after a person closed it only for a new st
   await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "bbbbbbbb"])), ids);
   assert.equal(gh.issues[0].state, "open");
   assert.equal(gh.issues.length, 1);
-  assert.match(gh.comments.at(-1)!.body, /^Open again\.[\s\S]*Sign bbbbbbbb\.$/);
+  assert.match(gh.comments.at(-1)!.body, /^Open again\.[\s\S]*Sign bbbbbbbb\. <!-- archived -->$/);
 
   const back = fake();
   await syncIssues(back.api, found(app("arc")), ids);

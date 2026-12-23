@@ -1,0 +1,92 @@
+{
+  "id": "amp",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0",
+    "at": "2026-12-23T06:50:41Z",
+    "source_sha256": "25babf6e651c90d905d87cdcf884bf03c1eba803f70749d8d18a1b09d4bca9a9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ampcode.amp.macos",
+    "team_id": "PZT9BJUAA5",
+    "designated_requirement": "anchor apple generic and identifier \"com.ampcode.amp.macos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZT9BJUAA5)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Amp: AXIsProcessTrusted",
+        "Contents/MacOS/Amp: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Amp: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Amp: CGEventPost"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Amp: AVCaptureDeviceTypeExternal"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Amp: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Amp: CBCentralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ampcode.amp.macos"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.ampcode.amp.macos.widgets",
+      "team_id": "PZT9BJUAA5",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/AmpMacWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.ampcode.amp.macos.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZT9BJUAA5)"
+    },
+    {
+      "bundle_id": "com.ampcode.amp.macos.share",
+      "team_id": "PZT9BJUAA5",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/AmpShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.ampcode.amp.macos.share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PZT9BJUAA5)"
+    }
+  ],
+  "advice": []
+}

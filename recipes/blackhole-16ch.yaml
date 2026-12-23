@@ -1,0 +1,25 @@
+id: blackhole-16ch
+kind: bundle
+component_type: driver
+name: BlackHole 16ch
+vendor: Existential Audio Inc.
+bundle_id: audio.existential.BlackHole16ch
+team_id: Q5C99V536K
+homepage: https://existential.audio/blackhole/
+description: Virtual audio driver with 16 channels that passes sound between apps, for example multi-track audio into a recording or streaming tool.
+category: media
+install:
+  format: pkg
+  bundle: /Library/Audio/Plug-Ins/HAL/BlackHole16ch.driver
+  download: https://existential.audio/downloads/BlackHole16ch-*.pkg
+  version_from:
+    type: page
+    url: https://github.com/ExistentialAudio/BlackHole/releases/latest
+    version: '/ExistentialAudio/BlackHole/releases/tag/v*"'
+uninstall:
+  remove:
+    - /Library/Audio/Plug-Ins/HAL/BlackHole16ch.driver
+  pkgutil:
+    - audio.existential.BlackHole16ch
+sources:
+  homebrew: blackhole-16ch

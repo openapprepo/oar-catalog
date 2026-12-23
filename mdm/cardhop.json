@@ -1,0 +1,99 @@
+{
+  "id": "cardhop",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.3",
+    "at": "2026-12-23T10:25:30Z",
+    "source_sha256": "7fe23cf4a0073804ae72c3b4fcd35b14111de0ff7dba35de06b72f7a1b15fa9c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.flexibits.cardhop.mac",
+    "team_id": "85C27NK92C",
+    "designated_requirement": "anchor apple generic and identifier \"com.flexibits.cardhop.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CardhopLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.flexibits.cardhop.mac.launcher",
+      "team_id": "85C27NK92C",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.cardhop.mac.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Cardhop: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Cardhop: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cardhop: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cardhop: Privacy_Contacts"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.flexibits.cardhop.mac.launcher",
+      "bundle_id": "com.flexibits.cardhop.mac.launcher",
+      "program": "Contents/Library/LoginItems/CardhopLauncher.app",
+      "team_id": "85C27NK92C"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.flexibits.cardhop.mac.widgets",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/Cardhop Widgets Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.cardhop.mac.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    },
+    {
+      "bundle_id": "com.flexibits.cardhop.mac.intents",
+      "team_id": "85C27NK92C",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/CardhopIntents.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.flexibits.cardhop.mac.intents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"85C27NK92C\")"
+    }
+  ],
+  "advice": []
+}

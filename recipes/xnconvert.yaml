@@ -1,0 +1,26 @@
+id: xnconvert
+name: XnConvert
+vendor: pierre gougelet
+bundle_id: com.xnview.XnConvert
+team_id: ULQ448ZAS2
+homepage: https://www.xnview.com/en/xnconvert/
+description: Batch image converter that resizes, renames and edits many images at once across hundreds of formats.
+category: media
+install:
+  format: dmg
+  download: https://download.xnview.com/XnConvert-mac.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.xnview.XnConvert
+  app: XnConvert.app
+uninstall:
+  quit:
+    - com.xnview.XnConvert
+  remove:
+    - /Applications/XnConvert.app
+  remove_user_data:
+    - ~/Library/Preferences/com.xnview.XnConvert.plist
+aliases: []
+sources:
+  homebrew: xnconvert

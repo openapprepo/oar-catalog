@@ -1,0 +1,67 @@
+{
+  "id": "nova",
+  "status": "analysed",
+  "analysed": {
+    "version": "14.1",
+    "at": "2026-12-23T06:47:48Z",
+    "source_sha256": "80d090495a4b43b78e8558ddc161fd30adafdac287b7a8cafdd9c7fd9cc9940f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.panic.Nova",
+    "team_id": "VE8FC488U5",
+    "designated_requirement": "anchor apple generic and identifier \"com.panic.Nova\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VE8FC488U5)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.panic.NovaPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.panic.NovaPrivilegedHelper",
+      "team_id": "VE8FC488U5",
+      "designated_requirement": "anchor apple generic and identifier \"com.panic.NovaPrivilegedHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VE8FC488U5)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Nova: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/SyncKit.framework/Versions/A/SyncKit: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.panic.Nova"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.panic.Nova.NovaQuickLookPreview",
+      "team_id": "VE8FC488U5",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Nova Quick Look Previewing.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.panic.Nova.NovaQuickLookPreview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VE8FC488U5)"
+    }
+  ],
+  "advice": []
+}

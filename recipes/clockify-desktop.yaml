@@ -1,0 +1,31 @@
+id: clockify-desktop
+name: Clockify Desktop
+vendor: CAKE.com Inc.
+bundle_id: coing.ClockifyDesktop
+team_id: LA96L67B8C
+homepage: https://clockify.me/mac-time-tracking
+description: Time tracker that records hours per project and task, with a timer, idle detection and timesheet sync.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - coing.ClockifyDesktop
+  self_updates: true
+  app: Clockify Desktop.app
+  download: https://clockify.me/downloads/ClockifyDesktop.zip
+uninstall:
+  quit:
+    - coing.ClockifyDesktop
+  remove:
+    - /Applications/Clockify Desktop.app
+  remove_user_data:
+    - ~/Library/Application Support/coing.ClockifyDesktop
+    - ~/Library/Caches/coing.ClockifyDesktop
+    - ~/Library/HTTPStorages/coing.ClockifyDesktop
+    - ~/Library/Preferences/coing.ClockifyDesktop.plist
+    - ~/Library/Saved Application State/coing.ClockifyDesktop.savedState
+aliases: []
+sources:
+  homebrew: clockify
