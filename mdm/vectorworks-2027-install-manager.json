@@ -1,0 +1,42 @@
+{
+  "id": "vectorworks-2027-install-manager",
+  "status": "analysed",
+  "analysed": {
+    "version": "32.1.887066",
+    "at": "2026-12-23T13:50:44Z",
+    "source_sha256": "9839ac0305d95a21b570a6f72036b5080ce81ce84b2105c931354e52883a3ad4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.vectorworks.2027.vectorworksinstallmanager",
+    "team_id": "LFNG3Q6WX2",
+    "designated_requirement": "identifier \"net.vectorworks.2027.vectorworksinstallmanager\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LFNG3Q6WX2",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.vectorworks.2027.vectorworksinstallmanager"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
