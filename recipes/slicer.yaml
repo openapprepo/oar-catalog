@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask slicer. Check before merging:
+#   - name: the request says 3D Slicer, the app is called Slicer
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: slicer
+name: Slicer
+vendor: Kitware Inc.
+bundle_id: org.slicer.slicer
+team_id: W38PE5Y733
+homepage: https://www.slicer.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - org.slicer.slicer
+  app: Slicer.app
+  download: https://slicer-packages.kitware.com/api/v1/item/6aa2063bce9de556d30132d8/download
+uninstall:
+  quit:
+    - org.slicer.slicer
+  remove:
+    - /Applications/Slicer.app
+  remove_user_data:
+    - ~/Library/Application Support/NA-MIC
+    - ~/Library/Preferences/org.slicer.slicer.plist
+    - ~/Library/Preferences/Slicer.plist
+    - ~/Library/Saved Application State/org.slicer.slicer.savedState
+aliases: []
+sources:
+  homebrew: slicer
