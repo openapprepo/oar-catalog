@@ -1,0 +1,25 @@
+id: blackhole-2ch
+kind: bundle
+component_type: driver
+name: BlackHole 2ch
+vendor: Existential Audio Inc.
+bundle_id: audio.existential.BlackHole2ch
+team_id: Q5C99V536K
+homepage: https://existential.audio/blackhole/
+description: Virtual audio driver with 2 channels that passes sound from one app to another, for example into a recording or streaming tool.
+category: media
+install:
+  format: pkg
+  bundle: /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
+  download: https://existential.audio/downloads/BlackHole2ch-*.pkg
+  version_from:
+    type: page
+    url: https://existential.audio/blackhole/
+    version: BlackHole2ch-*.pkg
+uninstall:
+  remove:
+    - /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
+  pkgutil:
+    - audio.existential.BlackHole2ch
+sources:
+  homebrew: blackhole-2ch
