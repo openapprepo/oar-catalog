@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask mailspring. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: mailspring
+name: Mailspring
+vendor: Ben Gotow
+bundle_id: com.mailspring.mailspring
+team_id: X9RJ36K9D4
+homepage: https://getmailspring.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Foundry376/Mailspring
+    asset: Mailspring-AppleSilicon.zip
+  blocking:
+    - com.mailspring.mailspring
+  self_updates: true
+  app: Mailspring.app
+uninstall:
+  quit:
+    - com.mailspring.mailspring
+  remove:
+    - /Applications/Mailspring.app
+  remove_user_data:
+    - ~/Library/Application Support/Mailspring
+    - ~/Library/HTTPStorages/com.mailspring.mailspring
+    - ~/Library/Logs/Mailspring
+aliases: []
+sources:
+  homebrew: mailspring
