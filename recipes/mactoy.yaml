@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask mactoy. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: mactoy
+name: Mactoy
+vendor: Clayton Conway
+bundle_id: com.mactoy.Mactoy
+team_id: MUQ3H79Y4N
+homepage: https://github.com/cashcon57/mactoy
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: cashcon57/mactoy
+    asset: Mactoy-*.dmg
+  blocking:
+    - com.mactoy.Mactoy
+  app: Mactoy.app
+uninstall:
+  quit:
+    - com.mactoy.Mactoy
+  remove:
+    - /Applications/Mactoy.app
+  launchd:
+    - com.mactoy.mactoyd
+  remove_user_data:
+    - ~/Library/Application Support/Mactoy
+    - ~/Library/Caches/com.mactoy.Mactoy
+    - ~/Library/HTTPStorages/com.mactoy.Mactoy
+    - ~/Library/Preferences/com.mactoy.Mactoy.plist
+aliases: []
+sources:
+  homebrew: mactoy

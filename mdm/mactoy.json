@@ -1,0 +1,55 @@
+{
+  "id": "mactoy",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.8.2",
+    "at": "2026-12-23T20:39:15Z",
+    "source_sha256": "6f4585dc75d4bbb47d05935b475ca342d4dc0c0caa3f2bca6c007e37596c1b5c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mactoy.Mactoy",
+    "team_id": "MUQ3H79Y4N",
+    "designated_requirement": "identifier \"com.mactoy.Mactoy\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MUQ3H79Y4N",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/mactoyd",
+      "identifier_type": "path",
+      "identifier": "com.mactoy.mactoyd",
+      "team_id": "MUQ3H79Y4N",
+      "designated_requirement": "identifier \"com.mactoy.mactoyd\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MUQ3H79Y4N"
+    }
+  ],
+  "declared_privacy": [
+    "SystemPolicyDocumentsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Mactoy: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.mactoy.mactoyd",
+      "bundle_id": "com.mactoy.Mactoy",
+      "program": "Contents/MacOS/mactoyd",
+      "team_id": "MUQ3H79Y4N"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
