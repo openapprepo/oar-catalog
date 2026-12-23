@@ -1,0 +1,23 @@
+id: mist-cli
+kind: tool
+component_type: cli
+name: MIST CLI
+vendor: Nindi Gill
+bundle_id: com.ninxsoft.mist
+team_id: 7K3HVCLV7Z
+homepage: https://github.com/ninxsoft/mist-cli
+description: Command-line tool (mist) that lists and downloads macOS installers and firmware from Apple.
+category: utilities
+install:
+  format: pkg
+  receipt: com.ninxsoft.pkg.mist-cli
+  binary: /usr/local/bin/mist
+  version_from:
+    type: github
+    repo: ninxsoft/mist-cli
+    asset: mist-cli.*.pkg
+uninstall:
+  pkgutil: [com.ninxsoft.pkg.mist-cli]
+aliases: []
+sources:
+  homebrew: mist-cli
