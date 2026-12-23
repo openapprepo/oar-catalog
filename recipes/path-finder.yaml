@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask path-finder. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: path-finder
+name: Path Finder
+vendor: Distant Future Corp
+bundle_id: com.cocoatech.PathFinder
+team_id: 5GM4WX237V
+homepage: https://www.cocoatech.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.cocoatech.PathFinder
+  self_updates: true
+  app: Path Finder.app
+  download: https://get.cocoatech.com/PathFinder.dmg
+uninstall:
+  quit:
+    - com.cocoatech.PathFinder
+  remove:
+    - /Applications/Path Finder.app
+  remove_user_data:
+    - ~/Library/Application Support/Path Finder
+    - ~/Library/Caches/com.cocoatech.PathFinder
+    - ~/Library/HTTPStorages/com.cocoatech.PathFinder
+    - ~/Library/Preferences/com.cocoatech.PathFinder.plist
+aliases: []
+sources:
+  homebrew: path-finder
