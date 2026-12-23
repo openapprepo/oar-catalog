@@ -1,0 +1,33 @@
+id: yt-music
+name: YT Music
+vendor: Cocoon Development Ltd
+bundle_id: uk.co.wearecocoon.YT-Music
+team_id: B598AEF9ZM
+homepage: https://github.com/steve228uk/YouTube-Music
+description: Unofficial Mac app for YouTube Music with media key support, notifications and a mini player.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: steve228uk/YouTube-Music
+    asset: YT-Music-*.zip
+  blocking:
+    - uk.co.wearecocoon.YT-Music
+  self_updates: true
+  app: YT Music.app
+uninstall:
+  quit:
+    - uk.co.wearecocoon.YT-Music
+  remove:
+    - /Applications/YT Music.app
+  remove_user_data:
+    - ~/Library/Caches/uk.co.wearecocoon.YT-Music
+    - ~/Library/HTTPStorages/uk.co.wearecocoon.YT-Music
+    - ~/Library/HTTPStorages/uk.co.wearecocoon.YT-Music.binarycookies
+    - ~/Library/Preferences/uk.co.wearecocoon.YT-Music.plist
+    - ~/Library/Saved Application State/uk.co.wearecocoon.YT-Music.savedState
+    - ~/Library/WebKit/uk.co.wearecocoon.YT-Music
+aliases: []
+sources:
+  homebrew: yt-music

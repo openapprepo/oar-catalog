@@ -1,0 +1,31 @@
+id: thorium
+name: Thorium
+vendor: European Digital Reading Lab
+bundle_id: io.github.edrlab.thorium
+team_id: 327YA3JNGT
+homepage: https://www.edrlab.org/software/thorium-reader/
+description: Free reading app for EPUB books, audiobooks, comics and PDF files, with strong accessibility features.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: edrlab/thorium-reader
+    asset: Thorium-*-arm64.dmg
+  blocking:
+    - io.github.edrlab.thorium
+  app: Thorium.app
+uninstall:
+  quit:
+    - io.github.edrlab.thorium
+  remove:
+    - /Applications/Thorium.app
+  remove_user_data:
+    - ~/Library/Application Support/EDRLab.ThoriumReader
+    - ~/Library/Caches/io.github.edrlab.thorium
+    - ~/Library/HTTPStorages/io.github.edrlab.thorium
+    - ~/Library/Preferences/io.github.edrlab.thorium.plist
+    - ~/Library/Saved Application State/io.github.edrlab.thorium.savedState
+aliases: []
+sources:
+  installomator: thoriumreader

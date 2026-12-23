@@ -1,0 +1,30 @@
+id: gitup
+name: GitUp
+vendor: Lucas Derraugh
+bundle_id: co.gitup.mac
+team_id: FP44AY6HHW
+homepage: https://gitup.co/
+description: Open-source Git client with a live, editable graph of the repository and instant undo of operations.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: git-up/GitUp
+    asset: GitUp.zip
+  blocking:
+    - co.gitup.mac
+  self_updates: true
+  app: GitUp.app
+uninstall:
+  quit:
+    - co.gitup.mac
+  remove:
+    - /Applications/GitUp.app
+  remove_user_data:
+    - ~/Library/Caches/co.gitup.mac
+    - ~/Library/HTTPStorages/co.gitup.mac
+    - ~/Library/Preferences/co.gitup.mac.plist
+aliases: []
+sources:
+  homebrew: gitup-app
