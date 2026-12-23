@@ -1,0 +1,31 @@
+# Temporary: one read-only look at every app, to see how many signs are false. This branch is deleted afterwards.
+name: measure signals
+on:
+  push:
+    branches: [claude/measure-signals]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o "$RUNNER_TEMP/versions.json"
+          node tools/discontinued.ts look --versions "$RUNNER_TEMP/versions.json" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" || { tail -c 1500 "$RUNNER_TEMP/log.txt"; exit 1; }
+          echo "::notice title=count::$(grep -m1 'recipes; read' "$RUNNER_TEMP/log.txt")"
+          { jq -c '[to_entries[] | {id: .key, s: [.value[] | {k: .kind, t: .text[0:260], d: .since}]} | select(.s | length > 0)]' "$RUNNER_TEMP/out/state.json"; jq -c '{quiet, casks}' "$RUNNER_TEMP/out/found.json"; } | gzip -9 | base64 -w 3900 > "$RUNNER_TEMP/parts.txt"
+          echo "::notice title=parts::$(wc -l < "$RUNNER_TEMP/parts.txt")"
+      - run: awk 'NR<=10 {print "::notice title=p" NR "::" $0}' "$RUNNER_TEMP/parts.txt"
+      - run: awk 'NR>10 && NR<=20 {print "::notice title=p" NR "::" $0}' "$RUNNER_TEMP/parts.txt"
+      - run: awk 'NR>20 && NR<=30 {print "::notice title=p" NR "::" $0}' "$RUNNER_TEMP/parts.txt"
