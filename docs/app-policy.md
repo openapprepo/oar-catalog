@@ -99,7 +99,7 @@ Votes on requests and removal proposals are advice. They tell the maintainers wh
 
 **Open: a formal vote.** With one or two maintainers a voting rule adds nothing. Once there are three or more, the proposal is: a decision stands when no maintainer objects within 72 hours, and when one does, a majority of the maintainers decides. Whether people outside the maintainers get a binding vote, and who counts, is not decided.
 
-A change to this page is a pull request that stays open for at least 14 days.
+A change to this page is a pull request. A maintainer may merge it at once, and an objection afterwards is an issue like any other.
 
 ## What is not measured yet
 
