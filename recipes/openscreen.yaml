@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openscreen. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: openscreen
+name: Openscreen
+vendor: Etienne Lescot
+bundle_id: com.etiennelescot.openscreen
+team_id: M4LK7C6S84
+homepage: https://getopenscreen.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: getopenscreen/openscreen
+    asset: Openscreen-Mac-arm64-*.zip
+  blocking:
+    - com.etiennelescot.openscreen
+  app: Openscreen.app
+uninstall:
+  quit:
+    - com.etiennelescot.openscreen
+  remove:
+    - /Applications/Openscreen.app
+  remove_user_data:
+    - ~/Library/Application Support/openscreen
+    - ~/Library/Caches/com.etiennelescot.openscreen
+    - ~/Library/Logs/Openscreen
+    - ~/Library/Preferences/com.etiennelescot.openscreen.plist
+    - ~/Library/Saved Application State/com.etiennelescot.openscreen.savedState
+aliases: []
+sources:
+  homebrew: openscreen
