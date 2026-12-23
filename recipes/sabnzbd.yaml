@@ -1,0 +1,27 @@
+id: sabnzbd
+name: SABnzbd
+vendor: Jiri van Bergen
+bundle_id: org.sabnzbd.sabnzbd
+team_id: Z8BV2PA7WX
+homepage: https://sabnzbd.org/
+description: Open-source Usenet binary newsreader that downloads, verifies, repairs and extracts files through a web interface.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: sabnzbd/sabnzbd
+    asset: SABnzbd-*-macos.dmg
+  blocking:
+    - org.sabnzbd.sabnzbd
+  app: SABnzbd.app
+uninstall:
+  quit:
+    - org.sabnzbd.sabnzbd
+  remove:
+    - /Applications/SABnzbd.app
+  remove_user_data:
+    - ~/Library/Application Support/SABnzbd
+aliases: []
+sources:
+  homebrew: sabnzbd
