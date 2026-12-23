@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask hazeover. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://hazeover.com/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://hazeover.com/get/HazeOver.txz, which is no install format; install.download is the requested link and the appcast only gives the version: check that the link always serves the latest version
+id: hazeover
+name: HazeOver
+vendor: Maxim Ananov
+bundle_id: com.pointum.hazeover
+team_id: 5C8K7Y3PE6
+homepage: https://hazeover.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://hazeover.com/updates.xml
+  blocking:
+    - com.pointum.hazeover
+  self_updates: true
+  app: HazeOver.app
+  download: https://hazeover.com/HazeOver.dmg
+uninstall:
+  quit:
+    - com.pointum.hazeover
+  remove:
+    - /Applications/HazeOver.app
+  launchd:
+    - com.pointum.hazeover.launcher
+  remove_user_data:
+    - ~/Library/Caches/com.pointum.hazeover
+    - ~/Library/HTTPStorages/com.pointum.hazeover
+    - ~/Library/Preferences/com.pointum.hazeover.plist
+aliases: []
+sources:
+  homebrew: hazeover
