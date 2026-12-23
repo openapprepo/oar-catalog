@@ -1,0 +1,51 @@
+{
+  "id": "yed",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.25.1",
+    "at": "2026-12-23T14:14:55Z",
+    "source_sha256": "db6870a59f3128b3e9b42afb80723963478378cb6e05e6dd9cd3c8a3d99e903b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.yworks.yEd",
+    "team_id": "JD89S887M2",
+    "designated_requirement": "identifier \"com.yworks.yEd\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"JD89S887M2\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libglass.dylib: AXUIElementCreateSystemWide"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libglass.dylib: CGEventPost",
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libglass.dylib: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
