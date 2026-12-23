@@ -1,0 +1,30 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask xnconvert. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.118.0), so it is not a latest link; find the vendor's feed
+id: xnconvert
+name: XnConvert
+vendor: pierre gougelet
+bundle_id: com.xnview.XnConvert
+team_id: ULQ448ZAS2
+homepage: https://www.xnview.com/en/xnconvert/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.xnview.XnConvert
+  app: XnConvert.app
+uninstall:
+  quit:
+    - com.xnview.XnConvert
+  remove:
+    - /Applications/XnConvert.app
+  remove_user_data:
+    - ~/Library/Preferences/com.xnview.XnConvert.plist
+aliases: []
+sources:
+  homebrew: xnconvert
