@@ -6,7 +6,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 
 ## Getting in
 
-**What every app needs.** These are checked by the tools, and no vote or judgement replaces them:
+**What every app needs.** No vote or judgement replaces these. The tools check them, except whether there is a build for Apple silicon, which a person looks at (see [What is not measured yet](#what-is-not-measured-yet)):
 
 - The vendor's own download, over https, signed with the vendor's Developer ID and notarised by Apple. A Developer ID in another name counts when the vendor itself publishes its app signed that way, such as the personal ID of a founder or employee, or one of a build service the vendor uses; the recipe's `vendor` is then that name, as the signature says. A new Team ID for an app in the catalog is a change to its recipe, reviewed like any other: the reviewer checks that the vendor publishes the app under it.
 - A source that says the latest version (see [How the latest version is found](../README.md#how-the-latest-version-is-found)), or a download from which the version can be read without installing the app. An app whose version can only be learned by installing it is not added. The version, in the app (under the recipe's `version_key`) and at the source, is numbers only (`1.4.4`, `90.0-82050`, `0.4.30+2`), so that a reader can tell which of two versions is newer; see [only versions made of numbers](../README.md#how-the-latest-version-is-found).
@@ -73,7 +73,7 @@ When the recipe is fine and only one new version is bad (the versions before it 
 | No new version for more than 180 days | The weekly report names the app, every week until a new version comes or a person decides. The app stays |
 | Much quieter than it normally is | The weekly report names it sooner |
 | Signs that the vendor stopped, such as an archived repository or a sentence on its website | One issue with the evidence |
-| The current version no longer installs on the current macOS | `status.json` says so. The app stays until a person decides |
+| The current version no longer installs on the current macOS | Not built yet: `status.json` will say so. The app stays until a person decides |
 
 How the checks do this is in the [field reference](reference.md#when-an-app-may-have-stopped). A maintainer then decides:
 
@@ -93,10 +93,10 @@ How the checks do this is in the [field reference](reference.md#when-an-app-may-
 **Deprecated first.** An app is not taken out from one day to the next. It is first marked deprecated in `status.json`, by a maintainer, with the reason and the date. What that means exactly is in the [field reference](reference.md#how-the-catalog-keeps-itself-current):
 
 - the recipe stays for 90 days, with its `install` and `uninstall`, so a tool can still remove the app;
-- its version is no longer checked and it is no longer tested;
+- its version is still read, but it is no longer tested on macOS;
 - a tool that reads the catalog no longer checks it for updates, no longer offers to install it, and uses the recipe only to remove it.
 
-**Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. A new version within those 90 days ends the mark.
+**Then removed.** After 90 days a pull request takes out the recipe, its MDM facts and its icons. Only a maintainer ends the mark before that, by taking `deprecated/<id>.yaml` away, for example when the vendor publishes a new version after all.
 
 **A maintainer's decision.** Anyone can propose one in an issue titled `Removal: <app>` that names the reason from this page. The issue stays open for at least 14 days, so whoever uses the app can say so. A maintainer then decides and writes down why, in a file `deprecated/<id>.yaml` with the reason and, when there is one, the recipe that replaces the app (its `successor`); the [field reference](reference.md#how-the-catalog-keeps-itself-current) has its fields. A major version whose successor already has a recipe in this catalog needs no such issue: the maintainer adds the file directly, because the successor is one install away. A game needs no such issue either, because games are not added at all (see "Getting in"). For a reason under "It is not safe" a maintainer acts at once.
 
