@@ -1,0 +1,28 @@
+id: stillcolor
+name: Stillcolor
+vendor: Abdullah Arif
+bundle_id: com.makkuk.Stillcolor
+team_id: KH5HQL98XH
+homepage: https://github.com/aiaf/Stillcolor
+description: Menu bar utility that turns off temporal dithering on the display, which some people find eases eye strain.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: aiaf/Stillcolor
+    asset: Stillcolor-v*.zip
+  blocking:
+    - com.makkuk.Stillcolor
+  app: Stillcolor.app
+uninstall:
+  quit:
+    - com.makkuk.Stillcolor
+  remove:
+    - /Applications/Stillcolor.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.makkuk.Stillcolor
+    - ~/Library/Containers/com.makkuk.Stillcolor
+aliases: []
+sources:
+  homebrew: stillcolor
