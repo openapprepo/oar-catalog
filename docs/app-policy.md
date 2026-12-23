@@ -35,6 +35,16 @@ This is a judgement and not a count. The maintainers say in the request why they
 
 **Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
 
+**Update managers.** An update manager is an app whose main job is to install and update other software from a source of its own, such as Setapp, JetBrains Toolbox or a graphical front end for Homebrew. Installing one says nothing about whether the software it manages is up to date, and this catalog cannot tell either. So one is added only when all of these hold:
+
+- The version of the manager itself can be checked, and it meets everything else on this page, like any other app.
+- A reader of this catalog can show which installed apps belong to the manager, through support for the manager itself or for the source it works with (support for Homebrew covers its front ends). A request for a manager without that support waits until there is some.
+- Its recipe is marked as an update manager (`info.role: update-manager`), so that the site shows it as one and nobody takes it for the software it installs.
+
+Software that can only be had through an update manager, such as Photoshop or Vectorworks, gets no recipe of its own: the manager keeps it up to date. An app that replaces itself with versions that this catalog cannot read is not an update manager, and is not added.
+
+Update managers that were in the catalog on 23 December 2026 without that support, such as the installers of audio plug-in makers, Unity Hub and Xcodes, stay. They get the same mark. Stores and launchers for games follow the rule above and need neither that support nor the mark.
+
 ## Staying in
 
 An app leaves the catalog for one of three kinds of reason. They are handled differently.
