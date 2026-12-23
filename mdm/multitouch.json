@@ -1,0 +1,72 @@
+{
+  "id": "multitouch",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.4",
+    "at": "2026-12-23T20:51:38Z",
+    "source_sha256": "1b9f09e462dd0ce3b25a958406e582abaac771635e9c1f350d49cf87755e6ac6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.brassmonkery.Multitouch",
+    "team_id": "XSYZ3E4B7D",
+    "designated_requirement": "anchor apple generic and identifier \"com.brassmonkery.Multitouch\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/MultitouchHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.brassmonkery.MultitouchHelper",
+      "team_id": "XSYZ3E4B7D",
+      "designated_requirement": "anchor apple generic and identifier \"com.brassmonkery.MultitouchHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Multitouch: AXIsProcessTrusted",
+        "Contents/MacOS/Multitouch: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Multitouch: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Multitouch: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.brassmonkery.MultitouchHelper",
+      "bundle_id": "com.brassmonkery.MultitouchHelper",
+      "program": "Contents/Library/LoginItems/MultitouchHelper.app",
+      "team_id": "XSYZ3E4B7D"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.brassmonkery.Multitouch"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
