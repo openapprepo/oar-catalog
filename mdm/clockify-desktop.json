@@ -1,0 +1,64 @@
+{
+  "id": "clockify-desktop",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.12.12",
+    "at": "2026-12-23T07:31:11Z",
+    "source_sha256": "4d45d684d1949ad33ddfd5c7c2982a3dcc344691caf47ba6f4fda21c09c2d9d7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "coing.ClockifyDesktop",
+    "team_id": "LA96L67B8C",
+    "designated_requirement": "anchor apple generic and identifier \"coing.ClockifyDesktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LA96L67B8C)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ClockifyDesktopHelperSA.app",
+      "identifier_type": "bundleID",
+      "identifier": "coing.ClockifyDesktopHelper",
+      "team_id": "LA96L67B8C",
+      "designated_requirement": "anchor apple generic and identifier \"coing.ClockifyDesktopHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LA96L67B8C)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clockify Desktop: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Clockify Desktop: CGDisplayCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "coing.ClockifyDesktopHelper",
+      "bundle_id": "coing.ClockifyDesktopHelper",
+      "program": "Contents/Library/LoginItems/ClockifyDesktopHelperSA.app",
+      "team_id": "LA96L67B8C"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "coing.ClockifyDesktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,30 @@
+id: pronotes
+name: ProNotes
+vendor: Dexter Leng
+bundle_id: com.dexterleng.ProNotes
+team_id: LQ2VH8VB84
+homepage: https://www.pronotes.app/
+description: Extension for Apple Notes that adds Markdown shortcuts, a formatting bar and a command menu while writing.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.pronotes.app/appcast.xml
+  blocking:
+    - com.dexterleng.ProNotes
+  self_updates: true
+  app: ProNotes.app
+uninstall:
+  quit:
+    - com.dexterleng.ProNotes
+  remove:
+    - /Applications/ProNotes.app
+  remove_user_data:
+    - ~/Library/Caches/com.dexterleng.ProNotes
+    - ~/Library/Preferences/com.dexterleng.ProNotes.plist
+    - ~/Library/Saved Application State/com.dexterleng.ProNotes.savedState
+    - ~/Library/WebKit/com.dexterleng.ProNotes
+aliases: []
+sources:
+  homebrew: pronotes
