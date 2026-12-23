@@ -1,0 +1,52 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ccleaner. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: ccleaner
+name: CCleaner
+vendor: Piriform Ltd
+bundle_id: com.piriform.ccleaner
+team_id: 8M34BTQQ45
+homepage: https://www.ccleaner.com/ccleaner-mac
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.piriform.ccleaner
+  self_updates: true
+  pkg: Install CCleaner.pkg
+  download: https://download.ccleaner.com/mac/CCMacSetup211.dmg
+uninstall:
+  quit:
+    - com.piriform.ccleaner
+  remove:
+    - /Applications/CCleaner.app
+    - /Library/PrivilegedHelperTools/com.piriform.ccleaner.CCleanerAgent
+  launchd:
+    - com.piriform.ccleaner (com.piriform.CCleaner)
+    - com.piriform.CCleaner
+    - com.piriform.ccleaner.CCleanerAgent
+    - com.piriform.ccleaner.engine.xpc
+    - com.piriform.ccleaner.services.submit
+    - com.piriform.ccleaner.services.xpc
+    - com.piriform.ccleaner.uninstall
+    - com.piriform.ccleaner.update
+    - com.piriform.ccleaner.update.xpc
+  pkgutil:
+    - com.piriform.pkg.CCleaner
+  remove_user_data:
+    - ~/Library/Application Support/CCleaner
+    - ~/Library/Caches/com.piriform.ccleaner
+    - ~/Library/Cookies/com.piriform.ccleaner.binarycookies
+    - ~/Library/HTTPStorages/com.piriform.ccleaner
+    - ~/Library/HTTPStorages/com.piriform.ccleaner.binarycookies
+    - ~/Library/Preferences/com.piriform.ccleaner.plist
+    - ~/Library/Saved Application State/com.piriform.ccleaner.savedState
+aliases: []
+sources:
+  homebrew: ccleaner
