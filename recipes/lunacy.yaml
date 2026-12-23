@@ -1,0 +1,31 @@
+id: lunacy
+name: Lunacy
+vendor: Icons8 LLC
+bundle_id: com.icons8.Lunacy
+team_id: L87ZGZ3STE
+homepage: https://icons8.com/lunacy
+description: Vector graphics editor from Icons8 for UI design and prototyping that opens Sketch files and works offline.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://lunacy.docs.icons8.com/release-notes/
+    version: "Lunacy_*.dmg"
+  download: https://lcdn.icons8.com/setup/Lunacy_*.dmg
+  blocking:
+    - com.icons8.Lunacy
+  app: Lunacy.app
+uninstall:
+  quit:
+    - com.icons8.Lunacy
+  remove:
+    - /Applications/Lunacy.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.icons8.Lunacy
+    - ~/Library/Application Scripts/L87ZGZ3STE.icons8.Lunacy
+    - ~/Library/Containers/com.icons8.Lunacy
+    - ~/Library/Group Containers/L87ZGZ3STE.icons8.Lunacy
+aliases: []
+sources:
+  homebrew: lunacy

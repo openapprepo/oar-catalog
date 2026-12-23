@@ -1,0 +1,61 @@
+{
+  "id": "wox",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.4",
+    "at": "2026-12-23T22:07:03Z",
+    "source_sha256": "4fd29627e7c21876d07f576b242ffb0d81cb44fc7eb88ffacd20f79d128ad09f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.github.wox",
+    "team_id": "AGYCFD2ZGN",
+    "designated_requirement": "identifier \"com.github.wox\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AGYCFD2ZGN",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/wox: AXIsProcessTrusted",
+        "Contents/MacOS/wox: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/wox: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/wox: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/wox: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/wox: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
