@@ -1,0 +1,28 @@
+id: yattee
+name: Yattee
+vendor: Arkadiusz Fal
+bundle_id: stream.yattee.app
+team_id: 78Z5H3M6RJ
+homepage: https://github.com/yattee/yattee
+description: Video player for Invidious, Piped and other privacy-friendly video sources, with subscriptions, queue and playlists.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: yattee/yattee
+    asset: Yattee-*-macOS.zip
+  blocking:
+    - stream.yattee.app
+  app: Yattee.app
+uninstall:
+  quit:
+    - stream.yattee.app
+  remove:
+    - /Applications/Yattee.app
+  remove_user_data:
+    - ~/Library/Application Scripts/stream.yattee.app
+    - ~/Library/Containers/stream.yattee.app
+aliases: []
+sources:
+  homebrew: yattee

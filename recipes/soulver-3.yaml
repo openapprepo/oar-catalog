@@ -1,0 +1,35 @@
+id: soulver-3
+name: Soulver 3
+vendor: Zac Cohan
+bundle_id: app.soulver.mac
+team_id: SBA8TXW9N6
+homepage: https://soulver.app/
+description: Notepad calculator that works out sums written in plain words, with units, currencies, dates and running totals.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://soulver.app/mac/sparkle/appcast.xml
+  blocking:
+    - app.soulver.mac
+  self_updates: true
+  app: Soulver 3.app
+uninstall:
+  quit:
+    - app.soulver.mac
+  remove:
+    - /Applications/Soulver 3.app
+  remove_user_data:
+    - ~/Library/Application Scripts/app.soulver.mac.QuicklookInSpotlight
+    - ~/Library/Application Support/app.soulver.mac
+    - ~/Library/Application Support/Soulver 3
+    - ~/Library/Caches/app.soulver.mac
+    - ~/Library/Containers/app.soulver.mac.QuicklookInSpotlight
+    - ~/Library/Group Containers/group.app.soulver
+    - ~/Library/HTTPStorages/app.soulver.mac.binarycookies
+    - ~/Library/Preferences/app.soulver.mac.plist
+    - ~/Library/Saved Application State/app.soulver.mac.savedState
+aliases: []
+sources:
+  homebrew: soulver

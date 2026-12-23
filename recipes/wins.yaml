@@ -1,0 +1,37 @@
+id: wins
+name: Wins
+vendor: Chengjun Yuan
+bundle_id: cools.wins.main
+team_id: NR9F93G9FY
+homepage: https://wins.cool/
+description: Window manager that snaps windows to halves, quarters and custom layouts by dragging or with keyboard shortcuts.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://wins.cool/update/appcast.xml
+  blocking:
+    - cools.wins.main
+  self_updates: true
+  app: Wins.app
+uninstall:
+  quit:
+    - cools.wins.main
+  remove:
+    - /Applications/Wins.app
+  launchd:
+    - cool.wins.WinsHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/cool.wins.WinsHelper
+    - ~/Library/Application Support/cools.wins.main
+    - ~/Library/Application Support/Wins
+    - ~/Library/Caches/cools.wins.main
+    - ~/Library/Containers/cool.wins.WinsHelper
+    - ~/Library/Containers/WinsHelper
+    - ~/Library/PreferencePanes/Wins.prefPane
+    - ~/Library/Preferences/cools.wins.main.plist
+    - ~/Library/WebKit/cools.wins.main
+aliases: []
+sources:
+  homebrew: wins
