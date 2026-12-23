@@ -1,0 +1,32 @@
+id: openclip
+name: OpenClip
+vendor: Matej Baco
+bundle_id: com.openclip.OpenClip
+team_id: C24QP73SQM
+homepage: https://www.getopenclip.app/
+description: Clipboard history manager with search, pinned items and quick paste from a keyboard shortcut.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ganeshmshetty/openclip
+    asset: OpenClip-v*.zip
+  blocking:
+    - com.openclip.OpenClip
+  self_updates: true
+  app: OpenClip.app
+uninstall:
+  quit:
+    - com.openclip.OpenClip
+  remove:
+    - /Applications/OpenClip.app
+  remove_user_data:
+    - ~/Library/Caches/com.openclip.OpenClip
+    - ~/Library/HTTPStorages/com.openclip.OpenClip
+    - ~/Library/HTTPStorages/com.openclip.OpenClip.binarycookies
+    - ~/Library/Logs/OpenClip
+    - ~/Library/Preferences/com.openclip.OpenClip.plist
+aliases: []
+sources:
+  homebrew: openclip

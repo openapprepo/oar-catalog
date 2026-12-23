@@ -1,0 +1,28 @@
+id: silentknight3
+name: SilentKnight3
+vendor: Howard Oakley
+bundle_id: co.eclecticlight.SilentKnight3
+team_id: QWY4LRW926
+homepage: https://eclecticlight.co/lockrattler-systhist/
+description: Checks the Mac's security settings, firmware and security data files and installs missing updates.
+category: security
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - co.eclecticlight.SilentKnight3
+  app: sk302/SilentKnight3.app
+  download: https://eclecticlight.co/wp-content/uploads/2026/07/sk302.zip
+uninstall:
+  quit:
+    - co.eclecticlight.SilentKnight3
+  remove:
+    - /Applications/sk302/SilentKnight3.app
+  remove_user_data:
+    - ~/Library/Caches/co.eclecticlight.SilentKnight3
+    - ~/Library/HTTPStorages/co.eclecticlight.SilentKnight3
+    - ~/Library/Preferences/co.eclecticlight.SilentKnight3.plist
+    - ~/Library/Saved Application State/co.eclecticlight.SilentKnight3.savedState
+aliases: []
+sources: {}

@@ -1,0 +1,30 @@
+id: recipe-robot
+name: Recipe Robot
+vendor: Elliot Jordan
+bundle_id: com.elliotjordan.recipe-robot
+team_id: 32SVX952DB
+homepage: https://github.com/homebysix/recipe-robot
+description: Creates AutoPkg recipes for a Mac app from its download link or app bundle.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: homebysix/recipe-robot
+    asset: RecipeRobot-*.dmg
+    tag_prefix: v
+  blocking:
+    - com.elliotjordan.recipe-robot
+  app: Recipe Robot.app
+uninstall:
+  quit:
+    - com.elliotjordan.recipe-robot
+  remove:
+    - /Applications/Recipe Robot.app
+  remove_user_data:
+    - ~/Library/Caches/com.elliotjordan.recipe-robot
+    - ~/Library/HTTPStorages/com.elliotjordan.recipe-robot
+    - ~/Library/Preferences/com.elliotjordan.recipe-robot.plist
+    - ~/Library/Saved Application State/com.elliotjordan.recipe-robot.savedState
+aliases: []
+sources: {}
