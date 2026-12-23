@@ -9,6 +9,7 @@ import { report as weekly } from "./maintenance.ts";
 import { precheck, type Context } from "./precheck.ts";
 import type { Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
+import type { Rhythm } from "./rhythm.ts";
 import { enough, feedDate, quiet, quote, readable, signals, statements, type Signal, type Version } from "./signals.ts";
 
 const BOT = "github-actions[bot]";
@@ -105,7 +106,7 @@ test("a feed is only read for an app without a better date, and comes before the
   assert.equal(versions.get("c")?.feed_date, undefined);
 });
 
-test("quiet goes by the real release date, the recipe's own term and the app's habit", () => {
+test("quiet goes by the real release date, the recipe's own term and how often the app normally comes out", () => {
   const v = { version: "4.3.9", app_signed_at: "2025-03-18T08:40:14Z", first_seen: "2026-12-10T15:56:55Z" };
   const r = recipe("a");
   assert.deepEqual(quiet(r, v, null, undefined, NOW), { version: "4.3.9", released: "2025-03-18", from: "signed by the developer", days: 645, term: 365 });
@@ -118,11 +119,23 @@ test("quiet goes by the real release date, the recipe's own term and the app's h
   assert.deepEqual(signals(r, { repoName: null, repo: undefined, page: undefined, version: v, quiet: old }, NOW), []);
   assert.equal(quiet(r, v, null, "4.3.9,147", NOW)?.elsewhere, undefined);
   // Every two weeks, and then nothing for four months.
-  const often = repo({ releases: ["2026-08-15", "2026-08-01", "2026-07-15", "2026-07-01", "2026-06-15", "2026-06-01"].map((at) => ({ at, text: "" })) });
+  const often: Rhythm = { id: "a", source: "homebrew", releases: 20, since: "2025-01-01", every: 14, longest: 17, last: { at: "2026-08-15", version: "2" } };
   const recent = { version: "2", app_signed_at: "2026-08-15T00:00:00Z" };
-  assert.equal(quiet(r, recent, often, undefined, NOW)?.habit, 17);
-  assert.equal(quiet(recipe("a", { min_update_frequency: 365 }), recent, often, undefined, NOW), undefined);
-  assert.equal(quiet(r, recent, repo({ releases: often.releases.slice(0, 3) }), undefined, NOW), undefined);
+  assert.equal(quiet(r, recent, null, undefined, NOW, often)?.habit, often);
+  assert.equal(quiet(recipe("a", { min_update_frequency: 365 }), recent, null, undefined, NOW, often), undefined);
+  assert.equal(quiet(r, recent, null, undefined, NOW, { ...often, longest: 70 }), undefined);
+  assert.equal(quiet(r, { ...recent, app_signed_at: "2026-11-01T00:00:00Z" }, null, undefined, NOW, often), undefined, "less than two months");
+  // Homebrew writes this version in another way, but got one long after ours: an old source, not a quiet app.
+  assert.equal(quiet(r, { version: "150.1", app_signed_at: "2026-02-04T00:00:00Z" }, null, "150-103c", NOW, often)?.elsewhere, "a version of 2026-08-15");
+  const { every: _, longest: __, ...few } = often;
+  assert.equal(quiet(r, recent, null, undefined, NOW, few), undefined, "too few releases is unknown, not a guess");
+  // The day Homebrew got the same version is a better date than the day this catalog first saw it.
+  const read = { casks: [], repos: new Map(), pages: new Map(), versions: new Map([["a", { version: "2", first_seen: "2026-12-10T15:56:55Z" }]]), rhythm: new Map([["a", often]]) };
+  const none = { deprecated: () => false, accepted: () => null };
+  const f = look([r], read, {}, none, new Date(NOW).toISOString()).found;
+  assert.deepEqual([f.quiet[0]?.released, f.quiet[0]?.from], ["2026-08-15", "day Homebrew got it"]);
+  assert.match(report(f), /## Quieter than usual \(1\)[\s\S]*\| `a` \| 2 \| 2026-08-15 \| 130 \| 14 days \| 17 days \| 20 releases since 2025-01-01 \(homebrew\) \|/);
+  assert.deepEqual(look([r], { ...read, versions: new Map([["a", { version: "3", first_seen: "2026-12-10T15:56:55Z" }]]) }, {}, none, new Date(NOW).toISOString()).found.quiet, [], "another version");
 });
 
 test("each sign of our own comes from what was read, and what could not be read gives none", () => {
@@ -364,7 +377,7 @@ test("the weekly report holds what the daily check found", () => {
   const md = weekly([], { versions: {}, status: {}, discontinued: f });
   assert.match(md, /may have stopped \(1\)\n\n- `arc`: Sign/);
   assert.match(md, /\(1\)[\s\S]*\| `b` \| 1 \| 2020-01-01 \| 2000 \| 365 \| date of the file \|/);
-  assert.match(md, /may read an old source: `c` \(3\.7, Homebrew 5\.0\)/);
+  assert.match(md, /may read an old source: `c` \(3\.7 of 2021-01-01, elsewhere 5\.0\)/);
   assert.match(weekly([], { versions: {}, status: {} }), /left no result/);
 });
 

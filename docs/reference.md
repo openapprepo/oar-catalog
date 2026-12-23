@@ -238,7 +238,7 @@ An app that its vendor stops would only be noticed once its term without a new v
 | `statement` | A new sentence of the vendor that the app stops ("Example is discontinued", "this project is no longer maintained"), on the homepage or in the repository's description, README or latest release. Only English. A sentence that was already there when the check first looked at the app is only a line in the report | An issue |
 | `page` | The homepage answers 404 or 410, or leads to another site, on 3 days. One that already did when the check first looked at the app is only a line in the report | Together with another weak sign |
 | `download` | The version or download could not be confirmed for a week | Together with another weak sign |
-| `quiet` | No release for longer than the recipe's `min_update_frequency` (365 days without one), **by the real release date**: when the developer signed the app, else the date of the file, else the date in the vendor's update feed (`pubDate`, `releaseDate` or `pub_date`, only when the feed is about that same version), else the GitHub release, else `first_seen`. Or, for an app on GitHub without a term of its own, at least 120 days and 3 times its longest recent pause. Not when Homebrew has a newer version: then the recipe may read an old source | Together with another weak sign |
+| `quiet` | No release for longer than the recipe's `min_update_frequency` (365 days without one), **by the real release date**: when the developer signed the app, else the date of the file, else the date in the vendor's update feed (`pubDate`, `releaseDate` or `pub_date`, only when the feed is about that same version), else the GitHub release, else the day Homebrew got that same version, else `first_seen`. Or, for an app without a term of its own, much [quieter than usual](#how-often-an-app-normally-comes-out). Not when Homebrew has a newer version: then the recipe may read an old source | Together with another weak sign |
 
 - **One issue per app**, "Discontinued? &lt;app&gt;", with the label `discontinued` and the evidence with its dates. Its text is what holds now; a sign that came or went is added as a comment, once. At most 5 are opened per run.
 - **One open issue of all checks together.** Has the app an open `Version check: <id>` issue, then that one becomes this issue, with what the version check says in a part of its own, and the other way round a new warning goes into this issue. When one of the two is over, the issue stays open for the other. An open `Removal: <app>` issue of a person gets the evidence as a comment.
@@ -249,8 +249,17 @@ An app that its vendor stops would only be noticed once its term without a new v
   - `app finished`: a longer `min_update_frequency` in the recipe (3 years, or a year more than it is quiet already; at most 1825 days), and the finding above for its other signs.
 - **The issue closes by itself** after a decision, or once the signs are gone for a week. Closed by a person, it is only opened again for a new strong sign.
 - **A new app** is checked too: a request for an app that Homebrew marks as stopped waits for a maintainer, and the recipe check of a pull request (and of a draft) marks it for a person.
-- **The weekly maintenance report** lists every app with a sign, and every quiet app with its real release date, longest first.
+- **The weekly maintenance report** lists every app with a sign, every app that is quieter than usual, and every quiet app with its real release date, longest first.
 - **What a run remembers** (`state.json`: when each sign was first and last seen) goes from run to run as the artifact `discontinued`.
+
+### How often an app normally comes out
+
+An app of every three weeks that is silent for three months stands out long before its term is over. So every Sunday `.github/workflows/rhythm.yml` (`tools/rhythm.ts`) measures the rhythm of every app and keeps it in `rhythm.json` on the branch [`rhythm`](https://github.com/openapprepo/oar-catalog/tree/rhythm). It is measured, never chosen: `min_update_frequency` stays what a person decides. It is only for the checks of this repository, so it is in no recipe and in no published file.
+
+- **Where it comes from**, the first of these with at least 7 releases (for a recipe that reads GitHub, GitHub comes first): the git history of `homebrew-cask` (5 years, by its messages, under the cask's old names too), the releases of the app's GitHub repository, the dates in the vendor's appcast, and the versions this catalog saw itself. Each entry has its `source`, the number of `releases` and `since` when.
+- **What it says**: `every` (the median pause in days) and `longest` (the longest pause), over the last 3 years, or 5 when those hold fewer than 7 releases. A pause that ended in that time counts whole.
+- **Too few releases is unknown**, not a guess: the entry then has no `every` and no `longest`, and only the app's term counts.
+- **Quieter than usual** is silent for more than twice the longest pause, and at least 60 days. On the 5 years up to December 2026 that names about one app a week that later had a new version after all.
 
 ### When one version is withheld
 
