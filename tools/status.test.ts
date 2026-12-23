@@ -1,17 +1,32 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { Recipe } from "./recipe.ts";
 import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import { loadWithholdings, type Withholding } from "./withheld.ts";
-import { buildStatus, checkStatus, issuesUrl, type StatusFile } from "./status.ts";
+import { published } from "./build.ts";
+import { buildStatus, checkStatus, issuesUrl, withTerms, type StatusFile } from "./status.ts";
 
 const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
 const recipes = [recipe("a"), recipe("b", 365), recipe("c"), recipe("d")];
 const build = (generated_at: string) => ({ catalog: "oar", sequence: Date.parse(generated_at) / 1000, generated_at, recipes });
 const versions = (lines: Record<string, string | undefined>) => ({
   versions: Object.entries(lines).map(([id, first_seen]) => ({ id, version: "1", ...(first_seen && { first_seen }) })),
+});
+
+test("an app keeps its own term, though recipes.json does not have it", () => {
+  const root = mkdtempSync(join(tmpdir(), "oar-terms-"));
+  mkdirSync(join(root, "recipes"));
+  const yaml = readFileSync(join(import.meta.dirname, "..", "recipes", "hot.yaml"), "utf8").replace(/^min_update_frequency:.*\n/m, "");
+  writeFileSync(join(root, "recipes", "hot.yaml"), yaml.replace(/^install:/m, "min_update_frequency: 1260\ninstall:"));
+  const inFile = withTerms(root, [recipe("hot"), recipe("gone")]);
+  assert.deepEqual(inFile, [{ id: "hot", min_update_frequency: 1260 }, { id: "gone" }]);
+  assert.deepEqual(inFile.map(published), [{ id: "hot" }, { id: "gone" }]);
+  const at = "2028-01-01T00:00:00Z";
+  const seen = versions({ hot: "2026-12-01T00:00:00Z", gone: "2026-12-01T00:00:00Z" });
+  assert.deepEqual(buildStatus({ ...build(at), recipes: inFile }, seen, null).apps.map((e) => e.id), ["gone"]);
 });
 
 test("an app is deprecated when its version is older than its term, counted from first_seen", () => {

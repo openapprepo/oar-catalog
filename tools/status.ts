@@ -23,10 +23,12 @@
 // which can only make a date later, never earlier.
 //
 //   node tools/status.ts build [--previous <status.json> [--previous-sig <status.json.sig>]] [--dist dist]
-//       After versions.ts assemble: reads dist/recipes.json and dist/versions.json, writes dist/status.json.
+//       After versions.ts assemble: reads dist/recipes.json and dist/versions.json, writes dist/status.json. The term
+//       of an app (min_update_frequency) comes from recipes/<id>.yaml, because recipes.json does not have it.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
+import { parse } from "yaml";
+import { checkRecipe, MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import { VERSION_RE, VERSIONS_FILE } from "./versions.ts";
 import { inForce, loadDeprecations, type Deprecation } from "./deprecated.ts";
 import { loadWithholdings, WITHHELD_REASONS, type Withholding, type WithheldReason } from "./withheld.ts";
@@ -234,6 +236,15 @@ export function checkStatusIn(dist: string, o: { sameBuild?: boolean } = {}): St
   return doc;
 }
 
+/** The recipes of recipes.json, each with the min_update_frequency of its file in `root`/recipes, when it has one. */
+export function withTerms(root: string, recipes: Recipe[]): Recipe[] {
+  return recipes.map((r) => {
+    const f = join(root, "recipes", `${r.id}.yaml`);
+    const term = existsSync(f) ? checkRecipe(`${r.id}.yaml`, parse(readFileSync(f, "utf8"))).min_update_frequency : undefined;
+    return term === undefined ? r : { ...r, min_update_frequency: term };
+  });
+}
+
 async function main(): Promise<void> {
   const [cmd, ...argv] = process.argv.slice(2);
   const opts: Record<string, string> = {};
@@ -259,7 +270,7 @@ async function main(): Promise<void> {
     }
   }
   const ids = recipes.recipes.map((r) => r.id);
-  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids), ISSUES_URL);
+  const doc = buildStatus({ ...recipes, recipes: withTerms(ROOT, recipes.recipes) }, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids), ISSUES_URL);
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
   const held = doc.apps.filter((e) => e.withheld);

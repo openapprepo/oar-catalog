@@ -39,6 +39,15 @@ export const ICON_SIZES: readonly IconSize[] = [512, 128];
 /** Readers may refuse a recipes.json larger than this, so none is built. */
 export const MAX_RECIPES_BYTES = 10 * 1024 * 1024;
 
+/**
+ * A recipe as recipes.json publishes it: without min_update_frequency. That field is only for the checks of this
+ * repository, which read it from recipes/<id>.yaml, and a reader that does not know it leaves the whole recipe out: the
+ * app would be gone from every such Mac.
+ */
+export function published({ min_update_frequency: _, ...r }: Recipe): Recipe {
+  return r;
+}
+
 /** Checks every recipe and icon and writes catalog.json, recipes.json and icons/ into `dist`. */
 export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, now = new Date(), mdm = join(ROOT, "mdm"), warn = (m) => console.log(`mdm: ${m}; listed as failed`) }: BuildOptions = {}): { apps: number; sequence: number; expires_at: string } {
   if (!Number.isFinite(days) || days <= 0) throw new Error("--valid-days must be a positive number");
@@ -83,7 +92,7 @@ export function build({ dist = join(ROOT, "dist"), catalog = "oar", days = 14, n
   writeFileSync(join(dist, "catalog.json"), JSON.stringify(out, null, 2) + "\n");
   // The full recipes, for a tool on a Mac that installs and updates from them. A separate file, signed on its own,
   // because a reader of catalog.v1 refuses unknown fields.
-  const recipesJson = JSON.stringify({ schema: "oar.recipes.v1", ...head, recipes }, null, 2) + "\n";
+  const recipesJson = JSON.stringify({ schema: "oar.recipes.v1", ...head, recipes: recipes.map(published) }, null, 2) + "\n";
   // Every Mac fetches the whole file again after each change, and readers may refuse a larger one.
   if (Buffer.byteLength(recipesJson) > MAX_RECIPES_BYTES) throw new Error(`recipes.json would be ${Buffer.byteLength(recipesJson)} bytes; the app reads at most ${MAX_RECIPES_BYTES}`);
   writeFileSync(join(dist, "recipes.json"), recipesJson);
