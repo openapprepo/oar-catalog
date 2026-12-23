@@ -1,0 +1,30 @@
+id: parallels-client
+name: Parallels Client
+vendor: Parallels International GmbH
+bundle_id: com.2X.Client.Mac
+team_id: 4C6364ACXT
+homepage: https://www.parallels.com/products/ras/features/rdp-client/
+description: Client for Parallels RAS that opens published desktops and applications from a company's remote access server.
+category: communication
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://download.parallels.com/website_links/ras/19/builds-en_US.json
+  blocking:
+    - com.2X.Client.Mac
+  download: https://download.parallels.com/ras/v19/*/RasClient-Mac-Notarized-*.pkg
+uninstall:
+  quit:
+    - com.2X.Client.Mac
+  remove:
+    - /Applications/Parallels Client.app
+  pkgutil:
+    - com.2X.Client.Mac
+  remove_user_data:
+    - ~/Library/Application Support/com.2X.Client.Mac
+    - ~/Library/Containers/com.2X.Client.Mac
+aliases: []
+sources:
+  installomator: parallelsrasclient
+  homebrew: parallels-client
