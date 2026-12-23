@@ -450,7 +450,7 @@ export function fitsPkgSegment(w: string, h: string): boolean {
 /**
  * Where a package without an app may leave the bundle that install.bundle names, or the bundles its uninstall.remove
  * names: one bundle directly in one of these system folders, with that folder's extension. A fixed list, the same as
- * AppToDate's BundlePlaces: a new place is a change on every reader first, never only a recipe.
+ * the app updater's: a new place is a change on every reader first, never only a recipe.
  */
 export const BUNDLE_PLACES = [
   { folder: "/Library/Filesystems/", ext: ".fs" },
@@ -522,7 +522,7 @@ const userDataPath = (v: unknown): v is string => (typeof v === "string" && v.in
 
 /**
  * One part of a path below /usr/local/ for a command-line tool: 1 to 255 characters, not hidden (so never "." or ".."),
- * no control character and none of : * ? [ ] \. The same rule as AppToDate.
+ * no control character and none of : * ? [ ] \. The same rule as the app updater.
  */
 const plainName = (p: string) => p.length >= 1 && p.length <= 255 && !p.startsWith(".") && !/[\u0000-\u001f\u007f:*?[\]\\]/.test(p);
 
@@ -598,8 +598,8 @@ export function versionInFileName(url: string): string | null {
  * one ".", "_", "-" or "+", and nothing else: no spaces, no brackets, no empty part and no separator at the start or the
  * end. At most 60 characters. "1.2.3", "90.0-82050", "12_3_1" and "0.4.30+2" are; "1.60.1 (92169)", "1..2", "1.2.",
  * "0.1.936-beta", "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. The separators only
- * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. AppToDate compares versions by exactly
- * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
+ * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. The app updater compares versions by
+ * exactly this rule and cannot compare any other pair, so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
 /** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */

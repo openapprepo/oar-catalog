@@ -1,6 +1,6 @@
 # Field reference
 
-Every field of the published files, what it means and what a reader does with it. Written for a program (or a language model) that has to understand the catalog quickly. The [README](../README.md) explains why things are the way they are; this page is the lookup table.
+Every field of the published files, what it means and what a reader does with it. Written for a program (or a language model) that has to understand the catalog quickly. The [README](../README.md) explains why things are the way they are; this page is the lookup table. The app updater mentioned here is a separate app that reads this catalog; it is not part of the openapprepo project.
 
 The same information is available as JSON Schema, one per file, in [`schemas/`](../schemas) and at `https://cdn.openapprepo.com/schemas/<name>`:
 
@@ -290,7 +290,7 @@ What the checks of this repository know about the state of each app, beyond its 
 
 `issues_url` (optional, an https link without a trailing slash) says where the catalog's issues are: this catalog publishes `https://github.com/openapprepo/oar-catalog/issues`. A reader links an entry's `issue` as `<issues_url>/<issue>`, and only when the file has `issues_url`; it never guesses where another catalog's issues are.
 
-**One set of rules for every catalog.** Any catalog can publish this file, made from the same `withheld/` and `deprecated/` files as here (AppToDate's `apptodatectl catalog sign` does, for own catalogs). The cases in [`tests/status-fixtures/`](../tests/status-fixtures) say what goes in and what must come out, or be refused; `tools/status.test.ts` runs them here, and a tool that writes or reads this file elsewhere runs the same ones. Only `no-update` and `install-failing` need this repository's `versions.json` and install test, so another catalog sets `deprecated` with the reason `maintainer` only.
+**One set of rules for every catalog.** Any catalog can publish this file, made from the same `withheld/` and `deprecated/` files as here (the app updater does, for own catalogs). The cases in [`tests/status-fixtures/`](../tests/status-fixtures) say what goes in and what must come out, or be refused; `tools/status.test.ts` runs them here, and a tool that writes or reads this file elsewhere runs the same ones. Only `no-update` and `install-failing` need this repository's `versions.json` and install test, so another catalog sets `deprecated` with the reason `maintainer` only.
 
 | Field | Type | Required | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |

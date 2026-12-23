@@ -462,7 +462,7 @@ export function signingTime(codesignOutput: string): string | null {
 
 /**
  * The signature facts of an app. `asRoot` runs codesign and spctl as root: an app the install test put in place as
- * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and AppToDate's helper checks it as root too.
+ * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and the app updater checks it as root too.
  */
 function appSignature(app: string, asRoot = false): Signed {
   const both = (cmd: string, args: string[]) => bothAs(cmd, args, { sudo: asRoot });
@@ -838,7 +838,7 @@ export function installTarget(r: Recipe): string {
 export const checkedAsRoot = (where: string): boolean => where.startsWith("installed");
 /**
  * Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package, and not for the app a
- * package installed (see checkApp). The AppToDate Mac app does the same: for a pkg recipe it checks the package's
+ * package installed (see checkApp). The app updater does the same: for a pkg recipe it checks the package's
  * notarisation before it runs it, and the installed app's code signature, not Gatekeeper's verdict on that app.
  */
 export const gatekeeperCounts = (where: string): boolean => where !== "package payload" && where !== PKG_INSTALLED;
