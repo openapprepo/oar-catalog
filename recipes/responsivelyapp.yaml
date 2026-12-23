@@ -1,0 +1,30 @@
+id: responsivelyapp
+name: ResponsivelyApp
+vendor: ManojVivek Palanisamy
+bundle_id: app.responsively
+team_id: M4H33HFC4K
+homepage: https://responsively.app/
+description: Open-source browser for web developers that shows a page on many device sizes side by side, with synced scrolling.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: responsively-org/responsively-app-releases
+    asset: ResponsivelyApp-*-arm64.dmg
+  blocking:
+    - app.responsively
+  self_updates: true
+  app: ResponsivelyApp.app
+uninstall:
+  quit:
+    - app.responsively
+  remove:
+    - /Applications/ResponsivelyApp.app
+  remove_user_data:
+    - ~/Library/Application Support/ResponsivelyApp
+    - ~/Library/Logs/ResponsivelyApp
+    - ~/Library/Preferences/app.responsively.plist
+aliases: []
+sources:
+  homebrew: responsively

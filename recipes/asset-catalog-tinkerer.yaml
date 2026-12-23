@@ -1,0 +1,27 @@
+id: asset-catalog-tinkerer
+name: Asset Catalog Tinkerer
+vendor: GUILHERME RAMBO
+bundle_id: br.com.guilhermerambo.Asset-Catalog-Tinkerer
+team_id: 8C7439RJLG
+homepage: https://github.com/insidegui/AssetCatalogTinkerer
+description: Opens compiled asset catalogs (.car files) from apps and the system, and exports the images inside them.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: insidegui/AssetCatalogTinkerer
+    asset: AssetCatalogTinkerer_v*.zip
+  blocking:
+    - br.com.guilhermerambo.Asset-Catalog-Tinkerer
+  app: Asset Catalog Tinkerer.app
+uninstall:
+  quit:
+    - br.com.guilhermerambo.Asset-Catalog-Tinkerer
+  remove:
+    - /Applications/Asset Catalog Tinkerer.app
+  remove_user_data:
+    - ~/Library/Preferences/br.com.guilhermerambo.Asset-Catalog-Tinkerer.plist
+aliases: []
+sources:
+  homebrew: asset-catalog-tinkerer

@@ -1,0 +1,45 @@
+{
+  "id": "yt-music",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.3.3",
+    "at": "2026-12-22T23:49:11Z",
+    "source_sha256": "f54fe4892b2df4853f76bdbb94ffe24b3e9878884333da90c3681a52d184cca2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "uk.co.wearecocoon.YT-Music",
+    "team_id": "B598AEF9ZM",
+    "designated_requirement": "anchor apple generic and identifier \"uk.co.wearecocoon.YT-Music\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B598AEF9ZM)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/YT Music: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/YT Music: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "uk.co.wearecocoon.YT-Music"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
