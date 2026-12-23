@@ -1,0 +1,44 @@
+{
+  "id": "airfoil-satellite",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.13.1",
+    "at": "2026-12-23T08:43:04Z",
+    "source_sha256": "9efbb28a9d4b0d4fd73c2ad79d4e117e3033a39144df137c9304c3cfd8aa3ffb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.rogueamoeba.AirfoilSpeakers",
+    "team_id": "7266XEXAPM",
+    "designated_requirement": "anchor apple generic and identifier \"com.rogueamoeba.AirfoilSpeakers\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7266XEXAPM\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/AirfoilSpeakers.framework/Versions/A/AirfoilSpeakers: NSNetServiceBrowser",
+        "Contents/Frameworks/Protein.framework/Versions/A/Protein: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
