@@ -1,0 +1,31 @@
+id: scribus
+name: Scribus
+vendor: Craig Bradney
+bundle_id: net.scribus
+team_id: 627FV4LMG7
+homepage: https://www.scribus.net/
+description: Open-source desktop publishing app for page layout, print documents and PDF output.
+category: design
+install:
+  format: dmg
+  download: https://downloads.sourceforge.net/scribus/scribus/*/scribus-*-arm64.dmg
+  version_from:
+    type: page
+    url: https://sourceforge.net/projects/scribus/rss?path=/scribus
+    version: /scribus/*/scribus-
+  blocking:
+    - net.scribus
+  app: Scribus.app
+uninstall:
+  quit:
+    - net.scribus
+  remove:
+    - /Applications/Scribus.app
+  remove_user_data:
+    - ~/Library/Application Support/Scribus
+    - ~/Library/Preferences/Scribus
+    - ~/Library/Saved Application State/net.scribus.savedState
+aliases: []
+sources:
+  installomator: scribus
+  homebrew: scribus
