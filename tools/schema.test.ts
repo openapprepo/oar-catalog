@@ -90,6 +90,8 @@ test("the files a build writes fit their schemas", () => {
   fits(recipesSchema, read("recipes.json"));
   fits(mdmSchema, read("mdm.json"));
   const recipes = read("recipes.json");
+  // A reader that does not know this field leaves the app out, so it never goes into the published file.
+  assert.deepEqual((recipes.recipes as Obj[]).filter((r) => "min_update_frequency" in r), []);
   fits(versionsSchema, assemble({ catalog: recipes.catalog, sequence: recipes.sequence, generated_at: recipes.generated_at, recipes: recipes.recipes }, undefined, undefined));
   // The schemas go out with the build, for the page on cdn.openapprepo.com.
   for (const name of schemaNames()) assert.deepEqual(read(`schemas/${name}`), readSchema(name));

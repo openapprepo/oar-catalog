@@ -59,3 +59,27 @@ export async function readRepos(names: string[], token: string, fetchFn: typeof 
   }
   return out;
 }
+
+/** The dates (YYYY-MM-DD) of the last 100 published releases, without drafts and pre-releases, of the repositories that could be read. */
+export async function readReleaseDates(names: string[], token: string, fetchFn: typeof fetch = fetch): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  for (let i = 0; i < names.length; i += 25) {
+    const part = names.slice(i, i + 25);
+    const query = part.map((n, k) => {
+      const [owner, name] = n.split("/");
+      return `r${k}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { releases(first: 100, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { publishedAt isPrerelease isDraft } } }`;
+    });
+    try {
+      const res = await fetchFn("https://api.github.com/graphql", { method: "POST", headers: { Authorization: `Bearer ${token}`, "User-Agent": "oar-catalog" }, body: JSON.stringify({ query: `{ ${query.join("\n")} }` }), signal: AbortSignal.timeout(60_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc: any = await res.json();
+      part.forEach((n, k) => {
+        const nodes = doc?.data?.[`r${k}`]?.releases?.nodes;
+        if (Array.isArray(nodes)) out.set(n, nodes.filter((x) => !x.isDraft && !x.isPrerelease).map((x) => day(x.publishedAt)).filter((x) => x !== undefined));
+      });
+    } catch (e) {
+      console.log(`::warning::GitHub: the releases of ${part.length} repositories could not be read (${(e as Error).message})`);
+    }
+  }
+  return out;
+}

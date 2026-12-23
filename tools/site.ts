@@ -502,7 +502,7 @@ export function appPage(r: Recipe, d: SiteData): string {
   const next = dep?.successor ? d.recipes.find((x) => x.id === dep.successor) : undefined;
   const banner = s?.deprecated
     ? `<div class="banner" role="note"><strong>Deprecated since ${esc(day(s.deprecated.since))}.</strong> ${esc(dep?.reason ?? DEPRECATED_REASON[s.deprecated.reason] ?? "")} ${succ ? `Use <a href="../${esc(succ.id)}/">${esc(succ.name)}</a> instead. ` : ""}The recipe stays to remove the app until ${esc(day(s.deprecated.removed_after))}.</div>`
-    : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> Unless a version that installs comes, the app is deprecated 14 days after that.</div>`
+    : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> The app stays in the catalog; a maintainer looks at it.</div>`
     : dep?.last_day ? `<div class="banner" role="note"><strong>This app stops: its last day is ${esc(dep.last_day)}.</strong> ${esc(dep.reason)}${next ? ` Use <a href="../${esc(next.id)}/">${esc(next.name)}</a> instead.` : ""}</div>` : "";
   const rel = released(v);
   const versionBox = v

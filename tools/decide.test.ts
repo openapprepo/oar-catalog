@@ -101,7 +101,7 @@ test("status.json marks the app only after its last day", () => {
   const d = checkDeprecation("a.yaml", { id: "a", reason: "It stops.", last_day: "2027-03-01", deprecated_by: "octocat", deprecated_on: TODAY });
   assert.equal(inForce(d, "2027-03-01T23:59:59Z"), false);
   assert.equal(inForce(d, "2027-03-02T00:00:00Z"), true);
-  const at = (generated_at: string) => buildStatus({ catalog: "x", sequence: 1, generated_at, recipes: [{ id: "a" }] as never }, null, null, new Map([["a", d]])).apps;
+  const at = (generated_at: string) => buildStatus({ catalog: "x", sequence: 1, generated_at, recipes: [{ id: "a" }] as never }, null, new Map([["a", d]])).apps;
   assert.deepEqual(at("2027-03-01T12:00:00Z"), []);
   assert.equal(at("2027-03-02T12:00:00Z")[0]?.deprecated?.reason, "maintainer");
 });

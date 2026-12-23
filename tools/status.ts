@@ -4,13 +4,11 @@
 //
 // An app gets an entry only when there is something to say:
 //   deprecated            the app is deprecated: since when, why, and from when its recipe may be gone (90 days later).
-//                         Reason "no-update": the version its source gives has not changed for longer than the
-//                         recipe's min_update_frequency (default 180 days), counted from first_seen of its entry in
-//                         versions.json (or of its line in `seen`). An app without a first_seen is not deprecated for
-//                         this reason. A newer version (a later first_seen) ends the mark.
-//                         Reason "maintainer": a maintainer decided it in deprecated/<id>.yaml (tools/deprecated.ts),
-//                         with the recipe that replaces the app as `successor` when there is one. It comes before
-//                         "no-update"; taking the file away ends the mark.
+//                         Only a person deprecates an app: reason "maintainer", decided in deprecated/<id>.yaml
+//                         (tools/deprecated.ts), with the recipe that replaces the app as `successor` when there is
+//                         one. Taking the file away ends the mark. An app that is quiet for long gets no mark: it is in
+//                         the weekly report (tools/discontinued.ts). The reasons "no-update" and "install-failing" are
+//                         in the format, but nothing here sets them.
 //   install_failing_since since when the install test of the current version fails. Nothing sets it yet; it is kept
 //                         from the published status.json so the file already has its final form.
 //   withheld              one version of the app is withheld in withheld/<id>.yaml, by a maintainer or by the MDM check
@@ -23,10 +21,10 @@
 // which can only make a date later, never earlier.
 //
 //   node tools/status.ts build [--previous <status.json> [--previous-sig <status.json.sig>]] [--dist dist]
-//       After versions.ts assemble: reads dist/recipes.json and dist/versions.json, writes dist/status.json.
+//       After versions.ts assemble: reads dist/recipes.json, writes dist/status.json.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
+import type { Recipe } from "./recipe.ts";
 import { VERSION_RE, VERSIONS_FILE } from "./versions.ts";
 import { inForce, loadDeprecations, type Deprecation } from "./deprecated.ts";
 import { loadWithholdings, WITHHELD_REASONS, type Withholding, type WithheldReason } from "./withheld.ts";
@@ -143,31 +141,17 @@ export function issuesUrl(v: unknown): v is string {
   }
 }
 
-/** When the version of each app was first seen, from a versions file: its entries and its `seen` lines. */
-function firstSeen(versions: unknown): Map<string, string> {
-  const out = new Map<string, string>();
-  if (!isObj(versions)) return out;
-  for (const list of [versions.versions, versions.seen]) {
-    if (!Array.isArray(list)) continue;
-    for (const e of list) if (isObj(e) && typeof e.id === "string" && utcTime(e.first_seen)) out.set(e.id, e.first_seen);
-  }
-  return out;
-}
-
 /**
- * The status file of a build. `build` is the recipes.json of the same build; `versions` its versions.json (already
- * checked); `previous` the published status.json, only when its signature checks out, else null; `decisions` the
+ * The status file of a build. `build` is the recipes.json of the same build; `previous` the published status.json, only when its signature checks out, else null; `decisions` the
  * maintainers' decisions of deprecated/ and `withheld` those of withheld/ (both already checked against these recipes).
  */
 export function buildStatus(
   build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] },
-  versions: unknown,
   previous: unknown,
   decisions: Map<string, Deprecation> = new Map(),
   withheld: Map<string, Withholding> = new Map(),
   issues?: string,
 ): StatusFile {
-  const now = Date.parse(build.generated_at);
   let prev = new Map<string, StatusEntry>();
   if (previous !== null && previous !== undefined) {
     try {
@@ -186,20 +170,16 @@ export function buildStatus(
       }
     }
   }
-  const first = firstSeen(versions);
   const apps: StatusEntry[] = [];
   for (const r of [...build.recipes].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     const was = prev.get(r.id);
     const entry: StatusEntry = { id: r.id };
     if (was?.install_failing_since) entry.install_failing_since = was.install_failing_since;
-    const term = (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
-    const seenAt = first.get(r.id);
     const decided = decisions.get(r.id);
     let reason: Reason | undefined;
     // A maintainer's decision is a file in deprecated/: it holds for as long as the file is there, after its last_day.
     const decision = decided && inForce(decided, build.generated_at) ? decided : undefined;
     if (decision) reason = "maintainer";
-    else if (seenAt && now - Date.parse(seenAt) > term) reason = "no-update";
     // One from the install test stays until it is taken away; nothing sets it yet.
     else if (was?.deprecated && was.deprecated.reason === "install-failing") reason = was.deprecated.reason;
     if (reason) {
@@ -245,7 +225,6 @@ async function main(): Promise<void> {
   const warn = (m: string) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "warning: "}${m}`);
   const dist = resolve(opts.dist ?? join(ROOT, "dist"));
   const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as Parameters<typeof buildStatus>[0];
-  const versions = JSON.parse(readFileSync(join(dist, VERSIONS_FILE), "utf8")) as unknown;
   let previous: unknown = null;
   if (opts.previous && existsSync(opts.previous)) {
     const { loadKeys, signatureFailures } = await import("./signature.ts");
@@ -259,7 +238,7 @@ async function main(): Promise<void> {
     }
   }
   const ids = recipes.recipes.map((r) => r.id);
-  const doc = buildStatus(recipes, versions, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids), ISSUES_URL);
+  const doc = buildStatus(recipes, previous, loadDeprecations(ROOT, ids), loadWithholdings(ROOT, ids), ISSUES_URL);
   writeFileSync(join(dist, STATUS_FILE), JSON.stringify(doc, null, 2) + "\n");
   const dep = doc.apps.filter((e) => e.deprecated);
   const held = doc.apps.filter((e) => e.withheld);

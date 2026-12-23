@@ -1,0 +1,29 @@
+id: masscode
+name: massCode
+vendor: Anton Reshetov
+bundle_id: io.masscode.app
+team_id: GCU493MNF8
+homepage: https://masscode.io/
+description: Open source snippet manager for developers, with folders, tags, syntax highlighting and Markdown notes.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: massCodeIO/massCode
+    asset: massCode-*-arm64.dmg
+  blocking:
+    - io.masscode.app
+  app: massCode.app
+uninstall:
+  quit:
+    - io.masscode.app
+  remove:
+    - /Applications/massCode.app
+  remove_user_data:
+    - ~/Library/Application Support/masscode
+    - ~/Library/Preferences/io.masscode.app.plist
+    - ~/Library/Saved Application State/io.masscode.app.savedState
+aliases: []
+sources:
+  homebrew: masscode

@@ -23,7 +23,7 @@
         "description": "Has at least one of install_failing_since, deprecated and withheld.",
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The recipe this entry is for." },
-          "install_failing_since": { "$ref": "#/$defs/time", "description": "Since when the install test of the current version fails on the current macOS. Show it; the app is deprecated 14 days later unless a version that installs comes." },
+          "install_failing_since": { "$ref": "#/$defs/time", "description": "Since when the install test of the current version fails on the current macOS. Show it; the app stays in the catalog, and a maintainer decides." },
           "deprecated": {
             "type": "object",
             "additionalProperties": false,
@@ -31,7 +31,7 @@
             "description": "The app is deprecated. A reader no longer checks it for updates, no longer offers to install it, and uses its recipe only to remove it. Tell the user why and from when.",
             "properties": {
               "since": { "$ref": "#/$defs/time", "description": "When it was marked." },
-              "reason": { "enum": ["no-update", "install-failing", "maintainer"], "description": "no-update: no new version within the recipe's min_update_frequency (default 180 days, counted from first_seen). install-failing: no version that installs on the current macOS within 14 days. maintainer: a maintainer's decision under the app policy." },
+              "reason": { "enum": ["no-update", "install-failing", "maintainer"], "description": "maintainer: a maintainer's decision under the app policy. The only one this catalog sets: nothing deprecates an app by itself. no-update (no new version for a long time) and install-failing (no version that installs on the current macOS) stay in the format for readers and other catalogs." },
               "removed_after": { "$ref": "#/$defs/time", "description": "Exactly 90 days after since: from then the recipe may be gone from the catalog. Keep the uninstall data of an installed app if it should still be removable after this date." },
               "successor": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Only with reason maintainer, and only when there is one: the recipe that replaces this app, such as a later major version or the vendor's new app. Another recipe that is not deprecated itself. Offer it to the user in place of this app; use it only when the trusted recipes.json lists it." }
             }
