@@ -1,21 +1,18 @@
-# Draft from an app request: the download, Installomator label 4kvideodownloaderplus and Homebrew cask 4k-video-downloader+. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (26.4), so it is not a latest link; find the vendor's feed
 id: 4k-video-downloader
 name: 4K Video Downloader+
 vendor: Open Media OOO
 bundle_id: com.openmedia.4kvideodownloaderplus
 team_id: GHQ37VJF83
 homepage: https://www.4kdownload.com/products/videodownloader
-description: REVIEW
-category: REVIEW
+description: Downloads videos, playlists and subtitles from video sites in high quality for watching offline.
+category: media
 version_key: CFBundleVersion
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://dl.4kdownload.com/app/4kvideodownloaderplus_*_arm64.dmg
+  version_from:
+    type: page
+    url: https://www.4kdownload.com/downloads
   blocking:
     - com.openmedia.4kvideodownloaderplus
   app: 4K Video Downloader+.app
