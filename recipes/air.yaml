@@ -1,0 +1,30 @@
+id: air
+name: Air
+vendor: JetBrains s.r.o.
+bundle_id: com.jetbrains.air
+team_id: 2ZEFAR8TH3
+homepage: https://air.dev/
+description: JetBrains environment for running and reviewing several AI coding agents side by side on a codebase.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://plugins.jetbrains.com/fleet-parts/fleet-feed/AIR/eap/macos_aarch64/feed.xml
+  blocking:
+    - com.jetbrains.air
+  self_updates: true
+  app: Air.app
+uninstall:
+  quit:
+    - com.jetbrains.air
+  remove:
+    - /Applications/Air.app
+  remove_user_data:
+    - ~/Library/Application Support/JetBrains/Air
+    - ~/Library/Caches/JetBrains/Air
+    - ~/Library/Logs/JetBrains/Air
+    - ~/Library/Preferences/com.jetbrains.air.plist
+aliases: []
+sources:
+  homebrew: jetbrains-air

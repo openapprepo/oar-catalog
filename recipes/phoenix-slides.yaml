@@ -1,0 +1,27 @@
+id: phoenix-slides
+name: Phoenix Slides
+vendor: Dominic Yu
+bundle_id: net.blyt.phoenixslides
+team_id: 9436CS8LQX
+homepage: https://blyt.net/phxslides/
+description: Fast image viewer for browsing folders of photos full screen or as a slideshow.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: gobbledegook/creevey
+    asset: phoenix-slides-*.dmg
+  blocking:
+    - net.blyt.phoenixslides
+  app: Phoenix Slides.app
+uninstall:
+  quit:
+    - net.blyt.phoenixslides
+  remove:
+    - /Applications/Phoenix Slides.app
+  remove_user_data:
+    - ~/Library/Preferences/net.blyt.phoenixslides.plist
+aliases: []
+sources:
+  homebrew: phoenix-slides
