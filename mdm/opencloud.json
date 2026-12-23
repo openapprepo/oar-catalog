@@ -1,0 +1,67 @@
+{
+  "id": "opencloud",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.0.0.4562",
+    "at": "2026-12-23T09:19:16Z",
+    "source_sha256": "5d3240255d8e612088ddb27decaf80107fed7c4d566ca0112290e1ac7d917f61",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "eu.opencloud.desktop",
+    "team_id": "8P6LQ2M542",
+    "designated_requirement": "identifier \"eu.opencloud.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8P6LQ2M542\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "eu.opencloud.desktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "eu.opencloud.desktop.FinderSyncExt",
+      "team_id": "8P6LQ2M542",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "identifier \"eu.opencloud.desktop.FinderSyncExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8P6LQ2M542\""
+    }
+  ],
+  "advice": []
+}
