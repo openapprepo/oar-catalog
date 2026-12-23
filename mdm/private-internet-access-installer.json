@@ -1,0 +1,79 @@
+{
+  "id": "private-internet-access-installer",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.8.0",
+    "at": "2026-12-23T01:39:03Z",
+    "source_sha256": "824b5a469a7e42a634e98f140e6d31d567d564c8edaa78ebb6b05f0de311008e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.privateinternetaccess.vpn",
+    "team_id": "5357M5NW9W",
+    "designated_requirement": "identifier \"com.privateinternetaccess.vpn\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5357M5NW9W\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.privateinternetaccess.vpn.installhelper",
+      "identifier_type": "path",
+      "identifier": "com.privateinternetaccess.vpn.installhelper",
+      "team_id": "5357M5NW9W",
+      "designated_requirement": "identifier \"com.privateinternetaccess.vpn.installhelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5357M5NW9W\""
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.privateinternetaccess.vpn.splittunnel",
+      "team_id": "5357M5NW9W",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "identifier \"com.privateinternetaccess.vpn.splittunnel\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5357M5NW9W\"",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.privateinternetaccess.vpn"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
