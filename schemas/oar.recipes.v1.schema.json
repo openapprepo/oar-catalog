@@ -49,7 +49,13 @@
         "version_build": { "enum": ["suffix"], "description": "suffix: the app's version is a version number and a separate build number: numbers joined by '.' (at most 11, each of 1 to 12 digits), then optionally one build number after '+', '-' or '_'. 0.4.32+3 and 0.4.32-3 are both version 0.4.32, build 3; 0.4.32 is build 0. Compare the version numbers first (a missing number counts as 0) and the build numbers only when those are equal; show the version as 0.4.32 (build 3). A version that does not fit gives no version, so no update. Not together with version_number. A reader that does not know the field leaves the recipe out." },
         "min_macos": { "type": "string", "pattern": "^\\d{2}(\\.\\d+){0,2}$", "description": "The lowest macOS version the app runs on, such as 15 or 15.4. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it the app has no known lower limit. A reader should not install or update the app on an older macOS, and should say why. No recipe sets it yet." },
         "min_update_frequency": { "type": "integer", "minimum": 30, "maximum": 1825, "description": "Only in recipes/<id>.yaml of the repository; the published recipes.json of this catalog leaves it out. After how many days without a new version the weekly maintenance report names this app, so that a person looks at it. Default 180; set longer for an app that is finished and works. It never marks or removes an app by itself. Rules in docs/reference.md, 'When an app may have stopped'." },
-        "info": { "type": "object", "description": "Informative data only, free contents, at most 2000 characters as JSON. No reader acts on it; a reader must accept any contents here." },
+        "info": {
+          "type": "object",
+          "description": "Informative data only, free contents, at most 2000 characters as JSON, except role. No reader acts on it; a reader must accept any contents here.",
+          "properties": {
+            "role": { "enum": ["update-manager"], "description": "update-manager: an app whose main job is to install and update other software from a source of its own. For showing only. A reader that meets another value shows nothing and keeps the recipe." }
+          }
+        },
         "updates": {
           "type": "object",
           "description": "Updates of this app are left to the vendor, for an app with its own managed update channel (such as Microsoft AutoUpdate or Adobe's updater). A reader may still install the app where it is missing, but never replaces a copy that is already installed and offers no update for it; it shows the reason instead. Stronger than install.self_updates, where a reader still updates the app itself. Without this field the reader updates the app. No recipe sets it yet.",
