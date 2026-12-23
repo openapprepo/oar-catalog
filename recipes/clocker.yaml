@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask clocker. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: clocker
+name: Clocker
+vendor: Abhishek Banthia
+bundle_id: com.abhishek.Clocker
+team_id: AJS5SNW8EY
+homepage: https://abhishekbanthia.com/clocker
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: n0shake/Clocker
+    asset: Clocker.zip
+  blocking:
+    - com.abhishek.Clocker
+  app: Clocker.app
+uninstall:
+  quit:
+    - com.abhishek.Clocker
+  remove:
+    - /Applications/Clocker.app
+  launchd:
+    - com.abhishek.ClockerHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/com.abhishek.Clocker
+    - ~/Library/Containers/com.abhishek.Clocker
+    - ~/Library/Preferences/com.abhishek.Clocker.plist
+    - ~/Library/Preferences/com.abhishek.Clocker.prefs
+    - ~/Library/Preferences/com.abhishek.ClockerHelper.plist
+aliases: []
+sources:
+  homebrew: clocker
