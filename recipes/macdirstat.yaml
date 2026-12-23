@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask macdirstat. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: macdirstat
+name: MacDirStat
+vendor: Mind Meat Machine, LLC
+bundle_id: io.github.phalladar.MacDirStat
+team_id: G99WQY2ZW3
+homepage: https://github.com/phalladar/MacDirStat
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: phalladar/MacDirStat
+    asset: MacDirStat.zip
+  blocking:
+    - io.github.phalladar.MacDirStat
+  app: MacDirStat.app
+uninstall:
+  quit:
+    - io.github.phalladar.MacDirStat
+  remove:
+    - /Applications/MacDirStat.app
+  remove_user_data:
+    - ~/Library/Preferences/io.github.phalladar.MacDirStat.plist
+aliases: []
+sources:
+  homebrew: macdirstat
