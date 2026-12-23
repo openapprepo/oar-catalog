@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openaudible. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: openaudible
+name: OpenAudible
+vendor: Olivia Alexa
+bundle_id: org.openaudible.openaudible
+team_id: XQ3TNHB55H
+homepage: https://openaudible.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: openaudible/openaudible
+    asset: OpenAudible_*.dmg
+  blocking:
+    - org.openaudible.openaudible
+  app: OpenAudible.app
+uninstall:
+  quit:
+    - org.openaudible.openaudible
+  remove:
+    - /Applications/OpenAudible.app
+  remove_user_data:
+    - ~/Library/Preferences/org.openaudible.openaudible.plist
+aliases: []
+sources:
+  homebrew: openaudible
