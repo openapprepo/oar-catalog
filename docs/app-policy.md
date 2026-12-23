@@ -41,7 +41,7 @@ This is a judgement and not a count. The maintainers say in the request why they
 
 Software that can only be had through an update manager, such as Photoshop or Vectorworks, gets no recipe of its own: the manager keeps it up to date. A maintainer can also leave a vendor's long list of small products to the vendor's own manager when that manager is in the catalog, even if each product has a download of its own; Cherry Audio's instruments were deprecated for this reason, with Cherry Audio Sync as their successor. An app that replaces itself with versions that this catalog cannot read is not an update manager, and is not added.
 
-Update managers that were in the catalog on 23 December 2026 without that support, such as the installers of audio plug-in makers, Unity Hub and Xcodes, stay. They get the same mark. Stores and launchers for games follow the rule below and need neither that support nor the mark.
+Update managers that were in the catalog on 23 December 2026 without that support, such as the installers of audio plug-in makers, Unity Hub and Xcodes, stay. They get the same mark. Stores and launchers for games, such as Steam, follow the rule below: they get the mark, but do not need that support.
 
 **Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
 
