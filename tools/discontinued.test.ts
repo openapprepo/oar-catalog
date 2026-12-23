@@ -3,13 +3,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyAccepted, checkAccepted, stopFlag, type AcceptedFile } from "./accepted.ts";
-import { issueBody, judge, look, MAX_NEW, remember, report, syncIssues, type Api, type Found, type Read, type State } from "./discontinued.ts";
+import { issueBody, judge, look, MAX_NEW, remember, readFeedDates, report, syncIssues, type Api, type Found, type Read, type State } from "./discontinued.ts";
 import { otherMark, stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { report as weekly } from "./maintenance.ts";
 import { precheck, type Context } from "./precheck.ts";
 import type { Recipe } from "./recipe.ts";
 import { readRepos, repoOf, type Repo } from "./repos.ts";
-import { enough, quiet, quote, readable, signals, statements, type Signal } from "./signals.ts";
+import { enough, feedDate, quiet, quote, readable, signals, statements, type Signal, type Version } from "./signals.ts";
 
 const BOT = "github-actions[bot]";
 const NOW = Date.parse("2026-12-23T06:00:00Z");
@@ -67,6 +67,42 @@ test("a statement is a sentence about this app that says it ends", () => {
 test("text of others cannot mention a person or add Markdown to an issue", () => {
   assert.equal(quote("Hi `@octocat`\n[x](https://x.example)"), "`Hi @octocat [x](https://x.example)`");
   assert.equal(quote("a".repeat(400)).length, 303);
+});
+
+test("the date in a vendor's feed counts only for the version the catalog has", () => {
+  const from = (version_from: object) => recipe("a", { install: { version_from } });
+  const sparkle = from({ type: "sparkle", feed: "https://a.example/appcast.xml" });
+  const item = (v: string, date: string) => `<item><description><![CDATA[<item><pubDate>Mon, 01 Jan 2001 00:00:00 +0000</pubDate>]]></description><pubDate>${date}</pubDate>${v}</item>`;
+  const xml = `<rss><channel>${item("<sparkle:version>213</sparkle:version><sparkle:shortVersionString>2.1.3</sparkle:shortVersionString>", "Wed, 16 Sep 2026 18:29:28 -0700")}${item("<sparkle:version>2.0</sparkle:version>", "Tue, 01 Sep 2026 00:00:00 +0000")}</channel></rss>`;
+  assert.equal(feedDate(sparkle, xml, "2.1.3", NOW), "2026-09-17");
+  assert.equal(feedDate(sparkle, xml, "213", NOW), "2026-09-17");
+  assert.equal(feedDate(sparkle, xml, "2.0", NOW), undefined, "only the first item is what a reader installs");
+  assert.equal(feedDate(sparkle, item('<enclosure sparkle:version="7" sparkle:shortVersionString="1.6"/>', "Sat, 01 Jun 2024 10:00:00 +0000"), "1.6", NOW), "2024-06-01");
+  assert.equal(feedDate(sparkle, item("<sparkle:version>3</sparkle:version>", "Fri, 01 Jan 2027 00:00:00 +0000"), "3", NOW), undefined, "a date in the future");
+  assert.equal(feedDate(sparkle, item("<sparkle:version>3</sparkle:version>", "soon"), "3", NOW), undefined);
+  const electron = from({ type: "electron", feed: "https://a.example/latest-mac.yml" });
+  assert.equal(feedDate(electron, "version: 2.5.16\nreleaseDate: '2026-11-24T19:36:38.039Z'\n", "2.5.16", NOW), "2026-11-24");
+  assert.equal(feedDate(electron, "version: 2.5.17\nreleaseDate: '2026-11-24T19:36:38.039Z'\n", "2.5.16", NOW), undefined);
+  const json = from({ type: "json", url: "https://a.example/update.json", version: "version" });
+  assert.equal(feedDate(json, '{"version":"0.7.1","pub_date":"2026-12-13T16:32:31.486Z"}', "0.7.1", NOW), "2026-12-13");
+  for (const text of ['{"version":"0.7.1"}', '{"version":"0.7.2","pub_date":"2026-12-13T16:32:31Z"}', "<html>", "null"]) assert.equal(feedDate(json, text, "0.7.1", NOW), undefined, text);
+  assert.equal(feedDate(recipe("a"), xml, "2.1.3", NOW), undefined);
+});
+
+test("a feed is only read for an app without a better date, and comes before the GitHub release", async () => {
+  const install = { version_from: { type: "json", url: "https://a.example/u.json", version: "version" } };
+  const versions = new Map<string, Version>([["a", { version: "1", first_seen: "2026-12-10T15:56:55Z" }], ["b", { version: "1", app_signed_at: "2026-01-02T00:00:00Z" }], ["c", { version: "1" }]]);
+  const asked: string[] = [];
+  const get = (async (url: string) => {
+    asked.push(url);
+    if (url.includes("c.example")) throw new Error("no answer");
+    return new Response('{"version":"1","pub_date":"2025-01-02T00:00:00Z"}');
+  }) as unknown as typeof fetch;
+  await readFeedDates([recipe("a", { install }), recipe("b", { install }), recipe("c", { install: { version_from: { ...install.version_from, url: "https://c.example/u.json" } } })], versions, NOW, get);
+  assert.deepEqual(asked, ["https://a.example/u.json", "https://c.example/u.json"]);
+  const q = quiet(recipe("a"), versions.get("a"), repo({ releases: [{ at: "2024-01-01", text: "" }] }), undefined, NOW)!;
+  assert.deepEqual([q.released, q.from], ["2025-01-02", "vendor's update feed"]);
+  assert.equal(versions.get("c")?.feed_date, undefined);
 });
 
 test("quiet goes by the real release date, the recipe's own term and the app's habit", () => {
