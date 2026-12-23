@@ -1,0 +1,75 @@
+{
+  "id": "larksuite",
+  "status": "analysed",
+  "analysed": {
+    "version": "147.0.7727.149",
+    "at": "2026-12-21T08:59:30Z",
+    "source_sha256": "289118a7c5eb735000cc641a6629fd9b407ace1bd2871f804a52e8937003686d",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.larksuite.larkApp",
+    "team_id": "JBRN9C6V7T",
+    "designated_requirement": "identifier \"com.larksuite.larkApp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JBRN9C6V7T",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libbyteview-bytertc.dylib: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libbyteview-bytertc.dylib: Privacy_Accessibility",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Resources/webcontent/video-conference-live-page.asar: Privacy_Accessibility",
+        "Contents/Resources/cua/aha_locked_use/AhaLockedUseService.app/Contents/MacOS/AhaLockedUseService: AXIsProcessTrusted",
+        "Contents/Resources/cua/libaha_cua.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/computer_recording/libaha_cua_record.dylib: CGPreflightListenEventAccess",
+        "Contents/Resources/cua/libaha_cua.dylib: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/cua/aha_locked_use/AhaLockedUseService.app/Contents/MacOS/AhaLockedUseService: CGPreflightPostEventAccess",
+        "Contents/Resources/cua/libaha_cua.dylib: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libbyteview-bytertc.dylib: Privacy_ScreenCapture",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libvoixcap.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Resources/webcontent/video-conference-live-page.asar: Privacy_ScreenCapture",
+        "Contents/Resources/cua/libaha_cua.dylib: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.larksuite.larkApp",
+    "com.larksuite.larkApp.iron",
+    "com.larksuite.larkApp-notifier"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,36 @@
+id: larksuite
+name: LarkSuite
+vendor: LARK TECHNOLOGIES PTE. LTD.
+bundle_id: com.larksuite.larkApp
+team_id: JBRN9C6V7T
+homepage: https://www.larksuite.com/
+description: Collaboration suite from ByteDance's Lark with chat, video meetings, documents and a calendar in one app.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.larksuite.com/api/downloads
+  blocking:
+    - com.larksuite.larkApp
+  self_updates: true
+  app: LarkSuite.app
+  download: https://lf16-larkversion.larksuitecdn.com/obj/lark-version-sg/*/Lark-darwin_arm64-*-signed.dmg
+uninstall:
+  quit:
+    - com.larksuite.larkApp
+  remove:
+    - /Applications/LarkSuite.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.lark
+    - ~/Library/Caches/com.electron.lark.helper
+    - ~/Library/Caches/com.larksuite.larkApp
+    - ~/Library/Caches/com.larksuite.larkApp.helper
+    - ~/Library/HTTPStorages/com.larksuite.larkApp
+    - ~/Library/HTTPStorages/com.larksuite.larkApp.helper
+    - ~/Library/Preferences/com.electron.lark.helper.plist
+    - ~/Library/Preferences/com.larksuite.larkApp.plist
+    - ~/Library/Saved Application State/com.electron.lark.savedState
+aliases: []
+sources:
+  homebrew: lark
