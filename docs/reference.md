@@ -1,6 +1,6 @@
 # Field reference
 
-Every field of the published files, what it means and what a reader does with it. Written for a program (or a language model) that has to understand the catalog quickly. The [README](../README.md) explains why things are the way they are; this page is the lookup table.
+Every field of the published files, what it means and what a reader does with it. Written for a program (or a language model) that has to understand the catalog quickly. The [README](../README.md) explains why things are the way they are; this page is the lookup table. The app updater mentioned here is a separate app that reads this catalog; it is not part of the openapprepo project.
 
 The same information is available as JSON Schema, one per file, in [`schemas/`](../schemas) and at `https://cdn.openapprepo.com/schemas/<name>`:
 
