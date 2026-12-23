@@ -1,7 +1,7 @@
 # Maintenance report (tools/maintenance.ts): one issue, "Maintenance report", written again every Monday and by hand.
 # It lists what the other checks already know, oldest first: apps whose version was not confirmed for 24 hours, the open
 # run warnings with their age, apps deprecated, failing to install or about to be deprecated, apps with a withheld
-# version (and whether that file can go), and the last 7 days of stats.jsonl. The issue is edited in place, so it keeps one number and one place to look.
+# version (and whether that file can go), apps that may have stopped or are quiet for long, and the last 7 days of stats.jsonl. The issue is edited in place, so it keeps one number and one place to look.
 #
 # Reads the published versions.json and status.json as data for a report only. The job that writes the issue runs no
 # code from a pull request: only the default branch, by schedule or by hand.
@@ -43,6 +43,9 @@ jobs:
           curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o "$d/versions.json" || echo "::warning::versions.json could not be read"
           curl -fsS --retry 3 https://cdn.openapprepo.com/status.json -o "$d/status.json" || echo "::warning::status.json could not be read"
           gh issue list --label "run warning" --state open --limit 200 --json number,title,createdAt > "$d/issues.json" || echo "[]" > "$d/issues.json"
+          # What the last daily check for stopped apps found (discontinued.yml).
+          id=$(gh run list --workflow discontinued.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$id" ]; then gh run download "$id" -n discontinued -D "$d/discontinued" || echo "::warning::The result of the daily check for stopped apps could not be read"; fi
           # stats.jsonl of the last scheduled or manual publish run on main that has one.
           for id in $(gh run list --workflow publish.yml --branch main --limit 30 --json databaseId,status,event --jq '.[] | select(.status == "completed" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId'); do
             if gh run download "$id" -n stats -D "$d/stats" 2> /dev/null; then echo "stats.jsonl from run $id"; break; fi
@@ -51,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/in"
-          node tools/maintenance.ts --versions "$d/versions.json" --status "$d/status.json" --issues "$d/issues.json" --stats "$d/stats/stats.jsonl" --out "$RUNNER_TEMP/report.md"
+          node tools/maintenance.ts --versions "$d/versions.json" --status "$d/status.json" --issues "$d/issues.json" --stats "$d/stats/stats.jsonl" --discontinued "$d/discontinued/found.json" --out "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Update the issue
         run: |

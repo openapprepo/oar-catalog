@@ -28,7 +28,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import { VERSION_RE, VERSIONS_FILE } from "./versions.ts";
-import { loadDeprecations, type Deprecation } from "./deprecated.ts";
+import { inForce, loadDeprecations, type Deprecation } from "./deprecated.ts";
 import { loadWithholdings, WITHHELD_REASONS, type Withholding, type WithheldReason } from "./withheld.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -194,9 +194,10 @@ export function buildStatus(
     if (was?.install_failing_since) entry.install_failing_since = was.install_failing_since;
     const term = (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
     const seenAt = first.get(r.id);
-    const decision = decisions.get(r.id);
+    const decided = decisions.get(r.id);
     let reason: Reason | undefined;
-    // A maintainer's decision is a file in deprecated/: it holds for as long as the file is there.
+    // A maintainer's decision is a file in deprecated/: it holds for as long as the file is there, after its last_day.
+    const decision = decided && inForce(decided, build.generated_at) ? decided : undefined;
     if (decision) reason = "maintainer";
     else if (seenAt && now - Date.parse(seenAt) > term) reason = "no-update";
     // One from the install test stays until it is taken away; nothing sets it yet.

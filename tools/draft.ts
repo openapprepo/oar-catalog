@@ -15,7 +15,9 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
+import { stopFlag } from "./accepted.ts";
 import { attachDmg } from "./dmg.ts";
+import { stopMark, type CaskMark } from "./homebrew.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
@@ -502,6 +504,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const none: LabelInfo = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
     const { recipe, review, cask } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask: findCask(casks, id, f.appFile) });
     d.cask = typeof cask?.token === "string" ? cask.token : null;
+    const stop = cask ? stopMark(cask as unknown as CaskMark) : null;
     d.review.push(...review);
 
     // What the download showed beats what the sources guessed.
@@ -673,6 +676,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     delete result.found;
     result.flags.unshift("new recipe, drafted from an app request");
     result.flags.push(...githubFlags);
+    if (stop) result.flags.push(stopFlag(stop));
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
     // version people asked for? An older version means the feed is probably not the right one.
     if (recipe.install && (recipe.install as Json).version_from === REVIEW) {

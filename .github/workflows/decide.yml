@@ -1,0 +1,47 @@
+# A maintainer decides about an app that may have stopped with a label on its issue: "app stopped", "app stays" or "app
+# finished". tools/decide.ts writes that down as a pull request (branch discontinued/<id>), for a maintainer to merge.
+#
+# Only issues that the daily check opened (discontinued.yml), and only a label from someone who can merge here: adding a
+# label needs triage rights, and the tool checks for write. The text of the issue is read as data, never run.
+name: decide
+run-name: "decide #${{ github.event.issue.number }}: ${{ github.event.label.name }}"
+on:
+  issues:
+    types: [labeled]
+permissions: {}
+concurrency:
+  group: decide-${{ github.event.issue.number }}-${{ startsWith(github.event.label.name, 'app ') && 'choice' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  pull-request:
+    if: >-
+      github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+      github.event.issue.user.login == 'github-actions[bot]' && github.event.sender.type == 'User' &&
+      contains(github.event.issue.labels.*.name, 'discontinued') &&
+      contains(fromJSON('["app stopped", "app stays", "app finished"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      # Start check.yml on the branch and remove its pull_request runs GitHub holds for approval (tools/bot-pr.ts).
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: Pull request with the decision
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE: ${{ github.event.issue.number }}
+          LABEL: ${{ github.event.label.name }}
+          BY: ${{ github.event.sender.login }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: node tools/decide.ts --issue "$ISSUE" --label "$LABEL" --by "$BY" --repo "$REPO" --base "$BASE"

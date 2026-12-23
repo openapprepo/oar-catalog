@@ -929,8 +929,12 @@ jobs:
           }
           # The open issues with the label as "number<TAB>title<TAB>created", one per line, created in Unix seconds (the
           # REST list holds pull requests too).
+          # An app has one open issue of all checks together. When it may have stopped, tools/discontinued.ts made this
+          # one "Discontinued? <app>", found by the marker in its body: it is listed as "Version check: <id>" too, with a
+          # fourth column: "shared" when it holds a block of this check, "other" when it does not yet.
           open_issues() {
-            gh api --paginate "repos/$GH_REPO/issues?labels=${label// /%20}&state=open&per_page=100" --jq '.[] | select(.pull_request | not) | [.number, .title, (.created_at | fromdateiso8601)] | @tsv'
+            gh api --paginate "repos/$GH_REPO/issues?labels=${label// /%20}&state=open&per_page=100" --jq '.[] | select(.pull_request | not) | select(any(.labels[]; .name == "discontinued") | not) | [.number, .title, (.created_at | fromdateiso8601)] | @tsv' &&
+              gh api --paginate "repos/$GH_REPO/issues?labels=discontinued&state=open&per_page=100" --jq '.[] | select((.pull_request | not) and .user.login == "github-actions[bot]") | (.body // "") as $b | ($b | capture("<!-- discontinued: (?<id>[a-z0-9][a-z0-9-]{0,39}) ")) as $m | [.number, "Version check: " + $m.id, (.created_at | fromdateiso8601), (if $b | contains("<!-- version check -->") then "shared" else "other" end)] | @tsv'
           }
           # An issue is opened once: when an earlier try did reach GitHub, an open issue with that title is already there.
           open_issue() { # title, body file
@@ -944,6 +948,29 @@ jobs:
           edit_issue() { # number, body file
             jq -n --rawfile body "$2" '{body: $body}' > "$RUNNER_TEMP/edit.json"
             gh api -X PATCH "repos/$GH_REPO/issues/$1" --input "$RUNNER_TEMP/edit.json" > /dev/null
+          }
+          # The same for an issue that is also about whether the app stopped: only the block of this check changes. The
+          # first time a comment says so, as an edit notifies nobody.
+          edit_shared() { # number, body file
+            gh api "repos/$GH_REPO/issues/$1" > "$RUNNER_TEMP/shared.json" || return 1
+            jq --rawfile new "$2" --arg label "$label" '
+              "<!-- version check -->" as $a | "<!-- /version check -->" as $z | (.body // "") as $b
+              | ($a + "\n" + ($new | rtrimstr("\n") | gsub("<!--"; "<! --")) + "\n" + $z) as $block
+              | {body: (if ($b | contains($a)) and ($b | contains($z)) then ($b | split($a)[0]) + $block + ($b | split($z)[1:] | join($z)) else $b + "\n\n" + $block end),
+                 labels: ([.labels[].name] + [$label] | unique)}' "$RUNNER_TEMP/shared.json" > "$RUNNER_TEMP/edit.json" || return 1
+            gh api -X PATCH "repos/$GH_REPO/issues/$1" --input "$RUNNER_TEMP/edit.json" > /dev/null || return 1
+            if ! jq -e '.body // "" | contains("<!-- version check -->")' "$RUNNER_TEMP/shared.json" > /dev/null; then
+              gh api "repos/$GH_REPO/issues/$1/comments" -f body="The version check now has a warning for this app too. It is in the text above, and kept up to date there ($RUN_URL)." > /dev/null ||
+                echo "::warning::Could not comment on issue #$1."
+            fi
+          }
+          # Takes that block out again; the issue stays open for the other check.
+          leave_shared() { # number, comment
+            gh api "repos/$GH_REPO/issues/$1" > "$RUNNER_TEMP/shared.json" || return 1
+            jq -e '.body // "" | contains("<!-- version check -->")' "$RUNNER_TEMP/shared.json" > /dev/null || return 0
+            jq --arg label "$label" '.body as $b | {body: (($b | split("<!-- version check -->")[0] | rtrimstr("\n\n")) + ($b | split("<!-- /version check -->")[1:] | join("<!-- /version check -->"))), labels: ([.labels[].name] - [$label])}' "$RUNNER_TEMP/shared.json" > "$RUNNER_TEMP/edit.json" || return 1
+            gh api -X PATCH "repos/$GH_REPO/issues/$1" --input "$RUNNER_TEMP/edit.json" > /dev/null || return 1
+            gh api "repos/$GH_REPO/issues/$1/comments" -f body="$2" > /dev/null || echo "::warning::Could not comment on issue #$1."
           }
           # The comment is only placed while the issue is still open, so a repeat after a 504 adds no second one.
           close_issue() { # number, comment
@@ -1000,6 +1027,7 @@ jobs:
             { echo "::warning::Could not list the open issues; no issues were opened."; cp "$RUNNER_TEMP/seen-before.json" "$RUNNER_TEMP/warnings-seen.json"; exit 0; }
           number_of() { awk -F'\t' -v t="$1" '$2 == t { print $1; exit }' "$RUNNER_TEMP/open.tsv"; }
           opened_of() { awk -F'\t' -v t="$1" '$2 == t { print $3; exit }' "$RUNNER_TEMP/open.tsv"; }
+          kind_of() { awk -F'\t' -v t="$1" '$2 == t { print $4; exit }' "$RUNNER_TEMP/open.tsv"; }
           remember() { # title, since, last, runs, message, streaks (default 0), total (default 0)
             jq --arg t "$1" --argjson since "$2" --argjson last "$3" --argjson runs "$4" --arg m "$5" \
               --argjson streaks "${6:-0}" --argjson total "${7:-0}" \
@@ -1081,7 +1109,13 @@ jobs:
             fi
             remember "$title" "$since" "$now" "$runs" "$message" "$streaks" "$total"
             app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$now" "$runs" "$message" yes "$opened" "$streaks" "$total"
-            if [ -n "$number" ]; then
+            kind=$(kind_of "$title")
+            if [ "$kind" = other ] && [ "$network" = yes ] && [ "$runs" -lt "$NET_RUNS" ]; then
+              echo "Not yet in issue #$number: $title, no connection in $runs run(s) in a row"
+            elif [ -n "$kind" ]; then
+              retry edit_shared "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number, also about whether the app stopped: $title" ||
+                echo "::warning::Could not update issue #$number; the next run tries again."
+            elif [ -n "$number" ]; then
               retry edit_issue "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number: $title" ||
                 echo "::warning::Could not update issue #$number; the next run tries again."
             elif [ "$network" = yes ] && [ "$runs" -lt "$NET_RUNS" ]; then
@@ -1094,11 +1128,15 @@ jobs:
           done
           # Open issues of apps without a warning in this run: updated, and closed after CLEAR_SECONDS without one. A run
           # that did not check every app closes nothing and keeps what was seen before.
-          while IFS=$'\t' read -r number title opened; do
+          while IFS=$'\t' read -r number title opened kind; do
             case "$title" in "Version check: "*) ;; *) continue ;; esac
+            if [ "$kind" = other ]; then continue; fi
+            finish=close_issue
+            edit=edit_issue
+            if [ "$kind" = shared ]; then finish=leave_shared; edit=edit_shared; fi
             id=${title#Version check: }
             if is_deprecated "$id"; then
-              retry close_issue "$number" "This app is deprecated (\`deprecated/$id.yaml\`): its warnings no longer get an issue. Closed by the publish workflow ($RUN_URL)." &&
+              retry "$finish" "$number" "This app is deprecated (\`deprecated/$id.yaml\`): its version check no longer gets an issue. By the publish workflow ($RUN_URL)." &&
                 echo "Closed #$number: $title, the app is deprecated" ||
                 echo "::warning::Could not close issue #$number; the next run tries again."
               continue
@@ -1111,7 +1149,7 @@ jobs:
             streaks=$(jq -r --arg t "$title" '.[$t].streaks // 1' "$RUNNER_TEMP/seen-before.json")
             total=$(jq -r --arg t "$title" '.[$t].total // .[$t].runs // 1 | if . < 1 then 1 else . end' "$RUNNER_TEMP/seen-before.json")
             if [ $((now - last)) -ge "$CLEAR_SECONDS" ]; then
-              if retry close_issue "$number" "No warning for this app since $(utc "$last"), closed by the publish workflow ($RUN_URL)."; then
+              if retry "$finish" "$number" "The version check has had no warning for this app since $(utc "$last"). By the publish workflow ($RUN_URL)."; then
                 echo "Closed #$number: $title"
               else
                 remember "$title" "$since" "$last" 0 "$message" "$streaks" "$total"
@@ -1121,7 +1159,7 @@ jobs:
             fi
             remember "$title" "$since" "$last" 0 "$message" "$streaks" "$total"
             app_body "$RUNNER_TEMP/body.md" "$title" "$since" "$last" 0 "${message:-(not known: the issue is older than this way of keeping it)}" no "${opened:-$now}" "$streaks" "$total"
-            retry edit_issue "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number: $title, no warning now" ||
+            retry "$edit" "$number" "$RUNNER_TEMP/body.md" && echo "Updated #$number: $title, no warning now" ||
               echo "::warning::Could not update issue #$number; the next run tries again."
           done < "$RUNNER_TEMP/open.tsv"
           # Warnings that are not about one app: an issue at once, or after 24 hours for a group without a runner.

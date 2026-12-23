@@ -1,6 +1,7 @@
 // A maintainer's decision to deprecate an app, written down: deprecated/<id>.yaml holds why, which recipe replaces it
 // (when one does), who decided and when. tools/status.ts reads these files and marks each app `deprecated` in
-// status.json with the reason `maintainer` and, when there is one, its `successor`. Taking the file away ends the mark.
+// status.json with the reason `maintainer` and, when there is one, its `successor`. With a `last_day` (the vendor announced the end
+// ahead) the mark starts after that day. Taking the file away ends it.
 //
 // The decision lives here and not in the recipe: recipes.json is read by tools on the Mac that leave out a recipe with
 // a field they do not know, and a deprecated app must stay removable by its recipe for its last 90 days.
@@ -14,7 +15,7 @@ export const DEPRECATED_DIR = "deprecated";
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const MAX_REASON = 300;
-const KEYS = ["id", "reason", "successor", "deprecated_by", "deprecated_on", "issue", "pull_request"] as const;
+const KEYS = ["id", "reason", "successor", "last_day", "deprecated_by", "deprecated_on", "issue", "pull_request"] as const;
 const REQUIRED = ["id", "reason", "deprecated_by", "deprecated_on"] as const;
 
 export interface Deprecation {
@@ -23,6 +24,8 @@ export interface Deprecation {
   reason: string;
   /** The recipe that replaces this app, when there is one: a later major version, or the vendor's new app. */
   successor?: string;
+  /** YYYY-MM-DD, when the vendor announced the end ahead: through this day the app is offered and updated as before. */
+  last_day?: string;
   /** The GitHub login of the maintainer who decided. */
   deprecated_by: string;
   /** YYYY-MM-DD. */
@@ -38,6 +41,9 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const realDate = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const number = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
 
+/** Whether the decision counts at this time: from the start (UTC) of the day after its last day, or at once without one. */
+export const inForce = (d: Deprecation, at: string): boolean => d.last_day === undefined || at.slice(0, 10) > d.last_day;
+
 /** Checks one deprecated/<id>.yaml on its own; throws with the reason when it does not fit. */
 export function checkDeprecation(file: string, doc: unknown): Deprecation {
   if (!isObj(doc)) throw bad(file, "not a mapping");
@@ -51,9 +57,11 @@ export function checkDeprecation(file: string, doc: unknown): Deprecation {
   if (doc.successor === doc.id) throw bad(file, "an app is not its own successor");
   if (typeof doc.deprecated_by !== "string" || !LOGIN_RE.test(doc.deprecated_by)) throw bad(file, "deprecated_by is not a GitHub login");
   if (!realDate(doc.deprecated_on)) throw bad(file, "deprecated_on is not a date YYYY-MM-DD");
+  if (Object.hasOwn(doc, "last_day") && (!realDate(doc.last_day) || doc.last_day < doc.deprecated_on)) throw bad(file, "last_day is not a date YYYY-MM-DD on or after deprecated_on");
   for (const k of ["issue", "pull_request"] as const) if (Object.hasOwn(doc, k) && !number(doc[k])) throw bad(file, `${k} is not a number`);
   const out: Deprecation = { id: doc.id, reason: doc.reason, deprecated_by: doc.deprecated_by, deprecated_on: doc.deprecated_on };
   if (typeof doc.successor === "string") out.successor = doc.successor;
+  if (typeof doc.last_day === "string") out.last_day = doc.last_day;
   if (number(doc.issue)) out.issue = doc.issue;
   if (number(doc.pull_request)) out.pull_request = doc.pull_request;
   return out;
