@@ -5,6 +5,8 @@
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
 export const KINDS = ["app", "bundle", "tool"] as const;
+/** The values of major_upgrade: what a reader does with an installed app when a new major version is out. */
+export const MAJOR_UPGRADES = ["auto", "confirm", "hold"] as const;
 export const COMPONENT_TYPES = ["cli", "runtime", "driver"] as const;
 
 /**
@@ -116,6 +118,8 @@ export interface Recipe {
   version_number?: "leading";
   /** "suffix": the number after "+", "-" or "_" is a build number, compared only when the version numbers are equal (see buildSplit). */
   version_build?: "suffix";
+  /** What a reader does when the update is a new major version: "auto" (the default), "confirm" (only after the user chose it) or "hold" (never). See docs/reference.md, "A new major version of an installed app". */
+  major_upgrade?: (typeof MAJOR_UPGRADES)[number];
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -682,7 +686,7 @@ export function sameVersion(a: string, b: string): boolean {
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "sources"],
+  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "major_upgrade", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "bundle", "receipt", "binary", "binary_identifier", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -739,6 +743,11 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
   if (r.version_build !== undefined && r.version_build !== "suffix") throw bad("version_build", "only suffix");
   if (r.version_build !== undefined && r.version_number !== undefined) throw bad("version_build", "not together with version_number");
+  if (r.major_upgrade !== undefined) {
+    if (!MAJOR_UPGRADES.includes(r.major_upgrade as (typeof MAJOR_UPGRADES)[number])) throw bad("major_upgrade", MAJOR_UPGRADES.join(" | "));
+    // A build number says nothing about the major version, so a reader could not tell when to ask.
+    if (r.major_upgrade !== "auto" && r.version_key === "CFBundleVersion") throw bad("major_upgrade", "not with version_key: CFBundleVersion");
+  }
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");

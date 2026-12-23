@@ -53,12 +53,12 @@ What happens depends on the bundle ID, because that is how a Mac recognises the 
 
 | The new major version has | What happens |
 | --- | --- |
-| The same bundle ID | The recipe moves on to the new version. A tool that reads the catalog offers it as a normal update to whoever has the old one |
+| The same bundle ID | The recipe moves on to the new version. A reader offers it as an update to whoever has the old one, unless the recipe says to ask first or to leave the old one alone (`major_upgrade`, below) |
 | Another bundle ID | It gets a recipe of its own, and the old one is deprecated with the new one as its `successor`. Nobody is moved to the new version by an update |
 
 **Java follows the latest long-term support (LTS) version.** For a Java development kit the catalog follows the latest LTS version (25 in December 2026) and not the latest major version, because the versions in between get updates for only about half a year. When the next LTS version is out, the table above applies to it: with another bundle ID it gets its own recipe and the old one is deprecated.
 
-**A new licence may be needed.** With the same bundle ID, an update can replace a version the user paid for with one that asks for a new licence or a paid upgrade. The catalog does not check this and does not warn about it. Whoever manages Macs with such an app checks the vendor's terms before a new major version is installed.
+**A new licence may be needed.** With the same bundle ID, an update can replace a version the user paid for with one that asks for a new licence or a paid upgrade. The catalog does not check who has a licence. What it can do is say in the recipe that a new major version must not go over the old one unasked, with [`major_upgrade`](reference.md#a-new-major-version-of-an-installed-app): `confirm` for an app sold per major version, so that a reader warns first and waits for the user, or `hold` when the installed major version must stay and the vendor still publishes updates for it. An app whose major versions are free, such as a browser, does not get the field. No recipe sets it yet, because a reader that does not know the field leaves the app out: the readers come first. Until then, whoever manages Macs with such an app checks the vendor's terms before a new major version is installed.
 
 ## Staying in
 
