@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label parallelsrasclient and Homebrew cask parallels-client. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: parallels-client
+name: Parallels Client
+vendor: Parallels International GmbH
+bundle_id: com.2X.Client.Mac
+team_id: 4C6364ACXT
+homepage: https://www.parallels.com/products/ras/features/rdp-client/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.2X.Client.Mac
+  download: https://download.parallels.com/ras/v19/19.4.3.25221/RasClient-Mac-Notarized-19.4.3-25221.pkg
+uninstall:
+  quit:
+    - com.2X.Client.Mac
+  remove:
+    - /Applications/Parallels Client.app
+  pkgutil:
+    - com.2X.Client.Mac
+  remove_user_data:
+    - ~/Library/Application Support/com.2X.Client.Mac
+    - ~/Library/Containers/com.2X.Client.Mac
+aliases: []
+sources:
+  installomator: parallelsrasclient
+  homebrew: parallels-client

@@ -1,0 +1,48 @@
+{
+  "id": "parallels-client",
+  "status": "analysed",
+  "analysed": {
+    "version": "19.4.25221",
+    "at": "2026-12-23T16:03:20Z",
+    "source_sha256": "c64146077b2c847170650d13f058289441a1e595990e9863c018c41cb4e92fe0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.2X.Client.Mac",
+    "team_id": "4C6364ACXT",
+    "designated_requirement": "identifier \"com.2X.Client.Mac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4C6364ACXT\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Parallels Client: CGEventPost"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Parallels Client: Privacy_Camera"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.2X.Client.Mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
