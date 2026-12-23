@@ -1,0 +1,29 @@
+id: nvivo
+name: NVivo 15
+vendor: Lumivero, LLC
+bundle_id: com.lumivero.nvivo-15
+team_id: 8F4S7H8S59
+homepage: https://lumivero.com/products/nvivo/
+description: NVivo 15 for Mac, Lumivero's qualitative research software for coding and analysing interviews, documents, surveys and media.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.lumivero.nvivo-15
+  app: NVivo.app
+  download: https://download.qsrinternational.com/Software/NVivo15forMac/NVivo15.dmg
+uninstall:
+  quit:
+    - com.lumivero.nvivo-15
+  remove:
+    - /Applications/NVivo.app
+  remove_user_data:
+    - ~/Library/Caches/com.lumivero.nvivo-15
+    - ~/Library/HTTPStorages/com.lumivero.nvivo-15
+    - ~/Library/Preferences/com.lumivero.nvivo-15.plist
+    - ~/Library/Saved Application State/com.lumivero.nvivo-15.savedState
+aliases: []
+sources:
+  installomator: nvivo
