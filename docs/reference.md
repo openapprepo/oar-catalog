@@ -227,6 +227,28 @@ This is what the checks of this repository do, written down so that a reader can
 
 3. **A maintainer decided it**, for a reason in the [app policy](app-policy.md). The decision is a file `deprecated/<id>.yaml` (`tools/deprecated.ts`): `id` (the file name), `reason` (one line of at most 300 characters, saying which reason of the policy applies), optionally `successor` (the recipe that replaces the app: a later major version or the vendor's new app; it must be a recipe that is not deprecated itself), `deprecated_by` (the maintainer's GitHub login), `deprecated_on` (`YYYY-MM-DD`), and optionally `issue` (the `Removal: <app>` issue) and `pull_request`. Such a mark comes before the other two, and taking the file away ends it. It is not in the recipe on purpose: a reader leaves out a recipe with a field it does not know, and a deprecated app must stay removable by its recipe.
 
+### When an app may have stopped
+
+An app that its vendor stops would only be noticed once its term without a new version is over, and that term starts when this catalog first saw the version. So every day `.github/workflows/discontinued.yml` (`tools/discontinued.ts`) looks for signs of it. **Nothing in the published files changes by them**: a sign is not a reason by itself ([app policy](app-policy.md)), and a maintainer checks with the vendor and decides.
+
+| Sign (`kinds`) | What is seen | Worth |
+| --- | --- | --- |
+| `homebrew` | Homebrew marks the cask `discontinued`, `unmaintained`, `no_longer_available` or `moved_to_mas`. Its other reasons, such as `fails_gatekeeper_check`, are rules of its own and only a line in the report | An issue |
+| `archived`, `repository-gone` | The app's GitHub repository is archived, or does not exist any more | An issue |
+| `statement` | A new sentence of the vendor that the app stops ("Example is discontinued", "this project is no longer maintained"), on the homepage or in the repository's description, README or latest release. Only English. A sentence that was already there when the check first looked at the app is only a line in the report | An issue |
+| `page` | The homepage answers 404 or 410, or leads to another site, on 3 days | Together with another weak sign |
+| `download` | The version or download could not be confirmed for a week | Together with another weak sign |
+| `quiet` | No release for longer than the recipe's `min_update_frequency` (365 days without one), **by the real release date**: when the developer signed the app, else the date of the file, else the GitHub release, else `first_seen`. Or, for an app on GitHub without a term of its own, at least 120 days and 3 times its longest recent pause. Not when Homebrew has a newer version: then the recipe may read an old source | Together with another weak sign |
+
+- **One issue per app**, "Discontinued? &lt;app&gt;", with the label `discontinued` and the evidence with its dates. At most 5 new ones per run, and no comments.
+- **The app stopped.** A maintainer adds `deprecated/<id>.yaml`, after the `Removal: <app>` issue the policy asks for. The issue the check opened can be used for that, under its new title.
+- **The app stays.** A maintainer adds the finding `discontinued` to [`accepted/<id>.yaml`](../README.md#what-a-person-accepted), with why. A sign from after `accepted_on` asks again.
+- **The app is finished and works.** A maintainer gives its recipe a longer `min_update_frequency` (at most 1825 days); it is then not quiet until that term is over.
+- **The issue closes by itself** after a decision, or once the signs are gone for a week. Closed by a person, it is not opened again until there is a new strong sign.
+- **A new app** is checked too: a request for an app that Homebrew marks as stopped waits for a maintainer, and the recipe check of a pull request (and of a draft) marks it for a person.
+- **The weekly maintenance report** lists every app with a sign, and every quiet app with its real release date, longest first.
+- **What a run remembers** (`state.json`: when each sign was first and last seen) goes from run to run as the artifact `discontinued`.
+
 ### When one version is withheld
 
 Sometimes an app that was fine publishes a version that is not: Apple's notarisation is missing or was revoked, the download is signed by another Team ID or its signature is broken, it does not install, or it installs and is broken in use. A reader refuses a download that fails its checks anyway, but it would try again at every check and could not say why. A maintainer then withholds that one version, in a file `withheld/<id>.yaml` (`tools/withheld.ts`):
@@ -257,7 +279,7 @@ For a reason under "It is not safe" in the [app policy](app-policy.md) a maintai
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
-**When something breaks.** A source that fails, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. Every Monday one issue, "Maintenance report" (`.github/workflows/maintenance.yml`, `tools/maintenance.ts`), is written again: the apps whose version was not confirmed for 24 hours, the open run warnings with their age, the apps that are deprecated, fail to install, have a withheld version (and whether that is still the current one) or will be deprecated within 30 days, and the last 7 days of `stats.jsonl`, each list oldest first.
+**When something breaks.** A source that fails, a publish that has not succeeded for 6 hours, or a published catalog that expires within 5 days, is reported in this repository's issues. Every Monday one issue, "Maintenance report" (`.github/workflows/maintenance.yml`, `tools/maintenance.ts`), is written again: the apps whose version was not confirmed for 24 hours, the open run warnings with their age, the apps that are deprecated, fail to install, have a withheld version (and whether that is still the current one), may have stopped or are quiet for long, or will be deprecated within 30 days, and the last 7 days of `stats.jsonl`, each list oldest first.
 
 ## `status.json`
 
@@ -419,7 +441,7 @@ Folders next to `recipes/` that only this repository's CI reads. They are never 
 | --- | --- | --- | --- |
 | `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated` | `tools/deprecated.ts` |
 | `declined/<id>.yaml` | `id`, `name`, `homepage`, `reason`, `declined_by`, `declined_on`, `issue`?, `pull_request`?, `upstream`? | An app request for the same app waits for a maintainer, with this reason in its comment; the app must not have a recipe | `tools/declined.ts`, `tools/precheck.ts` |
-| `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked | `tools/accepted.ts` |
+| `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked; with `discontinued`, the daily check opens no issue for the app | `tools/accepted.ts`, `tools/discontinued.ts` |
 | `ci-overrides/<id>.yaml` | `id`, `reason`, and at least one of `download_template` (an https link with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) and `check` (`daily`) | `download_template`: the `download` of the recipe's entry in `versions.json` is built from the version. `check: daily`: the entry is confirmed at most once a day | `tools/ci-overrides.ts` |
 
 ## The other files

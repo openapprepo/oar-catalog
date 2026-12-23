@@ -34,7 +34,8 @@ import { basename, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
-import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { applyAccepted, readAccepted, stopFlag, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { readCask, stopMark, type Stop } from "./homebrew.ts";
 import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
@@ -73,6 +74,8 @@ export interface Result {
   flags: string[];
   /** What codesign --strict complained about, per copy of the app, in full; the flag only has the first words. */
   strict?: StrictSeen[];
+  /** In a pull request: Homebrew's mark that the app stopped. */
+  stop?: Stop;
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
@@ -1225,6 +1228,20 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     // Never accepted itself: a maintainer sees every change to what is accepted.
     if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
 
+    // Only for a pull request; the apps already in the catalog are looked at every day by tools/discontinued.ts.
+    if (o.base && r.sources.homebrew) {
+      try {
+        const cask = await readCask(r.sources.homebrew);
+        const stop = cask && stopMark(cask);
+        if (stop) {
+          res.stop = stop;
+          res.flags.push(stopFlag(stop));
+        }
+      } catch (e) {
+        res.notes.push(`Homebrew: ${(e as Error).message}`);
+      }
+    }
+
     const { url, version, sha512 } = await resolveDownload(r, o.link);
     res.version = version === null ? null : readerVersion(r, version);
     const file = join(work, `download.${r.install.format}`);
@@ -1436,7 +1453,8 @@ export function report(results: Result[], o: { install: boolean; system: string 
     for (const f of r.flags) lines.push(`- **Needs a person:** ${f}`);
     for (const a of r.accepted ?? []) {
       const pr = a.pull_request !== undefined ? `, pull request #${a.pull_request}` : "";
-      lines.push(`- **Accepted before:** ${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app). ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
+      const what = a.finding === "discontinued" ? "Homebrew marks the app as stopped" : `${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app)`;
+      lines.push(`- **Accepted before:** ${what}. ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
     }
     for (const n of r.notes) lines.push(`- ${n}`);
     lines.push("");

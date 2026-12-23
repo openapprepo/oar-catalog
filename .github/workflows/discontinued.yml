@@ -1,0 +1,82 @@
+# Apps that stopped (tools/discontinued.ts), every day. Looks at each app's GitHub repository, homepage and download, its
+# real release date and Homebrew's mark (tools/signals.ts says what each is worth). An app with enough signs gets one
+# issue with the evidence, for a maintainer to check with the vendor and decide; nothing is deprecated here.
+#
+#   look    read-only: reads the vendors' pages as text only, and hands what it found and remembers on as the artifact
+#           "discontinued" (state.json for the next run, found.json for the weekly maintenance report)
+#   issues  the only job that can write, and only issues; it reads found.json and no page of others
+#
+# Only the default branch, by schedule or by hand: never code from a pull request.
+name: discontinued apps
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: discontinued
+  cancel-in-progress: false
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - name: What the last run remembers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o "$RUNNER_TEMP/versions.json" || echo "::warning::versions.json could not be read"
+          artifact=$(gh api "repos/$GH_REPO/actions/artifacts?name=discontinued&per_page=20" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")][0].id // empty') || artifact=""
+          if [ -n "$artifact" ]; then
+            # Without the state every vendor statement would count as old news, so a failure here stops the run.
+            gh api "repos/$GH_REPO/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/previous.zip"
+            unzip -q "$RUNNER_TEMP/previous.zip" state.json -d "$RUNNER_TEMP/previous"
+          else
+            echo "No earlier run: what vendors say now is taken as known."
+          fi
+      - name: Look at every app
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/discontinued.ts look --versions "$RUNNER_TEMP/versions.json" --previous "$RUNNER_TEMP/previous/state.json" --out "$RUNNER_TEMP/discontinued"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: discontinued
+          path: ${{ runner.temp }}/discontinued/
+  issues:
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: discontinued
+          path: ${{ runner.temp }}/discontinued
+      - name: Open, update and close issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node tools/discontinued.ts issues --found "$RUNNER_TEMP/discontinued/found.json" --repo "$REPO"

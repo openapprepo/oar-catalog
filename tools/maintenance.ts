@@ -8,16 +8,19 @@
 //     no new version came within min_update_frequency.
 //   - Apps with a withheld version (withheld/<id>.yaml), and whether versions.json still names that version: when it no
 //     longer does, the vendor moved on and the file can go.
+//   - What the last daily run of tools/discontinued.ts found: apps that may have stopped, and apps that are quiet for
+//     longer than their term by the real release date.
 //   - The last 7 days of stats.jsonl (tools/stats.ts), when the workflow found one.
 //
 // The published files are read as data for a report, not trusted for anything else: a field that does not fit is left out.
 //
 //   node tools/maintenance.ts --versions <versions.json> --status <status.json> [--issues <issues.json>] [--stats <stats.jsonl>]
-//                             [--out <report.md>]
+//                             [--discontinued <found.json>] [--out <report.md>]
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
+import { report as discontinued, type Found } from "./discontinued.ts";
 import { checkRecipe, MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import { parseLines, week } from "./stats.ts";
 
@@ -34,6 +37,8 @@ export interface Inputs {
   /** Open issues as gh lists them: number, title, createdAt. */
   issues?: unknown;
   stats?: string;
+  /** found.json of the last run of discontinued.yml. */
+  discontinued?: Found;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -127,6 +132,9 @@ export function report(recipes: Recipe[], input: Inputs, now = Date.now()): stri
     for (const s of soon) out.push(`| \`${s.id}\` | ${cell(s.version)} | ${s.first.slice(0, 10)} | ${new Date(s.at).toISOString().slice(0, 10)} |`);
   } else out.push("None.");
 
+  // Apps that may have stopped, and quiet apps.
+  out.push("", input.discontinued ? discontinued(input.discontinued).trimEnd() : "## Apps that may have stopped\n\nThe daily check left no result.");
+
   // The week in numbers.
   out.push("", "## The last 7 days", "");
   out.push(input.stats !== undefined ? week(parseLines(input.stats), now) : "No stats.jsonl found.");
@@ -160,6 +168,7 @@ function main(): void {
     versions: readJson(arg("--versions")),
     status: readJson(arg("--status")),
     issues: readJson(arg("--issues")),
+    discontinued: readJson(arg("--discontinued")) as Found | undefined,
     ...(statsFile && existsSync(statsFile) && { stats: readFileSync(statsFile, "utf8") }),
   });
   const out = arg("--out");
