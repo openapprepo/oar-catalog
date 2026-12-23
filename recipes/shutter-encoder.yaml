@@ -1,0 +1,32 @@
+id: shutter-encoder
+name: Shutter Encoder
+vendor: Codebase Media UG (haftungsbeschrankt)
+bundle_id: com.paulpacifico.shutterencoder
+team_id: LZ28YRG3Q4
+homepage: https://www.shutterencoder.com/
+description: Converter for video, audio and image files, built on FFmpeg and aimed at editors and broadcast work.
+category: media
+install:
+  format: pkg
+  download: https://www.shutterencoder.com/Shutter%20Encoder%20*%20Apple%20Silicon.pkg
+  version_from:
+    type: page
+    url: https://www.shutterencoder.com/
+  blocking:
+    - com.paulpacifico.shutterencoder
+uninstall:
+  quit:
+    - com.paulpacifico.shutterencoder
+  remove:
+    - /Applications/Shutter Encoder.app
+  pkgutil:
+    - com.paulpacifico.shutterencoder
+  remove_user_data:
+    - ~/Library/Caches/com.paulpacifico.shutterencoder
+    - ~/Library/HTTPStorages/com.paulpacifico.shutterencoder
+    - ~/Library/Preferences/com.paulpacifico.shutterencoder.plist
+    - ~/Library/Saved Application State/com.paulpacifico.shutterencoder.savedState
+aliases: []
+sources:
+  installomator: shutterencoder
+  homebrew: shutter-encoder
