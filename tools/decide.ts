@@ -26,8 +26,8 @@ const ACCEPTED_DIR = "accepted";
 const DAY = 86_400_000;
 /** The term of a finished app, unless it is quiet for longer already. */
 const FINISHED_DAYS = 1095;
-/** docs/app-policy.md: a proposal to take an app out stays open this long. */
-const PROPOSAL_DAYS = 14;
+/** docs/app-policy.md: whoever uses the app can object for at least this long after the decision. */
+const OBJECTION_DAYS = 14;
 
 export interface Asked { choice: Choice; issue: number; body: string; by: string; today: string }
 /** What there is now: the recipe's text and accepted/<id>.yaml, and which recipes exist. */
@@ -82,8 +82,8 @@ export function decide(a: Asked, now: Now): Decision {
     checkDeprecation(`${id}.yaml`, parse(text));
     files.set(path, text);
     notes.push(`\`reason\` in \`${path}\`: people see it on the page of the app, so say what the vendor says.`);
-    const from = new Date(Date.parse(a.today) + PROPOSAL_DAYS * DAY).toISOString().slice(0, 10);
-    notes.push(`The [app policy](https://github.com/openapprepo/oar-catalog/blob/main/docs/app-policy.md) lets a proposal stay open for at least ${PROPOSAL_DAYS} days, so whoever uses the app can say so: until ${from}. A major version that has its successor in the catalog, and an app that is not safe, need not wait.`);
+    const until = new Date(Date.parse(a.today) + OBJECTION_DAYS * DAY).toISOString().slice(0, 10);
+    notes.push(`The [app policy](https://github.com/openapprepo/oar-catalog/blob/main/docs/app-policy.md) lets a maintainer decide at once. Whoever uses the app can object until ${until}, in the issue or in a new one; taking \`${path}\` away brings the app back.`);
     const what = d.last_day ? `\`status.json\` marks the app deprecated after its last day, ${d.last_day}. Until then it is offered and updated as before.` : "`status.json` marks the app deprecated: it is no longer offered or updated.";
     return { id, name, files, notes, title: `Deprecate: ${name}`, body: `${what} Its recipe stays for 90 days more, to remove the app.${d.successor ? ` \`${d.successor}\` replaces it.` : ""}` };
   }
