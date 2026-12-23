@@ -1,0 +1,33 @@
+id: packages
+name: Packages
+vendor: Stephane Sudre
+bundle_id: fr.whitebox.Packages
+team_id: NL5M9E394P
+homepage: https://github.com/packagesdev/packages
+description: "Builds macOS installer packages and distributions in a graphical editor, with packagesbuild for the command line."
+category: development
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: packagesdev/packages
+    asset: Packages.dmg
+    tag_prefix: v
+  blocking:
+    - fr.whitebox.Packages
+  pkg: Install Packages.pkg
+uninstall:
+  quit:
+    - fr.whitebox.Packages
+  remove:
+    - /Applications/Packages.app
+    - /Library/LaunchDaemons/fr.whitebox.packages.build.dispatcher.plist
+  launchd:
+    - fr.whitebox.packages.build.dispatcher
+  remove_user_data:
+    - ~/Library/Caches/fr.whitebox.Packages
+    - ~/Library/Preferences/fr.whitebox.Packages.plist
+aliases: []
+sources:
+  homebrew: packages
