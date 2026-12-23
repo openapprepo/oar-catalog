@@ -1,0 +1,28 @@
+id: moom
+name: Moom
+vendor: Many Tricks
+bundle_id: com.manytricks.Moom
+team_id: METK467GW2
+homepage: https://manytricks.com/moom/
+description: Window manager that moves and resizes windows to saved layouts with the mouse or the keyboard.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://manytricks.com/moom/appcast/?version=4
+  blocking:
+    - com.manytricks.Moom
+  self_updates: true
+  app: Moom.app
+uninstall:
+  quit:
+    - com.manytricks.Moom
+  remove:
+    - /Applications/Moom.app
+  remove_user_data:
+    - ~/Library/Application Support/Many Tricks
+    - ~/Library/Preferences/com.manytricks.Moom.plist
+aliases: []
+sources:
+  homebrew: moom
