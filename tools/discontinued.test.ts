@@ -377,7 +377,7 @@ test("the weekly report holds what the daily check found", () => {
   const md = weekly([], { versions: {}, status: {}, discontinued: f });
   assert.match(md, /may have stopped \(1\)\n\n- `arc`: Sign/);
   assert.match(md, /\(1\)[\s\S]*\| `b` \| 1 \| 2020-01-01 \| 2000 \| 365 \| date of the file \|/);
-  assert.match(md, /may read an old source: `c` \(3\.7, Homebrew 5\.0\)/);
+  assert.match(md, /may read an old source: `c` \(3\.7 of 2021-01-01, elsewhere 5\.0\)/);
   assert.match(weekly([], { versions: {}, status: {} }), /left no result/);
 });
 
