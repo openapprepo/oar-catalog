@@ -18,8 +18,8 @@
 # Why every hour: versions.json. A client Mac never downloads an app only to learn its version, so for the apps
 # whose vendor publishes the version nowhere (version_from extract) this workflow reads it from the app and publishes
 # it (tools/versions.ts). The apps whose version a Mac reads at the vendor itself are listed in the same file, checked
-# the same way, so one signed file names the current version and file of every app. Each entry describes the file that was read (SHA-256, and size, Last-Modified and ETag when
-# the server gives them), and says when the vendor signed the app and when the catalog first saw the version. For
+# the same way, so one signed file names the current version and file of every app. Each entry describes the file that
+# was read (size, Last-Modified and ETag, when the server gives them), and says when the vendor signed the app and when the catalog first saw the version. For
 # extract it is only shown: a Mac installs from the recipe's own link after its own checks.
 #
 # catalog.json, recipes.json and mdm.json (the MDM facts, one entry per recipe: tools/mdm.ts) are built and signed on
@@ -43,14 +43,13 @@
 #   plan     Linux, read-only token, no key. Per recipe the link it downloads from now (for page from the vendor's
 #            page, for a recipe a Mac reads itself from that source) and one HEAD request of it: which entries of the
 #            published versions.json still match, and which downloads have to be opened. Of the apps that have no
-#            published entry at all, at most 40 per run are opened (extract and page recipes always). A file whose Last-Modified moved but whose size did not is hashed
-#            here; the same SHA-256 as the entry keeps it, so macOS only sees bytes it has not checked before.
+#            published entry at all, at most 40 per run are opened (extract and page recipes always). When the HEAD
+#            cannot show that a file is the same, its version is read here; the same version keeps the entry.
 #            It also checks the sources the other recipes name for a Mac (tools/sources.ts): a feed that gives no version
 #            or a download that is gone is a warning, and so an issue.
-#   extract  macOS, read-only token, no key, no secrets at all. Only runs when a download really changed. Downloads the vendor
-#            files, checks them like the recipe check does (never installs) and reads the versions. This is the only job
-#            that opens vendor files, which is why it has nothing worth stealing. Runs in groups of 16 recipes, one
-#            macOS job each, so a first run with hundreds of downloads fits.
+#   extract  Linux, read-only token, no key, no secrets at all. Only runs when a download really changed. Opens the vendor
+#            files and reads the versions; it installs and runs nothing and does not check the signature. Runs in groups
+#            of 8 recipes, one Linux job each and at most 3 at a time.
 #   sign     runs the repository's code and has the key, but a read-only token. It treats what plan and extract made as
 #            untrusted input: only entries that pass checkVersions (a version number of limited length for a link the
 #            recipe's own source can name: its fixed download, a link that fits its page pattern, a release file of

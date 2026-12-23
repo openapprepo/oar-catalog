@@ -12,12 +12,12 @@ The same information is available as JSON Schema, one per file, in [`schemas/`](
 | `versions.json` | `oar.versions.v1` | [`oar.versions.v1.schema.json`](../schemas/oar.versions.v1.schema.json) |
 | `status.json` | `oar.status.v1` | [`oar.status.v1.schema.json`](../schemas/oar.status.v1.schema.json) |
 
-**What the schemas are, and are not.** They describe the shape of a file: which fields exist, which are required and which values they take. They are documentation a machine can read. They are not signed and they are not the check: never fetch a schema at run time to decide what to accept. The checks are `checkRecipe` ([`tools/recipe.ts`](../tools/recipe.ts)), `checkMdm` ([`tools/mdm.ts`](../tools/mdm.ts)) and `checkVersions` ([`tools/versions.ts`](../tools/versions.ts)), which also enforce rules a schema cannot say (they are named below). `tools/schema.test.ts` keeps schemas and checks in step: a field or fixed value added to one and not the other fails the tests. To check a file against a schema: `node tools/schema.ts schemas/oar.recipes.v1.schema.json recipes.json`. Lengths in the checks count UTF-16 code units, in a schema characters; for text in the usual alphabets that is the same.
+**What the schemas are, and are not.** They describe the shape of a file: which fields exist, which are required and which values they take. They are documentation a machine can read. They are not signed and they are not the check: never fetch a schema at run time to decide what to accept. The checks are `checkRecipe` ([`tools/recipe.ts`](../tools/recipe.ts)), `checkMdm` ([`tools/mdm.ts`](../tools/mdm.ts)), `checkVersions` ([`tools/versions.ts`](../tools/versions.ts)) and `checkStatus` ([`tools/status.ts`](../tools/status.ts)), which also enforce rules a schema cannot say (they are named below). `tools/schema.test.ts` keeps schemas and checks in step: a field or fixed value added to one and not the other fails the tests. To check a file against a schema: `node tools/schema.ts schemas/oar.recipes.v1.schema.json recipes.json`. Lengths in the checks count UTF-16 code units, in a schema characters; for text in the usual alphabets that is the same.
 
 ## In one minute
 
-- **One app is one recipe, and its `id` is the key everywhere.** `id` is lowercase with hyphens (`google-chrome`), never changes, and names the same app in all four files and in the icon paths.
-- **Four files, four questions.**
+- **One app is one recipe, and its `id` is the key everywhere.** `id` is lowercase with hyphens (`google-chrome`), never changes, and names the same app in all five files and in the icon paths.
+- **Five files, five questions.**
 
 | You want to | Read | Where |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ The same information is available as JSON Schema, one per file, in [`schemas/`](
 | Install, update or remove an app | `recipes.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/recipes.json` |
 | Know what to allow through MDM profiles | `mdm.json` | `https://github.com/openapprepo/oar-catalog/releases/latest/download/mdm.json` |
 | Know the current version of every app in one request | `versions.json` | `https://cdn.openapprepo.com/versions.json` |
+| Know which apps are deprecated, or which version not to install | `status.json` | `https://cdn.openapprepo.com/status.json` |
 
 - **Versions are not in the recipes.** A recipe says where the latest version can be read (`install.version_from`), and a Mac asks that source itself. `versions.json` lists what this repository's own check last saw for every app: for `extract` and `page` recipes it is the only place a Mac can learn the version, for the others it is for showing and reporting, and a Mac still reads the vendor's source itself.
 - **Every file has a detached signature** at the same URL plus `.sig`. Check it before parsing, then check the head (below). How: [README, "Checking a published file yourself"](../README.md#checking-a-published-file-yourself).
@@ -35,11 +36,11 @@ The same information is available as JSON Schema, one per file, in [`schemas/`](
 
 | Field | Type | In | Meaning | What a reader does |
 | --- | --- | --- | --- | --- |
-| `schema` | text | all | The kind of file: `oar.catalog.v1`, `oar.recipes.v1`, `oar.mdm.v1` or `oar.versions.v1` | Refuse a file whose `schema` is not the one expected, so a validly signed file of one kind is never taken for another |
+| `schema` | text | all | The kind of file: `oar.catalog.v1`, `oar.recipes.v1`, `oar.mdm.v1`, `oar.versions.v1` or `oar.status.v1` | Refuse a file whose `schema` is not the one expected, so a validly signed file of one kind is never taken for another |
 | `catalog` | text | all | The catalog's name: `oar` | Refuse any other |
-| `sequence` | whole number | all | The build's number (the Unix time of the build). Never goes down. `catalog.json`, `recipes.json` and `mdm.json` of one release share it; `versions.json` has its own, the same or higher | Refuse a file with a lower `sequence` than the last file of the same kind that was accepted |
+| `sequence` | whole number | all | The build's number (the Unix time of the build). Never goes down. `catalog.json`, `recipes.json` and `mdm.json` of one release share it; `versions.json` and `status.json` share another, the same or higher | Refuse a file with a lower `sequence` than the last file of the same kind that was accepted |
 | `generated_at` | time | all | When the build was made | For showing |
-| `expires_at` | time | all but `versions.json` | 14 days after `generated_at` | Refuse the file once this has passed, and keep the last good one |
+| `expires_at` | time | all but `versions.json` and `status.json` | 14 days after `generated_at` | Refuse the file once this has passed, and keep the last good one |
 
 Times are always UTC in the form `2026-12-05T10:46:47Z`. A SHA-256 is always 64 lowercase hex characters. Size limits a reader may rely on: `recipes.json` and `mdm.json` at most 10 MB, `versions.json` at most 2 MB.
 
@@ -134,7 +135,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `version_from` | a mapping with a `type` | yes | How the latest version is found without downloading the app | See [`version_from`](#version_from) |
 | `blocking` | list of bundle IDs | no | Apps that must not be running during an install | Ask the user to quit these first |
 | `self_updates` | true or false | no | The app has its own updater. The reader still updates it (compare `updates`, which leaves updating to the vendor altogether) | Expect that the installed copy may be newer than what was last seen and never install an older version over it; a reader may give a running app some time to update itself before quitting it for an update |
-| `self_updates_when` | `running` or `background` | no, only with `self_updates: true` | When the app's own updater runs: `running` (the default) only while the app is open, `background` also while it is closed, through a separate agent of the vendor | With `running`, count only the time the app is open before stepping in for its updater; with `background`, calendar time is fair. Readers may refuse unknown `install` fields, so no recipe sets it yet |
+| `self_updates_when` | `running` or `background` | no, only with `self_updates: true` | When the app's own updater runs: `running` (the default) only while the app is open, `background` also while it is closed, through a separate agent of the vendor | With `running`, count only the time the app is open before stepping in for its updater; with `background`, calendar time is fair. A reader that does not know the field leaves the recipe out. Only Adobe Creative Cloud sets it so far |
 
 `download` depends on `version_from`:
 
@@ -159,7 +160,7 @@ Seven ways, and no other, each a mapping with a `type`. All but `extract` and `p
 | `extract` | none | `versions.json` | `install.download` |
 | `page` | `url` (the vendor's page; only CI reads it), optional `version` (the literal text around the version on that page, with one `*`; a space stands for any run of white space), optional `folder` (when `url` lists one folder per release: the folder's name with one `*` and a trailing `/`, such as `Blender*/`, optionally followed by up to three literal folders below it, each with a trailing `/`, such as `release-*/macos-arm64/`) | `versions.json` | `versions.json`, and only a link that fits the pattern in `install.download` |
 
-A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. A field name starts with a letter or `_` and then holds letters, digits, `_` and `-` (`build-version`); other field names cannot be reached. It is not JSONPath and has no wildcards. Every version is numbers only, at most 12 of them of at most 12 digits each, joined by `.`, `_`, `-`, `+`, a space, `(` or `)`; compare them number by number, a missing one counting as 0. A recipe whose app or source says anything else (`0.1.936-beta`, `1.26b`) fails the recipe check and has no entry in `versions.json`. Unless the recipe sets `version_number: leading`: then only the number at the start counts (`1.26b` is `1.26`), see the field above. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
+A path in a `json` source is field names joined by dots, each optionally followed by one list index: `releases[0].version`. A field name starts with a letter or `_` and then holds letters, digits, `_` and `-` (`build-version`); other field names cannot be reached. It is not JSONPath and has no wildcards. Every version is numbers only, at most 12 of them of at most 12 digits each, each two joined by exactly one `.`, `_`, `-` or `+`; compare them number by number, a missing one counting as 0. A recipe whose app or source says anything else (`0.1.936-beta`, `1.26b`) fails the recipe check and has no entry in `versions.json`. Unless the recipe sets `version_number: leading`: then only the number at the start counts (`1.26b` is `1.26`), see the field above. When two versions are compared, `.`, `_` and `-` count as the same separator, so `90.0-82050` equals `90.0.82050`. The exact rules per type, including `tag_prefix`, are in the [README](../README.md#how-the-latest-version-is-found).
 
 ### `uninstall`
 
@@ -285,7 +286,7 @@ Sometimes an app that was fine publishes a version that is not: Apple's notarisa
 | `issue` | no | The issue in this repository about it; published, so a reader can link to it |
 | `pull_request` | no | The pull request that added the file |
 
-`status.json` marks the app `withheld` from the next hourly publish, with that version, the reason and since when; `since` stays as long as version and reason stay the same. The mark names one version only: when the vendor publishes another, a reader installs and updates to that one again without waiting for the catalog, and the weekly maintenance report says the file can go. Taking the file away ends the mark. The app stays in the catalog and stays removable; a withheld version is not a reason to deprecate an app, though a version that keeps failing to install for 14 days can be.
+`status.json` marks the app `withheld` from the next hourly publish, with that version, the reason and since when; `since` stays as long as version and reason stay the same. The mark names one version only: when the vendor publishes another, a reader installs and updates to that one again without waiting for the catalog, and the weekly maintenance report says the file can go. Taking the file away ends the mark. The app stays in the catalog and stays removable; a withheld version is not a reason to deprecate an app.
 
 For a reason under "It is not safe" in the [app policy](app-policy.md) a maintainer adds the file at once, without an issue first.
 
@@ -461,6 +462,7 @@ Folders next to `recipes/` that only this repository's CI reads. They are never 
 | Folder | Keys | Effect on the published files | Checked by |
 | --- | --- | --- | --- |
 | `deprecated/<id>.yaml` | `id`, `reason`, `successor`?, `last_day`?, `deprecated_by`, `deprecated_on`, `issue`?, `pull_request`? | `status.json` marks the app `deprecated`, after `last_day` when there is one | `tools/deprecated.ts` |
+| `withheld/<id>.yaml` | See [When one version is withheld](#when-one-version-is-withheld) | `status.json` marks that one version `withheld` | `tools/withheld.ts` |
 | `declined/<id>.yaml` | `id`, `name`, `homepage`, `reason`, `declined_by`, `declined_on`, `issue`?, `pull_request`?, `upstream`? | An app request for the same app waits for a maintainer, with this reason in its comment; the app must not have a recipe | `tools/declined.ts`, `tools/precheck.ts` |
 | `accepted/<id>.yaml` | See the README | A finding of the recipe check is no longer asked; with `discontinued`, the daily check opens no issue for the app | `tools/accepted.ts`, `tools/discontinued.ts` |
 | `ci-overrides/<id>.yaml` | `id`, `reason`, and at least one of `download_template` (an https link with `{version}`, `{digits}`, `{underscored}`, `{1}`..`{9}`) and `check` (`daily`) | `download_template`: the `download` of the recipe's entry in `versions.json` is built from the version. `check: daily`: the entry is confirmed at most once a day | `tools/ci-overrides.ts` |
