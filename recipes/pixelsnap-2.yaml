@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask pixelsnap. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.getpixelsnap.com/v2/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: pixelsnap-2
+name: PixelSnap 2
+vendor: Make The Web Oślizło & Magiera s.c.
+bundle_id: pl.maketheweb.pixelsnap2
+team_id: AFJU4P8ZV4
+homepage: https://pixelsnap.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.getpixelsnap.com/v2/appcast.xml
+  blocking:
+    - pl.maketheweb.pixelsnap2
+  self_updates: true
+  app: PixelSnap 2.app
+uninstall:
+  quit:
+    - pl.maketheweb.pixelsnap2
+  remove:
+    - /Applications/PixelSnap 2.app
+  remove_user_data:
+    - ~/Library/Application Support/PixelSnap
+aliases: []
+sources:
+  homebrew: pixelsnap
