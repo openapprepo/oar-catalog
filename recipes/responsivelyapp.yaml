@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask responsively. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: responsivelyapp
+name: ResponsivelyApp
+vendor: ManojVivek Palanisamy
+bundle_id: app.responsively
+team_id: M4H33HFC4K
+homepage: https://responsively.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: responsively-org/responsively-app-releases
+    asset: ResponsivelyApp-*-arm64.dmg
+  blocking:
+    - app.responsively
+  self_updates: true
+  app: ResponsivelyApp.app
+uninstall:
+  quit:
+    - app.responsively
+  remove:
+    - /Applications/ResponsivelyApp.app
+  remove_user_data:
+    - ~/Library/Application Support/ResponsivelyApp
+    - ~/Library/Logs/ResponsivelyApp
+    - ~/Library/Preferences/app.responsively.plist
+aliases: []
+sources:
+  homebrew: responsively
