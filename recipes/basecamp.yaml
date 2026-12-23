@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask basecamp. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.2.6), so it is not a latest link; find the vendor's feed
+id: basecamp
+name: Basecamp
+vendor: Basecamp, LLC
+bundle_id: com.basecamp.basecamp3
+team_id: 2WNYUYRS7G
+homepage: https://basecamp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.basecamp.basecamp3
+  self_updates: true
+  app: Basecamp.app
+uninstall:
+  quit:
+    - com.basecamp.basecamp3
+  remove:
+    - /Applications/Basecamp.app
+  remove_user_data:
+    - ~/Library/Logs/Basecamp
+aliases: []
+sources:
+  homebrew: basecamp
