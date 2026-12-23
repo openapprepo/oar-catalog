@@ -1,0 +1,29 @@
+id: ukelele
+name: Ukelele
+vendor: Summer Institute of Linguistics, Inc (SIL)
+bundle_id: org.sil.ukelele
+team_id: 3YE4W86L3G
+homepage: https://software.sil.org/ukelele/
+description: Editor for creating and changing Unicode keyboard layouts for macOS.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://software.sil.org/downloads/r/ukelele/Ukelele_appcast.xml
+  blocking:
+    - org.sil.ukelele
+  self_updates: true
+  app: Ukelele.app
+uninstall:
+  quit:
+    - org.sil.ukelele
+  remove:
+    - /Applications/Ukelele.app
+  remove_user_data:
+    - ~/Library/Caches/org.sil.Ukelele
+    - ~/Library/Preferences/org.sil.ukelele.plist
+    - ~/Library/Preferences/Ukelele
+aliases: []
+sources:
+  homebrew: ukelele
