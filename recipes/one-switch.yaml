@@ -1,0 +1,32 @@
+id: one-switch
+name: One Switch
+vendor: Hangzhou Tulading Technology Co., Ltd.
+bundle_id: studio.fireball.OneSwitch
+team_id: KAQ3M6FSM7
+homepage: https://fireball.studio/oneswitch
+description: Menu bar panel with one-click switches for dark mode, hiding desktop icons, keeping the Mac awake and more.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fireball.studio/api/release_manager/studio.fireball.OneSwitchOfficial.xml
+  blocking:
+    - studio.fireball.OneSwitch
+  app: One Switch.app
+uninstall:
+  quit:
+    - studio.fireball.OneSwitch
+  remove:
+    - /Applications/One Switch.app
+  remove_user_data:
+    - ~/Library/Application Support/One Switch
+    - ~/Library/Application Support/studio.fireball.OneSwitch
+    - ~/Library/Caches/studio.fireball.OneSwitch
+    - ~/Library/HTTPStorages/studio.fireball.OneSwitch
+    - ~/Library/HTTPStorages/studio.fireball.OneSwitch.binarycookies
+    - ~/Library/Preferences/studio.fireball.OneSwitch.plist
+    - ~/Library/WebKit/studio.fireball.OneSwitch
+aliases: []
+sources:
+  homebrew: one-switch

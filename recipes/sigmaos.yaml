@@ -1,0 +1,28 @@
+id: sigmaos
+name: SigmaOS
+vendor: Sigma os software ltd
+bundle_id: com.sigmaos.sigmaos.macos
+team_id: R4ZAXU7N3C
+homepage: https://sigmaos.com/
+description: Web browser with tabs in a vertical sidebar, grouped into workspaces, and a built-in AI assistant for pages.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://releases.sigmaos.com/appcast.xml
+  blocking:
+    - com.sigmaos.sigmaos.macos
+  self_updates: true
+  app: SigmaOS.app
+uninstall:
+  quit:
+    - com.sigmaos.sigmaos.macos
+  remove:
+    - /Applications/SigmaOS.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sigmaos.sigmaos.macos
+    - ~/Library/Containers/com.sigmaos.sigmaos.macos
+aliases: []
+sources:
+  homebrew: sigmaos
