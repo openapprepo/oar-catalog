@@ -1,0 +1,45 @@
+{
+  "id": "corretto-25",
+  "status": "analysed",
+  "analysed": {
+    "version": "25.0.5.1.2",
+    "at": "2026-12-23T23:30:49Z",
+    "source_sha256": "56f6facd9356b515037ae9de04eb390ccc5ecb5d943eac246b8fae0a5053a1e9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.amazon.corretto.25",
+    "team_id": "94KV3E626L",
+    "designated_requirement": "identifier \"com.amazon.corretto.25\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"94KV3E626L\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
