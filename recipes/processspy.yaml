@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask processspy. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://process-spy.app/archive/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://process-spy.app/archive/ProcessSpy_1.15.2.zip) where the requested link is a dmg; format is zip with app ProcessSpy.app
+id: processspy
+name: ProcessSpy
+vendor: Robert Varga
+bundle_id: com.itone.ProcessSpy
+team_id: CU2ZY4UU43
+homepage: https://process-spy.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://process-spy.app/archive/appcast.xml
+  blocking:
+    - com.itone.ProcessSpy
+  self_updates: true
+  app: ProcessSpy.app
+uninstall:
+  quit:
+    - com.itone.ProcessSpy
+  remove:
+    - /Applications/ProcessSpy.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.itone.ProcessSpy
+    - ~/Library/Preferences/com.itone.ProcessSpy.plist
+    - ~/Library/Saved Application State/com.itone.ProcessSpy.savedState
+aliases: []
+sources:
+  homebrew: processspy
