@@ -1,0 +1,35 @@
+id: powerphotos
+name: PowerPhotos
+vendor: Fat Cat Software
+bundle_id: com.fatcatsoftware.PowerPhotos
+team_id: 8NQ43ND65V
+homepage: https://www.fatcatsoftware.com/powerphotos/
+description: Manages several Photos libraries, with tools to merge them, copy photos between them and find duplicates.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.fatcatsoftware.com/powerphotos/downloads/appcast.xml
+  blocking:
+    - com.fatcatsoftware.PowerPhotos
+  self_updates: true
+  app: PowerPhotos.app
+uninstall:
+  quit:
+    - com.fatcatsoftware.PowerPhotos
+  remove:
+    - /Applications/PowerPhotos.app
+  remove_user_data:
+    - ~/Library/Application Scripts/8NQ43ND65V.com.fatcatsoftware.PowerPhotosLibraryList
+    - ~/Library/Application Support/com.fatcatsoftware.PowerPhotos
+    - ~/Library/Caches/com.fatcatsoftware.PowerPhotos
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.fatcatsoftware.PowerPhotos
+    - ~/Library/Group Containers/8NQ43ND65V.com.fatcatsoftware.PowerPhotosLibraryList
+    - ~/Library/HTTPStorages/com.fatcatsoftware.PowerPhotos
+    - ~/Library/Logs/PowerPhotos
+    - ~/Library/Preferences/com.fatcatsoftware.PowerPhotos.plist
+    - ~/Library/Saved Application State/com.fatcatsoftware.PowerPhotos.savedState
+aliases: []
+sources:
+  homebrew: powerphotos

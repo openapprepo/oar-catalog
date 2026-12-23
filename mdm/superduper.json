@@ -1,0 +1,115 @@
+{
+  "id": "superduper",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.0.12",
+    "at": "2026-12-23T03:22:25Z",
+    "source_sha256": "68d0ab8ac60782f27763b65057171433cd6c4f4ebd8940e8a637ee7fe6650b44",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.shirtpocket.SuperDuper4",
+    "team_id": "SNMG322TK3",
+    "designated_requirement": "identifier \"com.shirtpocket.SuperDuper4\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SNMG322TK3",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchDaemons/sdcopyserver.app/Contents/MacOS/sdcopyserver",
+      "identifier_type": "path",
+      "identifier": "com.shirtpocket.SuperDuper4.copyserver",
+      "team_id": "SNMG322TK3",
+      "designated_requirement": "identifier \"com.shirtpocket.SuperDuper4.copyserver\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SNMG322TK3"
+    },
+    {
+      "path": "Contents/Library/LoginItems/SuperDuperMenu.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.shirtpocket.SuperDuper4.menu",
+      "team_id": "SNMG322TK3",
+      "designated_requirement": "anchor apple generic and identifier \"com.shirtpocket.SuperDuper4.menu\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SNMG322TK3)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.shirtpocket.SuperDuper4.copyserver",
+      "program": "Contents/Library/LaunchDaemons/sdcopyserver.app/Contents/MacOS/sdcopyserver",
+      "team_id": "SNMG322TK3"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.shirtpocket.SuperDuper4.menu",
+      "bundle_id": "com.shirtpocket.SuperDuper4.menu",
+      "program": "Contents/Library/LoginItems/SuperDuperMenu.app",
+      "team_id": "SNMG322TK3"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.shirtpocket.SuperDuper4.menu"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

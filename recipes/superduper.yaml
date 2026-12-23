@@ -1,0 +1,34 @@
+id: superduper
+name: SuperDuper!
+vendor: David Nanian
+bundle_id: com.shirtpocket.SuperDuper4
+team_id: SNMG322TK3
+homepage: https://www.shirt-pocket.com/superduper4.php
+description: Backup app that makes complete, bootable copies of a drive and keeps them up to date with smart updates.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.shirt-pocket.com/SuperDuper4/appcast.xml
+  blocking:
+    - com.shirtpocket.SuperDuper4
+  self_updates: true
+  app: SuperDuper!.app
+uninstall:
+  quit:
+    - com.shirtpocket.SuperDuper4
+  remove:
+    - /Applications/SuperDuper!.app
+  launchd:
+    - com.shirtpocket.SuperDuper4.menu
+  remove_user_data:
+    - ~/Library/Application Support/SuperDuper!
+    - ~/Library/Caches/com.shirtpocket.SuperDuper4
+    - ~/Library/HTTPStorages/com.shirtpocket.SuperDuper4
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.menu.plist
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.plist
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.shared.plist
+aliases: []
+sources:
+  homebrew: superduper

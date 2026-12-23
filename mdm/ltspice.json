@@ -1,0 +1,58 @@
+{
+  "id": "ltspice",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.0.2",
+    "at": "2026-12-23T03:43:35Z",
+    "source_sha256": "79c7a58349bcbbe84678b4779f03823c21bf95061cb5968774bc88afba91a0fc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.analog.ltspice",
+    "team_id": "QV9595QPXT",
+    "designated_requirement": "identifier \"com.analog.ltspice\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QV9595QPXT",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/SharedSupport/ltspice/lib/wine/x86_64-unix/winemac.so: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/SharedSupport/ltspice/lib/wine/x86_64-unix/winemac.so: CGWindowListCreateImageFromArray",
+        "Contents/SharedSupport/ltspice/lib64/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/SharedSupport/ltspice/lib64/gstreamer-1.0/libgstapplemedia.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pyobjc_framework_Cocoa-10.3.2-py3.12-macosx-10.15-universal2.egg/Foundation/_Foundation.cpython-312-darwin.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

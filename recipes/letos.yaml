@@ -1,0 +1,28 @@
+id: letos
+name: Letos
+vendor: Pawel Salawa
+bundle_id: org.letos.Letos
+team_id: 985DVLRM9G
+homepage: https://letos.org/
+description: SQLite database manager for browsing and editing data, writing queries and changing tables and indexes.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pawelsalawa/letos
+    asset: letos-*-macos-universal.dmg
+  blocking:
+    - org.letos.Letos
+  app: Letos.app
+uninstall:
+  quit:
+    - org.letos.Letos
+  remove:
+    - /Applications/Letos.app
+  remove_user_data:
+    - ~/Library/Preferences/letos.org
+    - ~/Library/Preferences/org.letos.Letos.plist
+aliases: []
+sources:
+  homebrew: letos

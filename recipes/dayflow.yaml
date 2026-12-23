@@ -1,0 +1,35 @@
+id: dayflow
+name: Dayflow
+vendor: Teleport Labs, Inc.
+bundle_id: teleportlabs.com.Dayflow
+team_id: L75WYD8X4Y
+homepage: https://github.com/JerryZLiu/Dayflow
+description: Records the screen at a low rate and turns the day into a timeline of activities, to see where time went.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: JerryZLiu/Dayflow
+    asset: Dayflow.dmg
+  blocking:
+    - teleportlabs.com.Dayflow
+  self_updates: true
+  app: Dayflow.app
+uninstall:
+  quit:
+    - teleportlabs.com.Dayflow
+  remove:
+    - /Applications/Dayflow.app
+  remove_user_data:
+    - ~/Library/Application Scripts/teleportlabs.com.Dayflow
+    - ~/Library/Application Support/Dayflow
+    - ~/Library/Application Support/teleportlabs.com.Dayflow
+    - ~/Library/Caches/teleportlabs.com.Dayflow
+    - ~/Library/Containers/teleportlabs.com.Dayflow
+    - ~/Library/HTTPStorages/teleportlabs.com.Dayflow
+    - ~/Library/Preferences/teleportlabs.com.Dayflow.plist
+    - ~/Library/WebKit/teleportlabs.com.Dayflow
+aliases: []
+sources:
+  homebrew: dayflow
