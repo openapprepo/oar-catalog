@@ -1,0 +1,43 @@
+{
+  "id": "proton-meet",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.15",
+    "at": "2026-12-23T06:57:19Z",
+    "source_sha256": "c08e0e9e5a3c6e569d51a1bdf5dcddad7aa660b670540f18648f944a47aa2771",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ch.protonmeet.desktop",
+    "team_id": "2SB5Z68H26",
+    "designated_requirement": "identifier \"ch.protonmeet.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "ch.protonmeet.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
