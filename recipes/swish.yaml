@@ -1,0 +1,33 @@
+id: swish
+name: Swish
+vendor: Christian Renninger
+bundle_id: co.highlyopinionated.swish
+team_id: P699HX7P5T
+homepage: https://highlyopinionated.co/swish/
+description: Adds trackpad gestures on title bars and the Dock to snap, resize, minimize and close windows.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: chrenn/swish-dl
+    asset: Swish.dmg
+  blocking:
+    - co.highlyopinionated.swish
+  self_updates: true
+  app: Swish.app
+uninstall:
+  quit:
+    - co.highlyopinionated.swish
+  remove:
+    - /Applications/Swish.app
+  remove_user_data:
+    - ~/Library/Application Support/Swish
+    - ~/Library/Caches/co.highlyopinionated.swish
+    - ~/Library/Cookies/co.highlyopinionated.swish.binarycookies
+    - ~/Library/HTTPStorages/co.highlyopinionated.swish
+    - ~/Library/HTTPStorages/co.highlyopinionated.swish.binarycookies
+    - ~/Library/Preferences/co.highlyopinionated.swish.plist
+aliases: []
+sources:
+  homebrew: swish

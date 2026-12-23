@@ -1,0 +1,33 @@
+id: neodisk
+name: Neodisk
+vendor: Lucas Takayasu
+bundle_id: com.lucastakayasu.Neodisk
+team_id: 946FF8VJK4
+homepage: https://neodisk.app/
+description: Disk space analyzer that scans a drive and shows which folders and files take up the most room.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tkslucas/Neodisk
+    asset: Neodisk-*.dmg
+  blocking:
+    - com.lucastakayasu.Neodisk
+  self_updates: true
+  app: Neodisk.app
+uninstall:
+  quit:
+    - com.lucastakayasu.Neodisk
+  remove:
+    - /Applications/Neodisk.app
+  remove_user_data:
+    - ~/Library/Application Support/Neodisk
+    - ~/Library/Caches/com.lucastakayasu.Neodisk
+    - ~/Library/HTTPStorages/com.lucastakayasu.Neodisk
+    - ~/Library/Logs/Neodisk
+    - ~/Library/Preferences/com.lucastakayasu.Neodisk.plist
+    - ~/Library/Saved Application State/com.lucastakayasu.Neodisk.savedState
+aliases: []
+sources:
+  homebrew: neodisk
