@@ -670,6 +670,14 @@ test("version_build: suffix splits a version number from its build number, and g
   assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix", version_number: "leading" }), /version_build/);
 });
 
+test("major_upgrade takes auto, confirm or hold, and only where the version shows the major version", () => {
+  for (const v of ["auto", "confirm", "hold"]) assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }).major_upgrade, v);
+  assert.equal(checkRecipe("x-app.yaml", structuredClone(good())).major_upgrade, undefined, "optional: without it a new major version is an update like any other");
+  for (const v of ["silent", "", true, null]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }), /major_upgrade/);
+  for (const v of ["confirm", "hold"]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: v }), /major_upgrade.*CFBundleVersion/);
+  assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: "auto" }).major_upgrade, "auto");
+});
+
 /** A command-line tool from a package, shaped like the AWS CLI: its own folder, and links in /usr/local/bin. */
 const awsLike = (): Recipe => ({
   id: "x-app",

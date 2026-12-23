@@ -107,6 +107,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `version_key` | `CFBundleShortVersionString` or `CFBundleVersion` | no | Which Info.plist key holds the version that counts. Default `CFBundleShortVersionString` | Read the installed app's version under this key and compare that with what the source says |
 | `version_number` | `leading` | no | Only the number at the start of a version counts, for an app whose version always carries a word, a letter or a build tag (`1.27.1b`, `v2.1.0`, `7.86.0_f6d0464u`, `0.1.939-beta`). That number is numbers joined by `.` only, at most 12 of at most 12 digits, after at most one leading `v` or `V`; what follows must start with `-`, `_`, `+` or a letter, and the whole version is at most 60 characters of letters, digits, `.`, `-`, `_` and `+`. The recipe check, the source check and `versions.json` use that number. Set by a person, for an app whose app and source both say such a version; a change to it is marked for a person in the recipe check | Apply the same rule to the installed app's version (under `version_key`) and to the source's, and compare the numbers. A version the rule does not fit gives no version, so no update. A reader that does not know the field leaves the recipe out |
 | `version_build` | `suffix` | no | The app's version is a version number with a separate build number: numbers joined by `.` (at most 11, each of 1 to 12 digits), then optionally one build number after `+`, `-` or `_`. `0.4.32+3` and `0.4.32-3` are both version 0.4.32, build 3; `0.4.32` is build 0. For an app that writes a build number after its version (LM Studio `0.4.32+3`, RStudio `2026.12.0+298` whose download is named `2026.12.0-298`). Not together with `version_number`. Set by a person; a change to it is marked for a person in the recipe check | Split both sides the same way, compare the version numbers first (a missing number counts as 0) and the build numbers only when those are equal, so `2.0+7` is below `2.0.1+1`. Show the version as `0.4.32 (build 3)`. A version that does not fit gives no version, so no update. A reader that does not know the field leaves the recipe out |
+| `major_upgrade` | `auto`, `confirm` or `hold` | no | What may happen to an installed app when its next update is a new major version, for an app sold per major version. Default `auto`: an update like any other. Not with `version_key: CFBundleVersion`. Set by a person; a change to it is marked for a person in the recipe check. No recipe sets it yet: readers have to know it first | See [A new major version of an installed app](#a-new-major-version-of-an-installed-app). A reader that does not know the field or its value leaves the recipe out |
 | `min_macos` | `15`, `15.4` or `15.4.1` | no | The lowest macOS the app runs on. Only set when an app needs a newer macOS than most Macs that read the catalog run; without it there is no known lower limit. No recipe sets it yet | Do not install or update the app on an older macOS, and say why |
 | `min_update_frequency` | whole number of days, 30 to 1825 | no | After how many days without a new version the weekly report names the app, so that a person looks at it. Default 180; longer for an app that is finished and works. Only in `recipes/<id>.yaml`: the checks of this repository use it, and the published `recipes.json` leaves it out, because a reader that does not know the field would leave the app out | Nothing: it never sees the field |
 | `info` | mapping, at most 2000 characters as JSON | no | Informative data, free contents. One key has a fixed value: `role: update-manager`, for an app whose main job is to install and update other software from a source of its own (Setapp, JetBrains Toolbox). The recipe says nothing about the software it manages | Never act on it; accept any contents. A reader may show `role` |
@@ -117,6 +118,32 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `sources` | mapping | yes | Where the data came from | Informative; nothing depends on it |
 | `sources.installomator` | text | no | The matching Installomator label | |
 | `sources.homebrew` | text | no | The matching Homebrew cask | |
+
+### A new major version of an installed app
+
+`major_upgrade` says what a reader does when the version it would update to is a new major version of an app that is already on the Mac.
+
+**Why the recipe says it.** The catalog follows the newest major version only ([app policy](app-policy.md#a-new-major-version)). When the vendor keeps the bundle ID, an installed older major version is one update away from being replaced. For an app sold per major version that is harm: someone with a licence for Prism 10 would find Prism 11 in its place, may have to pay for it, and cannot go back. A reader cannot see this from the version number, because a browser raises its major version every few weeks for free. So the recipe says it, a person sets it, and a reader never has to guess.
+
+**When it is a new major version.** The first number of the version the source names is higher than the first number of the installed app's version: 10.6.1 to 11.2.0 is one, 10.6.1 to 10.7.0 is not. A year counts as any other number, so 2026.3 to 2027.1 is one. With `version_number: leading`, take the number at the start of both versions first. `version_key: CFBundleVersion` cannot go with `confirm` or `hold`, because a build number does not show the major version.
+
+| Value | A new major version of an installed app |
+| --- | --- |
+| `auto` (the default, the same as no field) | An update like any other: by itself, in the background or with "update all" |
+| `confirm` | Never in the background, on a schedule or with "update all", and not counted as an update that goes by itself. Offer it apart, and install it only after the user chose it for this one app. Before that choice, say which version goes, which version comes in its place, that the old one cannot be put back, and that a new licence may be needed |
+| `hold` | Never over an older major version, also not when the user asks for updates. Say that the new version exists and that the installed one stays |
+
+**What stays the same with all three:**
+
+- Updates within the installed major version go on as usual. The catalog only follows the newest major version, so an older one gets them only while the recipe's source still names them; for most apps that ends when the new major version comes out.
+- An app that is not on the Mac is installed in the version the source names. There is nothing to replace.
+- The signature, Team ID and notarisation checks, and a [withheld version](#when-one-version-is-withheld), come first.
+
+**When a reader cannot tell.** If nothing names the new version, it may be a new major version: with `confirm` and `hold`, offer nothing until something names it. Read the version again from the downloaded app before replacing anything, because a source can be behind its own download. If that shows a major version the user did not agree to, stop.
+
+**Another updater.** The field is about what the reader does. The app's own updater may still offer the new major version, and a reader that runs another updater (such as Homebrew) for the user follows the field there too.
+
+**On managed Macs** the field works the same: a reader does not take a setting for automatic updates as a yes to `confirm`. An organisation that wants the new major version everywhere rolls it out itself, once it has the licences.
 
 ### `install`
 

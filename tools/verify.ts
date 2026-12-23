@@ -1222,7 +1222,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "major_upgrade", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.

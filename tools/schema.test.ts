@@ -176,7 +176,7 @@ test("a recipe with every field, and one of every version_from type, passes the 
     install: { format: "pkg", receipt: "com.x.cli", binary: "/usr/local/x-cli/x", binary_identifier: "x", download: "https://x.example/x.pkg", version_from: { type: "extract" } },
     uninstall: { remove: ["/usr/local/bin/x", "/usr/local/share/zsh/site-functions/_x"], pkgutil: ["com.x.cli"], remove_user_data: ["~/.config/x", "~/.x", "~/Library/Caches/X"] },
   };
-  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe, { ...bundle, kind: "bundle", component_type: "driver" } as Recipe, tool];
+  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix", version_key: "CFBundleShortVersionString", major_upgrade: "confirm" } as Recipe, { ...bundle, kind: "bundle", component_type: "driver" } as Recipe, tool];
   // Every field of the format is in at least one of them, so none goes untested.
   const seen = new Set(recipes.flatMap((r) => [...Object.keys(r), ...Object.keys(r.install).map((k) => `install.${k}`), ...Object.keys(r.uninstall ?? {}).map((k) => `uninstall.${k}`)]));
   for (const k of RECIPE_FIELDS.top) assert.ok(seen.has(k), k);
@@ -195,6 +195,7 @@ test("what the recipe check refuses for its shape, the schema refuses too", () =
     ["download, which is no longer a way to find the version", (r) => (r.install.version_from = "download"), /version_from/],
     ["download as a mapping", (r) => (r.install.version_from = { type: "download" }), /version_from/],
     ["a Team ID in lowercase", (r) => (r.team_id = "abcde12345"), /team_id/],
+    ["a major_upgrade value that does not exist", (r) => (r.major_upgrade = "silent"), /major_upgrade/],
     ["a homepage over http", (r) => (r.homepage = "http://x.example/"), /homepage/],
     ["removal outside the allowed roots", (r) => (r.uninstall.remove = ["/usr/bin/x"]), /uninstall\.remove/],
     ["user data outside ~/Library", (r) => (r.uninstall.remove_user_data = ["~/Documents/X"]), /remove_user_data/],
