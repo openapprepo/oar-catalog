@@ -434,13 +434,30 @@ function factsSection(r: Recipe, m: MdmInfo | undefined): string {
   const kx = m.kernel_extensions?.length ? `<h3>Kernel extensions</h3><ul class="paths">${m.kernel_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code></li>`).join("")}</ul>` : "";
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";
   const an = m.analysed;
+  // In plain words first, for someone who uses the app; the precise findings and where they were read are folded below.
+  const label = (p: string) => esc(PRIVACY_LABELS[p] ?? p);
+  const det = m.detected_privacy ?? [];
+  const sure = [...new Set([...(m.declared_privacy ?? []), ...det.filter((x) => x.level !== "possible").map((x) => x.service)].map(label))];
+  const maybe = [...new Set(det.filter((x) => x.level === "possible").map((x) => x.service).map(label))].filter((x) => !sure.includes(x));
+  const plain = [
+    sure.length ? `<li><strong>May ask you for access to</strong> ${words(sure)}.${maybe.length ? ` Some parts of it could also ask for ${words(maybe)}.` : ""}</li>`
+      : maybe.length ? `<li><strong>Could ask you for access to</strong> ${words(maybe)}, but only some parts of it use that.</li>`
+      : `<li><strong>Asks for no access</strong> to your camera, microphone, files or screen, as far as the catalog found.</li>`,
+    seen.length ? `<li><strong>Keeps ${plural(seen.length, "item")} in the background</strong>, which can run while the app is closed.</li>` : `<li><strong>Runs nothing in the background</strong> while it is closed, as far as the catalog found.</li>`,
+    m.system_extensions?.length || m.kernel_extensions?.length ? `<li><strong>Adds a system extension</strong>, which macOS asks you to allow in System Settings.</li>` : "",
+    m.notifications ? `<li><strong>Can send you notifications.</strong></li>` : `<li><strong>Sends no notifications</strong>, as far as the catalog found.</li>`,
+  ].join("");
   return `<section class="mdm" id="asks"><h2>What the app can ask for</h2>
+<ul class="asks">${plain}</ul>
+<p class="note">This is the most the app may need, not what you must allow: macOS asks you first, and the choice stays yours.</p>
+<details class="more precise"><summary>The precise findings</summary>
 <h3>Privacy the app may ask for</h3>${privacy}
 <h3>Runs in the background</h3>${bg}
 ${sx}${kx}
 <h3>Notifications</h3><p class="plain">${m.notifications ? "The app can post notifications." : "No sign that the app posts notifications."}</p>
 ${advice}
-<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+</details>
 </section>`;
 }
 

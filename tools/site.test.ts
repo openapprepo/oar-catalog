@@ -136,6 +136,21 @@ test("the release date is the developer's signature, else the file's date on the
   assert.match(appPage(d.recipes[0], d), /released <time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
 });
 
+test("what the app can ask for is said in plain words first, with the precise findings folded below", () => {
+  const d = data();
+  const html = appPage(d.recipes[0], d);
+  const asks = html.slice(html.indexOf(`<ul class="asks">`), html.indexOf(`<details class="more precise">`));
+  assert.match(asks, /<strong>May ask you for access to<\/strong> [^<]*Screen Recording/);
+  assert.match(asks, /in the background<\/strong>/);
+  assert.ok(html.indexOf(`<details class="more precise">`) < html.indexOf("<h3>Privacy the app may ask for</h3>"));
+  const quiet = data({ mdm: new Map([["x-app", { ...mdm, declared_privacy: [], detected_privacy: [{ service: "ScreenCapture", level: "possible", evidence: ["x"] }], background_items: [], system_extensions: [], notifications: false }]]) });
+  const q = appPage(quiet.recipes[0], quiet);
+  assert.match(q, /<strong>Could ask you for access to<\/strong> Screen Recording, but only some parts of it use that\./);
+  assert.match(q, /<strong>Runs nothing in the background<\/strong>/);
+  assert.match(q, /<strong>Sends no notifications<\/strong>/);
+  assert.ok(!q.includes("Adds a system extension"));
+});
+
 test("labels only the uninstall recipe names are listed apart and do not count as running in the background", () => {
   const only = { ...mdm, background_items: [{ kind: "unknown", label: "com.example.x.old", found_in: "recipe" }] };
   const d = data({ mdm: new Map([["x-app", only]]) });
