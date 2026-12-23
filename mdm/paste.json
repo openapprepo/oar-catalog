@@ -1,0 +1,64 @@
+{
+  "id": "paste",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.2.1",
+    "at": "2026-12-23T02:00:35Z",
+    "source_sha256": "d1fcef4df7177b1821939279daa45d2214d363a40c0949eb1191e01bcc7237eb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.wiheads.paste-direct",
+    "team_id": "4788TTJ39Y",
+    "designated_requirement": "anchor apple generic and identifier \"com.wiheads.paste-direct\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4788TTJ39Y\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Paste: AXIsProcessTrusted",
+        "Contents/MacOS/Paste: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Paste: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Paste: IOHIDCheckAccess",
+        "Contents/MacOS/Paste: IOHIDRequestAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Paste: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Paste: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Paste: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Paste: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

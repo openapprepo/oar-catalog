@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask paste. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (7.2.1), so it is not a latest link; find the vendor's feed
+id: paste
+name: Paste
+vendor: Paste Team
+bundle_id: com.wiheads.paste-direct
+team_id: 4788TTJ39Y
+homepage: https://pasteapp.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.wiheads.paste-direct
+  self_updates: true
+  app: Paste.app
+uninstall:
+  quit:
+    - com.wiheads.paste-direct
+  remove:
+    - /Applications/Paste.app
+  remove_user_data:
+    - ~/Library/Application Support/com.wiheads.paste-direct
+    - ~/Library/Caches/com.wiheads.paste-direct
+    - ~/Library/Group Containers/group.com.wiheads.paste
+    - ~/Library/HTTPStorages/com.wiheads.paste-direct
+    - ~/Library/Preferences/com.wiheads.paste-direct.plist
+aliases: []
+sources:
+  homebrew: paste
