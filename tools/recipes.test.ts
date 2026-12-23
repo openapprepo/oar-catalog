@@ -753,3 +753,9 @@ test("kind tool: the fixed places of its program, its links, its receipt and its
   for (const ok of ["~/.config/op", "~/.aws", "~/.config/gh"]) assert.ok(toolHomeData(ok), ok);
   for (const no of ["~/.config", "~/.config/", "~/.config/op/sub", "~/.ssh", "~/.SSH", "~/.zshrc", "~/.config/local", "~/.aws/credentials", "~/.x..y", "~/x", "~/.", "~/.config/.x"]) assert.ok(!toolHomeData(no), no);
 });
+
+test("info is free, but info.role has one value", () => {
+  const withInfo = (info: unknown) => ({ ...good(), info });
+  assert.ok(checkRecipe("x-app.yaml", withInfo({ role: "update-manager", anything: 1 })));
+  assert.throws(() => checkRecipe("x-app.yaml", withInfo({ role: "update_manager" })), /info\.role/);
+});

@@ -279,3 +279,13 @@ test("an app's page says where and with which detection its facts were read, and
   assert.match(re, /^Read on macOS with detection 4\. Its privacy was read again on Linux with detection 5, from the same file, <time datetime="2026-12-21T10:00:00Z">/);
   assert.equal(readWith({ ...base, platform: "<b>" }), "Read on &lt;b&gt; with detection 1.");
 });
+
+test("an update manager is marked in the list and on its page, any other app is not", () => {
+  const d = data({ recipes: [recipe({ info: { role: "update-manager" } }), recipe({ id: "b-app", name: "B App", bundle_id: "com.example.b" })] });
+  const home = homePage(d);
+  assert.equal(home.match(/<span class="badge">Update manager<\/span>/g)?.length, 1);
+  assert.match(home, /data-f="[^"]*\bmanager\b/);
+  assert.match(home, /data-flag="manager"/);
+  assert.match(appPage(d.recipes[0], d), /An update manager: it installs and updates other software itself\./);
+  assert.doesNotMatch(appPage(d.recipes[1], d), /[Uu]pdate manager/);
+});

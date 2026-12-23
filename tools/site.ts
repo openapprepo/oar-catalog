@@ -17,7 +17,7 @@ import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import type { Fact, History } from "./history.ts";
 import { readState, type Checked } from "./mdm-refresh.ts";
 import { parseApp, type AppProfiles, type ProfileVersion } from "./profiles.ts";
-import type { Recipe } from "./recipe.ts";
+import { UPDATE_MANAGER, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -161,6 +161,9 @@ ${body}
 `;
 }
 
+/** An app whose main job is to install and update other software. */
+const isUpdateManager = (r: Recipe): boolean => r.info?.role === UPDATE_MANAGER;
+
 /** The facts an app has that the list can filter on. */
 export function flags(r: Recipe, m: MdmInfo | undefined, s: StatusInfo | undefined): string[] {
   const f: string[] = [];
@@ -168,6 +171,7 @@ export function flags(r: Recipe, m: MdmInfo | undefined, s: StatusInfo | undefin
   if (m?.kernel_extensions?.length) f.push("kext");
   if (m?.background_items?.some((b) => b.found_in !== "recipe")) f.push("bg");
   if (r.install.format === "pkg") f.push("pkg");
+  if (isUpdateManager(r)) f.push("manager");
   if (s?.deprecated) f.push("deprecated");
   return f;
 }
@@ -190,6 +194,7 @@ export function homePage(d: SiteData): string {
     const f = flags(r, m, s);
     const rel = released(v);
     const badges = [
+      f.includes("manager") ? `<span class="badge">Update manager</span>` : "",
       f.includes("sysext") ? `<span class="badge">System extension</span>` : "",
       f.includes("kext") ? `<span class="badge">Kernel extension</span>` : "",
       f.includes("pkg") ? `<span class="badge">pkg</span>` : "",
@@ -204,7 +209,7 @@ export function homePage(d: SiteData): string {
   }).join("\n");
   const cats = Object.keys(CATEGORY_LABELS).filter((c) => counts.has(c))
     .map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(CATEGORY_LABELS[c])} <span class="n">${counts.get(c)}</span></button>`).join("\n");
-  const flagButtons = [["sysext", "System extension"], ["kext", "Kernel extension"], ["bg", "Runs in the background"], ["pkg", "Installs a pkg"], ["deprecated", "Deprecated"]]
+  const flagButtons = [["sysext", "System extension"], ["kext", "Kernel extension"], ["bg", "Runs in the background"], ["pkg", "Installs a pkg"], ["manager", "Update manager"], ["deprecated", "Deprecated"]]
     .map(([f, label]) => `<button type="button" class="chip flag" data-flag="${f}" aria-pressed="false">${label}</button>`).join("\n");
   const body = `<main>
 <p class="lead">An open catalog of macOS apps: how to find, check, install, update and remove them, and what an MDM needs to allow them. ${d.recipes.length} apps.</p>
@@ -529,6 +534,7 @@ export function appPage(r: Recipe, d: SiteData): string {
     ? `<p class="getapp"><a class="cta" href="${esc(download)}">Download${v ? ` ${esc(v.version)}` : ""}</a> <span class="note">Straight from the vendor, ${esc(new URL(download).host)}</span></p>`
     : home ? `<p class="getapp"><a class="cta" href="${esc(home)}">Get it from ${esc(host)}</a></p>` : "";
   const glance = dl([
+    ["Kind", isUpdateManager(r) ? "Update manager" : ""],
     ["Updates itself", updates],
     ["Needs", r.min_macos ? `macOS ${esc(r.min_macos)} or later` : ""],
     ["Format", esc(ins.format)],
@@ -539,7 +545,7 @@ ${banner}
 <div class="cols">
 <div class="hero">
 <img class="icon big" src="../../icons/${esc(r.id)}-128.avif" alt="" width="88" height="88">
-<div class="intro"><h1>${esc(r.name)}</h1><p class="by">${esc(r.vendor)}${home ? ` · <a href="${esc(home)}">${esc(host)}</a>` : ""}</p><p>${esc(r.description)}</p>${get}</div>
+<div class="intro"><h1>${esc(r.name)}</h1><p class="by">${esc(r.vendor)}${home ? ` · <a href="${esc(home)}">${esc(host)}</a>` : ""}</p><p>${esc(r.description)}</p>${isUpdateManager(r) ? `<p class="note">An update manager: it installs and updates other software itself. The version here is that of the manager, not of what it installs.</p>` : ""}${get}</div>
 </div>
 <aside class="card glance">
 ${versionBox}
