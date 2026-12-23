@@ -16,14 +16,14 @@
 // The real release date is when the developer signed the app, else the date of the file on the vendor's server, else the
 // date in the vendor's update feed, else the latest GitHub release, else the day Homebrew got that same version, and only
 // then first_seen, which starts when this catalog first saw the version.
-import { compareVersions, type Recipe } from "./recipe.ts";
+import { compareVersions, MIN_UPDATE_FREQUENCY, type Recipe } from "./recipe.ts";
 import type { Repo } from "./repos.ts";
 import { unusual, type Rhythm } from "./rhythm.ts";
 import { released } from "./site.ts";
 import { jsonPath, siteOf } from "./verify.ts";
 
 const DAY = 86_400_000;
-/** Without a release for this long an app is quiet, unless its recipe has a min_update_frequency of its own. */
+/** Without a release for this long being quiet is a weak sign, unless its recipe has a min_update_frequency of its own. The report names the app sooner, after MIN_UPDATE_FREQUENCY.default. */
 export const QUIET_DAYS = 365;
 const DOWNLOAD_DAYS = 7;
 /** Homebrew or GitHub had a new version this long after the date of ours: then ours is not the latest. */
@@ -162,7 +162,7 @@ export function releaseDate(v: Version | undefined, repo: Repo | null | undefine
   return v?.first_seen ? { at: v.first_seen.slice(0, 10), from: "first seen by this catalog" } : undefined;
 }
 
-export interface Quiet { version: string; released: string; from: string; days: number; term: number; /** Set when it is quieter than this app ever was: its normal rhythm. */ habit?: Rhythm; elsewhere?: string }
+export interface Quiet { version: string; released: string; from: string; days: number; term: number; /** Set when it is quieter than this app ever was: its normal rhythm. */ habit?: Rhythm; /** It was quiet for at least this long before, and went on: its longest pause. */ before?: number; /** Long enough for the report, not yet a sign. */ early?: true; elsewhere?: string }
 /**
  * How long the app is quiet when that is longer than its term, or much longer than it ever was before; undefined otherwise. `elsewhere`: the newer
  * version Homebrew has, or the date of a later one. Then the app is not quiet, but the recipe may read an old source.
@@ -171,15 +171,17 @@ export function quiet(r: App, v: Version | undefined, repo: Repo | null | undefi
   const date = releaseDate(v, repo);
   if (!v || !date) return undefined;
   const days = Math.floor((now - Date.parse(date.at)) / DAY);
-  const term = r.min_update_frequency ?? QUIET_DAYS;
+  const term = r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default;
   // The rhythm only of an app without a term of its own: a maintainer who set one knows the app.
   const odd = r.min_update_frequency === undefined && unusual(rhythm, days);
   if (days <= term && !odd) return undefined;
+  const before = r.min_update_frequency === undefined && rhythm?.longest !== undefined && days <= rhythm.longest ? rhythm.longest : undefined;
+  const early = !odd && days <= (r.min_update_frequency ?? QUIET_DAYS);
   const brew = homebrew?.split(",")[0];
   const newer = brew !== undefined && /^\d+(\.\d+)+$/.test(brew) && /^\d+(\.\d+)+$/.test(v.version) && compareVersions(brew, v.version) > 0;
   // Or the source of its rhythm had a version long after ours, whatever that one is called.
   const later = !newer && rhythm !== undefined && Date.parse(rhythm.last.at) - Date.parse(date.at) > LATER_DAYS * DAY;
-  return { version: v.version, released: date.at, from: date.from, days, term, ...(odd && { habit: rhythm }), ...((newer || later) && { elsewhere: newer ? brew : `a version of ${rhythm!.last.at}` }) };
+  return { version: v.version, released: date.at, from: date.from, days, term, ...(odd && { habit: rhythm }), ...(before !== undefined && { before }), ...(early && { early }), ...((newer || later) && { elsewhere: newer ? brew : `a version of ${rhythm!.last.at}` }) };
 }
 
 /** Every sign of our own about one app, from what was read. What could not be read gives no sign. */
@@ -203,7 +205,7 @@ export function signals(r: App, seen: { repoName: string | null; repo: Repo | nu
   const last = seen.version?.last_seen;
   if (last && now - Date.parse(last) > DOWNLOAD_DAYS * DAY) add("download", "stale", `Its version or download could not be confirmed since ${last.slice(0, 10)}.`, last.slice(0, 10));
   const q = seen.quiet;
-  if (q && q.elsewhere === undefined) {
+  if (q && !q.early && q.elsewhere === undefined) {
     add("quiet", "quiet", `Its latest version ${quote(q.version, 40)} is from ${q.released} (${q.from}), ${q.days} days ago${q.habit ? `; it normally has a new version every ${q.habit.every} days, and its longest pause was ${q.habit.longest} days` : ""}.`, q.released);
   }
   return out;

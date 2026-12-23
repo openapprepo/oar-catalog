@@ -15,7 +15,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 
 **It is maintained.** The vendor has not discontinued it, and one of these holds:
 
-- its latest release is newer than the term its recipe will have (180 days by default, see below);
+- its latest release is not older than 180 days;
 - it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
 A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor.
@@ -47,34 +47,37 @@ The app has become malicious, the vendor's signing identity was compromised, or 
 
 The download is gone, the signature or notarisation no longer passes, or the source gives no version. The checks open an issue for an app whose source fails (a connection problem once it comes back in 3 hourly runs in a row), and close it after 24 hours without a problem or once the app is deprecated (a deprecated app is still checked but gets no such issue), and the maintenance report lists every open problem with its age.
 
-This is a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. A recipe that stays broken gives no new version, so it runs into the term below like any other app.
+This is a reason to fix the recipe: the vendor moved the download or changed its feed. A recipe that still reports an old version while the vendor has a newer one is the same case. A recipe that stays broken stays in the report until a person fixes it or takes the app out.
 
 When the recipe is fine and only one new version is bad (the versions before it passed, and this one is not notarised, is signed by someone else, does not install or is broken in use), the app does not leave: that version is withheld in `withheld/<id>.yaml`, by the MDM check itself for a signature or notarisation that fails, else by a maintainer ([reference](reference.md#when-one-version-is-withheld)). Readers then keep the version that is installed and install nothing until the vendor publishes another version.
 
 ### 3. The app is no longer maintained
 
-Two things are checked by the tools, every day, for every app. Either makes the app **deprecated** in `status.json`, without a vote:
+**Only a person takes an app out.** No check does it by itself. The checks look at every app, also one that has been quiet for years, and report what a maintainer has to look at:
 
 | What is seen | What happens |
 | --- | --- |
-| No new version within the recipe's `min_update_frequency` (default 180 days, counted from when this catalog first saw the current version) | Deprecated |
-| The current version no longer installs on the current macOS | `status.json` says so at once. When no version that installs comes within 14 days, deprecated |
+| No new version for more than 180 days | The weekly report names the app, every week until a new version comes or a person decides. The app stays |
+| Much quieter than it normally is | The weekly report names it sooner |
+| Signs that the vendor stopped, such as an archived repository or a sentence on its website | One issue with the evidence |
+| The current version no longer installs on the current macOS | `status.json` says so. The app stays until a person decides |
 
-A person decides the rest:
+How the checks do this is in the [field reference](reference.md#when-an-app-may-have-stopped). A maintainer then decides:
 
 | What is seen | What happens |
 | --- | --- |
+| Quiet for long | Not a reason by itself. When the app still works and the vendor still supports it, it stays. When it does not, a maintainer deprecates it |
 | The vendor says the app is discontinued | A maintainer deprecates it |
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
 | A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is deprecated |
 | Only an Intel build | A maintainer deprecates it |
 | It is a game, not a store or launcher for games | A maintainer deprecates it, without a `Removal:` issue |
 
-**Why a term and not a number of releases per year.** A rule such as "at least four releases a year" removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. So the term is per app: 180 days by default, and longer in the recipe for a stable, widely used app that rarely needs a release. Setting a longer term is a change to the recipe, reviewed like any other.
+**Why quiet is not a reason by itself.** Taking out every app that is quiet for long removes finished software that works. Measured on 11 December 2026 for the 128 apps whose source is GitHub: 50 had fewer than four stable releases in the past 12 months, and 22 had none. That group includes Hex Fiend, DB Browser for SQLite, KeepingYouAwake, MunkiAdmin, KeePassXC, HandBrake and Hammerspoon. For such an app a maintainer can set `min_update_frequency` in its recipe: the number of days after which the report names it again, instead of 180. That is a change to the recipe, reviewed like any other.
 
 ## How an app is taken out
 
-**Deprecated first.** An app is not taken out from one day to the next. It is first marked deprecated in `status.json`, by the checks or by a maintainer, with the reason and the date. What that means exactly is in the [field reference](reference.md#how-the-catalog-keeps-itself-current):
+**Deprecated first.** An app is not taken out from one day to the next. It is first marked deprecated in `status.json`, by a maintainer, with the reason and the date. What that means exactly is in the [field reference](reference.md#how-the-catalog-keeps-itself-current):
 
 - the recipe stays for 90 days, with its `install` and `uninstall`, so a tool can still remove the app;
 - its version is no longer checked and it is no longer tested;
@@ -101,7 +104,7 @@ A change to this page is a pull request that stays open for at least 14 days.
 ## What is not measured yet
 
 - **Architectures.** Nothing reads which architectures an app is built for, so an Intel-only app is found by a person for now.
-- **The checks above** are described in the [field reference](reference.md#how-the-catalog-keeps-itself-current); the parts marked there as coming do not run yet. Until they do, no app is deprecated automatically.
+- **Whether a quiet app still installs.** Only a new version is installed and checked for its signature and notarisation. An app without a new version is not tested again on a newer macOS.
 
 ## What a person accepted is written down
 
