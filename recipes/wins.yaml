@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wins. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://wins.cool/update/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: wins
+name: Wins
+vendor: Chengjun Yuan
+bundle_id: cools.wins.main
+team_id: NR9F93G9FY
+homepage: https://wins.cool/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://wins.cool/update/appcast.xml
+  blocking:
+    - cools.wins.main
+  self_updates: true
+  app: Wins.app
+uninstall:
+  quit:
+    - cools.wins.main
+  remove:
+    - /Applications/Wins.app
+  launchd:
+    - cool.wins.WinsHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/cool.wins.WinsHelper
+    - ~/Library/Application Support/cools.wins.main
+    - ~/Library/Application Support/Wins
+    - ~/Library/Caches/cools.wins.main
+    - ~/Library/Containers/cool.wins.WinsHelper
+    - ~/Library/Containers/WinsHelper
+    - ~/Library/PreferencePanes/Wins.prefPane
+    - ~/Library/Preferences/cools.wins.main.plist
+    - ~/Library/WebKit/cools.wins.main
+aliases: []
+sources:
+  homebrew: wins
