@@ -17,7 +17,8 @@ test("every recipe fits the format, is unique and has a 512 and a 128 icon", () 
   const bundles = new Set<string>();
   for (const f of readdirSync(join(ROOT, "recipes")).filter((n) => n.endsWith(".yaml"))) {
     const r = checkRecipe(f, parse(readFileSync(join(ROOT, "recipes", f), "utf8")));
-    assert.ok(!bundles.has(r.bundle_id), `${f}: duplicate bundle_id`);
+    // The same rule as the build: a later recipe may share a bundle ID on purpose when it says so (shares_bundle_id_with).
+    assert.ok(!bundles.has(r.bundle_id) || (r.shares_bundle_id_with?.length ?? 0) > 0, `${f}: duplicate bundle_id`);
     bundles.add(r.bundle_id);
     for (const size of [512, 128] as const) checkIcon(readFileSync(join(ROOT, "icons", `${r.id}-${size}.avif`)), size, `${r.id}-${size}.avif`);
   }

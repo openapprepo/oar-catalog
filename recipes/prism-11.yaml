@@ -1,0 +1,26 @@
+id: prism-11
+name: Prism 11
+vendor: GraphPad Software, Inc.
+bundle_id: com.GraphPad.Prism
+team_id: YQ2D36NS9M
+homepage: https://graphpad.com/
+description: "Version 11 of GraphPad Prism, statistics and graphing software in which scientists enter lab data, run tests such as ANOVA or nonlinear regression and make figures."
+category: productivity
+install:
+  format: dmg
+  download: https://cdn.graphpad.com/downloads/prism/11/InstallPrism11.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.GraphPad.Prism
+  app: Prism 11.app
+uninstall:
+  quit:
+    - com.GraphPad.Prism
+  remove:
+    - /Applications/Prism 11.app
+aliases: []
+shares_bundle_id_with:
+  - prism-10
+sources:
+  installomator: prism11
