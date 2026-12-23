@@ -1,0 +1,35 @@
+id: nordpass
+name: NordPass
+vendor: Nordvpn S.A.
+bundle_id: com.nordsec.nordpass
+team_id: W5W395V82Y
+homepage: https://nordpass.com/
+description: Password manager that stores passwords, passkeys, cards and notes in an encrypted vault synced across devices.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.nordsec.nordpass
+  self_updates: true
+  app: NordPass.app
+  download: https://downloads.npass.app/mac/arm/NordPass.dmg
+uninstall:
+  quit:
+    - com.nordsec.nordpass
+  remove:
+    - /Applications/NordPass.app
+  launchd:
+    - com.nordsec.nordpass.ShipIt
+  remove_user_data:
+    - ~/Library/Application Scripts/com.nordsec.nordpass.safari.extension
+    - ~/Library/Application Support/NordPass
+    - ~/Library/Caches/nordpass-updater
+    - ~/Library/Containers/com.nordsec.nordpass.safari.extension
+    - ~/Library/HTTPStorages/com.nordsec.nordpass
+    - ~/Library/Preferences/com.nordsec.nordpass.plist
+    - ~/Library/Saved Application State/com.nordsec.nordpass.savedState
+aliases: []
+sources:
+  homebrew: nordpass

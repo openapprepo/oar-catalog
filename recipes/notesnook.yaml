@@ -1,0 +1,31 @@
+id: notesnook
+name: Notesnook
+vendor: Streetwriters (Private) Limited
+bundle_id: org.streetwriters.notesnook
+team_id: 53CWBG3QUC
+homepage: https://notesnook.com/
+description: Open-source note-taking app that encrypts every note end to end before it syncs between devices.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: streetwriters/notesnook
+    asset: notesnook_mac_arm64.dmg
+  blocking:
+    - org.streetwriters.notesnook
+  self_updates: true
+  app: Notesnook.app
+uninstall:
+  quit:
+    - org.streetwriters.notesnook
+  remove:
+    - /Applications/Notesnook.app
+  remove_user_data:
+    - ~/Library/Application Support/Notesnook
+    - ~/Library/Logs/Notesnook
+    - ~/Library/Preferences/com.streetwriters.notesnook.plist
+    - ~/Library/Preferences/org.streetwriters.notesnook.plist
+aliases: []
+sources:
+  homebrew: notesnook
