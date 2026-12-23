@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask fing. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.0.3), so it is not a latest link; find the vendor's feed
+id: fing
+name: Fing
+vendor: Fing Limited
+bundle_id: com.fing.app
+team_id: 747FK9M934
+homepage: https://www.fing.com/desktop/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.fing.app
+  app: Fing.app
+uninstall:
+  quit:
+    - com.fing.app
+  remove:
+    - /Applications/Fing.app
+  launchd:
+    - com.fing.service
+  remove_user_data:
+    - ~/Library/Application Support/Fing
+    - ~/Library/Logs/Fing
+    - ~/Library/Preferences/com.fing.app.plist
+    - ~/Library/Saved Application State/com.fing.app.savedState
+aliases: []
+sources:
+  homebrew: fing

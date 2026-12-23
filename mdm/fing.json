@@ -1,0 +1,44 @@
+{
+  "id": "fing",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.0.3",
+    "at": "2026-12-23T01:54:09Z",
+    "source_sha256": "a82600762d494916fe0caed28621123d26f56bf5e369c76b2460661919c3d1bb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fing.app",
+    "team_id": "747FK9M934",
+    "designated_requirement": "identifier \"com.fing.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"747FK9M934\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/service/lib/liboverlook.dylib: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.fing.service"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.fing.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
