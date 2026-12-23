@@ -1,0 +1,82 @@
+{
+  "id": "languagetool-for-desktop",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.4.2",
+    "at": "2026-12-23T01:47:39Z",
+    "source_sha256": "23666fba894080ad8f62d76b24a73069469b79e529d17c2803ab9694a4e92da5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.languagetool.desktop",
+    "team_id": "N6PF5J2JR8",
+    "designated_requirement": "anchor apple generic and identifier \"org.languagetool.desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N6PF5J2JR8)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LauncherApplication.app",
+      "identifier_type": "bundleID",
+      "identifier": "org.languageTool.desktop.LauncherApplication",
+      "team_id": "N6PF5J2JR8",
+      "designated_requirement": "anchor apple generic and identifier \"org.languageTool.desktop.LauncherApplication\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N6PF5J2JR8)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/LanguageTool for Desktop: AXIsProcessTrusted",
+        "Contents/MacOS/LanguageTool for Desktop: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/LanguageTool for Desktop: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/LanguageTool for Desktop: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/LanguageTool for Desktop: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "org.languageTool.desktop.LauncherApplication",
+      "bundle_id": "org.languageTool.desktop.LauncherApplication",
+      "program": "Contents/Library/LoginItems/LauncherApplication.app",
+      "team_id": "N6PF5J2JR8"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.languageTool.desktop.UninstallHelper"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.languagetool.desktop.ShareExtension",
+      "team_id": "N6PF5J2JR8",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/ShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"org.languagetool.desktop.ShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N6PF5J2JR8)"
+    }
+  ],
+  "advice": []
+}

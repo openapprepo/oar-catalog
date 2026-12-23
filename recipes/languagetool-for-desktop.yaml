@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask languagetool-desktop. Check before merging:
+#   - name: the request says LanguageTool, the app is called LanguageTool for Desktop
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://languagetool.org/download/mac-app/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: languagetool-for-desktop
+name: LanguageTool for Desktop
+vendor: LanguageTooler GmbH
+bundle_id: org.languagetool.desktop
+team_id: N6PF5J2JR8
+homepage: https://languagetool.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://languagetool.org/download/mac-app/appcast.xml
+  blocking:
+    - org.languagetool.desktop
+  self_updates: true
+  app: LanguageTool for Desktop.app
+uninstall:
+  quit:
+    - org.languagetool.desktop
+  remove:
+    - /Applications/LanguageTool for Desktop.app
+  launchd:
+    - org.languageTool.desktop.LauncherApplication
+    - org.languageTool.desktop.UninstallHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/N6PF5J2JR8.org.languagetool.desktop.group
+    - ~/Library/Application Scripts/org.languagetool.desktop.ShareExtension
+    - ~/Library/Application Support/LanguageTool for Desktop
+    - ~/Library/Caches/org.languagetool.desktop
+    - ~/Library/Containers/org.languagetool.desktop.ShareExtension
+    - ~/Library/Group Containers/N6PF5J2JR8.org.languagetool.desktop.group
+    - ~/Library/LaunchAgents/org.languageTool.desktop.UninstallHelper.plist
+    - ~/Library/Preferences/org.languagetool.desktop.plist
+aliases: []
+sources:
+  homebrew: languagetool-desktop
