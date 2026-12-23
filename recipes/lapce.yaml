@@ -1,0 +1,29 @@
+id: lapce
+name: Lapce
+vendor: Dongdong Zhou
+bundle_id: io.lapce
+team_id: CYSGAZFR8D
+homepage: https://lapce.dev/
+description: Fast open-source code editor written in Rust, with GPU rendering, a built-in terminal and remote development.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lapce/lapce
+    asset: Lapce-macos.dmg
+  blocking:
+    - io.lapce
+  app: Lapce.app
+uninstall:
+  quit:
+    - io.lapce
+  remove:
+    - /Applications/Lapce.app
+  remove_user_data:
+    - ~/Library/Application Support/dev.lapce.Lapce-Stable
+    - ~/Library/Application Support/Lapce
+    - ~/Library/Saved Application State/io.lapce.savedState
+aliases: []
+sources:
+  homebrew: lapce
