@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask spectra-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: spectra
+name: Spectra
+vendor: Chien Lung Kao
+bundle_id: app.spectra.dev
+team_id: FC66NY57YN
+homepage: https://spectra.5xcamp.us/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kaochenlong/spectra-app
+    asset: Spectra_*_aarch64.dmg
+  blocking:
+    - app.spectra.dev
+  self_updates: true
+  app: Spectra.app
+uninstall:
+  quit:
+    - app.spectra.dev
+  remove:
+    - /Applications/Spectra.app
+  remove_user_data:
+    - ~/Library/Application Support/app.spectra.dev
+    - ~/Library/Caches/app.spectra.dev
+    - ~/Library/Preferences/app.spectra.dev.plist
+    - ~/Library/Saved Application State/app.spectra.dev.savedState
+    - ~/Library/WebKit/app.spectra.dev
+aliases: []
+sources:
+  homebrew: spectra-app
