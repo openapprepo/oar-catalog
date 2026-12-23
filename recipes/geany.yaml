@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask geany. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (2.1), so it is not a latest link; find the vendor's feed
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: geany
 name: Geany
 vendor: Jiri Techet
 bundle_id: org.geany.geany
 team_id: SJQ2ZZ5SLU
 homepage: https://www.geany.org/
-description: REVIEW
-category: REVIEW
+description: Lightweight programming editor with syntax highlighting, code navigation and a simple build system for many languages.
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://download.geany.org/geany-*_osx_arm64.dmg
+  version_from:
+    type: page
+    url: https://www.geany.org/download/releases/
   blocking:
     - org.geany.geany
   app: Geany.app
@@ -24,6 +21,7 @@ uninstall:
   remove:
     - /Applications/Geany.app
   remove_user_data:
+    - ~/.config/geany
     - ~/Library/Caches/org.geany.geany
     - ~/Library/HTTPStorages/org.geany.geany
     - ~/Library/Preferences/org.geany.geany.plist
