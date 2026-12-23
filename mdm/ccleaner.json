@@ -1,0 +1,92 @@
+{
+  "id": "ccleaner",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.11",
+    "at": "2026-12-23T02:00:33Z",
+    "source_sha256": "1a641d1d54fe1db5925a3cf15fd25367a92bffc206057f82b83c34ca4850fc7c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.piriform.ccleaner",
+    "team_id": "8M34BTQQ45",
+    "designated_requirement": "identifier \"com.piriform.ccleaner\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8M34BTQQ45\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/AvastUIKit.framework/Versions/A/AvastUIKit: addGlobalMonitorForEventsMatchingMask",
+        "Contents/PlugIns/MenuBar.framework/Versions/A/MenuBar: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.engine.xpc",
+      "program": "/Applications/CCleaner.app/Contents/Frameworks/CleaningEngine.framework/XPCServices/com.piriform.ccleaner.engine.xpc",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.update",
+      "program": "/Applications/CCleaner.app/Contents/Frameworks/com.piriform.ccleaner.update.bundle/Contents/MacOS/com.piriform.ccleaner.update",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.update.xpc",
+      "program": "/Applications/CCleaner.app/Contents/Frameworks/com.piriform.ccleaner.update.bundle/Contents/XPCServices/com.piriform.ccleaner.update.xpc/Contents/MacOS/com.piriform.ccleaner.update.xpc",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.services.submit",
+      "program": "/Applications/CCleaner.app/Contents/PlugIns/Services.framework/Versions/Current/com.piriform.ccleaner.services.crashReporter",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.services.xpc",
+      "program": "/Applications/CCleaner.app/Contents/PlugIns/Services.framework/XPCServices/com.piriform.ccleaner.services.xpc",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.piriform.ccleaner.uninstall",
+      "program": "/Applications/CCleaner.app/Contents/Uninstaller.app/Contents/XPCServices/com.piriform.ccleaner.uninstall.helper",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.piriform.CCleaner",
+      "program": "/Applications/CCleaner.app/Contents/MacOS/CCleaner",
+      "team_id": "8M34BTQQ45"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.piriform.ccleaner.CCleanerAgent"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

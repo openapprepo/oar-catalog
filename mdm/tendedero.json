@@ -1,0 +1,40 @@
+{
+  "id": "tendedero",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3.0",
+    "at": "2026-12-23T02:50:42Z",
+    "source_sha256": "577b8e457cc9d2a38adfdc40ae3f6fd2fa20046aa22c75903535d59463def8ce",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.tendedero.Tendedero",
+    "team_id": "JK5BQGAW95",
+    "designated_requirement": "identifier \"app.tendedero.Tendedero\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JK5BQGAW95",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Tendedero: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

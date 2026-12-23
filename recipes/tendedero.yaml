@@ -1,0 +1,28 @@
+id: tendedero
+name: Tendedero
+vendor: Alejandro Bujan Pampin
+bundle_id: app.tendedero.Tendedero
+team_id: JK5BQGAW95
+homepage: https://tendedero.app/
+description: Menu bar app that keeps a temporary shelf of files, images and text for dragging between apps.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: alejandrobujan/tendedero
+    asset: Tendedero-*.dmg
+  blocking:
+    - app.tendedero.Tendedero
+  app: Tendedero.app
+uninstall:
+  quit:
+    - app.tendedero.Tendedero
+  remove:
+    - /Applications/Tendedero.app
+  remove_user_data:
+    - ~/Library/Application Support/Tendedero
+    - ~/Library/Preferences/app.tendedero.Tendedero.plist
+aliases: []
+sources:
+  homebrew: tendedero

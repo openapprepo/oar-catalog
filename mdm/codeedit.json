@@ -1,0 +1,46 @@
+{
+  "id": "codeedit",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.3.6",
+    "at": "2026-12-23T02:39:11Z",
+    "source_sha256": "fa5478f80d591c15f08f5e7a93662b5baf33012718768bf0ae800b44ac4eeac9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.codeedit.CodeEdit",
+    "team_id": "9VS2VKC5LQ",
+    "designated_requirement": "identifier \"app.codeedit.CodeEdit\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9VS2VKC5LQ\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/CodeEdit: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.codeedit.CodeEdit"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.codeedit.CodeEdit.OpenWithCodeEdit",
+      "team_id": "9VS2VKC5LQ",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/OpenWithCodeEdit.appex",
+      "designated_requirement": "identifier \"app.codeedit.CodeEdit.OpenWithCodeEdit\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9VS2VKC5LQ\""
+    }
+  ],
+  "advice": []
+}

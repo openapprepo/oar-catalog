@@ -1,0 +1,37 @@
+id: typewhisper
+name: TypeWhisper
+vendor: Marco Hillger
+bundle_id: com.typewhisper.mac
+team_id: 2D8ALY3LCL
+homepage: https://www.typewhisper.com/
+description: Speech-to-text app that turns dictation into typed text in any app, with transcription models that run on the Mac.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: TypeWhisper/typewhisper-mac
+    asset: TypeWhisper-v*.dmg
+  blocking:
+    - com.typewhisper.mac
+  self_updates: true
+  app: TypeWhisper.app
+uninstall:
+  quit:
+    - com.typewhisper.mac
+  remove:
+    - /Applications/TypeWhisper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/2D8ALY3LCL.com.typewhisper.mac
+    - ~/Library/Application Scripts/com.typewhisper.mac.transcribe-action
+    - ~/Library/Application Scripts/com.typewhisper.mac.widgets
+    - ~/Library/Application Support/TypeWhisper
+    - ~/Library/Caches/com.typewhisper.mac
+    - ~/Library/Containers/com.typewhisper.mac.transcribe-action
+    - ~/Library/Containers/com.typewhisper.mac.widgets
+    - ~/Library/Group Containers/2D8ALY3LCL.com.typewhisper.mac
+    - ~/Library/HTTPStorages/com.typewhisper.mac
+    - ~/Library/Preferences/com.typewhisper.mac.plist
+aliases: []
+sources:
+  homebrew: typewhisper
