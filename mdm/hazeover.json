@@ -1,0 +1,51 @@
+{
+  "id": "hazeover",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.10",
+    "at": "2026-12-23T02:35:36Z",
+    "source_sha256": "fa5c4494e0174eee44c0cfb405e2307bbb55dea7f41a574b2487f6169a8aaec8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.pointum.hazeover",
+    "team_id": "5C8K7Y3PE6",
+    "designated_requirement": "anchor apple generic and identifier \"com.pointum.hazeover\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5C8K7Y3PE6\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HazeOver: AXIsProcessTrusted",
+        "Contents/MacOS/HazeOver: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/HazeOver: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/HazeOver: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.pointum.hazeover.launcher"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

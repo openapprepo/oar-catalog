@@ -1,0 +1,55 @@
+{
+  "id": "ardia",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.2.52",
+    "at": "2026-12-23T02:56:47Z",
+    "source_sha256": "d1c8fdf247f2cb2b271c9e1f393707863df1bdc388365a7f9e8b259bc4287d35",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ardia.browser",
+    "team_id": "U5L5T3NGVV",
+    "designated_requirement": "anchor apple generic and identifier \"com.ardia.browser\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U5L5T3NGVV)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libardia_popovers.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Framework.framework/Versions/159.0.8154.112/Chromium Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/MacOS/Ardia: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ardia.browser",
+    "com.ardia.browser.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
