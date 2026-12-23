@@ -1,7 +1,5 @@
 // The decision of a maintainer about an app that may have stopped, written down (tools/decide.ts).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { checkAccepted } from "./accepted.ts";
@@ -11,7 +9,39 @@ import { issueBody, lastDay, readIssue, type Sign } from "./discontinued.ts";
 import { buildStatus } from "./status.ts";
 import { checkRecipe } from "./recipe.ts";
 
-const recipe = readFileSync(join(resolve(import.meta.dirname, ".."), "recipes", "the-unarchiver.yaml"), "utf8");
+// Its own copy: a recipe in the catalog can be taken out.
+const recipe = `id: the-unarchiver
+name: The Unarchiver
+vendor: MacPaw Way Ltd
+bundle_id: com.macpaw.site.theunarchiver
+team_id: S8EX82NJP6
+homepage: https://theunarchiver.com/
+description: Opens archive files in many formats, such as RAR, 7z, Zip and Tar.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updateinfo.devmate.com/com.macpaw.site.theunarchiver/updates.xml
+  blocking:
+    - com.macpaw.site.theunarchiver
+  self_updates: true
+  app: The Unarchiver.app
+uninstall:
+  quit:
+    - com.macpaw.site.theunarchiver
+  remove:
+    - /Applications/The Unarchiver.app
+  remove_user_data:
+    - ~/Library/Caches/cx.c3.theunarchiver
+    - ~/Library/Cookies/cx.c3.theunarchiver.binarycookies
+    - ~/Library/Preferences/cx.c3.theunarchiver.plist
+    - ~/Library/Saved Application State/cx.c3.theunarchiver.savedState
+aliases: []
+sources:
+  installomator: theunarchiver
+  homebrew: the-unarchiver
+`;
 const TODAY = "2026-12-23";
 const sign = (kind: Sign["kind"], text: string): Sign => ({ kind, text, since: "2026-12-22", hash: "aaaaaaaa" });
 const brew = sign("homebrew", "Homebrew marks its cask `x` as discontinued by its vendor since 2026-12-22 ([cask](https://formulae.brew.sh/cask/x)).");
