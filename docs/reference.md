@@ -240,11 +240,13 @@ An app that its vendor stops would only be noticed once its term without a new v
 | `download` | The version or download could not be confirmed for a week | Together with another weak sign |
 | `quiet` | No release for longer than the recipe's `min_update_frequency` (365 days without one), **by the real release date**: when the developer signed the app, else the date of the file, else the GitHub release, else `first_seen`. Or, for an app on GitHub without a term of its own, at least 120 days and 3 times its longest recent pause. Not when Homebrew has a newer version: then the recipe may read an old source | Together with another weak sign |
 
-- **One issue per app**, "Discontinued? &lt;app&gt;", with the label `discontinued` and the evidence with its dates. At most 5 new ones per run, and no comments.
+- **One issue per app**, "Discontinued? &lt;app&gt;", with the label `discontinued` and the evidence with its dates. Its text is what holds now; a sign that came or went is added as a comment, once. At most 5 are opened per run.
+- **One open issue of all checks together.** Has the app an open `Version check: <id>` issue, then that one becomes this issue, with what the version check says in a part of its own, and the other way round a new warning goes into this issue. When one of the two is over, the issue stays open for the other. An open `Removal: <app>` issue of a person gets the evidence as a comment.
+- **Closed issues are read first.** An app that had an issue before gets the same one opened again, and a new one names the earlier issues about that app.
 - **The app stopped.** A maintainer adds `deprecated/<id>.yaml`, after the `Removal: <app>` issue the policy asks for. The issue the check opened can be used for that, under its new title.
 - **The app stays.** A maintainer adds the finding `discontinued` to [`accepted/<id>.yaml`](../README.md#what-a-person-accepted), with why. A sign from after `accepted_on` asks again.
 - **The app is finished and works.** A maintainer gives its recipe a longer `min_update_frequency` (at most 1825 days); it is then not quiet until that term is over.
-- **The issue closes by itself** after a decision, or once the signs are gone for a week. Closed by a person, it is not opened again until there is a new strong sign.
+- **The issue closes by itself** after a decision, or once the signs are gone for a week. Closed by a person, it is only opened again for a new strong sign.
 - **A new app** is checked too: a request for an app that Homebrew marks as stopped waits for a maintainer, and the recipe check of a pull request (and of a draft) marks it for a person.
 - **The weekly maintenance report** lists every app with a sign, and every quiet app with its real release date, longest first.
 - **What a run remembers** (`state.json`: when each sign was first and last seen) goes from run to run as the artifact `discontinued`.

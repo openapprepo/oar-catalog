@@ -178,9 +178,21 @@ test("what a maintainer accepted holds for signs up to that day, in the daily ch
 /** A GitHub with these issues; what is written is kept in `calls` and applied. */
 function fake(issues: any[] = []) {
   const calls: { method: string; path: string }[] = [];
+  const comments: { number: number; body: string; user: { login: string } }[] = [];
+  const name = (l: any) => l.name ?? l;
   const api: Api = async (method, path, body: any) => {
     if (method !== "GET") calls.push({ method, path });
-    if (method === "GET" && path.startsWith("/issues?")) return path.endsWith("page=1") ? issues.map((i) => ({ ...i, closed_by: undefined })) : [];
+    if (method === "GET" && path.startsWith("/issues?")) {
+      const q = new URLSearchParams(path.slice(8));
+      return q.get("page") !== "1" ? [] : issues.filter((i) => (i.labels ?? []).map(name).includes(q.get("labels")) && (q.get("state") === "all" || i.state === "open")).map((i) => ({ ...i, closed_by: undefined }));
+    }
+    if (path.startsWith("/search/issues?")) {
+      const text = /"(.*)"/.exec(new URLSearchParams(path.slice(15)).get("q")!)![1]!;
+      return { items: issues.filter((i) => i.title.toLowerCase().includes(text)) };
+    }
+    const on = /^\/issues\/(\d+)\/comments/.exec(path);
+    if (on && method === "GET") return comments.filter((c) => c.number === Number(on[1]));
+    if (on) return comments.push({ number: Number(on[1]), body: body.body, user: { login: BOT } });
     const one = /^\/issues\/(\d+)$/.exec(path);
     if (one) {
       const i = issues.find((x) => x.number === Number(one[1]));
@@ -194,13 +206,13 @@ function fake(issues: any[] = []) {
     }
     return {};
   };
-  return { api, calls, issues };
+  return { api, calls, issues, comments };
 }
 const app = (id: string, hashes = ["aaaaaaaa"], o: object = {}) => ({ id, name: "Arc", issue: true, open: true, signs: hashes.map((hash) => ({ kind: "archived" as const, text: `Sign ${hash}.`, since: "2026-12-22", hash })), ...o });
 const found = (...apps: Found["apps"]): Found => ({ at: "2026-12-23T06:00:00Z", apps, quiet: [], other: [], casks: [] });
 const ids = new Set(["arc"]);
 
-test("one issue per app, whatever its title; new evidence goes in without touching what a person wrote", async () => {
+test("one issue per app, whatever its title; what is new is a comment, once, and the text says what holds now", async () => {
   const gh = fake();
   await syncIssues(gh.api, found(app("arc")), ids);
   assert.equal(gh.issues[0].title, "Discontinued? Arc");
@@ -209,29 +221,45 @@ test("one issue per app, whatever its title; new evidence goes in without touchi
   gh.calls.length = 0;
   assert.deepEqual(await syncIssues(gh.api, found(app("arc")), ids), []);
   assert.deepEqual(gh.calls, []);
-  await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "bbbbbbbb"])), ids);
+  const two = found(app("arc", ["aaaaaaaa", "bbbbbbbb"]));
+  await syncIssues(gh.api, two, ids);
   assert.match(gh.issues[0].body, /^The vendor confirmed it\.[\s\S]*Sign bbbbbbbb\.[\s\S]*<!-- discontinued: arc aaaaaaaa bbbbbbbb -->/);
+  assert.deepEqual(gh.comments.map((c) => c.body), ["New since the last check:\n\n- 2026-12-22: Sign bbbbbbbb."]);
+  await syncIssues(gh.api, two, ids);
+  assert.equal(gh.comments.length, 1);
+  // A sign that is gone is said once too, and is news when it comes back.
+  await syncIssues(gh.api, found(app("arc", ["bbbbbbbb"])), ids);
+  assert.match(gh.comments[1]!.body, /^Not seen any more[^\n]*\n\n- 2026-12-22: Sign aaaaaaaa\.$/);
+  assert.match(gh.issues[0].body, /<!-- discontinued: arc bbbbbbbb -aaaaaaaa -->/);
+  assert.doesNotMatch(gh.issues[0].body, /Sign aaaaaaaa/);
+  await syncIssues(gh.api, two, ids);
+  assert.match(gh.comments[2]!.body, /New since[\s\S]*Sign aaaaaaaa/);
   assert.equal(gh.issues.length, 1);
 });
 
-test("closed by a person stays closed until a new strong sign; closed by the check can come back", async () => {
+test("the same issue is opened again: after a person closed it only for a new strong sign", async () => {
   const gh = fake();
+  await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "cccccccc"])), ids);
   await syncIssues(gh.api, found(app("arc")), ids);
   Object.assign(gh.issues[0], { state: "closed", closed_by: { login: "octocat" } });
-  await syncIssues(gh.api, found(app("arc")), ids);
-  assert.equal(gh.issues.length, 1);
+  // Also not for a sign that was gone again before it was closed.
+  await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "cccccccc"])), ids);
+  assert.equal(gh.issues[0].state, "closed");
   await syncIssues(gh.api, found(app("arc", ["aaaaaaaa", "bbbbbbbb"])), ids);
-  assert.equal(gh.issues.length, 2);
+  assert.equal(gh.issues[0].state, "open");
+  assert.equal(gh.issues.length, 1);
+  assert.match(gh.comments.at(-1)!.body, /^Open again\.[\s\S]*Sign bbbbbbbb\.$/);
 
   const back = fake();
   await syncIssues(back.api, found(app("arc")), ids);
   await syncIssues(back.api, found(), ids);
   assert.equal(back.issues[0].state, "closed");
   await syncIssues(back.api, found(app("arc")), ids);
-  assert.equal(back.issues.length, 2);
+  assert.equal(back.issues[0].state, "open");
+  assert.equal(back.issues.length, 1);
 });
 
-test("the issue closes once decided, without signs or without a recipe, never with a comment", async () => {
+test("the issue closes once decided, without signs or without a recipe, and says why", async () => {
   for (const [what, f, recipes, closed] of [
     ["deprecated", found(app("arc", undefined, { issue: false, open: false, decided: "deprecated" })), ["arc"], true],
     ["no signs", found(), ["arc"], true],
@@ -242,12 +270,39 @@ test("the issue closes once decided, without signs or without a recipe, never wi
     await syncIssues(gh.api, found(app("arc")), ids);
     await syncIssues(gh.api, f, new Set(recipes));
     assert.equal(gh.issues[0].state === "closed", closed, what);
-    assert.ok(!gh.calls.some((c) => c.path.endsWith("/comments")), what);
+    assert.equal(gh.comments.length, closed ? 1 : 0, what);
   }
 });
 
+test("an open version check issue becomes the one issue of the app, and is only that again afterwards", async () => {
+  const gh = fake([{ number: 1, state: "open", title: "Version check: arc", labels: [{ name: "run warning" }], user: { login: BOT }, body: "**Status:** warning <!-- discontinued: dia aaaaaaaa -->" }]);
+  await syncIssues(gh.api, found(app("arc")), ids);
+  assert.equal(gh.issues.length, 1);
+  assert.equal(gh.issues[0].title, "Discontinued? Arc");
+  assert.deepEqual(gh.issues[0].labels, ["run warning", "discontinued"]);
+  assert.match(gh.issues[0].body, /<!-- discontinued: arc aaaaaaaa -->\n\n<!-- version check -->\n\*\*Status:\*\* warning <! -- discontinued: dia[^\n]*\n<!-- \/version check -->$/);
+  assert.equal(gh.comments.length, 1);
+  await syncIssues(gh.api, found(), ids);
+  assert.equal(gh.issues[0].state, "open");
+  assert.equal(gh.issues[0].title, "Version check: arc");
+  assert.match(gh.issues[0].body, /^\*\*Status:\*\* warning/);
+  assert.deepEqual(gh.issues[0].labels, ["run warning"]);
+});
+
+test("a person's open Removal issue gets the evidence once; closed issues about the app are named", async () => {
+  const by = { user: { login: "octocat" }, labels: [], body: "" };
+  const gh = fake([{ number: 1, state: "open", title: "Removal: Arc", ...by }]);
+  await syncIssues(gh.api, found(app("arc")), ids);
+  await syncIssues(gh.api, found(app("arc")), ids);
+  assert.equal(gh.issues.length, 1);
+  assert.equal(gh.comments.length, 1);
+  const old = fake([{ number: 2, state: "closed", title: "Version check: arc", ...by }, { number: 1, state: "closed", title: "App request: Arc", ...by }, { number: 3, state: "closed", title: "App request: Arc Studio", ...by }]);
+  await syncIssues(old.api, found(app("arc")), ids);
+  assert.match(old.issues[0].body, /Other issues about this app: #2, #1\./);
+});
+
 test("a marker in someone else's issue means nothing, and a run opens only a few", async () => {
-  const spoof = fake([{ number: 1, state: "open", user: { login: "someone" }, body: issueBody(app("arc")) }]);
+  const spoof = fake([{ number: 1, state: "open", title: "x", labels: ["discontinued"], user: { login: "someone" }, body: issueBody(app("arc")) }]);
   await syncIssues(spoof.api, found(app("arc")), ids);
   assert.equal(spoof.issues.length, 2);
   const many = Array.from({ length: MAX_NEW + 2 }, (_, i) => `app-${i}`);

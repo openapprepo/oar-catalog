@@ -14,8 +14,12 @@
 //   - not opened, or closed, once a maintainer decided: deprecated/<id>.yaml (the app goes), the finding `discontinued` in
 //     accepted/<id>.yaml (it stays), or for a quiet app a longer min_update_frequency in its recipe;
 //   - closed when the signs are gone or the recipe is;
-//   - not opened again after a person closed it, until there is a strong sign that was not in it.
-// No comments are placed: what changed is written in the issue's own text, which sends no mail.
+//   - reopened, never opened a second time, when signs come back; after a person closed it only for a strong sign that was
+//     not in it yet.
+// The text of the issue is what holds now. What is new since the last run (a sign that came or went) is a comment, once.
+// An app has one open issue of all checks together: an open "Version check: <id>" of publish.yml becomes this issue, with
+// what that check says in a block of its own that publish.yml keeps up to date, and an open "Removal: <app>" of a person
+// gets the evidence as a comment. Earlier issues about the app are named in the text.
 //
 // Usage: node tools/discontinued.ts look --versions <versions.json> [--previous <state.json>] --out <dir>
 //            read-only: writes <dir>/found.json (for the issues and the weekly report) and <dir>/state.json
@@ -151,17 +155,23 @@ export function report(f: Found): string {
 }
 
 const EVIDENCE_RE = /<!-- evidence -->[\s\S]*?<!-- \/evidence -->/;
-const MARKER_RE = /<!-- discontinued: ([a-z0-9][a-z0-9-]{0,39})((?: [0-9a-f]{8})+) -->/;
-const evidence = (a: Found["apps"][number]) => ["<!-- evidence -->", ...a.signs.map((s) => `- ${s.since}: ${s.text}`), "<!-- /evidence -->"].join("\n");
-const marker = (a: Found["apps"][number]) => `<!-- discontinued: ${a.id} ${a.signs.map((s) => s.hash).join(" ")} -->`;
+/** The signs in the issue now, and with a "-" those that were in it. publish.yml finds the issue of an app by it too. */
+const MARKER_RE = /<!-- discontinued: ([a-z0-9][a-z0-9-]{0,39})((?: -?[0-9a-f]{8})+) -->/;
+/** Text of others never holds a marker of ours. */
+const plain = (s: string) => s.replaceAll("<!--", "<! --");
+const line = (s: Sign) => `- ${s.since}: ${plain(s.text)}`;
+const evidence = (a: Found["apps"][number]) => ["<!-- evidence -->", ...a.signs.map(line), "<!-- /evidence -->"].join("\n");
+const marker = (id: string, now: string[], gone: string[]) => `<!-- discontinued: ${[id, ...now, ...gone.map((h) => `-${h}`)].join(" ")} -->`;
 
-export function issueBody(a: Found["apps"][number]): string {
+/** `earlier`: the numbers of other issues about this app. */
+export function issueBody(a: Found["apps"][number], earlier: number[] = []): string {
   const kinds = [...new Set(a.signs.map((s) => s.kind))].filter((k) => k !== "quiet");
   return [
     `**${a.name}** (\`${a.id}\`) may have stopped. What was seen, with the date it happened or was first seen:`,
     "",
     evidence(a),
     "",
+    ...(earlier.length ? [`Other issues about this app: ${earlier.map((n) => `#${n}`).join(", ")}.`, ""] : []),
     "These are signs, not a reason by themselves ([app policy](https://github.com/openapprepo/oar-catalog/blob/main/docs/app-policy.md)): the app stays in the catalog until a maintainer has checked it with the vendor and decided.",
     "",
     `- **The app stopped:** propose the removal as the app policy says (this issue can be used: change its title to \`Removal: ${a.name}\`), then add \`deprecated/${a.id}.yaml\`.`,
@@ -178,33 +188,71 @@ export function issueBody(a: Found["apps"][number]): string {
     '      accepted_on: "YYYY-MM-DD"',
     "  ```",
     "",
-    "This issue closes by itself after either, or when the signs are gone. Closed by hand, it is not opened again until there is a new strong sign.",
+    "This issue closes by itself after either, or when the signs are gone. What is new is added as a comment. Closed by hand, it is only opened again for a new strong sign.",
     "",
-    marker(a),
+    marker(a.id, a.signs.map((s) => s.hash), []),
   ].join("\n");
 }
 
 export type Api = (method: string, path: string, body?: unknown) => Promise<any>;
-interface Issue { number: number; open: boolean; body: string; id: string; hashes: string[] }
+type App = Found["apps"][number];
+/** `hashes`: the signs in it now. `gone`: signs that were in it. */
+interface Issue { number: number; open: boolean; title: string; body: string; labels: string[]; id: string; hashes: string[]; gone: string[] }
 
-/** The issues this check opened. Only the bot's own: a marker in someone else's issue means nothing. */
-async function ownIssues(api: Api): Promise<Issue[]> {
-  const out: Issue[] = [];
+const WARNING_LABEL = "run warning";
+const VERSION_TITLE = "Version check: ";
+/** What publish.yml keeps up to date in an issue that both checks use; the markers are in publish.yml too. */
+const BLOCK_RE = /\n*<!-- version check -->\n([\s\S]*?)\n<!-- \/version check -->/;
+
+const readMarker = (body: string): Pick<Issue, "id" | "hashes" | "gone"> | null => {
+  const m = MARKER_RE.exec(body);
+  if (!m) return null;
+  const all = m[2]!.trim().split(" ").filter(Boolean);
+  return { id: m[1]!, hashes: all.filter((h) => !h.startsWith("-")), gone: all.filter((h) => h.startsWith("-")).map((h) => h.slice(1)) };
+};
+const labelsOf = (i: any): string[] => (i.labels ?? []).map((l: any) => (typeof l === "string" ? l : l.name));
+
+/** The bot's issues with a label. Only its own: a marker in someone else's issue means nothing. */
+async function botIssues(api: Api, label: string, state: "all" | "open"): Promise<any[]> {
+  const out: any[] = [];
   for (let page = 1; ; page++) {
-    const list = (await api("GET", `/issues?labels=${LABEL}&state=all&creator=${encodeURIComponent(BOT)}&per_page=100&page=${page}`)) as any[];
-    for (const i of list) {
-      const m = MARKER_RE.exec(i.body ?? "");
-      if (m && !i.pull_request && i.user?.login === BOT) out.push({ number: i.number, open: i.state === "open", body: i.body, id: m[1]!, hashes: m[2]!.trim().split(" ") });
-    }
+    const list = (await api("GET", `/issues?labels=${encodeURIComponent(label)}&state=${state}&creator=${encodeURIComponent(BOT)}&per_page=100&page=${page}`)) as any[];
+    out.push(...list.filter((i) => !i.pull_request && i.user?.login === BOT));
     if (list.length < 100) return out;
   }
 }
 
-/** Opens, updates and closes the issues so that they fit what was found; returns a line per change. */
+/** Every issue about this app that a title names, open or closed, newest first. */
+async function aboutApp(api: Api, a: App): Promise<{ number: number; title: string; open: boolean; bot: boolean }[]> {
+  const names = [...new Set([a.name.toLowerCase(), a.id])];
+  const seen = new Map<number, any>();
+  for (const n of names) for (const i of (await api("GET", `/search/issues?per_page=100&q=${encodeURIComponent(`is:issue in:title "${n.replaceAll('"', "")}"`)}`)).items ?? []) seen.set(i.number, i);
+  return [...seen.values()]
+    .filter((i) => names.includes(/^(?:Discontinued\? |Version check: |Removal: |App request: )(.+)$/.exec(i.title)?.[1]?.trim().toLowerCase() ?? ""))
+    .map((i) => ({ number: i.number, title: i.title, open: i.state === "open", bot: i.user?.login === BOT }))
+    .sort((x, y) => y.number - x.number);
+}
+
+const news = (signs: Sign[]) => ["New since the last check:", "", ...signs.map(line)].join("\n");
+
+/** Opens, updates, reopens and closes the issues so that they fit what was found; returns a line per change. */
 export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>): Promise<string[]> {
   const log: string[] = [];
-  const issues = await ownIssues(api);
+  const issues = (await botIssues(api, LABEL, "all"))
+    .flatMap((i): Issue[] => {
+      const m = readMarker(i.body ?? "");
+      return m ? [{ number: i.number, open: i.state === "open", title: i.title ?? "", body: i.body, labels: labelsOf(i), ...m }] : [];
+    })
+    .sort((x, y) => Number(y.open) - Number(x.open) || y.number - x.number);
   const apps = new Map(found.apps.map((a) => [a.id, a]));
+  const say = (n: number, body: string) => api("POST", `/issues/${n}/comments`, { body });
+
+  /** The text for what holds now. A person may have added to the rest of it, so only the evidence and marker change. */
+  const updated = (i: Issue, a: App): string => {
+    const now = a.signs.map((s) => s.hash);
+    const gone = [...new Set([...i.gone, ...i.hashes])].filter((h) => !now.includes(h));
+    return i.body.replace(EVIDENCE_RE, () => evidence(a)).replace(MARKER_RE, () => marker(a.id, now, gone));
+  };
 
   for (const i of issues.filter((x) => x.open)) {
     const a = apps.get(i.id);
@@ -213,22 +261,37 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
       : !a?.open ? "the signs are gone, or not enough any more"
       : null;
     if (why) {
-      await api("PATCH", `/issues/${i.number}`, { state: "closed", state_reason: "completed", body: `**Closed:** ${why}.\n\n${i.body}` });
-      log.push(`#${i.number} ${i.id}: closed, ${why}`);
-    } else if (a!.signs.some((s) => !i.hashes.includes(s.hash))) {
-      // Only the evidence and the marker: a person may have added what they found to the text.
-      await api("PATCH", `/issues/${i.number}`, { body: i.body.replace(EVIDENCE_RE, () => evidence(a!)).replace(MARKER_RE, () => marker(a!)) });
-      log.push(`#${i.number} ${i.id}: new evidence added`);
+      const block = BLOCK_RE.exec(i.body)?.[1];
+      if (block && recipeIds.has(i.id)) {
+        // Something is still wrong with its version: the issue stays, as that of the version check alone.
+        await say(i.number, `No longer about whether the app stopped: ${why}. The version check still has a warning, so this issue stays open for that.`);
+        await api("PATCH", `/issues/${i.number}`, { title: VERSION_TITLE + i.id, body: block, labels: [...i.labels.filter((l) => l !== LABEL && l !== WARNING_LABEL), WARNING_LABEL] });
+        log.push(`#${i.number} ${i.id}: only the version check is left, ${why}`);
+      } else {
+        await say(i.number, `Closed: ${why}.`);
+        await api("PATCH", `/issues/${i.number}`, { state: "closed", state_reason: "completed", body: i.body.replace(MARKER_RE, () => marker(i.id, [], [...new Set([...i.gone, ...i.hashes])])) });
+        log.push(`#${i.number} ${i.id}: closed, ${why}`);
+      }
+      continue;
     }
+    const fresh = a!.signs.filter((s) => !i.hashes.includes(s.hash));
+    const lines = (EVIDENCE_RE.exec(i.body)?.[0] ?? "").split("\n").filter((l) => l.startsWith("- "));
+    // The lines are in the order of the marker, unless a person changed them.
+    const gone = i.hashes.flatMap((h, n) => (a!.signs.some((s) => s.hash === h) ? [] : [lines.length === i.hashes.length ? lines[n]! : "- A sign that was in the list above."]));
+    if (!fresh.length && !gone.length) continue;
+    await say(i.number, [...(fresh.length ? [news(fresh)] : []), ...(gone.length ? [`Not seen any more for ${GONE_DAYS} days:\n\n${gone.join("\n")}`] : [])].join("\n\n"));
+    await api("PATCH", `/issues/${i.number}`, { body: updated(i, a!) });
+    log.push(`#${i.number} ${i.id}: ${fresh.length} new, ${gone.length} gone`);
   }
 
   let opened = 0;
+  let warnings: any[] | undefined;
   for (const a of found.apps) {
     const own = issues.filter((i) => i.id === a.id);
     if (!a.issue || own.some((i) => i.open)) continue;
     // Closed by a person is an answer to the signs in it. Closed by this check: they were gone, and came back.
     const answered = new Set<string>();
-    for (const i of own) if ((await api("GET", `/issues/${i.number}`)).closed_by?.login !== BOT) for (const h of i.hashes) answered.add(h);
+    for (const i of own) if ((await api("GET", `/issues/${i.number}`)).closed_by?.login !== BOT) for (const h of [...i.hashes, ...i.gone]) answered.add(h);
     if (answered.size && !a.signs.some((s) => isStrong(s.kind) && !s.before && !answered.has(s.hash))) {
       log.push(`${a.id}: a person closed its issue, and there is no new strong sign`);
       continue;
@@ -238,15 +301,53 @@ export async function syncIssues(api: Api, found: Found, recipeIds: Set<string>)
       continue;
     }
     if (opened === 0) await api("POST", "/labels", { name: LABEL, color: "d4c5f9", description: "The app may have stopped; a person checks with the vendor" });
-    const made = await api("POST", "/issues", { title: `Discontinued? ${a.name}`, labels: [LABEL], body: issueBody(a) });
+    const about = await aboutApp(api, a);
+
+    const removal = about.find((i) => i.open && !i.bot && i.title.startsWith("Removal: "));
+    if (removal) {
+      // A person already proposed it: the evidence goes there, each sign once.
+      const told = new Set<string>();
+      for (let page = 1; ; page++) {
+        const list = (await api("GET", `/issues/${removal.number}/comments?per_page=100&page=${page}`)) as any[];
+        for (const c of list) if (c.user?.login === BOT) for (const h of readMarker(c.body ?? "")?.hashes ?? []) told.add(h);
+        if (list.length < 100) break;
+      }
+      const fresh = a.signs.filter((s) => !told.has(s.hash));
+      if (!fresh.length) continue;
+      await say(removal.number, `${news(fresh)}\n\n${marker(a.id, fresh.map((s) => s.hash), [])}`);
+      opened++;
+      log.push(`${a.id}: evidence added to #${removal.number}`);
+      continue;
+    }
+
+    warnings ??= await botIssues(api, WARNING_LABEL, "open");
+    const warning = warnings.find((i) => i.title === VERSION_TITLE + a.id);
+    const earlier = (self?: number) => about.filter((i) => i.number !== self).map((i) => i.number);
+    const title = `Discontinued? ${a.name}`;
     opened++;
-    log.push(`${a.id}: opened #${made.number}`);
+    if (warning) {
+      await say(warning.number, `This app may have stopped, so this is now the issue for that too.\n\n${news(a.signs)}`);
+      await api("PATCH", `/issues/${warning.number}`, { title, labels: [...new Set([...labelsOf(warning), LABEL])], body: `${issueBody(a, earlier(warning.number))}\n\n<!-- version check -->\n${plain(warning.body ?? "")}\n<!-- /version check -->` });
+      log.push(`${a.id}: #${warning.number} of the version check is now about this too`);
+    } else if (own[0]) {
+      const i = own[0];
+      const was = [...i.hashes, ...i.gone];
+      const strange = a.signs.filter((s) => !was.includes(s.hash));
+      await say(i.number, `Open again.\n\n${news(strange.length ? strange : a.signs)}`);
+      await api("PATCH", `/issues/${i.number}`, { state: "open", body: updated(i, a) });
+      log.push(`${a.id}: opened #${i.number} again`);
+    } else {
+      const made = await api("POST", "/issues", { title, labels: [LABEL], body: issueBody(a, earlier()) });
+      log.push(`${a.id}: opened #${made.number}`);
+    }
   }
   return log;
 }
 
 const github = (repo: string, token: string): Api => async (method, path, body) => {
-  const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+  // A search is not under the repository, so it is kept to it here.
+  const url = path.startsWith("/search/") ? `https://api.github.com${path}${encodeURIComponent(` repo:${repo}`)}` : `https://api.github.com/repos/${repo}${path}`;
+  const res = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
     ...(body !== undefined && { body: JSON.stringify(body) }),
