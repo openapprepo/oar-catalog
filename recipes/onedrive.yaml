@@ -1,0 +1,77 @@
+# Draft from an app request: the download, Installomator label microsoftonedrive-deferred and Homebrew cask onedrive. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://go.microsoft.com/fwlink/?linkid=861009) differs from the requested one (https://go.microsoft.com/fwlink/?linkid=823060)
+id: onedrive
+name: OneDrive
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.OneDrive
+team_id: UBF8T346G9
+homepage: https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  download: https://go.microsoft.com/fwlink/?linkid=861009
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.OneDrive
+    - com.microsoft.OneDrive.FinderSync
+    - com.microsoft.OneDriveUpdater
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.OneDrive
+    - com.microsoft.OneDrive.FinderSync
+    - com.microsoft.OneDriveUpdater
+  remove:
+    - /Applications/OneDrive.app
+    - /Library/LaunchAgents/com.microsoft.OneDriveStandaloneUpdater.plist
+    - /Library/LaunchDaemons/com.microsoft.OneDriveStandaloneUpdaterDaemon.plist
+    - /Library/LaunchDaemons/com.microsoft.OneDriveUpdaterDaemon.plist
+    - /Library/Logs/Microsoft/OneDrive
+  launchd:
+    - com.microsoft.OneDriveStandaloneUpdater
+    - com.microsoft.OneDriveStandaloneUpdaterDaemon
+    - com.microsoft.OneDriveUpdaterDaemon
+    - com.microsoft.SyncReporter
+  pkgutil:
+    - com.microsoft.OneDrive
+  remove_user_data:
+    - ~/Library/Application Scripts/com.microsoft.OneDrive-mac
+    - ~/Library/Application Scripts/com.microsoft.OneDrive.FileProvider
+    - ~/Library/Application Scripts/com.microsoft.OneDrive.FinderSync
+    - ~/Library/Application Scripts/com.microsoft.OneDriveLauncher
+    - ~/Library/Application Support/com.microsoft.OneDrive
+    - ~/Library/Application Support/com.microsoft.OneDriveUpdater
+    - ~/Library/Application Support/FileProvider/com.microsoft.OneDrive.FileProvider
+    - ~/Library/Application Support/OneDrive
+    - ~/Library/Application Support/OneDriveUpdater
+    - ~/Library/Caches/com.microsoft.OneDrive
+    - ~/Library/Caches/com.microsoft.OneDriveStandaloneUpdater
+    - ~/Library/Caches/com.microsoft.OneDriveUpdater
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.microsoft.OneDrive
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.microsoft.OneDriveStandaloneUpdater
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.microsoft.OneDriveUpdater
+    - ~/Library/Caches/OneDrive
+    - ~/Library/Containers/com.microsoft.OneDrive.FileProvider
+    - ~/Library/Containers/com.microsoft.OneDrive.FinderSync
+    - ~/Library/Containers/com.microsoft.OneDriveLauncher
+    - ~/Library/Cookies/com.microsoft.OneDrive.binarycookies
+    - ~/Library/Cookies/com.microsoft.OneDriveUpdater.binarycookies
+    - ~/Library/HTTPStorages/com.microsoft.OneDrive
+    - ~/Library/HTTPStorages/com.microsoft.OneDrive.binarycookies
+    - ~/Library/HTTPStorages/com.microsoft.OneDriveStandaloneUpdater
+    - ~/Library/HTTPStorages/com.microsoft.OneDriveStandaloneUpdater.binarycookies
+    - ~/Library/Logs/OneDrive
+    - ~/Library/Preferences/com.microsoft.OneDrive.plist
+    - ~/Library/Preferences/com.microsoft.OneDriveStandaloneUpdater.plist
+    - ~/Library/Preferences/com.microsoft.OneDriveUpdater.plist
+    - ~/Library/WebKit/com.microsoft.OneDrive
+aliases: []
+sources:
+  installomator: microsoftonedrive-deferred
+  homebrew: onedrive
