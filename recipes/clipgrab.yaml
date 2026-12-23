@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label clipgrab and Homebrew cask clipgrab. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.9.16), so it is not a latest link; find the vendor's feed
+id: clipgrab
+name: ClipGrab
+vendor: Philipp Schmieder
+bundle_id: de.clipgrab.ClipGrab
+team_id: E8BJ3ZV5W8
+homepage: https://clipgrab.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - de.clipgrab.ClipGrab
+  app: ClipGrab.app
+uninstall:
+  quit:
+    - de.clipgrab.ClipGrab
+  remove:
+    - /Applications/ClipGrab.app
+  remove_user_data:
+    - ~/Library/Preferences/de.clipgrab.ClipGrab.plist
+aliases: []
+sources:
+  installomator: clipgrab
+  homebrew: clipgrab
