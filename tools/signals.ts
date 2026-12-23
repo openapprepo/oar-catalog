@@ -10,7 +10,7 @@
 // Weak, an issue only when two of different kinds come together:
 //   page             the homepage is gone (404, 410) or leads to another site
 //   download         the app's version or download could not be confirmed for a week
-//   quiet            no release for longer than the app's term, by the real release date; or much longer than the app
+//   quiet            no release for longer than 365 days or the recipe's min_update_frequency, by the real release date; or much longer than the app
 //                    ever was quiet before (tools/rhythm.ts). A stable app can be quiet for years, so alone it is only a line in the weekly report
 //
 // The real release date is when the developer signed the app, else the date of the file on the vendor's server, else the

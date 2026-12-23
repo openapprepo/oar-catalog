@@ -1,5 +1,5 @@
-// How often each app normally gets a new version, so an app that suddenly goes quiet stands out long before its term
-// (min_update_frequency) is over. An app of every three weeks that is silent for three months has often stopped, or its
+// How often each app normally gets a new version, so an app that suddenly goes quiet stands out long before it is on
+// the list of quiet apps (180 days, or its min_update_frequency). An app of every three weeks that is silent for three months has often stopped, or its
 // recipe reads an old source.
 //
 // Measured, never chosen: .github/workflows/rhythm.yml writes rhythm.json every week on the branch "rhythm" (never in

@@ -87,7 +87,7 @@
             "version_from": { "$ref": "#/$defs/versionFrom" },
             "blocking": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/bundleId" }, "description": "Bundle IDs of apps that must not be running during an install or update: ask the user to quit these first." },
             "self_updates": { "type": "boolean", "description": "True when the app has its own updater. The reader still updates the app, but the installed copy may already be newer than what the reader last saw, so it never installs an older version over it, and it may give a running app some time to update itself before quitting it for an update. Compare updates, which leaves updating to the vendor altogether." },
-            "self_updates_when": { "enum": ["running", "background"], "description": "Only with self_updates true: when the app's own updater runs. running (the default, also without the field): only while the app is open, as with most in-app updaters, so a reader may count only the time the app is open before it updates the app itself. background: also while the app is closed, through a separate agent of the vendor, so plain calendar time is fair. Readers may refuse unknown install fields; no recipe sets it yet." }
+            "self_updates_when": { "enum": ["running", "background"], "description": "Only with self_updates true: when the app's own updater runs. running (the default, also without the field): only while the app is open, as with most in-app updaters, so a reader may count only the time the app is open before it updates the app itself. background: also while the app is closed, through a separate agent of the vendor, so plain calendar time is fair. A reader that does not know the field leaves the recipe out." }
           }
         },
         "uninstall": {
@@ -181,7 +181,7 @@
         },
         {
           "type": "object",
-          "description": "The download link changes with every version and only a page of the vendor names it. This repository's CI finds the link and publishes link, version and SHA-256 in versions.json; install.download is a link pattern the link must fit. Without an entry in versions.json the app cannot be installed yet.",
+          "description": "The download link changes with every version and only a page of the vendor names it. This repository's CI finds the link and publishes link and version in versions.json; install.download is a link pattern the link must fit. Without an entry in versions.json the app cannot be installed yet.",
           "additionalProperties": false,
           "required": ["type", "url"],
           "properties": {
