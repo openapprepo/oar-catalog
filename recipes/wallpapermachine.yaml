@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wallpapermachine. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://www.wallpapermachine.app/updates/appcast); consider it if the current source is unreliable
+id: wallpapermachine
+name: WallpaperMachine
+vendor: ling Yang
+bundle_id: app.wallpapermachine
+team_id: DT6YQU64FF
+homepage: https://www.wallpapermachine.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MMFoundation/WallpaperMachine
+    asset: WallpaperMachine-*-arm64.dmg
+  blocking:
+    - app.wallpapermachine
+  self_updates: true
+  app: WallpaperMachine.app
+uninstall:
+  quit:
+    - app.wallpapermachine
+  remove:
+    - /Applications/WallpaperMachine.app
+  remove_user_data:
+    - ~/Library/Application Scripts/app.wallpapermachine.wallpaper-extension
+    - ~/Library/Application Support/app.wallpapermachine
+    - ~/Library/Application Support/WallpaperMachine
+    - ~/Library/Caches/app.wallpapermachine
+    - ~/Library/Containers/app.wallpapermachine.wallpaper-extension
+    - ~/Library/HTTPStorages/app.wallpapermachine
+    - ~/Library/HTTPStorages/app.wallpapermachine.binarycookies
+    - ~/Library/Preferences/app.wallpapermachine.plist
+    - ~/Library/WebKit/app.wallpapermachine
+aliases: []
+sources:
+  homebrew: wallpapermachine
