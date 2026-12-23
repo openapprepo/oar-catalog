@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask swift-shift. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://pablopunk.github.io/SwiftShift/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: swift-shift
+name: Swift Shift
+vendor: Pablo Varela
+bundle_id: com.pablopunk.Swift-Shift
+team_id: 2TZ4Q825M7
+homepage: https://www.swiftshift.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pablopunk/SwiftShift
+    asset: SwiftShift.zip
+  blocking:
+    - com.pablopunk.Swift-Shift
+  self_updates: true
+  app: Swift Shift.app
+uninstall:
+  quit:
+    - com.pablopunk.Swift-Shift
+  remove:
+    - /Applications/Swift Shift.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.pablopunk.Swift-Shift
+    - ~/Library/Preferences/com.pablopunk.Swift-Shift.plist
+aliases: []
+sources:
+  homebrew: swift-shift
