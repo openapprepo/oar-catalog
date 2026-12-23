@@ -297,7 +297,7 @@ For a reason under "It is not safe" in the [app policy](app-policy.md) a maintai
 - **Once is enough.** A version the check already saw fail is not withheld again, so a hold a person removed does not come back an hour later.
 - **Not** when a `withheld/<id>.yaml` is already there, for a recipe that never passed the check (that is a failing check, not a bad version), or for an app whose check failed for another reason (the download, the bundle ID, the install).
 
-**What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so `versions.json` shows a new version. That does not end the mark by itself: a maintainer who wants the app back takes the file `deprecated/<id>.yaml` away. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
+**What deprecated means.** The app stays in `recipes.json`, with its `install` and `uninstall`, for 90 more days. It is no longer tested on macOS. Its source is still read like any other, on Linux, so that a new version within those 90 days ends the mark. After 90 days a pull request takes out the recipe, its MDM facts and its icons.
 
 **What a reader does** with an app that `status.json` marks `deprecated`: no longer check it for updates, no longer offer to install it, and use its recipe only to remove it. Tell the user why and from when.
 
