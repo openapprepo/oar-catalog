@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label gns3 and Homebrew cask gns3. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: gns3
+name: GNS3
+vendor: SolarWinds Inc.
+bundle_id: com.gns3.gns3
+team_id: 5C3VHX9RG5
+homepage: https://www.gns3.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: GNS3/gns3-gui
+    asset: GNS3-*.dmg
+  blocking:
+    - com.gns3.gns3
+  app: GNS3.app
+uninstall:
+  quit:
+    - com.gns3.gns3
+  remove:
+    - /Applications/GNS3.app
+  remove_user_data:
+    - ~/Library/Saved Application State/net.gns3.savedState
+aliases: []
+sources:
+  installomator: gns3
+  homebrew: gns3

@@ -1,0 +1,98 @@
+{
+  "id": "gns3",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.63",
+    "at": "2026-12-23T04:56:42Z",
+    "source_sha256": "78cb09d1c68affb84f550435690bf12f23078d3d08f2008f763dafe59f068f25",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.gns3.gns3",
+    "team_id": "5C3VHX9RG5",
+    "designated_requirement": "identifier \"com.gns3.gns3\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5C3VHX9RG5\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions (bundled runtime)",
+        "Contents/Resources/lib/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/gns3server/static/web-ui/main.d74d38241f0602d1b3e0.js: desktopCapturer",
+        "Contents/Resources/static/web-ui/main.d74d38241f0602d1b3e0.js: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: CBCentralManager (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: CLLocationManager (bundled runtime)",
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: requestAlwaysAuthorization (bundled runtime)",
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: requestWhenInUseAuthorization (bundled runtime)"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: CNContactStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)",
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: requestFullAccessToEventsWithCompletion (bundled runtime)",
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: requestWriteOnlyAccessToEventsWithCompletion (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
