@@ -1,0 +1,28 @@
+id: gns3
+name: GNS3
+vendor: SolarWinds Inc.
+bundle_id: com.gns3.gns3
+team_id: 5C3VHX9RG5
+homepage: https://www.gns3.com/
+description: Network emulator for designing, testing and troubleshooting topologies of virtual and real network devices.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: GNS3/gns3-gui
+    asset: GNS3-*.dmg
+  blocking:
+    - com.gns3.gns3
+  app: GNS3.app
+uninstall:
+  quit:
+    - com.gns3.gns3
+  remove:
+    - /Applications/GNS3.app
+  remove_user_data:
+    - ~/Library/Saved Application State/net.gns3.savedState
+aliases: []
+sources:
+  installomator: gns3
+  homebrew: gns3

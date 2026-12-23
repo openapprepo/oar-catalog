@@ -1,0 +1,29 @@
+id: swift-shift
+name: Swift Shift
+vendor: Pablo Varela
+bundle_id: com.pablopunk.Swift-Shift
+team_id: 2TZ4Q825M7
+homepage: https://www.swiftshift.app/
+description: Open-source utility to move and resize windows by holding a modifier key and dragging anywhere in them.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pablopunk/SwiftShift
+    asset: SwiftShift.zip
+  blocking:
+    - com.pablopunk.Swift-Shift
+  self_updates: true
+  app: Swift Shift.app
+uninstall:
+  quit:
+    - com.pablopunk.Swift-Shift
+  remove:
+    - /Applications/Swift Shift.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.pablopunk.Swift-Shift
+    - ~/Library/Preferences/com.pablopunk.Swift-Shift.plist
+aliases: []
+sources:
+  homebrew: swift-shift

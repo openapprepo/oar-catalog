@@ -1,0 +1,43 @@
+{
+  "id": "workflowy",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.3.2612201844",
+    "at": "2026-12-23T04:56:58Z",
+    "source_sha256": "607fdeee4bd78f4690ef216a1ee71975e3651fdaec36a19e5d2aec9d67def076",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.workflowy.desktop",
+    "team_id": "SYB6NBR48V",
+    "designated_requirement": "identifier \"com.workflowy.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SYB6NBR48V",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/mac-os/universal/native-ui: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/mac-os/universal/native-ui: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.workflowy.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

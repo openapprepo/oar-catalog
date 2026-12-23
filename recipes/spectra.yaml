@@ -1,0 +1,32 @@
+id: spectra
+name: Spectra
+vendor: Chien Lung Kao
+bundle_id: app.spectra.dev
+team_id: FC66NY57YN
+homepage: https://spectra.5xcamp.us/
+description: Desktop app for spec-driven development with coding agents, to write, organize and track change specifications.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kaochenlong/spectra-app
+    asset: Spectra_*_aarch64.dmg
+  blocking:
+    - app.spectra.dev
+  self_updates: true
+  app: Spectra.app
+uninstall:
+  quit:
+    - app.spectra.dev
+  remove:
+    - /Applications/Spectra.app
+  remove_user_data:
+    - ~/Library/Application Support/app.spectra.dev
+    - ~/Library/Caches/app.spectra.dev
+    - ~/Library/Preferences/app.spectra.dev.plist
+    - ~/Library/Saved Application State/app.spectra.dev.savedState
+    - ~/Library/WebKit/app.spectra.dev
+aliases: []
+sources:
+  homebrew: spectra-app
