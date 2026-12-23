@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask 010-editor. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (17.0.3), so it is not a latest link; find the vendor's feed
 id: 010-editor
 name: 010 Editor
 vendor: SweetScape Software Inc.
 bundle_id: com.SweetScape.010Editor
 team_id: 252VCA66Z8
 homepage: https://www.sweetscape.com/
-description: REVIEW
-category: REVIEW
+description: Hex and text editor with binary templates that parse file formats into editable structures, plus scripting and file comparison.
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://download.sweetscape.com/010EditorMacARM64Installer*.dmg
+  version_from:
+    type: page
+    url: https://www.sweetscape.com/download/010editor/
   blocking:
     - com.SweetScape.010Editor
   app: 010 Editor.app
