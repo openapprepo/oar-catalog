@@ -1,4 +1,4 @@
-# Temporary: one read-only look at every app, to see how many signs are false. This branch is deleted afterwards.
+# Temporary: one read-only measurement of how often every app comes out. This branch is deleted afterwards.
 name: measure signals
 on:
   push:
@@ -17,14 +17,21 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --ignore-scripts
-      - name: Look
+      - name: Measure
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o "$RUNNER_TEMP/versions.json"
-          node tools/discontinued.ts look --versions "$RUNNER_TEMP/versions.json" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" || { tail -c 1500 "$RUNNER_TEMP/log.txt"; exit 1; }
-          echo "::notice title=count::$(grep -m1 'recipes; read' "$RUNNER_TEMP/log.txt")"
-          { jq -c '[to_entries[] | {id: .key, s: [.value[] | {k: .kind, t: .text[0:260], d: .since}]} | select(.s | length > 0)]' "$RUNNER_TEMP/out/state.json"; jq -c '{quiet, casks}' "$RUNNER_TEMP/out/found.json"; } | gzip -9 | base64 -w 3900 > "$RUNNER_TEMP/parts.txt"
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsS --retry 3 https://cdn.openapprepo.com/versions.json -o versions.json
+          git clone --quiet --bare --single-branch --filter=tree:0 --shallow-since="$(date -u -d '5 years ago' +%F)" https://github.com/Homebrew/homebrew-cask casks.git
+          git -C casks.git log --no-merges --format='%as%x09%s' > casks.tsv
+          git clone --quiet --depth 1 --branch history "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" history-branch
+          cd "$GITHUB_WORKSPACE"
+          node tools/rhythm.ts measure --casks "$RUNNER_TEMP/casks.tsv" --history "$RUNNER_TEMP/history-branch/history" --out "$RUNNER_TEMP/rhythm.json" > "$RUNNER_TEMP/m.txt"
+          echo "::notice title=count::$(tail -1 "$RUNNER_TEMP/m.txt")"
+          node tools/discontinued.ts look --versions "$RUNNER_TEMP/versions.json" --rhythm "$RUNNER_TEMP/rhythm.json" --out "$RUNNER_TEMP/out" > /dev/null
+          { jq -c '[.apps[] | [.id, .source, .releases, .since, .every, .longest, .last.at]]' "$RUNNER_TEMP/rhythm.json"; jq -c '{quiet, apps: [.apps[] | select(.open or .issue) | .id]}' "$RUNNER_TEMP/out/found.json"; } | gzip -9 | base64 -w 3900 > "$RUNNER_TEMP/parts.txt"
           echo "::notice title=parts::$(wc -l < "$RUNNER_TEMP/parts.txt")"
       - run: awk 'NR<=10 {print "::notice title=p" NR "::" $0}' "$RUNNER_TEMP/parts.txt"
       - run: awk 'NR>10 && NR<=20 {print "::notice title=p" NR "::" $0}' "$RUNNER_TEMP/parts.txt"
