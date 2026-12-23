@@ -17,6 +17,9 @@
 //                         (tools/withheld.ts), because that version fails what a Mac checks, does not install or is
 //                         broken. A reader neither installs nor updates to that version and keeps the one installed.
 //                         `since` is kept while version and reason stay the same; taking the file away ends the mark.
+//   min_update_frequency  the term the recipe sets itself, in days. The term of every other app is the one at the top of
+//                         the file. Only for a reader to show: "deprecated" says when a term has passed. It is here and
+//                         not in recipes.json, where a reader that does not know the field leaves the whole app out.
 //
 // `since` is kept from the published status.json, which is used only when its signature checks out with this
 // repository's keys. Without it (the first run, or Pages cannot be read) every mark starts again at this build's time,
@@ -39,11 +42,11 @@ const DAY = 86_400_000;
 export const REMOVED_AFTER_DAYS = 90;
 export const REASONS = ["no-update", "install-failing", "maintainer"] as const;
 export const FILE_KEYS = ["schema", "catalog", "sequence", "generated_at", "apps"] as const;
-export const OPTIONAL_FILE_KEYS = ["issues_url"] as const;
+export const OPTIONAL_FILE_KEYS = ["issues_url", "min_update_frequency"] as const;
 /** Where this catalog's issues are: `issue` of an entry is a number under it. Any catalog may name its own. */
 export const ISSUES_URL = "https://github.com/openapprepo/oar-catalog/issues";
 export const APP_KEYS = ["id"] as const;
-export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated", "withheld"] as const;
+export const OPTIONAL_APP_KEYS = ["install_failing_since", "deprecated", "withheld", "min_update_frequency"] as const;
 export const DEPRECATED_KEYS = ["since", "reason", "removed_after"] as const;
 export const OPTIONAL_DEPRECATED_KEYS = ["successor"] as const;
 export const WITHHELD_KEYS = ["version", "since", "reason"] as const;
@@ -56,6 +59,8 @@ export interface StatusEntry {
   install_failing_since?: string;
   deprecated?: { since: string; reason: Reason; removed_after: string; successor?: string };
   withheld?: { version: string; since: string; reason: WithheldReason; issue?: number };
+  /** The recipe's own term in days, when it sets one. */
+  min_update_frequency?: number;
 }
 export interface StatusFile {
   schema: "oar.status.v1";
@@ -64,6 +69,8 @@ export interface StatusFile {
   generated_at: string;
   /** Where the catalog's issues live; a reader links an entry's `issue` as <issues_url>/<issue>, and only then. */
   issues_url?: string;
+  /** The term in days of every recipe that sets none itself; without it a reader knows no term for those. */
+  min_update_frequency?: number;
   apps: StatusEntry[];
 }
 
@@ -74,6 +81,8 @@ const CATALOG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const utcTime = (v: unknown): v is string => typeof v === "string" && TIME_RE.test(v) && !Number.isNaN(Date.parse(v)) && iso(Date.parse(v)) === v;
+const isTerm = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= MIN_UPDATE_FREQUENCY.min && (v as number) <= MIN_UPDATE_FREQUENCY.max;
+const TERM_RULE = `min_update_frequency is not a whole number of days from ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`;
 const exactKeys = (o: Record<string, unknown>, keys: readonly string[], optional: readonly string[] = []) =>
   keys.every((k) => Object.hasOwn(o, k)) && Object.keys(o).every((k) => keys.includes(k) || optional.includes(k));
 
@@ -82,6 +91,7 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
   if (!isObj(doc) || doc.schema !== "oar.status.v1") throw new StatusError("not an oar.status.v1 file");
   if (!exactKeys(doc, FILE_KEYS, OPTIONAL_FILE_KEYS)) throw new StatusError(`must have ${FILE_KEYS.join(", ")}, may have ${OPTIONAL_FILE_KEYS.join(", ")}, and nothing else`);
   if (Object.hasOwn(doc, "issues_url") && !issuesUrl(doc.issues_url)) throw new StatusError("issues_url is not an https link of at most 300 characters, without user name, port, query or fragment");
+  if (Object.hasOwn(doc, "min_update_frequency") && !isTerm(doc.min_update_frequency)) throw new StatusError(TERM_RULE);
   if (typeof doc.catalog !== "string" || !CATALOG_RE.test(doc.catalog)) throw new StatusError("catalog is not a catalog name");
   if (typeof doc.sequence !== "number" || !Number.isSafeInteger(doc.sequence) || doc.sequence <= 0) throw new StatusError("sequence is not a positive whole number");
   if (!utcTime(doc.generated_at)) throw new StatusError("generated_at is not YYYY-MM-DDTHH:MM:SSZ");
@@ -127,9 +137,13 @@ export function checkStatus(doc: unknown, recipes: Recipe[]): StatusFile {
         out.withheld.issue = w.issue;
       }
     }
+    if (Object.hasOwn(e, "min_update_frequency")) {
+      if (!isTerm(e.min_update_frequency)) throw bad(TERM_RULE);
+      out.min_update_frequency = e.min_update_frequency;
+    }
     return out;
   });
-  return { schema: "oar.status.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: at, ...(typeof doc.issues_url === "string" && { issues_url: doc.issues_url }), apps };
+  return { schema: "oar.status.v1", catalog: doc.catalog, sequence: doc.sequence, generated_at: at, ...(typeof doc.issues_url === "string" && { issues_url: doc.issues_url }), ...(isTerm(doc.min_update_frequency) && { min_update_frequency: doc.min_update_frequency }), apps };
 }
 
 /** An https link to a folder of issues: no user name, password, port, query or fragment, at most 300 characters. */
@@ -158,9 +172,10 @@ function firstSeen(versions: unknown): Map<string, string> {
  * The status file of a build. `build` is the recipes.json of the same build; `versions` its versions.json (already
  * checked); `previous` the published status.json, only when its signature checks out, else null; `decisions` the
  * maintainers' decisions of deprecated/ and `withheld` those of withheld/ (both already checked against these recipes).
+ * With `build.min_update_frequency`, the term of a recipe that sets none, the file also says the term of every app.
  */
 export function buildStatus(
-  build: { catalog: string; sequence: number; generated_at: string; recipes: Recipe[] },
+  build: { catalog: string; sequence: number; generated_at: string; min_update_frequency?: number; recipes: Recipe[] },
   versions: unknown,
   previous: unknown,
   decisions: Map<string, Deprecation> = new Map(),
@@ -187,12 +202,13 @@ export function buildStatus(
     }
   }
   const first = firstSeen(versions);
+  const standard = build.min_update_frequency;
   const apps: StatusEntry[] = [];
   for (const r of [...build.recipes].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     const was = prev.get(r.id);
     const entry: StatusEntry = { id: r.id };
     if (was?.install_failing_since) entry.install_failing_since = was.install_failing_since;
-    const term = (r.min_update_frequency ?? MIN_UPDATE_FREQUENCY.default) * DAY;
+    const term = (r.min_update_frequency ?? standard ?? MIN_UPDATE_FREQUENCY.default) * DAY;
     const seenAt = first.get(r.id);
     const decided = decisions.get(r.id);
     let reason: Reason | undefined;
@@ -214,9 +230,10 @@ export function buildStatus(
       entry.withheld = { version: hold.version, since: kept ? was.withheld!.since : build.generated_at, reason: hold.reason };
       if (hold.issue) entry.withheld.issue = hold.issue;
     }
-    if (entry.install_failing_since || entry.deprecated || entry.withheld) apps.push(entry);
+    if (standard !== undefined && r.min_update_frequency !== undefined) entry.min_update_frequency = r.min_update_frequency;
+    if (entry.install_failing_since || entry.deprecated || entry.withheld || entry.min_update_frequency) apps.push(entry);
   }
-  return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, ...(issues && { issues_url: issues }), apps };
+  return { schema: "oar.status.v1", catalog: build.catalog, sequence: build.sequence, generated_at: build.generated_at, ...(issues && { issues_url: issues }), ...(standard !== undefined && { min_update_frequency: standard }), apps };
 }
 
 /** The status.json in `dist`, checked against the recipes.json and versions.json next to it (same build). */
@@ -245,6 +262,7 @@ async function main(): Promise<void> {
   const warn = (m: string) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "warning: "}${m}`);
   const dist = resolve(opts.dist ?? join(ROOT, "dist"));
   const recipes = JSON.parse(readFileSync(join(dist, "recipes.json"), "utf8")) as Parameters<typeof buildStatus>[0];
+  recipes.min_update_frequency = MIN_UPDATE_FREQUENCY.default;
   const versions = JSON.parse(readFileSync(join(dist, VERSIONS_FILE), "utf8")) as unknown;
   let previous: unknown = null;
   if (opts.previous && existsSync(opts.previous)) {

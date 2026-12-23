@@ -149,3 +149,20 @@ test("issues_url is an https link to a folder of issues, and nothing else", () =
   for (const ok of ["https://github.com/openapprepo/oar-catalog/issues", "https://example.com/acme/issues"]) assert.ok(issuesUrl(ok), ok);
   for (const no of ["http://example.com/issues", "https://example.com/issues/", "https://u:p@example.com/issues", "https://example.com:8443/issues", "https://example.com/issues?x=1", "https://example.com/issues#a", "https://localhost/issues", `https://example.com/${"x".repeat(300)}`, 12]) assert.ok(!issuesUrl(no), String(no));
 });
+
+test("the file says the term of every app: its own in its entry, the standard one at the top", () => {
+  const at = "2027-07-01T00:00:00Z";
+  const seen = versions({ a: "2026-12-01T00:00:00Z", b: "2026-12-01T00:00:00Z", c: "2027-06-01T00:00:00Z" });
+  const doc = buildStatus({ ...build(at), min_update_frequency: 180 }, seen, null);
+  assert.equal(doc.min_update_frequency, 180);
+  assert.deepEqual(doc.apps.map((e) => [e.id, e.min_update_frequency, e.deprecated?.reason]), [["a", undefined, "no-update"], ["b", 365, undefined]]);
+  assert.deepEqual(checkStatus(JSON.parse(JSON.stringify(doc)), recipes), doc);
+  // The first build with terms still reads a published file without them: the dates of its marks stay.
+  const before = buildStatus(build("2027-06-15T00:00:00Z"), seen, null);
+  assert.ok(!("min_update_frequency" in before) && before.apps.every((e) => !("min_update_frequency" in e)));
+  assert.equal(buildStatus({ ...build(at), min_update_frequency: 180 }, seen, before).apps[0]!.deprecated!.since, "2027-06-15T00:00:00Z");
+  for (const no of [29, 1826, 180.5, "180", true]) {
+    assert.throws(() => checkStatus({ ...doc, min_update_frequency: no }, recipes), /min_update_frequency/);
+    assert.throws(() => checkStatus({ ...doc, apps: [{ id: "b", min_update_frequency: no }] }, recipes), /min_update_frequency/);
+  }
+});

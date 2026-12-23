@@ -12,6 +12,7 @@
     "sequence": { "type": "integer", "minimum": 1, "description": "The same as that of the versions.json of the same build. It never goes down: refuse a file with a lower sequence than the last status.json you accepted." },
     "generated_at": { "$ref": "#/$defs/time", "description": "When this build was made (UTC). The file has no expires_at." },
     "issues_url": { "type": "string", "format": "uri", "pattern": "^https://[^/?#@:\\s]+(/[^?#\\s]*[^/?#\\s])?$", "maxLength": 300, "description": "Optional: where the catalog's issues are, without a trailing slash. A reader links the issue of an entry as <issues_url>/<issue>, and only when this is there; without it, an issue number is not shown as a link. OpenAppRepo's catalog sets https://github.com/openapprepo/oar-catalog/issues; any other catalog names its own or leaves it out." },
+    "min_update_frequency": { "type": "integer", "minimum": 30, "maximum": 1825, "description": "Optional: within how many days an app is expected to have a new version when its entry does not say otherwise. This catalog publishes 180. Without it the term of an app without an own one is not known: do not assume one. Show it; it marks nothing by itself." },
     "apps": {
       "type": "array",
       "maxItems": 5000,
@@ -20,9 +21,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["id"],
-        "description": "Has at least one of install_failing_since, deprecated and withheld.",
+        "description": "Has at least one of install_failing_since, deprecated, withheld and min_update_frequency.",
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The recipe this entry is for." },
+          "min_update_frequency": { "type": "integer", "minimum": 30, "maximum": 1825, "description": "Only when the recipe sets its own term: within how many days the app is expected to have a new version. It goes before min_update_frequency at the top of the file. Show it; it marks nothing by itself." },
           "install_failing_since": { "$ref": "#/$defs/time", "description": "Since when the install test of the current version fails on the current macOS. Show it; the app is deprecated 14 days later unless a version that installs comes." },
           "deprecated": {
             "type": "object",

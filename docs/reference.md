@@ -286,9 +286,11 @@ For a reason under "It is not safe" in the [app policy](app-policy.md) a maintai
 
 ## `status.json`
 
-What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`), optionally `issues_url`, and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
+What the checks of this repository know about the state of each app, beyond its version. Published every hour next to `versions.json`, at `https://cdn.openapprepo.com/status.json`, signed like every other file. Top level: the head (without `expires_at`, like `versions.json`), optionally `issues_url` and `min_update_frequency`, and `apps`, one entry per recipe that has something to say. A recipe without an entry has nothing marked.
 
 `issues_url` (optional, an https link without a trailing slash) says where the catalog's issues are: this catalog publishes `https://github.com/openapprepo/oar-catalog/issues`. A reader links an entry's `issue` as `<issues_url>/<issue>`, and only when the file has `issues_url`; it never guesses where another catalog's issues are.
+
+`min_update_frequency` (optional, a whole number of days from 30 to 1825) is the term of every app whose entry has none of its own: within how many days a new version is expected. This catalog publishes 180. An app whose recipe sets a longer or shorter term has it in its own entry. Without either, a reader does not know the term and shows none. The terms are here and not in `recipes.json`, because a reader that does not know a recipe field leaves the whole app out, while a reader of this file ignores a field it does not know.
 
 **One set of rules for every catalog.** Any catalog can publish this file, made from the same `withheld/` and `deprecated/` files as here (AppToDate's `apptodatectl catalog sign` does, for own catalogs). The cases in [`tests/status-fixtures/`](../tests/status-fixtures) say what goes in and what must come out, or be refused; `tools/status.test.ts` runs them here, and a tool that writes or reads this file elsewhere runs the same ones. Only `no-update` and `install-failing` need this repository's `versions.json` and install test, so another catalog sets `deprecated` with the reason `maintainer` only.
 
@@ -301,6 +303,7 @@ What the checks of this repository know about the state of each app, beyond its 
 | `deprecated.reason` | `no-update`, `install-failing` or `maintainer` | yes | Why: no new version within `min_update_frequency`, no version that installs within 14 days, or a maintainer's decision | Show it |
 | `deprecated.removed_after` | time | yes | 90 days after `since`: from then the recipe may be gone | Keep the `uninstall` data of an installed app if it should still be removable after this date |
 | `deprecated.successor` | recipe ID | no, only with reason `maintainer` | The recipe that replaces this app, such as a later major version or the vendor's new app | Offer it to the user in place of this app, when the trusted `recipes.json` lists it |
+| `min_update_frequency` | whole number of days, 30 to 1825 | no | The term the app's recipe sets itself; it goes before the one at the top of the file | Show it. It marks nothing by itself: `deprecated` says when a term has passed |
 | `withheld` | mapping | no | One version of the app is withheld by a maintainer or by the MDM check (see [When one version is withheld](#when-one-version-is-withheld)) | Neither install nor update to that version; keep the version that is installed; tell the user why and since when. Another version is not withheld |
 | `withheld.version` | version | yes | The version that is withheld, as the recipe's source gives it | Compare it with the version the source gives, as versions are compared (`.`, `_` and `-` count as the same separator); only that version is withheld. When the installed app is that version, say so too |
 | `withheld.since` | time | yes | When it was marked | Show it |
