@@ -1,0 +1,49 @@
+{
+  "id": "trezor-suite",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.12.1",
+    "at": "2026-12-23T02:15:33Z",
+    "source_sha256": "0f357ea15c119f5ac2c92e3ad8e0dbfa1530dc93c5fd26406b8d2d3fde3f02c3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.trezor.TrezorSuite",
+    "team_id": "C3P22XVH2C",
+    "designated_requirement": "identifier \"io.trezor.TrezorSuite\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C3P22XVH2C",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Bluetooth"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.trezor.TrezorSuite"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
