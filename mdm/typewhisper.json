@@ -1,0 +1,127 @@
+{
+  "id": "typewhisper",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.0",
+    "at": "2026-12-23T02:55:03Z",
+    "source_sha256": "1c3f146bf198b03b84c1a19bda13e6d08e1294114415a97a24374b1c8d80ad88",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.typewhisper.mac",
+    "team_id": "2D8ALY3LCL",
+    "designated_requirement": "anchor apple generic and identifier \"com.typewhisper.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2D8ALY3LCL\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: AXIsProcessTrusted",
+        "Contents/MacOS/TypeWhisper: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/TypeWhisper: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/TypeWhisper: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/TypeWhisper: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: Privacy_Calendars",
+        "Contents/MacOS/TypeWhisper: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/TypeWhisper: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.typewhisper.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.typewhisper.mac.safari-extension",
+      "team_id": "2D8ALY3LCL",
+      "extension_point": "com.apple.Safari.web-extension",
+      "path": "Contents/PlugIns/TypeWhisperSafariExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.typewhisper.mac.safari-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2D8ALY3LCL\")"
+    },
+    {
+      "bundle_id": "com.typewhisper.mac.transcribe-action",
+      "team_id": "2D8ALY3LCL",
+      "extension_point": "com.apple.services",
+      "path": "Contents/PlugIns/TypeWhisperTranscribeAction.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.typewhisper.mac.transcribe-action\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2D8ALY3LCL\")"
+    },
+    {
+      "bundle_id": "com.typewhisper.mac.widgets",
+      "team_id": "2D8ALY3LCL",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/TypeWhisperWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.typewhisper.mac.widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2D8ALY3LCL\")"
+    }
+  ],
+  "advice": []
+}

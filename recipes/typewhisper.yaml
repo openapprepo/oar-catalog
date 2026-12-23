@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask typewhisper. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://typewhisper.github.io/typewhisper-mac/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: typewhisper
+name: TypeWhisper
+vendor: Marco Hillger
+bundle_id: com.typewhisper.mac
+team_id: 2D8ALY3LCL
+homepage: https://www.typewhisper.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: TypeWhisper/typewhisper-mac
+    asset: TypeWhisper-v*.dmg
+  blocking:
+    - com.typewhisper.mac
+  self_updates: true
+  app: TypeWhisper.app
+uninstall:
+  quit:
+    - com.typewhisper.mac
+  remove:
+    - /Applications/TypeWhisper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/2D8ALY3LCL.com.typewhisper.mac
+    - ~/Library/Application Scripts/com.typewhisper.mac.transcribe-action
+    - ~/Library/Application Scripts/com.typewhisper.mac.widgets
+    - ~/Library/Application Support/TypeWhisper
+    - ~/Library/Caches/com.typewhisper.mac
+    - ~/Library/Containers/com.typewhisper.mac.transcribe-action
+    - ~/Library/Containers/com.typewhisper.mac.widgets
+    - ~/Library/Group Containers/2D8ALY3LCL.com.typewhisper.mac
+    - ~/Library/HTTPStorages/com.typewhisper.mac
+    - ~/Library/Preferences/com.typewhisper.mac.plist
+aliases: []
+sources:
+  homebrew: typewhisper
