@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask roon. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: roon
+name: Roon
+vendor: Roon Labs LLC
+bundle_id: com.roon.Roon
+team_id: WU8DGC424P
+homepage: https://roonlabs.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - RoonServer
+  self_updates: true
+  app: Roon.app
+  download: https://download.roonlabs.net/builds/Roon.dmg
+uninstall:
+  quit:
+    - RoonServer
+  remove:
+    - /Applications/Roon.app
+  remove_user_data:
+    - ~/Library/Roon
+    - ~/Library/RoonGoer
+    - ~/Library/RoonServer
+    - ~/Library/Saved Application State/com.roon.Roon.savedState
+aliases: []
+sources:
+  homebrew: roon
