@@ -1,20 +1,17 @@
-# Draft from an app request: the download, Installomator label dbvisualizer and Homebrew cask dbvisualizer. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (26.3.1), so it is not a latest link; find the vendor's feed
 id: dbvisualizer
 name: DbVisualizer
 vendor: DbVis Software AB
 bundle_id: com.dbvis.DbVisualizer
 team_id: U9TP5KYV49
 homepage: https://www.dbvis.com/
-description: REVIEW
-category: REVIEW
+description: Database client for many SQL and NoSQL databases, with a query editor, schema browser and data editing.
+category: development
 install:
   format: dmg
-  version_from: REVIEW
+  download: https://www.dbvis.com/product_download/dbvis-*/media/dbvis_macos-aarch64_*.dmg
+  version_from:
+    type: page
+    url: https://www.dbvis.com/download/
   blocking:
     - com.dbvis.DbVisualizer
   app: DbVisualizer.app
