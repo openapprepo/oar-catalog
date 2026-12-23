@@ -125,6 +125,8 @@ test("quiet goes by the real release date, the recipe's own term and how often t
   assert.equal(quiet(recipe("a", { min_update_frequency: 365 }), recent, null, undefined, NOW, often), undefined);
   assert.equal(quiet(r, recent, null, undefined, NOW, { ...often, longest: 70 }), undefined);
   assert.equal(quiet(r, { ...recent, app_signed_at: "2026-11-01T00:00:00Z" }, null, undefined, NOW, often), undefined, "less than two months");
+  // Homebrew writes this version in another way, but got one long after ours: an old source, not a quiet app.
+  assert.equal(quiet(r, { version: "150.1", app_signed_at: "2026-02-04T00:00:00Z" }, null, "150-103c", NOW, often)?.elsewhere, "a version of 2026-08-15");
   const { every: _, longest: __, ...few } = often;
   assert.equal(quiet(r, recent, null, undefined, NOW, few), undefined, "too few releases is unknown, not a guess");
   // The day Homebrew got the same version is a better date than the day this catalog first saw it.

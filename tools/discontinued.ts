@@ -165,7 +165,7 @@ export function report(f: Found): string {
     out.push("| App | Version | Released | Days | Term | Date from |", "| --- | --- | --- | --- | --- | --- |");
     for (const q of still) out.push(`| \`${q.id}\` | ${q.version} | ${q.released} | ${q.days} | ${q.term} | ${q.from} |`);
   } else out.push("None.");
-  if (old.length) out.push("", `Quiet here, but Homebrew has a newer version (${old.length}), so the recipe may read an old source: ${old.map((q) => `\`${q.id}\` (${q.version}, Homebrew ${q.elsewhere})`).join(", ")}.`);
+  if (old.length) out.push("", `Quiet here, but there is a newer version elsewhere (${old.length}), so the recipe may read an old source: ${old.map((q) => `\`${q.id}\` (${q.version} of ${q.released}, elsewhere ${q.elsewhere})`).join(", ")}.`);
   if (f.other.length) out.push("", `Marked by Homebrew for a reason of its own (${f.other.length}), which says nothing about the app: ${f.other.map((a) => `\`${a.id}\` (${a.reason})`).join(", ")}.`);
   if (f.casks.length) out.push("", `No cask with the name in the recipe (${f.casks.length}): ${f.casks.map((a) => `\`${a.id}\` (${a.cask}${a.renamed ? `, now ${a.renamed}` : ""})`).join(", ")}.`);
   return out.join("\n") + "\n";

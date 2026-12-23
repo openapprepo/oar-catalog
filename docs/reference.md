@@ -256,8 +256,8 @@ An app that its vendor stops would only be noticed once its term without a new v
 
 An app of every three weeks that is silent for three months stands out long before its term is over. So every Sunday `.github/workflows/rhythm.yml` (`tools/rhythm.ts`) measures the rhythm of every app and keeps it in `rhythm.json` on the branch [`rhythm`](https://github.com/openapprepo/oar-catalog/tree/rhythm). It is measured, never chosen: `min_update_frequency` stays what a person decides. It is only for the checks of this repository, so it is in no recipe and in no published file.
 
-- **Where it comes from**, the first of these with at least 7 releases: the git history of `homebrew-cask` (5 years, by its messages, under the cask's old names too), the releases of the app's GitHub repository, the dates in the vendor's appcast, and the versions this catalog saw itself. Each entry has its `source`, the number of `releases` and `since` when.
-- **What it says**: `every` (the median pause in days) and `longest` (the longest pause), over the last 3 years, or 5 when those hold fewer than 7 releases.
+- **Where it comes from**, the first of these with at least 7 releases (for a recipe that reads GitHub, GitHub comes first): the git history of `homebrew-cask` (5 years, by its messages, under the cask's old names too), the releases of the app's GitHub repository, the dates in the vendor's appcast, and the versions this catalog saw itself. Each entry has its `source`, the number of `releases` and `since` when.
+- **What it says**: `every` (the median pause in days) and `longest` (the longest pause), over the last 3 years, or 5 when those hold fewer than 7 releases. A pause that ended in that time counts whole.
 - **Too few releases is unknown**, not a guess: the entry then has no `every` and no `longest`, and only the app's term counts.
 - **Quieter than usual** is silent for more than twice the longest pause, and at least 60 days. On the 5 years up to December 2026 that names about one app a week that later had a new version after all.
 
