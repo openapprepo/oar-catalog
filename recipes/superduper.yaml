@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask superduper. Check before merging:
+#   - name: the request says SuperDuper, the app is called SuperDuper!
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.shirt-pocket.com/SuperDuper4/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://www.shirt-pocket.com/SuperDuper4/updates/SuperDuper-4.0.12.zip) where the requested link is a dmg; format is zip with app SuperDuper!.app
+id: superduper
+name: SuperDuper!
+vendor: David Nanian
+bundle_id: com.shirtpocket.SuperDuper4
+team_id: SNMG322TK3
+homepage: https://www.shirt-pocket.com/superduper4.php
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.shirt-pocket.com/SuperDuper4/appcast.xml
+  blocking:
+    - com.shirtpocket.SuperDuper4
+  self_updates: true
+  app: SuperDuper!.app
+uninstall:
+  quit:
+    - com.shirtpocket.SuperDuper4
+  remove:
+    - /Applications/SuperDuper!.app
+  launchd:
+    - com.shirtpocket.SuperDuper4.menu
+  remove_user_data:
+    - ~/Library/Application Support/SuperDuper!
+    - ~/Library/Caches/com.shirtpocket.SuperDuper4
+    - ~/Library/HTTPStorages/com.shirtpocket.SuperDuper4
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.menu.plist
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.plist
+    - ~/Library/Preferences/com.shirtpocket.SuperDuper4.shared.plist
+aliases: []
+sources:
+  homebrew: superduper
