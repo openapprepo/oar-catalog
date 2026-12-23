@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask skills-manager. Check before merging:
+#   - name: the request says Skills Manager, the app is called skills-manager
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: skills-manager
+name: skills-manager
+vendor: Tianliang Zhang
+bundle_id: com.agentskills.desktop
+team_id: L5SCDD4TAX
+homepage: https://github.com/xingkongliang/skills-manager
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: xingkongliang/skills-manager
+    asset: skills-manager_*_aarch64.dmg
+  blocking:
+    - com.agentskills.desktop
+  self_updates: true
+  app: skills-manager.app
+uninstall:
+  quit:
+    - com.agentskills.desktop
+  remove:
+    - /Applications/skills-manager.app
+  remove_user_data:
+    - ~/Library/Application Support/com.agentskills.desktop
+    - ~/Library/Application Support/skills-manager
+    - ~/Library/Caches/com.agentskills.desktop
+    - ~/Library/Logs/com.agentskills.desktop
+    - ~/Library/Preferences/com.agentskills.desktop.plist
+    - ~/Library/WebKit/com.agentskills.desktop
+aliases: []
+sources:
+  homebrew: skills-manager
