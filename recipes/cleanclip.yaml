@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask cleanclip. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.4.7), so it is not a latest link; find the vendor's feed
+id: cleanclip
+name: CleanClip
+vendor: Nanjing Zuimeijia Technology Co., Ltd.
+bundle_id: com.antiless.cleanclip.mac
+team_id: JDZMWLF652
+homepage: https://cleanclip.cc/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.antiless.cleanclip.mac
+  self_updates: true
+  app: CleanClip.app
+uninstall:
+  quit:
+    - com.antiless.cleanclip.mac
+  remove:
+    - /Applications/CleanClip.app
+  remove_user_data:
+    - ~/Library/Application Support/CleanClip
+    - ~/Library/Caches/com.antiless.cleanclip.mac
+    - ~/Library/Preferences/com.antiless.cleanclip.mac.plist
+aliases: []
+sources:
+  homebrew: cleanclip
