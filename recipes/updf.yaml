@@ -1,0 +1,46 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask updf. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: updf
+name: UPDF
+vendor: Superace Software Technology Co., Ltd.
+bundle_id: com.superace.updf.mac
+team_id: A8LR28GNC5
+homepage: https://updf.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.superace.updf.mac
+  self_updates: true
+  app: UPDF.app
+  download: https://download.updf.com/updf/basic/mac/apple/updf-mac-full.dmg
+uninstall:
+  quit:
+    - com.superace.updf.mac
+  remove:
+    - /Applications/UPDF.app
+  remove_user_data:
+    - ~/Library/Application Support/com.superace.updf.installer
+    - ~/Library/Application Support/com.superace.updf.mac
+    - ~/Library/Caches/com.superace.updf.installer
+    - ~/Library/Caches/com.superace.updf.mac
+    - ~/Library/Caches/UPDF Installer
+    - ~/Library/Caches/UPDF
+    - ~/Library/HTTPStorages/com.superace.updf.installer
+    - ~/Library/HTTPStorages/com.superace.updf.mac
+    - ~/Library/HTTPStorages/com.superace.updf.mac.binarycookies
+    - ~/Library/Preferences/com.superace.updf.installer.plist
+    - ~/Library/Preferences/com.superace.updf.mac.file.plist
+    - ~/Library/Preferences/com.superace.updf.mac.plist
+    - ~/Library/Saved Application State/com.superace.updf.mac.savedState
+    - ~/Library/WebKit/com.superace.updf.mac
+aliases: []
+sources:
+  homebrew: updf
