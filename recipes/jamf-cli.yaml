@@ -1,0 +1,23 @@
+id: jamf-cli
+kind: tool
+component_type: cli
+name: Jamf CLI
+vendor: Jamf Software, LLC
+bundle_id: com.jamf.concepts.jamf-cli
+team_id: 483DWKW443
+homepage: https://github.com/Jamf-Concepts/jamf-cli
+description: Command-line tool (jamf-cli) to work with Jamf Pro and Jamf Protect from scripts and terminals.
+category: utilities
+install:
+  format: pkg
+  receipt: com.jamf.concepts.jamf-cli
+  binary: /usr/local/bin/jamf-cli
+  version_from:
+    type: github
+    repo: Jamf-Concepts/jamf-cli
+    asset: jamf-cli-*.pkg
+uninstall:
+  pkgutil: [com.jamf.concepts.jamf-cli]
+aliases: []
+sources:
+  installomator: jamfcli
