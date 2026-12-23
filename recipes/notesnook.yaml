@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask notesnook. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: notesnook
+name: Notesnook
+vendor: Streetwriters (Private) Limited
+bundle_id: org.streetwriters.notesnook
+team_id: 53CWBG3QUC
+homepage: https://notesnook.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: streetwriters/notesnook
+    asset: notesnook_mac_arm64.dmg
+  blocking:
+    - org.streetwriters.notesnook
+  self_updates: true
+  app: Notesnook.app
+uninstall:
+  quit:
+    - org.streetwriters.notesnook
+  remove:
+    - /Applications/Notesnook.app
+  remove_user_data:
+    - ~/Library/Application Support/Notesnook
+    - ~/Library/Logs/Notesnook
+    - ~/Library/Preferences/com.streetwriters.notesnook.plist
+    - ~/Library/Preferences/org.streetwriters.notesnook.plist
+aliases: []
+sources:
+  homebrew: notesnook
