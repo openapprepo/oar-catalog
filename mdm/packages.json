@@ -1,0 +1,58 @@
+{
+  "id": "packages",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2.11",
+    "at": "2026-12-23T19:36:23Z",
+    "source_sha256": "c7d599842562b18f8dfb6e9f76fc915dde7716a263c967aaf1fe11e17d283ded",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "fr.whitebox.Packages",
+    "team_id": "NL5M9E394P",
+    "designated_requirement": "anchor apple generic and identifier \"fr.whitebox.Packages\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NL5M9E394P)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/PrivilegedHelperTools/fr.whitebox.packages/packages_dispatcher",
+      "identifier_type": "path",
+      "identifier": "packages_dispatcher",
+      "team_id": "NL5M9E394P",
+      "designated_requirement": "anchor apple generic and identifier \"packages_dispatcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NL5M9E394P)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Packages: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "fr.whitebox.packages.build.dispatcher",
+      "program": "/Library/PrivilegedHelperTools/fr.whitebox.packages/packages_dispatcher",
+      "team_id": "NL5M9E394P"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "fr.whitebox.Packages"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
