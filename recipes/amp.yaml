@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask amp-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://static.ampcode.com/mac/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: amp
+name: Amp
+vendor: Amp Frontier Corporation
+bundle_id: com.ampcode.amp.macos
+team_id: PZT9BJUAA5
+homepage: https://ampcode.com/app
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://static.ampcode.com/mac/appcast.xml
+  blocking:
+    - com.ampcode.amp.macos
+  self_updates: true
+  app: Amp.app
+uninstall:
+  quit:
+    - com.ampcode.amp.macos
+  remove:
+    - /Applications/Amp.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ampcode.amp.macos.share
+    - ~/Library/Application Scripts/com.ampcode.amp.macos.widgets
+    - ~/Library/Application Scripts/group.com.ampcode.amp.macos
+    - ~/Library/Caches/com.ampcode.amp.macos
+    - ~/Library/Containers/com.ampcode.amp.macos.share
+    - ~/Library/Containers/com.ampcode.amp.macos.widgets
+    - ~/Library/Group Containers/group.com.ampcode.amp.macos
+    - ~/Library/HTTPStorages/com.ampcode.amp.macos
+    - ~/Library/HTTPStorages/com.ampcode.amp.macos.binarycookies
+    - ~/Library/Preferences/com.ampcode.amp.macos.plist
+    - ~/Library/WebKit/com.ampcode.amp.macos
+aliases: []
+sources:
+  homebrew: amp-app
