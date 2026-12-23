@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lapce. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: lapce
+name: Lapce
+vendor: Dongdong Zhou
+bundle_id: io.lapce
+team_id: CYSGAZFR8D
+homepage: https://lapce.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lapce/lapce
+    asset: Lapce-macos.dmg
+  blocking:
+    - io.lapce
+  app: Lapce.app
+uninstall:
+  quit:
+    - io.lapce
+  remove:
+    - /Applications/Lapce.app
+  remove_user_data:
+    - ~/Library/Application Support/dev.lapce.Lapce-Stable
+    - ~/Library/Application Support/Lapce
+    - ~/Library/Saved Application State/io.lapce.savedState
+aliases: []
+sources:
+  homebrew: lapce
