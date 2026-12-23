@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>PowerPhotos – Privacy REVIEW v1 (schema 27.3, 2026-12-23)</string>
+	<key>PayloadDescription</key>
+	<string>REVIEW BEFORE YOU DEPLOY. Turns on privacy services for PowerPhotos (com.fatcatsoftware.PowerPhotos, Team ID 8NQ43ND65V) without asking the user. These come from what an analysis found in the app, not from what your organization needs, and can be more than is wanted or necessary: remove what you do not want. AddressBook: its code uses AddressBook (Contents/Frameworks/BWSupport.framework/Versions/A/BWSupport: ABAddressBook), and it declares a usage description for it. Photos: its code requests Photos (Contents/Frameworks/PowerPhotosLibraryStore.framework/Versions/A/PowerPhotosLibraryStore: Privacy_Photos), and it declares a usage description for it. from its facts read at version 3.6, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.privacy.powerphotos</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>C26601AB-3105-5C08-B85D-0A5AD2BACB60</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>PowerPhotos: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.privacy.powerphotos.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>D78E018C-F5F0-58B7-86C4-50797C8A5B34</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>AddressBook</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.fatcatsoftware.PowerPhotos</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>anchor apple generic and identifier "com.fatcatsoftware.PowerPhotos" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "8NQ43ND65V")</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+				<key>Photos</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>com.fatcatsoftware.PowerPhotos</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>anchor apple generic and identifier "com.fatcatsoftware.PowerPhotos" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "8NQ43ND65V")</string>
+						<key>Authorization</key>
+						<string>Allow</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
