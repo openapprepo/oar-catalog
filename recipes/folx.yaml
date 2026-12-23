@@ -1,0 +1,40 @@
+id: folx
+name: Folx
+vendor: Electronic Team, Inc.
+bundle_id: com.eltima.Folx3
+team_id: XS85JU6YZ3
+homepage: https://mac.eltima.com/download-manager.html
+description: Download manager and torrent client with scheduled downloads, speed limits and browser integration.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://cdn.electronic.us/products/folx/mac/download/downloader_mac.dmg
+  version_from:
+    type: sparkle
+    feed: https://cdn.electronic.us/products/folx/mac/update/settings.xml
+    version: version
+  blocking:
+    - com.eltima.Folx3
+  self_updates: true
+  app: Folx.app
+uninstall:
+  quit:
+    - com.eltima.Folx3
+  remove:
+    - /Applications/Folx.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.eltima.Folx3.FolxSafariExtension
+    - ~/Library/Application Support/Eltima Software/Folx3
+    - ~/Library/Application Support/Folx
+    - ~/Library/Caches/com.eltima.Folx3
+    - ~/Library/Containers/com.eltima.Folx3.FolxSafariExtension
+    - ~/Library/HTTPStorages/com.eltima.Folx3
+    - ~/Library/Logs/Folx.log
+    - ~/Library/Logs/Folx3.log
+    - ~/Library/Preferences/com.eltima.Folx3.plist
+    - ~/Library/Preferences/com.eltima.FolxAgent.plist
+    - ~/Library/Saved Application State/com.eltima.Folx3.savedState
+aliases: []
+sources:
+  homebrew: folx
