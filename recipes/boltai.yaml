@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask boltai. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.boltai.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://updates.boltai.com/releases/BoltAI-309.zip) where the requested link is a dmg; format is zip with app BoltAI.app
+id: boltai
+name: BoltAI
+vendor: Podzim LLC
+bundle_id: co.podzim.boltai-mobile
+team_id: 6D5N473QP3
+homepage: https://boltai.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.boltai.com/appcast.xml
+  blocking:
+    - co.podzim.boltai-mobile
+  self_updates: true
+  app: BoltAI.app
+uninstall:
+  quit:
+    - co.podzim.boltai-mobile
+  remove:
+    - /Applications/BoltAI.app
+  remove_user_data:
+    - ~/Library/Application Scripts/co.podzim.boltai-mobile
+    - ~/Library/Application Support/BoltAI
+    - ~/Library/Containers/co.podzim.boltai-mobile
+    - ~/Library/Saved Application State/co.podzim.boltai-mobile.savedState
+aliases: []
+sources:
+  homebrew: boltai
