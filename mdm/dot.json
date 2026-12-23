@@ -2,16 +2,12 @@
   "id": "dot",
   "status": "analysed",
   "analysed": {
-    "version": "2.4.3",
-    "at": "2026-12-19T00:40:17Z",
-    "source_sha256": "ad7577a6ffdc57e0ae8cf82260dc360f53ec0a4e92393b22490a510218bffa89",
+    "version": "2.4.4",
+    "at": "2026-12-23T07:24:38Z",
+    "source_sha256": "a2f3ff87b03ae113b1741b14db8461bda80c126bf19cc3b8a797dfc8e85d963f",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:11:41Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.dot.app",
@@ -19,7 +15,15 @@
     "designated_requirement": "anchor apple generic and identifier \"com.dot.app\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8PNKQ5GVQ)",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/MacOS/Dot",
+      "identifier_type": "path",
+      "identifier": "com.dot.app",
+      "team_id": "C8PNKQ5GVQ",
+      "designated_requirement": "anchor apple generic and identifier \"com.dot.app\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8PNKQ5GVQ)"
+    }
+  ],
   "declared_privacy": [
     "Calendar",
     "Camera",
@@ -60,7 +64,15 @@
   ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.dot.app.agent",
+      "program": "Contents/MacOS/Dot",
+      "team_id": "C8PNKQ5GVQ"
+    }
+  ],
   "notifications": false,
   "notification_senders": [],
   "app_extensions": [],
