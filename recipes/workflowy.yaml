@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask workflowy. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: workflowy
+name: WorkFlowy
+vendor: FunRoutine INC
+bundle_id: com.workflowy.desktop
+team_id: SYB6NBR48V
+homepage: https://workflowy.com/download/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: workflowy/desktop
+    asset: WorkFlowy.zip
+  blocking:
+    - com.workflowy.desktop
+  self_updates: true
+  app: WorkFlowy.app
+uninstall:
+  quit:
+    - com.workflowy.desktop
+  remove:
+    - /Applications/WorkFlowy.app
+  remove_user_data:
+    - ~/Library/Application Support/WorkFlowy
+    - ~/Library/Logs/WorkFlowy
+    - ~/Library/Preferences/com.workflowy.desktop.plist
+    - ~/Library/Saved Application State/com.workflowy.desktop.savedState
+aliases: []
+sources:
+  homebrew: workflowy
