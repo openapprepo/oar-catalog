@@ -1,0 +1,29 @@
+id: antinote
+name: Antinote
+vendor: JOHNSON CI YU FUNG
+bundle_id: com.chabomakers.Antinote
+team_id: N6V9JYM57B
+homepage: https://antinote.io/
+description: Lightweight scratchpad for quick notes and calculations that opens with a keyboard shortcut.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://antinote.io/updates/appcast.xml
+  blocking:
+    - com.chabomakers.Antinote
+  self_updates: true
+  app: Antinote.app
+uninstall:
+  quit:
+    - com.chabomakers.Antinote
+  remove:
+    - /Applications/Antinote.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.chabomakers.Antinote
+    - ~/Library/Containers/com.chabomakers.Antinote
+    - ~/Library/Preferences/com.chabomakers.Antinote.plist
+aliases: []
+sources:
+  homebrew: antinote
