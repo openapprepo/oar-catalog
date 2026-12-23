@@ -41,7 +41,7 @@ This is a judgement and not a count. The maintainers say in the request why they
 - A reader of this catalog can show which installed apps belong to the manager, through support for the manager itself or for the source it works with (support for Homebrew covers its front ends). A request for a manager without that support waits until there is some.
 - Its recipe is marked as an update manager (`info.role: update-manager`), so that the site shows it as one and nobody takes it for the software it installs.
 
-Software that can only be had through an update manager, such as Photoshop or Vectorworks, gets no recipe of its own: the manager keeps it up to date. An app that replaces itself with versions that this catalog cannot read is not an update manager, and is not added.
+Software that can only be had through an update manager, such as Photoshop or Vectorworks, gets no recipe of its own: the manager keeps it up to date. A maintainer can also leave a vendor's long list of small products to the vendor's own manager when that manager is in the catalog, even if each product has a download of its own; Cherry Audio's instruments were deprecated for this reason, with Cherry Audio Sync as their successor. An app that replaces itself with versions that this catalog cannot read is not an update manager, and is not added.
 
 Update managers that were in the catalog on 23 December 2026 without that support, such as the installers of audio plug-in makers, Unity Hub and Xcodes, stay. They get the same mark. Stores and launchers for games follow the rule above and need neither that support nor the mark.
 
