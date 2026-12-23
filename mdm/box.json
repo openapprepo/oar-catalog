@@ -1,0 +1,68 @@
+{
+  "id": "box",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.56.281",
+    "at": "2026-12-23T01:08:18Z",
+    "source_sha256": "dc8736c7d31ec7a0c699c3312708a0b1355452c1afaf6ec35b87399312001632",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.box.desktop",
+    "team_id": "M683GB7CPW",
+    "designated_requirement": "identifier \"com.box.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M683GB7CPW",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.13/lib-dynload/Foundation/_Foundation.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.box.desktop.autoupdater",
+      "program": "/Library/Application Support/Box/Box/Autoupdater/Box Autoupdater.app/Contents/MacOS/Box Autoupdater",
+      "team_id": "M683GB7CPW"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.box.desktop.helper",
+      "program": "/Library/Application Support/Box/Box/Autoupdater/Box Helper.app/Contents/MacOS/Box Helper",
+      "team_id": "M683GB7CPW"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.box.desktop.ui"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.box.desktop.findersyncext",
+      "team_id": "M683GB7CPW",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "identifier \"com.box.desktop.findersyncext\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M683GB7CPW"
+    },
+    {
+      "bundle_id": "com.box.desktop.boxfileprovider",
+      "team_id": "M683GB7CPW",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/boxfileprovider.appex",
+      "designated_requirement": "identifier \"com.box.desktop.boxfileprovider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M683GB7CPW"
+    }
+  ],
+  "advice": []
+}
