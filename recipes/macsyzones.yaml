@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask macsyzones. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: macsyzones
+name: MacsyZones
+vendor: Emin Oguzhan Eroglu
+bundle_id: MeowingCat.MacsyZones
+team_id: 59CP56H446
+homepage: https://macsyzones.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: rohanrhu/MacsyZones
+    asset: MacsyZones.zip
+  blocking:
+    - MeowingCat.MacsyZones
+  self_updates: true
+  app: MacsyZones.app
+uninstall:
+  quit:
+    - MeowingCat.MacsyZones
+  remove:
+    - /Applications/MacsyZones.app
+  remove_user_data:
+    - ~/Library/Application Support/MacsyZones
+    - ~/Library/Logs/MacsyZones
+    - ~/Library/Preferences/com.macsyzones.MacsyZones.plist
+aliases: []
+sources:
+  homebrew: macsyzones
