@@ -37,7 +37,7 @@ This is a judgement and not a count. The maintainers say in the request why they
 
 ## A new major version
 
-**A recipe follows the vendor's latest version**, also when that is a new major version, and also when the vendor asks money for the upgrade. This is by design: the catalog says what the latest version is, and does not keep track of who has a licence for which version.
+**A recipe follows the vendor's latest version**, also when that is a new major version, and also when the vendor asks money for the upgrade. The one exception is Java, below. This is by design: the catalog says what the latest version is, and does not keep track of who has a licence for which version.
 
 What happens depends on the bundle ID, because that is how a Mac recognises the installed app:
 
@@ -45,6 +45,8 @@ What happens depends on the bundle ID, because that is how a Mac recognises the 
 | --- | --- |
 | The same bundle ID | The recipe moves on to the new version. A tool that reads the catalog offers it as a normal update to whoever has the old one |
 | Another bundle ID | It gets a recipe of its own, and the old one is deprecated with the new one as its `successor`. Nobody is moved to the new version by an update |
+
+**Java follows the latest long-term support (LTS) version.** For a Java development kit the catalog follows the latest LTS version (25 in December 2026) and not the latest major version, because the versions in between get updates for only about half a year. When the next LTS version is out, the table above applies to it: with another bundle ID it gets its own recipe and the old one is deprecated.
 
 **A new licence may be needed.** With the same bundle ID, an update can replace a version the user paid for with one that asks for a new licence or a paid upgrade. The catalog does not check this and does not warn about it. Whoever manages Macs with such an app checks the vendor's terms before a new major version is installed.
 
