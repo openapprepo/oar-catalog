@@ -1,0 +1,67 @@
+{
+  "id": "dash",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.2.0",
+    "at": "2026-12-22T18:59:13Z",
+    "source_sha256": "cbf3043980c21de346bbcb5d3e5a50956330525a175aaba76b11c49196f933db",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.kapeli.dashdoc",
+    "team_id": "JP58VMK957",
+    "designated_requirement": "anchor apple generic and identifier \"com.kapeli.dashdoc\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JP58VMK957)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dash: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Dash: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Dash: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RepliesSDK.framework/Versions/A/RepliesSDK: AVCaptureScreenInput",
+        "Contents/Frameworks/RepliesSDK.framework/Versions/A/RepliesSDK: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Dash: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.kapeli.dashdoc"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
