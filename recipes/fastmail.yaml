@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask fastmail. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.9.0), so it is not a latest link; find the vendor's feed
+id: fastmail
+name: Fastmail
+vendor: Fastmail Pty Ltd
+bundle_id: com.fastmail.mac.Fastmail
+team_id: XWGA7UXNF3
+homepage: https://www.fastmail.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.fastmail.mac.Fastmail
+  self_updates: true
+  app: Fastmail.app
+uninstall:
+  quit:
+    - com.fastmail.mac.Fastmail
+  remove:
+    - /Applications/Fastmail.app
+  remove_user_data:
+    - ~/Library/Application Support/Fastmail
+    - ~/Library/HTTPStorages/com.fastmail.mac.Fastmail
+    - ~/Library/Logs/Fastmail
+    - ~/Library/Preferences/com.fastmail.mac.Fastmail.plist
+aliases: []
+sources:
+  homebrew: fastmail
