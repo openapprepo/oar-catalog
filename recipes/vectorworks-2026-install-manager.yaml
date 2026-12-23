@@ -1,0 +1,28 @@
+id: vectorworks-2026-install-manager
+name: Vectorworks 2026 Install Manager
+vendor: Vectorworks, Inc.
+bundle_id: net.vectorworks.2026.vectorworksinstallmanager
+team_id: LFNG3Q6WX2
+homepage: https://www.vectorworks.net/
+description: Installer and updater for Vectorworks 2026 CAD and BIM software; it installs Vectorworks itself with a serial number.
+category: design
+install:
+  format: zip
+  version_from:
+    type: redirect
+  blocking:
+    - net.vectorworks.2026.vectorworksinstallmanager
+  app: Vectorworks 2026 Install Manager.app
+  download: https://release.vectorworks.net/latest/Vectorworks/2026-NNA-eng-mac
+uninstall:
+  quit:
+    - net.vectorworks.2026.vectorworksinstallmanager
+  remove:
+    - /Applications/Vectorworks 2026 Install Manager.app
+  remove_user_data:
+    - ~/Library/Caches/net.vectorworks.2026.vectorworksinstallmanager
+    - ~/Library/HTTPStorages/net.vectorworks.2026.vectorworksinstallmanager
+    - ~/Library/Preferences/net.vectorworks.2026.vectorworksinstallmanager.plist
+    - ~/Library/Saved Application State/net.vectorworks.2026.vectorworksinstallmanager.savedState
+aliases: []
+sources: {}
