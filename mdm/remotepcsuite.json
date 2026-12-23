@@ -1,0 +1,159 @@
+{
+  "id": "remotepcsuite",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.7.39",
+    "at": "2026-12-23T12:47:36Z",
+    "source_sha256": "8292b8ddf7892f3e6d64af91529400aaed308e3df825e0f73eb741a33f6f174c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.prosoftnet.remotepcSuite",
+    "team_id": "JWDCNYZ922",
+    "designated_requirement": "anchor apple generic and identifier \"com.prosoftnet.remotepcSuite\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/RemotePCSuite.app/Contents/MacOS/RemotePCSuite",
+      "identifier_type": "path",
+      "identifier": "com.prosoftnet.remotepcSuite",
+      "team_id": "JWDCNYZ922",
+      "designated_requirement": "anchor apple generic and identifier \"com.prosoftnet.remotepcSuite\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922)"
+    },
+    {
+      "path": "/Library/Application Support/RPCForMac/RemoteDPCService",
+      "identifier_type": "path",
+      "identifier": "RemoteDPCService",
+      "team_id": "JWDCNYZ922",
+      "designated_requirement": "identifier RemoteDPCService and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922"
+    },
+    {
+      "path": "/Library/Application Support/RPCForMac/RemotePCHelper",
+      "identifier_type": "path",
+      "identifier": "RemotePCHelper",
+      "team_id": "JWDCNYZ922",
+      "designated_requirement": "anchor apple generic and identifier RemotePCHelper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922)"
+    },
+    {
+      "path": "/Library/Application Support/RPCForMac/Resources/RemotePCAgent.app/Contents/MacOS/RemotePCAgent",
+      "identifier_type": "path",
+      "identifier": "idrive.RemotePCAgent",
+      "team_id": "JWDCNYZ922",
+      "designated_requirement": "anchor apple generic and identifier \"idrive.RemotePCAgent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: AXIsProcessTrustedWithOptions",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: Privacy_Accessibility",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCView.app/Contents/MacOS/RemotePCView: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/RemoteDPCService: CGEventTapCreate",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: CGEventTapCreate",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCView.app/Contents/MacOS/RemotePCView: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/RemoteDPCService: CGEventPost",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: CGEventPost",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCView.app/Contents/MacOS/RemotePCView: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: CGPreflightScreenCaptureAccess",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: CGRequestScreenCaptureAccess",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/RemotePCSuite: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: AVCaptureDeviceTypeExternalUnknown",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: AVCaptureVideoDataOutput",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCView.app/Contents/MacOS/RemotePCView: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "/Library/Application Support/RPCForMac/Resources/RemotePCView.app/Contents/MacOS/RemotePCView: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "/Library/Application Support/RPCForMac/Resources/RemotePCDesktop.app/Contents/MacOS/RemotePCDesktop: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.idrive.RemotePCCam.RemotePCCamExtension",
+      "team_id": "JWDCNYZ922",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.idrive.RemotePCCam.RemotePCCamExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWDCNYZ922)"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.iDrive.RemotePCSuite",
+      "program": "/Applications/RemotePCSuite.app/Contents/MacOS/RemotePCSuite",
+      "team_id": "JWDCNYZ922"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.idrive.RemotePCAgent",
+      "program": "/Library/Application Support/RPCForMac/Resources/RemotePCAgent.app/Contents/MacOS/RemotePCAgent",
+      "team_id": "JWDCNYZ922"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.iDrive.RPCDaemon",
+      "program": "/Library/Application Support/RPCForMac/RemoteDPCService",
+      "team_id": "JWDCNYZ922"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.iDrive.RPCHelper",
+      "program": "/Library/Application Support/RPCForMac/RemotePCHelper",
+      "team_id": "JWDCNYZ922"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.prosoftnet.remotepcSuite"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
