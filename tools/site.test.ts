@@ -136,6 +136,21 @@ test("the release date is the developer's signature, else the file's date on the
   assert.match(appPage(d.recipes[0], d), /released <time datetime="2026-11-20T10:00:00Z">20 Nov 2026<\/time>/);
 });
 
+test("what the app can ask for is said in plain words first, with the precise findings folded below", () => {
+  const d = data();
+  const html = appPage(d.recipes[0], d);
+  const asks = html.slice(html.indexOf(`<ul class="asks">`), html.indexOf(`<details class="more precise">`));
+  assert.match(asks, /<strong>May ask you for access to<\/strong> [^<]*Screen Recording/);
+  assert.match(asks, /in the background<\/strong>/);
+  assert.ok(html.indexOf(`<details class="more precise">`) < html.indexOf("<h3>Privacy the app may ask for</h3>"));
+  const quiet = data({ mdm: new Map([["x-app", { ...mdm, declared_privacy: [], detected_privacy: [{ service: "ScreenCapture", level: "possible", evidence: ["x"] }], background_items: [], system_extensions: [], notifications: false }]]) });
+  const q = appPage(quiet.recipes[0], quiet);
+  assert.match(q, /<strong>Could ask you for access to<\/strong> Screen Recording, but only some parts of it use that\./);
+  assert.match(q, /<strong>Runs nothing in the background<\/strong>/);
+  assert.match(q, /<strong>Sends no notifications<\/strong>/);
+  assert.ok(!q.includes("Adds a system extension"));
+});
+
 test("labels only the uninstall recipe names are listed apart and do not count as running in the background", () => {
   const only = { ...mdm, background_items: [{ kind: "unknown", label: "com.example.x.old", found_in: "recipe" }] };
   const d = data({ mdm: new Map([["x-app", only]]) });
@@ -169,10 +184,12 @@ test("an app's configuration profile can be downloaded from its MDM facts, with 
     }]]),
   });
   const html = appPage(d.recipes[0], d);
-  const card = html.slice(html.indexOf(`<h2 id="profile">`));
-  // Named as MDM profiles, said to be for administrators, and last in the page: a phone shows the sections in this order.
-  assert.ok(card.startsWith(`<h2 id="profile">MDM configuration profiles</h2>\n${PROFILE_AUDIENCE}`));
-  assert.equal(html.lastIndexOf("<h2"), html.indexOf(`<h2 id="profile">`));
+  const card = html.slice(html.indexOf(`<h3 id="profile">`));
+  // Named as MDM profiles, under the last heading of the page, which says who it is for: every width shows this order.
+  assert.ok(card.startsWith(`<h3 id="profile">MDM configuration profiles</h3>`));
+  assert.ok(html.includes(`<h2 id="mdm-h">For MDM administrators</h2>\n${PROFILE_AUDIENCE}`));
+  assert.equal(html.lastIndexOf("<h2"), html.indexOf(`<h2 id="mdm-h">`));
+  assert.ok(html.indexOf(`<h2 id="mdm-h">`) < html.indexOf(`<h3 id="ids">Identifiers`) && html.indexOf("<h2>Uninstall") < html.indexOf(`<h2 id="mdm-h">`));
   assert.match(card, /<strong>v3<\/strong>/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.mobileconfig" download="X-App_Permissions_v3\.mobileconfig"/);
   assert.match(card, /href="\.\.\/\.\.\/profiles\/x-app\/X-App_Permissions_v3\.app-settings\.json"/);
@@ -200,10 +217,10 @@ test("a profile split in parts links each part, and every profile card warns to 
   };
   const d = data({ profiles: new Map([["x-app", { schema: "oar.profiles.v1" as const, id: "x-app", name: "X App", current: 4, versions: [v] }]]) });
   const card = appPage(d.recipes[0], d);
-  const block = card.slice(card.indexOf(`<h2 id="profile">`));
+  const block = card.slice(card.indexOf(`<h3 id="profile">`));
   assert.ok(block.includes(PROFILE_WARNING));
   assert.match(block, /Review before you deploy\./);
-  const row = (name: string) => block.match(new RegExp(`<li class="part"><div class="what"><h3>${name}[ <].*?</a></li>`, "s"))?.[0] ?? "";
+  const row = (name: string) => block.match(new RegExp(`<li class="part"><div class="what"><h4>${name}[ <].*?</a></li>`, "s"))?.[0] ?? "";
   assert.match(row("Permissions"), /Allows 2 background items\. Lets a standard user turn on Screen Recording\. Gives no access to data by itself\./);
   assert.match(row("Permissions"), /<strong>Screen Recording<\/strong> <span class="note">the app asks for it: <code>Contents\/Frameworks\/index\.node/);
   assert.ok(row("Permissions").includes("<code>com.example.x.daemon</code>") && row("Permissions").includes("com.example.x.&lt;b&gt;"));
