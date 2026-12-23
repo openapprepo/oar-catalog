@@ -1,0 +1,70 @@
+{
+  "id": "cavalry",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.8.2",
+    "at": "2026-12-23T11:00:19Z",
+    "source_sha256": "ac1ba345931951c83e0088f844bb5ff52fde6ea230ca70a65113e64fdd43cfb1",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.scenegroup.cavalry",
+    "team_id": "TB4YVNQHVC",
+    "designated_requirement": "identifier \"com.scenegroup.cavalry\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TB4YVNQHVC",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Frameworks/platforms/libqcocoa_debug.dylib: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
+        "Contents/Frameworks/platforms/libqcocoa_debug.dylib: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/platforms/libqcocoa.dylib: CGEventPost",
+        "Contents/Frameworks/platforms/libqcocoa_debug.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
+        "Contents/Frameworks/platforms/libqcocoa_debug.dylib: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libopencv_videoio4.408.dylib: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.scenegroup.cavalry"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
