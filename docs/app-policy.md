@@ -18,7 +18,7 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 - its latest release is newer than the term its recipe will have (180 days by default, see below);
 - it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
-A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor.
+A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor (see [A new major version](#a-new-major-version)).
 
 **People use it, or will.** An app with a track record shows this by itself: it has existed for more than a year and is installed widely. Signs that count are a cask in Homebrew or a label in Installomator (another community already reviewed it), and 👍 on the request.
 
@@ -34,6 +34,19 @@ This is a judgement and not a count. The maintainers say in the request why they
 **Not an app.** A package whose payload holds no app can be added when it installs one signed bundle in a fixed place, such as macFUSE's file system in `/Library/Filesystems/` (README, "Packages without an app"). A JDK in `/Library/Java/JavaVirtualMachines/` or an audio driver is such a bundle too. A command-line tool (such as 1Password CLI) can be added as `kind: tool` (README, "Command-line tools"), only from the vendor's own signed and notarised installer package, which leaves a receipt that says what is installed and what to remove, and only when that receipt's version is the version the source names. A package without an installer signature is not added (GitHub CLI). A tool that the vendor ships only as a bare program in a zip or other archive is not added, also then: a reader would have to place the files itself, with nothing that records them.
 
 **Games are not added.** The catalog is for apps that people use for their work and that an organisation manages on its Macs, and a game is not one of them, however well made. A store or launcher that installs and runs games, such as Steam or the Epic Games Launcher, can be added, because an organisation may need to allow or manage it. So can a tool for making games, such as a game engine, and a compatibility layer such as CrossOver. A game that is in the catalog is deprecated by a maintainer.
+
+## A new major version
+
+**A recipe follows the vendor's latest version**, also when that is a new major version, and also when the vendor asks money for the upgrade. This is by design: the catalog says what the latest version is, and does not keep track of who has a licence for which version.
+
+What happens depends on the bundle ID, because that is how a Mac recognises the installed app:
+
+| The new major version has | What happens |
+| --- | --- |
+| The same bundle ID | The recipe moves on to the new version. A tool that reads the catalog offers it as a normal update to whoever has the old one |
+| Another bundle ID | It gets a recipe of its own, and the old one is deprecated with the new one as its `successor`. Nobody is moved to the new version by an update |
+
+**A new licence may be needed.** With the same bundle ID, an update can replace a version the user paid for with one that asks for a new licence or a paid upgrade. The catalog does not check this and does not warn about it. Whoever manages Macs with such an app checks the vendor's terms before a new major version is installed.
 
 ## Staying in
 
@@ -66,7 +79,7 @@ A person decides the rest:
 | --- | --- |
 | The vendor says the app is discontinued | A maintainer deprecates it |
 | Homebrew marks its cask as discontinued | A sign, not a reason by itself: a person checks it with the vendor first |
-| A major version that the vendor no longer supports, with a successor | The successor gets a recipe, the old one is deprecated |
+| A new major version has another bundle ID | The new version gets a recipe, the old one is deprecated (see [A new major version](#a-new-major-version)) |
 | Only an Intel build | A maintainer deprecates it |
 | It is a game, not a store or launcher for games | A maintainer deprecates it, without a `Removal:` issue |
 

@@ -96,7 +96,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 | `id` | lowercase letters, digits, hyphens; at most 40 | yes | The recipe's ID, the same as its file name | Use it as the key; it never changes |
 | `name` | text, 1 to 100 | yes | The app's name | Show it |
 | `vendor` | text, 1 to 100 | yes | The vendor, as in the Developer ID signature | Show it; identity is `team_id` |
-| `bundle_id` | bundle ID | yes | The bundle ID of the app | Find the installed app by it; refuse a download with another bundle ID |
+| `bundle_id` | bundle ID | yes | The bundle ID of the app. A new major version with the same bundle ID stays in the same recipe and is a normal update; one with another bundle ID gets its own recipe ([app policy](app-policy.md#a-new-major-version)) | Find the installed app by it; refuse a download with another bundle ID |
 | `kind` | `app`, `bundle` or `tool` | no | What the recipe installs. Default from `install.bundle`: `bundle` when it is set, otherwise `app`; `bundle` exactly when `install.bundle` is set | Leave the recipe out for a value you do not know |
 | `component_type` | `cli`, `runtime` or `driver` | no, never with `kind: app` | A label for a bundle or tool (Command-line tool, Runtime, Driver) | Show it; it changes nothing else |
 | `team_id` | 10 capitals or digits | yes | The only developer whose signature counts | Refuse a download signed by another team |
