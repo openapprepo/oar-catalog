@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lunacy. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (16.0), so it is not a latest link; find the vendor's feed
+id: lunacy
+name: Lunacy
+vendor: Icons8 LLC
+bundle_id: com.icons8.Lunacy
+team_id: L87ZGZ3STE
+homepage: https://icons8.com/lunacy
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.icons8.Lunacy
+  app: Lunacy.app
+uninstall:
+  quit:
+    - com.icons8.Lunacy
+  remove:
+    - /Applications/Lunacy.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.icons8.Lunacy
+    - ~/Library/Application Scripts/L87ZGZ3STE.icons8.Lunacy
+    - ~/Library/Containers/com.icons8.Lunacy
+    - ~/Library/Group Containers/L87ZGZ3STE.icons8.Lunacy
+aliases: []
+sources:
+  homebrew: lunacy
