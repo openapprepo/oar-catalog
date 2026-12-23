@@ -1,0 +1,28 @@
+id: basecamp
+name: Basecamp
+vendor: Basecamp, LLC
+bundle_id: com.basecamp.basecamp3
+team_id: 2WNYUYRS7G
+homepage: https://basecamp.com/
+description: Desktop app of Basecamp, the project management service with to-dos, message boards, schedules and chat per project.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://basecamp.com/desktop/latest-mac.yml
+    asset: "Basecamp-*-mac.zip"
+  blocking:
+    - com.basecamp.basecamp3
+  self_updates: true
+  app: Basecamp.app
+uninstall:
+  quit:
+    - com.basecamp.basecamp3
+  remove:
+    - /Applications/Basecamp.app
+  remove_user_data:
+    - ~/Library/Logs/Basecamp
+aliases: []
+sources:
+  homebrew: basecamp
