@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask qspace-pro. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (7.1.2), so it is not a latest link; find the vendor's feed
+id: qspace-pro
+name: QSpace Pro
+vendor: Wenda Tian
+bundle_id: com.jinghaoshe.qspace.pro
+team_id: 6JAT6A85B6
+homepage: https://qspace.awehunt.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.jinghaoshe.qspace.pro
+  self_updates: true
+  app: QSpace Pro.app
+uninstall:
+  quit:
+    - com.jinghaoshe.qspace.pro
+  remove:
+    - /Applications/QSpace Pro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.com.jinghaoshe.qspace.pro.shared
+    - ~/Library/Application Support/com.jinghaoshe.qspace.pro
+    - ~/Library/Caches/com.jinghaoshe.qspace.pro
+    - ~/Library/Group Containers/group.com.jinghaoshe.qspace.pro.shared
+    - ~/Library/HTTPStorages/com.jinghaoshe.qspace.pro
+    - ~/Library/HTTPStorages/com.jinghaoshe.qspace.pro.binarycookies
+    - ~/Library/Preferences/com.jinghaoshe.qspace.pro.plist
+    - ~/Library/Saved Application State/com.jinghaoshe.qspace.pro.savedState
+    - ~/Library/WebKit/com.jinghaoshe.qspace.pro
+aliases: []
+sources:
+  homebrew: qspace-pro
