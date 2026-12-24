@@ -1,0 +1,140 @@
+{
+  "id": "rhino-8",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.38",
+    "at": "2026-12-24T11:11:49Z",
+    "source_sha256": "72e1556822cf93c75519ea67ba523d83f56c6544b267b565e1ed1040f477025d",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mcneel.rhinoceros.8",
+    "team_id": "D6XDM4N99E",
+    "designated_requirement": "anchor apple generic and identifier \"com.mcneel.rhinoceros.8\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D6XDM4N99E)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVCaptureScreenInput",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: SCScreenshotManager",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: SCShareableContent",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVCapturePhotoOutput",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVCaptureStillImageOutput",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVAudioRecorder",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: CBCentralManager",
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RhCore.framework/Versions/A/RhCore: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.mcneel.rhinoceros.8",
+    "com.mcneel.rhinoceros.RhinoMonitor"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.mcneel.rhinoceros.8.QuickLookExtension",
+      "team_id": "D6XDM4N99E",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuickLookExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mcneel.rhinoceros.8.QuickLookExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D6XDM4N99E)"
+    },
+    {
+      "bundle_id": "com.mcneel.rhinoceros.8.ThumbnailExtension",
+      "team_id": "D6XDM4N99E",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/ThumbnailExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.mcneel.rhinoceros.8.ThumbnailExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = D6XDM4N99E)"
+    }
+  ],
+  "advice": []
+}

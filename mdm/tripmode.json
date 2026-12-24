@@ -1,0 +1,88 @@
+{
+  "id": "tripmode",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.4",
+    "at": "2026-12-24T11:40:14Z",
+    "source_sha256": "2a5a21ac4c13b5a1a5d43e6aeb2b7588ea9af0116e41829fca19cf9752265410",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ch.tripmode.TripMode",
+    "team_id": "78UFGP42EU",
+    "designated_requirement": "anchor apple generic and identifier \"ch.tripmode.TripMode\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"78UFGP42EU\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/TripModeLaunchHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "ch.tripmode.TripModeLaunchHelper",
+      "team_id": "78UFGP42EU",
+      "designated_requirement": "anchor apple generic and identifier \"ch.tripmode.TripModeLaunchHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"78UFGP42EU\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/TripMode: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/TripMode: Privacy_LocationServices",
+        "Contents/MacOS/TripMode: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "ch.tripmode.TripMode.FilterExtension",
+      "team_id": "78UFGP42EU",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"ch.tripmode.TripMode.FilterExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"78UFGP42EU\")",
+      "network_providers": [
+        "filter-data"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "ch.tripmode.TripModeLaunchHelper",
+      "bundle_id": "ch.tripmode.TripModeLaunchHelper",
+      "program": "Contents/Library/LoginItems/TripModeLaunchHelper.app",
+      "team_id": "78UFGP42EU"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "ch.tripmode.nke.TripMode"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "ch.tripmode.TripMode.HelperTool"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "ch.tripmode.TripMode"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
