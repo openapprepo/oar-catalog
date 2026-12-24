@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask equinox. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: equinox
+name: Equinox
+vendor: DZMITRY MIADZIUKHA
+bundle_id: com.rlxone.equinox
+team_id: ANWX99972B
+homepage: https://equinoxmac.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rlxone/Equinox
+    asset: Equinox-Installer.dmg
+  blocking:
+    - com.rlxone.equinox
+  app: Equinox.app
+uninstall:
+  quit:
+    - com.rlxone.equinox
+  remove:
+    - /Applications/Equinox.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.rlxone.equinox
+    - ~/Library/Containers/com.rlxone.equinox
+aliases: []
+sources:
+  homebrew: equinox
