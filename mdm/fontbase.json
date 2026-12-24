@@ -1,0 +1,42 @@
+{
+  "id": "fontbase",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.7.4",
+    "at": "2026-12-23T06:51:52Z",
+    "source_sha256": "8d8d95086a5dd44c5263d2c87a942873b79a2ae334be530c0ab110d901b8e41f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.dominiklevitsky.fontbase",
+    "team_id": "457B89RFCZ",
+    "designated_requirement": "identifier \"com.dominiklevitsky.fontbase\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"457B89RFCZ\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.dominiklevitsky.fontbase"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
