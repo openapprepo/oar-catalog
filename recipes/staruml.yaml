@@ -1,0 +1,35 @@
+id: staruml
+name: StarUML
+vendor: MKLabs Co.,Ltd.
+bundle_id: io.staruml.staruml
+team_id: 57S63D4B8B
+homepage: https://staruml.io/
+description: Modelling tool for UML, ERD, flowcharts and other software diagrams, with code generation through extensions.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://update.staruml.io/releases-v6/latest-mac.yml
+    asset: "StarUML-*-arm64.dmg"
+  blocking:
+    - io.staruml.staruml
+  self_updates: true
+  app: StarUML.app
+uninstall:
+  quit:
+    - io.staruml.staruml
+  remove:
+    - /Applications/StarUML.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/staruml-updater
+    - ~/Library/Application Support/StarUML
+    - ~/Library/Caches/io.staruml.staruml
+    - ~/Library/Caches/io.staruml.staruml.ShipIt
+    - ~/Library/HTTPStorages/io.staruml.staruml
+    - ~/Library/Preferences/ByHost/io.staruml.staruml.ShipIt.6B4DD3EE-2BFA-5A1C-A64F-50799C342D41.plist
+    - ~/Library/Preferences/io.staruml.staruml.plist
+    - ~/Library/Saved Application State/io.staruml.staruml.savedState
+aliases: []
+sources:
+  homebrew: staruml

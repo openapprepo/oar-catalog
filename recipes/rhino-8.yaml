@@ -1,0 +1,28 @@
+id: rhino-8
+name: Rhino 8
+vendor: Robert McNeel & Associates
+bundle_id: com.mcneel.rhinoceros.8
+team_id: D6XDM4N99E
+homepage: https://www.rhino3d.com/
+description: 3D modelling software for freeform surfaces, solids, meshes and subdivision geometry, used in product and architectural design.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://files.mcneel.com/rhino/8/mac/updates/commercialUpdates.xml
+  blocking:
+    - com.mcneel.rhinoceros.8
+  self_updates: true
+  app: Rhino 8.app
+uninstall:
+  quit:
+    - com.mcneel.rhinoceros.8
+  remove:
+    - /Applications/Rhino 8.app
+  remove_user_data:
+    - ~/Library/Caches/com.mcneel.rhinoceros
+aliases: []
+sources:
+  installomator: rhino8
+  homebrew: rhino-app

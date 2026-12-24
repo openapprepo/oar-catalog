@@ -1,0 +1,199 @@
+{
+  "id": "menubar-stats",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.9.916",
+    "at": "2026-12-24T11:59:12Z",
+    "source_sha256": "b3cfe244cc0a5b1c3e22e076e820385c930b535e03e050a01b232956df345e84",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fabriceleyne.menubarstats",
+    "team_id": "3EYN7PPTPF",
+    "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/menubarstatsHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.fabriceleyne.menubarstatshelper",
+      "team_id": "3EYN7PPTPF",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstatshelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MenuBar Stats: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MBSPlugIns.framework/Versions/A/PlugIns/mbsBT.mbsbundle3/Contents/MacOS/mbsBT: CBCentralManager",
+        "Contents/Frameworks/MBSPlugIns.framework/Versions/A/PlugIns/mbsBT.mbsbundle3/Contents/MacOS/mbsBT: IOBluetoothDevice"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.fabriceleyne.menubarstatshelper",
+      "bundle_id": "com.fabriceleyne.menubarstatshelper",
+      "program": "Contents/Library/LoginItems/menubarstatsHelper.app",
+      "team_id": "3EYN7PPTPF"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.fabriceleyne.menubarstats"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsBATTERYWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS BATTERY WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsBATTERYWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsBATTERYToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS BATTERY.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsBATTERYToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.MBSBT2Today",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS BT2 Today.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.MBSBT2Today\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.MBSBT2Widget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS BT2 WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.MBSBT2Widget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsCPUToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS CPU Today.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsCPUToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsCPUWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS CPU WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsCPUWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsDiskWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS Disk WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsDiskWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsDiskToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS Disk.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsDiskToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsFansToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS Fans.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsFansToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsGPUToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS GPU Today.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsGPUToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsMEMWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS MEM WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsMEMWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsMEMToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS MEM.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsMEMToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsNETWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS NET WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsNETWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsNETToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS NET.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsNETToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsTempWidget",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/MBS TEMP WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsTempWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.mbsTempToday",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MBS TEMP.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.mbsTempToday\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.MBSSortcuts",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/MBSSortcuts.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.MBSSortcuts\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.MBSBT2Widget-Intent",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.intents-service",
+      "path": "Contents/PlugIns/MBS_BT2_Widget_Intent.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.MBSBT2Widget-Intent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    },
+    {
+      "bundle_id": "com.fabriceleyne.menubarstats.today",
+      "team_id": "3EYN7PPTPF",
+      "extension_point": "com.apple.widget-extension",
+      "path": "Contents/PlugIns/MenuBar Stats.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.fabriceleyne.menubarstats.today\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3EYN7PPTPF\")"
+    }
+  ],
+  "advice": []
+}

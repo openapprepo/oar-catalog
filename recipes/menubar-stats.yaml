@@ -1,0 +1,29 @@
+id: menubar-stats
+name: MenuBar Stats
+vendor: Fabrice Leyne
+bundle_id: com.fabriceleyne.menubarstats
+team_id: 3EYN7PPTPF
+homepage: https://seense.com/menubarstats/
+description: System monitor for the menu bar that shows CPU, memory, disk, network, battery and temperature readings.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.seense.com/menubarstats/beta3/updateapp/appcast.xml
+  blocking:
+    - com.fabriceleyne.menubarstats
+  self_updates: true
+  app: MenuBar Stats.app
+uninstall:
+  quit:
+    - com.fabriceleyne.menubarstats
+  remove:
+    - /Applications/MenuBar Stats.app
+  remove_user_data:
+    - ~/Library/Application Scripts/3EYN7PPTPF.com.fabriceleyne.menubarstats
+    - ~/Library/Group Containers/3EYN7PPTPF.com.fabriceleyne.menubarstats
+    - ~/Library/Group Containers/3EYN7PPTPF.com.fabriceleyne/com.fabriceleyne.menubarstats
+aliases: []
+sources:
+  homebrew: menubar-stats
