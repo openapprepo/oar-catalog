@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask nosql-workbench. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.20.5), so it is not a latest link; find the vendor's feed
+id: nosql-workbench
+name: NoSQL Workbench
+vendor: AMZN Mobile LLC
+bundle_id: com.dynamodb.workbench
+team_id: 94KV3E626L
+homepage: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/workbench.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.dynamodb.workbench
+  self_updates: true
+  app: NoSQL Workbench.app
+uninstall:
+  quit:
+    - com.dynamodb.workbench
+  remove:
+    - /Applications/NoSQL Workbench.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/nosql-workbench-updater
+    - ~/Library/Application Support/NoSQL Workbench
+    - ~/Library/Caches/com.dynamodb.workbench
+    - ~/Library/Caches/com.dynamodb.workbench.ShipIt
+    - ~/Library/Preferences/com.dynamodb.workbench.plist
+    - ~/Library/Saved Application State/com.dynamodb.workbench.savedState
+aliases: []
+sources:
+  homebrew: nosql-workbench
