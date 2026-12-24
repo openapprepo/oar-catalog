@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Julia, the app is called Julia-1.13
+#   - sources.homebrew: the Homebrew cask julia-app names com.github.julia, com.github.Julia and nothing of org.julialang.launcherapp or org.julialang.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (1.13.5), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: julia-1-13
+name: Julia-1.13
+vendor: Julia Computing LLC
+bundle_id: org.julialang.launcherapp
+team_id: A427R7F42H
+homepage: https://julialang.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.julialang.launcherapp
+  app: Julia-1.13.app
+uninstall:
+  quit:
+    - org.julialang.launcherapp
+  remove:
+    - /Applications/Julia-1.13.app
+  remove_user_data:
+    - ~/Library/Caches/org.julialang.launcherapp
+    - ~/Library/HTTPStorages/org.julialang.launcherapp
+    - ~/Library/Preferences/org.julialang.launcherapp.plist
+    - ~/Library/Saved Application State/org.julialang.launcherapp.savedState
+aliases: []
+sources: {}
