@@ -1,0 +1,28 @@
+id: 010-editor
+name: 010 Editor
+vendor: SweetScape Software Inc.
+bundle_id: com.SweetScape.010Editor
+team_id: 252VCA66Z8
+homepage: https://www.sweetscape.com/
+description: Hex and text editor with binary templates that parse file formats into editable structures, plus scripting and file comparison.
+category: development
+install:
+  format: dmg
+  download: https://download.sweetscape.com/010EditorMacARM64Installer*.dmg
+  version_from:
+    type: page
+    url: https://www.sweetscape.com/download/010editor/
+  blocking:
+    - com.SweetScape.010Editor
+  app: 010 Editor.app
+uninstall:
+  quit:
+    - com.SweetScape.010Editor
+  remove:
+    - /Applications/010 Editor.app
+  remove_user_data:
+    - ~/Library/Application Support/SweetScape
+    - ~/Library/Saved Application State/com.SweetScape.010Editor.savedState
+aliases: []
+sources:
+  homebrew: 010-editor
