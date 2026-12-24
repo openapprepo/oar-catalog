@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask dockfix. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.dockfix.app/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: dockfix
+name: DockFix
+vendor: FirstForm ApS
+bundle_id: dk.FIrstForm.DockFix
+team_id: TL3MYG2528
+homepage: https://www.dockfix.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.dockfix.app/appcast.xml
+  blocking:
+    - dk.FIrstForm.DockFix
+  self_updates: true
+  app: DockFix.app
+uninstall:
+  quit:
+    - dk.FIrstForm.DockFix
+  remove:
+    - /Applications/DockFix.app
+  remove_user_data:
+    - ~/Library/Application Support/DockFix
+    - ~/Library/Caches/dk.FIrstForm.DockFix
+    - ~/Library/HTTPStorages/dk.FIrstForm.DockFix
+    - ~/Library/Logs/DockFix
+    - ~/Library/Preferences/dk.FIrstForm.DockFix.plist
+aliases: []
+sources:
+  homebrew: dockfix
