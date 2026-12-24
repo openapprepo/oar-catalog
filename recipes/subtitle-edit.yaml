@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask subtitle-edit. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: subtitle-edit
+name: Subtitle Edit
+vendor: Nikolaj Olsson
+bundle_id: dk.nikse.subtitleedit
+team_id: MFC9L2T4RB
+homepage: https://www.nikse.dk/subtitleedit
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: SubtitleEdit/subtitleedit
+    asset: SubtitleEdit-macOS-ARM64.dmg
+  blocking:
+    - dk.nikse.subtitleedit
+  app: Subtitle Edit.app
+uninstall:
+  quit:
+    - dk.nikse.subtitleedit
+  remove:
+    - /Applications/Subtitle Edit.app
+  remove_user_data:
+    - ~/Library/Application Support/Subtitle Edit
+    - ~/Library/Preferences/dk.nikse.subtitleedit.plist
+aliases: []
+sources:
+  homebrew: subtitle-edit
