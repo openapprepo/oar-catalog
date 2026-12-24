@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label splashtopbusiness and Homebrew cask splashtop-business. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.8.6.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.pkgutil: com.splashtop.stb.macosx came from the install test; drop any that another app of the vendor shares
+id: splashtop-business
+name: Splashtop Business
+vendor: Splashtop Inc.
+bundle_id: com.splashtop.stb.macosx
+team_id: CPQQ3AW49Y
+homepage: https://www.splashtop.com/business
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.splashtop.stb.macosx
+  pkg: Splashtop Business.pkg
+uninstall:
+  quit:
+    - com.splashtop.stb.macosx
+  remove:
+    - /Applications/Splashtop Business.app
+  launchd:
+    - com.splashtop.stb.macosx.helper.autoupdate
+  pkgutil:
+    - com.splashtop.stb.macosx
+  remove_user_data:
+    - ~/Library/Application Support/Splashtop Business
+    - ~/Library/Caches/com.splashtop.stb.macosx
+    - ~/Library/HTTPStorages/com.splashtop.stb.macosx
+    - ~/Library/Preferences/com.splashtop.stb.macosx.plist
+aliases: []
+sources:
+  installomator: splashtopbusiness
+  homebrew: splashtop-business
