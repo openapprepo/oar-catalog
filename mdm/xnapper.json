@@ -1,0 +1,70 @@
+{
+  "id": "xnapper",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.18.5",
+    "at": "2026-12-24T09:13:08Z",
+    "source_sha256": "896e48da93200d2df5ed43a0b64c843a644cd9306281dce67cc784f123ab10c8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.devuap.beautyshotapp",
+    "team_id": "3RHLEVB62Q",
+    "designated_requirement": "anchor apple generic and identifier \"com.devuap.beautyshotapp\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3RHLEVB62Q\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.devuap.beautyshotapp-LaunchAtLoginHelper",
+      "team_id": "3RHLEVB62Q",
+      "designated_requirement": "anchor apple generic and identifier \"com.devuap.beautyshotapp-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3RHLEVB62Q\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Xnapper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Xnapper: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Xnapper: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Xnapper: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.devuap.beautyshotapp-LaunchAtLoginHelper",
+      "bundle_id": "com.devuap.beautyshotapp-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "3RHLEVB62Q"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension",
+      "team_id": "3RHLEVB62Q",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Xnapper Mac Share Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3RHLEVB62Q\")"
+    }
+  ],
+  "advice": []
+}

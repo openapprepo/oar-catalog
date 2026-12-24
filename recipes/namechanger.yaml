@@ -1,0 +1,28 @@
+id: namechanger
+name: NameChanger
+vendor: Mickey Roberson
+bundle_id: com.mrrsoftware.NameChanger
+team_id: 9F4M7VMTU5
+homepage: https://mrrsoftware.com/namechanger/
+description: Renames many files at once with find and replace, sequences, dates and other rules, with a preview before anything changes.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://mrrsoftware.com/Downloads/NameChanger/Updates/NameChangerSoftwareUpdates.xml
+  blocking:
+    - com.mrrsoftware.NameChanger
+  self_updates: true
+  app: NameChanger.app
+uninstall:
+  quit:
+    - com.mrrsoftware.NameChanger
+  remove:
+    - /Applications/NameChanger.app
+  remove_user_data:
+    - ~/Library/Application Support/NameChanger
+    - ~/Library/Preferences/com.mrrsoftware.NameChanger.plist
+aliases: []
+sources:
+  homebrew: namechanger

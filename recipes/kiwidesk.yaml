@@ -1,0 +1,34 @@
+id: kiwidesk
+name: KiwiDesk
+vendor: Maikel Hajiabadi
+bundle_id: com.kiwicanopy.kiwidesk
+team_id: 83QPXCL4T7
+homepage: https://kiwidesk.kiwicanopy.com/
+description: Tiling window manager that arranges windows automatically as they open, with keyboard shortcuts to move and resize them.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: KiwiCanopy/KiwiDesk
+    asset: KiwiDesk-*.zip
+  blocking:
+    - com.kiwicanopy.kiwidesk
+  self_updates: true
+  app: KiwiDesk.app
+uninstall:
+  quit:
+    - com.kiwicanopy.kiwidesk
+  remove:
+    - /Applications/KiwiDesk.app
+  launchd:
+    - org.kiwidesk.KiwiDesk
+  remove_user_data:
+    - ~/Library/Application Support/KiwiDesk
+    - ~/Library/Caches/com.kiwicanopy.kiwidesk
+    - ~/Library/HTTPStorages/com.kiwicanopy.kiwidesk
+    - ~/Library/Preferences/com.kiwicanopy.kiwidesk.plist
+    - ~/Library/WebKit/com.kiwicanopy.kiwidesk
+aliases: []
+sources:
+  homebrew: kiwidesk

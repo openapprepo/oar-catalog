@@ -1,0 +1,88 @@
+{
+  "id": "macpilot",
+  "status": "analysed",
+  "analysed": {
+    "version": "18.2.6",
+    "at": "2026-12-24T03:25:47Z",
+    "source_sha256": "140d876c2da653793cf8ac9ec93c14206f51689dca53762bc1815395548142ed",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.koingosw.MacPilot",
+    "team_id": "CH23HELMP2",
+    "designated_requirement": "identifier \"com.koingosw.MacPilot\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CH23HELMP2",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/MacPilotPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.koingosw.MacPilot.PrivilegedHelper",
+      "team_id": "CH23HELMP2",
+      "designated_requirement": "identifier \"com.koingosw.MacPilot.PrivilegedHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CH23HELMP2"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "LocalNetwork",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/MBS_MacFrameworks_MacFrameworks_Plugin_21565.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacPilot: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacPilot: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MBS_Mac64bit_Contacts_Plugin_21565.dylib: CNContactStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.koingosw.MacPilot.PrivilegedHelper",
+      "bundle_id": "com.koingosw.MacPilot",
+      "program": "Contents/Library/LaunchServices/MacPilotPrivilegedHelper",
+      "team_id": "CH23HELMP2"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

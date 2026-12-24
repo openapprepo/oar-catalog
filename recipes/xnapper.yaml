@@ -1,0 +1,32 @@
+id: xnapper
+name: Xnapper
+vendor: 10xCompany, LLC
+bundle_id: com.devuap.beautyshotapp
+team_id: 3RHLEVB62Q
+homepage: https://xnapper.com/
+description: Screenshot tool that centres and frames captures, adds a background and can redact sensitive text before sharing.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://xnapper.com/archives/appcast.xml
+  blocking:
+    - com.devuap.beautyshotapp
+  app: Xnapper.app
+uninstall:
+  quit:
+    - com.devuap.beautyshotapp
+  remove:
+    - /Applications/Xnapper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension
+    - ~/Library/Application Support/Xnapper
+    - ~/Library/Caches/com.devuap.beautyshotapp
+    - ~/Library/Caches/Xnapper
+    - ~/Library/Containers/com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension
+    - ~/Library/Preferences/com.devuap.beautyshotapp.plist
+    - ~/Library/WebKit/com.devuap.beautyshotapp
+aliases: []
+sources:
+  homebrew: xnapper
