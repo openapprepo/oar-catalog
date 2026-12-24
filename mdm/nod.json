@@ -1,0 +1,61 @@
+{
+  "id": "nod",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.11.3",
+    "at": "2026-12-24T08:25:40Z",
+    "source_sha256": "4c8957dc0fc8ae56fb594e15545790607f1c228cc426b839bfff1862735a4607",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dev.nod.desktop",
+    "team_id": "GRHFXT3RL9",
+    "designated_requirement": "identifier \"dev.nod.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GRHFXT3RL9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/agent-desktop: AXIsProcessTrusted",
+        "Contents/Helpers/agent-desktop: AXIsProcessTrustedWithOptions",
+        "Contents/Helpers/agent-desktop: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Helpers/agent-desktop: CGEventPost",
+        "Contents/Helpers/agent-desktop: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/agent-desktop: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/agent-desktop: CGRequestScreenCaptureAccess",
+        "Contents/Helpers/agent-desktop: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.nod.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
