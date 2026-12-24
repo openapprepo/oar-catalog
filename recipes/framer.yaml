@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask framer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.48.1), so it is not a latest link; find the vendor's feed
+id: framer
+name: Framer
+vendor: Framer B.V.
+bundle_id: com.framer.electron
+team_id: JZ2M63CZ28
+homepage: https://www.framer.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.framer.electron
+  self_updates: true
+  app: Framer.app
+uninstall:
+  quit:
+    - com.framer.electron
+  remove:
+    - /Applications/Framer.app
+  remove_user_data:
+    - ~/Library/Application Support/Framer
+    - ~/Library/Caches/com.framer.electron
+    - ~/Library/Caches/com.framer.electron.ShipIt
+    - ~/Library/HTTPStorages/com.framer.electron
+    - ~/Library/Preferences/com.framer.electron.plist
+    - ~/Library/Saved Application State/com.framer.electron.savedState
+aliases: []
+sources:
+  homebrew: framer
