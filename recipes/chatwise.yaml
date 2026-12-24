@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask chatwise. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (26.9.1), so it is not a latest link; find the vendor's feed
+id: chatwise
+name: ChatWise
+vendor: xinyu zeng
+bundle_id: app.chatwise
+team_id: GJE9R5VE87
+homepage: https://chatwise.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - app.chatwise
+  self_updates: true
+  app: ChatWise.app
+uninstall:
+  quit:
+    - app.chatwise
+  remove:
+    - /Applications/ChatWise.app
+  remove_user_data:
+    - ~/Library/Application Support/app.chatwise
+    - ~/Library/Caches/app.chatwise
+    - ~/Library/Saved Application State/app.chatwise.savedState
+    - ~/Library/WebKit/app.chatwise
+aliases: []
+sources:
+  homebrew: chatwise
