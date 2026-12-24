@@ -1,0 +1,31 @@
+id: forecast
+name: Forecast
+vendor: Overcast Radio, LLC
+bundle_id: fm.overcast.forecast-encoder
+team_id: 7QXYLT27C4
+homepage: https://overcast.fm/forecast
+description: Tool from Overcast for podcasters that encodes MP3 files and adds chapters, artwork and metadata.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://overcast.fm/appcast/Forecast.xml
+  blocking:
+    - fm.overcast.forecast-encoder
+  app: Forecast.app
+uninstall:
+  quit:
+    - fm.overcast.forecast-encoder
+  remove:
+    - /Applications/Forecast.app
+  remove_user_data:
+    - ~/Library/Application Support/Forecast
+    - ~/Library/Caches/fm.overcast.forecast-encoder
+    - ~/Library/HTTPStorages/fm.overcast.forecast-encoder
+    - ~/Library/Preferences/fm.overcast.forecast-encoder.plist
+    - ~/Library/Saved Application State/fm.overcast.forecast-encoder.savedState
+    - ~/Library/WebKit/fm.overcast.forecast-encoder
+aliases: []
+sources:
+  homebrew: forecast

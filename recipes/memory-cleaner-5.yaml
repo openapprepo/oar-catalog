@@ -1,0 +1,28 @@
+id: memory-cleaner-5
+name: Memory Cleaner 5
+vendor: Nektony LLC
+bundle_id: com.nektony.Memory-Cleaner-SIII
+team_id: 8DKG4XB37M
+homepage: https://nektony.com/memory-cleaner
+description: Shows how much memory each app uses and frees inactive memory, from the menu bar.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.nektony.com/pro-support/v3/memory-cleaner-x-site/update/update.xml
+  blocking:
+    - com.nektony.Memory-Cleaner-SIII
+  self_updates: true
+  app: Memory Cleaner 5.app
+uninstall:
+  quit:
+    - com.nektony.Memory-Cleaner-SIII
+  remove:
+    - /Applications/Memory Cleaner 5.app
+  remove_user_data:
+    - ~/Library/Application Support/Memory Cleaner
+    - ~/Library/Cookies/com.nektony.Memory-Cleaner-SII.binarycookies
+aliases: []
+sources:
+  homebrew: memory-cleaner

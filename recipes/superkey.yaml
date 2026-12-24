@@ -1,0 +1,33 @@
+id: superkey
+name: Superkey
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.Superkey
+team_id: XSYZ3E4B7D
+homepage: https://superkey.app/
+description: Keyboard tool that gives every clickable element and text field on screen a shortcut, so the mouse is rarely needed.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://superkey.app/downloads/updates.xml
+  blocking:
+    - com.knollsoft.Superkey
+  self_updates: true
+  app: Superkey.app
+uninstall:
+  quit:
+    - com.knollsoft.Superkey
+  remove:
+    - /Applications/Superkey.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.knollsoft.SuperkeyLauncher
+    - ~/Library/Application Support/Superkey
+    - ~/Library/Caches/com.knollsoft.Superkey
+    - ~/Library/Containers/com.knollsoft.SuperkeyLauncher
+    - ~/Library/HTTPStorages/com.knollsoft.Superkey
+    - ~/Library/HTTPStorages/com.knollsoft.Superkey.binarycookies
+    - ~/Library/Preferences/com.knollsoft.Superkey.plist
+aliases: []
+sources:
+  homebrew: superkey

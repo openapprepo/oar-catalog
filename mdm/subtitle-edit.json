@@ -1,0 +1,55 @@
+{
+  "id": "subtitle-edit",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.5.0",
+    "at": "2026-12-24T01:39:40Z",
+    "source_sha256": "68c354334181602b7ce191345de2e758978e005465b0d69ebf5a8fb17aafe912",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dk.nikse.subtitleedit",
+    "team_id": "MFC9L2T4RB",
+    "designated_requirement": "identifier \"dk.nikse.subtitleedit\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MFC9L2T4RB",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
