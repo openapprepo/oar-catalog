@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label findanyfile and Homebrew cask find-any-file. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.7), so it is not a latest link; find the vendor's feed
+id: find-any-file
+name: Find Any File
+vendor: Thomas Tempelmann
+bundle_id: org.tempel.findanyfile
+team_id: 25856V4B4X
+homepage: https://findanyfile.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - org.tempel.findanyfile
+  self_updates: true
+  app: Find Any File.app
+uninstall:
+  quit:
+    - org.tempel.findanyfile
+  remove:
+    - /Applications/Find Any File.app
+  remove_user_data:
+    - ~/Library/Application Support/Find Any File
+    - ~/Library/HTTPStorages/org.tempel.findanyfile
+    - ~/Library/Preferences/org.tempel.findanyfile.plist
+aliases: []
+sources:
+  installomator: findanyfile
+  homebrew: find-any-file
