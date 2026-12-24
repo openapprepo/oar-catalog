@@ -2,16 +2,12 @@
   "id": "istat-menus",
   "status": "analysed",
   "analysed": {
-    "version": "6.73",
-    "at": "2026-12-18T23:32:37Z",
-    "source_sha256": "c0c34d4337f1498c6cbd6755fd2ef8b4b2cdea466820f3e9e5975461d6f04fcd",
+    "version": "7.50",
+    "at": "2026-12-24T15:40:29Z",
+    "source_sha256": "e477dc76606a6181697652ead6f3ce977e716b878165ac1aa945cc470b9ce25d",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:04:14Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.bjango.istatmenus",
@@ -21,25 +17,25 @@
   },
   "helpers": [
     {
-      "path": "Contents/Library/LaunchServices/com.bjango.istatmenus.installerhelper",
+      "path": "Contents/Resources/com.bjango.istatmenus.daemon",
       "identifier_type": "path",
-      "identifier": "com.bjango.istatmenus.installerhelper",
+      "identifier": "com.bjango.istatmenus",
       "team_id": "Y93TK974AT",
-      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.installerhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
+      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
     },
     {
-      "path": "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Updater.app/Contents/Library/LaunchServices/com.bjango.istatmenus.installerhelper",
+      "path": "Contents/Resources/iStat Menus Helper.app/Contents/MacOS/iStat Menus helper",
       "identifier_type": "path",
-      "identifier": "com.bjango.istatmenus.installerhelper",
+      "identifier": "com.bjango.istatmenus.agent",
       "team_id": "Y93TK974AT",
-      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.installerhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
+      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
     },
     {
-      "path": "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStatMenusAgent.app/Contents/Library/LaunchServices/com.bjango.istatmenus.installerhelper",
+      "path": "Contents/Resources/iStat Menus Menubar.app/Contents/MacOS/iStat Menus Menubar",
       "identifier_type": "path",
-      "identifier": "com.bjango.istatmenus.installerhelper",
+      "identifier": "com.bjango.istatmenus.status",
       "team_id": "Y93TK974AT",
-      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.installerhelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
+      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.status\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
     }
   ],
   "declared_privacy": [
@@ -51,31 +47,37 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Status.app/Contents/MacOS/iStat Menus Status: addGlobalMonitorForEventsMatchingMask"
+        "Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/iStat Menus Menubar.app/Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: addGlobalMonitorForEventsMatchingMask"
       ]
     },
     {
       "service": "Bluetooth",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/iStat Menus: IOBluetoothDevice",
-        "Contents/PlugIns/iStat Menus Widget.appex/Contents/MacOS/iStat Menus Widget: IOBluetoothDevice",
-        "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Status.app/Contents/MacOS/iStat Menus Status: IOBluetoothDevice"
+        "Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_Bluetooth",
+        "Contents/MacOS/iStat Menus: Privacy_Bluetooth",
+        "Contents/Resources/iStat Menus Menubar.app/Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_Bluetooth"
       ]
     },
     {
       "service": "Location",
       "level": "requested",
       "evidence": [
-        "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Status.app/Contents/MacOS/iStat Menus Status: Privacy_LocationServices"
+        "Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_LocationServices",
+        "Contents/Frameworks/Locations.framework/Versions/A/Locations: requestWhenInUseAuthorization",
+        "Contents/Resources/iStat Menus Menubar.app/Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_LocationServices",
+        "Contents/Resources/iStat Menus Menubar.app/Contents/Frameworks/Locations.framework/Versions/A/Locations: requestWhenInUseAuthorization"
       ]
     },
     {
       "service": "Calendar",
       "level": "requested",
       "evidence": [
+        "Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_Calendars",
         "Contents/MacOS/iStat Menus: requestFullAccessToEventsWithCompletion",
-        "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Status.app/Contents/MacOS/iStat Menus Status: requestFullAccessToEventsWithCompletion"
+        "Contents/Resources/iStat Menus Menubar.app/Contents/Frameworks/BBRMenuKit.framework/Versions/A/BBRMenuKit: Privacy_Calendars",
+        "Contents/Resources/iStat Menus Menubar.app/Contents/MacOS/iStat Menus Menubar: requestFullAccessToEventsWithCompletion"
       ]
     },
     {
@@ -83,7 +85,7 @@
       "level": "possible",
       "evidence": [
         "Contents/MacOS/iStat Menus: EKEventStore",
-        "Contents/Resources/InstallerBundle.bundle/Contents/Resources/iStat Menus Status.app/Contents/MacOS/iStat Menus Status: EKEventStore"
+        "Contents/Resources/iStat Menus Menubar.app/Contents/MacOS/iStat Menus Menubar: EKEventStore"
       ]
     }
   ],
@@ -91,38 +93,48 @@
   "kernel_extensions": [],
   "background_items": [
     {
-      "kind": "unknown",
-      "found_in": "template",
-      "label": "com.bjango.istatmenus.agent",
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.bjango.istatmenus.agent.sm",
       "bundle_id": "com.bjango.istatmenus",
-      "program": "/Library/Application Support/iStat Menus 6/iStatMenusAgent.app/Contents/MacOS/iStatMenusAgent"
+      "program": "Contents/Resources/iStat Menus Helper.app/Contents/MacOS/iStat Menus helper",
+      "team_id": "Y93TK974AT"
+    },
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.bjango.istatmenus.status.sm",
+      "bundle_id": "com.bjango.istatmenus",
+      "program": "Contents/Resources/iStat Menus Menubar.app/Contents/MacOS/iStat Menus Menubar",
+      "team_id": "Y93TK974AT"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.bjango.istatmenus.daemon.sm",
+      "bundle_id": "com.bjango.istatmenus",
+      "program": "Contents/Resources/com.bjango.istatmenus.daemon",
+      "team_id": "Y93TK974AT"
     },
     {
       "kind": "unknown",
-      "found_in": "template",
-      "label": "com.bjango.istatmenus.daemon",
-      "bundle_id": "com.bjango.istatmenus",
-      "program": "/Library/Application Support/iStat Menus 6/iStatMenusDaemon"
+      "found_in": "recipe",
+      "label": "com.bjango.istatmenus.agent"
     },
     {
       "kind": "unknown",
-      "found_in": "template",
-      "label": "fans",
-      "bundle_id": "com.bjango.istatmenus",
-      "program": "/Library/Application Support/iStat Menus 6/iStatMenusFans"
+      "found_in": "recipe",
+      "label": "com.bjango.istatmenus.daemon"
     },
     {
       "kind": "unknown",
-      "found_in": "template",
-      "label": "com.bjango.istatmenus.installerhelper",
-      "program": "/Library/PrivilegedHelperTools/com.bjango.istatmenus.installerhelper"
+      "found_in": "recipe",
+      "label": "com.bjango.istatmenus.installerhelper"
     },
     {
       "kind": "unknown",
-      "found_in": "template",
-      "label": "com.bjango.istatmenus.status",
-      "bundle_id": "com.bjango.istatmenus",
-      "program": "/Library/Application Support/iStat Menus 6/iStat Menus Status.app/Contents/MacOS/iStat Menus Status"
+      "found_in": "recipe",
+      "label": "com.bjango.istatmenus.status"
     },
     {
       "kind": "unknown",
@@ -132,17 +144,9 @@
   ],
   "notifications": true,
   "notification_senders": [
-    "com.bjango.istatmenus.status",
-    "com.bjango.istatmenus.agent"
+    "com.bjango.istatmenus.agent",
+    "com.bjango.istatmenus.status"
   ],
-  "app_extensions": [
-    {
-      "bundle_id": "com.bjango.istatmenus.iStat-Menus-Widget",
-      "team_id": "Y93TK974AT",
-      "extension_point": "com.apple.widget-extension",
-      "path": "Contents/PlugIns/iStat Menus Widget.appex",
-      "designated_requirement": "anchor apple generic and identifier \"com.bjango.istatmenus.iStat-Menus-Widget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93TK974AT)"
-    }
-  ],
+  "app_extensions": [],
   "advice": []
 }
