@@ -1,0 +1,89 @@
+{
+  "id": "pen",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.6",
+    "at": "2026-12-24T02:09:26Z",
+    "source_sha256": "29973fe26af2c28088cada9320420f973b8ba71df178a548d25cf97c8cb387f6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dev.pencil.desktop",
+    "team_id": "N438VX24T8",
+    "designated_requirement": "identifier \"dev.pencil.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N438VX24T8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: CGPreflightListenEventAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCU Guardian.app/Contents/MacOS/OCUGuardian: CGPreflightListenEventAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCU Guardian.app/Contents/MacOS/OCUGuardian: CGRequestListenEventAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCULockInstaller: CGPreflightListenEventAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCULockService: CGPreflightListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGEventPostToPid",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: CGEventPostToPid",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCU Guardian.app/Contents/MacOS/OCUGuardian: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/MacOS/OpenComputerUse: com.apple.TCC/TCC.db",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCU Guardian.app/Contents/MacOS/OCUGuardian: com.apple.TCC/TCC.db",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCULockInstaller: com.apple.TCC/TCC.db",
+        "Contents/Resources/app.asar.unpacked/node_modules/open-computer-use/dist/Open Computer Use.app/Contents/Resources/LockedUse/OCULockService: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.pencil.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

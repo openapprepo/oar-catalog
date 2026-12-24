@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask pen. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: pen
+name: Pen
+vendor: High Agency Inc.
+bundle_id: dev.pencil.desktop
+team_id: N438VX24T8
+homepage: https://pen.dev/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: highagency/pen-desktop-releases
+    asset: Pen-*-mac-arm64.dmg
+  blocking:
+    - dev.pencil.desktop
+  self_updates: true
+  app: Pen.app
+uninstall:
+  quit:
+    - dev.pencil.desktop
+  remove:
+    - /Applications/Pen.app
+  remove_user_data:
+    - ~/Library/Application Support/Pen
+    - ~/Library/Caches/pen-updater
+    - ~/Library/Logs/Pen
+    - ~/Library/Preferences/dev.pencil.desktop.plist
+aliases: []
+sources:
+  homebrew: pen
