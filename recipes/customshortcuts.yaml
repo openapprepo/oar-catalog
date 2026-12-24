@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask customshortcuts. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.0), so it is not a latest link; find the vendor's feed
+id: customshortcuts
+name: CustomShortcuts
+vendor: Houdah Studios GmbH
+bundle_id: com.houdah.CustomShortcuts
+team_id: F4RY2ABRFQ
+homepage: https://www.houdah.com/customShortcuts/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.houdah.CustomShortcuts
+  self_updates: true
+  app: CustomShortcuts.app
+uninstall:
+  quit:
+    - com.houdah.CustomShortcuts
+  remove:
+    - /Applications/CustomShortcuts.app
+  remove_user_data:
+    - ~/Library/Application Support/com.houdah.CustomShortcuts
+    - ~/Library/Caches/com.houdah.CustomShortcuts
+    - ~/Library/HTTPStorages/com.houdah.CustomShortcuts
+    - ~/Library/Preferences/com.houdah.CustomShortcuts.plist
+aliases: []
+sources:
+  homebrew: customshortcuts

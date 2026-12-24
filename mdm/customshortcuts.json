@@ -1,0 +1,87 @@
+{
+  "id": "customshortcuts",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0",
+    "at": "2026-12-24T12:20:32Z",
+    "source_sha256": "57e3cef4012cc7466a571cce82aa4b8064123f19ea16835c872a9b72ecffe45d",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.houdah.CustomShortcuts",
+    "team_id": "F4RY2ABRFQ",
+    "designated_requirement": "anchor apple generic and identifier \"com.houdah.CustomShortcuts\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = F4RY2ABRFQ)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RepliesSDK.framework/Versions/A/RepliesSDK: AVCaptureScreenInput",
+        "Contents/Frameworks/RepliesSDK.framework/Versions/A/RepliesSDK: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
