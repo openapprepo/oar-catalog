@@ -1,0 +1,60 @@
+{
+  "id": "kiwidesk",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.4.0",
+    "at": "2026-12-24T08:26:25Z",
+    "source_sha256": "c08981c2f2cbccf2effc6c61129fbba81ac05f766d5c5e302e05df1ad5b447b7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.kiwicanopy.kiwidesk",
+    "team_id": "83QPXCL4T7",
+    "designated_requirement": "identifier \"com.kiwicanopy.kiwidesk\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"83QPXCL4T7\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/KiwiDesk: AXIsProcessTrusted",
+        "Contents/MacOS/KiwiDesk: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/KiwiDesk: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/KiwiDesk: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/KiwiDesk: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.kiwidesk.KiwiDesk"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.kiwicanopy.kiwidesk"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

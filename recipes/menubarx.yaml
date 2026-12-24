@@ -1,0 +1,30 @@
+id: menubarx
+name: MenubarX
+vendor: ZiLi Huang
+bundle_id: com.app.menubarx
+team_id: UAEM649DN3
+homepage: https://menubarx.app/
+description: Puts small web pages and web apps in the menu bar, each one in its own pop-up browser window.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://menubarx.app/appcast.xml
+  blocking:
+    - com.app.menubarx
+  self_updates: true
+  app: MenubarX.app
+uninstall:
+  quit:
+    - com.app.menubarx
+  remove:
+    - /Applications/MenubarX.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.app.menubarx
+    - ~/Library/Application Scripts/com.app.menubarx-helper
+    - ~/Library/Containers/com.app.menubarx
+    - ~/Library/Containers/com.app.menubarx-helper
+aliases: []
+sources:
+  homebrew: menubarx

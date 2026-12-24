@@ -1,0 +1,74 @@
+{
+  "id": "menubarx",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.6",
+    "at": "2026-12-24T08:12:58Z",
+    "source_sha256": "63973867313ab0bfff6861b35d72fe91fc78c84085a2650b42b21d41cabba97e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.app.menubarx",
+    "team_id": "UAEM649DN3",
+    "designated_requirement": "anchor apple generic and identifier \"com.app.menubarx\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UAEM649DN3)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/MenubarX Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.app.menubarx-helper",
+      "team_id": "UAEM649DN3",
+      "designated_requirement": "anchor apple generic and identifier \"com.app.menubarx-helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UAEM649DN3)"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MenubarX Paddle: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MenubarX Paddle: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MenubarX Paddle: Privacy_LocationServices",
+        "Contents/MacOS/MenubarX Paddle: requestWhenInUseAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.app.menubarx-helper",
+      "bundle_id": "com.app.menubarx-helper",
+      "program": "Contents/Library/LoginItems/MenubarX Helper.app",
+      "team_id": "UAEM649DN3"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.app.menubarx"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

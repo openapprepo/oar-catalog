@@ -1,0 +1,35 @@
+id: breaktimer
+name: BreakTimer
+vendor: Thomas Watson
+bundle_id: com.tomjwatson.breaktimer
+team_id: Z4W3B3QCM5
+homepage: https://breaktimer.app/
+description: Reminds you to take regular breaks from the screen, with notifications or a full-screen break on a schedule you set.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tom-james-watson/breaktimer-app
+    asset: BreakTimer.dmg
+  blocking:
+    - com.tomjwatson.breaktimer
+  self_updates: true
+  app: BreakTimer.app
+uninstall:
+  quit:
+    - com.tomjwatson.breaktimer
+  remove:
+    - /Applications/BreakTimer.app
+  launchd:
+    - com.tomjwatson.breaktimer.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/BreakTimer
+    - ~/Library/Caches/com.tomjwatson.breaktimer
+    - ~/Library/Caches/com.tomjwatson.breaktimer.ShipIt
+    - ~/Library/Logs/BreakTimer
+    - ~/Library/Preferences/com.tomjwatson.breaktimer.plist
+    - ~/Library/Saved Application State/com.tomjwatson.breaktimer.savedState
+aliases: []
+sources:
+  homebrew: breaktimer
