@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask dataflare. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.2.6), so it is not a latest link; find the vendor's feed
+id: dataflare
+name: Dataflare
+vendor: YongHao Wang
+bundle_id: app.dataflare.desktop
+team_id: 8Z4759S53G
+homepage: https://dataflare.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - app.dataflare.desktop
+  self_updates: true
+  app: Dataflare.app
+uninstall:
+  quit:
+    - app.dataflare.desktop
+  remove:
+    - /Applications/Dataflare.app
+  remove_user_data:
+    - ~/Library/Application Support/app.dataflare.desktop
+    - ~/Library/Caches/app.dataflare.desktop
+    - ~/Library/Caches/Dataflare
+    - ~/Library/HTTPStorages/Dataflare.binarycookies
+    - ~/Library/Preferences/app.dataflare.desktop.plist
+    - ~/Library/Preferences/Dataflare.plist
+    - ~/Library/WebKit/app.dataflare.desktop
+    - ~/Library/WebKit/Dataflare
+aliases: []
+sources:
+  homebrew: dataflare
