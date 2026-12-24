@@ -1,0 +1,45 @@
+{
+  "id": "keymapp",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.3",
+    "at": "2026-12-23T02:02:05Z",
+    "source_sha256": "381981862ddae586f4501d63f21b261b39f801a146471d00a58e4ea60c06c08b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.zsa.keymapp",
+    "team_id": "V32BWKSNYH",
+    "designated_requirement": "identifier \"io.zsa.keymapp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V32BWKSNYH",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/keymapp: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/keymapp: CBCentralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
