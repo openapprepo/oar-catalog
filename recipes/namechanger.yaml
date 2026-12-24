@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask namechanger. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://mrrsoftware.com/Downloads/NameChanger/Updates/NameChangerSoftwareUpdates.xml comes from the app's Info.plist; check that it lists the newest version first
+id: namechanger
+name: NameChanger
+vendor: Mickey Roberson
+bundle_id: com.mrrsoftware.NameChanger
+team_id: 9F4M7VMTU5
+homepage: https://mrrsoftware.com/namechanger/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://mrrsoftware.com/Downloads/NameChanger/Updates/NameChangerSoftwareUpdates.xml
+  blocking:
+    - com.mrrsoftware.NameChanger
+  self_updates: true
+  app: NameChanger.app
+uninstall:
+  quit:
+    - com.mrrsoftware.NameChanger
+  remove:
+    - /Applications/NameChanger.app
+  remove_user_data:
+    - ~/Library/Application Support/NameChanger
+    - ~/Library/Preferences/com.mrrsoftware.NameChanger.plist
+aliases: []
+sources:
+  homebrew: namechanger
