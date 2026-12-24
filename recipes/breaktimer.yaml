@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask breaktimer. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: breaktimer
+name: BreakTimer
+vendor: Thomas Watson
+bundle_id: com.tomjwatson.breaktimer
+team_id: Z4W3B3QCM5
+homepage: https://breaktimer.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tom-james-watson/breaktimer-app
+    asset: BreakTimer.dmg
+  blocking:
+    - com.tomjwatson.breaktimer
+  self_updates: true
+  app: BreakTimer.app
+uninstall:
+  quit:
+    - com.tomjwatson.breaktimer
+  remove:
+    - /Applications/BreakTimer.app
+  launchd:
+    - com.tomjwatson.breaktimer.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/BreakTimer
+    - ~/Library/Caches/com.tomjwatson.breaktimer
+    - ~/Library/Caches/com.tomjwatson.breaktimer.ShipIt
+    - ~/Library/Logs/BreakTimer
+    - ~/Library/Preferences/com.tomjwatson.breaktimer.plist
+    - ~/Library/Saved Application State/com.tomjwatson.breaktimer.savedState
+aliases: []
+sources:
+  homebrew: breaktimer
