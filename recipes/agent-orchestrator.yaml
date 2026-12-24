@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask agent-orchestrator. Check before merging:
+#   - name: the request says Orchestrator, the app is called Agent Orchestrator
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: agent-orchestrator
+name: Agent Orchestrator
+vendor: Prateek Karnal
+bundle_id: dev.agent-orchestrator.desktop
+team_id: X9LNSP8MC2
+homepage: https://orchestrator.inc/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: OrchestratorInc/agent-orchestrator
+    asset: Agent.Orchestrator-darwin-arm64-*.zip
+  blocking:
+    - dev.agent-orchestrator.desktop
+  self_updates: true
+  app: Agent Orchestrator.app
+uninstall:
+  quit:
+    - dev.agent-orchestrator.desktop
+  remove:
+    - /Applications/Agent Orchestrator.app
+  remove_user_data:
+    - ~/Library/Caches/agent-orchestrator-updater
+    - ~/Library/Preferences/dev.agent-orchestrator.desktop.plist
+    - ~/Library/Saved Application State/dev.agent-orchestrator.desktop.savedState
+aliases: []
+sources:
+  homebrew: agent-orchestrator
