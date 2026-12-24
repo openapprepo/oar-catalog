@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask mac-performance-monitor. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://github.com/Zesty0wl/mac-performance-monitor/releases/latest/download/appcast.xml); consider it if the current source is unreliable
+id: mac-performance-monitor
+name: Mac Performance Monitor
+vendor: Neil Johnson
+bundle_id: uk.co.bzwrd.macperfmonitor
+team_id: 8352865GK4
+homepage: https://macperformancemonitor.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Zesty0wl/mac-performance-monitor
+    asset: MacPerformanceMonitor.pkg
+  blocking:
+    - uk.co.bzwrd.macperfmonitor
+  self_updates: true
+uninstall:
+  quit:
+    - uk.co.bzwrd.macperfmonitor
+  remove:
+    - /Applications/Mac Performance Monitor.app
+  launchd:
+    - uk.co.bzwrd.macperfmonitor.helper
+  pkgutil:
+    - uk.co.bzwrd.macperfmonitor
+  remove_user_data:
+    - ~/Library/Application Support/MacPerformanceMonitor
+    - ~/Library/Caches/uk.co.bzwrd.macperfmonitor
+    - ~/Library/HTTPStorages/uk.co.bzwrd.macperfmonitor
+    - ~/Library/Preferences/uk.co.bzwrd.macperfmonitor.plist
+    - ~/Library/Saved Application State/uk.co.bzwrd.macperfmonitor.savedState
+aliases: []
+sources:
+  homebrew: mac-performance-monitor
