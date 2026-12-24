@@ -2,8 +2,48 @@
   "schema": "oar.profiles.v1",
   "id": "istat-menus",
   "name": "iStat Menus",
-  "current": 5,
+  "current": 6,
   "versions": [
+    {
+      "version": 6,
+      "date": "2026-12-24",
+      "file": "iStat-Menus_Permissions_v6.mobileconfig",
+      "privacy_file": "iStat-Menus_Privacy-REVIEW_v6.mobileconfig",
+      "notifications_file": "iStat-Menus_Notifications_v6.mobileconfig",
+      "declaration": "iStat-Menus_Privacy-REVIEW_v6.app-settings.json",
+      "hash": "c2ce168563191e6904c53c03fc6c393bcb289e47f1af4c638377ec2fef870e4e",
+      "schema": "27.3",
+      "app_version": "7.50",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label com.bjango.istatmenus.agent.sm (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.daemon.sm (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.status.sm (Y93TK974AT)"
+      ],
+      "removed": [
+        "login-items.rules Label com.bjango.istatmenus.agent (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.daemon (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.installerhelper (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.status (Y93TK974AT)",
+        "login-items.rules Label fans (Y93TK974AT)"
+      ],
+      "facts_sha256": "12d84bca2c7e73878fa4c16be4d2385f8f07fc726b7ee7be709fb10eff66c010",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.bjango.istatmenus.agent.sm (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.daemon.sm (Y93TK974AT)",
+        "login-items.rules Label com.bjango.istatmenus.status.sm (Y93TK974AT)",
+        "notifications.settings com.bjango.istatmenus.agent",
+        "notifications.settings com.bjango.istatmenus.status",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.Calendar Allow"
+      ]
+    },
     {
       "version": 5,
       "date": "2026-12-22",
