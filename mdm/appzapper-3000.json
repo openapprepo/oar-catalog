@@ -1,0 +1,52 @@
+{
+  "id": "appzapper-3000",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.1",
+    "at": "2026-12-24T23:23:14Z",
+    "source_sha256": "46d46777c25fadb536dde14f6b15439a0f4a6c054cf065e488916cf7efe0925a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.appzapper.appzapper3000",
+    "team_id": "H6UVA2SS4K",
+    "designated_requirement": "anchor apple generic and identifier \"com.appzapper.appzapper3000\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H6UVA2SS4K)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/Helper",
+      "identifier_type": "path",
+      "identifier": "Helper",
+      "team_id": "H6UVA2SS4K",
+      "designated_requirement": "anchor apple generic and identifier Helper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H6UVA2SS4K)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AppZapper 3000: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.appzapper.appzapper3000.Helper",
+      "program": "Contents/MacOS/Helper",
+      "team_id": "H6UVA2SS4K"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
