@@ -2,8 +2,48 @@
   "schema": "oar.profiles.v1",
   "id": "duet",
   "name": "duet",
-  "current": 5,
+  "current": 6,
   "versions": [
+    {
+      "version": 6,
+      "date": "2026-12-24",
+      "file": "duet_Permissions_v6.mobileconfig",
+      "privacy_file": "duet_Privacy-REVIEW_v6.mobileconfig",
+      "notifications_file": "duet_Notifications_v6.mobileconfig",
+      "declaration": "duet_Privacy-REVIEW_v6.app-settings.json",
+      "hash": "89ef17f424d9d73c7472f8da642ba87ff7ebc8060b6008382eb203f913b7f90d",
+      "schema": "27.3",
+      "app_version": "4.0.560",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.kairos.duet.restarthelper (J6L96W8A86)",
+        "login-items.rules Label com.kairos.duetMac (J6L96W8A86)",
+        "pppc.BluetoothAlways Allow"
+      ],
+      "removed": [
+        "app-settings.privacy.LocalNetwork Allow",
+        "login-items.rules Label com.kairos.DuetDaemon (J6L96W8A86)",
+        "login-items.rules Label com.kairos.DuetHelper (J6L96W8A86)",
+        "login-items.rules Label com.kairos.awdltool.xpc (J6L96W8A86)"
+      ],
+      "facts_sha256": "911a32721a24556046d43e71471140ebcc37b154cb6576904dc0554cd2da2d75",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label com.kairos.duet.restarthelper (J6L96W8A86)",
+        "login-items.rules Label com.kairos.duetMac (J6L96W8A86)",
+        "notifications.settings com.kairos.duetMac",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 5,
       "date": "2026-12-22",
