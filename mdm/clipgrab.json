@@ -1,0 +1,93 @@
+{
+  "id": "clipgrab",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.9.16",
+    "at": "2026-12-23T02:52:46Z",
+    "source_sha256": "cb0b5b47ac8c3de64487994bd03519cd5f99a63221100ac97370138802e5dd2c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.clipgrab.ClipGrab",
+    "team_id": "E8BJ3ZV5W8",
+    "designated_requirement": "identifier \"de.clipgrab.ClipGrab\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = E8BJ3ZV5W8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CGDisplayCreateImage",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CGDisplayStreamCreate",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CGWindowListCreateImage",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CGWindowListCreateImageFromArray",
+        "Contents/MacOS/ffmpeg: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: AVCaptureStillImageOutput",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: AVCaptureVideoDataOutput",
+        "Contents/MacOS/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CBCentralManager",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: CBPeripheralManager",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/5/QtWebEngineCore: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

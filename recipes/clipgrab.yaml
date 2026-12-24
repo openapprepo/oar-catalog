@@ -1,0 +1,28 @@
+id: clipgrab
+name: ClipGrab
+vendor: Philipp Schmieder
+bundle_id: de.clipgrab.ClipGrab
+team_id: E8BJ3ZV5W8
+homepage: https://clipgrab.org/
+description: Downloads videos from popular video sites and converts them to common video and audio formats.
+category: media
+install:
+  format: dmg
+  download: https://download.clipgrab.org/ClipGrab-*.dmg
+  version_from:
+    type: page
+    url: https://clipgrab.org/
+  blocking:
+    - de.clipgrab.ClipGrab
+  app: ClipGrab.app
+uninstall:
+  quit:
+    - de.clipgrab.ClipGrab
+  remove:
+    - /Applications/ClipGrab.app
+  remove_user_data:
+    - ~/Library/Preferences/de.clipgrab.ClipGrab.plist
+aliases: []
+sources:
+  installomator: clipgrab
+  homebrew: clipgrab
