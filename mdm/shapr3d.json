@@ -1,0 +1,51 @@
+{
+  "id": "shapr3d",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.231.0",
+    "at": "2026-12-23T01:47:09Z",
+    "source_sha256": "931c46b49ee68ddf70cb84473153df68f7a5cedc7bca0bdb887fc4274b8da346",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.shapr3d.shapr",
+    "team_id": "3S68S4FLA7",
+    "designated_requirement": "anchor apple generic and identifier \"com.shapr3d.shapr\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3S68S4FLA7\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Shapr3D: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Shapr3D: PHPhotoLibrary"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.shapr3d.shapr"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

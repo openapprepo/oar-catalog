@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask shapr3d. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (26.231.0), so it is not a latest link; find the vendor's feed
+id: shapr3d
+name: Shapr3D
+vendor: Shapr 3D Zartkoruen Mukodo Reszvenytarsasag
+bundle_id: com.shapr3d.shapr
+team_id: 3S68S4FLA7
+homepage: https://www.shapr3d.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.shapr3d.shapr
+  app: Shapr3D.app
+uninstall:
+  quit:
+    - com.shapr3d.shapr
+  remove:
+    - /Applications/Shapr3D.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.shapr3d.shapr
+    - ~/Library/Containers/com.shapr3d.shapr
+aliases: []
+sources:
+  homebrew: shapr3d
