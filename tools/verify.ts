@@ -107,12 +107,32 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
 const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
   const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
   try {
-    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, TZ: "UTC" } });
   } catch (e) {
-    return String((e as { stdout?: string }).stdout ?? "");
+    return outputOfFailed(cmd, e);
   }
 };
 const both = (cmd: string, args: string[]) => bothAs(cmd, args);
+
+/**
+ * What a tool said that ended with an error. A tool that ran to its end and complained said everything. One that was
+ * stopped (after 5 minutes, or for too much output) or crashed did not: that gets a line of its own, which `stopped`
+ * finds. Such a check fails: nothing it did not get to say may pass, also when it had said nothing yet.
+ */
+export function outputOfFailed(cmd: string, e: unknown): string {
+  const { stdout, status, signal, code } = e as { stdout?: string; status?: number | null; signal?: string | null; code?: string };
+  const said = String(stdout ?? "");
+  // `code` is set when Node stopped it; the shell reports a tool that a signal ended as 128 plus the signal.
+  if (code === undefined && typeof status === "number" && status <= 128) return said;
+  const why = code === "ETIMEDOUT" ? "it took longer than 5 minutes" : (code ?? signal ?? `status ${status}`);
+  return `${said}${said === "" || said.endsWith("\n") ? "" : "\n"}output incomplete: ${basename(cmd)} was stopped (${why})\n`;
+}
+
+/** The first of these outputs that is incomplete, as "codesign was stopped (…)", or null when all are whole. */
+export const stopped = (...outputs: string[]): string | null => /^output incomplete: (.+)$/m.exec(outputs.join("\n"))?.[1] ?? null;
+
+/** The failure for a signature check that was stopped. Not worded as a bad signature: withholdReason must not take it for one. */
+export const unfinished = (where: string, why: string): string => `${where}: the check of the signature and notarisation did not finish: ${why}; run the check again`;
 
 /** Suffixes under which unrelated owners each get their own name: on these the site is one label longer. */
 const SHARED_SUFFIXES = new Set([
@@ -419,6 +439,8 @@ interface Signed {
   notarized: boolean;
   /** What spctl said, for the report when notarisation is not accepted. */
   gatekeeper: string;
+  /** Set when a tool was stopped before it had said everything: then nothing else here counts. */
+  stopped: string | null;
   detail?: string;
   strict?: string | null;
   /** The whole of what --strict said, with the app's path written one way. */
@@ -487,6 +509,7 @@ function appSignature(app: string, asRoot = false): Signed {
     valid,
     notarized: /accepted/.test(spctl) && /Notarized Developer ID/.test(spctl),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(d, verifyOut, strictOut, spctl),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
     strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
     strictFull: ok(strictOut) ? null : real === app ? strictOut : strictOut.replaceAll(real, app),
@@ -504,6 +527,7 @@ export function pkgSignature(pkg: string): Signed {
     valid: /Status: signed by a (developer )?certificate issued by Apple/.test(out),
     notarized: /Notarized Developer ID/.test(spctl) || /Notarization: trusted by the Apple notary service/.test(out),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(out, spctl),
   };
 }
 
@@ -868,6 +892,10 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   }
   if (where !== "installed") versionsComparable(r, plist, res, where, version);
   const s = appSignature(app, checkedAsRoot(where));
+  if (s.stopped) {
+    res.failures.push(unfinished(where, s.stopped));
+    return;
+  }
   // Only of a signature that holds, and of the app the version was read from.
   if (s.valid && !fromInstall(where)) res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
@@ -1286,9 +1314,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!existsSync(join(payload.installer, "Contents/Info.plist"))) res.failures.push(`download: no installer at ${inner}`);
       else {
         const s = appSignature(payload.installer);
-        if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
-        if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
+          if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        }
         if (!existsSync(join(payload.installer, INSTALLER_KINDS[r.install.installer!.kind].program))) res.failures.push(`download: the installer has no ${INSTALLER_KINDS[r.install.installer!.kind].program}, so it is not of kind ${r.install.installer!.kind}`);
         const v = plistValue(join(payload.installer, "Contents/Info.plist"), r.version_key ?? "CFBundleShortVersionString");
         if (v) res.notes.push(`download: installer version ${v}`);
@@ -1310,9 +1341,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!existsSync(payload.pkg)) res.failures.push(`download: no package at ${r.install.pkg ?? "the download"}`);
       else {
         const s = pkgSignature(payload.pkg);
-        if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
-        if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
+          if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        }
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
