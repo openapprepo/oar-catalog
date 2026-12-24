@@ -1,0 +1,62 @@
+{
+  "id": "hyprmac",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.30.1",
+    "at": "2026-12-23T23:42:51Z",
+    "source_sha256": "9d7d32f3e977d77000472f477988046d4cb4344a94bd71151b2b1f8faa5f4359",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.zachgray.HyprMac",
+    "team_id": "WYY8494SWG",
+    "designated_requirement": "identifier \"com.zachgray.HyprMac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WYY8494SWG",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HyprMac: AXIsProcessTrusted",
+        "Contents/MacOS/HyprMac: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HyprMac: CGPreflightListenEventAccess",
+        "Contents/MacOS/HyprMac: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/HyprMac: CGEventPost",
+        "Contents/MacOS/HyprMac: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HyprMac: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/HyprMac: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/HyprMac: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
