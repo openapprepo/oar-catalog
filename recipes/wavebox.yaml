@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wavebox. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://download.wavebox.app/stable/macarm64/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: wavebox
+name: Wavebox
+vendor: Bookry Ltd
+bundle_id: com.bookry.wavebox
+team_id: 4259LE8SU5
+homepage: https://wavebox.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://download.wavebox.app/stable/macarm64/appcast.xml
+  blocking:
+    - io.wavebox.wavebox
+  self_updates: true
+  app: Wavebox.app
+uninstall:
+  quit:
+    - io.wavebox.wavebox
+  remove:
+    - /Applications/Wavebox.app
+  remove_user_data:
+    - ~/Library/Application Support/WaveboxApp
+    - ~/Library/Caches/com.bookry.wavebox
+    - ~/Library/Caches/WaveboxApp
+    - ~/Library/HTTPStorages/com.bookry.wavebox
+    - ~/Library/Preferences/com.bookry.wavebox.plist
+    - ~/Library/Saved Application State/com.bookry.wavebox.savedState
+aliases: []
+sources:
+  homebrew: wavebox
