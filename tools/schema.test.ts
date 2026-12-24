@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import { ANALYSED_KEYS, CODE_SERVICES, PLATFORMS, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
-import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
+import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, UPDATE_MANAGER, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_FILE_KEYS as OPTIONAL_STATUS_FILE_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
@@ -39,7 +39,7 @@ const full = (): Recipe => ({
   version_number: "leading",
   min_macos: "13.3",
   min_update_frequency: 365,
-  info: { anything: ["goes", 1, { here: true }] },
+  info: { role: UPDATE_MANAGER, anything: ["goes", 1, { here: true }] },
   updates: { by: "vendor", reason: "The vendor's own updater is the only supported way." },
   install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true, self_updates_when: "background" },
   uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], pkgutil: ["com.x.pkg"], remove_user_data: ["~/Library/Application Support/X", "~/Library/Caches/X/X20*"] },
@@ -101,6 +101,7 @@ test("the recipe schema names exactly the fields and fixed values of the recipe 
   assert.deepEqual(fields(recipe), sorted(RECIPE_FIELDS.top));
   for (const part of ["updates", "install", "uninstall", "sources"] as const) assert.deepEqual(fields(recipe.properties[part]), sorted(RECIPE_FIELDS[part]), part);
   assert.deepEqual(recipe.properties.category.enum, [...CATEGORIES]);
+  assert.deepEqual(recipe.properties.info.properties.role.enum, [UPDATE_MANAGER]);
   assert.deepEqual(recipe.properties.install.properties.format.enum, [...FORMATS]);
   assert.deepEqual(recipe.properties.install.properties.installer.properties.kind.enum, Object.keys(INSTALLER_KINDS));
   assert.deepEqual(fields(recipe.properties.install.properties.installer), sorted(RECIPE_FIELDS.installer));
@@ -190,6 +191,7 @@ test("what the recipe check refuses for its shape, the schema refuses too", () =
   const broken: [string, (r: Obj) => void, RegExp][] = [
     ["an unknown field", (r) => (r.auto_updates = true), /auto_updates: unknown field/],
     ["an unknown install field", (r) => (r.install.script = "x"), /fits none|unknown field/],
+    ["a role that does not exist", (r) => (r.info = { role: "updatemanager" }), /info/],
     ["a category that does not exist", (r) => (r.category = "games"), /category/],
     ["a version_from type that does not exist", (r) => (r.install.version_from = { type: "scrape" }), /version_from/],
     ["download, which is no longer a way to find the version", (r) => (r.install.version_from = "download"), /version_from/],
