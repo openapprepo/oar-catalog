@@ -1,0 +1,78 @@
+{
+  "id": "superkey",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.71",
+    "at": "2026-12-24T01:46:47Z",
+    "source_sha256": "e7d638e06bb8b61b7fb776c33a336ff2fefcb092533789801200c33d5e645d40",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.knollsoft.Superkey",
+    "team_id": "XSYZ3E4B7D",
+    "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.Superkey\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SuperkeyLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.knollsoft.SuperkeyLauncher",
+      "team_id": "XSYZ3E4B7D",
+      "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.SuperkeyLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Superkey: AXIsProcessTrusted",
+        "Contents/MacOS/Superkey: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Superkey: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Superkey: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Superkey: CGDisplayCreateImage",
+        "Contents/MacOS/Superkey: CGDisplayCreateImageForRect"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.knollsoft.SuperkeyLauncher",
+      "bundle_id": "com.knollsoft.SuperkeyLauncher",
+      "program": "Contents/Library/LoginItems/SuperkeyLauncher.app",
+      "team_id": "XSYZ3E4B7D"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.knollsoft.Superkey"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

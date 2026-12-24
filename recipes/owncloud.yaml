@@ -1,0 +1,37 @@
+id: owncloud
+name: ownCloud
+vendor: ownCloud GmbH
+bundle_id: com.owncloud.desktopclient
+team_id: 4AP2STM4H5
+homepage: https://owncloud.com/
+description: Desktop sync client for ownCloud servers that keeps local folders in step with files stored on the server.
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://owncloud.com/desktop-app/
+  download: https://download.owncloud.com/desktop/ownCloud/stable/*/mac/ownCloud-*-arm64.pkg
+  blocking:
+    - com.owncloud.desktopclient
+  self_updates: true
+uninstall:
+  quit:
+    - com.owncloud.desktopclient
+  remove:
+    - /Applications/owncloud.app
+  pkgutil:
+    - com.owncCloud.finderPlugin
+    - com.ownCloud.client
+  remove_user_data:
+    - ~/Library/Application Scripts/com.owncloud.desktopclient.FinderSyncExt
+    - ~/Library/Application Support/ownCloud
+    - ~/Library/Caches/com.owncloud.desktopclient
+    - ~/Library/Containers/com.owncloud.desktopclient.FinderSyncExt
+    - ~/Library/Group Containers/9B5WD74GWJ.com.owncloud.desktopclient
+    - ~/Library/Group Containers/com.owncloud.desktopclient
+    - ~/Library/Preferences/com.owncloud.desktopclient.plist
+    - ~/Library/Preferences/ownCloud
+aliases: []
+sources:
+  homebrew: owncloud

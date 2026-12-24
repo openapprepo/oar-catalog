@@ -1,0 +1,36 @@
+id: dataflare
+name: Dataflare
+vendor: YongHao Wang
+bundle_id: app.dataflare.desktop
+team_id: 8Z4759S53G
+homepage: https://dataflare.app/
+description: Database client for PostgreSQL, MySQL, SQLite and many other databases, with a query editor and table views.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://assets.dataflare.app/release/darwin/aarch64/latest.json
+    version: '"version":"*"'
+  download: https://assets.dataflare.app/release/darwin/aarch64/Dataflare-*.dmg
+  blocking:
+    - app.dataflare.desktop
+  self_updates: true
+  app: Dataflare.app
+uninstall:
+  quit:
+    - app.dataflare.desktop
+  remove:
+    - /Applications/Dataflare.app
+  remove_user_data:
+    - ~/Library/Application Support/app.dataflare.desktop
+    - ~/Library/Caches/app.dataflare.desktop
+    - ~/Library/Caches/Dataflare
+    - ~/Library/HTTPStorages/Dataflare.binarycookies
+    - ~/Library/Preferences/app.dataflare.desktop.plist
+    - ~/Library/Preferences/Dataflare.plist
+    - ~/Library/WebKit/app.dataflare.desktop
+    - ~/Library/WebKit/Dataflare
+aliases: []
+sources:
+  homebrew: dataflare
