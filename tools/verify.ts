@@ -103,8 +103,12 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
   }
 };
 
-/** codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. */
-const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
+/**
+ * codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. With --strict codesign
+ * names every file it complains about, over 1 MB for a large app (Epic Games Launcher), which is more than Node reads
+ * by default: the rest was cut off, and half a line reads as a complaint nobody knows.
+ */
+export const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
   const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
   try {
     return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, TZ: "UTC" } });

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { bothAs, bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -200,4 +200,10 @@ test("a vendor script runs only from a path that is root's alone, with one of th
   assert.equal(scriptShell("#!/bin/sh "), "/bin/sh");
   assert.equal(scriptShell("#!/bin/zsh\r"), "/bin/zsh");
   for (const no of ["#!/usr/bin/env bash", "#!/bin/bash -e", "#!/usr/bin/python3", "#! /bin/sh", "echo hi", ""]) assert.equal(scriptShell(no), null, no);
+});
+
+test("all that codesign says is read, also when it is more than 1 MB and codesign fails", () => {
+  const out = bothAs("/bin/sh", ["-c", 'i=0; while [ $i -lt 6000 ]; do printf "%0250d\\n" $i; i=$((i+1)); done >&2; echo last >&2; exit 1']);
+  assert.equal(out.length, 6000 * 251 + 5);
+  assert.ok(out.endsWith("\nlast\n"));
 });
