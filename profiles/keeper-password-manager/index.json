@@ -2,8 +2,37 @@
   "schema": "oar.profiles.v1",
   "id": "keeper-password-manager",
   "name": "Keeper Password Manager",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-24",
+      "file": "Keeper-Password-Manager_Permissions_v5.mobileconfig",
+      "privacy_file": "Keeper-Password-Manager_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "Keeper-Password-Manager_Notifications_v5.mobileconfig",
+      "declaration": "Keeper-Password-Manager_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "aafa7e9fc2dacf82cd7985509a51b5ed29802f6b2349ee035703c70376562d7a",
+      "schema": "27.3",
+      "app_version": "18.7.0",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "system-extensions.allowed 234QNB7GCA com.keepersecurity.passwordmanager.KeeperProxy"
+      ],
+      "removed": [],
+      "facts_sha256": "7e1466259addf73f7e6de3cb1a718e7d41d348330e313060452e9a50540ad88d",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "notifications.settings com.keepersecurity.passwordmanager",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "system-extensions.allowed 234QNB7GCA com.keepersecurity.passwordmanager.KeeperProxy"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-22",
