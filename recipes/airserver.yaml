@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label airserver and Homebrew cask airserver. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.airserver.com/downloads/mac/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: airserver
+name: AirServer
+vendor: App Dynamic
+bundle_id: com.pratikkumar.airserver-mac
+team_id: 6C755KS5W3
+homepage: https://www.airserver.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.pratikkumar.airserver-mac
+  self_updates: true
+  app: AirServer.app
+uninstall:
+  quit:
+    - com.pratikkumar.airserver-mac
+  remove:
+    - /Applications/AirServer.app
+  remove_user_data:
+    - ~/Library/Caches/com.pratikkumar.airserver-mac
+    - ~/Library/Preferences/com.pratikkumar.airserver-mac.AirServer.plist
+    - ~/Library/Preferences/com.pratikkumar.airserver-mac.plist
+aliases: []
+sources:
+  installomator: airserver
+  homebrew: airserver
