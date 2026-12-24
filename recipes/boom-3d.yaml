@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask boom-3d. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: boom-3d
+name: Boom 3D
+vendor: Global Delight Technologies Pvt. Ltd
+bundle_id: com.globaldelight.Boom3D
+team_id: U4MRT5KL8R
+homepage: https://www.globaldelight.com/boom/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.globaldelight.Boom3D
+  app: Boom 3D.app
+  download: https://dfvk972795zr9.cloudfront.net/Boom3Dmac/webstore/Boom3D.dmg
+uninstall:
+  quit:
+    - com.globaldelight.Boom3D
+  remove:
+    - /Applications/Boom 3D.app
+  launchd:
+    - com.globaldelight.Boom3D
+    - com.globaldelight.Boom3DHelper
+  remove_user_data:
+    - ~/Library/Application Support/Boom3D
+    - ~/Library/Application Support/com.globaldelight.Boom3D
+    - ~/Library/Caches/com.globaldelight.Boom3D
+    - ~/Library/HTTPStorages/com.globaldelight.Boom3D
+aliases: []
+sources:
+  homebrew: boom-3d
