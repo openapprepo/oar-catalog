@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask xnapper. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://xnapper.com/archives/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://xnapper.com/archives/Xnapper-1.18.5-77.zip) where the requested link is a dmg; format is zip with app Xnapper.app
+id: xnapper
+name: Xnapper
+vendor: 10xCompany, LLC
+bundle_id: com.devuap.beautyshotapp
+team_id: 3RHLEVB62Q
+homepage: https://xnapper.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://xnapper.com/archives/appcast.xml
+  blocking:
+    - com.devuap.beautyshotapp
+  app: Xnapper.app
+uninstall:
+  quit:
+    - com.devuap.beautyshotapp
+  remove:
+    - /Applications/Xnapper.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension
+    - ~/Library/Application Support/Xnapper
+    - ~/Library/Caches/com.devuap.beautyshotapp
+    - ~/Library/Caches/Xnapper
+    - ~/Library/Containers/com.devuap.beautyshotapp.Xnapper-Mac-Share-Extension
+    - ~/Library/Preferences/com.devuap.beautyshotapp.plist
+    - ~/Library/WebKit/com.devuap.beautyshotapp
+aliases: []
+sources:
+  homebrew: xnapper
