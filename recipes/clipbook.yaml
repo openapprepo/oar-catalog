@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask clipbook. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://clipbook.app/downloads/mac/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: clipbook
+name: ClipBook
+vendor: Vladimir Ikryanov
+bundle_id: com.ikryanov.clipbook.v2
+team_id: 96B3X7S47C
+homepage: https://clipbook.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://clipbook.app/downloads/mac/appcast.xml
+  blocking:
+    - com.ikryanov.clipbook.v2
+  self_updates: true
+  app: ClipBook.app
+uninstall:
+  quit:
+    - com.ikryanov.clipbook.v2
+  remove:
+    - /Applications/ClipBook.app
+  remove_user_data:
+    - ~/Library/Caches/com.ikryanov.clipbook.v2
+    - ~/Library/HTTPStorages/com.ikryanov.clipbook.v2
+    - ~/Library/Preferences/com.ikryanov.clipbook.v2.plist
+    - ~/Library/Saved Application State/com.ikryanov.clipbook.v2.savedState
+aliases: []
+sources:
+  homebrew: clipbook
