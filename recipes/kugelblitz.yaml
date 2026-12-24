@@ -1,0 +1,36 @@
+id: kugelblitz
+name: Kugelblitz
+vendor: Tim Francis Pritlove
+bundle_id: me.metaebene.Kugelblitz
+team_id: MZ2D45J5VM
+homepage: https://apps.metaebene.me/en/kugelblitz
+description: Interactive 3D globe and flat map with aerial imagery, roads and terrain, for exploring places on the Mac.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://apps.metaebene.me/kugelblitz/appcast.xml
+  blocking:
+    - me.metaebene.Kugelblitz
+  self_updates: true
+  app: Kugelblitz.app
+uninstall:
+  quit:
+    - me.metaebene.Kugelblitz
+  remove:
+    - /Applications/Kugelblitz.app
+  remove_user_data:
+    - ~/Library/Application Scripts/me.metaebene.Kugelblitz.Preview
+    - ~/Library/Application Scripts/me.metaebene.Kugelblitz.Share
+    - ~/Library/Application Support/me.metaebene.Kugelblitz
+    - ~/Library/Caches/me.metaebene.Kugelblitz
+    - ~/Library/Containers/me.metaebene.Kugelblitz.Preview
+    - ~/Library/Containers/me.metaebene.Kugelblitz.Share
+    - ~/Library/HTTPStorages/me.metaebene.Kugelblitz
+    - ~/Library/HTTPStorages/me.metaebene.Kugelblitz.binarycookies
+    - ~/Library/Preferences/me.metaebene.Kugelblitz.plist
+    - ~/Library/WebKit/me.metaebene.Kugelblitz
+aliases: []
+sources:
+  homebrew: kugelblitz
