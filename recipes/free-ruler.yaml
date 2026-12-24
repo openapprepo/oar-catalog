@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask free-ruler. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://github.com/pascalpp/FreeRuler/releases/latest/download/appcast.xml); consider it if the current source is unreliable
+id: free-ruler
+name: Free Ruler
+vendor: Pascal Balthrop
+bundle_id: com.pascal.freeruler
+team_id: X88CY268NZ
+homepage: https://www.pascal.com/freeruler
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pascalpp/FreeRuler
+    asset: free-ruler-*.zip
+  blocking:
+    - com.pascal.freeruler
+  app: Free Ruler.app
+uninstall:
+  quit:
+    - com.pascal.freeruler
+  remove:
+    - /Applications/Free Ruler.app
+  remove_user_data:
+    - ~/Library/Containers/com.pascal.freeruler
+aliases: []
+sources:
+  homebrew: free-ruler
