@@ -1,0 +1,94 @@
+{
+  "id": "ssh-config-editor",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6.13",
+    "at": "2026-12-24T08:12:38Z",
+    "source_sha256": "f5a6f2b96570842029ace90fd7c1171a7167f9cac4021ce666a71b1c98f0aec8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.hejki.osx.sshce",
+    "team_id": "772G83MDGQ",
+    "designated_requirement": "anchor apple generic and identifier \"org.hejki.osx.sshce\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"772G83MDGQ\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SSH Agent.app",
+      "identifier_type": "bundleID",
+      "identifier": "org.hejki.osx.sshce.agent",
+      "team_id": "772G83MDGQ",
+      "designated_requirement": "anchor apple generic and identifier \"org.hejki.osx.sshce.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"772G83MDGQ\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/SSH Config Editor Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "org.hejki.osx.sshce.helper",
+      "team_id": "772G83MDGQ",
+      "designated_requirement": "anchor apple generic and identifier \"org.hejki.osx.sshce.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"772G83MDGQ\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/SSH Config Editor: AXIsProcessTrusted",
+        "Contents/MacOS/SSH Config Editor: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SSH Config Editor: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/SSH Config Editor: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SSH Config Editor: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "org.hejki.osx.sshce.agent",
+      "bundle_id": "org.hejki.osx.sshce.agent",
+      "program": "Contents/Library/LoginItems/SSH Agent.app",
+      "team_id": "772G83MDGQ"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "org.hejki.osx.sshce.helper",
+      "bundle_id": "org.hejki.osx.sshce.helper",
+      "program": "Contents/Library/LoginItems/SSH Config Editor Helper.app",
+      "team_id": "772G83MDGQ"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "org.hejki.osx.sshce"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
