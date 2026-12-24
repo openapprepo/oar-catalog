@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "cleanshot-x",
   "name": "CleanShot X",
-  "current": 4,
+  "current": 5,
   "versions": [
+    {
+      "version": 5,
+      "date": "2026-12-24",
+      "file": "CleanShot-X_Permissions_v5.mobileconfig",
+      "privacy_file": "CleanShot-X_Privacy-REVIEW_v5.mobileconfig",
+      "notifications_file": "CleanShot-X_Notifications_v5.mobileconfig",
+      "declaration": "CleanShot-X_Privacy-REVIEW_v5.app-settings.json",
+      "hash": "583ebe7a3762089a6cff8b0f8dbeb46b12228c658ade8d2a723dc99f93ed913e",
+      "schema": "27.3",
+      "app_version": "5.0.5",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "72b774536fcb5025172c16e75bd0ab8ddeac09a6ce6916effcdbb9ccb75e1428",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules BundleIdentifier pl.maketheweb.cleanshotx-LaunchAtLoginHelper (AFJU4P8ZV4)",
+        "notifications.settings pl.maketheweb.cleanshotx",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 4,
       "date": "2026-12-21",
