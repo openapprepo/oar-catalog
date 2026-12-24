@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask timing. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.timingapp.com/updates/timing2.xml comes from the app's Info.plist; check that it lists the newest version first
+id: timing
+name: Timing
+vendor: Timing Software GmbH
+bundle_id: info.eurocomp.Timing2
+team_id: NDB5JK3DZG
+homepage: https://timingapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.timingapp.com/updates/timing2.xml
+  blocking:
+    - info.eurocomp.TimingHelper
+  self_updates: true
+  app: Timing.app
+uninstall:
+  quit:
+    - info.eurocomp.TimingHelper
+  remove:
+    - /Applications/Timing.app
+  remove_user_data:
+    - ~/Library/Application Support/info.eurocomp.Timing2
+    - ~/Library/Application Support/info.eurocomp.TimingHelper
+    - ~/Library/Application Support/info.eurocomp.TimingHelper.InfoExtractorService
+    - ~/Library/Caches/info.eurocomp.Timing2
+    - ~/Library/Caches/info.eurocomp.TimingHelper
+    - ~/Library/Caches/info.eurocomp.TimingHelper.InfoExtractorService
+    - ~/Library/HTTPStorages/info.eurocomp.Timing2
+    - ~/Library/HTTPStorages/info.eurocomp.TimingHelper
+    - ~/Library/Preferences/info.eurocomp.Timing2.fallback.plist
+    - ~/Library/Preferences/info.eurocomp.Timing2.plist
+    - ~/Library/Preferences/info.eurocomp.TimingHelper.InfoExtractorService.plist
+    - ~/Library/Preferences/info.eurocomp.TimingHelper.plist
+aliases: []
+sources:
+  homebrew: timing
