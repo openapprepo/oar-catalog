@@ -1,0 +1,51 @@
+{
+  "id": "taskbar",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.1",
+    "at": "2026-12-23T05:09:33Z",
+    "source_sha256": "4968abe267ab2b5da02ce3087141e9da6811d998d18c5699ebdf49068f2336ff",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fpfxtknjju.wbgcdolfev",
+    "team_id": "XTRB75C6PG",
+    "designated_requirement": "anchor apple generic and identifier \"com.fpfxtknjju.wbgcdolfev\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XTRB75C6PG)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Taskbar: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Taskbar: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Taskbar: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Taskbar: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
