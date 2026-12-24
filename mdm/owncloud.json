@@ -1,0 +1,67 @@
+{
+  "id": "owncloud",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.2.0.20063",
+    "at": "2026-12-24T01:38:17Z",
+    "source_sha256": "5cb93aa3e91c774b5a393da1e9e41094b64eb40b9072cd85b1b8c0385b5785db",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.owncloud.desktopclient",
+    "team_id": "4AP2STM4H5",
+    "designated_requirement": "identifier \"com.owncloud.desktopclient\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4AP2STM4H5\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.owncloud.desktopclient"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.owncloud.desktopclient.FinderSyncExt",
+      "team_id": "4AP2STM4H5",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "identifier \"com.owncloud.desktopclient.FinderSyncExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4AP2STM4H5\""
+    }
+  ],
+  "advice": []
+}
