@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask memory-cleaner. Check before merging:
+#   - name: the request says Memory Cleaner, the app is called Memory Cleaner 5
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://download.nektony.com/pro-support/v3/memory-cleaner-x-site/update/update.xml comes from the app's Info.plist; check that it lists the newest version first
+id: memory-cleaner-5
+name: Memory Cleaner 5
+vendor: Nektony LLC
+bundle_id: com.nektony.Memory-Cleaner-SIII
+team_id: 8DKG4XB37M
+homepage: https://nektony.com/memory-cleaner
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.nektony.com/pro-support/v3/memory-cleaner-x-site/update/update.xml
+  blocking:
+    - com.nektony.Memory-Cleaner-SIII
+  self_updates: true
+  app: Memory Cleaner 5.app
+uninstall:
+  quit:
+    - com.nektony.Memory-Cleaner-SIII
+  remove:
+    - /Applications/Memory Cleaner 5.app
+  remove_user_data:
+    - ~/Library/Application Support/Memory Cleaner
+    - ~/Library/Cookies/com.nektony.Memory-Cleaner-SII.binarycookies
+aliases: []
+sources:
+  homebrew: memory-cleaner
