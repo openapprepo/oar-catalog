@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask kero. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: kero
+name: Kero
+vendor: xinyu zeng
+bundle_id: sh.kero
+team_id: GJE9R5VE87
+homepage: https://kero.sh/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: egoist/kero
+    asset: kero-*-arm64.dmg
+  blocking:
+    - sh.kero
+  self_updates: true
+  app: Kero.app
+uninstall:
+  quit:
+    - sh.kero
+  remove:
+    - /Applications/Kero.app
+  launchd:
+    - sh.kero.kerod
+  remove_user_data:
+    - ~/Library/Application Support/kero
+    - ~/Library/Caches/kero
+    - ~/Library/Caches/sh.kero
+    - ~/Library/HTTPStorages/kero.binarycookies
+    - ~/Library/HTTPStorages/sh.kero
+    - ~/Library/HTTPStorages/sh.kero.binarycookies
+    - ~/Library/Preferences/kero.plist
+    - ~/Library/Preferences/sh.kero.plist
+    - ~/Library/WebKit/kero
+    - ~/Library/WebKit/sh.kero
+aliases: []
+sources:
+  homebrew: kero
