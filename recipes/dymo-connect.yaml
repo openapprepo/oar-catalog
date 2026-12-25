@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label dymoconnectdesktop and Homebrew cask dymo-connect. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.6.1.4), so it is not a latest link; find the vendor's feed
+#   - install: the package holds more than one app; the draft took DYMO Connect.app, not DYMO Connect Support Tool.app, DYMO.WebApi.Mac.Host.app: check which one the request means
+id: dymo-connect
+name: DYMO Connect
+vendor: Sanford, L.P.
+bundle_id: com.dymo.dymo-connect
+team_id: N3S6676K3E
+homepage: https://www.dymo.com/support?cfid=online-support
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.dymo.DYMO-WebApi-Mac-Host
+  self_updates: true
+uninstall:
+  quit:
+    - com.dymo.DYMO-WebApi-Mac-Host
+  remove:
+    - /Applications/DYMO Connect.app
+  launchd:
+    - com.dymo.dcd.webservice
+    - com.dymo.pnpd
+  pkgutil:
+    - com.dymo.dymo-connect
+    - com.dymo.webapi.host
+  remove_user_data:
+    - ~/Library/Preferences/com.dymo.DYMO-WebApi-Mac-Host.plist
+aliases: []
+sources:
+  installomator: dymoconnectdesktop
+  homebrew: dymo-connect
