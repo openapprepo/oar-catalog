@@ -1,0 +1,29 @@
+id: dbeaverlite
+name: DBeaverLite
+vendor: DBeaver Corporation
+bundle_id: com.dbeaver.product.lite
+team_id: 42B6MDKMW8
+homepage: https://dbeaver.com/dbeaver-lite/
+description: Lightweight edition of the DBeaver database client for SQL databases, with a query editor and data browser.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://dbeaver.com/product/dbeaver-le-version.xml
+    version: '<number>*</number>'
+  download: https://downloads.dbeaver.net/lite/*/dbeaver-le-*-macos-aarch64.dmg
+  blocking:
+    - com.dbeaver.product.lite
+  app: DBeaverLite.app
+uninstall:
+  quit:
+    - com.dbeaver.product.lite
+  remove:
+    - /Applications/DBeaverLite.app
+  remove_user_data:
+    - ~/Library/Preferences/com.dbeaver.product.lite.plist
+    - ~/Library/Saved Application State/com.dbeaver.product.lite.savedState
+aliases: []
+sources:
+  homebrew: dbeaverlite

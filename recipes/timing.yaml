@@ -1,0 +1,38 @@
+id: timing
+name: Timing
+vendor: Timing Software GmbH
+bundle_id: info.eurocomp.Timing2
+team_id: NDB5JK3DZG
+homepage: https://timingapp.com/
+description: Automatic time tracker that records which apps, documents and websites you use, so time can be assigned to projects afterwards.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.timingapp.com/updates/timing2.xml
+  blocking:
+    - info.eurocomp.TimingHelper
+  self_updates: true
+  app: Timing.app
+uninstall:
+  quit:
+    - info.eurocomp.TimingHelper
+  remove:
+    - /Applications/Timing.app
+  remove_user_data:
+    - ~/Library/Application Support/info.eurocomp.Timing2
+    - ~/Library/Application Support/info.eurocomp.TimingHelper
+    - ~/Library/Application Support/info.eurocomp.TimingHelper.InfoExtractorService
+    - ~/Library/Caches/info.eurocomp.Timing2
+    - ~/Library/Caches/info.eurocomp.TimingHelper
+    - ~/Library/Caches/info.eurocomp.TimingHelper.InfoExtractorService
+    - ~/Library/HTTPStorages/info.eurocomp.Timing2
+    - ~/Library/HTTPStorages/info.eurocomp.TimingHelper
+    - ~/Library/Preferences/info.eurocomp.Timing2.fallback.plist
+    - ~/Library/Preferences/info.eurocomp.Timing2.plist
+    - ~/Library/Preferences/info.eurocomp.TimingHelper.InfoExtractorService.plist
+    - ~/Library/Preferences/info.eurocomp.TimingHelper.plist
+aliases: []
+sources:
+  homebrew: timing

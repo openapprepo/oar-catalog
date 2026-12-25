@@ -1,0 +1,30 @@
+id: last-window-quits
+name: Last Window Quits
+vendor: OMAR LAWAND DALATIEH
+bundle_id: io.lawand.last-window-quits
+team_id: XTRB75C6PG
+homepage: https://lawand.io/last-window-quits/
+description: Quits an app automatically when its last window is closed, with a list of apps to include or leave out.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://raw.githubusercontent.com/lawand-dot-io/last-window-quits/main/appcast.xml
+  blocking:
+    - io.lawand.last-window-quits
+  self_updates: true
+  app: Last Window Quits.app
+uninstall:
+  quit:
+    - io.lawand.last-window-quits
+  remove:
+    - /Applications/Last Window Quits.app
+  remove_user_data:
+    - ~/Library/Application Support/io.lawand.last-window-quits
+    - ~/Library/HTTPStorages/io.lawand.last-window-quits
+    - ~/Library/LaunchAgents/io.lawand.last-window-quits.plist
+    - ~/Library/Preferences/io.lawand.last-window-quits.plist
+aliases: []
+sources:
+  homebrew: last-window-quits
