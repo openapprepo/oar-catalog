@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask timescribe. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: timescribe
+name: TimeScribe
+vendor: Adrian Buck
+bundle_id: de.amplussoftware.timescribe
+team_id: 69A277BV6W
+homepage: https://timescribe.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: WINBIGFOX/TimeScribe
+    asset: TimeScribe-*-arm64.zip
+  blocking:
+    - de.amplussoftware.timescribe
+  self_updates: true
+  app: TimeScribe.app
+uninstall:
+  quit:
+    - de.amplussoftware.timescribe
+  remove:
+    - /Applications/TimeScribe.app
+  remove_user_data:
+    - ~/Library/Application Support/timescribe
+    - ~/Library/Preferences/de.amplussoftware.timescribe.plist
+aliases: []
+sources:
+  homebrew: timescribe
