@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask bytemail. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://bytemailapp.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: bytemail
+name: ByteMail
+vendor: Sergey Karakhanyan
+bundle_id: co.bytemail.ByteMail
+team_id: 674NP2TTQ2
+homepage: https://bytemailapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://bytemailapp.com/appcast.xml
+  blocking:
+    - co.bytemail.ByteMail
+  self_updates: true
+  app: ByteMail.app
+uninstall:
+  quit:
+    - co.bytemail.ByteMail
+  remove:
+    - /Applications/ByteMail.app
+  remove_user_data:
+    - ~/Library/Application Scripts/674NP2TTQ2.co.bytemail.ByteMail
+    - ~/Library/Application Scripts/co.bytemail.ByteMail.widgets
+    - ~/Library/Application Support/ByteMail
+    - ~/Library/Caches/ByteMail
+    - ~/Library/Caches/co.bytemail.ByteMail
+    - ~/Library/Containers/co.bytemail.ByteMail.widgets
+    - ~/Library/Group Containers/674NP2TTQ2.co.bytemail.ByteMail
+    - ~/Library/HTTPStorages/co.bytemail.ByteMail
+    - ~/Library/HTTPStorages/co.bytemail.ByteMail.binarycookies
+    - ~/Library/Logs/ByteMail
+    - ~/Library/Preferences/co.bytemail.ByteMail.plist
+    - ~/Library/WebKit/co.bytemail.ByteMail
+aliases: []
+sources:
+  homebrew: bytemail
