@@ -1,0 +1,33 @@
+id: beaver-notes
+name: Beaver Notes
+vendor: Daniele Rolli
+bundle_id: com.beavernotes.beaver-notes
+team_id: F8U6VTU2DJ
+homepage: https://beavernotes.com/
+description: Note-taking app that stores notes locally, with Markdown, tags, folders and optional encryption.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Beaver-Notes/Beaver-Notes
+    asset: Beaver.Notes_*_universal.dmg
+  blocking:
+    - com.beavernotes.beaver-notes
+  app: Beaver Notes.app
+uninstall:
+  quit:
+    - com.beavernotes.beaver-notes
+  remove:
+    - /Applications/Beaver Notes.app
+  remove_user_data:
+    - ~/Library/Application Support/com.beavernotes.beaver-notes
+    - ~/Library/Caches/com.beavernotes.beaver-notes
+    - ~/Library/Caches/com.danielerolli.beaver-notes
+    - ~/Library/Logs/com.beavernotes.beaver-notes
+    - ~/Library/Preferences/com.danielerolli.beaver-notes.plist
+    - ~/Library/Saved Application State/com.danielerolli.beaver-notes.savedState
+    - ~/Library/WebKit/com.beavernotes.beaver-notes
+aliases: []
+sources:
+  homebrew: beaver-notes
