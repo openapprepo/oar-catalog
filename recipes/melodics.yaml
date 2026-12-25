@@ -1,0 +1,34 @@
+id: melodics
+name: Melodics
+vendor: Melodics Limited
+bundle_id: com.melodics.melodics
+team_id: AW58AQVYJR
+homepage: https://melodics.com/
+description: Teaches drums, keys and pad controllers with interactive lessons that listen to a connected instrument.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://web-cdn.melodics.com/download/osxupdatescastv2.xml
+  blocking:
+    - com.melodics.melodics
+  self_updates: true
+  app: Melodics.app
+uninstall:
+  quit:
+    - com.melodics.melodics
+  remove:
+    - /Applications/Melodics.app
+  remove_user_data:
+    - ~/Library/Application Support/Melodics
+    - ~/Library/Caches/com.melodics.melodics
+    - ~/Library/Caches/Melodics
+    - ~/Library/HTTPStorages/com.melodics.melodics
+    - ~/Library/Preferences/com.melodics.Melodics.plist
+    - ~/Library/Preferences/com.melodics.Melodics.updates.plist
+    - ~/Library/Saved Application State/com.melodics.melodics.savedState
+    - ~/Library/WebKit/com.melodics.melodics
+aliases: []
+sources:
+  homebrew: melodics

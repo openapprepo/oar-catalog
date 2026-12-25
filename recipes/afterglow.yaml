@@ -1,0 +1,30 @@
+id: afterglow
+name: Afterglow
+vendor: Jeff Halter
+bundle_id: cloud.morphing.afterglow
+team_id: DUYJJ3L797
+homepage: https://morphing.cloud/afterglow/
+description: Runs classic screen saver modules from the 68k Mac era as modern macOS screen savers.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://morphing.cloud/afterglow/appcast.xml
+  blocking:
+    - cloud.morphing.afterglow
+  self_updates: true
+  app: Afterglow.app
+uninstall:
+  quit:
+    - cloud.morphing.afterglow
+  remove:
+    - /Applications/Afterglow.app
+  remove_user_data:
+    - ~/Library/Application Support/Afterglow
+    - ~/Library/Caches/cloud.morphing.afterglow
+    - ~/Library/HTTPStorages/cloud.morphing.afterglow
+    - ~/Library/Preferences/cloud.morphing.afterglow.plist
+aliases: []
+sources:
+  homebrew: afterglow
