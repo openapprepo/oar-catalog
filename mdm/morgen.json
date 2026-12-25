@@ -1,0 +1,59 @@
+{
+  "id": "morgen",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.6.1",
+    "at": "2026-12-25T09:48:56Z",
+    "source_sha256": "2b0027ff1cf78786553eb16a39dfee73076cd3d810e3b83b2f9e137fc6760779",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.todesktop.210203cqcj00tw1",
+    "team_id": "TL3DVJ98G4",
+    "designated_requirement": "identifier \"com.todesktop.210203cqcj00tw1\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"TL3DVJ98G4\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Microphone",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Calendars",
+        "Contents/Resources/app.asar.unpacked/dist/libMorgenAppleReminders.dylib: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/dist/libMorgenAppleReminders.dylib: requestFullAccessToRemindersWithCompletion"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.todesktop.210203cqcj00tw1"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

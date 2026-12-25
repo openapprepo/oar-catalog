@@ -1,0 +1,30 @@
+id: morgen
+name: Morgen
+vendor: Slybees srls
+bundle_id: com.todesktop.210203cqcj00tw1
+team_id: TL3DVJ98G4
+homepage: https://morgen.so/
+description: Calendar app that combines several calendars and task lists and helps plan tasks into the week.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://download.todesktop.com/210203cqcj00tw1/latest-mac.yml
+    asset: '*-arm64.dmg'
+  blocking:
+    - com.todesktop.210203cqcj00tw1
+  self_updates: true
+  app: Morgen.app
+uninstall:
+  quit:
+    - com.todesktop.210203cqcj00tw1
+  remove:
+    - /Applications/Morgen.app
+  remove_user_data:
+    - ~/Library/Application Support/Morgen
+    - ~/Library/Preferences/com.todesktop.210203cqcj00tw1.plist
+    - ~/Library/Saved Application State/com.todesktop.210203cqcj00tw1.savedState
+aliases: []
+sources:
+  homebrew: morgen

@@ -1,0 +1,44 @@
+{
+  "id": "plugdata",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.9.4",
+    "at": "2026-12-25T09:42:52Z",
+    "source_sha256": "00b5127cbe56b479d49adf5039d1a0edac081c153635529749220723496034d9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.plugdata.plugdata",
+    "team_id": "7SV7JPRR2L",
+    "designated_requirement": "identifier \"com.plugdata.plugdata\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7SV7JPRR2L\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Library/Audio/Plug-Ins/CLAP/plugdata-fx.clap/Contents/MacOS/plugdata-fx: AVCaptureVideoDataOutput",
+        "/Library/Audio/Plug-Ins/CLAP/plugdata.clap/Contents/MacOS/plugdata: AVCaptureVideoDataOutput",
+        "/Library/Audio/Plug-Ins/Components/plugdata-fx.component/Contents/MacOS/plugdata-fx: AVCaptureVideoDataOutput",
+        "/Library/Audio/Plug-Ins/Components/plugdata-midi.component/Contents/MacOS/plugdata-midi: AVCaptureVideoDataOutput",
+        "/Library/Audio/Plug-Ins/Components/plugdata.component/Contents/MacOS/plugdata: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
