@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask paletro. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://appmakes.io/paletro/update.xml comes from the app's Info.plist; check that it lists the newest version first
+id: paletro
+name: Paletro
+vendor: Abner Lee
+bundle_id: io.appmakes.Paletro
+team_id: 9HWK5273G4
+homepage: https://appmakes.io/paletro
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://appmakes.io/paletro/update.xml
+  blocking:
+    - io.appmakes.Paletro
+  self_updates: true
+  app: Paletro.app
+uninstall:
+  quit:
+    - io.appmakes.Paletro
+  remove:
+    - /Applications/Paletro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/io.appmakes.PaletroLaunchHelper
+    - ~/Library/Application Support/io.appmakes.Paletro
+    - ~/Library/Application Support/Paletro Preferences
+    - ~/Library/Application Support/Paletro
+    - ~/Library/Containers/io.appmakes.PaletroLaunchHelper
+    - ~/Library/Cookies/io.appmakes.Paletro.binarycookies
+    - ~/Library/Group Containers/io.appmakes.Paletro.shared
+    - ~/Library/Preferences/io.appmakes.Paletro.plist
+    - ~/Library/Preferences/io.appmakes.Paletro.Preferences.plist
+aliases: []
+sources:
+  homebrew: paletro
