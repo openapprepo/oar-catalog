@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask plugdata. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: plugdata
+name: plugdata
+vendor: Timothy Schoen
+bundle_id: com.plugdata.plugdata
+team_id: 7SV7JPRR2L
+homepage: https://plugdata.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: plugdata-team/plugdata
+    asset: plugdata-macOS-Universal.pkg
+  blocking:
+    - com.plugdata.plugdata
+  self_updates: true
+uninstall:
+  quit:
+    - com.plugdata.plugdata
+  remove:
+    - /Applications/plugdata.app
+  pkgutil:
+    - com.plugdata.app.pkg.plugdata
+    - com.plugdata.au.pkg.plugdata
+    - com.plugdata.clap.pkg.plugdata
+    - com.plugdata.lv2.pkg.plugdata
+    - com.plugdata.sharedlibs.pkg.plugdata
+    - com.plugdata.vst3.pkg.plugdata
+  remove_user_data:
+    - ~/Library/Application Support/PlugData.settings
+    - ~/Library/Caches/com.PlugData.PlugDataStandalone
+    - ~/Library/Caches/PlugData
+    - ~/Library/HTTPStorages/com.PlugData.PlugDataStandalone
+    - ~/Library/PlugData
+    - ~/Library/Preferences/com.PlugData.PlugDataStandalone.plist
+aliases: []
+sources:
+  homebrew: plugdata
