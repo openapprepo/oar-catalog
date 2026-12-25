@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label incidentio and Homebrew cask incident-io. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.4.22), so it is not a latest link; find the vendor's feed
+id: incident-io
+name: incident.io
+vendor: Pineapple Technology Ltd
+bundle_id: com.incidentio.desktop
+team_id: 2B35RJ426W
+homepage: https://incident.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.incidentio.desktop
+  self_updates: true
+  app: incident.io.app
+uninstall:
+  quit:
+    - com.incidentio.desktop
+  remove:
+    - /Applications/incident.io.app
+  remove_user_data:
+    - ~/Library/Application Support/incident.io
+    - ~/Library/Caches/com.incidentio.desktop
+    - ~/Library/Preferences/com.incidentio.desktop.plist
+aliases: []
+sources:
+  installomator: incidentio
+  homebrew: incident-io
