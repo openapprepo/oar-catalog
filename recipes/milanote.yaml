@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label milanote and Homebrew cask milanote. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.18.158), so it is not a latest link; find the vendor's feed
+id: milanote
+name: Milanote
+vendor: Milanote Pty Ltd
+bundle_id: com.milanote.app
+team_id: 9T9DP69Z4A
+homepage: https://www.milanote.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.milanote.app
+  self_updates: true
+  app: Milanote.app
+uninstall:
+  quit:
+    - com.milanote.app
+  remove:
+    - /Applications/Milanote.app
+  remove_user_data:
+    - ~/Library/Application Support/Milanote
+    - ~/Library/Caches/com.milanote.app
+    - ~/Library/Caches/com.milanote.app.ShipIt
+    - ~/Library/Logs/Milanote
+aliases: []
+sources:
+  installomator: milanote
+  homebrew: milanote
