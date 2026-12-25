@@ -2,16 +2,12 @@
   "id": "rectangle-pro",
   "status": "analysed",
   "analysed": {
-    "version": "3.107",
-    "at": "2026-12-19T01:38:47Z",
-    "source_sha256": "4139b4998d8cc13cd963aa8774eb3d94d47239f70bdfd42ffd7fc5cb8349201a",
+    "version": "3.108",
+    "at": "2026-12-25T22:24:44Z",
+    "source_sha256": "d4633399aaaee65079907e8d952b39fb92e5910f5a843b18bb1dab24a5149f47",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:31:31Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.knollsoft.Hookshot",
@@ -35,14 +31,17 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Rectangle Pro: AXIsProcessTrusted",
+        "Contents/MacOS/Rectangle Pro: AXIsProcessTrustedWithOptions",
         "Contents/MacOS/Rectangle Pro: Privacy_Accessibility"
       ]
     },
     {
       "service": "ListenEvent",
-      "level": "possible",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/Rectangle Pro: CGEventTapCreate"
+        "Contents/MacOS/Rectangle Pro: IOHIDCheckAccess",
+        "Contents/MacOS/Rectangle Pro: IOHIDRequestAccess",
+        "Contents/MacOS/Rectangle Pro: Privacy_ListenEvent"
       ]
     },
     {
