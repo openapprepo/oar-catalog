@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask beaver-notes. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: beaver-notes
+name: Beaver Notes
+vendor: Daniele Rolli
+bundle_id: com.beavernotes.beaver-notes
+team_id: F8U6VTU2DJ
+homepage: https://beavernotes.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Beaver-Notes/Beaver-Notes
+    asset: Beaver.Notes_*_universal.dmg
+  blocking:
+    - com.beavernotes.beaver-notes
+  app: Beaver Notes.app
+uninstall:
+  quit:
+    - com.beavernotes.beaver-notes
+  remove:
+    - /Applications/Beaver Notes.app
+  remove_user_data:
+    - ~/Library/Application Support/com.beavernotes.beaver-notes
+    - ~/Library/Caches/com.beavernotes.beaver-notes
+    - ~/Library/Caches/com.danielerolli.beaver-notes
+    - ~/Library/Logs/com.beavernotes.beaver-notes
+    - ~/Library/Preferences/com.danielerolli.beaver-notes.plist
+    - ~/Library/Saved Application State/com.danielerolli.beaver-notes.savedState
+    - ~/Library/WebKit/com.beavernotes.beaver-notes
+aliases: []
+sources:
+  homebrew: beaver-notes
