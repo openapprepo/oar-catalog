@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask airparrot. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates-prod.airsquirrels.com/AirParrot3/Mac/updateCheck/ comes from the app's Info.plist; check that it lists the newest version first
+id: airparrot-3
+name: AirParrot 3
+vendor: Squirrels LLC
+bundle_id: com.squirrels.AirParrot-3
+team_id: 67X2M9MT5G
+homepage: https://www.airsquirrels.com/airparrot/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates-prod.airsquirrels.com/AirParrot3/Mac/updateCheck/
+  blocking:
+    - com.squirrels.AirParrot-3
+  self_updates: true
+  app: AirParrot 3.app
+uninstall:
+  quit:
+    - com.squirrels.AirParrot-3
+  remove:
+    - /Applications/AirParrot 3.app
+  remove_user_data:
+    - ~/Library/Application Support/AirParrot 3
+    - ~/Library/Caches/com.squirrels.AirParrot-3
+aliases: []
+sources:
+  homebrew: airparrot
