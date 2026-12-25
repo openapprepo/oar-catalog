@@ -1,0 +1,65 @@
+{
+  "id": "paletro",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.11.0",
+    "at": "2026-12-25T03:49:55Z",
+    "source_sha256": "6b2d354e9d46d42c51011592940d1375e8e3d6da6953b6872d22958a8ff37430",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.appmakes.Paletro",
+    "team_id": "9HWK5273G4",
+    "designated_requirement": "anchor apple generic and identifier \"io.appmakes.Paletro\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9HWK5273G4\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/PaletroLaunchHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "io.appmakes.PaletroLaunchHelper",
+      "team_id": "9HWK5273G4",
+      "designated_requirement": "anchor apple generic and identifier \"io.appmakes.PaletroLaunchHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9HWK5273G4\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Paletro: AXIsProcessTrusted",
+        "Contents/MacOS/Paletro: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Paletro: Privacy_Accessibility",
+        "Contents/Resources/Paletro Preferences.app/Contents/MacOS/Paletro Preferences: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Paletro: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "io.appmakes.PaletroLaunchHelper",
+      "bundle_id": "io.appmakes.PaletroLaunchHelper",
+      "program": "Contents/Library/LoginItems/PaletroLaunchHelper.app",
+      "team_id": "9HWK5273G4"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "io.appmakes.Paletro"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,28 @@
+id: texpile
+name: Texpile
+vendor: Texpile LLC
+bundle_id: com.texpile.desktop
+team_id: M3FWGYZLFD
+homepage: https://texpile.com/
+description: Offline editor for LaTeX, Typst and Markdown documents, with a visual mode and a source mode.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://dl.texpile.com/latest-mac.yml
+  blocking:
+    - com.texpile.desktop
+  self_updates: true
+  app: Texpile.app
+uninstall:
+  quit:
+    - com.texpile.desktop
+  remove:
+    - /Applications/Texpile.app
+  remove_user_data:
+    - ~/Library/Application Support/texpile-desktop
+    - ~/Library/Preferences/com.texpile.desktop.plist
+aliases: []
+sources:
+  homebrew: texpile
