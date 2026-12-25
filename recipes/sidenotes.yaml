@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask sidenotes. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.apptorium.com/updates/sidenotes comes from the app's Info.plist; check that it lists the newest version first
+id: sidenotes
+name: SideNotes
+vendor: Apptorium
+bundle_id: com.apptorium.SideNotes-paddle
+team_id: MLZTD8K9AU
+homepage: https://www.apptorium.com/sidenotes
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.apptorium.com/updates/sidenotes
+  blocking:
+    - com.apptorium.SideNotes-paddle
+  self_updates: true
+  app: SideNotes.app
+uninstall:
+  quit:
+    - com.apptorium.SideNotes-paddle
+  remove:
+    - /Applications/SideNotes.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.apptorium.SideNotes
+    - ~/Library/Application Scripts/com.apptorium.SideNotes-paddle.Widgets
+    - ~/Library/Application Scripts/com.apptorium.SideNotes.ShareExtension
+    - ~/Library/Application Support/com.apptorium.SideNotes-paddle
+    - ~/Library/Application Support/SideNotes
+    - ~/Library/Caches/com.apptorium.SideNotes-paddle
+    - ~/Library/Containers/com.apptorium.SideNotes-paddle.ShareExtension--Paddle-
+    - ~/Library/Containers/com.apptorium.SideNotes-paddle.Widgets
+    - ~/Library/Preferences/com.apptorium.SideNotes-paddle.plist
+    - ~/Library/WebKit/com.apptorium.SideNotes-paddle
+aliases: []
+sources:
+  homebrew: sidenotes
