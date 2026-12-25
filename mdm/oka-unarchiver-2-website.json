@@ -1,0 +1,69 @@
+{
+  "id": "oka-unarchiver-2-website",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.6",
+    "at": "2026-12-25T01:10:09Z",
+    "source_sha256": "21bbc2cb96988e67b2f70c7e3ab409d3ed8eb62bb322a234296ac13620984cde",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.chenhaowu.mac.utility.website.zip",
+    "team_id": "UFC6W2DD6Z",
+    "designated_requirement": "anchor apple generic and identifier \"com.chenhaowu.mac.utility.website.zip\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UFC6W2DD6Z)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/FileZipHelper Website.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.chenhaowu.mac.utility.website.zip.FileZipHelper",
+      "team_id": "UFC6W2DD6Z",
+      "designated_requirement": "anchor apple generic and identifier \"com.chenhaowu.mac.utility.website.zip.FileZipHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UFC6W2DD6Z)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.chenhaowu.mac.utility.website.zip.FileZipHelper",
+      "bundle_id": "com.chenhaowu.mac.utility.website.zip.FileZipHelper",
+      "program": "Contents/Library/LoginItems/FileZipHelper Website.app",
+      "team_id": "UFC6W2DD6Z"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.chenhaowu.mac.utility.website.zip"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.chenhaowu.mac.utility.website.zip.finderSyncExtension",
+      "team_id": "UFC6W2DD6Z",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/MZFinderExtension Website.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.chenhaowu.mac.utility.website.zip.finderSyncExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UFC6W2DD6Z)"
+    },
+    {
+      "bundle_id": "com.chenhaowu.mac.utility.website.zip.MZPreviewExtension",
+      "team_id": "UFC6W2DD6Z",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/MZPreviewExtension Website.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.chenhaowu.mac.utility.website.zip.MZPreviewExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UFC6W2DD6Z)"
+    },
+    {
+      "bundle_id": "com.chenhaowu.mac.utility.website.zip.MZThumbnailProviderExtension",
+      "team_id": "UFC6W2DD6Z",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/MZThumbnailProviderExtension Website.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.chenhaowu.mac.utility.website.zip.MZThumbnailProviderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UFC6W2DD6Z)"
+    }
+  ],
+  "advice": []
+}
