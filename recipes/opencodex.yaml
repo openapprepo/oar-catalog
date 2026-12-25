@@ -1,0 +1,38 @@
+id: opencodex
+name: OpenCodex
+vendor: Byungjun Kim
+bundle_id: com.opencodex.desktop
+team_id: U9ATA49N28
+homepage: https://opencodex.me/
+description: Runs several AI coding tools from one local app, with shared settings and sessions for each project.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lidge-jun/opencodex
+    asset: OpenCodex-*-macos.dmg
+  blocking:
+    - com.opencodex.desktop
+  self_updates: true
+  app: OpenCodex.app
+uninstall:
+  quit:
+    - com.opencodex.desktop
+  remove:
+    - /Applications/OpenCodex.app
+  launchd:
+    - com.opencodex.proxy
+    - OpenCodex
+  remove_user_data:
+    - ~/Library/Application Scripts/com.opencodex.desktop.widget
+    - ~/Library/Application Support/com.opencodex.desktop
+    - ~/Library/Caches/com.opencodex.desktop
+    - ~/Library/Containers/com.opencodex.desktop.widget
+    - ~/Library/LaunchAgents/OpenCodex.plist
+    - ~/Library/Preferences/com.opencodex.desktop.plist
+    - ~/Library/Saved Application State/com.opencodex.desktop.savedState
+    - ~/Library/WebKit/com.opencodex.desktop
+aliases: []
+sources:
+  homebrew: opencodex
