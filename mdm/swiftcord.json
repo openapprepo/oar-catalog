@@ -1,0 +1,50 @@
+{
+  "id": "swiftcord",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.6",
+    "at": "2026-12-25T09:22:33Z",
+    "source_sha256": "11d41e907cc29f8014a0c7ae85af1bdd7f9a41d42595b172fa34a849abf8939c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.swiftcord",
+    "team_id": "XA2K6HP7MQ",
+    "designated_requirement": "anchor apple generic and identifier \"app.swiftcord\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XA2K6HP7MQ)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Swiftcord: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.swiftcord"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
