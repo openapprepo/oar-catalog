@@ -1,0 +1,40 @@
+{
+  "id": "lumo",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.5.12",
+    "at": "2026-12-25T03:18:26Z",
+    "source_sha256": "3997bf1a273ae01d0d8e0864eb59d8dde18655825e3b9fd8ce903092f9a3bccc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "me.proton.lumo-app",
+    "team_id": "2SB5Z68H26",
+    "designated_requirement": "identifier \"me.proton.lumo-app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2SB5Z68H26\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/lumo-desktop: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "me.proton.lumo-app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

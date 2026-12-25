@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lumo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (0.5.12), so it is not a latest link; find the vendor's feed
+id: lumo
+name: Lumo
+vendor: Proton AG
+bundle_id: me.proton.lumo-app
+team_id: 2SB5Z68H26
+homepage: https://proton.me/lumo
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - me.proton.lumo-app
+  self_updates: true
+  app: Lumo.app
+uninstall:
+  quit:
+    - me.proton.lumo-app
+  remove:
+    - /Applications/Lumo.app
+  remove_user_data:
+    - ~/Library/Application Support/me.proton.lumo-app
+    - ~/Library/Caches/me.proton.lumo-app
+    - ~/Library/HTTPStorages/me.proton.lumo-app.binarycookies
+    - ~/Library/LaunchAgents/Lumo.plist
+    - ~/Library/Logs/me.proton.lumo-app
+    - ~/Library/Preferences/me.proton.lumo-app.plist
+    - ~/Library/Saved Application State/me.proton.lumo-app.savedState
+    - ~/Library/WebKit/me.proton.lumo-app
+aliases: []
+sources:
+  homebrew: lumo
