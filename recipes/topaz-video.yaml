@@ -1,0 +1,56 @@
+# Draft from an app request: the download, Installomator label topazvideo and Homebrew cask topaz-video. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.8.0), so it is not a latest link; find the vendor's feed
+id: topaz-video
+name: Topaz Video
+vendor: Topaz Labs, LLC
+bundle_id: com.topazlabs.Topaz-Video
+team_id: 3G3JE37ZHF
+homepage: https://www.topazlabs.com/topaz-video
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.topazlabs.Topaz-Video
+  self_updates: true
+uninstall:
+  quit:
+    - com.topazlabs.Topaz-Video
+  remove:
+    - /Applications/Topaz Video.app
+    - /Applications/Adobe After Effects 2020/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2020/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2021/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2021/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2022/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2022/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2023/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2023/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2024/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2024/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2025/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2025/Plug-ins/Topaz Video AI.plugin
+    - /Library/OFX/Plugins/Topaz Video AI.ofx.bundle
+  launchd:
+    - com.topazlabs.veai.nukepath
+  pkgutil:
+    - com.topazlabs.aeplugin
+    - com.topazlabs.fcpplugin
+    - com.topazlabs.ofxplugin
+    - com.topazlabs.VStudioPackage
+  remove_user_data:
+    - ~/Library/Application Scripts/com.topazlabs.TopazVideoFCP.XPCService
+    - ~/Library/Application Support/Topaz Labs LLC/Topaz Video
+    - ~/Library/Caches/Topaz Labs LLC/Topaz Video
+    - ~/Library/Containers/com.topazlabs.TopazVideoFCP.XPCService
+    - ~/Library/Preferences/com.topazlabs.Topaz Video.plist
+    - ~/Library/Preferences/com.topazlabs.Topaz-Video.plist
+aliases: []
+sources:
+  installomator: topazvideo
+  homebrew: topaz-video
