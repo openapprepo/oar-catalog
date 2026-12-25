@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label radiosilence and Homebrew cask radio-silence. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.4), so it is not a latest link; find the vendor's feed
+#   - uninstall.pkgutil: com.radiosilenceapp.client came from the install test; drop any that another app of the vendor shares
+id: radio-silence
+name: Radio Silence
+vendor: Juuso Salonen
+bundle_id: com.radiosilenceapp.client
+team_id: 6JQLCT6DRB
+homepage: https://radiosilenceapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.radiosilenceapp.client
+uninstall:
+  quit:
+    - com.radiosilenceapp.client
+  remove:
+    - /Applications/Radio Silence.app
+  launchd:
+    - com.radiosilenceapp.agent
+    - com.radiosilenceapp.nke
+    - com.radiosilenceapp.trial
+  pkgutil:
+    - com.radiosilenceapp.client
+  remove_user_data:
+    - ~/Library/Application Support/Radio Silence
+aliases: []
+sources:
+  installomator: radiosilence
+  homebrew: radio-silence
