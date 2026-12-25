@@ -1,0 +1,79 @@
+{
+  "id": "fluxer",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.1219.40327",
+    "at": "2026-12-25T00:42:34Z",
+    "source_sha256": "d144781da16e96396cba77b26d30e1ccbac71ca40e41804c4ad1b64869af7f34",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.fluxer",
+    "team_id": "3G5837T29K",
+    "designated_requirement": "identifier \"app.fluxer\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3G5837T29K\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ListenEvent",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-arm64.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-arm64.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-x64.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-x64.node: IOHIDRequestAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-arm64.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-arm64.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@fluxer/mac-tcc/mac-tcc.darwin-x64.node: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "app.fluxer.ShipIt"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "app.fluxer"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

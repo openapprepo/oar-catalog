@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask fluxer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.1219.40327), so it is not a latest link; find the vendor's feed
+id: fluxer
+name: Fluxer
+vendor: Fluxer Platform AB
+bundle_id: app.fluxer
+team_id: 3G5837T29K
+homepage: https://fluxer.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - app.fluxer
+  self_updates: true
+  app: Fluxer.app
+uninstall:
+  quit:
+    - app.fluxer
+  remove:
+    - /Applications/Fluxer.app
+  launchd:
+    - app.fluxer.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/fluxer
+    - ~/Library/HTTPStorages/app.fluxer
+    - ~/Library/Logs/Fluxer
+    - ~/Library/Logs/fluxer_desktop
+    - ~/Library/Preferences/app.fluxer.plist
+aliases: []
+sources:
+  homebrew: fluxer
