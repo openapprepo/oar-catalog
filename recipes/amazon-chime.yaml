@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label amazonchime and Homebrew cask amazon-chime. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://clients.chime.aws/mac/latest) differs from the requested one (https://clients.chime.aws/mac-nme/AmazonChime-5.23.22533.dmg)
+#   - version_from: redirect, https://clients.chime.aws/mac/latest redirects to AmazonChime-5.23.22533.dmg, which names 5.23.22533, the version of the downloaded app
+id: amazon-chime
+name: Amazon Chime
+vendor: AMZN Mobile LLC
+bundle_id: com.amazon.Amazon-Chime
+team_id: 94KV3E626L
+homepage: https://chime.aws/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  download: https://clients.chime.aws/mac/latest
+  version_from:
+    type: redirect
+  blocking:
+    - com.amazon.Amazon-Chime
+  self_updates: true
+  app: Amazon Chime.app
+uninstall:
+  quit:
+    - com.amazon.Amazon-Chime
+  remove:
+    - /Applications/Amazon Chime.app
+  remove_user_data:
+    - ~/Library/Application Support/Amazon Chime
+    - ~/Library/Application Support/com.amazon.Amazon-Chime
+    - ~/Library/Caches/com.amazon.Amazon-Chime
+    - ~/Library/Logs/Amazon Chime
+    - ~/Library/Preferences/com.amazon.Amazon-Chime.plist
+    - ~/Library/WebKit/com.amazon.Amazon-Chime
+aliases: []
+sources:
+  installomator: amazonchime
+  homebrew: amazon-chime
