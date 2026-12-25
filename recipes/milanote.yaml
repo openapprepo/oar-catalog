@@ -1,0 +1,31 @@
+id: milanote
+name: Milanote
+vendor: Milanote Pty Ltd
+bundle_id: com.milanote.app
+team_id: 9T9DP69Z4A
+homepage: https://www.milanote.com/
+description: Visual boards for collecting notes, images, links and tasks while planning creative projects.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://milanote-app-releases.s3.amazonaws.com/latest-mac.yml
+  blocking:
+    - com.milanote.app
+  self_updates: true
+  app: Milanote.app
+uninstall:
+  quit:
+    - com.milanote.app
+  remove:
+    - /Applications/Milanote.app
+  remove_user_data:
+    - ~/Library/Application Support/Milanote
+    - ~/Library/Caches/com.milanote.app
+    - ~/Library/Caches/com.milanote.app.ShipIt
+    - ~/Library/Logs/Milanote
+aliases: []
+sources:
+  installomator: milanote
+  homebrew: milanote

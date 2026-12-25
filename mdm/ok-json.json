@@ -1,0 +1,44 @@
+{
+  "id": "ok-json",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2",
+    "at": "2026-12-25T10:39:53Z",
+    "source_sha256": "9c62a7f108cecaf74f6295588dfff509a042d240e2d524619a03a6016bd20ebd",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.shinystone.OKJSON",
+    "team_id": "S8MRM84X6F",
+    "designated_requirement": "anchor apple generic and identifier \"net.shinystone.OKJSON\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8MRM84X6F)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OK JSON: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "net.shinystone.OKJSON.QuickLookExtension",
+      "team_id": "S8MRM84X6F",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Quick Look Extension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.shinystone.OKJSON.QuickLookExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S8MRM84X6F)"
+    }
+  ],
+  "advice": []
+}

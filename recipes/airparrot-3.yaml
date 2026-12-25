@@ -1,0 +1,28 @@
+id: airparrot-3
+name: AirParrot 3
+vendor: Squirrels LLC
+bundle_id: com.squirrels.AirParrot-3
+team_id: 67X2M9MT5G
+homepage: https://www.airsquirrels.com/airparrot/
+description: Mirrors the Mac screen or a single app wirelessly to Apple TV, Chromecast and other receivers.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates-prod.airsquirrels.com/AirParrot3/Mac/updateCheck/
+  blocking:
+    - com.squirrels.AirParrot-3
+  self_updates: true
+  app: AirParrot 3.app
+uninstall:
+  quit:
+    - com.squirrels.AirParrot-3
+  remove:
+    - /Applications/AirParrot 3.app
+  remove_user_data:
+    - ~/Library/Application Support/AirParrot 3
+    - ~/Library/Caches/com.squirrels.AirParrot-3
+aliases: []
+sources:
+  homebrew: airparrot

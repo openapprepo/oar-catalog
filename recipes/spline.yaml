@@ -1,0 +1,31 @@
+id: spline
+name: Spline
+vendor: Spline, Inc.
+bundle_id: com.design.spline
+team_id: 223BKHS35F
+homepage: https://spline.design/
+description: Design tool for interactive 3D scenes and animations that can be exported to the web.
+category: design
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://ejtmihpcmqboccdhutyk.supabase.co/storage/v1/object/public/desktop-releases/latest-mac.yml
+    asset: Spline-*-arm64.mac.zip
+  blocking:
+    - com.design.spline
+  app: Spline.app
+uninstall:
+  quit:
+    - com.design.spline
+  remove:
+    - /Applications/Spline.app
+  launchd:
+    - com.design.spline.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/Spline
+    - ~/Library/Logs/Spline
+    - ~/Library/Preferences/com.design.spline.plist
+aliases: []
+sources:
+  homebrew: spline

@@ -1,0 +1,31 @@
+id: ok-json
+name: OK JSON
+vendor: Anybox LTD
+bundle_id: net.shinystone.OKJSON
+team_id: S8MRM84X6F
+homepage: https://okjson.app/
+description: Offline viewer and formatter for JSON, with a tree view, search and validation of large files.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://okjson.app/download/appcast.xml
+  blocking:
+    - net.shinystone.OKJSON
+  self_updates: true
+  app: OK JSON.app
+uninstall:
+  quit:
+    - net.shinystone.OKJSON
+  remove:
+    - /Applications/OK JSON.app
+  remove_user_data:
+    - ~/Library/Application Scripts/net.shinystone.OKJSON
+    - ~/Library/Application Scripts/S8MRM84X6F.group.net.shinystone.OKJSON
+    - ~/Library/Containers/net.shinystone.OKJSON
+    - ~/Library/Group Containers/group.net.shinystone.OKJSON
+    - ~/Library/Group Containers/S8MRM84X6F.group.net.shinystone.OKJSON
+aliases: []
+sources:
+  homebrew: ok-json
