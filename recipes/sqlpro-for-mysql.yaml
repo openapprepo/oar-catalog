@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask sqlpro-for-mysql. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://www.sqlprostudio.com/appcast?app=com.hankinsoft.osx.mysql is not on the site of the download or the homepage; check who runs it before using it
+#   - version_from: the download URL contains the version (2026.337), so it is not a latest link; find the vendor's feed
+id: sqlpro-for-mysql
+name: SQLPro for MySQL
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.mysql
+team_id: LKJB72232C
+homepage: https://www.mysqlui.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.hankinsoft.osx.mysql
+  app: SQLPro for MySQL.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.mysql
+  remove:
+    - /Applications/SQLPro for MySQL.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.mysql
+    - ~/Library/Containers/com.hankinsoft.osx.mysql
+aliases: []
+sources:
+  homebrew: sqlpro-for-mysql
