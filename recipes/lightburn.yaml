@@ -1,0 +1,30 @@
+id: lightburn
+name: LightBurn
+vendor: LightBurn Software LLC
+bundle_id: com.LightBurnSoftware.LightBurn
+team_id: UWZQ3LL82C
+homepage: https://lightburnsoftware.com/
+description: Prepares designs for laser cutters and engravers and sends the job to the machine, with tools for layout, editing and settings.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://release.lightburnsoftware.com/LightBurn/Release/latest/
+  download: https://release.lightburnsoftware.com/LightBurn/Release/latest/LightBurn.V*.dmg
+  blocking:
+    - com.LightBurnSoftware.LightBurn
+  app: LightBurn.app
+uninstall:
+  quit:
+    - com.LightBurnSoftware.LightBurn
+  remove:
+    - /Applications/LightBurn.app
+  remove_user_data:
+    - ~/Library/Preferences/com.LightBurnSoftware.LightBurn.plist
+    - ~/Library/Preferences/LightBurn
+    - ~/Library/Saved Application State/com.LightBurnSoftware.LightBurn.savedState
+aliases: []
+sources:
+  installomator: lightburn
+  homebrew: lightburn

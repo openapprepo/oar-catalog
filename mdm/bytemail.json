@@ -1,0 +1,105 @@
+{
+  "id": "bytemail",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.13",
+    "at": "2026-12-25T00:23:46Z",
+    "source_sha256": "9776ced86b090d1eadedc75f27c324e1345568863038a59c9840ecca2d6d33a9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "co.bytemail.ByteMail",
+    "team_id": "674NP2TTQ2",
+    "designated_requirement": "identifier \"co.bytemail.ByteMail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"674NP2TTQ2\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/ByteMail",
+      "identifier_type": "path",
+      "identifier": "co.bytemail.ByteMail",
+      "team_id": "674NP2TTQ2",
+      "designated_requirement": "identifier \"co.bytemail.ByteMail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"674NP2TTQ2\""
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "LocalNetwork",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ByteMail: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ByteMail: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ByteMail: Privacy_Calendars",
+        "Contents/MacOS/ByteMail: requestFullAccessToEventsWithCompletion",
+        "Contents/MacOS/ByteMail: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ByteMail: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ByteMail: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "co.bytemail.ByteMail.agent",
+      "program": "Contents/MacOS/ByteMail",
+      "team_id": "674NP2TTQ2"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "co.bytemail.ByteMail"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "co.bytemail.ByteMail.notifications",
+      "team_id": "674NP2TTQ2",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/ByteMailNotifications.appex",
+      "designated_requirement": "identifier \"co.bytemail.ByteMail.notifications\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"674NP2TTQ2\""
+    },
+    {
+      "bundle_id": "co.bytemail.ByteMail.widgets",
+      "team_id": "674NP2TTQ2",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/ByteMailWidgets.appex",
+      "designated_requirement": "identifier \"co.bytemail.ByteMail.widgets\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"674NP2TTQ2\""
+    }
+  ],
+  "advice": []
+}
