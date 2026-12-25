@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask graphicconverter. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.lemkesoft.info/sparkle/graphicconverter/graphicconverter12.xml comes from the app's Info.plist; check that it lists the newest version first
+id: graphicconverter-12
+name: GraphicConverter 12
+vendor: Lemke Software GmbH
+bundle_id: com.lemkesoft.graphicconverter12
+team_id: FAVZJT8J4U
+homepage: https://www.lemkesoft.de/en/products/graphicconverter/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.lemkesoft.info/sparkle/graphicconverter/graphicconverter12.xml
+  blocking:
+    - com.lemkesoft.graphicconverter*
+  self_updates: true
+  app: GraphicConverter 12.app
+uninstall:
+  quit:
+    - com.lemkesoft.graphicconverter*
+  remove:
+    - /Applications/GraphicConverter 12.app
+  remove_user_data:
+    - ~/Library/Application Support/GraphicConverter
+aliases: []
+sources:
+  homebrew: graphicconverter
