@@ -1,0 +1,90 @@
+{
+  "id": "jami",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.43",
+    "at": "2026-12-25T13:52:24Z",
+    "source_sha256": "26c52333c3deb2fa143450548541fbc70e9cb6c93a915e97f0d32424754caa2e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "cx.ring",
+    "team_id": "MSHYCBXK85",
+    "designated_requirement": "identifier \"cx.ring\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MSHYCBXK85",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Jami: CGEventTapCreate",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Jami: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Jami: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Jami: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/Jami: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/Jami: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Jami: AVCaptureAudioDataOutput",
+        "Contents/MacOS/Jami: AVCaptureDeviceTypeMicrophone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Jami: requestAlwaysAuthorization",
+        "Contents/MacOS/Jami: requestWhenInUseAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
