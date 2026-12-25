@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask nightfall. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: nightfall
+name: Nightfall
+vendor: Ryan Thomson
+bundle_id: net.ryanthomson.Nightfall
+team_id: 48NA7APC3F
+homepage: https://github.com/r-thomson/Nightfall/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: r-thomson/Nightfall
+    asset: Nightfall.dmg
+  blocking:
+    - net.ryanthomson.Nightfall
+  app: Nightfall.app
+uninstall:
+  quit:
+    - net.ryanthomson.Nightfall
+  remove:
+    - /Applications/Nightfall.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ryanthomson.Nightfall
+    - ~/Library/Containers/com.ryanthomson.Nightfall
+aliases: []
+sources:
+  homebrew: nightfall
