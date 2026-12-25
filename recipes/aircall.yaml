@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask aircall. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.1.66), so it is not a latest link; find the vendor's feed
+id: aircall
+name: Aircall
+vendor: Aircall.io Inc.
+bundle_id: io.aircall.phone
+team_id: 3ML357Q795
+homepage: https://aircall.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - io.aircall.phone
+  self_updates: true
+  app: Aircall.app
+uninstall:
+  quit:
+    - io.aircall.phone
+  remove:
+    - /Applications/Aircall.app
+  remove_user_data:
+    - ~/Library/Application Support/Aircall
+    - ~/Library/Caches/io.aircall.phone
+    - ~/Library/Caches/io.aircall.phone.ShipIt
+    - ~/Library/Preferences/io.aircall.phone.plist
+aliases: []
+sources:
+  homebrew: aircall
