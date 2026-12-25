@@ -2,16 +2,12 @@
   "id": "markdown-preview",
   "status": "analysed",
   "analysed": {
-    "version": "0.0.78",
-    "at": "2026-12-19T03:55:06Z",
-    "source_sha256": "76ab90ec5596cc216895c7c2467b93ace196799d152388e5ddd5ec020afab136",
+    "version": "0.0.79",
+    "at": "2026-12-25T03:28:01Z",
+    "source_sha256": "0af79d6dce0db1d545d88dd83fe3215126f26447d5623f0ed08cbbec0968081e",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:38:07Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "sh.pluk.md-preview",
@@ -23,7 +19,15 @@
   "declared_privacy": [
     "AppleEvents"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Markdown Preview: CGWindowListCreateImage"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
