@@ -1,0 +1,51 @@
+{
+  "id": "sidenotes",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.6",
+    "at": "2026-12-25T10:15:42Z",
+    "source_sha256": "e467e19cf65eca726985997d3884793c86f2addc2294128988ac4f7f2b9052ac",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.apptorium.SideNotes-paddle",
+    "team_id": "MLZTD8K9AU",
+    "designated_requirement": "anchor apple generic and identifier \"com.apptorium.SideNotes-paddle\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZTD8K9AU)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SideNotes: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.apptorium.SideNotes-paddle.ShareExtension--Paddle-",
+      "team_id": "MLZTD8K9AU",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/SideNotes.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.apptorium.SideNotes-paddle.ShareExtension--Paddle-\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZTD8K9AU)"
+    },
+    {
+      "bundle_id": "com.apptorium.SideNotes-paddle.Widgets",
+      "team_id": "MLZTD8K9AU",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/Widgets Paddle.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.apptorium.SideNotes-paddle.Widgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZTD8K9AU)"
+    }
+  ],
+  "advice": []
+}

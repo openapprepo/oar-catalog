@@ -1,0 +1,27 @@
+id: openboard
+name: OpenBoard
+vendor: DIP - Etat de Geneve
+bundle_id: org.oe-f.OpenBoard
+team_id: A6HNXYT969
+homepage: https://openboard.ch/index.en.html
+description: Open-source interactive whiteboard for teaching and presenting, with pen tools, documents and a podcast recorder.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: OpenBoard-org/OpenBoard
+    asset: OpenBoard-*.dmg
+  blocking:
+    - org.oe-f.OpenBoard
+  app: OpenBoard.app
+uninstall:
+  quit:
+    - org.oe-f.OpenBoard
+  remove:
+    - /Applications/OpenBoard.app
+  remove_user_data:
+    - ~/Library/Application Support/OpenBoard
+aliases: []
+sources:
+  homebrew: openboard

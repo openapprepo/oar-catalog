@@ -1,0 +1,62 @@
+{
+  "id": "airparrot-3",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.10",
+    "at": "2026-12-25T10:41:16Z",
+    "source_sha256": "0422517b786f7666f145762fa2cb16a51f104594eb4b2fae13578b265cde5523",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.squirrels.AirParrot-3",
+    "team_id": "67X2M9MT5G",
+    "designated_requirement": "identifier \"com.squirrels.AirParrot-3\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"67X2M9MT5G\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/AirParrot 3: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AirParrot 3: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AirParrot 3: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/AirParrot 3: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/AirParrot 3: CBCentralManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/AirParrot 3: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

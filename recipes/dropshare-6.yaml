@@ -1,0 +1,30 @@
+id: dropshare-6
+name: Dropshare 6
+vendor: Timo Josten
+bundle_id: net.mkswap.Dropshare5
+team_id: JM595RRAB5
+homepage: https://dropshare.app/
+description: Uploads screenshots, screen recordings and files to your own cloud storage and copies a share link.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://dropshare.app/sparkle/Dropshare6.xml
+  blocking:
+    - net.mkswap.Dropshare5
+  self_updates: true
+  app: Dropshare 6.app
+uninstall:
+  quit:
+    - net.mkswap.Dropshare5
+  remove:
+    - /Applications/Dropshare 6.app
+  remove_user_data:
+    - ~/Library/Caches/net.mkswap.Dropshare5
+    - ~/Library/HTTPStorages/net.mkswap.Dropshare5
+    - ~/Library/Preferences/net.mkswap.Dropshare5.plist
+    - ~/Library/Saved Application State/net.mkswap.Dropshare5.savedState
+aliases: []
+sources:
+  homebrew: dropshare

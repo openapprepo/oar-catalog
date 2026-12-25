@@ -1,0 +1,36 @@
+id: sidenotes
+name: SideNotes
+vendor: Apptorium
+bundle_id: com.apptorium.SideNotes-paddle
+team_id: MLZTD8K9AU
+homepage: https://www.apptorium.com/sidenotes
+description: Notes panel that slides in from the edge of the screen, for quick notes, tasks and snippets.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.apptorium.com/updates/sidenotes
+  blocking:
+    - com.apptorium.SideNotes-paddle
+  self_updates: true
+  app: SideNotes.app
+uninstall:
+  quit:
+    - com.apptorium.SideNotes-paddle
+  remove:
+    - /Applications/SideNotes.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.apptorium.SideNotes
+    - ~/Library/Application Scripts/com.apptorium.SideNotes-paddle.Widgets
+    - ~/Library/Application Scripts/com.apptorium.SideNotes.ShareExtension
+    - ~/Library/Application Support/com.apptorium.SideNotes-paddle
+    - ~/Library/Application Support/SideNotes
+    - ~/Library/Caches/com.apptorium.SideNotes-paddle
+    - ~/Library/Containers/com.apptorium.SideNotes-paddle.ShareExtension--Paddle-
+    - ~/Library/Containers/com.apptorium.SideNotes-paddle.Widgets
+    - ~/Library/Preferences/com.apptorium.SideNotes-paddle.plist
+    - ~/Library/WebKit/com.apptorium.SideNotes-paddle
+aliases: []
+sources:
+  homebrew: sidenotes
