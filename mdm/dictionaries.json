@@ -1,0 +1,55 @@
+{
+  "id": "dictionaries",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1",
+    "at": "2026-12-25T03:45:57Z",
+    "source_sha256": "194a5eb8347f8c19f427c9d3212a75fae7d81db4eb238ffea34b60e3f9a0d57b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.dictionaries.Dictionaries",
+    "team_id": "9CD9R98CLE",
+    "designated_requirement": "anchor apple generic and identifier \"io.dictionaries.Dictionaries\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9CD9R98CLE\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Dictionaries Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "io.dictionaries.Dictionaries.Helper",
+      "team_id": "9CD9R98CLE",
+      "designated_requirement": "anchor apple generic and identifier \"io.dictionaries.Dictionaries.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9CD9R98CLE\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dictionaries: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "io.dictionaries.Dictionaries.Helper",
+      "bundle_id": "io.dictionaries.Dictionaries.Helper",
+      "program": "Contents/Library/LoginItems/Dictionaries Helper.app",
+      "team_id": "9CD9R98CLE"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "io.dictionaries.Dictionaries.Helper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
