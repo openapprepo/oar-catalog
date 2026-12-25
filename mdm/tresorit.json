@@ -1,0 +1,70 @@
+{
+  "id": "tresorit",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.5.3642.4920",
+    "at": "2026-12-25T10:10:51Z",
+    "source_sha256": "a029bbc3b07598f01560b45705f86572c8088e840daceb270580c02c09d77038",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.tresorit.mac",
+    "team_id": "986R6FFN66",
+    "designated_requirement": "anchor apple generic and identifier \"com.tresorit.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"986R6FFN66\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/com.tresorit.mac.ExtensionHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.tresorit.mac.ExtensionHelper",
+      "team_id": "986R6FFN66",
+      "designated_requirement": "anchor apple generic and identifier \"com.tresorit.mac.ExtensionHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"986R6FFN66\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Tresorit: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.tresorit.mac.ExtensionHelper",
+      "bundle_id": "com.tresorit.mac.ExtensionHelper",
+      "program": "Contents/Library/LoginItems/com.tresorit.mac.ExtensionHelper.app",
+      "team_id": "986R6FFN66"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.tresorit.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.tresorit.mac.FileProvider",
+      "team_id": "986R6FFN66",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/Tresorit_FileProviderExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.tresorit.mac.FileProvider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"986R6FFN66\")"
+    },
+    {
+      "bundle_id": "com.tresorit.mac.TresoritExtension.FinderExtension",
+      "team_id": "986R6FFN66",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/MacOS/Tresorit Finder Extension.app/Contents/PlugIns/Tresorit_FinderExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.tresorit.mac.TresoritExtension.FinderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"986R6FFN66\")"
+    }
+  ],
+  "advice": []
+}
