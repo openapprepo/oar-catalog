@@ -1,0 +1,29 @@
+id: jami
+name: Jami
+vendor: Savoir-Faire Linux Inc
+bundle_id: cx.ring
+team_id: MSHYCBXK85
+homepage: https://jami.net/
+description: Free peer-to-peer app for encrypted messages, voice and video calls, without central servers.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://dl.jami.net/mac_osx/sparkle-ring.xml
+  blocking:
+    - cx.ring
+  self_updates: true
+  app: Jami.app
+uninstall:
+  quit:
+    - cx.ring
+  remove:
+    - /Applications/Jami.app
+  remove_user_data:
+    - ~/Library/Application Scripts/cx.ring
+    - ~/Library/Application Support/jami
+    - ~/Library/Containers/cx.ring
+aliases: []
+sources:
+  homebrew: jami

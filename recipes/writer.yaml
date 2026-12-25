@@ -1,0 +1,30 @@
+id: writer
+name: Writer
+vendor: Creativedash, LLC.
+bundle_id: com.writer-computer
+team_id: 5AEGZ7W8KM
+homepage: https://writer.computer/
+description: Minimal text editor for drafting in plain text and Markdown, with a distraction-free writing view.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: joelbqz/writer-computer
+    asset: Writer_*_aarch64.dmg
+  blocking:
+    - com.writer-computer
+  self_updates: true
+  app: Writer.app
+uninstall:
+  quit:
+    - com.writer-computer
+  remove:
+    - /Applications/Writer.app
+  remove_user_data:
+    - ~/Library/Application Support/com.writer-computer
+    - ~/Library/Caches/com.writer-computer
+    - ~/Library/WebKit/com.writer-computer
+aliases: []
+sources:
+  homebrew: writer
