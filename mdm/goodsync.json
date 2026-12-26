@@ -1,0 +1,88 @@
+{
+  "id": "goodsync",
+  "status": "analysed",
+  "analysed": {
+    "version": "12.12.1.1",
+    "at": "2026-12-25T13:35:30Z",
+    "source_sha256": "375f12a59992e0f3f6df8eb9a7b18454917482561d522240a46741b5aabc64e2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sibersystems.goodsyncmac2000",
+    "team_id": "924KXEUXP3",
+    "designated_requirement": "anchor apple generic and identifier \"com.sibersystems.goodsyncmac2000\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"924KXEUXP3\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/gs-sm-launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.siber.gs-sm-launcher",
+      "team_id": "924KXEUXP3",
+      "designated_requirement": "anchor apple generic and identifier \"com.siber.gs-sm-launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"924KXEUXP3\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "Photos",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/GoodSync: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/GoodSyncExplorer.app/Contents/MacOS/GoodSyncExplorer: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/gs-server: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/gscp: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Resources/gsync: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/GoodSync: CGWindowListCreateImage",
+        "Contents/Resources/GoodSyncExplorer.app/Contents/MacOS/GoodSyncExplorer: CGWindowListCreateImage",
+        "Contents/Resources/gs-server: CGWindowListCreateImage",
+        "Contents/Resources/gscp: CGWindowListCreateImage",
+        "Contents/Resources/gsync: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/GoodSync: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.siber.gs-sm-launcher",
+      "bundle_id": "com.siber.gs-sm-launcher",
+      "program": "Contents/Library/LoginItems/gs-sm-launcher.app",
+      "team_id": "924KXEUXP3"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "gs-server",
+      "program": "/Applications/GoodSync.app/Contents/Resources/gs-server"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.sibersystems.goodsyncmac2000"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

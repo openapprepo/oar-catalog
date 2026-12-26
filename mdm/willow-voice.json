@@ -1,0 +1,72 @@
+{
+  "id": "willow-voice",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.7.5",
+    "at": "2026-12-25T13:39:47Z",
+    "source_sha256": "71b2bb49c3b38def6b8bcff0736d51abdd8623c04484ecfe61a46e10a477317a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.seewillow.WillowMac",
+    "team_id": "B9LTMN6KAW",
+    "designated_requirement": "anchor apple generic and identifier \"com.seewillow.WillowMac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B9LTMN6KAW)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone",
+    "SystemPolicyNetworkVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Willow Voice: AXIsProcessTrusted",
+        "Contents/MacOS/Willow Voice: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Willow Voice: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Willow Voice: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Willow Voice: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Willow Voice: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Willow Voice: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Willow Voice: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Willow Voice: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

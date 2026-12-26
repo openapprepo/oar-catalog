@@ -1,0 +1,33 @@
+id: willow-voice
+name: Willow Voice
+vendor: Lawrence Liu
+bundle_id: com.seewillow.WillowMac
+team_id: B9LTMN6KAW
+homepage: https://willowvoice.com/
+description: Dictation app that turns speech into cleaned-up text in any app, triggered with a keyboard shortcut.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: LiuLawrence45/stt-sparkle-update
+    asset: Willow.Installer.dmg
+  blocking:
+    - com.seewillow.WillowMac
+  self_updates: true
+  app: Willow Voice.app
+uninstall:
+  quit:
+    - com.seewillow.WillowMac
+  remove:
+    - /Applications/Willow Voice.app
+  remove_user_data:
+    - ~/Library/Application Support/com.seewillow.WillowMac
+    - ~/Library/Caches/com.seewillow.WillowMac
+    - ~/Library/Caches/SentryCrash/Willow Voice
+    - ~/Library/HTTPStorages/com.seewillow.WillowMac
+    - ~/Library/HTTPStorages/com.seewillow.WillowMac.binarycookies
+    - ~/Library/Preferences/com.seewillow.WillowMac.plist
+aliases: []
+sources:
+  homebrew: willow-voice
