@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask piphero. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: piphero
+name: PiPHero
+vendor: André Ruffert
+bundle_id: com.piphero.app
+team_id: 36K946H7U5
+homepage: https://piphero.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pipheroapp/downloads
+    asset: PiPHero-*-mac-arm64.dmg
+  blocking:
+    - com.piphero.app
+  app: PiPHero.app
+uninstall:
+  quit:
+    - com.piphero.app
+  remove:
+    - /Applications/PiPHero.app
+  remove_user_data:
+    - ~/Library/Application Support/piphero
+    - ~/Library/Preferences/com.piphero.app.plist
+aliases: []
+sources:
+  homebrew: piphero
