@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask runjs. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: runjs
+name: RunJS
+vendor: Luke Haas
+bundle_id: me.lukehaas.runjs
+team_id: 8X99KL9DLV
+homepage: https://runjs.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lukehaas/RunJS
+    asset: RunJS-*-universal.dmg
+  blocking:
+    - me.lukehaas.runjs
+  self_updates: true
+  app: RunJS.app
+uninstall:
+  quit:
+    - me.lukehaas.runjs
+  remove:
+    - /Applications/RunJS.app
+  remove_user_data:
+    - ~/Library/Application Support/runjs
+    - ~/Library/Logs/RunJS
+    - ~/Library/Preferences/me.lukehaas.runjs.plist
+    - ~/Library/Saved Application State/me.lukehaas.runjs.savedState
+aliases: []
+sources:
+  homebrew: runjs
