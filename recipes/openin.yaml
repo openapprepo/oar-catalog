@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openin. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://loshadki.app/openin4/releases/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: openin
+name: OpenIn
+vendor: Loshadki, LLC
+bundle_id: app.loshadki.OpenIn
+team_id: 4QE86VV38D
+homepage: https://loshadki.app/openin4/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://loshadki.app/openin4/releases/appcast.xml
+  blocking:
+    - app.loshadki.OpenIn
+  self_updates: true
+  app: OpenIn.app
+uninstall:
+  quit:
+    - app.loshadki.OpenIn
+  remove:
+    - /Applications/OpenIn.app
+  remove_user_data:
+    - ~/Library/Application Scripts/4QE86VV38D.app.loshadki.OpenIn
+    - ~/Library/Application Scripts/app.loshadki.OpenInJSExecutor
+    - ~/Library/Containers/app.loshadki.OpenInJSExecutor
+    - ~/Library/Group Containers/4QE86VV38D.app.loshadki.OpenIn
+    - ~/Library/HTTPStorages/app.loshadki.OpenIn
+    - ~/Library/Preferences/app.loshadki.OpenIn.plist
+aliases: []
+sources:
+  homebrew: openin
