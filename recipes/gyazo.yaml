@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label gyazo and Homebrew cask gyazo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://gyazo.com/api/gy_mac.xml?version=11.4.0 comes from the app's Info.plist; check that it lists the newest version first
+#   - install: the package holds more than one app; the draft took Gyazo.app, not Gyazo Menu.app, Gyazo Video.app: check which one the request means
+id: gyazo
+name: Gyazo
+vendor: Helpfeel Inc.
+bundle_id: com.gyazo.mac
+team_id: 9647Y3B7A4
+homepage: https://gyazo.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://gyazo.com/api/gy_mac.xml?version=11.4.0
+  blocking:
+    - com.gyazo.menu
+  self_updates: true
+uninstall:
+  quit:
+    - com.gyazo.menu
+  remove:
+    - /Applications/Gyazo.app
+  launchd:
+    - com.gyazo.menu.helper
+  pkgutil:
+    - com.gyazo.pkg
+  remove_user_data:
+    - ~/Library/Caches/com.gyazo.gif
+    - ~/Library/Caches/com.gyazo.mac
+    - ~/Library/Preferences/com.gyazo.gif.plist
+    - ~/Library/Preferences/com.gyazo.mac.plist
+aliases: []
+sources:
+  installomator: gyazo
+  homebrew: gyazo

@@ -1,0 +1,73 @@
+{
+  "id": "gyazo",
+  "status": "analysed",
+  "analysed": {
+    "version": "11.4.0",
+    "at": "2026-12-26T17:41:45Z",
+    "source_sha256": "dd5d66f47ce51d8ed572d26aa38eb3263283507679d5b3a12ed93af56fc4ff47",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.gyazo.mac",
+    "team_id": "9647Y3B7A4",
+    "designated_requirement": "anchor apple generic and identifier \"com.gyazo.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9647Y3B7A4\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Gyazo Menu.app/Contents/Library/LoginItems/Gyazo Menu Launch Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.gyazo.menu.helper",
+      "team_id": "9647Y3B7A4",
+      "designated_requirement": "anchor apple generic and identifier \"com.gyazo.menu.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9647Y3B7A4\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Gyazo Menu.app/Contents/Helpers/cli-tool/GyazoMacMCPServer: CGPreflightScreenCaptureAccess",
+        "/Applications/Gyazo Menu.app/Contents/Helpers/cli-tool/GyazoMacMCPServer: CGRequestScreenCaptureAccess",
+        "/Applications/Gyazo Video.app/Contents/MacOS/Gyazo Video: CGPreflightScreenCaptureAccess",
+        "/Applications/Gyazo Video.app/Contents/MacOS/Gyazo Video: CGRequestScreenCaptureAccess",
+        "/Applications/Gyazo Video.app/Contents/MacOS/Gyazo Video: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Gyazo Video.app/Contents/MacOS/Gyazo Video: Privacy_Camera",
+        "Contents/MacOS/Gyazo: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Gyazo Video.app/Contents/MacOS/Gyazo Video: Privacy_Microphone",
+        "Contents/MacOS/Gyazo: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "package",
+      "label": "com.gyazo.menu.helper",
+      "bundle_id": "com.gyazo.menu.helper",
+      "program": "/Applications/Gyazo Menu.app/Contents/Library/LoginItems/Gyazo Menu Launch Helper.app",
+      "team_id": "9647Y3B7A4"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
