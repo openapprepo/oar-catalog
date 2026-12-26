@@ -1,0 +1,45 @@
+{
+  "id": "araxis-merge",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.1",
+    "at": "2026-12-26T12:46:58Z",
+    "source_sha256": "62797d56c6d78a3c41dd0f0f9e4de530f33f94504bc7f558b721d1ac862991b8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.araxis.merge",
+    "team_id": "F6P6WY39VW",
+    "designated_requirement": "anchor apple generic and identifier \"com.araxis.merge\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = F6P6WY39VW)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/Filters/JRE-aarch64/lib/libosxapp.dylib: CGEventPostToPSN",
+        "Contents/Resources/Filters/JRE-x64/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/Filters/JRE-aarch64/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/Resources/Filters/JRE-x64/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

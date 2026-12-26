@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask araxis-merge. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2026.1), so it is not a latest link; find the vendor's feed
+id: araxis-merge
+name: Araxis Merge
+vendor: Araxis Ltd
+bundle_id: com.araxis.merge
+team_id: F6P6WY39VW
+homepage: https://www.araxis.com/merge/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.araxis.merge
+  app: Araxis Merge.app
+uninstall:
+  quit:
+    - com.araxis.merge
+  remove:
+    - /Applications/Araxis Merge.app
+  remove_user_data:
+    - ~/Library/Preferences/com.araxis.merge.LSSharedFileList.plist
+    - ~/Library/Preferences/com.araxis.merge.plist
+aliases: []
+sources:
+  homebrew: araxis-merge
