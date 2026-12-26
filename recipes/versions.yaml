@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask versions. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.versionsapp.com/v3/prod/appcast comes from the app's Info.plist; check that it lists the newest version first
+id: versions
+name: Versions
+vendor: Leitmotif GmbH
+bundle_id: com.versionsapp.v3
+team_id: 4G35KLFD64
+homepage: https://versionsapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.versionsapp.com/v3/prod/appcast
+  blocking:
+    - com.versionsapp.v3
+  app: Versions.app
+uninstall:
+  quit:
+    - com.versionsapp.v3
+  remove:
+    - /Applications/Versions.app
+  remove_user_data:
+    - ~/Library/Application Scripts/4G35KLFD64.com.versionsapp.shared
+    - ~/Library/Application Scripts/com.versionsapp.v3.finder
+    - ~/Library/Application Support/com.versionsapp.v3
+    - ~/Library/Application Support/Versions
+    - ~/Library/Caches/com.versionsapp.v3
+    - ~/Library/Containers/com.versionsapp.v3.finder
+    - ~/Library/Group Containers/4G35KLFD64.com.versionsapp.shared
+    - ~/Library/HTTPStorages/com.versionsapp.v3
+    - ~/Library/Preferences/com.versionsapp.v3.plist
+    - ~/Library/WebKit/com.versionsapp.v3
+aliases: []
+sources:
+  homebrew: versions
