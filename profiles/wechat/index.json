@@ -2,8 +2,43 @@
   "schema": "oar.profiles.v1",
   "id": "wechat",
   "name": "WeChat",
-  "current": 5,
+  "current": 6,
   "versions": [
+    {
+      "version": 6,
+      "date": "2026-12-26",
+      "file": "WeChat_Permissions_v6.mobileconfig",
+      "privacy_file": "WeChat_Privacy-REVIEW_v6.mobileconfig",
+      "notifications_file": "WeChat_Notifications_v6.mobileconfig",
+      "declaration": "WeChat_Privacy-REVIEW_v6.app-settings.json",
+      "hash": "7f481147531daa161198166038305e16c234bf1305be2bcda3ede3382824142a",
+      "schema": "27.3",
+      "app_version": "4.2.2",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Camera Allow",
+        "pppc.Photos Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "c50a05085caac371723883c1476f6e4fb573bc83cf8b8c1cee099818d7e17b7f",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Camera Allow",
+        "app-settings.privacy.Location Always",
+        "app-settings.privacy.Microphone Allow",
+        "notifications.settings com.tencent.xinWeChat",
+        "notifications.settings com.tencent.xinWeChat.WeChatHelper",
+        "notifications.settings com.tencent.xinWeChat.xplayer",
+        "pppc.Accessibility Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.Photos Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 5,
       "date": "2026-12-22",
