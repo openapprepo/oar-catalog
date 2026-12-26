@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask devtools. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: devtoolsapp
+name: DevToolsApp
+vendor: MS. DECIMA LAB
+bundle_id: com.meshaon.devtoolsapp
+team_id: 28Q2B9X3Q7
+homepage: https://github.com/me-shaon/devtools
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: me-shaon/devtools
+    asset: DevToolsApp-macos-arm64.dmg
+  blocking:
+    - com.meshaon.devtoolsapp
+  self_updates: true
+  app: DevToolsApp.app
+uninstall:
+  quit:
+    - com.meshaon.devtoolsapp
+  remove:
+    - /Applications/DevToolsApp.app
+  remove_user_data:
+    - ~/Library/Application Support/com.meshaon.devtoolsapp
+    - ~/Library/Caches/com.meshaon.devtoolsapp
+    - ~/Library/Preferences/com.meshaon.devtoolsapp.plist
+    - ~/Library/Saved Application State/com.meshaon.devtoolsapp.savedState
+    - ~/Library/WebKit/com.meshaon.devtoolsapp
+aliases: []
+sources:
+  homebrew: devtools
