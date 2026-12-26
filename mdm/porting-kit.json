@@ -3,10 +3,11 @@
   "status": "analysed",
   "analysed": {
     "version": "7.0.2",
-    "at": "2026-12-18T08:35:27Z",
+    "at": "2026-12-26T23:35:08Z",
     "source_sha256": "e0890133ad79519c0404cd0de78a3f1280f0b59315e4c2ed197420f4aae52d07",
     "method": "install",
-    "detector": 3
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.paulthetall.portingkit",
@@ -27,11 +28,22 @@
       "evidence": [
         "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
       ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone"
+      ]
     }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.paulthetall.portingkit"
+  ],
+  "app_extensions": [],
   "advice": []
 }
