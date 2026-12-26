@@ -1,0 +1,116 @@
+{
+  "id": "propresenter",
+  "status": "analysed",
+  "analysed": {
+    "version": "22.1",
+    "at": "2026-12-26T15:04:13Z",
+    "source_sha256": "a9f5d8602a1f65737aa3551c59ac98066aadd95df6cf1c1c121fe7e5a860f785",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.renewedvision.propresenter",
+    "team_id": "97GAAZ6CPX",
+    "designated_requirement": "anchor apple generic and identifier \"com.renewedvision.propresenter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97GAAZ6CPX\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/HelperRunner",
+      "identifier_type": "path",
+      "identifier": "com.renewedvision.helper-runner",
+      "team_id": "97GAAZ6CPX",
+      "designated_requirement": "anchor apple generic and identifier \"com.renewedvision.helper-runner\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97GAAZ6CPX\")"
+    },
+    {
+      "path": "Contents/MacOS/ProPresenter Helper (Privileged)",
+      "identifier_type": "path",
+      "identifier": "com.renewedvision.propresenter.privileged-helper",
+      "team_id": "97GAAZ6CPX",
+      "designated_requirement": "anchor apple generic and identifier \"com.renewedvision.propresenter.privileged-helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97GAAZ6CPX\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "MediaLibrary",
+    "Microphone",
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ProPresenter: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ProPresenter: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ssAPI.framework/Versions/A/ssAPI: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ssAPI.framework/Versions/A/ssAPI: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/ProCore.framework/Versions/A/ProCore: NSNetServiceBrowser",
+        "Contents/Frameworks/libndi.dylib: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.renewedvision.propresenter.workspaces-helper",
+      "program": "Contents/MacOS/HelperRunner",
+      "team_id": "97GAAZ6CPX"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.renewedvision.propresenter.privileged-helper",
+      "program": "Contents/MacOS/ProPresenter Helper (Privileged)",
+      "team_id": "97GAAZ6CPX"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.renewedvision.propresenter"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
