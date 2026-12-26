@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label calibriteprofiler and Homebrew cask calibrite-profiler. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: calibrite-profiler
+name: calibrite PROFILER
+vendor: Calibrite LLC
+bundle_id: com.calibrite.profiler
+team_id: 5C392763F5
+homepage: https://calibrite.com/calibrite-profiler/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: LUMESCA/calibrite-profiler-releases
+    asset: calibrite-PROFILER-*.dmg
+  blocking:
+    - com.calibrite.profiler
+  self_updates: true
+  app: calibrite PROFILER.app
+uninstall:
+  quit:
+    - com.calibrite.profiler
+  remove:
+    - /Applications/calibrite PROFILER.app
+  remove_user_data:
+    - ~/Library/Application Support/calibrite PROFILER
+    - ~/Library/Application Support/calibrite-profiler
+    - ~/Library/Caches/calibrite PROFILER
+    - ~/Library/Logs/calibrite PROFILER
+    - ~/Library/Logs/calibrite-profiler
+    - ~/Library/Preferences/com.calibrite.profiler.plist
+    - ~/Library/Saved Application State/com.calibrite.profiler.savedState
+aliases: []
+sources:
+  installomator: calibriteprofiler
+  homebrew: calibrite-profiler
