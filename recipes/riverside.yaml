@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Riverside Studio, the app is called Riverside
+#   - sources.homebrew: the Homebrew cask riverside-studio names RVS-Riverside.fm.Riverside-Helper, com.riverside.macapp.shared and nothing of RVS-Riverside.fm-Mac or rvs-riverside.fm-mac.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the Sparkle feed https://assets.riverside.fm/mac-desktop-app/current-release/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: riverside
+name: Riverside
+vendor: RIVERSIDEFM, INC
+bundle_id: RVS-Riverside.fm-Mac
+team_id: LH94UTHM4U
+homepage: https://riverside.fm/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://assets.riverside.fm/mac-desktop-app/current-release/appcast.xml
+  blocking:
+    - RVS-Riverside.fm-Mac
+  app: Riverside.app
+uninstall:
+  quit:
+    - RVS-Riverside.fm-Mac
+  remove:
+    - /Applications/Riverside.app
+  remove_user_data:
+    - ~/Library/Containers/RVS-Riverside.fm-Mac
+    - ~/Library/Caches/RVS-Riverside.fm-Mac
+    - ~/Library/HTTPStorages/RVS-Riverside.fm-Mac
+    - ~/Library/Preferences/RVS-Riverside.fm-Mac.plist
+    - ~/Library/Saved Application State/RVS-Riverside.fm-Mac.savedState
+aliases: []
+sources: {}
