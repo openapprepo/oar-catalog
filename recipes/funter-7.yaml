@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask funter. Check before merging:
+#   - name: the request says Funter, the app is called Funter 7
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://download.nektony.com/pro-support/v3/funter/update/update.xml comes from the app's Info.plist; check that it lists the newest version first
+id: funter-7
+name: Funter 7
+vendor: Nektony LLC
+bundle_id: com.nektony.Funter-SIII
+team_id: 8DKG4XB37M
+homepage: https://nektony.com/products/funter
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.nektony.com/pro-support/v3/funter/update/update.xml
+  blocking:
+    - com.nektony.Funter-SIII
+  app: Funter 7.app
+uninstall:
+  quit:
+    - com.nektony.Funter-SIII
+  remove:
+    - /Applications/Funter 7.app
+  remove_user_data:
+    - ~/Library/Application Scripts/8DKG4XB37M.group.com.nektony.Funter-SIII
+    - ~/Library/Application Scripts/8DKG4XB37M.group.com.nektony.MacCleaner-PRO-SIII
+    - ~/Library/Application Support/com.nektony.Funter-SIII
+    - ~/Library/Caches/com.nektony.Funter-SIII
+    - ~/Library/Group Containers/8DKG4XB37M.group.com.nektony.Funter-SIII
+    - ~/Library/Group Containers/8DKG4XB37M.group.com.nektony.MacCleaner-PRO-SIII
+    - ~/Library/HTTPStorages/com.nektony.Funter-SIII
+    - ~/Library/Preferences/com.nektony.Funter-SIII.plist
+    - ~/Library/Saved Application State/com.nektony.Funter-SIII.savedState
+aliases: []
+sources:
+  homebrew: funter

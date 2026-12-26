@@ -1,0 +1,94 @@
+{
+  "id": "funter-7",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.1.5",
+    "at": "2026-12-26T22:48:05Z",
+    "source_sha256": "c8e857e070300debbdfa3b8f54afd57a3470e4f88a369d2774589d8eeb67f8ef",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.nektony.Funter-SIII",
+    "team_id": "8DKG4XB37M",
+    "designated_requirement": "identifier \"com.nektony.Funter-SIII\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8DKG4XB37M\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/FunterLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.nektony.Funter-SIII.launcher",
+      "team_id": "8DKG4XB37M",
+      "designated_requirement": "identifier \"com.nektony.Funter-SIII.launcher\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8DKG4XB37M\""
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Location",
+    "MediaLibrary",
+    "Photos",
+    "Reminders",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Funter 7: AXIsProcessTrusted",
+        "Contents/MacOS/Funter 7: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Funter 7: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Funter 7: Privacy_AllFiles",
+        "Contents/PlugIns/Finder Integration.appex/Contents/MacOS/Finder Integration: Privacy_AllFiles",
+        "Contents/PlugIns/FinderSyncExt.appex/Contents/MacOS/FinderSyncExt: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.nektony.Funter-SIII.launcher",
+      "bundle_id": "com.nektony.Funter-SIII.launcher",
+      "program": "Contents/Library/LoginItems/FunterLauncher.app",
+      "team_id": "8DKG4XB37M"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.nektony.Funter-SIII"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.nektony.Funter-SIII.FinderSyncExtension",
+      "team_id": "8DKG4XB37M",
+      "extension_point": "com.apple.finder.sync-service",
+      "path": "Contents/PlugIns/Finder Integration.appex",
+      "designated_requirement": "identifier \"com.nektony.Funter-SIII.FinderSyncExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8DKG4XB37M\""
+    },
+    {
+      "bundle_id": "com.nektony.Funter-SIII.FinderSyncExt",
+      "team_id": "8DKG4XB37M",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncExt.appex",
+      "designated_requirement": "identifier \"com.nektony.Funter-SIII.FinderSyncExt\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8DKG4XB37M\""
+    }
+  ],
+  "advice": []
+}
