@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask abbyy-finereader-pdf. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: abbyy-finereader-pdf
+name: ABBYY FineReader PDF
+vendor: ABBYY USA Software House Inc
+bundle_id: com.abbyy.FineReader
+team_id: Q58QAQTUTZ
+homepage: https://pdf.abbyy.com/finereader-pdf-for-mac/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.abbyy.FineReader
+  app: ABBYY FineReader PDF.app
+  download: https://downloads.abbyy.com/fr/fr_mac/current/ABBYY_FineReader_PDF.dmg?secure=5c11NlPrQmIZeGn6dK2PZA==
+uninstall:
+  quit:
+    - com.abbyy.FineReader
+  remove:
+    - /Applications/ABBYY FineReader PDF.app
+  remove_user_data:
+    - ~/Library/Application Support/ABBYY
+    - ~/Library/Preferences/com.abbyy.finereader.pdf.plist
+    - ~/Library/Preferences/com.abbyy.FineReader.plist
+    - ~/Library/Preferences/com.abbyy.FRPDFViewer.plist
+    - ~/Library/Saved Application State/com.abbyy.FineReader.savedState
+    - ~/Library/Saved Application State/com.abbyy.FRPDFViewer.savedState
+aliases: []
+sources:
+  homebrew: abbyy-finereader-pdf
