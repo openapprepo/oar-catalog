@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lycheeslicer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (7.6.7), so it is not a latest link; find the vendor's feed
+id: lycheeslicer
+name: LycheeSlicer
+vendor: Julien Delnatte
+bundle_id: com.mango3d.lychee
+team_id: QEHS3E9BP6
+homepage: https://mango3d.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.mango3d.lychee
+  app: LycheeSlicer.app
+uninstall:
+  quit:
+    - com.mango3d.lychee
+  remove:
+    - /Applications/LycheeSlicer.app
+  remove_user_data:
+    - ~/Library/Application Support/LycheeSlicer
+    - ~/Library/Application Support/LycheeSlicerconfig.json
+    - ~/Library/Logs/LycheeSlicer
+    - ~/Library/Preferences/com.mango3d.lychee.plist
+    - ~/Library/Saved Application State/com.mango3d.lychee.savedState
+aliases: []
+sources:
+  homebrew: lycheeslicer
