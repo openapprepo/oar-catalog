@@ -1,0 +1,28 @@
+id: araxis-merge
+name: Araxis Merge
+vendor: Araxis Ltd
+bundle_id: com.araxis.merge
+team_id: F6P6WY39VW
+homepage: https://www.araxis.com/merge/
+description: Compares and merges text files and folders in two- and three-way views, with version control integration.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.araxis.com/merge/download.en
+  download: https://www.araxis.com/download/Merge*-macOS.dmg
+  blocking:
+    - com.araxis.merge
+  app: Araxis Merge.app
+uninstall:
+  quit:
+    - com.araxis.merge
+  remove:
+    - /Applications/Araxis Merge.app
+  remove_user_data:
+    - ~/Library/Preferences/com.araxis.merge.LSSharedFileList.plist
+    - ~/Library/Preferences/com.araxis.merge.plist
+aliases: []
+sources:
+  homebrew: araxis-merge
