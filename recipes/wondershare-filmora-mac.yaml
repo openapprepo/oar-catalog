@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask wondershare-filmora. Check before merging:
+#   - name: the request says Wondershare Filmora, the app is called Wondershare Filmora Mac
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (13.0.25), so it is not a latest link; find the vendor's feed
+id: wondershare-filmora-mac
+name: Wondershare Filmora Mac
+vendor: Wondershare Software Co., Ltd
+bundle_id: com.wondershare.filmoramacos
+team_id: YZC2T44ZDX
+homepage: https://filmora.wondershare.com/video-editor-mac/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.wondershare.filmoramacos
+  app: Wondershare Filmora Mac.app
+uninstall:
+  quit:
+    - com.wondershare.filmoramacos
+  remove:
+    - /Applications/Wondershare Filmora Mac.app
+  remove_user_data:
+    - ~/Library/Application Support/com.wondershare.Installer
+    - ~/Library/Application Support/Wondershare Filmora 10
+    - ~/Library/Application Support/wondershare
+    - ~/Library/Caches/com.wondershare.filmoramac
+    - ~/Library/Caches/com.wondershare.Installer
+    - ~/Library/HTTPStorages/com.wondershare.filmoramac
+    - ~/Library/HTTPStorages/com.wondershare.filmoramac.binarycookies
+    - ~/Library/HTTPStorages/com.wondershare.Installer
+    - ~/Library/Preferences/com.wondershare.filmoramac.plist
+    - ~/Library/Preferences/com.wondershare.helper_compact.plist
+    - ~/Library/Preferences/com.wondershare.Installer.plist
+    - ~/Library/Saved Application State/com.wondershare.filmoramac.savedState
+    - ~/Library/Saved Application State/com.wondershare.Installer.savedState
+    - ~/Library/WebKit/com.wondershare.Installer
+aliases: []
+sources:
+  homebrew: wondershare-filmora
