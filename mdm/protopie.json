@@ -1,0 +1,72 @@
+{
+  "id": "protopie",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.0.0",
+    "at": "2026-12-25T14:02:51Z",
+    "source_sha256": "f0324271712b257563b45c45f5cd7f4b2dfae30721f330c75a5f5c697f78c902",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.protopie",
+    "team_id": "24V7JB28L6",
+    "designated_requirement": "identifier \"io.protopie\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"24V7JB28L6\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/extbin/coscript: AXUIElementCreateSystemWide",
+        "Contents/Resources/extbin/coscript: AXUIElementSetAttributeValue"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/extbin/coscript: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/extbin/adb/adb: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.protopie"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

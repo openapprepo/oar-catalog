@@ -1,0 +1,34 @@
+id: tresorit
+name: Tresorit
+vendor: Tresorit Kft
+bundle_id: com.tresorit.mac
+team_id: 986R6FFN66
+homepage: https://tresorit.com/
+description: End-to-end encrypted cloud storage for syncing and sharing files, with a drive in Finder.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.tresorit.mac
+  self_updates: true
+  app: Tresorit.app
+  download: https://installer.tresorit.com/Tresorit.dmg
+uninstall:
+  quit:
+    - com.tresorit.mac
+  remove:
+    - /Applications/Tresorit.app
+  launchd:
+    - com.tresorit.mac.ExtensionHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/986R6FFN66.com.tresorit.mac
+    - ~/Library/Application Scripts/com.tresorit.mac.FileProvider
+    - ~/Library/Application Support/Tresorit
+    - ~/Library/Containers/com.tresorit.mac.FileProvider
+    - ~/Library/Group Containers/986R6FFN66.com.tresorit.mac
+    - ~/Library/Preferences/com.tresorit.mac.plist
+aliases: []
+sources:
+  homebrew: tresorit
