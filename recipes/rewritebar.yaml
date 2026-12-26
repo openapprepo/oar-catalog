@@ -1,0 +1,34 @@
+id: rewritebar
+name: RewriteBar
+vendor: Mathias Michel
+bundle_id: com.m91michel.rewritebar
+team_id: 82PCRZSDML
+homepage: https://rewritebar.com/
+description: Writing assistant in the menu bar that rewrites, corrects or translates selected text with AI in any app.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://rewritebar.com/app/appcast.xml
+  blocking:
+    - com.m91michel.rewritebar
+  self_updates: true
+  app: RewriteBar.app
+uninstall:
+  quit:
+    - com.m91michel.rewritebar
+  remove:
+    - /Applications/RewriteBar.app
+  remove_user_data:
+    - ~/Library/Application Support/RewriteBar
+    - ~/Library/Caches/com.m91michel.rewritebar
+    - ~/Library/Caches/RewriteBar
+    - ~/Library/HTTPStorages/com.m91michel.rewritebar
+    - ~/Library/HTTPStorages/RewriteBar
+    - ~/Library/Preferences/com.m91michel.rewritebar.plist
+    - ~/Library/Saved Application State/com.m91michel.rewritebar.savedState
+    - ~/Library/WebKit/RewriteBar
+aliases: []
+sources:
+  homebrew: rewritebar

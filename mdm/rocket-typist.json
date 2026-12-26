@@ -1,0 +1,79 @@
+{
+  "id": "rocket-typist",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.5.4",
+    "at": "2026-12-26T20:09:48Z",
+    "source_sha256": "0e39499d60c9e11377393c031c5dfe4b6bc94a097d3e3351e0c73c1b46c69837",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.witt-software.Rocket-Typist-2",
+    "team_id": "GH2Y99U35Z",
+    "designated_requirement": "anchor apple generic and identifier \"com.witt-software.Rocket-Typist-2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH2Y99U35Z)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rocket Typist: AXIsProcessTrusted",
+        "Contents/MacOS/Rocket Typist: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Rocket Typist: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rocket Typist: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Rocket Typist: CGEventPost",
+        "Contents/MacOS/Rocket Typist: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.witt-software.Rocket-Typist-2"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.witt-software.Rocket-Typist-2.Share-Text-With-Rocket-Typist",
+      "team_id": "GH2Y99U35Z",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Share Text With Rocket Typist.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.witt-software.Rocket-Typist-2.Share-Text-With-Rocket-Typist\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH2Y99U35Z)"
+    },
+    {
+      "bundle_id": "com.witt-software.Rocket-Typist-2.Snippet-Quick-Look-Preview",
+      "team_id": "GH2Y99U35Z",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/Snippet Quick Look Preview.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.witt-software.Rocket-Typist-2.Snippet-Quick-Look-Preview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH2Y99U35Z)"
+    },
+    {
+      "bundle_id": "com.witt-software.Rocket-Typist-2.Thumbnail-Provider",
+      "team_id": "GH2Y99U35Z",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/Thumbnail Provider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.witt-software.Rocket-Typist-2.Thumbnail-Provider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH2Y99U35Z)"
+    }
+  ],
+  "advice": []
+}

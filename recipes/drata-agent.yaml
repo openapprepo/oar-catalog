@@ -1,0 +1,29 @@
+id: drata-agent
+name: Drata Agent
+vendor: Drata Inc.
+bundle_id: com.drata.agent
+team_id: DRRUF49NQ2
+homepage: https://drata.com/
+description: Agent that reports device security settings such as disk encryption and screen lock to Drata for compliance audits.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: drata/agent-releases
+    asset: Drata-Agent-mac.dmg
+  blocking:
+    - com.drata.agent
+  app: Drata Agent.app
+uninstall:
+  quit:
+    - com.drata.agent
+  remove:
+    - /Applications/Drata Agent.app
+  remove_user_data:
+    - ~/Library/Application Support/drata-agent
+    - ~/Library/Logs/drata-agent
+    - ~/Library/Preferences/com.drata.agent.plist
+aliases: []
+sources:
+  homebrew: drata-agent
