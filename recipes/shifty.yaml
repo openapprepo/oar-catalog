@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask shifty. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://shifty.natethompson.io/ShiftyAppcast.xml); consider it if the current source is unreliable
+id: shifty
+name: Shifty
+vendor: Nate Thompson
+bundle_id: io.natethompson.Shifty
+team_id: 3Q7XKEDZ36
+homepage: https://shifty.natethompson.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: thompsonate/Shifty
+    asset: Shifty-*.zip
+  blocking:
+    - io.natethompson.Shifty
+  self_updates: true
+  app: Shifty.app
+uninstall:
+  quit:
+    - io.natethompson.Shifty
+  remove:
+    - /Applications/Shifty.app
+  launchd:
+    - io.natethompson.ShiftyHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/io.natethompson.ShiftyHelper
+    - ~/Library/Application Support/io.natethompson.Shifty
+    - ~/Library/Caches/com.crashlytics.data/io.natethompson.Shifty
+    - ~/Library/Caches/io.fabric.sdk.mac.data/io.natethompson.Shifty
+    - ~/Library/Caches/io.natethompson.Shifty
+    - ~/Library/Containers/io.natethompson.ShiftyHelper
+    - ~/Library/Preferences/io.natethompson.Shifty.plist
+aliases: []
+sources:
+  homebrew: shifty
