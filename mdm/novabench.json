@@ -1,0 +1,62 @@
+{
+  "id": "novabench",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.2.2",
+    "at": "2026-12-26T14:49:42Z",
+    "source_sha256": "4700d9ca7aadda9d36611be57f5d420c7771d9c461cfec58b768fb3f36eb80d9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.novabench.client",
+    "team_id": "T68B595LL8",
+    "designated_requirement": "identifier \"com.novabench.client\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T68B595LL8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/resources/novabench: CGPreflightPostEventAccess",
+        "Contents/Resources/resources/novabench: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/resources/novabench: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/resources/novabench: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/resources/libcvextern.dylib: AVCaptureVideoDataOutput",
+        "Contents/Resources/resources/nb3d.app/Contents/Frameworks/UnityPlayer.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/resources/nb3d.app/Contents/PlugIns/Sentry.dylib: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.novabench.client"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

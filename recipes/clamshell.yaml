@@ -1,0 +1,32 @@
+id: clamshell
+name: Clamshell
+vendor: Matyas Rathonyi
+bundle_id: com.rathonyi.clamshell
+team_id: JFQ7SS546W
+homepage: https://clamshell.dev/
+description: Keeps a MacBook awake with the lid closed, with rules for power, displays and battery level.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://clamshell.dev/appcast.xml
+  blocking:
+    - com.rathonyi.clamshell
+  self_updates: true
+  app: Clamshell.app
+uninstall:
+  quit:
+    - com.rathonyi.clamshell
+  remove:
+    - /Applications/Clamshell.app
+  launchd:
+    - com.rathonyi.clamshell.agent
+  remove_user_data:
+    - ~/Library/Application Support/Clamshell
+    - ~/Library/Caches/com.rathonyi.clamshell
+    - ~/Library/HTTPStorages/com.rathonyi.clamshell
+    - ~/Library/Preferences/com.rathonyi.clamshell.plist
+aliases: []
+sources:
+  homebrew: clamshell

@@ -1,0 +1,72 @@
+{
+  "id": "eaglefiler",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.23",
+    "at": "2026-12-26T17:39:04Z",
+    "source_sha256": "02275d7a8ffb7f6b764ed30c21f44c82f9b32a7bd4cd2a26a038a42a9016ee9e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.c-command.EagleFiler",
+    "team_id": "2XNHYXYT45",
+    "designated_requirement": "identifier \"com.c-command.EagleFiler\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2XNHYXYT45\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python2.7/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreate",
+        "Contents/Resources/lib/python2.7/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python2.7/lib-dynload/Quartz/CoreGraphics/_coregraphics.so: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python2.7/lib-dynload/Foundation/_Foundation.so: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MJTApplication.framework/Versions/A/Resources/MJTCrashReporter.app/Contents/MacOS/MJTCrashReporter: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.c-command.EagleFiler.EagleFilerShare",
+      "team_id": "2XNHYXYT45",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/EagleFilerShare.appex",
+      "designated_requirement": "identifier \"com.c-command.EagleFiler.EagleFilerShare\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2XNHYXYT45\""
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: hidock
+name: HiDock
+vendor: Rafael Conde
+bundle_id: design.rafa.HiDock
+team_id: BYCD2RR67G
+homepage: https://hidock.app/
+description: Changes Dock settings such as auto-hide, size and position per display setup.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://hidock.app/appcast.xml
+  blocking:
+    - design.rafa.HiDock
+    - design.rafa.HiDock-LaunchAtLoginHelper
+  self_updates: true
+  app: HiDock.app
+uninstall:
+  quit:
+    - design.rafa.HiDock
+    - design.rafa.HiDock-LaunchAtLoginHelper
+  remove:
+    - /Applications/HiDock.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/design.rafa.HiDock
+    - ~/Library/Preferences/design.rafa.HiDock.plist
+    - ~/Library/Saved Application State/design.rafa.HiDock.savedState
+aliases: []
+sources:
+  homebrew: hidock
