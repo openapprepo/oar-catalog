@@ -1,0 +1,96 @@
+{
+  "id": "ace-studio",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.3",
+    "at": "2026-12-26T22:23:00Z",
+    "source_sha256": "6982f42c10a982ab71aed21accf4b1b0998390e6ed7529f92a729d4273b93e35",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.timedomain.AceStudio",
+    "team_id": "U6NU26T4NP",
+    "designated_requirement": "identifier \"com.timedomain.AceStudio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U6NU26T4NP",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Frameworks/com.timedomain.AceStudio.helper",
+      "identifier_type": "path",
+      "identifier": "com.timedomain.AceStudio",
+      "team_id": "U6NU26T4NP",
+      "designated_requirement": "identifier \"com.timedomain.AceStudio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U6NU26T4NP"
+    }
+  ],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ACE Studio: CGWindowListCreateImage",
+        "Contents/Resources/aax/ACE Bridge 2.aaxplugin/Contents/MacOS/ACE Bridge 2: CGWindowListCreateImage",
+        "Contents/Resources/components/ACE Bridge 2.component/Contents/MacOS/ACE Bridge 2: CGWindowListCreateImage",
+        "Contents/Resources/components/ACE Bridge ARA.component/Contents/MacOS/ACE Bridge ARA: CGWindowListCreateImage",
+        "Contents/Resources/vst/ACE Bridge 2.vst3/Contents/MacOS/ACE Bridge 2: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.62.3.102.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/libavdevice.62.3.102.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/Frameworks/libavdevice.62.3.102.dylib: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.62.3.102.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Frameworks/libavdevice.62.3.102.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.timedomain.AceStudio.helper",
+      "program": "Contents/Frameworks/com.timedomain.AceStudio.helper",
+      "team_id": "U6NU26T4NP"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
