@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label powermonitor and Homebrew cask power-monitor. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: power-monitor
+name: Power Monitor
+vendor: SAP SE
+bundle_id: corp.sap.PowerMonitor
+team_id: 7R5ZEU67FQ
+homepage: https://github.com/SAP/power-monitoring-tool-for-macos
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: SAP/power-monitoring-tool-for-macos
+    asset: PowerMonitor_*.pkg
+  blocking:
+    - corp.sap.PowerMonitor
+uninstall:
+  quit:
+    - corp.sap.PowerMonitor
+  remove:
+    - /Applications/Power Monitor.app
+  launchd:
+    - corp.sap.PowerMonitorDaemon
+    - Power
+  pkgutil:
+    - corp.sap.PowerMonitor.pkg
+  remove_user_data:
+    - ~/Library/Caches/corp.sap.PowerMonitor
+    - ~/Library/HTTPStorages/corp.sap.PowerMonitor
+    - ~/Library/Preferences/corp.sap.PowerMonitor.plist
+    - ~/Library/Saved Application State/corp.sap.PowerMonitor.savedState
+aliases: []
+sources:
+  installomator: powermonitor
+  homebrew: power-monitor
