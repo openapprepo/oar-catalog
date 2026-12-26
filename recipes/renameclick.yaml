@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask renameclick. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: renameclick
+name: RenameClick
+vendor: Oleg Svetlichnyi
+bundle_id: com.renameclick.app
+team_id: V53HXD8DT7
+homepage: https://rename.click/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: noemaVision/renameclick
+    asset: RenameClick-*-arm64.dmg
+  blocking:
+    - com.renameclick.app
+  self_updates: true
+  app: RenameClick.app
+uninstall:
+  quit:
+    - com.renameclick.app
+  remove:
+    - /Applications/RenameClick.app
+  remove_user_data:
+    - ~/Library/Application Support/RenameClick
+    - ~/Library/Caches/com.renameclick.app
+    - ~/Library/Caches/com.renameclick.app.helper
+    - ~/Library/Caches/com.renameclick.app.ShipIt
+    - ~/Library/HTTPStorages/com.renameclick.app
+    - ~/Library/Logs/RenameClick
+    - ~/Library/Logs/renameclick.log
+    - ~/Library/Preferences/com.renameclick.app.helper.plist
+    - ~/Library/Preferences/com.renameclick.app.plist
+    - ~/Library/Saved Application State/com.renameclick.app.savedState
+    - ~/Library/WebKit/com.renameclick.app
+aliases: []
+sources:
+  homebrew: renameclick
