@@ -2,8 +2,42 @@
   "schema": "oar.profiles.v1",
   "id": "only-switch",
   "name": "Only Switch",
-  "current": 2,
+  "current": 3,
   "versions": [
+    {
+      "version": 3,
+      "date": "2026-12-26",
+      "file": "Only-Switch_Permissions_v3.mobileconfig",
+      "privacy_file": "Only-Switch_Privacy-REVIEW_v3.mobileconfig",
+      "notifications_file": "Only-Switch_Notifications_v3.mobileconfig",
+      "declaration": "Only-Switch_Privacy-REVIEW_v3.app-settings.json",
+      "hash": "c72557c626f3b394beadd4178f6a37194faee0bab86146b34fbfd9c2eda60af0",
+      "schema": "27.3",
+      "app_version": "3.10.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "app-settings.privacy.Microphone Allow"
+      ],
+      "removed": [],
+      "facts_sha256": "1fd56f73118318f677f068cb26aa80b231ad3edae6af9f0d1caf973aee249334",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "app-settings.privacy.Microphone Allow",
+        "login-items.rules BundleIdentifier jacklandrin.OnlySwitch-LaunchAtLoginHelper (B22726TNGH)",
+        "login-items.rules Label com.jacklandrin.OnlySwitch.PrivilegedHelper (B22726TNGH)",
+        "notifications.settings jacklandrin.OnlySwitch",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService",
+        "pppc.SystemPolicyAllFiles Allow"
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-22",
