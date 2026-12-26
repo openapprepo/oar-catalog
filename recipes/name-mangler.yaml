@@ -1,0 +1,28 @@
+id: name-mangler
+name: Name Mangler
+vendor: Many Tricks
+bundle_id: com.manytricks.NameMangler
+team_id: METK467GW2
+homepage: https://manytricks.com/namemangler/
+description: Renames many files at once with rules for search and replace, numbering and dates, with a live preview.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://manytricks.com/namemangler/appcast/?version=3
+  blocking:
+    - com.manytricks.NameMangler
+  self_updates: true
+  app: Name Mangler.app
+uninstall:
+  quit:
+    - com.manytricks.NameMangler
+  remove:
+    - /Applications/Name Mangler.app
+  remove_user_data:
+    - ~/Library/Application Support/Name Mangler
+    - ~/Library/Preferences/com.manytricks.NameMangler.plist
+aliases: []
+sources:
+  homebrew: name-mangler

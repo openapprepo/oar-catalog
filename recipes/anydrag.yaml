@@ -1,0 +1,32 @@
+id: anydrag
+name: AnyDrag
+vendor: xueshi qiao
+bundle_id: me.xueshi.anydrag
+team_id: 584KQTRF3B
+homepage: https://github.com/XueshiQiao/AnyDrag
+description: Moves any window by holding a modifier key and dragging anywhere inside it.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: XueshiQiao/AnyDrag
+    asset: AnyDrag.dmg
+  blocking:
+    - me.xueshi.anydrag
+  self_updates: true
+  app: AnyDrag.app
+uninstall:
+  quit:
+    - me.xueshi.anydrag
+  remove:
+    - /Applications/AnyDrag.app
+  remove_user_data:
+    - ~/Library/Application Support/AnyDrag
+    - ~/Library/Caches/me.xueshi.anydrag
+    - ~/Library/HTTPStorages/me.xueshi.anydrag
+    - ~/Library/Logs/AnyDrag
+    - ~/Library/Preferences/me.xueshi.anydrag.plist
+aliases: []
+sources:
+  homebrew: anydrag

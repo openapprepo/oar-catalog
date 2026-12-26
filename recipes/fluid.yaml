@@ -1,0 +1,27 @@
+id: fluid
+name: Fluid
+vendor: Todd Ditchendorf
+bundle_id: com.fluidapp.Fluid2
+team_id: 9867TNT66D
+homepage: https://fluidapp.com/
+description: Turns a website into a separate desktop app with its own window, Dock icon and cookies.
+category: browsers
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fluidapp.com/appcast/fluid2.rss
+  blocking:
+    - com.fluidapp.Fluid2
+  app: Fluid.app
+uninstall:
+  quit:
+    - com.fluidapp.Fluid2
+  remove:
+    - /Applications/Fluid.app
+  remove_user_data:
+    - ~/Library/Application Support/Fluid
+    - ~/Library/Caches/com.fluidapp.Fluid2
+aliases: []
+sources:
+  homebrew: fluid

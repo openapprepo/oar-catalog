@@ -1,0 +1,30 @@
+id: akiflow
+name: Akiflow
+vendor: Akiflow Inc.
+bundle_id: com.akiflow.akiflow
+team_id: TA7CHTLZGM
+homepage: https://akiflow.com/
+description: Collects tasks from mail, chat and other tools in one inbox and plans them as time blocks in the calendar.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://download.akiflow.com/builds/latest-mac.yml
+  blocking:
+    - com.akiflow.akiflow
+  self_updates: true
+  app: Akiflow.app
+uninstall:
+  quit:
+    - com.akiflow.akiflow
+  remove:
+    - /Applications/Akiflow.app
+  remove_user_data:
+    - ~/Library/Application Support/Akiflow
+    - ~/Library/Preferences/Akiflow
+    - ~/Library/Preferences/com.akiflow.akiflow.plist
+    - ~/Library/Saved Application State/com.akiflow.akiflow.savedState
+aliases: []
+sources:
+  homebrew: akiflow
