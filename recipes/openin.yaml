@@ -1,0 +1,32 @@
+id: openin
+name: OpenIn
+vendor: Loshadki, LLC
+bundle_id: app.loshadki.OpenIn
+team_id: 4QE86VV38D
+homepage: https://loshadki.app/openin4/
+description: Sends links, mail addresses and files to the app or browser chosen by rules, or asks each time.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://loshadki.app/openin4/releases/appcast.xml
+  blocking:
+    - app.loshadki.OpenIn
+  self_updates: true
+  app: OpenIn.app
+uninstall:
+  quit:
+    - app.loshadki.OpenIn
+  remove:
+    - /Applications/OpenIn.app
+  remove_user_data:
+    - ~/Library/Application Scripts/4QE86VV38D.app.loshadki.OpenIn
+    - ~/Library/Application Scripts/app.loshadki.OpenInJSExecutor
+    - ~/Library/Containers/app.loshadki.OpenInJSExecutor
+    - ~/Library/Group Containers/4QE86VV38D.app.loshadki.OpenIn
+    - ~/Library/HTTPStorages/app.loshadki.OpenIn
+    - ~/Library/Preferences/app.loshadki.OpenIn.plist
+aliases: []
+sources:
+  homebrew: openin
