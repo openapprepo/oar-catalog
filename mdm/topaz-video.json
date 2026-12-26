@@ -1,0 +1,92 @@
+{
+  "id": "topaz-video",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.0",
+    "at": "2026-12-25T15:08:59Z",
+    "source_sha256": "d9917ae447498b50a166a825e71a37a1cbde5c48104658f804c0a1d780e047eb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.topazlabs.Topaz-Video",
+    "team_id": "3G3JE37ZHF",
+    "designated_requirement": "identifier \"com.topazlabs.Topaz-Video\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3G3JE37ZHF\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video Frame Interpolation.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureScreenInput (bundled runtime)",
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureScreenInput (bundled runtime)",
+        "/Library/OFX/Plugins/Topaz Video.ofx.bundle/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Topaz Video: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/neuroserver/deps/lib/python3.12/site-packages/cv2/cv2.abi3.so: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video Frame Interpolation.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video Frame Interpolation.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)",
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "/Applications/Adobe After Effects 2025/Plug-ins/Topaz Video.plugin/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)",
+        "/Library/OFX/Plugins/Topaz Video.ofx.bundle/Contents/Frameworks/libavdevice.62.4.100.dylib: AVCaptureAudioDataOutput (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.topazlabs.veai.nukepath"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,52 @@
+id: topaz-video
+name: Topaz Video
+vendor: Topaz Labs, LLC
+bundle_id: com.topazlabs.Topaz-Video
+team_id: 3G3JE37ZHF
+homepage: https://www.topazlabs.com/topaz-video
+description: Upscales, denoises and stabilises video with local AI models, and can add frames for slow motion.
+category: media
+install:
+  format: pkg
+  version_from:
+    type: redirect
+  download: https://topazlabs.com/d/videostudio/latest/mac/full
+  blocking:
+    - com.topazlabs.Topaz-Video
+  self_updates: true
+uninstall:
+  quit:
+    - com.topazlabs.Topaz-Video
+  remove:
+    - /Applications/Topaz Video.app
+    - /Applications/Adobe After Effects 2020/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2020/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2021/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2021/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2022/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2022/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2023/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2023/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2024/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2024/Plug-ins/Topaz Video AI.plugin
+    - /Applications/Adobe After Effects 2025/Plug-ins/Topaz Video AI Frame Interpolation.plugin
+    - /Applications/Adobe After Effects 2025/Plug-ins/Topaz Video AI.plugin
+    - /Library/OFX/Plugins/Topaz Video AI.ofx.bundle
+  launchd:
+    - com.topazlabs.veai.nukepath
+  pkgutil:
+    - com.topazlabs.aeplugin
+    - com.topazlabs.fcpplugin
+    - com.topazlabs.ofxplugin
+    - com.topazlabs.VStudioPackage
+  remove_user_data:
+    - ~/Library/Application Scripts/com.topazlabs.TopazVideoFCP.XPCService
+    - ~/Library/Application Support/Topaz Labs LLC/Topaz Video
+    - ~/Library/Caches/Topaz Labs LLC/Topaz Video
+    - ~/Library/Containers/com.topazlabs.TopazVideoFCP.XPCService
+    - ~/Library/Preferences/com.topazlabs.Topaz Video.plist
+    - ~/Library/Preferences/com.topazlabs.Topaz-Video.plist
+aliases: []
+sources:
+  installomator: topazvideo
+  homebrew: topaz-video

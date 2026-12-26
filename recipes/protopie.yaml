@@ -1,0 +1,29 @@
+id: protopie
+name: ProtoPie
+vendor: Studio XID, Inc
+bundle_id: io.protopie
+team_id: 24V7JB28L6
+homepage: https://www.protopie.io/
+description: Prototyping tool for interactive designs with sensors, variables and conditions, without writing code.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  download: https://download.protopie.io/universal/latest
+  blocking:
+    - io.protopie
+  self_updates: true
+  app: ProtoPie.app
+uninstall:
+  quit:
+    - io.protopie
+  remove:
+    - /Applications/ProtoPie.app
+  remove_user_data:
+    - ~/Library/Application Support/ProtoPie
+    - ~/Library/Preferences/io.protopie.plist
+    - ~/Library/Saved Application State/io.protopie.savedState
+aliases: []
+sources:
+  homebrew: protopie

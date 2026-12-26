@@ -1,0 +1,27 @@
+id: magicquit
+name: MagicQuit
+vendor: Janis Berneker
+bundle_id: com.MagicQuit
+team_id: 4HMNGH59W8
+homepage: https://magicquit.com/
+description: Quits apps automatically after they have been idle for a while, to free memory and keep the Dock tidy.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://magicquit.com/
+  download: https://magicquit.com/apps/MagicQuit_*.dmg
+  blocking:
+    - com.MagicQuit
+  app: MagicQuit.app
+uninstall:
+  quit:
+    - com.MagicQuit
+  remove:
+    - /Applications/MagicQuit.app
+  remove_user_data:
+    - ~/Library/Preferences/com.MagicQuit.plist
+aliases: []
+sources:
+  homebrew: magicquit
