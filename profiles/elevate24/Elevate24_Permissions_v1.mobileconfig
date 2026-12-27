@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Elevate24 – Permissions v1 (schema 27.3, 2026-12-27)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Elevate24 (com.jigsaw24.Elevate24, Team ID 563MYW3H73) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 2.6.2, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.elevate24</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>053E7037-15ED-52A1-B409-3402120AACB0</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Elevate24: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.elevate24.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>3B3270A0-8D8C-534A-9513-FCA3D2EFF3B4</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>563MYW3H73</key>
+				<array>
+					<string>com.jigsaw24.Elevate24Extension</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>563MYW3H73</key>
+				<array>
+					<string>EndpointSecurityExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Elevate24: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.elevate24.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>B8506DE2-FAD4-5E70-9001-3C4C19CE927C</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.jigsaw24.Elevate24</string>
+					<key>TeamIdentifier</key>
+					<string>563MYW3H73</string>
+					<key>Comment</key>
+					<string>Elevate24: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.jigsaw24.Elevate24Helper</string>
+					<key>TeamIdentifier</key>
+					<string>563MYW3H73</string>
+					<key>Comment</key>
+					<string>Elevate24: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

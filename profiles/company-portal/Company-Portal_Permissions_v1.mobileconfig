@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Company Portal – Permissions v1 (schema 27.3, 2026-12-27)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Company Portal (com.microsoft.CompanyPortalMac, Team ID UBF8T346G9) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 53.2612036.000, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.company-portal</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>18445A86-A7BA-5393-A452-BC4E50E57E86</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Company Portal: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.company-portal.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>1B85C499-E7B8-5A48-85A7-3B260EA60EA4</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>UBF8T346G9.com.microsoft.entrabroker.EntraIdentityBrokerXPC.Mach</string>
+					<key>TeamIdentifier</key>
+					<string>UBF8T346G9</string>
+					<key>Comment</key>
+					<string>Company Portal: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.microsoft.update.agent</string>
+					<key>TeamIdentifier</key>
+					<string>UBF8T346G9</string>
+					<key>Comment</key>
+					<string>Company Portal: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.microsoft.autoupdate.helper</string>
+					<key>TeamIdentifier</key>
+					<string>UBF8T346G9</string>
+					<key>Comment</key>
+					<string>Company Portal: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
