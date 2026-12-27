@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask smoothscroll. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updater.smoothscroll.net/mac/updater.xml comes from the app's Info.plist; check that it lists the newest version first
+id: smoothscroll
+name: SmoothScroll
+vendor: Balazs Galambosi
+bundle_id: com.galambalazs.SmoothScroll
+team_id: YJAJX89AJ3
+homepage: https://www.smoothscroll.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updater.smoothscroll.net/mac/updater.xml
+  blocking:
+    - com.galambalazs.SmoothScroll
+  self_updates: true
+  app: SmoothScroll.app
+uninstall:
+  quit:
+    - com.galambalazs.SmoothScroll
+  remove:
+    - /Applications/SmoothScroll.app
+  remove_user_data:
+    - ~/Library/Caches/com.galambalazs.SmoothScroll
+    - ~/Library/HTTPStorages/com.galambalazs.SmoothScroll
+    - ~/Library/Preferences/com.galambalazs.SmoothScroll.plist
+aliases: []
+sources:
+  homebrew: smoothscroll

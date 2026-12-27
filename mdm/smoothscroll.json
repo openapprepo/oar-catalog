@@ -1,0 +1,51 @@
+{
+  "id": "smoothscroll",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.6",
+    "at": "2026-12-27T06:58:29Z",
+    "source_sha256": "f5802719ea63bd71d7f431740666aafb7e61b05cc9a0035ae07bbfb23747dcac",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.galambalazs.SmoothScroll",
+    "team_id": "YJAJX89AJ3",
+    "designated_requirement": "anchor apple generic and identifier \"com.galambalazs.SmoothScroll\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YJAJX89AJ3)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/SmoothScroll: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/SmoothScroll: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SmoothScroll: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SmoothScroll: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
