@@ -1,0 +1,64 @@
+{
+  "id": "whatroute",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.8.2",
+    "at": "2026-12-27T09:41:06Z",
+    "source_sha256": "89c8b5941e8491717e91b2e5199648100f421341d2ddf434562551fb1cf7c56c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.whatroute.whatroute2",
+    "team_id": "H5879E8LML",
+    "designated_requirement": "anchor apple generic and identifier \"net.whatroute.whatroute2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H5879E8LML)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/whatroute2helper",
+      "identifier_type": "path",
+      "identifier": "net.whatroute.smas.whatroute2helper",
+      "team_id": "H5879E8LML",
+      "designated_requirement": "anchor apple generic and identifier \"net.whatroute.smas.whatroute2helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H5879E8LML)"
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WhatRoute: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "net.whatroute.smas.whatroute2helper",
+      "program": "Contents/MacOS/whatroute2helper",
+      "team_id": "H5879E8LML"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "net.whatroute.LaunchHelper"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "net.whatroute.whatroute2helper"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
