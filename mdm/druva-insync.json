@@ -1,0 +1,93 @@
+{
+  "id": "druva-insync",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.2.1",
+    "at": "2026-12-27T21:14:18Z",
+    "source_sha256": "2ef80d94ab158a097d9d8c3eeb02b7cfc7a17dfa68ced3109d4ea6a06bc5200f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.druva.inSync",
+    "team_id": "JN6HK3RMAP",
+    "designated_requirement": "identifier \"com.druva.inSync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JN6HK3RMAP",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "Location",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/inSync.app/Contents/Resources/app/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/inSyncDataplane.app/Contents/MacOS/inSyncDataplane: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/_internal/Foundation/_Foundation.cpython-310-darwin.so: NSNetServiceBrowser",
+        "Contents/Resources/inSyncSAMLWebView.app/Contents/Frameworks/Foundation/_Foundation.cpython-310-darwin.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.druva.inSyncAgent",
+      "program": "/Applications/Druva inSync.app/Contents/MacOS/inSync",
+      "team_id": "JN6HK3RMAP"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.druva.inSyncDecom",
+      "program": "/Applications/Druva inSync.app/Contents/MacOS/inSyncDecommission",
+      "team_id": "JN6HK3RMAP"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.druva.inSyncLauncher",
+      "program": "/Applications/Druva inSync/inSync.app/Contents/MacOS/inSyncLauncher"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.druva.inSyncUpgrade",
+      "program": "/Applications/Druva inSync.app/Contents/MacOS/inSyncUpgrade",
+      "team_id": "JN6HK3RMAP"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.druva.inSyncUpgradeDaemon",
+      "program": "/Applications/Druva inSync.app/Contents/MacOS/inSyncUpgradeDaemon",
+      "team_id": "JN6HK3RMAP"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.druva.inSyncClient"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
