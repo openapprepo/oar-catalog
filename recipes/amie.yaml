@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask amie. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: amie
+name: Amie
+vendor: Amie GmbH
+bundle_id: so.amie.electron-app
+team_id: 64VV6PCRWU
+homepage: https://amie.so/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: amieso/electron-releases
+    asset: Amie-*-arm64-mac.zip
+  blocking:
+    - so.amie.electron-app
+  self_updates: true
+  app: Amie.app
+uninstall:
+  quit:
+    - so.amie.electron-app
+  remove:
+    - /Applications/Amie.app
+  remove_user_data:
+    - ~/Library/Application Support/amie-desktop
+    - ~/Library/Caches/amie-desktop
+    - ~/Library/Logs/amie-desktop
+    - ~/Library/Preferences/so.amie.electron-app.plist
+    - ~/Library/Saved Application State/so.amie.electron-app.savedState
+aliases: []
+sources:
+  homebrew: amie
