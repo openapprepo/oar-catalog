@@ -1,0 +1,36 @@
+{
+  "id": "principle",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.43",
+    "at": "2026-12-27T13:57:25Z",
+    "source_sha256": "e6a2def395492c476563e6dc99fcce1e3872166b235b072f2b963dceae13ca96",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.danielhooper.principle",
+    "team_id": "JWLPBZ6FYH",
+    "designated_requirement": "identifier \"com.danielhooper.principle\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JWLPBZ6FYH",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Principle: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask principle. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://principleformac.com/update2.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: principle
+name: Principle
+vendor: Daniel Hooper
+bundle_id: com.danielhooper.principle
+team_id: JWLPBZ6FYH
+homepage: https://principleformac.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.danielhooper.principle
+  self_updates: true
+  app: Principle.app
+uninstall:
+  quit:
+    - com.danielhooper.principle
+  remove:
+    - /Applications/Principle.app
+  remove_user_data:
+    - ~/Library/Application Support/com.danielhooper.principle
+    - ~/Library/Caches/com.danielhooper.principle
+    - ~/Library/HTTPStorages/com.danielhooper.principle
+    - ~/Library/Preferences/com.danielhooper.principle.plist
+    - ~/Library/Saved Application State/com.danielhooper.principle.savedState
+aliases: []
+sources:
+  homebrew: principle
