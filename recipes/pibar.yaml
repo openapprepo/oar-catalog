@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask pibar. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.2.1), so it is not a latest link; find the vendor's feed
+id: pibar
+name: PiBar
+vendor: Brad Root
+bundle_id: net.amiantos.PiBar
+team_id: 2Y9M69QJKZ
+homepage: https://github.com/amiantos/pibar
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - net.amiantos.PiBar
+  app: PiBar.app
+uninstall:
+  quit:
+    - net.amiantos.PiBar
+  remove:
+    - /Applications/PiBar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/net.amiantos.PiBar
+    - ~/Library/Containers/net.amiantos.PiBar
+aliases: []
+sources:
+  homebrew: pibar
