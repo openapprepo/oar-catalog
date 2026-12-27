@@ -1,0 +1,46 @@
+{
+  "id": "jamfcheck",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.4.1",
+    "at": "2026-12-27T19:28:46Z",
+    "source_sha256": "a95b485f769d4e7d741aee0c319133ccc47492eb233aa2170bb357a066c50dc0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.txhaflaire.JamfCheck",
+    "team_id": "CLQKFNPCCP",
+    "designated_requirement": "anchor apple generic and identifier \"com.txhaflaire.JamfCheck\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CLQKFNPCCP)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Resources/com.txhaflaire.JamfCheck.helper",
+      "identifier_type": "path",
+      "identifier": "com.txhaflaire.JamfCheck.helper",
+      "team_id": "CLQKFNPCCP",
+      "designated_requirement": "anchor apple generic and identifier \"com.txhaflaire.JamfCheck.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CLQKFNPCCP)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.txhaflaire.JamfCheck.helper",
+      "program": "Contents/Resources/com.txhaflaire.JamfCheck.helper",
+      "team_id": "CLQKFNPCCP"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.txhaflaire.JamfCheck"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
