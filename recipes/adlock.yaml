@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask adlock. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: adlock
+name: AdLock
+vendor: Hankuper s.r.o.
+bundle_id: com.hankuper.adlock.desktop
+team_id: 27RWUKWF7R
+homepage: https://adlock.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.hankuper.adlock.desktop
+  self_updates: true
+  pkg: AdLock-Installer.pkg
+  download: https://downloads.adlock.com/mac/AdLock_Installer.dmg
+uninstall:
+  quit:
+    - com.hankuper.adlock.desktop
+  remove:
+    - /Applications/AdLock.app
+    - /Library/Application Support/com.hankuper.adlock.desktop
+  launchd:
+    - application.com.hankuper.adlock.desktop.146095782.146095788
+    - com.hankuper.adlock.desktop.launcher
+  pkgutil:
+    - com.hankuper.adlock-desktop-ui.pkg
+    - com.hankuper.adlock-resourses.pkg
+  remove_user_data:
+    - ~/Library/Caches/com.hankuper.adlock.desktop
+    - ~/Library/HTTPStorages/com.hankuper.adlock.desktop
+    - ~/Library/WebKit/com.hankuper.adlock.desktop
+aliases: []
+sources:
+  homebrew: adlock
