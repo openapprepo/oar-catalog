@@ -1,0 +1,43 @@
+{
+  "id": "apache-netbeans",
+  "status": "analysed",
+  "analysed": {
+    "version": "32",
+    "at": "2026-12-27T18:44:39Z",
+    "source_sha256": "8f87398d8076d664d2dddeb26c25cc7e4267d1cf1aca5116fa9a72cede96ed99",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.apache.netbeans",
+    "team_id": "44YNN9Q525",
+    "designated_requirement": "identifier \"org.apache.netbeans\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"44YNN9Q525\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
