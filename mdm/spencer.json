@@ -1,0 +1,47 @@
+{
+  "id": "spencer",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.2",
+    "at": "2026-12-27T12:39:57Z",
+    "source_sha256": "5556ff4c7ae23cdc9d8d31a689147c8e32b9fbb24abe93cf9febf187ecc11826",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.pineapple.spencer",
+    "team_id": "T74F3W89RM",
+    "designated_requirement": "anchor apple generic and identifier \"com.pineapple.spencer\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T74F3W89RM)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spencer: AXIsProcessTrusted",
+        "Contents/MacOS/Spencer: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Spencer: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Spencer: CGPreflightPostEventAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
