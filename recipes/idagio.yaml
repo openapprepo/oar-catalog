@@ -1,0 +1,31 @@
+id: idagio
+name: IDAGIO
+vendor: idagio GmbH
+bundle_id: com.idagio.desktop
+team_id: KJWX8Z7M3H
+homepage: https://www.idagio.com/
+description: Streaming service for classical music, with recordings searchable by work, composer and performer.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://dl.idagio.com/latest-mac.yml
+    asset: "IDAGIO-*.dmg"
+  blocking:
+    - com.idagio.desktop
+  self_updates: true
+  app: IDAGIO.app
+uninstall:
+  quit:
+    - com.idagio.desktop
+  remove:
+    - /Applications/IDAGIO.app
+  remove_user_data:
+    - ~/Library/Application Support/IDAGIO
+    - ~/Library/Logs/IDAGIO
+    - ~/Library/Preferences/com.idagio.desktop.plist
+    - ~/Library/Saved Application State/com.idagio.desktop.savedState
+aliases: []
+sources:
+  homebrew: idagio

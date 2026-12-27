@@ -1,0 +1,28 @@
+id: robofont
+name: RoboFont
+vendor: Frederik Berlaen
+bundle_id: com.typemytype.robofont4
+team_id: NNVFASZ82V
+homepage: https://robofont.com/
+description: Font editor for designing typefaces, built around the UFO format and extendable with Python scripts.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://robofont.com/appcast.xml
+  blocking:
+    - com.typemytype.robofont4
+  app: RoboFont.app
+uninstall:
+  quit:
+    - com.typemytype.robofont4
+  remove:
+    - /Applications/RoboFont.app
+  remove_user_data:
+    - ~/Library/Application Support/RoboFont
+    - ~/Library/Preferences/com.typemytype.robofont4.plist
+    - ~/Library/Saved Application State/com.typemytype.robofont4.savedState
+aliases: []
+sources:
+  homebrew: robofont
