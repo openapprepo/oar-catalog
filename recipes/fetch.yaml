@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask fetch-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://updates.fetchsoftworks.com/list/fetch-5K1506-release.xml comes from the app's Info.plist; check that it lists the newest version first
+id: fetch
+name: Fetch
+vendor: Fetch Softworks
+bundle_id: com.fetchsoftworks.Fetch
+team_id: BXJFHF532H
+homepage: https://fetchsoftworks.com/fetch/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.fetchsoftworks.com/list/fetch-5K1506-release.xml
+  blocking:
+    - com.fetchsoftworks.Fetch
+  app: Fetch.app
+uninstall:
+  quit:
+    - com.fetchsoftworks.Fetch
+  remove:
+    - /Applications/Fetch.app
+  remove_user_data:
+    - ~/Library/Application Support/com.fetchsoftworks.Fetch
+    - ~/Library/HTTPStorages/com.fetchsoftworks.Fetch
+    - ~/Library/Preferences/com.fetchsoftworks.Fetch.plist
+    - ~/Library/Saved Application State/com.fetchsoftworks.Fetch.savedState
+aliases: []
+sources:
+  homebrew: fetch-app
