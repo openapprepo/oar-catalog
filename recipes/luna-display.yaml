@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label lunadisplay and Homebrew cask luna-display. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://downloads.astropad.com/luna/mac/sparkle.xml comes from the app's Info.plist; check that it lists the newest version first
+id: luna-display
+name: Luna Display
+vendor: Astro HQ LLC
+bundle_id: com.astro-hq.LunaDisplayMac
+team_id: 8356ZZ8Y5K
+homepage: https://astropad.com/product/lunadisplay/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.astropad.com/luna/mac/sparkle.xml
+  blocking:
+    - com.astro-hq.LunaDisplayMac
+  app: Luna Display.app
+uninstall:
+  quit:
+    - com.astro-hq.LunaDisplayMac
+  remove:
+    - /Applications/Luna Display.app
+  remove_user_data:
+    - ~/Library/Application Support/astropad
+    - ~/Library/Application Support/com.astro-hq.LunaDeviceSetupService
+    - ~/Library/Application Support/com.astro-hq.LunaDisplayMac
+    - ~/Library/Application Support/LunaDeviceSetupService
+    - ~/Library/Application Support/LunaDisplay
+    - ~/Library/Caches/com.astro-hq.LunaDeviceSetupService
+    - ~/Library/Caches/com.astro-hq.LunaDisplayMac
+    - ~/Library/HTTPStorages/com.astro-hq.LunaDisplayMac
+    - ~/Library/Logs/Astropad
+    - ~/Library/Preferences/com.astro-hq.AstroLauncher.shared.plist
+    - ~/Library/Preferences/com.astro-hq.LunaDisplayMac.plist
+    - ~/Library/Saved Application State/com.astro-hq.LunaDisplayMac.savedState
+aliases: []
+sources:
+  installomator: lunadisplay
+  homebrew: luna-display
