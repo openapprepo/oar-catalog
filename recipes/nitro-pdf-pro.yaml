@@ -1,0 +1,28 @@
+id: nitro-pdf-pro
+name: Nitro PDF Pro
+vendor: Nitro Software, Inc.
+bundle_id: com.gonitro.NitroPDFPro
+team_id: 37C4TX3D45
+homepage: https://www.gonitro.com/pdf
+description: Edits, annotates, converts and signs PDF documents, with text recognition for scanned pages and form filling.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.gonitro.com/macos/pro.rss
+  blocking:
+    - com.gonitro.NitroPDFPro
+  app: Nitro PDF Pro.app
+uninstall:
+  quit:
+    - com.gonitro.NitroPDFPro
+  remove:
+    - /Applications/Nitro PDF Pro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.gonitro.NitroPDFPro
+    - ~/Library/Containers/com.gonitro.NitroPDFPro
+aliases: []
+sources:
+  installomator: nitropdfpro
+  homebrew: nitro-pdf-pro
