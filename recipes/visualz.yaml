@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label visualz and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (3.0.11), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: visualz
+name: Visualz
+vendor: Karl Steltenpohl Development LLC
+bundle_id: com.visualzstudio.visualz3
+team_id: 6RLU6426R3
+homepage: https://github.com/madchops1/visualz-releases
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.visualzstudio.visualz3
+  app: Visualz.app
+uninstall:
+  quit:
+    - com.visualzstudio.visualz3
+  remove:
+    - /Applications/Visualz.app
+  remove_user_data:
+    - ~/Library/Caches/com.visualzstudio.visualz3
+    - ~/Library/HTTPStorages/com.visualzstudio.visualz3
+    - ~/Library/Preferences/com.visualzstudio.visualz3.plist
+    - ~/Library/Saved Application State/com.visualzstudio.visualz3.savedState
+aliases: []
+sources:
+  installomator: visualz
