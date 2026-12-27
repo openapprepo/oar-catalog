@@ -1,0 +1,58 @@
+{
+  "id": "rapidweaver",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.6.8",
+    "at": "2026-12-27T14:17:31Z",
+    "source_sha256": "3f36c8bded3b4afd42307c3e2c393c9a49df3beea763984d3718373eeaadcbd6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.realmacsoftware.rapidweaver8",
+    "team_id": "P97H7FTHWN",
+    "designated_requirement": "anchor apple generic and identifier \"com.realmacsoftware.rapidweaver8\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P97H7FTHWN)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Photos",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/CrashKit.framework/Versions/A/CrashKit: CGWindowListCreateImage",
+        "Contents/Frameworks/CrashKit.framework/Versions/A/Resources/CKCrashReporter-non-sandbox.app/Contents/MacOS/CKCrashReporter-non-sandbox: CGWindowListCreateImage",
+        "Contents/Frameworks/CrashKit.framework/Versions/A/Resources/CKCrashReporter.app/Contents/MacOS/CKCrashReporter: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RWKit.framework/Versions/A/RWKit: ABAddressBook",
+        "Contents/MacOS/RapidWeaver Classic: ABAddressBook",
+        "Contents/PlugIns/Contact Form.rapidweaverplugin/Contents/MacOS/Contact Form: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.realmacsoftware.rapidweaver8"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

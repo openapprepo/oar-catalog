@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rapidweaver. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.realmacsoftware.com/sparkle-updates/com.realmacsoftware.rapidweaverclassic.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://dl.devant.io/v1/3c53887f-427a-4af7-9144-ee16178c62f4/21159/21152/RapidWeaver-21159-21152.delta, which is no install format; install.download is the requested link and the appcast only gives the version: check that the link always serves the latest version
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: rapidweaver
+name: RapidWeaver
+vendor: Realmac Software Limited
+bundle_id: com.realmacsoftware.rapidweaver8
+team_id: P97H7FTHWN
+homepage: https://www.realmacsoftware.com/rapidweaver/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.realmacsoftware.com/sparkle-updates/com.realmacsoftware.rapidweaverclassic.xml
+  blocking:
+    - com.realmacsoftware.rapidweaver8
+  app: RapidWeaver.app
+  download: https://dl.devant.io/v1/3c53887f-427a-4af7-9144-ee16178c62f4/21159/RapidWeaver.zip
+uninstall:
+  quit:
+    - com.realmacsoftware.rapidweaver8
+  remove:
+    - /Applications/RapidWeaver.app
+  remove_user_data:
+    - ~/Library/Containers/com.realmacsoftware.rapidweaver8
+    - ~/Library/Caches/com.realmacsoftware.rapidweaver8
+    - ~/Library/HTTPStorages/com.realmacsoftware.rapidweaver8
+    - ~/Library/Preferences/com.realmacsoftware.rapidweaver8.plist
+    - ~/Library/Saved Application State/com.realmacsoftware.rapidweaver8.savedState
+aliases: []
+sources:
+  homebrew: rapidweaver
