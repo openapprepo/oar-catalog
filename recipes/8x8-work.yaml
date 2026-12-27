@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label 8x8 and Homebrew cask 8x8-work. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (8.38.5), so it is not a latest link; find the vendor's feed
+id: 8x8-work
+name: 8x8 Work
+vendor: 8x8, Inc.
+bundle_id: com.electron.8x8---virtual-office
+team_id: FC967L3QRG
+homepage: https://docs.8x8.com/8x8WebHelp/8x8-work-for-desktop/Content/workd/about-the-app.htm
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.electron.8x8---virtual-office
+  app: 8x8 Work.app
+uninstall:
+  quit:
+    - com.electron.8x8---virtual-office
+  remove:
+    - /Applications/8x8 Work.app
+  remove_user_data:
+    - ~/Library/Application Support/8x8 Work
+    - ~/Library/Logs/8x8 Work
+    - ~/Library/Preferences/com.electron.8x8---virtual-office.plist
+aliases: []
+sources:
+  installomator: 8x8
+  homebrew: 8x8-work
