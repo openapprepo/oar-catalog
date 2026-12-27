@@ -1,0 +1,29 @@
+id: fontlab-8
+name: FontLab 8
+vendor: Fontlab, Ltd. Inc.
+bundle_id: com.fontlab.fontlab8
+team_id: TL8MM67DL9
+homepage: https://www.fontlab.com/font-editor/fontlab/
+description: Professional font editor to draw, space and kern typefaces, including variable and color fonts.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.fontlab.com/fontlab-8/appcast-mac.xml
+  blocking:
+    - com.fontlab.fontlab8
+  self_updates: true
+  app: FontLab 8.app
+uninstall:
+  quit:
+    - com.fontlab.fontlab8
+  remove:
+    - /Applications/FontLab 8.app
+  remove_user_data:
+    - ~/Library/Application Support/FontLab
+    - ~/Library/Preferences/com.fontlab.fontlab8.plist
+    - ~/Library/Saved Application State/com.fontlab.fontlab8.savedState
+aliases: []
+sources:
+  homebrew: fontlab

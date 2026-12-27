@@ -1,0 +1,32 @@
+id: zephium
+name: Zephium
+vendor: Edgar Injighulyan
+bundle_id: app.zephium
+team_id: 4FLB46KK27
+homepage: https://zephium.app/
+description: Lightweight web browser written in Rust that renders pages with the WebKit engine built into macOS.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zephium-browser/Zephium
+    asset: Zephium-macOS-arm64.dmg
+  blocking:
+    - app.zephium
+  self_updates: true
+  app: Zephium.app
+uninstall:
+  quit:
+    - app.zephium
+  remove:
+    - /Applications/Zephium.app
+  remove_user_data:
+    - ~/Library/Application Support/app.zephium
+    - ~/Library/Caches/app.zephium
+    - ~/Library/Logs/app.zephium
+    - ~/Library/Preferences/app.zephium.plist
+    - ~/Library/WebKit/app.zephium
+aliases: []
+sources:
+  homebrew: zephium

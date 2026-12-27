@@ -1,0 +1,27 @@
+id: overflow-3
+name: Overflow 3
+vendor: Stunt Software
+bundle_id: com.stuntsoftware.Overflow3
+team_id: W3LJW4U732
+homepage: https://stuntsoftware.com/overflow/
+description: Launcher that groups your apps, documents and folders into categories in one window or the menu bar.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://stuntsoftware.com/PHP/sparkle/overflow3.php
+  blocking:
+    - com.stuntsoftware.Overflow3
+  app: Overflow 3.app
+uninstall:
+  quit:
+    - com.stuntsoftware.Overflow3
+  remove:
+    - /Applications/Overflow 3.app
+  remove_user_data:
+    - ~/Library/Containers/com.stuntsoftware.Overflow3/Data/Library/Application Support/default.realm
+    - ~/Library/Containers/com.stuntsoftware.Overflow3/Data/Library/Preferences/com.stuntsoftware.Overflow3.plist
+aliases: []
+sources:
+  homebrew: overflow

@@ -1,0 +1,28 @@
+id: notational-velocity
+name: Notational Velocity
+vendor: Zachary Schneirov
+bundle_id: net.notational.velocity
+team_id: E45CR7ALA5
+homepage: https://notational.net/
+description: Plain-text notes app with a single search field that finds notes as you type and creates new ones.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: scrod/nv
+    asset: NotationalVelocity-*.zip
+  blocking:
+    - net.notational.velocity
+  self_updates: true
+  app: Notational Velocity.app
+uninstall:
+  quit:
+    - net.notational.velocity
+  remove:
+    - /Applications/Notational Velocity.app
+  remove_user_data:
+    - ~/Library/Preferences/net.notational.velocity.plist
+aliases: []
+sources:
+  homebrew: notational-velocity
