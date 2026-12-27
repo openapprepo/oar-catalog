@@ -1,0 +1,29 @@
+id: smoothscroll
+name: SmoothScroll
+vendor: Balazs Galambosi
+bundle_id: com.galambalazs.SmoothScroll
+team_id: YJAJX89AJ3
+homepage: https://www.smoothscroll.net/
+description: Makes scrolling with a mouse wheel smoother and lets you tune scroll speed and acceleration per app.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updater.smoothscroll.net/mac/updater.xml
+  blocking:
+    - com.galambalazs.SmoothScroll
+  self_updates: true
+  app: SmoothScroll.app
+uninstall:
+  quit:
+    - com.galambalazs.SmoothScroll
+  remove:
+    - /Applications/SmoothScroll.app
+  remove_user_data:
+    - ~/Library/Caches/com.galambalazs.SmoothScroll
+    - ~/Library/HTTPStorages/com.galambalazs.SmoothScroll
+    - ~/Library/Preferences/com.galambalazs.SmoothScroll.plist
+aliases: []
+sources:
+  homebrew: smoothscroll

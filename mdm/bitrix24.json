@@ -1,0 +1,73 @@
+{
+  "id": "bitrix24",
+  "status": "analysed",
+  "analysed": {
+    "version": "24.0.37",
+    "at": "2026-12-27T07:00:59Z",
+    "source_sha256": "425ddb64f1bbe517bf8d2e35f4787e380e99a6dd21d657156d09df659ab2b6eb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.bitrixsoft.bitrix24desktop",
+    "team_id": "5B3T3A994N",
+    "designated_requirement": "identifier \"com.bitrixsoft.bitrix24desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5B3T3A994N\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureDeviceTypeExternal",
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureVideoDataOutput",
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper.app/Contents/MacOS/libBxVideoFilter.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureAudioDataOutput",
+        "Contents/Frameworks/Bitrix24 Framework.framework/Versions/24.0.37.92/Helpers/Bitrix24 Helper (Renderer).app/Contents/MacOS/ffmpeg: AVCaptureDeviceTypeMicrophone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.bitrixsoft.bitrix24desktop",
+    "com.bitrixsoft.bitrix24desktop.framework.AlertNotificationService",
+    "com.bitrixsoft.bitrix24desktop2"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.bitrixsoft.bitrix24desktop.finder-ext",
+      "team_id": "5B3T3A994N",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/finder_ext.appex",
+      "designated_requirement": "identifier \"com.bitrixsoft.bitrix24desktop.finder-ext\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5B3T3A994N\""
+    }
+  ],
+  "advice": []
+}

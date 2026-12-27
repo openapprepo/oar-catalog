@@ -1,0 +1,90 @@
+{
+  "id": "luna-display",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.3.5",
+    "at": "2026-12-27T07:00:19Z",
+    "source_sha256": "fdb6371d7a41caf7a5a9d69767cb94cd8267917930f7104091d760902ae535b7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.astro-hq.LunaDisplayMac",
+    "team_id": "8356ZZ8Y5K",
+    "designated_requirement": "anchor apple generic and identifier \"com.astro-hq.LunaDisplayMac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8356ZZ8Y5K\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/AstroLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.astro-hq.AstroLauncher",
+      "team_id": "8356ZZ8Y5K",
+      "designated_requirement": "anchor apple generic and identifier \"com.astro-hq.AstroLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8356ZZ8Y5K\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Luna Display: AXIsProcessTrusted",
+        "Contents/MacOS/Luna Display: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: CGEventPost",
+        "Contents/MacOS/Luna Display: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: CGDisplayStreamCreateWithDispatchQueue",
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: CGWindowListCreateImage",
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: CGWindowListCreateImageFromArray",
+        "Contents/Frameworks/LunaKit.framework/Versions/A/LunaKit: CGDisplayCreateImage",
+        "Contents/MacOS/Luna Display: CGDisplayStreamCreate"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Sentry.framework/Versions/A/Sentry: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: DNSServiceBrowse",
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: NWBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.astro-hq.AstroLauncher",
+      "bundle_id": "com.astro-hq.AstroLauncher",
+      "program": "Contents/Library/LoginItems/AstroLauncher.app",
+      "team_id": "8356ZZ8Y5K"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
