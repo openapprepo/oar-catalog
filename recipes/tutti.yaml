@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tutti. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: tutti
+name: Tutti
+vendor: ziang shen
+bundle_id: sh.tutti.desktop
+team_id: 9593XYN4QK
+homepage: https://tutti.sh/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tutti-os/tutti
+    asset: Tutti-*-mac-arm64.dmg
+  blocking:
+    - sh.tutti.desktop
+  self_updates: true
+  app: Tutti.app
+uninstall:
+  quit:
+    - sh.tutti.desktop
+  remove:
+    - /Applications/Tutti.app
+  remove_user_data:
+    - ~/Library/Application Support/Tutti
+    - ~/Library/Caches/@tutti-osdesktop-updater
+    - ~/Library/Caches/sh.tutti.desktop.ShipIt
+    - ~/Library/Preferences/sh.tutti.desktop.plist
+aliases: []
+sources:
+  homebrew: tutti
