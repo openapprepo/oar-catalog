@@ -1,0 +1,49 @@
+{
+  "id": "gallery-remote",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.3",
+    "at": "2026-12-27T18:01:55Z",
+    "source_sha256": "0bdc00c57dcab2511ee0dba490796a77ea7526535626719ea764b79e2d4dc546",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ntwind.remote.gallery",
+    "team_id": "38G42XKPST",
+    "designated_requirement": "identifier \"com.ntwind.remote.gallery\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"38G42XKPST\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ntwind.remote.gallery-LaunchAtLoginHelper",
+      "team_id": "38G42XKPST",
+      "designated_requirement": "identifier \"com.ntwind.remote.gallery-LaunchAtLoginHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"38G42XKPST\""
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Location",
+    "Photos"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ntwind.remote.gallery-LaunchAtLoginHelper",
+      "bundle_id": "com.ntwind.remote.gallery-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "38G42XKPST"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
