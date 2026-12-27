@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask 4k-stogram. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.9), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: 4k-stogram
+name: 4K Stogram
+vendor: Open Media OOO
+bundle_id: com.openmedia.4kstogram
+team_id: GHQ37VJF83
+homepage: https://www.4kdownload.com/products/product-stogram
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.openmedia.4kstogram
+  self_updates: true
+  app: 4K Stogram.app
+uninstall:
+  quit:
+    - com.openmedia.4kstogram
+  remove:
+    - /Applications/4K Stogram.app
+  remove_user_data:
+    - ~/Library/Caches/com.openmedia.4kstogram
+    - ~/Library/HTTPStorages/com.openmedia.4kstogram
+    - ~/Library/Preferences/com.openmedia.4kstogram.plist
+    - ~/Library/Saved Application State/com.openmedia.4kstogram.savedState
+aliases: []
+sources:
+  homebrew: 4k-stogram
