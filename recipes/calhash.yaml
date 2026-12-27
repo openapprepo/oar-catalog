@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask calhash. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: calhash
+name: CalHash
+vendor: Joel BARRIERE
+bundle_id: com.titanium.CalHash
+team_id: T49MRBL8UL
+homepage: https://www.titanium-software.fr/en/calhash.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.titanium.CalHash
+  app: CalHash.app
+  download: https://www.titanium-software.fr/download/27/CalHash.dmg
+uninstall:
+  quit:
+    - com.titanium.CalHash
+  remove:
+    - /Applications/CalHash.app
+  remove_user_data:
+    - ~/Library/Logs/CalHash.log
+    - ~/Library/Preferences/com.titanium.Calhash.plist
+    - ~/Library/Saved Application State/com.titanium.Calhash.savedState
+aliases: []
+sources:
+  homebrew: calhash
