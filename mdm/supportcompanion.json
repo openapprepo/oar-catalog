@@ -1,0 +1,45 @@
+{
+  "id": "supportcompanion",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.0.81153",
+    "at": "2026-12-27T16:23:47Z",
+    "source_sha256": "7a8e02eab999c597a591cf401f14fd0147dc520a39d9c1895db52666f96cf795",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.github.macadmins.SupportCompanion",
+    "team_id": "T4SK8ZXCXG",
+    "designated_requirement": "identifier \"com.github.macadmins.SupportCompanion\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = T4SK8ZXCXG",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/SupportCompanion: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.github.macadmins.SupportCompanion.helper",
+      "program": "/Library/PrivilegedHelperTools/com.github.macadmins.SupportCompanion.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.github.macadmins.SupportCompanion"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask supportcompanion. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - uninstall.pkgutil: com.github.macadmins.SupportCompanion came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.github.macadmins.SupportCompanion.helper came from the install test; drop any that another app of the vendor shares
+id: supportcompanion
+name: SupportCompanion
+vendor: Mac Admins Open Source
+bundle_id: com.github.macadmins.SupportCompanion
+team_id: T4SK8ZXCXG
+homepage: https://github.com/macadmins/SupportCompanion
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: macadmins/SupportCompanion
+    asset: SupportCompanion-*.pkg
+  blocking:
+    - com.github.macadmins.SupportCompanion
+uninstall:
+  quit:
+    - com.github.macadmins.SupportCompanion
+  remove:
+    - /Applications/SupportCompanion.app
+  launchd:
+    - com.github.macadmins.SupportCompanion.helper
+  pkgutil:
+    - com.github.macadmins.SupportCompanion
+  remove_user_data:
+    - ~/Library/Application Support/SupportCompanion
+    - ~/Library/Preferences/com.github.macadmins.SupportCompanion.plist
+aliases: []
+sources:
+  homebrew: supportcompanion
