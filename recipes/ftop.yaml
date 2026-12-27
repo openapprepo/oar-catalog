@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ftop. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: ftop
+name: Ftop
+vendor: Meng Xiang
+bundle_id: dev.ftop.app
+team_id: YHQ2HJF58N
+homepage: https://github.com/Nongfsq/ftop
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Nongfsq/ftop
+    asset: Ftop-*-arm64.zip
+  blocking:
+    - dev.ftop.app
+  self_updates: true
+  app: Ftop.app
+uninstall:
+  quit:
+    - dev.ftop.app
+  remove:
+    - /Applications/Ftop.app
+  remove_user_data:
+    - ~/Library/Preferences/dev.ftop.app.plist
+aliases: []
+sources:
+  homebrew: ftop
