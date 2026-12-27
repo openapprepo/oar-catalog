@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask bdash. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: bdash
+name: Bdash
+vendor: Shintaro Morikawa
+bundle_id: io.bdash
+team_id: 4GERXBURZN
+homepage: https://github.com/bdash-app/bdash
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: bdash-app/bdash
+    asset: Bdash-*-universal-mac.zip
+  blocking:
+    - io.bdash
+  app: Bdash.app
+uninstall:
+  quit:
+    - io.bdash
+  remove:
+    - /Applications/Bdash.app
+  remove_user_data:
+    - ~/Library/Application Support/Bdash
+    - ~/Library/Logs/Bdash
+    - ~/Library/Preferences/io.bdash.plist
+    - ~/Library/Saved Application State/io.bdash.savedState
+aliases: []
+sources:
+  homebrew: bdash
