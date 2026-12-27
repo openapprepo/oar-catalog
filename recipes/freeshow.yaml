@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask freeshow. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: freeshow
+name: FreeShow
+vendor: Live Church Solutions
+bundle_id: app.freeshow
+team_id: 84A55Q9H5B
+homepage: https://freeshow.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ChurchApps/FreeShow
+    asset: FreeShow-*-arm64.zip
+  blocking:
+    - app.freeshow
+  self_updates: true
+  app: FreeShow.app
+uninstall:
+  quit:
+    - app.freeshow
+  remove:
+    - /Applications/FreeShow.app
+  remove_user_data:
+    - ~/Library/Application Support/freeshow
+    - ~/Library/Preferences/app.freeshow.plist
+    - ~/Library/Saved Application State/app.freeshow.savedState
+aliases: []
+sources:
+  homebrew: freeshow
