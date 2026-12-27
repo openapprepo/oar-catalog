@@ -1,0 +1,101 @@
+{
+  "id": "remote-buddy",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.8.1",
+    "at": "2026-12-27T09:01:29Z",
+    "source_sha256": "b16fd3fc2bd7355c814c577cdcc4cf8b67bbb1fc228fb832102e2132aac6efaf",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.iospirit.RemoteBuddy",
+    "team_id": "UH96K9N25C",
+    "designated_requirement": "anchor apple generic and identifier \"com.iospirit.RemoteBuddy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UH96K9N25C)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Frameworks/ISUpdateKit.framework/Versions/A/Resources/Installer Helper.app/Contents/Library/LaunchServices/com.iospirit.iscatalog.helper",
+      "identifier_type": "path",
+      "identifier": "com.iospirit.iscatalog.helper",
+      "team_id": "UH96K9N25C",
+      "designated_requirement": "anchor apple generic and identifier \"com.iospirit.iscatalog.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UH96K9N25C)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.iospirit.hideventrouter",
+      "identifier_type": "path",
+      "identifier": "com.iospirit.hideventrouter",
+      "team_id": "UH96K9N25C",
+      "designated_requirement": "anchor apple generic and identifier \"com.iospirit.hideventrouter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UH96K9N25C)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ISPermissionKit.framework/Versions/A/ISPermissionKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/ISPermissionKit.framework/Versions/A/ISPermissionKit: Privacy_Accessibility",
+        "Contents/Frameworks/VIKit.framework/Versions/A/VIKit: AXIsProcessTrusted",
+        "Contents/PlugIns/Tunes.rbbehaviour/Contents/MacOS/Tunes: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/LERemoteKit.framework/Versions/A/LERemoteKit: CGEventTapCreate",
+        "Contents/MacOS/Remote Buddy: CGEventTapCreate",
+        "Contents/PlugIns/SiriRemote.rcplugin/Contents/Frameworks/LERemoteKit.framework/Versions/A/LERemoteKit: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/VIKit.framework/Versions/A/VIKit: CGEventPost",
+        "Contents/Frameworks/VIKit.framework/Versions/A/VIKit: CGEventPostToPSN",
+        "Contents/Frameworks/VIKit.framework/Versions/A/VIKit: CGEventPostToPid",
+        "Contents/MacOS/Remote Buddy: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ISPermissionKit.framework/Versions/A/ISPermissionKit: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/ISPermissionKit.framework/Versions/A/ISPermissionKit: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Remote Buddy: NSNetServiceBrowser",
+        "Contents/PlugIns/Tunes.rbbehaviour/Contents/MacOS/Tunes: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.iospirit.RemoteBuddy"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

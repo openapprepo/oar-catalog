@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask remote-buddy. Check before merging:
+#   - name: the request says Remote Buddy 2, the app is called Remote Buddy
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: remote-buddy
+name: Remote Buddy
+vendor: IOSPIRIT GmbH
+bundle_id: com.iospirit.RemoteBuddy
+team_id: UH96K9N25C
+homepage: https://www.iospirit.com/products/remotebuddy/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.iospirit.RemoteBuddy
+  app: Remote Buddy.app
+  download: https://www.iospirit.com/products/remotebuddy/download/RemoteBuddy.zip
+uninstall:
+  quit:
+    - com.iospirit.RemoteBuddy
+  remove:
+    - /Applications/Remote Buddy.app
+  remove_user_data:
+    - ~/Library/Application Support/Remote Buddy
+    - ~/Library/Preferences/com.iospirit.RemoteBuddy.plist
+    - ~/Library/Saved Application State/com.iospirit.RemoteBuddy.savedState
+aliases: []
+sources:
+  homebrew: remote-buddy
