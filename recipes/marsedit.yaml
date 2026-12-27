@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask marsedit. Check before merging:
+#   - name: the request says MarsEdit 5, the app is called MarsEdit
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://redsweater.com/marsedit/appcast5.php comes from the app's Info.plist; check that it lists the newest version first
+id: marsedit
+name: MarsEdit
+vendor: Red Sweater Software
+bundle_id: com.red-sweater.marsedit5
+team_id: 493CVA9A35
+homepage: https://redsweater.com/marsedit/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://redsweater.com/marsedit/appcast5.php
+  blocking:
+    - com.red-sweater.marsedit5
+  self_updates: true
+  app: MarsEdit.app
+uninstall:
+  quit:
+    - com.red-sweater.marsedit5
+  remove:
+    - /Applications/MarsEdit.app
+  remove_user_data:
+    - ~/Library/Group Containers/493CVA9A35.com.red-sweater
+aliases: []
+sources:
+  homebrew: marsedit
