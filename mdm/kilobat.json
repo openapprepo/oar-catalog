@@ -1,0 +1,119 @@
+{
+  "id": "kilobat",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.12.1",
+    "at": "2026-12-27T18:53:51Z",
+    "source_sha256": "076d666f0dbe8c45c2feec67cb066d766440fe1a08603a2c357bbbd841e140e5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "co.seifi.kilobat",
+    "team_id": "HAR874R67J",
+    "designated_requirement": "identifier \"co.seifi.kilobat\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HAR874R67J",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/KilobatPowerHelper",
+      "identifier_type": "path",
+      "identifier": "co.seifi.kilobat.power",
+      "team_id": "HAR874R67J",
+      "designated_requirement": "identifier \"co.seifi.kilobat.power\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HAR874R67J"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Calendar",
+    "LocalNetwork",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Kilobat: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kilobat: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/kilobat: Privacy_LocationServices",
+        "Contents/Helpers/kilobat: requestWhenInUseAuthorization",
+        "Contents/MacOS/Kilobat: Privacy_LocationServices",
+        "Contents/MacOS/Kilobat: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kilobat: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kilobat: Privacy_Calendars",
+        "Contents/MacOS/Kilobat: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Kilobat: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "co.seifi.kilobat.filter",
+      "team_id": "HAR874R67J",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "identifier \"co.seifi.kilobat.filter\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HAR874R67J",
+      "network_providers": [
+        "filter-data"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "co.seifi.kilobat.power",
+      "bundle_id": "co.seifi.kilobat",
+      "program": "Contents/MacOS/KilobatPowerHelper",
+      "team_id": "HAR874R67J"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "co.seifi.kilobat"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "co.seifi.kilobat.widgets",
+      "team_id": "HAR874R67J",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/KilobatWidgets.appex",
+      "designated_requirement": "identifier \"co.seifi.kilobat.widgets\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HAR874R67J"
+    }
+  ],
+  "advice": []
+}

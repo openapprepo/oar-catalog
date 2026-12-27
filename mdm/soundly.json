@@ -1,0 +1,59 @@
+{
+  "id": "soundly",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.12.18",
+    "at": "2026-12-27T18:36:36Z",
+    "source_sha256": "7e07713f66bfe3871b160582892f010fa269e2cad923f2142a8469664ff74b55",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.soundly.Soundly",
+    "team_id": "67Y6N7VTDG",
+    "designated_requirement": "identifier \"com.soundly.Soundly\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"67Y6N7VTDG\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.7/PyQt5/Qt/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.7/PyQt5/Qt/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/resources/plugins/SoundlyMonitor.aaxplugin/Contents/MacOS/SoundlyMonitor: CGWindowListCreateImage",
+        "Contents/Resources/resources/plugins/SoundlyMonitor.vst3/Contents/MacOS/SoundlyMonitor: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/dependencies/macPyObjCIntel/Foundation/_Foundation.cpython-37m-darwin.so: NSNetServiceBrowser",
+        "Contents/Resources/lib/python3.7/Foundation/_Foundation.cpython-37m-darwin.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

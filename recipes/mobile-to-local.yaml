@@ -1,0 +1,30 @@
+id: mobile-to-local
+name: Mobile to Local
+vendor: Leslie Helou
+bundle_id: pse.jamf.mobile-to-local
+team_id: PS2F6S478M
+homepage: https://github.com/BIG-RAT/mobile_to_local
+description: Converts mobile accounts on Macs bound to Active Directory into local accounts, keeping the user's data.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: BIG-RAT/mobile_to_local
+    asset: Mobile.to.Local.zip
+  blocking:
+    - pse.jamf.mobile-to-local
+  app: Mobile to Local.app
+uninstall:
+  quit:
+    - pse.jamf.mobile-to-local
+  remove:
+    - /Applications/Mobile to Local.app
+  remove_user_data:
+    - ~/Library/Caches/pse.jamf.mobile-to-local
+    - ~/Library/HTTPStorages/pse.jamf.mobile-to-local
+    - ~/Library/Preferences/pse.jamf.mobile-to-local.plist
+    - ~/Library/Saved Application State/pse.jamf.mobile-to-local.savedState
+aliases: []
+sources:
+  installomator: mobiletolocal

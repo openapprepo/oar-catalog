@@ -1,0 +1,32 @@
+id: backgrounds
+name: Backgrounds
+vendor: SAP SE
+bundle_id: corp.sap.Backgrounds
+team_id: 7R5ZEU67FQ
+homepage: https://github.com/SAP/backgrounds
+description: Creates desktop wallpapers from gradients, colors and patterns and sets them on one or all displays.
+category: design
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: SAP/backgrounds
+    asset: Backgrounds_*.pkg
+  blocking:
+    - corp.sap.Backgrounds
+uninstall:
+  quit:
+    - corp.sap.Backgrounds
+  remove:
+    - /Applications/Backgrounds.app
+  pkgutil:
+    - corp.sap.Backgrounds.pkg
+  remove_user_data:
+    - ~/Library/Containers/corp.sap.Backgrounds
+    - ~/Library/Caches/corp.sap.Backgrounds
+    - ~/Library/HTTPStorages/corp.sap.Backgrounds
+    - ~/Library/Preferences/corp.sap.Backgrounds.plist
+    - ~/Library/Saved Application State/corp.sap.Backgrounds.savedState
+aliases: []
+sources:
+  installomator: backgrounds
