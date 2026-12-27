@@ -1,0 +1,44 @@
+{
+  "id": "jellybox",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.14.0",
+    "at": "2026-12-27T13:11:00Z",
+    "source_sha256": "4a6c922170d27328f7f0181504346c318cb72b839626c7fae442c9ee9e91de7f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.prodigytech.jellybox",
+    "team_id": "RVM9F3VSHV",
+    "designated_requirement": "identifier \"com.prodigytech.jellybox\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = RVM9F3VSHV",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/mediakeys_proxy.framework/Versions/A/mediakeys_proxy: AXIsProcessTrusted",
+        "Contents/Frameworks/mediakeys_proxy.framework/Versions/A/mediakeys_proxy: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/MediaKeyTap.framework/Versions/A/MediaKeyTap: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

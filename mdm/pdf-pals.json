@@ -1,0 +1,57 @@
+{
+  "id": "pdf-pals",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.12.0",
+    "at": "2026-12-27T13:11:09Z",
+    "source_sha256": "b93489622d7a420230a72760f0747160da50cd4bb1bad671593f8f52d22973a7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "co.podzim.PDFPals",
+    "team_id": "6D5N473QP3",
+    "designated_requirement": "anchor apple generic and identifier \"co.podzim.PDFPals\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6D5N473QP3\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/PDF Pals: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/PDF Pals: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PDFPalsV2Pro.framework/Versions/A/PDFPalsV2Pro: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PDFPalsV2Pro.framework/Versions/A/PDFPalsV2Pro: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "co.podzim.PDFPals"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
