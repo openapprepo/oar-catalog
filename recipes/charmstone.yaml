@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask charmstone. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://charmstone.app/downloads/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+id: charmstone
+name: Charmstone
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.CharmstonePro
+team_id: XSYZ3E4B7D
+homepage: https://charmstone.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://charmstone.app/downloads/updates.xml
+  blocking:
+    - com.knollsoft.CharmstonePro
+  self_updates: true
+  app: Charmstone.app
+uninstall:
+  quit:
+    - com.knollsoft.CharmstonePro
+  remove:
+    - /Applications/Charmstone.app
+  remove_user_data:
+    - ~/Library/Application Support/Charmstone Pro
+    - ~/Library/Application Support/Charmstone
+    - ~/Library/Caches/com.knollsoft.CharmstonePro
+    - ~/Library/HTTPStorages/com.knollsoft.CharmstonePro
+    - ~/Library/HTTPStorages/com.knollsoft.CharmstonePro.binarycookies
+    - ~/Library/Preferences/com.knollsoft.CharmstonePro.plist
+aliases: []
+sources:
+  homebrew: charmstone
