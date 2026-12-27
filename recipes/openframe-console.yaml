@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openframe-console. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: openframe-console
+name: OpenFrame Console
+vendor: Flamingo AI, Inc.
+bundle_id: com.openframe.console
+team_id: F7LDSU8JPJ
+homepage: https://openframe.ai/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: flamingo-stack/openframe-oss-frontend
+    asset: OpenFrame-Console_*_universal.dmg
+  blocking:
+    - com.openframe.console
+  self_updates: true
+  app: OpenFrame Console.app
+uninstall:
+  quit:
+    - com.openframe.console
+  remove:
+    - /Applications/OpenFrame Console.app
+  launchd:
+    - com.openframe.console
+  remove_user_data:
+    - ~/Library/Application Support/com.openframe.console
+    - ~/Library/Caches/com.openframe.console
+    - ~/Library/Logs/com.openframe.console
+    - ~/Library/WebKit/com.openframe.console
+aliases: []
+sources:
+  homebrew: openframe-console
