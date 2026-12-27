@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask iexplorer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://macroplant.com/iexplorer/mac/v4/appcast comes from the app's Info.plist; check that it lists the newest version first
+id: iexplorer
+name: iExplorer
+vendor: Macroplant LLC
+bundle_id: com.macroplant.iExplorer
+team_id: H2C3XE4Q3U
+homepage: https://macroplant.com/iexplorer
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://macroplant.com/iexplorer/mac/v4/appcast
+  blocking:
+    - com.macroplant.iExplorer
+  app: iExplorer.app
+uninstall:
+  quit:
+    - com.macroplant.iExplorer
+  remove:
+    - /Applications/iExplorer.app
+  remove_user_data:
+    - ~/Library/Caches/com.macroplant.iExplorer
+    - ~/Library/Caches/KSCrash/iExplorer
+    - ~/Library/HTTPStorages/com.macroplant.iExplorer
+    - ~/Library/HTTPStorages/com.macroplant.iExplorer.binarycookies
+    - ~/Library/Preferences/com.macroplant.iExplorer.plist
+    - ~/Library/Saved Application State/com.macroplant.iExplorer.savedState
+aliases: []
+sources:
+  homebrew: iexplorer
