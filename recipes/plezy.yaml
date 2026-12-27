@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask plezy. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://cdn.jsdelivr.net/gh/edde746/plezy@appcast/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: plezy
+name: Plezy
+vendor: Edvard Wikhall
+bundle_id: com.edde746.plezy
+team_id: G88U5B5783
+homepage: https://plezy.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: edde746/plezy
+    asset: plezy-macos.dmg
+  blocking:
+    - com.edde746.plezy
+  self_updates: true
+  app: Plezy.app
+uninstall:
+  quit:
+    - com.edde746.plezy
+  remove:
+    - /Applications/Plezy.app
+  remove_user_data:
+    - ~/Library/Application Support/com.edde746.plezy
+    - ~/Library/Caches/com.edde746.plezy
+    - ~/Library/Caches/SentryCrash/Plezy
+    - ~/Library/HTTPStorages/com.edde746.plezy
+    - ~/Library/Preferences/com.edde746.plezy.plist
+aliases: []
+sources:
+  homebrew: plezy
