@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask notational-velocity. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app also names a Sparkle feed (https://notational.net/nvupdates.xml); consider it if the current source is unreliable
+id: notational-velocity
+name: Notational Velocity
+vendor: Zachary Schneirov
+bundle_id: net.notational.velocity
+team_id: E45CR7ALA5
+homepage: https://notational.net/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: scrod/nv
+    asset: NotationalVelocity-*.zip
+  blocking:
+    - net.notational.velocity
+  self_updates: true
+  app: Notational Velocity.app
+uninstall:
+  quit:
+    - net.notational.velocity
+  remove:
+    - /Applications/Notational Velocity.app
+  remove_user_data:
+    - ~/Library/Preferences/net.notational.velocity.plist
+aliases: []
+sources:
+  homebrew: notational-velocity
