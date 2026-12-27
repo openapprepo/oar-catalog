@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask windowkeys. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.apptorium.com/updates/windowkeys comes from the app's Info.plist; check that it lists the newest version first
+id: windowkeys
+name: WindowKeys
+vendor: Apptorium
+bundle_id: com.apptorium.WindowKeys
+team_id: MLZTD8K9AU
+homepage: https://www.apptorium.com/windowkeys
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.apptorium.com/updates/windowkeys
+  blocking:
+    - com.apptorium.WindowKeys
+  app: WindowKeys.app
+uninstall:
+  quit:
+    - com.apptorium.WindowKeys
+  remove:
+    - /Applications/WindowKeys.app
+  remove_user_data:
+    - ~/Library/Caches/com.apptorium.WindowKeys
+    - ~/Library/HTTPStorages/com.apptorium.WindowKeys
+    - ~/Library/Preferences/com.apptorium.WindowKeys.plist
+    - ~/Library/WebKit/com.apptorium.WindowKeys
+aliases: []
+sources:
+  homebrew: windowkeys
