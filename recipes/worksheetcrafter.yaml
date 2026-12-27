@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask worksheetcrafter. Check before merging:
+#   - name: the request says Worksheet Crafter, the app is called WorksheetCrafter
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: worksheetcrafter
+name: WorksheetCrafter
+vendor: SchoolCraft GmbH
+bundle_id: com.schoolcraft.Worksheet Crafter
+team_id: L8D3496L9B
+homepage: https://worksheetcrafter.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.schoolcraft.Worksheet Crafter
+  download: https://website.cdn.getschoolcraft.com/downloads/worksheet-crafter_2026.3.8.pkg
+uninstall:
+  quit:
+    - com.schoolcraft.Worksheet Crafter
+  remove:
+    - /Applications/WorksheetCrafter.app
+  pkgutil:
+    - com.schoolcraft.pkg.worksheetcrafter
+  remove_user_data:
+    - ~/Library/Application Scripts/com.SchoolCraft.WorksheetCrafter.WsCQuickLook
+    - ~/Library/Application Scripts/com.SchoolCraft.WorksheetCrafter.WsCThumbnail
+    - ~/Library/Application Support/WorksheetCrafter
+    - ~/Library/Containers/com.SchoolCraft.WorksheetCrafter.WsCQuickLook
+    - ~/Library/Containers/com.SchoolCraft.WorksheetCrafter.WsCThumbnail
+    - ~/Library/Containers/WorksheetCrafter
+    - ~/Library/Preferences/com.schoolcraft.Worksheet Crafter.plist
+    - ~/Library/Saved Application State/com.SchoolCraft.WillBeReplacedByQMake.savedState
+aliases: []
+sources:
+  homebrew: worksheetcrafter
