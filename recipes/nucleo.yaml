@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask nucleo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.3.0), so it is not a latest link; find the vendor's feed
+id: nucleo
+name: Nucleo
+vendor: Amber Creative SRL
+bundle_id: co.ambercreative.nucleo
+team_id: 62YXLY7NMM
+homepage: https://nucleoapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - co.ambercreative.nucleo
+  app: Nucleo.app
+uninstall:
+  quit:
+    - co.ambercreative.nucleo
+  remove:
+    - /Applications/Nucleo.app
+  remove_user_data:
+    - ~/Library/Application Support/Nucleo
+    - ~/Library/Logs/Nucleo
+    - ~/Library/Preferences/co.ambercreative.nucleo.plist
+    - ~/Library/Saved Application State/co.ambercreative.nucleo.savedState
+aliases: []
+sources:
+  homebrew: nucleo
