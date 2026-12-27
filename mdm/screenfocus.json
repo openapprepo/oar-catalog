@@ -1,0 +1,36 @@
+{
+  "id": "screenfocus",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.1",
+    "at": "2026-12-27T15:40:36Z",
+    "source_sha256": "4b4bafc62e0f17896c11b3683cff2dbc7f4dc68f0d46a32c817bf9a6eb254959",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.apptorium.ScreenFocus-dm",
+    "team_id": "MLZTD8K9AU",
+    "designated_requirement": "anchor apple generic and identifier \"com.apptorium.ScreenFocus-dm\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZTD8K9AU)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ScreenFocus: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
