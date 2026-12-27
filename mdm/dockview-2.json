@@ -1,0 +1,60 @@
+{
+  "id": "dockview-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.7.0",
+    "at": "2026-12-27T04:32:55Z",
+    "source_sha256": "db17922e5ad464fd5d26ec04e23ca9ce0920fef32007dfb6b45163a3f35dfebf",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.macplus-software.com.DockView-2",
+    "team_id": "ZCQ7H77CA9",
+    "designated_requirement": "anchor apple generic and identifier \"com.macplus-software.com.DockView-2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZCQ7H77CA9)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DockView 2: AXIsProcessTrusted",
+        "Contents/MacOS/DockView 2: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/DockView 2: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DockView 2: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DockView 2: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/DockView 2: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/DockView 2: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

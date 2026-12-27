@@ -1,0 +1,60 @@
+{
+  "id": "vitals",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.19",
+    "at": "2026-12-27T04:28:30Z",
+    "source_sha256": "0f43570c19fd1cbfc0b569dc9bae47a477ff6a8a3997edeb38169cb9ad82cc93",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.forestudio.Vitals",
+    "team_id": "36PG92ADZU",
+    "designated_requirement": "identifier \"com.forestudio.Vitals\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"36PG92ADZU\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/VitalsHelper",
+      "identifier_type": "path",
+      "identifier": "com.forestudio.Vitals.helper",
+      "team_id": "36PG92ADZU",
+      "designated_requirement": "identifier \"com.forestudio.Vitals.helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"36PG92ADZU\""
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.forestudio.Vitals.helper",
+      "bundle_id": "com.forestudio.Vitals",
+      "program": "Contents/MacOS/VitalsHelper",
+      "team_id": "36PG92ADZU"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.forestudio.Vitals"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.forestudio.Vitals.controls",
+      "team_id": "36PG92ADZU",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/VitalsControls.appex",
+      "designated_requirement": "identifier \"com.forestudio.Vitals.controls\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"36PG92ADZU\""
+    }
+  ],
+  "advice": []
+}
