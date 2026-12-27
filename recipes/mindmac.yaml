@@ -1,0 +1,38 @@
+id: mindmac
+name: MindMac
+vendor: Minh Hoang Nguyen
+bundle_id: app.mindmac.macos
+team_id: KRMVUJ3G59
+homepage: https://mindmac.app/
+description: Native chat client for ChatGPT and other AI models, using your own API keys.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MindMacApp/MindMac
+    asset: MindMac_*.dmg
+  blocking:
+    - app.mindmac.macos
+  self_updates: true
+  app: MindMac.app
+uninstall:
+  quit:
+    - app.mindmac.macos
+  remove:
+    - /Applications/MindMac.app
+  remove_user_data:
+    - ~/Library/Application Support/app.mindmac.macos
+    - ~/Library/Application Support/MindMac
+    - ~/Library/Caches/app.mindmac.macos
+    - ~/Library/Caches/com.crashlytics.data/app.mindmac.macos
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/app.mindmac.macos
+    - ~/Library/Containers/org.sparkle-project.Downloader/Data/Library/Caches/app.mindmac.macos
+    - ~/Library/HTTPStorages/app.mindmac.macos
+    - ~/Library/HTTPStorages/app.mindmac.macos.binarycookies
+    - ~/Library/Preferences/app.mindmac.macos.plist
+    - ~/Library/Saved Application State/app.mindmac.macos.savedState
+    - ~/Library/WebKit/app.mindmac.macos
+aliases: []
+sources:
+  homebrew: mindmac
