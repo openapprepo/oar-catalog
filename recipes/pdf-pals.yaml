@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask pdf-pals. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://pdfpals.com/sparkle/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://download.pdfpals.com/releases/PDFPals-37.zip) where the requested link is a dmg; format is zip with app PDF Pals.app
+id: pdf-pals
+name: PDF Pals
+vendor: Podzim LLC
+bundle_id: co.podzim.PDFPals
+team_id: 6D5N473QP3
+homepage: https://pdfpals.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://pdfpals.com/sparkle/appcast.xml
+  blocking:
+    - co.podzim.PDFPals
+  self_updates: true
+  app: PDF Pals.app
+uninstall:
+  quit:
+    - co.podzim.PDFPals
+  remove:
+    - /Applications/PDF Pals.app
+  remove_user_data:
+    - ~/Library/Application Scripts/6D5N473QP3.co.podzim.PDFPals
+    - ~/Library/Application Scripts/co.podzim.PDFPals
+    - ~/Library/Caches/co.podzim.PDFPals
+    - ~/Library/Containers/co.podzim.PDFPals
+    - ~/Library/Group Containers/6D5N473QP3.co.podzim.PDFPals
+    - ~/Library/HTTPStorages/co.podzim.PDFPals
+    - ~/Library/Preferences/co.podzim.PDFPals.plist
+    - ~/Library/WebKit/co.podzim.PDFPals
+aliases: []
+sources:
+  homebrew: pdf-pals
