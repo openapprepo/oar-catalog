@@ -1,0 +1,32 @@
+id: origami-studio
+name: Origami Studio
+vendor: Meta Platforms, Inc.
+bundle_id: com.facebook.Origami-Studio
+team_id: V9WTTPBFK9
+homepage: https://origami.design/
+description: Design tool from Meta to build interactive, animated prototypes of apps and preview them live on a phone.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.facebook.com/mobile_builds/appcast.xml?app_id=892075810923571&flavor=production
+  blocking:
+    - com.facebook.Origami-Studio
+  app: Origami Studio.app
+uninstall:
+  quit:
+    - com.facebook.Origami-Studio
+  remove:
+    - /Applications/Origami Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/com.facebook.Origami-Studio
+    - ~/Library/Application Support/Origami Studio
+    - ~/Library/Caches/com.facebook.Origami-Studio
+    - ~/Library/HTTPStorages/com.facebook.Origami-Studio
+    - ~/Library/Logs/com.facebook.Origami-Studio
+    - ~/Library/Preferences/com.facebook.Origami-Studio.plist
+    - ~/Library/Saved Application State/com.facebook.Origami-Studio.savedState
+aliases: []
+sources:
+  homebrew: origami-studio
