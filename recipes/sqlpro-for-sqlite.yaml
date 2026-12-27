@@ -1,0 +1,28 @@
+id: sqlpro-for-sqlite
+name: SQLPro for SQLite
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.sqliteprofessional
+team_id: LKJB72232C
+homepage: https://www.sqlitepro.com/
+description: Editor for SQLite databases to browse tables, run queries with autocompletion and change the schema.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.sqlitepro.com/download.php
+  download: https://d3fwkemdw8spx3.cloudfront.net/sqlite/SQLProSQLite.*.dmg
+  blocking:
+    - com.hankinsoft.osx.sqliteprofessional
+  app: SQLPro for SQLite.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.sqliteprofessional
+  remove:
+    - /Applications/SQLPro for SQLite.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.sqliteprofessional
+    - ~/Library/Containers/com.hankinsoft.osx.sqliteprofessional
+aliases: []
+sources:
+  homebrew: sqlpro-for-sqlite

@@ -1,0 +1,69 @@
+{
+  "id": "crashplan",
+  "status": "analysed",
+  "analysed": {
+    "version": "12.2.0",
+    "at": "2026-12-27T12:12:08Z",
+    "source_sha256": "ad77376b25121b26e70d0a0b1628cdb7b885956c8ea19036acac65ad4b3f7506",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.crashplan.desktop",
+    "team_id": "UGHXR79U6M",
+    "designated_requirement": "identifier \"com.crashplan.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UGHXR79U6M",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "Calendar",
+    "LocalNetwork",
+    "Photos",
+    "Reminders",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LaunchServices/CrashPlanService.app/Contents/Resources/jre/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.crashplan.engine"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.crashplan.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
