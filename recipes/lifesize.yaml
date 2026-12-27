@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label lifesize and Homebrew cask lifesize. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.0.21), so it is not a latest link; find the vendor's feed
+id: lifesize
+name: Lifesize
+vendor: LifeSize Communications, Inc
+bundle_id: com.lifesize.cloud
+team_id: L57M4NT7Y7
+homepage: https://www.lifesize.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.lifesize.cloud
+  self_updates: true
+  app: Lifesize.app
+uninstall:
+  quit:
+    - com.lifesize.cloud
+  remove:
+    - /Applications/Lifesize.app
+  remove_user_data:
+    - ~/Library/Application Support/Lifesize
+    - ~/Library/Caches/com.lifesize.cloud
+    - ~/Library/Caches/com.lifesize.cloud.ShipIt
+    - ~/Library/HTTPStorages/com.lifesize.cloud
+    - ~/Library/LaunchAgents/com.lifesize.LifesizeAppService.agent.plist
+    - ~/Library/Logs/Lifesize
+    - ~/Library/Preferences/com.lifesize.cloud.plist
+    - ~/Library/Saved Application State/com.lifesize.cloud.savedState
+aliases: []
+sources:
+  installomator: lifesize
+  homebrew: lifesize
