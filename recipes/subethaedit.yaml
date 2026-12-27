@@ -1,0 +1,29 @@
+id: subethaedit
+name: SubEthaEdit
+vendor: Dominik Wagner
+bundle_id: de.codingmonkeys.SubEthaEdit.MacFULL
+team_id: S76GCAG929
+homepage: https://subethaedit.net/
+description: Text and code editor with syntax highlighting where several people can edit the same document live over the network.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://subethaedit.net/appcast.xml
+  blocking:
+    - de.codingmonkeys.SubEthaEdit.MacFULL
+  self_updates: true
+  app: SubEthaEdit.app
+uninstall:
+  quit:
+    - de.codingmonkeys.SubEthaEdit.MacFULL
+  remove:
+    - /Applications/SubEthaEdit.app
+  remove_user_data:
+    - ~/Library/Application Scripts/de.codingmonkeys.SubEthaEdit.MacFULL
+    - ~/Library/Containers/de.codingmonkeys.SubEthaEdit.MacFULL
+aliases: []
+sources:
+  installomator: subethaedit
+  homebrew: subethaedit

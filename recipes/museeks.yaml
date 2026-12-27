@@ -1,0 +1,29 @@
+id: museeks
+name: Museeks
+vendor: Pierre de la Martinière
+bundle_id: io.museeks.app
+team_id: YK6MWU3892
+homepage: https://museeks.io/
+description: Lightweight open-source music player for a local library, with playlists, a queue and a simple track list.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: martpie/museeks
+    asset: Museeks_*_universal.dmg
+  blocking:
+    - io.museeks.app
+  app: Museeks.app
+uninstall:
+  quit:
+    - io.museeks.app
+  remove:
+    - /Applications/Museeks.app
+  remove_user_data:
+    - ~/Library/Caches/io.museeks.app
+    - ~/Library/HTTPStorages/io.museeks.app
+    - ~/Library/Preferences/io.museeks.app.plist
+    - ~/Library/Saved Application State/io.museeks.app.savedState
+aliases: []
+sources: {}

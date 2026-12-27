@@ -1,0 +1,67 @@
+{
+  "id": "keyboard-cowboy",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.28.4",
+    "at": "2026-12-27T00:44:25Z",
+    "source_sha256": "e95e4cc8fd5438215da659acfe20cd901081edcf7aa99824b6fc4001d5b5fc52",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.zenangst.Keyboard-Cowboy",
+    "team_id": "E23HUP39A3",
+    "designated_requirement": "anchor apple generic and identifier \"com.zenangst.Keyboard-Cowboy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = E23HUP39A3)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboard Cowboy: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Keyboard Cowboy: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Cowboy: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboard Cowboy: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboard Cowboy: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

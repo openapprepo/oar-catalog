@@ -1,0 +1,30 @@
+id: freeshow
+name: FreeShow
+vendor: Live Church Solutions
+bundle_id: app.freeshow
+team_id: 84A55Q9H5B
+homepage: https://freeshow.app/
+description: Free presentation app for churches and events that shows song lyrics, slides and media on a second screen or stream.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ChurchApps/FreeShow
+    asset: FreeShow-*-arm64.zip
+  blocking:
+    - app.freeshow
+  self_updates: true
+  app: FreeShow.app
+uninstall:
+  quit:
+    - app.freeshow
+  remove:
+    - /Applications/FreeShow.app
+  remove_user_data:
+    - ~/Library/Application Support/freeshow
+    - ~/Library/Preferences/app.freeshow.plist
+    - ~/Library/Saved Application State/app.freeshow.savedState
+aliases: []
+sources:
+  homebrew: freeshow
