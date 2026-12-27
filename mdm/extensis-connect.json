@@ -1,0 +1,54 @@
+{
+  "id": "extensis-connect",
+  "status": "analysed",
+  "analysed": {
+    "version": "29.0.1",
+    "at": "2026-12-27T18:28:41Z",
+    "source_sha256": "4c1415cc060010ffd89e002fa2a7c87db4c3e74c03d3ea12032de9836284115f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.extensis.connect",
+    "team_id": "J6MMHGD9D6",
+    "designated_requirement": "identifier \"com.extensis.connect\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6MMHGD9D6",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.extensis.plugin-install-helper",
+      "identifier_type": "path",
+      "identifier": "com.extensis.plugin-install-helper",
+      "team_id": "J6MMHGD9D6",
+      "designated_requirement": "identifier \"com.extensis.plugin-install-helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6MMHGD9D6"
+    },
+    {
+      "path": "Contents/Resources/Connect Plugin Installer.app/Contents/Library/LaunchServices/com.extensis.install-helper",
+      "identifier_type": "path",
+      "identifier": "com.extensis.install-helper",
+      "team_id": "J6MMHGD9D6",
+      "designated_requirement": "anchor apple generic and identifier \"com.extensis.install-helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J6MMHGD9D6)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.extensis.connect",
+    "com.extensis.PluginInstaller"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
