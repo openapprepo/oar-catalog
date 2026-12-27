@@ -1,0 +1,29 @@
+id: editready
+name: EditReady
+vendor: The Sync Factory
+bundle_id: video.hedge.EditReady.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/editready
+description: Converts and rewraps camera footage in batches to edit-ready formats, keeping metadata and adding LUTs.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/editready/macos/appcast/editready-prod.xml
+  blocking:
+    - video.hedge.EditReady.Mac
+  app: EditReady.app
+uninstall:
+  quit:
+    - video.hedge.EditReady.Mac
+  remove:
+    - /Applications/EditReady.app
+  remove_user_data:
+    - ~/Library/Caches/video.hedge.EditReady.Mac
+    - ~/Library/HTTPStorages/video.hedge.EditReady.Mac
+    - ~/Library/Preferences/video.hedge.EditReady.Mac.plist
+    - ~/Library/Saved Application State/video.hedge.EditReady.Mac.savedState
+aliases: []
+sources:
+  installomator: editready

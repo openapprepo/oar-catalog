@@ -1,0 +1,31 @@
+id: company-portal
+name: Company Portal
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.CompanyPortalMac
+team_id: UBF8T346G9
+homepage: https://learn.microsoft.com/mem/intune/
+description: Microsoft Intune app that enrolls a Mac in the organization's management and lets users install company apps.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.CompanyPortalMac
+  download: https://go.microsoft.com/fwlink/?linkid=853070
+uninstall:
+  quit:
+    - com.microsoft.CompanyPortalMac
+  remove:
+    - /Applications/Company Portal.app
+  pkgutil:
+    - com.microsoft.CompanyPortalMac
+  remove_user_data:
+    - ~/Library/Caches/com.microsoft.CompanyPortalMac
+    - ~/Library/HTTPStorages/com.microsoft.CompanyPortalMac
+    - ~/Library/Preferences/com.microsoft.CompanyPortalMac.plist
+    - ~/Library/Saved Application State/com.microsoft.CompanyPortalMac.savedState
+aliases: []
+sources:
+  installomator: microsoftcompanyportal

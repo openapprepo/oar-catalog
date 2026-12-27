@@ -1,0 +1,74 @@
+{
+  "id": "company-portal",
+  "status": "analysed",
+  "analysed": {
+    "version": "53.2612036.000",
+    "at": "2026-12-27T21:07:22Z",
+    "source_sha256": "5cbea53cc6a6c1f15d706da290eb4c72b6198caf9733fcb3a3165e1521d6c3ec",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.microsoft.CompanyPortalMac",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.CompanyPortalMac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "UBF8T346G9.com.microsoft.entrabroker.EntraIdentityBrokerXPC.Mach",
+      "program": "/Applications/Company Portal.app/Contents/XPCServices/Microsoft Single Sign on for Mac.xpc/Contents/MacOS/Microsoft Single Sign on for Mac",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.microsoft.CompanyPortalMac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.CompanyPortalMac.Mac-Autofill-Extension",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/PlugIns/AutofillExtensionMacOS.appex",
+      "designated_requirement": "identifier \"com.microsoft.CompanyPortalMac.Mac-Autofill-Extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
+    {
+      "bundle_id": "com.microsoft.CompanyPortalMac.ssoextension",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.AppSSO.idp-extension",
+      "path": "Contents/PlugIns/Mac SSO Extension.appex",
+      "designated_requirement": "identifier \"com.microsoft.CompanyPortalMac.ssoextension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "advice": []
+}
