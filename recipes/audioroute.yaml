@@ -1,0 +1,52 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask audioroute. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://audio-route.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.pkgutil: com.audioroute.plugin.aax, com.audioroute.launchd.app, com.audioroute.plugin.au, com.audioroute.app, com.audioroute.plugin.vst3, com.audioroute.uninstall, com.audioroute.daemon, com.audioroute.driver, com.audioroute.launchd.daemon came from the install test; drop any that another app of the vendor shares
+id: audioroute
+name: AudioRoute
+vendor: Arvital Soft d.o.o.
+bundle_id: com.audioroute.app
+team_id: 46A6G4F5XX
+homepage: https://audio-route.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://audio-route.com/appcast.xml
+  blocking:
+    - com.audioroute.app
+  self_updates: true
+uninstall:
+  quit:
+    - com.audioroute.app
+  remove:
+    - /Applications/AudioRoute.app
+    - /Library/Application Support/AudioRoute
+    - /Library/Audio/Plug-Ins/HAL/AudioRouteDriver.driver
+  launchd:
+    - com.audioroute.app
+    - com.audioroute.daemon
+  pkgutil:
+    - com.audioroute.plugin.aax
+    - com.audioroute.launchd.app
+    - com.audioroute.plugin.au
+    - com.audioroute.app
+    - com.audioroute.plugin.vst3
+    - com.audioroute.uninstall
+    - com.audioroute.daemon
+    - com.audioroute.driver
+    - com.audioroute.launchd.daemon
+  remove_user_data:
+    - ~/Library/Application Support/AudioRoute
+    - ~/Library/Caches/com.audioroute.app
+    - ~/Library/HTTPStorages/com.audioroute.app
+    - ~/Library/Preferences/com.audioroute.app.plist
+    - ~/Library/Saved Application State/com.audioroute.app.savedState
+aliases: []
+sources:
+  homebrew: audioroute
