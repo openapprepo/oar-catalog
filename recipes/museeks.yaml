@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - sources.homebrew: the Homebrew cask museeks names com.electron.museeks and nothing of io.museeks.app or io.museeks.*: it is another vendor's app with the same name, so its homepage, description, uninstall and zap data are not used
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no usable Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (0.23.4), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: museeks
+name: Museeks
+vendor: Pierre de la Martiniere
+bundle_id: io.museeks.app
+team_id: YK6MWU3892
+homepage: https://museeks.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - io.museeks.app
+  app: Museeks.app
+uninstall:
+  quit:
+    - io.museeks.app
+  remove:
+    - /Applications/Museeks.app
+  remove_user_data:
+    - ~/Library/Caches/io.museeks.app
+    - ~/Library/HTTPStorages/io.museeks.app
+    - ~/Library/Preferences/io.museeks.app.plist
+    - ~/Library/Saved Application State/io.museeks.app.savedState
+aliases: []
+sources: {}
