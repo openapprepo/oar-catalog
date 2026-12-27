@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask snapmotion. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://neededapps.com/appcasts/snapmotion/changelog.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: snapmotion
+name: SnapMotion
+vendor: VIZZINI JEREMY
+bundle_id: com.jeremyvizzini.snapmotion-paddle
+team_id: JVTX6KC453
+homepage: https://neededapps.com/snapmotion/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.jeremyvizzini.snapmotion-paddle
+  self_updates: true
+  app: SnapMotion.app
+uninstall:
+  quit:
+    - com.jeremyvizzini.snapmotion-paddle
+  remove:
+    - /Applications/SnapMotion.app
+  remove_user_data:
+    - ~/Library/Application Support/SnapMotion
+    - ~/Library/Caches/com.jeremyvizzini.snapmotion.osx
+    - ~/Library/Preferences/com.jeremyvizzini.snapmotion.osx.plist
+    - ~/Library/Saved Application State/com.jeremyvizzini.snapmotion.osx.savedState
+aliases: []
+sources:
+  homebrew: snapmotion
