@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label elevate24 and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (2.6.2), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.jigsaw24.Elevate24 came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.jigsaw24.Elevate24Helper, com.jigsaw24.Elevate24 came from the install test; drop any that another app of the vendor shares
+id: elevate24
+name: Elevate24
+vendor: Jigsaw Systems Ltd
+bundle_id: com.jigsaw24.Elevate24
+team_id: 563MYW3H73
+homepage: https://github.com/Jigsaw24/Elevate24
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.jigsaw24.Elevate24
+uninstall:
+  quit:
+    - com.jigsaw24.Elevate24
+  remove:
+    - /Applications/Elevate24.app
+  launchd:
+    - com.jigsaw24.Elevate24Helper
+    - com.jigsaw24.Elevate24
+  pkgutil:
+    - com.jigsaw24.Elevate24
+  remove_user_data:
+    - ~/Library/Caches/com.jigsaw24.Elevate24
+    - ~/Library/HTTPStorages/com.jigsaw24.Elevate24
+    - ~/Library/Preferences/com.jigsaw24.Elevate24.plist
+    - ~/Library/Saved Application State/com.jigsaw24.Elevate24.savedState
+aliases: []
+sources:
+  installomator: elevate24
