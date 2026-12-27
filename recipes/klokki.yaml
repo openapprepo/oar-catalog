@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label klokki and Homebrew cask klokki. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://klokki.com/download/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: klokki
+name: Klokki
+vendor: Stanislav Moor
+bundle_id: com.klokki.macos
+team_id: Q9SATZMHPG
+homepage: https://klokki.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://klokki.com/download/appcast.xml
+  blocking:
+    - com.klokki-launcher
+  self_updates: true
+  app: Klokki.app
+uninstall:
+  quit:
+    - com.klokki-launcher
+  remove:
+    - /Applications/Klokki.app
+  launchd:
+    - com.klokki-launcher
+  remove_user_data:
+    - ~/Library/Application Scripts/com.klokki-launcher
+    - ~/Library/Application Support/com.klokki.macos
+    - ~/Library/Application Support/Klokki
+    - ~/Library/Caches/com.klokki.macos
+    - ~/Library/Containers/com.klokki-launcher
+    - ~/Library/HTTPStorages/com.klokki.macos
+    - ~/Library/HTTPStorages/com.klokki.macos.binarycookies
+    - ~/Library/Preferences/com.klokki.macos.plist
+aliases: []
+sources:
+  installomator: klokki
+  homebrew: klokki
