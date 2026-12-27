@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says PreForm, the app is called FormWashCureUpdater
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (3.66.1), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: formwashcureupdater
+name: FormWashCureUpdater
+vendor: Formlabs Inc.
+bundle_id: com.formlabs.FormWashCureUpdater
+team_id: KVPE3R79SR
+homepage: https://formlabs.com/tools/preform/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.formlabs.FormWashCureUpdater
+  app: FormWashCureUpdater.app
+uninstall:
+  quit:
+    - com.formlabs.FormWashCureUpdater
+  remove:
+    - /Applications/FormWashCureUpdater.app
+  remove_user_data:
+    - ~/Library/Caches/com.formlabs.FormWashCureUpdater
+    - ~/Library/HTTPStorages/com.formlabs.FormWashCureUpdater
+    - ~/Library/Preferences/com.formlabs.FormWashCureUpdater.plist
+    - ~/Library/Saved Application State/com.formlabs.FormWashCureUpdater.savedState
+aliases: []
+sources: {}
