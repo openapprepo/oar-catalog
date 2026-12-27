@@ -1,0 +1,60 @@
+{
+  "id": "bome-network",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.0",
+    "at": "2026-12-27T13:44:59Z",
+    "source_sha256": "96698d2a461309f7f78fb7f975918c815a8da16f5f2eab575df8d72cdd6422d6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.bome.network",
+    "team_id": "SWQLJ53D4Z",
+    "designated_requirement": "identifier \"com.bome.network\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = SWQLJ53D4Z",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MT Player: AXIsProcessTrusted",
+        "Contents/MacOS/MT Player: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/MT Player: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MT Player: CGEventPost"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MT Player: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

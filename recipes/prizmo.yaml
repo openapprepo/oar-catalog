@@ -1,0 +1,28 @@
+id: prizmo
+name: Prizmo
+vendor: Creaceed SRL
+bundle_id: com.creaceed.prizmo2
+team_id: 62UF8HAVJA
+homepage: https://creaceed.com/prizmo
+description: Scans documents and images and recognizes their text with OCR, with export to searchable PDF.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://creaceed.com/appcasts/prizmo4.xml
+  blocking:
+    - com.creaceed.prizmo2
+  self_updates: true
+  app: Prizmo.app
+uninstall:
+  quit:
+    - com.creaceed.prizmo2
+  remove:
+    - /Applications/Prizmo.app
+  remove_user_data:
+    - ~/Library/Application Scripts/62UF8HAVJA.com.creaceed.prizmo
+    - ~/Library/Group Containers/62UF8HAVJA.com.creaceed.prizmo
+aliases: []
+sources:
+  homebrew: prizmo

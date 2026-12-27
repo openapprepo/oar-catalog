@@ -1,0 +1,28 @@
+id: licensed
+name: Licensed
+vendor: Amar Sagoo
+bundle_id: com.asagoo.licensed
+team_id: BT2QA6QHBE
+homepage: https://amarsagoo.info/licensed/
+description: Keeps your software licenses, serial numbers and purchase details together in one place on the Mac.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.asagoo.licensed
+  app: Licensed.app
+  download: https://amarsagoo.info/licensed/Licensed.dmg
+uninstall:
+  quit:
+    - com.asagoo.licensed
+  remove:
+    - /Applications/Licensed.app
+  remove_user_data:
+    - ~/Library/Application Support/Licensed
+    - ~/Library/Preferences/com.asagoo.licensed.plist
+    - ~/Library/Saved Application State/com.asagoo.licensed.savedState
+aliases: []
+sources:
+  homebrew: licensed-app

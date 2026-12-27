@@ -1,0 +1,32 @@
+id: favro
+name: Favro
+vendor: Favro AB
+bundle_id: com.favro.desktop-app
+team_id: PUA8Q354ZF
+homepage: https://www.favro.com/
+description: Desktop app for Favro, a planning tool with boards, backlogs and docs for agile teams.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://download.favro.com/FavroDesktop/macOS/x64/Latest.json
+    version: '"VersionString":"*"'
+  download: https://download.favro.com/FavroDesktop/macOS/x64/Favro-*.dmg
+  blocking:
+    - com.favro.desktop-app
+  app: Favro.app
+uninstall:
+  quit:
+    - com.favro.desktop-app
+  remove:
+    - /Applications/Favro.app
+  remove_user_data:
+    - ~/Library/Application Support/Favro
+    - ~/Library/Logs/Favro
+    - ~/Library/Preferences/com.favro.desktop-app.plist
+    - ~/Library/Saved Application State/com.favro.desktop-app.savedState
+aliases: []
+sources:
+  installomator: favro
+  homebrew: favro

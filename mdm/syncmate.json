@@ -1,0 +1,139 @@
+{
+  "id": "syncmate",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.11",
+    "at": "2026-12-27T14:09:27Z",
+    "source_sha256": "4ac24541b8c87cef6001b0c9c7063408d2c00b2299f9d112af8fa911772e8e14",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.eltima.SyncMate",
+    "team_id": "XS85JU6YZ3",
+    "designated_requirement": "anchor apple generic and identifier \"com.eltima.SyncMate\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SyncMateService.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.eltima.SyncMate.com.eltima.SyncMateService",
+      "team_id": "XS85JU6YZ3",
+      "designated_requirement": "anchor apple generic and identifier \"com.eltima.SyncMate.com.eltima.SyncMateService\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "LocalNetwork",
+    "MediaLibrary",
+    "Photos",
+    "Reminders",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureScreenInput",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffprobe: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureVideoDataOutput",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffprobe: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffprobe: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureAudioDataOutput",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffmpeg: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffprobe: AVCaptureAudioDataOutput",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MediaServer/SyncMateConverter.app/Contents/Resources/ffprobe: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/SyncMateService: IOBluetoothDevice",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: IOBluetoothDevice"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/SyncMateService: NSNetServiceBrowser",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: NSNetServiceBrowser",
+        "Contents/MacOS/SyncMate: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/Frameworks/FeedbackReporter.framework/Versions/A/FeedbackReporter: ABAddressBook",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: ABAddressBook",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: CNContactStore",
+        "Contents/MacOS/SyncMate: ABAddressBook"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/CalendarHelper/SyncMateCalendarHelper.app/Contents/MacOS/SyncMateCalendarHelper: requestFullAccessToEventsWithCompletion",
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SyncMateService.app/Contents/MacOS/sync_api.dylib: PHPhotoLibrary"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.eltima.SyncMate.com.eltima.SyncMateService",
+      "bundle_id": "com.eltima.SyncMate.com.eltima.SyncMateService",
+      "program": "Contents/Library/LoginItems/SyncMateService.app",
+      "team_id": "XS85JU6YZ3"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.eltima.SyncMate",
+    "com.eltima.SyncMate.com.eltima.SyncMateService",
+    "com.eltima.SyncMate.com.eltima.SyncMateService.com.eltima.SyncMatePerformer"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
