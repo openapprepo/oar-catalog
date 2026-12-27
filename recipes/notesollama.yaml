@@ -1,0 +1,27 @@
+id: notesollama
+name: NotesOllama
+vendor: Anders Rex
+bundle_id: app.smallest.NotesOllama
+team_id: UL38YXE4DL
+homepage: https://smallest.app/notesollama/
+description: Adds a menu to Apple Notes that sends the selected text to a local Ollama model to summarize, rewrite or extend it.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://smallest.app/notesollama/dist/appcast.xml
+  blocking:
+    - NotesOllama
+  app: NotesOllama.app
+uninstall:
+  quit:
+    - NotesOllama
+  remove:
+    - /Applications/NotesOllama.app
+  remove_user_data:
+    - ~/Library/Caches/app.smallest.NotesOllama
+    - ~/Library/HTTPStorages/app.smallest.NotesOllama
+aliases: []
+sources:
+  homebrew: notesollama
