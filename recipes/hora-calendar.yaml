@@ -1,0 +1,43 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask hora-calendar. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://downloads.horacal.app/direct/stable/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: hora-calendar
+name: hora Calendar
+vendor: MACIEJ PIOTR SZAMOWSKI
+bundle_id: szamowski.Hora-direct
+team_id: CKWYP7CT7C
+homepage: https://horacal.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://downloads.horacal.app/direct/stable/appcast.xml
+  blocking:
+    - szamowski.Hora-direct
+  self_updates: true
+  app: hora Calendar.app
+uninstall:
+  quit:
+    - szamowski.Hora-direct
+  remove:
+    - /Applications/hora Calendar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/CKWYP7CT7C.szamowski.Hora-direct
+    - ~/Library/Application Scripts/szamowski.Hora-direct
+    - ~/Library/Application Scripts/szamowski.Hora-direct.HoraWidgets
+    - ~/Library/Application Support/szamowski.Hora-direct
+    - ~/Library/Application Support/szamowski.Hora-direct.revenuecat
+    - ~/Library/Caches/szamowski.Hora-direct
+    - ~/Library/Containers/szamowski.Hora-direct
+    - ~/Library/Containers/szamowski.Hora-direct.HoraWidgets
+    - ~/Library/Group Containers/CKWYP7CT7C.szamowski.Hora-direct
+    - ~/Library/HTTPStorages/szamowski.Hora-direct
+    - ~/Library/Preferences/szamowski.Hora-direct.plist
+aliases: []
+sources:
+  homebrew: hora-calendar
