@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask prisma-access-browser. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (159.21.9.113), so it is not a latest link; find the vendor's feed
+id: prisma-access-browser
+name: Prisma Access Browser
+vendor: Talon Cyber Security LTD.
+bundle_id: com.talon-sec.Work
+team_id: XZMH593AYG
+homepage: https://get.pabrowser.com/welcome
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.talon-sec.Work
+  self_updates: true
+uninstall:
+  quit:
+    - com.talon-sec.Work
+  remove:
+    - /Applications/Prisma Access Browser.app
+  launchd:
+    - com.paloaltonetworks.prismaaccessbrowserupdater.agent
+    - com.paloaltonetworks.prismaaccessbrowserupdater.daemon
+    - com.paloaltonetworks.PrismaAccessBrowserUpdater.wake.system
+    - com.paloaltonetworks.prismaaccessbrowserupdater.xpcservice
+  pkgutil:
+    - com.talon-sec.Work
+  remove_user_data:
+    - ~/Library/Application Support/PAB
+    - ~/Library/Caches/com.paloaltonetworks.PrismaAccessBrowserUpdater
+    - ~/Library/Caches/PAB
+    - ~/Library/HTTPStorages/com.paloaltonetworks.PrismaAccessBrowserUpdater
+    - ~/Library/PAB
+aliases: []
+sources:
+  homebrew: prisma-access-browser
