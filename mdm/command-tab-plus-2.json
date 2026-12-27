@@ -1,0 +1,63 @@
+{
+  "id": "command-tab-plus-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.9.14",
+    "at": "2026-12-27T12:18:23Z",
+    "source_sha256": "0ff2b91f985827ca03921f97a8b70031198eacb00bb145171a5825b673217500",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sergey-gerasimenko.Command-Tab-Plus-2",
+    "team_id": "ZCQ7H77CA9",
+    "designated_requirement": "anchor apple generic and identifier \"com.sergey-gerasimenko.Command-Tab-Plus-2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZCQ7H77CA9)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "SystemPolicyDesktopFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Command-Tab Plus 2: AXIsProcessTrusted",
+        "Contents/MacOS/Command-Tab Plus 2: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Command-Tab Plus 2: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Command-Tab Plus 2: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Command-Tab Plus 2: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.sergey-gerasimenko.Command-Tab-Plus-2"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
