@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rize. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: rize
+name: Rize
+vendor: Rize Labs, Inc
+bundle_id: io.rize
+team_id: 3Y3295MGQ6
+homepage: https://rize.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rize-io/lua
+    asset: Rize-*-arm64.dmg
+  blocking:
+    - io.rize
+  self_updates: true
+  app: Rize.app
+uninstall:
+  quit:
+    - io.rize
+  remove:
+    - /Applications/Rize.app
+  remove_user_data:
+    - ~/Library/Application Support/Rize
+    - ~/Library/Caches/io.rize
+    - ~/Library/Caches/io.rize.ShipIt
+    - ~/Library/HTTPStorages/io.rize
+    - ~/Library/Preferences/io.rize.plist
+    - ~/Library/Saved Application State/io.rize.savedState
+aliases: []
+sources:
+  homebrew: rize
