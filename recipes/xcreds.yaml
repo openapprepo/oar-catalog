@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label xcreds and Homebrew cask (none). Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.twocanoes.xcreds came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.twocanoes.xcreds-launchagent, com.twocanoes.xcreds-overlay came from the install test; drop any that another app of the vendor shares
+id: xcreds
+name: XCreds
+vendor: Twocanoes Software, Inc.
+bundle_id: com.twocanoes.xcreds
+team_id: UXP6YEHSPW
+homepage: https://twocanoes.com/products/mac/xcreds/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  download: https://twocanoes-software-updates.s3.amazonaws.com/XCreds.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.twocanoes.xcreds
+uninstall:
+  quit:
+    - com.twocanoes.xcreds
+  remove:
+    - /Applications/XCreds.app
+  launchd:
+    - com.twocanoes.xcreds-launchagent
+    - com.twocanoes.xcreds-overlay
+  pkgutil:
+    - com.twocanoes.xcreds
+  remove_user_data:
+    - ~/Library/Caches/com.twocanoes.xcreds
+    - ~/Library/HTTPStorages/com.twocanoes.xcreds
+    - ~/Library/Preferences/com.twocanoes.xcreds.plist
+    - ~/Library/Saved Application State/com.twocanoes.xcreds.savedState
+aliases: []
+sources:
+  installomator: xcreds
