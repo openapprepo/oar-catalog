@@ -1,0 +1,32 @@
+id: plezy
+name: Plezy
+vendor: Edvard Wikhall
+bundle_id: com.edde746.plezy
+team_id: G88U5B5783
+homepage: https://plezy.app/
+description: Media player for Plex and Jellyfin servers that plays films, series and music straight from your own server.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: edde746/plezy
+    asset: plezy-macos.dmg
+  blocking:
+    - com.edde746.plezy
+  self_updates: true
+  app: Plezy.app
+uninstall:
+  quit:
+    - com.edde746.plezy
+  remove:
+    - /Applications/Plezy.app
+  remove_user_data:
+    - ~/Library/Application Support/com.edde746.plezy
+    - ~/Library/Caches/com.edde746.plezy
+    - ~/Library/Caches/SentryCrash/Plezy
+    - ~/Library/HTTPStorages/com.edde746.plezy
+    - ~/Library/Preferences/com.edde746.plezy.plist
+aliases: []
+sources:
+  homebrew: plezy

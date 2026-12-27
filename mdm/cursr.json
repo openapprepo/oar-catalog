@@ -1,0 +1,76 @@
+{
+  "id": "cursr",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.5",
+    "at": "2026-12-27T04:59:54Z",
+    "source_sha256": "569307aea627b30d40544b6f2daf338fd5eaa1689383922f16f3235bc66556a0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.bitgapp.cursr",
+    "team_id": "JZA6C97KJA",
+    "designated_requirement": "identifier \"com.bitgapp.cursr\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JZA6C97KJA",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/sandbox/scripts/darwin/DockTracker: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/sandbox/scripts/darwin/FocusTracker: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/sandbox/scripts/darwin/GlobalGesture: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@cursr/native/build/Release/native.node: Privacy_LocalNetwork"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.bitgapp.cursr"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
