@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask anydo. Check before merging:
+#   - name: the request says Any.do, the app is called Anydo
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (5.0.68), so it is not a latest link; find the vendor's feed
+id: anydo
+name: Anydo
+vendor: Any.DO inc.
+bundle_id: com.anydo.mac
+team_id: FW4RAPJ9FF
+homepage: https://www.any.do/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.anydo.mac
+  self_updates: true
+  app: Anydo.app
+uninstall:
+  quit:
+    - com.anydo.mac
+  remove:
+    - /Applications/Anydo.app
+  remove_user_data:
+    - ~/Library/Application Support/@anydo
+    - ~/Library/Preferences/com.anydo.mac.plist
+    - ~/Library/Saved Application State/com.anydo.mac.savedState
+aliases: []
+sources:
+  homebrew: anydo
