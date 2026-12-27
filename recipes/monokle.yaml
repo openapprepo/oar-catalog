@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask monokle. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: monokle
+name: Monokle
+vendor: Ole Lensmar
+bundle_id: io.kubeshop.monokle
+team_id: EJ53GLCU2E
+homepage: https://github.com/kubeshop/monokle
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kubeshop/monokle
+    asset: Monokle-mac-*-universal.dmg
+  blocking:
+    - io.kubeshop.monokle
+  app: Monokle.app
+uninstall:
+  quit:
+    - io.kubeshop.monokle
+  remove:
+    - /Applications/Monokle.app
+  remove_user_data:
+    - ~/Library/Application Support/monokle
+    - ~/Library/Logs/monokle
+    - ~/Library/Preferences/io.kubeshop.monokle.plist
+    - ~/Library/Saved Application State/io.kubeshop.monokle.savedState
+aliases: []
+sources:
+  homebrew: monokle
