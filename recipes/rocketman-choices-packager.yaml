@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rocketman-choices-packager. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: rocketman-choices-packager
+name: Rocketman Choices Packager
+vendor: Rocketman Management LLC
+bundle_id: tech.rocketman.ChoicesPackager
+team_id: 538U58ZTWN
+homepage: https://github.com/Rocketman-Tech/Rocketman-Choices-Packager
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Rocketman-Tech/Rocketman-Choices-Packager
+    asset: Rocketman-Choices-Packager-v*.pkg
+  blocking:
+    - tech.rocketman.ChoicesPackager
+uninstall:
+  quit:
+    - tech.rocketman.ChoicesPackager
+  remove:
+    - /Applications/Rocketman Choices Packager.app
+  pkgutil:
+    - tech.rocketman.ChoicesPackager
+  remove_user_data:
+    - ~/Library/Preferences/tech.rocketman.ChoicesPackager.plist
+aliases: []
+sources:
+  homebrew: rocketman-choices-packager
