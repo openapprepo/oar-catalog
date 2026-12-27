@@ -1,0 +1,29 @@
+id: keyboard-cowboy
+name: Keyboard Cowboy
+vendor: Christoffer Winterkvist
+bundle_id: com.zenangst.Keyboard-Cowboy
+team_id: E23HUP39A3
+homepage: https://github.com/zenangst/KeyboardCowboy
+description: Binds keyboard shortcuts to workflows that open apps, run scripts or type text, with groups per app.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zenangst/KeyboardCowboy
+    asset: Keyboard.Cowboy.*.dmg
+  blocking:
+    - com.zenangst.Keyboard-Cowboy
+  self_updates: true
+  app: Keyboard Cowboy.app
+uninstall:
+  quit:
+    - com.zenangst.Keyboard-Cowboy
+  remove:
+    - /Applications/Keyboard Cowboy.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.zenangst.Keyboard-Cowboy
+    - ~/Library/Preferences/com.zenangst.Keyboard-Cowboy.plist
+aliases: []
+sources:
+  homebrew: keyboard-cowboy
