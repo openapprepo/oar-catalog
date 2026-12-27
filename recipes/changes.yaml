@@ -1,0 +1,28 @@
+id: changes
+name: Changes
+vendor: Makoto Aoyama
+bundle_id: dev.aoyama.changes
+team_id: JRA6VW2DG4
+homepage: https://github.com/maoyama/Changes
+description: Lightweight Git client to browse commits and branches and review diffs in a repository.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: maoyama/Changes
+    asset: Changes.zip
+  blocking:
+    - dev.aoyama.changes
+  app: Changes.app
+uninstall:
+  quit:
+    - dev.aoyama.changes
+  remove:
+    - /Applications/Changes.app
+  remove_user_data:
+    - ~/Library/Caches/dev.aoyama.changes
+    - ~/Library/HTTPStorages/dev.aoyama.changes
+aliases: []
+sources:
+  homebrew: changes

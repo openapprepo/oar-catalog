@@ -1,0 +1,27 @@
+id: captin
+name: Captin
+vendor: Lei Liu
+bundle_id: com.100hps.captin
+team_id: CTW3P64G5P
+homepage: https://github.com/cool8jay/public
+description: Shows a short on-screen indicator whenever Caps Lock is switched on or off.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://raw.githubusercontent.com/cool8jay/public/master/captin/appcast.xml
+  blocking:
+    - com.100hps.captin
+  app: Captin.app
+uninstall:
+  quit:
+    - com.100hps.captin
+  remove:
+    - /Applications/Captin.app
+  remove_user_data:
+    - ~/Library/Caches/com.100hps.captin
+    - ~/Library/Preferences/com.100hps.captin.plist
+aliases: []
+sources:
+  homebrew: captin
