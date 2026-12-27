@@ -1,0 +1,96 @@
+{
+  "id": "clamshell",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3.1",
+    "at": "2026-12-26T17:44:43Z",
+    "source_sha256": "ca936822cde02b2ad37c3b6805478d8afa3f81634a0cff941a535ff70425bbe8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.rathonyi.clamshell",
+    "team_id": "JFQ7SS546W",
+    "designated_requirement": "identifier \"com.rathonyi.clamshell\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JFQ7SS546W",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/ClamshellHelper",
+      "identifier_type": "path",
+      "identifier": "com.rathonyi.clamshell.helper",
+      "team_id": "JFQ7SS546W",
+      "designated_requirement": "identifier \"com.rathonyi.clamshell.helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JFQ7SS546W"
+    },
+    {
+      "path": "Contents/MacOS/ClamshellWatchdog",
+      "identifier_type": "path",
+      "identifier": "ClamshellWatchdog",
+      "team_id": "JFQ7SS546W",
+      "designated_requirement": "identifier ClamshellWatchdog and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JFQ7SS546W"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clamshell: AXIsProcessTrusted",
+        "Contents/MacOS/Clamshell: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Clamshell: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clamshell: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clamshell: Privacy_LocationServices",
+        "Contents/MacOS/Clamshell: requestWhenInUseAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "com.rathonyi.clamshell.agent",
+      "bundle_id": "com.rathonyi.clamshell",
+      "program": "Contents/MacOS/ClamshellWatchdog",
+      "team_id": "JFQ7SS546W"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.rathonyi.clamshell.helper",
+      "bundle_id": "com.rathonyi.clamshell",
+      "program": "Contents/MacOS/ClamshellHelper",
+      "team_id": "JFQ7SS546W"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.rathonyi.clamshell"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

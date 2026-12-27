@@ -1,0 +1,36 @@
+id: eaglefiler
+name: EagleFiler
+vendor: C-Command Software, LLC
+bundle_id: com.c-command.EagleFiler
+team_id: 2XNHYXYT45
+homepage: https://c-command.com/eaglefiler/
+description: Stores files, mail, web pages and notes in searchable libraries that keep the original files on disk.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://c-command.com/eaglefiler/
+  download: https://c-command.com/downloads/EagleFiler-*.dmg
+  blocking:
+    - com.c-command.EagleFiler
+  self_updates: true
+  app: EagleFiler.app
+uninstall:
+  quit:
+    - com.c-command.EagleFiler
+  remove:
+    - /Applications/EagleFiler.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.c-command.EagleFiler.EagleFilerShare
+    - ~/Library/Application Support/EagleFiler
+    - ~/Library/Caches/com.c-command.EagleFiler
+    - ~/Library/Containers/com.c-command.EagleFiler.EagleFilerShare
+    - ~/Library/HTTPStorages/com.c-command.EagleFiler
+    - ~/Library/Logs/EagleFiler
+    - ~/Library/PDF Services/Save PDF to EagleFiler
+    - ~/Library/Preferences/com.c-command.EagleFiler.plist
+    - ~/Library/Saved Application State/com.c-command.EagleFiler.savedState
+aliases: []
+sources:
+  homebrew: eaglefiler
