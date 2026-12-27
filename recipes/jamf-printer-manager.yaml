@@ -1,0 +1,31 @@
+id: jamf-printer-manager
+name: Jamf Printer Manager
+vendor: JAMF Software
+bundle_id: com.jamf.ce.printermanager
+team_id: 483DWKW443
+homepage: https://github.com/jamf/jamf-printer-manager
+description: Adds printers to Jamf Pro and manages their drivers and settings from one app for admins.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: jamf/jamf-printer-manager
+    asset: Jamf.Printer.Manager.zip
+  blocking:
+    - com.jamf.ce.printermanager
+  app: Jamf Printer Manager.app
+uninstall:
+  quit:
+    - com.jamf.ce.printermanager
+  remove:
+    - /Applications/Jamf Printer Manager.app
+  remove_user_data:
+    - ~/Library/Containers/com.jamf.ce.printermanager
+    - ~/Library/Caches/com.jamf.ce.printermanager
+    - ~/Library/HTTPStorages/com.jamf.ce.printermanager
+    - ~/Library/Preferences/com.jamf.ce.printermanager.plist
+    - ~/Library/Saved Application State/com.jamf.ce.printermanager.savedState
+aliases: []
+sources:
+  installomator: jamfprintermanager
