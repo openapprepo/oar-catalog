@@ -1,0 +1,60 @@
+{
+  "id": "lap",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.4.2",
+    "at": "2026-12-27T02:23:43Z",
+    "source_sha256": "3f79c25a6f3d747014af0ed18b38235eec7408ad9fe6900d87bfdeeecbabeeaf",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.julyx10.lap",
+    "team_id": "ZCWB5VR2KR",
+    "designated_requirement": "identifier \"com.julyx10.lap\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZCWB5VR2KR",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureScreenInput",
+        "Contents/Resources/ffmpeg/ffprobe-aarch64-apple-darwin: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureVideoDataOutput",
+        "Contents/Resources/ffmpeg/ffprobe-aarch64-apple-darwin: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/ffmpeg/ffprobe-aarch64-apple-darwin: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureAudioDataOutput",
+        "Contents/Resources/ffmpeg/ffmpeg-aarch64-apple-darwin: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/Resources/ffmpeg/ffprobe-aarch64-apple-darwin: AVCaptureAudioDataOutput",
+        "Contents/Resources/ffmpeg/ffprobe-aarch64-apple-darwin: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

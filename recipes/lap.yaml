@@ -1,0 +1,31 @@
+id: lap
+name: Lap
+vendor: Lichuan Liu
+bundle_id: com.julyx10.lap
+team_id: ZCWB5VR2KR
+homepage: https://julyx10.github.io/lap/
+description: Organizes and browses large photo collections stored on your own disks, by folder and date, without uploading them.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: julyx10/lap
+    asset: Lap_*_aarch64.dmg
+  blocking:
+    - com.julyx10.lap
+  self_updates: true
+  app: Lap.app
+uninstall:
+  quit:
+    - com.julyx10.lap
+  remove:
+    - /Applications/Lap.app
+  remove_user_data:
+    - ~/Library/Application Support/com.julyx10.lap
+    - ~/Library/Caches/com.julyx10.lap
+    - ~/Library/Preferences/com.julyx10.lap.plist
+    - ~/Library/WebKit/com.julyx10.lap
+aliases: []
+sources:
+  homebrew: lap
