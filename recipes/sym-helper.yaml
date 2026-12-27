@@ -1,0 +1,31 @@
+id: sym-helper
+name: SYM-Helper
+vendor: Leslie Helou
+bundle_id: jamf.ie.SYM-Helper
+team_id: PS2F6S478M
+homepage: https://github.com/setup-your-mac/SYM-Helper
+description: Builds the settings for Setup Your Mac, the onboarding script admins run on new managed Macs.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: setup-your-mac/SYM-Helper
+    asset: SYM-Helper.zip
+  blocking:
+    - jamf.ie.SYM-Helper
+  app: SYM-Helper.app
+uninstall:
+  quit:
+    - jamf.ie.SYM-Helper
+  remove:
+    - /Applications/SYM-Helper.app
+  remove_user_data:
+    - ~/Library/Containers/jamf.ie.SYM-Helper
+    - ~/Library/Caches/jamf.ie.SYM-Helper
+    - ~/Library/HTTPStorages/jamf.ie.SYM-Helper
+    - ~/Library/Preferences/jamf.ie.SYM-Helper.plist
+    - ~/Library/Saved Application State/jamf.ie.SYM-Helper.savedState
+aliases: []
+sources:
+  installomator: symhelper

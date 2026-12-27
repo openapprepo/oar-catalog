@@ -1,0 +1,30 @@
+id: nexus-shell
+name: Nexus Shell
+vendor: JUAN XIAO
+bundle_id: sameral.Nexus-Shell
+team_id: 5MBFAB57U2
+homepage: https://github.com/viewer12/Nexus-Shell-Releases
+description: Terminal and SSH client with tabs, saved hosts and file transfer for working on remote servers.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: viewer12/Nexus-Shell-Releases
+    asset: Nexus-Shell-v*.dmg
+  blocking:
+    - sameral.Nexus-Shell
+  app: Nexus Shell.app
+uninstall:
+  quit:
+    - sameral.Nexus-Shell
+  remove:
+    - /Applications/Nexus Shell.app
+  remove_user_data:
+    - ~/Library/Caches/sameral.Nexus-Shell
+    - ~/Library/HTTPStorages/sameral.Nexus-Shell
+    - ~/Library/Preferences/sameral.Nexus-Shell.plist
+    - ~/Library/Saved Application State/sameral.Nexus-Shell.savedState
+aliases: []
+sources:
+  installomator: nexusshell
