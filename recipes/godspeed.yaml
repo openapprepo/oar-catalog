@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask godspeed. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.9.24), so it is not a latest link; find the vendor's feed
+id: godspeed
+name: Godspeed
+vendor: Otto Labs, LLC
+bundle_id: com.godspeedapp.Godspeed
+team_id: 672GQ2QM97
+homepage: https://godspeedapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.godspeedapp.Godspeed
+  self_updates: true
+  app: Godspeed.app
+uninstall:
+  quit:
+    - com.godspeedapp.Godspeed
+  remove:
+    - /Applications/Godspeed.app
+  remove_user_data:
+    - ~/Library/Application Support/Godspeed
+    - ~/Library/Caches/com.godspeedapp.Godspeed
+    - ~/Library/Caches/com.godspeedapp.Godspeed.ShipIt
+    - ~/Library/HTTPStorages/com.godspeedapp.Godspeed
+    - ~/Library/Preferences/com.godspeedapp.Godspeed.plist
+    - ~/Library/Saved Application State/com.godspeedapp.Godspeed.savedState
+aliases: []
+sources:
+  homebrew: godspeed
