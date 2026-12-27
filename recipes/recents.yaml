@@ -1,0 +1,30 @@
+id: recents
+name: Recents
+vendor: Phil LaPier
+bundle_id: com.lapier.Recents
+team_id: R269FLHN8Y
+homepage: https://recentsapp.com/
+description: Keeps a searchable list of the files and folders you used recently and opens them with a shortcut.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://recentsapp.com/releases/recents-appcast.xml
+  blocking:
+    - com.lapier.Recents
+  app: Recents.app
+uninstall:
+  quit:
+    - com.lapier.Recents
+  remove:
+    - /Applications/Recents.app
+  remove_user_data:
+    - ~/Library/Application Support/com.lapier.Recents
+    - ~/Library/Caches/com.lapier.Recents
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.lapier.Recents
+    - ~/Library/HTTPStorages/com.lapier.Recents
+    - ~/Library/Preferences/com.lapier.Recents.plist
+aliases: []
+sources:
+  homebrew: recents
