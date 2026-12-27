@@ -1,0 +1,35 @@
+id: luna-display
+name: Luna Display
+vendor: Astro HQ LLC
+bundle_id: com.astro-hq.LunaDisplayMac
+team_id: 8356ZZ8Y5K
+homepage: https://astropad.com/product/lunadisplay/
+description: Uses an iPad or another Mac as an extra display for your Mac, together with the Luna hardware adapter.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.astropad.com/luna/mac/sparkle.xml
+  blocking:
+    - com.astro-hq.LunaDisplayMac
+  app: Luna Display.app
+uninstall:
+  quit:
+    - com.astro-hq.LunaDisplayMac
+  remove:
+    - /Applications/Luna Display.app
+  remove_user_data:
+    - ~/Library/Application Support/com.astro-hq.LunaDeviceSetupService
+    - ~/Library/Application Support/com.astro-hq.LunaDisplayMac
+    - ~/Library/Application Support/LunaDeviceSetupService
+    - ~/Library/Application Support/LunaDisplay
+    - ~/Library/Caches/com.astro-hq.LunaDeviceSetupService
+    - ~/Library/Caches/com.astro-hq.LunaDisplayMac
+    - ~/Library/HTTPStorages/com.astro-hq.LunaDisplayMac
+    - ~/Library/Preferences/com.astro-hq.LunaDisplayMac.plist
+    - ~/Library/Saved Application State/com.astro-hq.LunaDisplayMac.savedState
+aliases: []
+sources:
+  installomator: lunadisplay
+  homebrew: luna-display

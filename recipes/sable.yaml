@@ -1,0 +1,32 @@
+id: sable
+name: Sable
+vendor: OW-OPS - OWO
+bundle_id: moe.sable.client
+team_id: NXLJ6G3CP7
+homepage: https://sable.moe/
+description: Chat app for Matrix with end-to-end encrypted conversations, rooms and spaces on the Mac.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://git.sable.moe/SableClient/sable-next/releases/download/latest/latest-mac.yml
+    asset: "sable-*-arm64.dmg"
+  blocking:
+    - moe.sable.client
+  self_updates: true
+  app: Sable.app
+uninstall:
+  quit:
+    - moe.sable.client
+  remove:
+    - /Applications/Sable.app
+  remove_user_data:
+    - ~/Library/Caches/moe.sable.client
+    - ~/Library/HTTPStorages/moe.sable.client
+    - ~/Library/Preferences/moe.sable.client.plist
+    - ~/Library/Saved Application State/moe.sable.client.savedState
+    - ~/Library/WebKit/moe.sable.client
+aliases: []
+sources:
+  homebrew: sable

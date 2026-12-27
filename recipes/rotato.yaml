@@ -1,0 +1,32 @@
+id: rotato
+name: Rotato
+vendor: Morten Petersen
+bundle_id: com.mortenjust.Rendermock
+team_id: UDGLB23X37
+homepage: https://rotato.app/
+description: Makes 3D mockups and animated videos of app screenshots on phone, tablet and laptop models.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.rota.to/appcast.xml
+  blocking:
+    - com.mortenjust.Rendermock
+  self_updates: true
+  app: Rotato.app
+uninstall:
+  quit:
+    - com.mortenjust.Rendermock
+  remove:
+    - /Applications/Rotato.app
+  remove_user_data:
+    - ~/Library/Application Support/com.mortenjust.Rendermock
+    - ~/Library/Application Support/Rotato
+    - ~/Library/Caches/com.mortenjust.Rendermock
+    - ~/Library/HTTPStorages/com.mortenjust.Rendermock
+    - ~/Library/HTTPStorages/com.mortenjust.Rendermock.binarycookies
+    - ~/Library/Preferences/com.mortenjust.Rendermock.plist
+aliases: []
+sources:
+  homebrew: rotato
