@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask syncmate. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://cdn.electronic.us/products/syncmate/mac/update/syncmate6.xml comes from the app's Info.plist; check that it lists the newest version first
+id: syncmate
+name: SyncMate
+vendor: Electronic Team, Inc.
+bundle_id: com.eltima.SyncMate
+team_id: XS85JU6YZ3
+homepage: https://mac.eltima.com/sync-mac.html
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://cdn.electronic.us/products/syncmate/mac/update/syncmate6.xml
+  blocking:
+    - com.eltima.SyncMate
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  app: SyncMate.app
+uninstall:
+  quit:
+    - com.eltima.SyncMate
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  remove:
+    - /Applications/SyncMate.app
+  launchd:
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  remove_user_data:
+    - ~/Library/Caches/com.eltima.SyncMate
+    - ~/Library/HTTPStorages/com.eltima.SyncMate
+    - ~/Library/Logs/SyncMate.log
+    - ~/Library/Preferences/com.eltima.SyncMate.com.eltima.SyncMateService.plist
+    - ~/Library/Preferences/com.eltima.SyncMate.plist
+    - ~/Library/Saved Application State/com.eltima.SyncMate.savedState
+aliases: []
+sources:
+  homebrew: syncmate
