@@ -1,0 +1,27 @@
+id: marsedit
+name: MarsEdit
+vendor: Red Sweater Software
+bundle_id: com.red-sweater.marsedit5
+team_id: 493CVA9A35
+homepage: https://redsweater.com/marsedit/
+description: Blog editor to write, edit and publish posts to WordPress, Micro.blog and other blogs, with offline drafts.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://redsweater.com/marsedit/appcast5.php
+  blocking:
+    - com.red-sweater.marsedit5
+  self_updates: true
+  app: MarsEdit.app
+uninstall:
+  quit:
+    - com.red-sweater.marsedit5
+  remove:
+    - /Applications/MarsEdit.app
+  remove_user_data:
+    - ~/Library/Group Containers/493CVA9A35.com.red-sweater
+aliases: []
+sources:
+  homebrew: marsedit

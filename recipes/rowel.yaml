@@ -1,0 +1,31 @@
+id: rowel
+name: Rowel
+vendor: Oleksandr Chaplinsky
+bundle_id: app.rowel.desktop
+team_id: UFBL3F444A
+homepage: https://rowel.app/
+description: Open-source password manager that keeps its encrypted vault on your own Mac instead of in a cloud service.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: fwdai/rowel
+    asset: Rowel_*_universal.dmg
+  blocking:
+    - app.rowel.desktop
+  self_updates: true
+  app: Rowel.app
+uninstall:
+  quit:
+    - app.rowel.desktop
+  remove:
+    - /Applications/Rowel.app
+  remove_user_data:
+    - ~/Library/Application Support/app.rowel.desktop
+    - ~/Library/Caches/app.rowel.desktop
+    - ~/Library/Logs/app.rowel.desktop
+    - ~/Library/WebKit/app.rowel.desktop
+aliases: []
+sources:
+  homebrew: rowel

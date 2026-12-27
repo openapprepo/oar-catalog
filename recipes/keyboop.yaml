@@ -1,0 +1,32 @@
+id: keyboop
+name: Keyboop
+vendor: IVAN SMETANIN
+bundle_id: ru.keyboop.app
+team_id: Q9244KA2SS
+homepage: https://keyboop.com/
+description: Detects when you type in the wrong keyboard layout and switches it, fixing the text you just typed.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://keyboop.com/appcast.xml
+  blocking:
+    - ru.keyboop.app
+  self_updates: true
+  app: Keyboop.app
+uninstall:
+  quit:
+    - ru.keyboop.app
+  remove:
+    - /Applications/Keyboop.app
+  remove_user_data:
+    - ~/Library/Application Support/Keyboop
+    - ~/Library/Caches/ru.keyboop.app
+    - ~/Library/Caches/ru.keyboop.app.sparkle
+    - ~/Library/HTTPStorages/ru.keyboop.app
+    - ~/Library/Logs/Keyboop.log
+    - ~/Library/Preferences/ru.keyboop.app.plist
+aliases: []
+sources:
+  homebrew: keyboop
