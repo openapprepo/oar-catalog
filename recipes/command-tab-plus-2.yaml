@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask command-tab-plus. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://macplus-software.com/downloads/CommandTabPlus2.xml comes from the app's Info.plist; check that it lists the newest version first
+id: command-tab-plus-2
+name: Command-Tab Plus 2
+vendor: Sergii Gerasimenko
+bundle_id: com.sergey-gerasimenko.Command-Tab-Plus-2
+team_id: ZCQ7H77CA9
+homepage: https://noteifyapp.com/command-tab-plus/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macplus-software.com/downloads/CommandTabPlus2.xml
+  blocking:
+    - com.sergey-gerasimenko.Command-Tab-Plus-2
+  self_updates: true
+  app: Command-Tab Plus 2.app
+uninstall:
+  quit:
+    - com.sergey-gerasimenko.Command-Tab-Plus-2
+  remove:
+    - /Applications/Command-Tab Plus 2.app
+  remove_user_data:
+    - ~/Library/Application Support/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/Caches/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/HTTPStorages/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/HTTPStorages/com.sergey-gerasimenko.Command-Tab-Plus-2.binarycookies
+    - ~/Library/Preferences/com.sergey-gerasimenko.Command-Tab-Plus-2.plist
+aliases: []
+sources:
+  homebrew: command-tab-plus
