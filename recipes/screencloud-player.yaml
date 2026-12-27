@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label screencloudplayer and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: screencloud-player
+name: ScreenCloud Player
+vendor: ScreenCloud Limited
+bundle_id: com.electron.screencloud-player
+team_id: 3C4F953K6P
+homepage: https://screencloud.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.screencloud-player
+  app: ScreenCloud Player.app
+  download: https://release.screen.cloud/player/desktop/channel/stable/scplayer_darwin_arm64.dmg
+uninstall:
+  quit:
+    - com.electron.screencloud-player
+  remove:
+    - /Applications/ScreenCloud Player.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.screencloud-player
+    - ~/Library/HTTPStorages/com.electron.screencloud-player
+    - ~/Library/Preferences/com.electron.screencloud-player.plist
+    - ~/Library/Saved Application State/com.electron.screencloud-player.savedState
+aliases: []
+sources:
+  installomator: screencloudplayer
