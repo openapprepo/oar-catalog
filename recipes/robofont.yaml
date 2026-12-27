@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask robofont. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://doc.robofont.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (fetch failed); settle version_from by hand
+id: robofont
+name: RoboFont
+vendor: Frederik Berlaen
+bundle_id: com.typemytype.robofont4
+team_id: NNVFASZ82V
+homepage: https://robofont.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.typemytype.robofont4
+  app: RoboFont.app
+uninstall:
+  quit:
+    - com.typemytype.robofont4
+  remove:
+    - /Applications/RoboFont.app
+  remove_user_data:
+    - ~/Library/Application Support/RoboFont
+    - ~/Library/Preferences/com.typemytype.robofont4.plist
+    - ~/Library/Saved Application State/com.typemytype.robofont4.savedState
+aliases: []
+sources:
+  homebrew: robofont
