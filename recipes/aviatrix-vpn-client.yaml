@@ -1,0 +1,33 @@
+id: aviatrix-vpn-client
+name: Aviatrix VPN Client
+vendor: Aviatrix Systems, Inc.
+bundle_id: org.pythonmac.unspecified.AviatrixVPNClient
+team_id: 32953Z7NBN
+homepage: https://docs.aviatrix.com/docs/enterprise/latest/guides/uservpn/user-vpn-client-download
+description: VPN client that connects to networks behind an Aviatrix gateway, with profiles handed out by your IT department.
+category: security
+install:
+  format: pkg
+  download: https://s3-us-west-2.amazonaws.com/aviatrix-download/AviatrixVPNClient/AVPNC_mac.pkg
+  version_from:
+    type: extract
+  blocking:
+    - org.pythonmac.unspecified.AviatrixVPNClient
+uninstall:
+  quit:
+    - org.pythonmac.unspecified.AviatrixVPNClient
+  remove:
+    - /Applications/Aviatrix VPN Client.app
+  launchd:
+    - aviatrix.vpn.client.rp
+  pkgutil:
+    - com.Aviatrix.VPNClient
+  remove_user_data:
+    - ~/Library/Aviatrix
+    - ~/Library/Logs/AviatrixVPNC
+    - ~/Library/Preferences/org.pythonmac.unspecified.AviatrixVPNClient.plist
+    - ~/Library/Saved Application State/org.pythonmac.unspecified.AviatrixVPNClient.savedState
+aliases: []
+sources:
+  installomator: aviatrix
+  homebrew: aviatrix-vpn-client
