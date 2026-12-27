@@ -1,0 +1,47 @@
+# Draft from an app request: the download, Installomator label microsoftcompanyportal and Homebrew cask (none). Check before merging:
+#   - name: the request says Microsoft Company Portal, the app is called Company Portal
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took Company Portal.app, not Microsoft AutoUpdate.app: check which one the request means
+#   - uninstall.pkgutil: com.microsoft.CompanyPortalMac, com.microsoft.package.Microsoft_AutoUpdate.app came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.microsoft.autoupdate.helper, UBF8T346G9.com.microsoft.entrabroker.EntraIdentityBrokerXPC.Mach, com.microsoft.update.agent came from the install test; drop any that another app of the vendor shares
+id: company-portal
+name: Company Portal
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.CompanyPortalMac
+team_id: UBF8T346G9
+homepage: https://learn.microsoft.com/mem/intune/
+description: REVIEW
+category: REVIEW
+version_key: CFBundleVersion
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.microsoft.CompanyPortalMac
+  download: https://go.microsoft.com/fwlink/?linkid=853070
+uninstall:
+  quit:
+    - com.microsoft.CompanyPortalMac
+  remove:
+    - /Applications/Company Portal.app
+  launchd:
+    - com.microsoft.autoupdate.helper
+    - UBF8T346G9.com.microsoft.entrabroker.EntraIdentityBrokerXPC.Mach
+    - com.microsoft.update.agent
+  pkgutil:
+    - com.microsoft.CompanyPortalMac
+    - com.microsoft.package.Microsoft_AutoUpdate.app
+  remove_user_data:
+    - ~/Library/Caches/com.microsoft.CompanyPortalMac
+    - ~/Library/HTTPStorages/com.microsoft.CompanyPortalMac
+    - ~/Library/Preferences/com.microsoft.CompanyPortalMac.plist
+    - ~/Library/Saved Application State/com.microsoft.CompanyPortalMac.savedState
+aliases: []
+sources:
+  installomator: microsoftcompanyportal
