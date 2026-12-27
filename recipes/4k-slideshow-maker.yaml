@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask 4k-slideshow-maker. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.0), so it is not a latest link; find the vendor's feed
+id: 4k-slideshow-maker
+name: 4K Slideshow Maker
+vendor: Open Media OOO
+bundle_id: com.openmedia.4kslideshowmaker
+team_id: GHQ37VJF83
+homepage: https://www.4kdownload.com/products/product-slideshowmaker
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.openmedia.4kslideshowmaker
+  app: 4K Slideshow Maker.app
+uninstall:
+  quit:
+    - com.openmedia.4kslideshowmaker
+  remove:
+    - /Applications/4K Slideshow Maker.app
+  remove_user_data:
+    - ~/Library/Application Support/4kdownload.com
+    - ~/Library/Preferences/com.4kdownload.4K Slideshow Maker.plist
+    - ~/Library/Saved Application State/com.openmedia.4kslideshowmaker.savedState
+aliases: []
+sources:
+  homebrew: 4k-slideshow-maker
