@@ -1,0 +1,30 @@
+id: poll-everywhere
+name: Poll Everywhere
+vendor: Poll Everywhere, Inc.
+bundle_id: com.polleverywhere.PollEv-Presenter
+team_id: W48F3X5M8W
+homepage: https://www.polleverywhere.com/
+description: Runs live polls, quizzes and Q&A on top of presentations, with answers coming in from the audience's phones.
+category: productivity
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://polleverywhere-app.s3.amazonaws.com/mac-stable/appcast-v4.xml
+  blocking:
+    - com.polleverywhere.PollEv-Presenter
+  app: Poll Everywhere.app
+uninstall:
+  quit:
+    - com.polleverywhere.PollEv-Presenter
+  remove:
+    - /Applications/Poll Everywhere.app
+  remove_user_data:
+    - ~/Library/Caches/com.polleverywhere.PollEv-Presenter
+    - ~/Library/HTTPStorages/com.polleverywhere.PollEv-Presenter
+    - ~/Library/Preferences/com.polleverywhere.PollEv-Presenter.plist
+    - ~/Library/Saved Application State/com.polleverywhere.PollEv-Presenter.savedState
+aliases: []
+sources:
+  installomator: polleverywhere
