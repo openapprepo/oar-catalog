@@ -1,0 +1,58 @@
+{
+  "id": "overbridge-control-panel",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.26.10",
+    "at": "2026-12-27T13:11:34Z",
+    "source_sha256": "e883e6f4549787faec5f6771aa45a811a84d1e873f9e6a4c5fc90af31b1f4629",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "se.elektron.OverbridgeControlPanel",
+    "team_id": "KS6W2DLCW9",
+    "designated_requirement": "identifier \"se.elektron.OverbridgeControlPanel\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KS6W2DLCW9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "/Applications/Elektron/Analog Four.app/Contents/MacOS/Analog Four: CGWindowListCreateImage",
+        "/Applications/Elektron/Analog Heat +FX.app/Contents/MacOS/Analog Heat +FX: CGWindowListCreateImage",
+        "/Applications/Elektron/Analog Heat.app/Contents/MacOS/Analog Heat: CGWindowListCreateImage",
+        "/Applications/Elektron/Analog Keys.app/Contents/MacOS/Analog Keys: CGWindowListCreateImage",
+        "/Applications/Elektron/Analog Rytm.app/Contents/MacOS/Analog Rytm: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "se.elektron.overbridge.driverkit.driver",
+      "team_id": "KS6W2DLCW9",
+      "types": [
+        "driver"
+      ],
+      "designated_requirement": "identifier \"se.elektron.overbridge.driverkit.driver\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KS6W2DLCW9"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "se.elektron.overbridge.engine",
+      "program": "/usr/bin/open"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "se.elektron.OverbridgeControlPanel"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

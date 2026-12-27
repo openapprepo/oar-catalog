@@ -1,0 +1,92 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Overbridge, the app is called Overbridge Control Panel
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (2.26.10), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took Overbridge Control Panel.app, not Overbridge Engine.app, Analog Four.app, Analog Heat.app, Analog Heat +FX.app, Analog Keys.app, Analog Rytm.app, Syntakt.app, Digitone.app, Digitone II.app, Digitakt.app, Digitakt II.app, Overbridge_Uninstaller.app: check which one the request means
+#   - uninstall.pkgutil: se.elektron.overbridge.au.dt, se.elektron.overbridge.vst.ak, se.elektron.overbridge.aax.ak, se.elektron.overbridge.standalone.dn, se.elektron.overbridge.vst3.dn, se.elektron.overbridge.vst.ah, se.elektron.overbridge.aax.ah, se.elektron.overbridge.standalone.dk, se.elektron.overbridge.vst3.dk, se.elektron.overbridge.standalone.dn2, se.elektron.overbridge.au.dt2, se.elektron.overbridge.aax.dt2, se.elektron.overbridge.vst.dt, se.elektron.overbridge.vst3.ahfx, se.elektron.overbridge.aax.dt, se.elektron.overbridge.vst3.ar, se.elektron.overbridge.uninstaller, se.elektron.overbridge.standalone.ar, se.elektron.overbridge.au.ak, se.elektron.overbridge.vst3.dn2, se.elektron.overbridge.vst3.af, se.elektron.overbridge.au.ahfx, se.elektron.overbridge.standalone.af, se.elektron.overbridge.au.ah, se.elektron.overbridge.control, se.elektron.overbridge.aax.ahfx, se.elektron.overbridge.au.ar, se.elektron.overbridge.standalone.ak, se.elektron.overbridge.vst3.ak, se.elektron.overbridge.standalone.ahfx, se.elektron.overbridge.au.af, se.elektron.overbridge.standalone.ah, se.elektron.overbridge.vst3.ah, se.elektron.overbridge.vst3.dt2, se.elektron.overbridge.vst.dn, se.elektron.overbridge.aax.dn, se.elektron.overbridge.au.dn2, se.elektron.overbridge.aax.dk, se.elektron.overbridge.vst.dk, se.elektron.overbridge.aax.dn2, se.elektron.overbridge.coreaudio2, se.elektron.overbridge.au.dk, se.elektron.overbridge.standalone.dt2, se.elektron.overbridge.vst.ar, se.elektron.overbridge.aax.ar, se.elektron.overbridge.vst3.dt, se.elektron.overbridge.standalone.dt, se.elektron.overbridge.engine, se.elektron.overbridge.aax.af, se.elektron.overbridge.vst.af, se.elektron.overbridge.au.dn came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: se.elektron.overbridge.engine came from the install test; drop any that another app of the vendor shares
+#   - uninstall.remove: the install test found the app in /Applications/Elektron/Overbridge Control Panel.app; check install.app and whether its folder holds more to remove
+id: overbridge-control-panel
+name: Overbridge Control Panel
+vendor: Elektron Music Machines MAV AB
+bundle_id: se.elektron.OverbridgeControlPanel
+team_id: KS6W2DLCW9
+homepage: https://www.elektron.se/overbridge
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - se.elektron.OverbridgeControlPanel
+  pkg: Elektron Overbridge Installer 2.26.10.pkg
+uninstall:
+  quit:
+    - se.elektron.OverbridgeControlPanel
+  remove:
+    - /Applications/Elektron/Overbridge Control Panel.app
+  launchd:
+    - se.elektron.overbridge.engine
+  pkgutil:
+    - se.elektron.overbridge.au.dt
+    - se.elektron.overbridge.vst.ak
+    - se.elektron.overbridge.aax.ak
+    - se.elektron.overbridge.standalone.dn
+    - se.elektron.overbridge.vst3.dn
+    - se.elektron.overbridge.vst.ah
+    - se.elektron.overbridge.aax.ah
+    - se.elektron.overbridge.standalone.dk
+    - se.elektron.overbridge.vst3.dk
+    - se.elektron.overbridge.standalone.dn2
+    - se.elektron.overbridge.au.dt2
+    - se.elektron.overbridge.aax.dt2
+    - se.elektron.overbridge.vst.dt
+    - se.elektron.overbridge.vst3.ahfx
+    - se.elektron.overbridge.aax.dt
+    - se.elektron.overbridge.vst3.ar
+    - se.elektron.overbridge.uninstaller
+    - se.elektron.overbridge.standalone.ar
+    - se.elektron.overbridge.au.ak
+    - se.elektron.overbridge.vst3.dn2
+    - se.elektron.overbridge.vst3.af
+    - se.elektron.overbridge.au.ahfx
+    - se.elektron.overbridge.standalone.af
+    - se.elektron.overbridge.au.ah
+    - se.elektron.overbridge.control
+    - se.elektron.overbridge.aax.ahfx
+    - se.elektron.overbridge.au.ar
+    - se.elektron.overbridge.standalone.ak
+    - se.elektron.overbridge.vst3.ak
+    - se.elektron.overbridge.standalone.ahfx
+    - se.elektron.overbridge.au.af
+    - se.elektron.overbridge.standalone.ah
+    - se.elektron.overbridge.vst3.ah
+    - se.elektron.overbridge.vst3.dt2
+    - se.elektron.overbridge.vst.dn
+    - se.elektron.overbridge.aax.dn
+    - se.elektron.overbridge.au.dn2
+    - se.elektron.overbridge.aax.dk
+    - se.elektron.overbridge.vst.dk
+    - se.elektron.overbridge.aax.dn2
+    - se.elektron.overbridge.coreaudio2
+    - se.elektron.overbridge.au.dk
+    - se.elektron.overbridge.standalone.dt2
+    - se.elektron.overbridge.vst.ar
+    - se.elektron.overbridge.aax.ar
+    - se.elektron.overbridge.vst3.dt
+    - se.elektron.overbridge.standalone.dt
+    - se.elektron.overbridge.engine
+    - se.elektron.overbridge.aax.af
+    - se.elektron.overbridge.vst.af
+    - se.elektron.overbridge.au.dn
+  remove_user_data:
+    - ~/Library/Caches/se.elektron.OverbridgeControlPanel
+    - ~/Library/HTTPStorages/se.elektron.OverbridgeControlPanel
+    - ~/Library/Preferences/se.elektron.OverbridgeControlPanel.plist
+    - ~/Library/Saved Application State/se.elektron.OverbridgeControlPanel.savedState
+aliases: []
+sources: {}
