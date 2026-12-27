@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask spencer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://get.macspencer.app/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: spencer
+name: Spencer
+vendor: Kamil Daniel
+bundle_id: com.pineapple.spencer
+team_id: T74F3W89RM
+homepage: https://macspencer.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://get.macspencer.app/appcast.xml
+  blocking:
+    - com.pineapple.spencer
+  self_updates: true
+  app: Spencer.app
+uninstall:
+  quit:
+    - com.pineapple.spencer
+  remove:
+    - /Applications/Spencer.app
+  remove_user_data:
+    - ~/Library/Application Support/com.pineapple.spencer
+    - ~/Library/Application Support/Spencer
+    - ~/Library/Caches/com.pineapple.spencer
+    - ~/Library/HTTPStorages/com.pineapple.spencer
+    - ~/Library/Preferences/com.pineapple.spencer.plist
+    - ~/Library/Saved Application State/com.pineapple.spencer.savedState
+aliases: []
+sources:
+  homebrew: spencer
