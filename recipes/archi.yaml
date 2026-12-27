@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label archimate and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (5.12.1), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: archi
+name: Archi
+vendor: Phillip Beauvoir
+bundle_id: com.archimatetool.editor
+team_id: 375WT5T296
+homepage: https://www.archimatetool.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.archimatetool.editor
+  app: Archi.app
+uninstall:
+  quit:
+    - com.archimatetool.editor
+  remove:
+    - /Applications/Archi.app
+  remove_user_data:
+    - ~/Library/Caches/com.archimatetool.editor
+    - ~/Library/HTTPStorages/com.archimatetool.editor
+    - ~/Library/Preferences/com.archimatetool.editor.plist
+    - ~/Library/Saved Application State/com.archimatetool.editor.savedState
+aliases: []
+sources:
+  installomator: archimate
