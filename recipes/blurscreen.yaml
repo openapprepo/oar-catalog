@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask blurscreen. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.blurscreen.app/update/mac/blurscreen.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers a zip (https://www.blurscreen.app/update/mac/BlurScreen.zip) without an app in it (no .app in the zip); install.download is the requested link and the appcast only gives the version: check that the link always serves the latest version
+id: blurscreen
+name: BlurScreen
+vendor: Sanskar Tiwari
+bundle_id: com.sanskar.blurscreen
+team_id: 5B3TSSBFG3
+homepage: https://www.blurscreen.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://www.blurscreen.app/update/mac/blurscreen.xml
+  blocking:
+    - com.sanskar.blurscreen
+  self_updates: true
+  download: https://www.blurscreen.app/assets/BlurScreen-v2.pkg
+uninstall:
+  quit:
+    - com.sanskar.blurscreen
+  remove:
+    - /Applications/BlurScreen.app
+  pkgutil:
+    - com.sanskar.blurscreen
+  remove_user_data:
+    - ~/Library/Caches/com.sanskar.blurscreen
+    - ~/Library/HTTPStorages/com.sanskar.blurscreen
+    - ~/Library/Preferences/com.sanskar.blurscreen.plist
+aliases: []
+sources:
+  homebrew: blurscreen
