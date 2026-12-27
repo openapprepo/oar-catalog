@@ -1,0 +1,37 @@
+id: harvest
+name: Harvest
+vendor: Iridesco, LLC
+bundle_id: com.getharvest.harvestxapp
+team_id: 68MH8658M5
+homepage: https://www.getharvest.com/apps/mac
+description: Menu bar timer for Harvest that tracks hours on projects and tasks and syncs them with your Harvest account.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: page
+    url: https://downloads.harvestfiles.com/harvest-desktop/darwin/universal/RELEASES.json
+    version: '"currentRelease":"*"'
+  download: https://downloads.harvestfiles.com/harvest-desktop/darwin/universal/Harvest-darwin-universal-*.zip
+  blocking:
+    - com.getharvest.harvestxapp
+  self_updates: true
+  app: Harvest.app
+uninstall:
+  quit:
+    - com.getharvest.harvestxapp
+  remove:
+    - /Applications/Harvest.app
+  remove_user_data:
+    - ~/Library/Application Scripts/68MH8658M5.group.com.getharvest.Harvest
+    - ~/Library/Application Support/Harvest
+    - ~/Library/Caches/com.getharvest.harvestxapp
+    - ~/Library/Caches/com.getharvest.harvestxapp.ShipIt
+    - ~/Library/Caches/Harvest
+    - ~/Library/Group Containers/68MH8658M5.group.com.getharvest.Harvest
+    - ~/Library/HTTPStorages/com.getharvest.harvestxapp
+    - ~/Library/Logs/Harvest
+    - ~/Library/Preferences/com.getharvest.harvestxapp.plist
+aliases: []
+sources:
+  homebrew: harvest

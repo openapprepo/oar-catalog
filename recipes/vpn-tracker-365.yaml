@@ -1,0 +1,34 @@
+id: vpn-tracker-365
+name: VPN Tracker 365
+vendor: equinux AG
+bundle_id: com.vpntracker.365mac
+team_id: MJMRT6WJ8S
+homepage: https://vpntracker.com/
+description: VPN client that connects to company firewalls and VPN gateways over IPsec, OpenVPN, WireGuard and other protocols.
+category: security
+install:
+  format: zip
+  download: https://www.vpntracker.com/goto/HPdownload/VPNT365Latest
+  version_from:
+    type: extract
+  blocking:
+    - com.vpntracker.365mac
+  app: VPN Tracker 365.app
+uninstall:
+  quit:
+    - com.vpntracker.365mac
+  remove:
+    - /Applications/VPN Tracker 365.app
+    - /Library/Application Support/VPN Tracker 365
+    - /Library/LaunchDaemons/com.equinux.VPNTracker365.agent.plist
+    - /Library/Preferences/com.equinux.VPNTracker365.plist
+  remove_user_data:
+    - ~/Library/Application Support/VPN Tracker 365
+    - ~/Library/Caches/com.vpntracker.365mac
+    - ~/Library/HTTPStorages/com.vpntracker.365mac
+    - ~/Library/Preferences/com.equinux.VPNTracker365.plist
+    - ~/Library/Preferences/com.vpntracker.365mac.plist
+aliases: []
+sources:
+  installomator: vpntracker365
+  homebrew: vpn-tracker-365

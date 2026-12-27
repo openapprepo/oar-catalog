@@ -1,0 +1,30 @@
+id: lunatask
+name: Lunatask
+vendor: Michal Krejci
+bundle_id: com.mikekreeki.tasks
+team_id: 24KNYM7WQY
+homepage: https://lunatask.app/
+description: Encrypted to-do list that also tracks habits, mood and notes, with a planner for your day.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: lunatask/lunatask
+    asset: Lunatask-*-universal.dmg
+  blocking:
+    - com.mikekreeki.tasks
+  app: Lunatask.app
+uninstall:
+  quit:
+    - com.mikekreeki.tasks
+  remove:
+    - /Applications/Lunatask.app
+  remove_user_data:
+    - ~/Library/Application Support/@lunatask
+    - ~/Library/Logs/@lunatask
+    - ~/Library/Preferences/com.mikekreeki.tasks.plist
+    - ~/Library/Saved Application State/com.mikekreeki.tasks.savedState
+aliases: []
+sources:
+  homebrew: lunatask

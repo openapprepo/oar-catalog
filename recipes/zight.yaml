@@ -1,0 +1,35 @@
+id: zight
+name: Zight
+vendor: Linebreak SL
+bundle_id: com.linebreak.CloudAppMacOSX
+team_id: DCMDDJEW9X
+homepage: https://zight.com/
+description: Records the screen, webcam and GIFs and takes screenshots, then uploads them and copies a share link.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://share.zight.com/api/v4/clients/mac/current-version
+  blocking:
+    - com.linebreak.CloudAppMacOSX
+  self_updates: true
+  app: Zight.app
+uninstall:
+  quit:
+    - com.linebreak.CloudAppMacOSX
+  remove:
+    - /Applications/Zight.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.linebreak.CloudAppMacOSX.Share
+    - ~/Library/Application Support/com.linebreak.CloudAppMacOSX
+    - ~/Library/Caches/com.linebreak.CloudAppMacOSX
+    - ~/Library/Containers/com.linebreak.CloudAppMacOSX-LaunchAtLoginHelper
+    - ~/Library/Containers/com.linebreak.CloudAppMacOSX.Share
+    - ~/Library/HTTPStorages/com.linebreak.CloudAppMacOSX
+    - ~/Library/Logs/Zight
+    - ~/Library/Preferences/com.linebreak.CloudAppMacOSX.plist
+    - ~/Library/WebKit/com.linebreak.CloudAppMacOSX
+aliases: []
+sources:
+  homebrew: zight
