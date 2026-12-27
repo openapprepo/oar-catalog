@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask photosrevive. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://neededapps.com/appcasts/photosrevive/changelog.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: photosrevive
+name: PhotosRevive
+vendor: VIZZINI JEREMY
+bundle_id: com.jeremyvizzini.photosrevive-paddle
+team_id: JVTX6KC453
+homepage: https://neededapps.com/photosrevive/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.jeremyvizzini.photosrevive-paddle
+  self_updates: true
+  app: PhotosRevive.app
+uninstall:
+  quit:
+    - com.jeremyvizzini.photosrevive-paddle
+  remove:
+    - /Applications/PhotosRevive.app
+  remove_user_data:
+    - ~/Library/Application Support/PhotosRevive
+    - ~/Library/Caches/com.jeremyvizzini.photosrevive.macos
+    - ~/Library/Preferences/com.jeremyvizzini.photosrevive.macos.plist
+    - ~/Library/Saved Application State/com.jeremyvizzini.photosrevive.macos.savedState
+aliases: []
+sources:
+  homebrew: photosrevive
