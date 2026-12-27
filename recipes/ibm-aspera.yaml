@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label aspera and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (1.1.2), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.ibm.software.aspera.desktop came from the install test; drop any that another app of the vendor shares
+id: ibm-aspera
+name: IBM Aspera
+vendor: International  Business Machines Corp
+bundle_id: com.ibm.software.aspera.desktop
+team_id: PETKK2G752
+homepage: https://www.ibm.com/products/aspera
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.ibm.software.aspera.desktop
+uninstall:
+  quit:
+    - com.ibm.software.aspera.desktop
+  remove:
+    - /Applications/IBM Aspera.app
+  pkgutil:
+    - com.ibm.software.aspera.desktop
+  remove_user_data:
+    - ~/Library/Caches/com.ibm.software.aspera.desktop
+    - ~/Library/HTTPStorages/com.ibm.software.aspera.desktop
+    - ~/Library/Preferences/com.ibm.software.aspera.desktop.plist
+    - ~/Library/Saved Application State/com.ibm.software.aspera.desktop.savedState
+aliases: []
+sources:
+  installomator: aspera
