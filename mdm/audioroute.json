@@ -1,0 +1,63 @@
+{
+  "id": "audioroute",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.3.5",
+    "at": "2026-12-27T15:18:05Z",
+    "source_sha256": "53cfca71ba9378af4141564e5188fa86adb4338a21eb3f0ca6f2250da7f11e16",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.audioroute.app",
+    "team_id": "46A6G4F5XX",
+    "designated_requirement": "identifier \"com.audioroute.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"46A6G4F5XX\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "/usr/local/bin/AudioRouteDaemon: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AudioRoute: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "/Library/Application Support/Avid/Audio/Plug-Ins/AudioRoute Capture FX.aaxplugin/Contents/MacOS/AudioRoute Capture FX: Privacy_Microphone",
+        "/Library/Application Support/Avid/Audio/Plug-Ins/AudioRoute Capture.aaxplugin/Contents/MacOS/AudioRoute Capture: Privacy_Microphone",
+        "/Library/Audio/Plug-Ins/Components/AudioRoute Capture FX.component/Contents/MacOS/AudioRoute Capture FX: Privacy_Microphone",
+        "/Library/Audio/Plug-Ins/Components/AudioRoute Capture.component/Contents/MacOS/AudioRoute Capture: Privacy_Microphone",
+        "/Library/Audio/Plug-Ins/VST3/AudioRoute Capture FX.vst3/Contents/MacOS/AudioRoute Capture FX: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.audioroute.app"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.audioroute.daemon"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.audioroute.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,29 @@
+id: screenfocus
+name: ScreenFocus
+vendor: Apptorium
+bundle_id: com.apptorium.ScreenFocus-dm
+team_id: MLZTD8K9AU
+homepage: https://www.apptorium.com/screenfocus
+description: Dims the screens you are not looking at on a multi-monitor setup, so the screen you work on stands out.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.apptorium.com/updates/screenfocus
+  blocking:
+    - com.apptorium.ScreenFocus-dm
+  app: ScreenFocus.app
+uninstall:
+  quit:
+    - com.apptorium.ScreenFocus-dm
+  remove:
+    - /Applications/ScreenFocus.app
+  remove_user_data:
+    - ~/Library/Application Support/com.apptorium.ScreenFocus-dm
+    - ~/Library/Application Support/ScreenFocus
+    - ~/Library/Caches/com.apptorium.ScreenFocus-dm
+    - ~/Library/Preferences/com.apptorium.ScreenFocus-dm.plist
+aliases: []
+sources:
+  homebrew: screenfocus

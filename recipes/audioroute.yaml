@@ -1,0 +1,45 @@
+id: audioroute
+name: AudioRoute
+vendor: Arvital Soft d.o.o.
+bundle_id: com.audioroute.app
+team_id: 46A6G4F5XX
+homepage: https://audio-route.com/
+description: Captures audio from the Mac or single apps and routes it to a DAW, a stream or other apps.
+category: media
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://audio-route.com/appcast.xml
+  blocking:
+    - com.audioroute.app
+  self_updates: true
+uninstall:
+  quit:
+    - com.audioroute.app
+  remove:
+    - /Applications/AudioRoute.app
+    - /Library/Application Support/AudioRoute
+    - /Library/Audio/Plug-Ins/HAL/AudioRouteDriver.driver
+  launchd:
+    - com.audioroute.app
+    - com.audioroute.daemon
+  pkgutil:
+    - com.audioroute.plugin.aax
+    - com.audioroute.launchd.app
+    - com.audioroute.plugin.au
+    - com.audioroute.app
+    - com.audioroute.plugin.vst3
+    - com.audioroute.uninstall
+    - com.audioroute.daemon
+    - com.audioroute.driver
+    - com.audioroute.launchd.daemon
+  remove_user_data:
+    - ~/Library/Application Support/AudioRoute
+    - ~/Library/Caches/com.audioroute.app
+    - ~/Library/HTTPStorages/com.audioroute.app
+    - ~/Library/Preferences/com.audioroute.app.plist
+    - ~/Library/Saved Application State/com.audioroute.app.savedState
+aliases: []
+sources:
+  homebrew: audioroute

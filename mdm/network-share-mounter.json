@@ -1,0 +1,38 @@
+{
+  "id": "network-share-mounter",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.2.2",
+    "at": "2026-12-27T15:18:23Z",
+    "source_sha256": "43fe3dd2e8581277f06c0f9831209c3dc30124328ebc6cbab3a27679facd9a7a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.fau.rrze.NetworkShareMounter",
+    "team_id": "C8F68RFW4L",
+    "designated_requirement": "anchor apple generic and identifier \"de.fau.rrze.NetworkShareMounter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C8F68RFW4L)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "SystemPolicyNetworkVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Network Share Mounter: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
