@@ -1,0 +1,49 @@
+{
+  "id": "slidepad",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.2",
+    "at": "2026-12-27T02:30:12Z",
+    "source_sha256": "6d7e7999bd505e67debb810be67bd88593916dc263d1bdc4992bb59c13041904",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.slidepad.slidepad",
+    "team_id": "9ADSHQJW8B",
+    "designated_requirement": "anchor apple generic and identifier \"com.slidepad.slidepad\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9ADSHQJW8B\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Slidepad: AXUIElementCreateSystemWide"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Slidepad: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.slidepad.slidepad"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,32 @@
+id: rive
+name: Rive
+vendor: Rive, Inc
+bundle_id: app.rive.editor
+team_id: NJ3JMFUNS9
+homepage: https://rive.app/
+description: Editor for interactive animations and state machines that run in apps, games and websites.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://releases.rive.app/release.xml
+  blocking:
+    - app.rive.editor
+  self_updates: true
+  app: Rive.app
+uninstall:
+  quit:
+    - app.rive.editor
+  remove:
+    - /Applications/Rive.app
+  remove_user_data:
+    - ~/Library/Application Scripts/app.rive.editor
+    - ~/Library/Application Scripts/NJ3JMFUNS9.app.rive.editor
+    - ~/Library/Caches/app.rive.editor
+    - ~/Library/Containers/app.rive.editor
+    - ~/Library/Group Containers/NJ3JMFUNS9.app.rive.editor
+aliases: []
+sources:
+  installomator: rive
+  homebrew: rive

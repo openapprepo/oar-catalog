@@ -1,0 +1,32 @@
+id: devtoolsapp
+name: DevToolsApp
+vendor: MS. DECIMA LAB
+bundle_id: com.meshaon.devtoolsapp
+team_id: 28Q2B9X3Q7
+homepage: https://github.com/me-shaon/devtools
+description: Offline toolbox for developers with formatters, encoders, converters and generators for everyday tasks.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: me-shaon/devtools
+    asset: DevToolsApp-macos-arm64.dmg
+  blocking:
+    - com.meshaon.devtoolsapp
+  self_updates: true
+  app: DevToolsApp.app
+uninstall:
+  quit:
+    - com.meshaon.devtoolsapp
+  remove:
+    - /Applications/DevToolsApp.app
+  remove_user_data:
+    - ~/Library/Application Support/com.meshaon.devtoolsapp
+    - ~/Library/Caches/com.meshaon.devtoolsapp
+    - ~/Library/Preferences/com.meshaon.devtoolsapp.plist
+    - ~/Library/Saved Application State/com.meshaon.devtoolsapp.savedState
+    - ~/Library/WebKit/com.meshaon.devtoolsapp
+aliases: []
+sources:
+  homebrew: devtools

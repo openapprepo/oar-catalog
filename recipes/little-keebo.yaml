@@ -1,0 +1,29 @@
+id: little-keebo
+name: Little Keebo
+vendor: Dream Forces Ltd
+bundle_id: app.littlekeebo.mac
+team_id: LT297PXA82
+homepage: https://littlekeebo.app/
+description: Locks the keyboard and trackpad for a while so they can be cleaned, or so a child or cat cannot type.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://downloads.littlekeebo.app/feeds/appcast.xml
+  blocking:
+    - app.littlekeebo.mac
+  app: Little Keebo.app
+uninstall:
+  quit:
+    - app.littlekeebo.mac
+  remove:
+    - /Applications/Little Keebo.app
+  remove_user_data:
+    - ~/Library/Caches/app.littlekeebo.mac
+    - ~/Library/HTTPStorages/app.littlekeebo.mac
+    - ~/Library/Preferences/app.littlekeebo.mac.plist
+    - ~/Library/Saved Application State/app.littlekeebo.mac.savedState
+aliases: []
+sources:
+  installomator: littlekeebo
