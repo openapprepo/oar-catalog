@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label editready and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (26.3.1), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: editready
+name: EditReady
+vendor: The Sync Factory
+bundle_id: video.hedge.EditReady.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/editready
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - video.hedge.EditReady.Mac
+  app: EditReady.app
+uninstall:
+  quit:
+    - video.hedge.EditReady.Mac
+  remove:
+    - /Applications/EditReady.app
+  remove_user_data:
+    - ~/Library/Caches/video.hedge.EditReady.Mac
+    - ~/Library/HTTPStorages/video.hedge.EditReady.Mac
+    - ~/Library/Preferences/video.hedge.EditReady.Mac.plist
+    - ~/Library/Saved Application State/video.hedge.EditReady.Mac.savedState
+aliases: []
+sources:
+  installomator: editready
