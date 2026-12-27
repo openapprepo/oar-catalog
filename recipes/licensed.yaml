@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask licensed-app. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+id: licensed
+name: Licensed
+vendor: Amar Sagoo
+bundle_id: com.asagoo.licensed
+team_id: BT2QA6QHBE
+homepage: https://amarsagoo.info/licensed/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.asagoo.licensed
+  app: Licensed.app
+  download: https://amarsagoo.info/licensed/Licensed.dmg
+uninstall:
+  quit:
+    - com.asagoo.licensed
+  remove:
+    - /Applications/Licensed.app
+  remove_user_data:
+    - ~/Library/Application Support/Licensed
+    - ~/Library/Preferences/com.asagoo.licensed.plist
+    - ~/Library/Saved Application State/com.asagoo.licensed.savedState
+aliases: []
+sources:
+  homebrew: licensed-app
