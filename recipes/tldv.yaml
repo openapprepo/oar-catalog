@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask tldv. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.0.500), so it is not a latest link; find the vendor's feed
+id: tldv
+name: tldv
+vendor: tldx Solutions GmbH
+bundle_id: io.tldv.desktop
+team_id: WDASY37SGG
+homepage: https://tldv.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - io.tldv.desktop
+  self_updates: true
+  app: tldv.app
+uninstall:
+  quit:
+    - io.tldv.desktop
+  remove:
+    - /Applications/tldv.app
+  remove_user_data:
+    - ~/Library/Application Support/tldv
+    - ~/Library/Caches/io.tldv.desktop
+    - ~/Library/Caches/io.tldv.desktop.ShipIt
+    - ~/Library/Caches/tldv-updater
+    - ~/Library/HTTPStorages/io.tldv.desktop
+    - ~/Library/Preferences/io.tldv.desktop.plist
+aliases: []
+sources:
+  homebrew: tldv
