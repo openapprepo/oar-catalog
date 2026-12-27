@@ -1,0 +1,30 @@
+id: bdash
+name: Bdash
+vendor: Shintaro Morikawa
+bundle_id: io.bdash
+team_id: 4GERXBURZN
+homepage: https://github.com/bdash-app/bdash
+description: SQL client for analysts that runs queries against MySQL, PostgreSQL, BigQuery and more and charts the results.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: bdash-app/bdash
+    asset: Bdash-*-universal-mac.zip
+  blocking:
+    - io.bdash
+  app: Bdash.app
+uninstall:
+  quit:
+    - io.bdash
+  remove:
+    - /Applications/Bdash.app
+  remove_user_data:
+    - ~/Library/Application Support/Bdash
+    - ~/Library/Logs/Bdash
+    - ~/Library/Preferences/io.bdash.plist
+    - ~/Library/Saved Application State/io.bdash.savedState
+aliases: []
+sources:
+  homebrew: bdash
