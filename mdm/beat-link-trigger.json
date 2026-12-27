@@ -1,0 +1,45 @@
+{
+  "id": "beat-link-trigger",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.0.0",
+    "at": "2026-12-27T17:00:37Z",
+    "source_sha256": "31b53cad22f15c515f33065b0a0a4fa62af5ea6c1e8b6f9174931c23bfb0f3e5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.deepsymmetry.beat-link-trigger",
+    "team_id": "9M6LKU948Y",
+    "designated_requirement": "identifier \"org.deepsymmetry.beat-link-trigger\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9M6LKU948Y\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/runtime/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

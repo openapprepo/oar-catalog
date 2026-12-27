@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask beat-link-trigger. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: beat-link-trigger
+name: Beat Link Trigger
+vendor: Deep Symmetry, LLC
+bundle_id: org.deepsymmetry.beat-link-trigger
+team_id: 9M6LKU948Y
+homepage: https://github.com/Deep-Symmetry/beat-link-trigger
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Deep-Symmetry/beat-link-trigger
+    asset: Beat-Link-Trigger-*-MacOS.dmg
+  blocking:
+    - org.deepsymmetry.beat-link-trigger
+  app: Beat Link Trigger.app
+uninstall:
+  quit:
+    - org.deepsymmetry.beat-link-trigger
+  remove:
+    - /Applications/Beat Link Trigger.app
+  remove_user_data:
+    - ~/Library/Preferences/org.deepsymmetry.beat-link-trigger.plist
+aliases: []
+sources:
+  homebrew: beat-link-trigger
