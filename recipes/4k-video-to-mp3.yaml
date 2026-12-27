@@ -1,0 +1,31 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask 4k-video-to-mp3. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.0), so it is not a latest link; find the vendor's feed
+id: 4k-video-to-mp3
+name: 4K Video to MP3
+vendor: Open Media OOO
+bundle_id: com.openmedia.4kvideotomp3
+team_id: GHQ37VJF83
+homepage: https://www.4kdownload.com/products/product-videotomp3
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.openmedia.4kvideotomp3
+  app: 4K Video to MP3.app
+uninstall:
+  quit:
+    - com.openmedia.4kvideotomp3
+  remove:
+    - /Applications/4K Video to MP3.app
+  remove_user_data:
+    - ~/Library/Application Support/4kdownload.com
+    - ~/Library/Preferences/com.4kdownload.4K Video to MP3.plist
+aliases: []
+sources:
+  homebrew: 4k-video-to-mp3
