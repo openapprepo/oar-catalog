@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask harvest. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.0.13), so it is not a latest link; find the vendor's feed
+id: harvest
+name: Harvest
+vendor: Iridesco, LLC
+bundle_id: com.getharvest.harvestxapp
+team_id: 68MH8658M5
+homepage: https://www.getharvest.com/apps/mac
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.getharvest.harvestxapp
+  self_updates: true
+  app: Harvest.app
+uninstall:
+  quit:
+    - com.getharvest.harvestxapp
+  remove:
+    - /Applications/Harvest.app
+  remove_user_data:
+    - ~/Library/Application Scripts/68MH8658M5.group.com.getharvest.Harvest
+    - ~/Library/Application Support/Harvest
+    - ~/Library/Caches/com.getharvest.harvestxapp
+    - ~/Library/Caches/com.getharvest.harvestxapp.ShipIt
+    - ~/Library/Caches/Harvest
+    - ~/Library/Group Containers/68MH8658M5.group.com.getharvest.Harvest
+    - ~/Library/HTTPStorages/com.getharvest.harvestxapp
+    - ~/Library/Logs/Harvest
+    - ~/Library/Preferences/com.getharvest.harvestxapp.plist
+aliases: []
+sources:
+  homebrew: harvest
