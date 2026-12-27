@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask clipboard-remote. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (2.0.3), so it is not a latest link; find the vendor's feed
+id: clipboard-remote
+name: Clipboard Remote
+vendor: NTWIND, MChJ
+bundle_id: com.ntwind.remote.clipboard
+team_id: 38G42XKPST
+homepage: https://www.ntwind.com/remote/clipboard.html
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.ntwind.remote.clipboard
+  app: Clipboard Remote.app
+uninstall:
+  quit:
+    - com.ntwind.remote.clipboard
+  remove:
+    - /Applications/Clipboard Remote.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ntwind.remote.clipboard
+    - ~/Library/Application Scripts/com.ntwind.remote.clipboard-LaunchAtLoginHelper
+    - ~/Library/Containers/com.ntwind.remote.clipboard
+    - ~/Library/Containers/com.ntwind.remote.clipboard-LaunchAtLoginHelper
+aliases: []
+sources:
+  homebrew: clipboard-remote
