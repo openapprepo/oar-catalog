@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask langdock. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.1.11), so it is not a latest link; find the vendor's feed
+id: langdock
+name: Langdock
+vendor: Langdock GmbH
+bundle_id: com.langdock.desktop
+team_id: UZBT4G82M6
+homepage: https://langdock.com/products/desktop
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.langdock.desktop
+  app: Langdock.app
+uninstall:
+  quit:
+    - com.langdock.desktop
+  remove:
+    - /Applications/Langdock.app
+  remove_user_data:
+    - ~/Library/Application Support/langdock
+    - ~/Library/Logs/Langdock
+    - ~/Library/Preferences/com.langdock.desktop.plist
+aliases: []
+sources:
+  homebrew: langdock
