@@ -1,0 +1,29 @@
+id: omnipresence
+name: OmniPresence
+vendor: The Omni Group
+bundle_id: com.omnigroup.OmniPresence
+team_id: 34YW5XSRB7
+homepage: https://www.omnigroup.com/more
+description: Keeps documents of the Omni apps and other files in sync between your Macs through an Omni Sync Server or WebDAV.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://update.omnigroup.com/appcast/com.omnigroup.OmniPresence
+  blocking:
+    - com.omnigroup.OmniPresence
+  app: OmniPresence.app
+uninstall:
+  quit:
+    - com.omnigroup.OmniPresence
+  remove:
+    - /Applications/OmniPresence.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.omnigroup.OmniPresence
+    - ~/Library/Containers/com.omnigroup.OmniPresence
+    - ~/Library/Preferences/com.omnigroup.OmniPresence.plist
+aliases: []
+sources:
+  installomator: omnipresence
+  homebrew: omnipresence

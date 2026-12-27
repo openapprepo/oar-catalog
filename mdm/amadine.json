@@ -1,0 +1,54 @@
+{
+  "id": "amadine",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.7",
+    "at": "2026-12-27T12:39:07Z",
+    "source_sha256": "18daaf985d01a3535a5f8517a51b7d383f1fda01ad0bc1f55162c07c92437ba3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.belightsoft.Amadine",
+    "team_id": "7TJZ7EZWM6",
+    "designated_requirement": "anchor apple generic and identifier \"com.belightsoft.Amadine\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TJZ7EZWM6\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Amadine: CGDisplayCreateImage",
+        "Contents/MacOS/Amadine: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Amadine: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.belightsoft.Amadine.Thumbnail-Extension",
+      "team_id": "7TJZ7EZWM6",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/Thumbnail Extension Provider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.belightsoft.Amadine.Thumbnail-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7TJZ7EZWM6\")"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,29 @@
+id: unicodechecker
+name: UnicodeChecker
+vendor: Steffen Kamp
+bundle_id: net.earthlingsoft.UnicodeChecker
+team_id: 47Y49K3DK5
+homepage: https://earthlingsoft.net/UnicodeChecker/
+description: Lets you browse all Unicode characters, see their names and properties and convert text between encodings.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://earthlingsoft.net/UnicodeChecker/appcast.xml
+  blocking:
+    - net.earthlingsoft.UnicodeChecker
+  self_updates: true
+  app: UnicodeChecker.app
+uninstall:
+  quit:
+    - net.earthlingsoft.UnicodeChecker
+  remove:
+    - /Applications/UnicodeChecker.app
+  remove_user_data:
+    - ~/Library/Application Support/UnicodeChecker
+    - ~/Library/Caches/net.earthlingsoft.UnicodeChecker
+    - ~/Library/Preferences/net.earthlingsoft.UnicodeChecker.plist
+aliases: []
+sources:
+  homebrew: unicodechecker

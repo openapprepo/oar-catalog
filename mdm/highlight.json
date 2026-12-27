@@ -1,0 +1,156 @@
+{
+  "id": "highlight",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.3.284",
+    "at": "2026-12-27T12:29:33Z",
+    "source_sha256": "6ae6babcbec2860991e1aa18fd028f5cdf9b604a5b45bcd412097919d21b3908",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "tv.medal.highlight",
+    "team_id": "J5RSYY66DN",
+    "designated_requirement": "identifier \"tv.medal.highlight\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J5RSYY66DN",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: CGEventPostToPid",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/libnut-darwin/build/Release/libnut.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/@recallai/desktop-sdk/desktop_sdk_macos_exe: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework/Versions/A/AriesLib: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@highlight/aries/dist/AriesLib.framework.dSYM/Contents/Resources/DWARF/AriesLib: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@nut-tree-fork/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "tv.medal.highlight"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
