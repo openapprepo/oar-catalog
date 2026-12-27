@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label fsmonitor and Homebrew cask fsmonitor. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://fsmonitor.com/FSMonitor/Archives/appcast2.xml comes from the app's Info.plist; check that it lists the newest version first
+id: fsmonitor
+name: FSMonitor
+vendor: Matthias Keiser
+bundle_id: com.tristan.FSMonitor
+team_id: V85GBYB7B9
+homepage: https://fsmonitor.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fsmonitor.com/FSMonitor/Archives/appcast2.xml
+  blocking:
+    - com.tristan.FSMonitor
+  self_updates: true
+  app: FSMonitor.app
+uninstall:
+  quit:
+    - com.tristan.FSMonitor
+  remove:
+    - /Applications/FSMonitor.app
+    - /Library/PrivilegedHelperTools/com.tristan.fseventstool
+  launchd:
+    - com.tristan.fseventstool
+  remove_user_data:
+    - ~/Library/Application Support/com.tristan.FSMonitor
+    - ~/Library/Application Support/FSMonitor
+    - ~/Library/Caches/com.tristan.FSMonitor
+    - ~/Library/Preferences/com.tristan.FSMonitor.plist
+    - ~/Library/Saved Application State/com.tristan.FSMonitor.savedState
+aliases: []
+sources:
+  installomator: fsmonitor
+  homebrew: fsmonitor
