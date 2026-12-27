@@ -1,0 +1,42 @@
+{
+  "id": "lycheeslicer",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.6.7",
+    "at": "2026-12-26T22:49:53Z",
+    "source_sha256": "97c0511826fefd2b2fa455288c72a8f833501b8595fd7a13835bce267767ed9c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mango3d.lychee",
+    "team_id": "QEHS3E9BP6",
+    "designated_requirement": "identifier \"com.mango3d.lychee\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QEHS3E9BP6",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.mango3d.lychee"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

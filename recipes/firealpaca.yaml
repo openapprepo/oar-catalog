@@ -1,0 +1,27 @@
+id: firealpaca
+name: FireAlpaca
+vendor: PGN Inc
+bundle_id: com.firealpaca
+team_id: 5F5NPY53CE
+homepage: https://firealpaca.com/
+description: Free painting and drawing app with brushes, layers and comic panel tools.
+category: design
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.firealpaca
+  app: FireAlpaca.app
+  download: https://firealpaca.com/download/mac
+uninstall:
+  quit:
+    - com.firealpaca
+  remove:
+    - /Applications/FireAlpaca.app
+  remove_user_data:
+    - ~/Library/Application Support/FireAlpaca
+    - ~/Library/Caches/FireAlpaca
+aliases: []
+sources:
+  homebrew: firealpaca
