@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask vernier-graphical-analysis. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (6.3.1-4464), so it is not a latest link; find the vendor's feed
+id: vernier-graphical-analysis
+name: Vernier Graphical Analysis
+vendor: Vernier Software & Technology
+bundle_id: Vernier.GraphicalAnalysis
+team_id: 75WN2B2WR8
+homepage: https://www.vernier.com/product/graphical-analysis/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - Vernier.GraphicalAnalysis
+  self_updates: true
+  app: Vernier Graphical Analysis.app
+uninstall:
+  quit:
+    - Vernier.GraphicalAnalysis
+  remove:
+    - /Applications/Vernier Graphical Analysis.app
+  remove_user_data:
+    - ~/Library/Application Support/Vernier Graphical Analysis
+    - ~/Library/Logs/Vernier Graphical Analysis
+    - ~/Library/Preferences/Vernier.GraphicalAnalysis.plist
+    - ~/Library/Saved Application State/Vernier.GraphicalAnalysis.savedState
+aliases: []
+sources:
+  homebrew: vernier-graphical-analysis
