@@ -1,0 +1,29 @@
+id: clipboard-remote
+name: Clipboard Remote
+vendor: NTWIND, MChJ
+bundle_id: com.ntwind.remote.clipboard
+team_id: 38G42XKPST
+homepage: https://www.ntwind.com/remote/clipboard.html
+description: Sends copied text and images between a Mac, phones and other computers on the same network.
+category: utilities
+install:
+  format: dmg
+  download: https://www.ntwind.com/download/ClipboardRemote_latest-mac.dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.ntwind.remote.clipboard
+  app: Clipboard Remote.app
+uninstall:
+  quit:
+    - com.ntwind.remote.clipboard
+  remove:
+    - /Applications/Clipboard Remote.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ntwind.remote.clipboard
+    - ~/Library/Application Scripts/com.ntwind.remote.clipboard-LaunchAtLoginHelper
+    - ~/Library/Containers/com.ntwind.remote.clipboard
+    - ~/Library/Containers/com.ntwind.remote.clipboard-LaunchAtLoginHelper
+aliases: []
+sources:
+  homebrew: clipboard-remote

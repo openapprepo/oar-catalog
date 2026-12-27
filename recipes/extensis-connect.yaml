@@ -1,0 +1,29 @@
+id: extensis-connect
+name: Extensis Connect
+vendor: Extensis
+bundle_id: com.extensis.connect
+team_id: J6MMHGD9D6
+homepage: https://www.extensis.com/
+description: Font manager that keeps a team's fonts in one cloud library and activates them in design apps.
+category: design
+install:
+  format: dmg
+  download: https://links.extensis.com/extensis_connect/ec_latest?language=en&platform=mac
+  version_from:
+    type: extract
+  blocking:
+    - com.extensis.connect
+  app: Extensis Connect.app
+uninstall:
+  quit:
+    - com.extensis.connect
+  remove:
+    - /Applications/Extensis Connect.app
+  remove_user_data:
+    - ~/Library/Caches/com.extensis.connect
+    - ~/Library/HTTPStorages/com.extensis.connect
+    - ~/Library/Preferences/com.extensis.connect.plist
+    - ~/Library/Saved Application State/com.extensis.connect.savedState
+aliases: []
+sources:
+  installomator: extensisconnect

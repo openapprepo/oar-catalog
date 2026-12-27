@@ -1,0 +1,33 @@
+id: xcreds
+name: XCreds
+vendor: Twocanoes Software, Inc.
+bundle_id: com.twocanoes.xcreds
+team_id: UXP6YEHSPW
+homepage: https://twocanoes.com/products/mac/xcreds/
+description: Login window for managed Macs that signs users in with their cloud identity and keeps the local password in sync.
+category: security
+install:
+  format: pkg
+  download: https://twocanoes-software-updates.s3.amazonaws.com/XCreds.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.twocanoes.xcreds
+uninstall:
+  quit:
+    - com.twocanoes.xcreds
+  remove:
+    - /Applications/XCreds.app
+  launchd:
+    - com.twocanoes.xcreds-launchagent
+    - com.twocanoes.xcreds-overlay
+  pkgutil:
+    - com.twocanoes.xcreds
+  remove_user_data:
+    - ~/Library/Caches/com.twocanoes.xcreds
+    - ~/Library/HTTPStorages/com.twocanoes.xcreds
+    - ~/Library/Preferences/com.twocanoes.xcreds.plist
+    - ~/Library/Saved Application State/com.twocanoes.xcreds.savedState
+aliases: []
+sources:
+  installomator: xcreds

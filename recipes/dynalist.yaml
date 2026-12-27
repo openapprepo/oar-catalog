@@ -1,0 +1,29 @@
+id: dynalist
+name: Dynalist
+vendor: Dynalist Inc.
+bundle_id: io.dynalist
+team_id: 6JSW4SJWN9
+homepage: https://dynalist.io/
+description: Outliner for notes and lists with unlimited nesting, tags, dates and links between documents.
+category: productivity
+install:
+  format: dmg
+  download: https://dynalist.io/standalone/download?file=Dynalist.dmg
+  version_from:
+    type: extract
+  blocking:
+    - io.dynalist
+  app: Dynalist.app
+uninstall:
+  quit:
+    - io.dynalist
+  remove:
+    - /Applications/Dynalist.app
+  remove_user_data:
+    - ~/Library/Caches/io.dynalist
+    - ~/Library/HTTPStorages/io.dynalist
+    - ~/Library/Preferences/io.dynalist.plist
+    - ~/Library/Saved Application State/io.dynalist.savedState
+aliases: []
+sources:
+  installomator: dynalist
