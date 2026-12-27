@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask yandex-document. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.3.2), so it is not a latest link; find the vendor's feed
+id: yandex-document
+name: Yandex Document
+vendor: Yandex, LLC
+bundle_id: com.yandex.docs.document
+team_id: 477EAT77S3
+homepage: https://360.yandex.ru/documents/desktop/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.yandex.docs.document
+  self_updates: true
+uninstall:
+  quit:
+    - com.yandex.docs.document
+  remove:
+    - /Applications/Yandex Document.app
+  launchd:
+    - com.yandex.docs.document.updater.helper.v2
+  pkgutil:
+    - com.yandex.docs.document
+  remove_user_data:
+    - ~/Library/Application Support/Yandex Document
+    - ~/Library/Logs/Yandex Document
+    - ~/Library/Preferences/com.yandex.docs.document.plist
+aliases: []
+sources:
+  homebrew: yandex-document
