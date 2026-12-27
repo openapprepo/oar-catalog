@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask open-screen-sharing. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: open-screen-sharing
+name: Open Screen Sharing
+vendor: Metamerism LLC
+bundle_id: io.nekohasekai.screensharing
+team_id: P8XK3KHB48
+homepage: https://github.com/nekohasekai/open-screen-sharing
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: nekohasekai/open-screen-sharing
+    asset: OpenScreenSharing.pkg
+  blocking:
+    - io.nekohasekai.screensharing
+  self_updates: true
+uninstall:
+  quit:
+    - io.nekohasekai.screensharing
+  remove:
+    - /Applications/Open Screen Sharing.app
+  pkgutil:
+    - io.nekohasekai.screensharing
+  remove_user_data:
+    - ~/Library/Caches/io.nekohasekai.screensharing
+    - ~/Library/Group Containers/P8XK3KHB48.io.nekohasekai.screensharing
+    - ~/Library/HTTPStorages/io.nekohasekai.screensharing
+    - ~/Library/Preferences/io.nekohasekai.screensharing.plist
+aliases: []
+sources:
+  homebrew: open-screen-sharing
