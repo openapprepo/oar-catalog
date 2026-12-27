@@ -5,7 +5,7 @@ findings:
       - Disallowed xattr com.apple.FinderInfo
       - resource fork, Finder information, or similar detritus not allowed
     reason: >-
-      In the vendor's download, a resource inside Amadine.app (Contents/Resources/Base.lproj/Credits.rtf) carries Finder information (the extended attribute com.apple.FinderInfo). That is
+      In the vendor's download, the Credits.rtf files of the localizations inside Amadine.app carry Finder information (the extended attribute com.apple.FinderInfo). That is
       not part of what the signature seals: the signature verifies without --strict, the Team ID is the recipe's
       (7TJZ7EZWM6), and the app installs and is removed in the recipe check. macOS itself does not refuse an app for this.
     accepted_by: basdeg
