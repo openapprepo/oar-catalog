@@ -1,0 +1,49 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask sharefile. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://dl.sharefile.com/sfmac/updates.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: sharefile
+name: ShareFile
+vendor: Progress Software Corporation
+bundle_id: com.sharefile.desktop.widget
+team_id: 42TZTUWV4Z
+homepage: https://www.sharefile.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.sharefile.desktop.widget
+  pkg: Install ShareFile.pkg
+uninstall:
+  quit:
+    - com.sharefile.desktop.widget
+  remove:
+    - /Applications/ShareFile.app
+  launchd:
+    - com.citrixfiles.ens.service
+  pkgutil:
+    - com.sharefile.desktop.widget
+  remove_user_data:
+    - ~/Library/Application Scripts/42TZTUWV4Z.group.sharefile.desktop
+    - ~/Library/Application Scripts/com.sharefile.desktop.widget.CitrixFileProvider
+    - ~/Library/Application Scripts/RM4N8HY7K5.group.sharefile.desktop
+    - ~/Library/Application Support/com.sharefile.desktop.widget
+    - ~/Library/Application Support/ShareFileRecovery
+    - ~/Library/Caches/com.citrixfiles.ens.service
+    - ~/Library/Caches/com.sharefile.desktop.widget
+    - ~/Library/Containers/com.sharefile.desktop.widget.CitrixFileProvider
+    - ~/Library/Group Containers/42TZTUWV4Z.group.sharefile.desktop
+    - ~/Library/Group Containers/RM4N8HY7K5.group.sharefile.desktop
+    - ~/Library/LaunchAgents/com.citrixfiles.ens.service.plist
+    - ~/Library/Logs/com.sharefile.desktop.widget
+    - ~/Library/Preferences/com.citrixfiles.ens.service.plist
+    - ~/Library/Preferences/com.sharefile.desktop.widget.plist
+    - ~/Library/WebKit/com.sharefile.desktop.widget
+aliases: []
+sources:
+  homebrew: sharefile

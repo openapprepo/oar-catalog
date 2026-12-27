@@ -1,0 +1,53 @@
+{
+  "id": "sharefile",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.10.05",
+    "at": "2026-12-27T15:01:28Z",
+    "source_sha256": "3f8a35f9625097553d940b7b9ea556ff64abda4938233bcee979147050b1bfa3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sharefile.desktop.widget",
+    "team_id": "42TZTUWV4Z",
+    "designated_requirement": "anchor apple generic and identifier \"com.sharefile.desktop.widget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"42TZTUWV4Z\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ShareFile: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.citrixfiles.ens.service",
+      "program": "/Applications/ShareFile.app/Contents/XPCServices/ShareFileENSService.app/Contents/MacOS/ShareFileENSService"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.sharefile.desktop.widget"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.sharefile.desktop.widget.CitrixFileProvider",
+      "team_id": "42TZTUWV4Z",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/ShareFileProvider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.sharefile.desktop.widget.CitrixFileProvider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"42TZTUWV4Z\")"
+    }
+  ],
+  "advice": []
+}
