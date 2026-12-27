@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask network-share-mounter. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://faumac.rrze.fau.de/nsm-appcast comes from the app's Info.plist; check that it lists the newest version first
+id: network-share-mounter
+name: Network Share Mounter
+vendor: Universitaet Erlangen-Nuernberg RRZE
+bundle_id: de.fau.rrze.NetworkShareMounter
+team_id: C8F68RFW4L
+homepage: https://www.nsm.faumac.rrze.de/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://faumac.rrze.fau.de/nsm-appcast
+  blocking:
+    - de.fau.rrze.NetworkShareMounter
+  self_updates: true
+  app: Network Share Mounter.app
+uninstall:
+  quit:
+    - de.fau.rrze.NetworkShareMounter
+  remove:
+    - /Applications/Network Share Mounter.app
+  remove_user_data:
+    - ~/Library/Caches/de.fau.rrze.NetworkShareMounter
+    - ~/Library/HTTPStorages/de.fau.rrze.NetworkShareMounter
+    - ~/Library/Preferences/de.fau.rrze.NetworkShareMounter.doge.state.plist
+    - ~/Library/Preferences/de.fau.rrze.NetworkShareMounter.plist
+aliases: []
+sources:
+  homebrew: network-share-mounter
