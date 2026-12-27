@@ -1,0 +1,45 @@
+{
+  "id": "xcasca",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.2",
+    "at": "2026-12-27T13:21:47Z",
+    "source_sha256": "7e8db761557a1290883b98e539135248ccd7ea832d78a360d85e4464db50031f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.netsarang.xcasca",
+    "team_id": "7Q93S432Y9",
+    "designated_requirement": "identifier \"com.netsarang.xcasca\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7Q93S432Y9\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.netsarang.xcasca"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

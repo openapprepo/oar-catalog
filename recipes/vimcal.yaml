@@ -1,0 +1,31 @@
+id: vimcal
+name: Vimcal
+vendor: Michael Zhao
+bundle_id: com.vimcal.app
+team_id: 7F7GXK9J99
+homepage: https://vimcal.com/
+description: Keyboard-driven calendar for people with many meetings, with time zone tools and quick ways to share availability.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://vimcal-m1.s3.amazonaws.com/latest-mac.yml
+    asset: "Vimcal-*-arm64.dmg"
+  blocking:
+    - com.vimcal.app
+  self_updates: true
+  app: Vimcal.app
+uninstall:
+  quit:
+    - com.vimcal.app
+  remove:
+    - /Applications/Vimcal.app
+  remove_user_data:
+    - ~/Library/Application Support/Vimcal
+    - ~/Library/Preferences/com.vimcal.app.plist
+    - ~/Library/Saved Application State/com.vimcal.app.savedState
+aliases: []
+sources:
+  installomator: vimcal
+  homebrew: vimcal

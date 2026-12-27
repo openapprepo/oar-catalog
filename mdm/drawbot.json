@@ -1,0 +1,66 @@
+{
+  "id": "drawbot",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.132",
+    "at": "2026-12-27T13:18:38Z",
+    "source_sha256": "e7e39a6b4d2345ed7e81d84914c7681bcc7ee9601a5f4d09e6f3dfce64d1903d",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.drawbot",
+    "team_id": "NNVFASZ82V",
+    "designated_requirement": "identifier \"com.drawbot\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NNVFASZ82V",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreate",
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureScreenInput",
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_coregraphics.so: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/ffmpeg: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.12/lib-dynload/Foundation/_Foundation.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
