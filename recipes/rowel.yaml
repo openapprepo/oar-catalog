@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask rowel. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: rowel
+name: Rowel
+vendor: Oleksandr Chaplinsky
+bundle_id: app.rowel.desktop
+team_id: UFBL3F444A
+homepage: https://rowel.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: fwdai/rowel
+    asset: Rowel_*_universal.dmg
+  blocking:
+    - app.rowel.desktop
+  self_updates: true
+  app: Rowel.app
+uninstall:
+  quit:
+    - app.rowel.desktop
+  remove:
+    - /Applications/Rowel.app
+  remove_user_data:
+    - ~/Library/Application Support/app.rowel.desktop
+    - ~/Library/Caches/app.rowel.desktop
+    - ~/Library/Logs/app.rowel.desktop
+    - ~/Library/WebKit/app.rowel.desktop
+aliases: []
+sources:
+  homebrew: rowel
