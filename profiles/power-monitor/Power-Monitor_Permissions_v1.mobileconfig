@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Power Monitor – Permissions v1 (schema 27.3, 2026-12-27)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Power Monitor (corp.sap.PowerMonitor, Team ID 7R5ZEU67FQ) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 1.3.5, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.power-monitor</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>BE6D2AB5-D068-5CED-8C09-6145B946E7F9</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Power Monitor: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.power-monitor.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>31C0AA02-684C-5752-9687-2CB861D27689</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>corp.sap.PowerMonitorDaemon</string>
+					<key>TeamIdentifier</key>
+					<string>7R5ZEU67FQ</string>
+					<key>Comment</key>
+					<string>Power Monitor: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

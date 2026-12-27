@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Radio Silence – Permissions v1 (schema 27.3, 2026-12-27)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Radio Silence (com.radiosilenceapp.client, Team ID 6JQLCT6DRB) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 3.4, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.radio-silence</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D2185CD9-7F8E-5A2B-89E8-37E3EA1CBCC6</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Radio Silence: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.radio-silence.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>97807991-3A57-5A39-BDB4-C422CC529F0F</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>6JQLCT6DRB</key>
+				<array>
+					<string>com.radiosilenceapp.client.NetworkExtension</string>
+				</array>
+			</dict>
+			<key>AllowedSystemExtensionTypes</key>
+			<dict>
+				<key>6JQLCT6DRB</key>
+				<array>
+					<string>NetworkExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Radio Silence: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.radio-silence.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>F028F09F-EA51-5A50-902B-CE98770EAC98</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.radiosilenceapp.trial</string>
+					<key>TeamIdentifier</key>
+					<string>6JQLCT6DRB</string>
+					<key>Comment</key>
+					<string>Radio Silence: unknown</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.radiosilenceapp.agent</string>
+					<key>TeamIdentifier</key>
+					<string>6JQLCT6DRB</string>
+					<key>Comment</key>
+					<string>Radio Silence: agent</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
