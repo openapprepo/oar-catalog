@@ -1,0 +1,54 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask egnyte. Check before merging:
+#   - name: the request says Egnyte Desktop App Core, the app is called Egnyte
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.23.1), so it is not a latest link; find the vendor's feed
+id: egnyte
+name: Egnyte
+vendor: Egnyte Inc
+bundle_id: com.egnyte.DesktopApp
+team_id: FELUD555VC
+homepage: https://www.egnyte.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.egnyte.DesktopApp
+    - com.egnyte.DesktopApp.FinderHelper
+    - com.egnyte.UpgradeChecker
+  app: Egnyte.app
+uninstall:
+  quit:
+    - com.egnyte.DesktopApp
+    - com.egnyte.DesktopApp.FinderHelper
+    - com.egnyte.UpgradeChecker
+  remove:
+    - /Applications/Egnyte.app
+  launchd:
+    - com.egnyte.DesktopLaunchHelper
+    - FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker
+  remove_user_data:
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FinderHelper
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FinderHelper.FinderSync
+    - ~/Library/Application Scripts/com.egnyte.DesktopLaunchHelper
+    - ~/Library/Application Scripts/FELUD555VC.group.com.egnyte.DesktopApp
+    - ~/Library/Application Support/FileProvider/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Caches/SentryCrash/EgnyteLaunchHelper
+    - ~/Library/Caches/SentryCrash/EgnyteUpgradeChecker
+    - ~/Library/Containers/com.egnyte.DesktopApp
+    - ~/Library/Containers/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Containers/com.egnyte.DesktopApp.FinderHelper
+    - ~/Library/Containers/com.egnyte.DesktopApp.FinderHelper.FinderSync
+    - ~/Library/Containers/com.egnyte.DesktopLaunchHelper
+    - ~/Library/Containers/FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker
+    - ~/Library/Group Containers/FELUD555VC.group.com.egnyte.DesktopApp
+    - ~/Library/Preferences/com.apple.FileProvider/com.egnyte.DesktopApp.FileProvider
+aliases: []
+sources:
+  homebrew: egnyte
