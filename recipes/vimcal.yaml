@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label vimcal and Homebrew cask vimcal. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.0.48), so it is not a latest link; find the vendor's feed
+id: vimcal
+name: Vimcal
+vendor: Michael Zhao
+bundle_id: com.vimcal.app
+team_id: 7F7GXK9J99
+homepage: https://vimcal.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.vimcal.app
+  self_updates: true
+  app: Vimcal.app
+uninstall:
+  quit:
+    - com.vimcal.app
+  remove:
+    - /Applications/Vimcal.app
+  remove_user_data:
+    - ~/Library/Application Support/Vimcal
+    - ~/Library/Preferences/com.vimcal.app.plist
+    - ~/Library/Saved Application State/com.vimcal.app.savedState
+aliases: []
+sources:
+  installomator: vimcal
+  homebrew: vimcal
