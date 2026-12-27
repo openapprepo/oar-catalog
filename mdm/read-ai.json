@@ -1,0 +1,47 @@
+{
+  "id": "read-ai",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.51.0",
+    "at": "2026-12-27T13:15:44Z",
+    "source_sha256": "651a0ff78907b8a3236dd3b77fba130db112027b8f9acb6e00d1f4b1893f45f6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.readai.desktop",
+    "team_id": "B6WK969785",
+    "designated_requirement": "identifier \"com.readai.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B6WK969785",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/read_ai_desktop: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "Read AI"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.readai.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
