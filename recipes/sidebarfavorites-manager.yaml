@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask sidebarfavorites-manager. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: sidebarfavorites-manager
+name: SidebarFavorites Manager
+vendor: Ilya Gusinski
+bundle_id: com.ivg-design.SidebarFavoritesManager
+team_id: 7S422NVLUK
+homepage: https://github.com/ivg-design/SidebarFavorites
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ivg-design/SidebarFavorites
+    asset: SidebarFavorites-*.dmg
+  blocking:
+    - com.ivg-design.SidebarFavoritesManager
+  app: SidebarFavorites Manager.app
+uninstall:
+  quit:
+    - com.ivg-design.SidebarFavoritesManager
+  remove:
+    - /Applications/SidebarFavorites Manager.app
+  remove_user_data:
+    - ~/Library/Application Support/SidebarFavorites
+    - ~/Library/Caches/com.ivg-design.SidebarFavoritesManager
+    - ~/Library/HTTPStorages/com.ivg-design.SidebarFavoritesManager
+    - ~/Library/Preferences/com.ivg-design.SidebarFavoritesManager.plist
+    - ~/Library/Saved Application State/com.ivg-design.SidebarFavoritesManager.savedState
+aliases: []
+sources:
+  homebrew: sidebarfavorites-manager
