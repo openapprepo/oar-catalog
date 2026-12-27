@@ -1,0 +1,36 @@
+{
+  "id": "retcon",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.4",
+    "at": "2026-12-27T12:50:02Z",
+    "source_sha256": "d18c9c9eadba7a03e0dda14c7a05fadb634b39379c61eecfc91bf36f0fb922df",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "garden.lemon.Retcon",
+    "team_id": "6XWJB5YJ6J",
+    "designated_requirement": "anchor apple generic and identifier \"garden.lemon.Retcon\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6XWJB5YJ6J\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Retcon: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
