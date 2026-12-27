@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label littlekeebo and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the Sparkle feed https://downloads.littlekeebo.app/feeds/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: little-keebo
+name: Little Keebo
+vendor: Dream Forces Ltd
+bundle_id: app.littlekeebo.mac
+team_id: LT297PXA82
+homepage: https://littlekeebo.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://downloads.littlekeebo.app/feeds/appcast.xml
+  blocking:
+    - app.littlekeebo.mac
+  app: Little Keebo.app
+uninstall:
+  quit:
+    - app.littlekeebo.mac
+  remove:
+    - /Applications/Little Keebo.app
+  remove_user_data:
+    - ~/Library/Caches/app.littlekeebo.mac
+    - ~/Library/HTTPStorages/app.littlekeebo.mac
+    - ~/Library/Preferences/app.littlekeebo.mac.plist
+    - ~/Library/Saved Application State/app.littlekeebo.mac.savedState
+aliases: []
+sources:
+  installomator: littlekeebo
