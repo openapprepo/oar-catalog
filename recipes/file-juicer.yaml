@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask file-juicer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (4.115), so it is not a latest link; find the vendor's feed
+id: file-juicer
+name: File Juicer
+vendor: Henrik Dalgaard
+bundle_id: com.echoone.FileJuicer
+team_id: HCFWG8346D
+homepage: https://echoone.com/filejuicer/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.echoone.FileJuicer
+  app: File Juicer.app
+uninstall:
+  quit:
+    - com.echoone.FileJuicer
+  remove:
+    - /Applications/File Juicer.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.echoone.FileJuicer
+    - ~/Library/Preferences/com.echoone.FileJuicer.plist
+    - ~/Library/Saved Application State/com.echoone.FileJuicer.savedState
+aliases: []
+sources:
+  homebrew: file-juicer
