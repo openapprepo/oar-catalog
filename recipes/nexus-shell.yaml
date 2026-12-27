@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label nexusshell and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the app's Sparkle feed https://updates.nexusshell.app/stable/macos/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+#   - version_from: the download URL contains the version (1.10.0), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: nexus-shell
+name: Nexus Shell
+vendor: JUAN XIAO
+bundle_id: sameral.Nexus-Shell
+team_id: 5MBFAB57U2
+homepage: https://github.com/viewer12/Nexus-Shell-Releases
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - sameral.Nexus-Shell
+  app: Nexus Shell.app
+uninstall:
+  quit:
+    - sameral.Nexus-Shell
+  remove:
+    - /Applications/Nexus Shell.app
+  remove_user_data:
+    - ~/Library/Caches/sameral.Nexus-Shell
+    - ~/Library/HTTPStorages/sameral.Nexus-Shell
+    - ~/Library/Preferences/sameral.Nexus-Shell.plist
+    - ~/Library/Saved Application State/sameral.Nexus-Shell.savedState
+aliases: []
+sources:
+  installomator: nexusshell
