@@ -1,0 +1,28 @@
+id: ftop
+name: Ftop
+vendor: Meng Xiang
+bundle_id: dev.ftop.app
+team_id: YHQ2HJF58N
+homepage: https://github.com/Nongfsq/ftop
+description: System monitor that shows per-core CPU load, GPU use, power draw, memory pressure, network and disk activity.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Nongfsq/ftop
+    asset: Ftop-*-arm64.zip
+  blocking:
+    - dev.ftop.app
+  self_updates: true
+  app: Ftop.app
+uninstall:
+  quit:
+    - dev.ftop.app
+  remove:
+    - /Applications/Ftop.app
+  remove_user_data:
+    - ~/Library/Preferences/dev.ftop.app.plist
+aliases: []
+sources:
+  homebrew: ftop

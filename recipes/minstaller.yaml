@@ -1,0 +1,30 @@
+id: minstaller
+name: mInstaller
+vendor: MotionVFX Sp. z o.o
+bundle_id: com.motionvfx.mInstaller
+team_id: MVBHMUPK33
+homepage: https://www.motionvfx.com/
+description: Downloads, installs and updates purchased MotionVFX plugins and templates for Final Cut Pro and Motion.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://s3.motionvfx.com/mvfxpublic/mInstaller/sparkle/appcast.xml
+  blocking:
+    - com.motionvfx.mInstaller
+  self_updates: true
+  app: mInstaller.app
+uninstall:
+  quit:
+    - com.motionvfx.mInstaller
+  remove:
+    - /Applications/mInstaller.app
+  remove_user_data:
+    - ~/Library/Application Support/mInstaller
+    - ~/Library/Caches/mInstaller
+    - ~/Library/HTTPStorages/com.motionvfx.mInstaller
+    - ~/Library/Preferences/com.motionvfx.mInstaller.plist
+aliases: []
+sources:
+  homebrew: minstaller
