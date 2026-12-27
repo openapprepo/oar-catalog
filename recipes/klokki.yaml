@@ -1,0 +1,37 @@
+id: klokki
+name: Klokki
+vendor: Stanislav Moor
+bundle_id: com.klokki.macos
+team_id: Q9SATZMHPG
+homepage: https://klokki.com/
+description: Menu bar time tracker that logs time per project and client automatically, with reports and invoices.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://klokki.com/download/appcast.xml
+  blocking:
+    - com.klokki-launcher
+  self_updates: true
+  app: Klokki.app
+uninstall:
+  quit:
+    - com.klokki-launcher
+  remove:
+    - /Applications/Klokki.app
+  launchd:
+    - com.klokki-launcher
+  remove_user_data:
+    - ~/Library/Application Scripts/com.klokki-launcher
+    - ~/Library/Application Support/com.klokki.macos
+    - ~/Library/Application Support/Klokki
+    - ~/Library/Caches/com.klokki.macos
+    - ~/Library/Containers/com.klokki-launcher
+    - ~/Library/HTTPStorages/com.klokki.macos
+    - ~/Library/HTTPStorages/com.klokki.macos.binarycookies
+    - ~/Library/Preferences/com.klokki.macos.plist
+aliases: []
+sources:
+  installomator: klokki
+  homebrew: klokki
