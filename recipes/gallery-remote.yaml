@@ -1,0 +1,29 @@
+id: gallery-remote
+name: Gallery Remote
+vendor: NTWIND, MChJ
+bundle_id: com.ntwind.remote.gallery
+team_id: 38G42XKPST
+homepage: https://www.ntwind.com/remote/gallery.html
+description: Shows photo slideshows from a Mac on phones and tablets, controlled from the Mac over the local network.
+category: media
+install:
+  format: dmg
+  download: https://www.ntwind.com/download/GalleryRemote_latest-mac.dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.ntwind.remote.gallery
+  app: Gallery Remote.app
+uninstall:
+  quit:
+    - com.ntwind.remote.gallery
+  remove:
+    - /Applications/Gallery Remote.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ntwind.remote.gallery
+    - ~/Library/Application Scripts/com.ntwind.remote.gallery-LaunchAtLoginHelper
+    - ~/Library/Containers/com.ntwind.remote.gallery
+    - ~/Library/Containers/com.ntwind.remote.gallery-LaunchAtLoginHelper
+aliases: []
+sources:
+  homebrew: gallery-remote
