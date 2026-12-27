@@ -1,0 +1,29 @@
+id: integrity
+name: Integrity
+vendor: Shiela Dixon
+bundle_id: com.peacockmedia.integrity
+team_id: L2D93H338X
+homepage: https://peacockmedia.software/mac/integrity/
+description: Crawls a website and reports broken links, redirects and missing images, with an export of the results.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.peacockmedia.integrity
+  app: Integrity.app
+  download: https://peacockmedia.software/mac/integrity/integrity.dmg
+uninstall:
+  quit:
+    - com.peacockmedia.integrity
+  remove:
+    - /Applications/Integrity.app
+  remove_user_data:
+    - ~/Library/Application Support/Integrity
+    - ~/Library/Caches/com.peacockmedia.integrity
+    - ~/Library/Cookies/com.peacockmedia.integrity.binarycookies
+    - ~/Library/Preferences/com.peacockmedia.integrity.plist
+aliases: []
+sources:
+  homebrew: integrity
