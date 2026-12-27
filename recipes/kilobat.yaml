@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label kilobat and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the Sparkle feed https://kilobat.app/updates/v1/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://kilobat.app/downloads/Kilobat-2026.12.1.zip) where the requested link is a dmg; format is zip with app Kilobat.app
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: kilobat
+name: Kilobat
+vendor: PHILIPP SEYFI
+bundle_id: co.seifi.kilobat
+team_id: HAR874R67J
+homepage: https://kilobat.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://kilobat.app/updates/v1/appcast.xml
+  blocking:
+    - co.seifi.kilobat
+  app: Kilobat.app
+uninstall:
+  quit:
+    - co.seifi.kilobat
+  remove:
+    - /Applications/Kilobat.app
+  remove_user_data:
+    - ~/Library/Caches/co.seifi.kilobat
+    - ~/Library/HTTPStorages/co.seifi.kilobat
+    - ~/Library/Preferences/co.seifi.kilobat.plist
+    - ~/Library/Saved Application State/co.seifi.kilobat.savedState
+aliases: []
+sources:
+  installomator: kilobat
