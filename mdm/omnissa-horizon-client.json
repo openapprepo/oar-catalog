@@ -1,0 +1,165 @@
+{
+  "id": "omnissa-horizon-client",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0",
+    "at": "2026-12-27T23:54:16Z",
+    "source_sha256": "855047d13973319b59f2813d3a614e4358314c99844960e67379f5042a8c9946",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.omnissa.horizon.client.mac",
+    "team_id": "S2ZMFGQM93",
+    "designated_requirement": "identifier \"com.omnissa.horizon.client.mac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S2ZMFGQM93",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Omnissa Horizon Client.app/Contents/Library/LaunchServices/com.omnissa.horizon.CDSHelper",
+      "identifier_type": "path",
+      "identifier": "com.omnissa.horizon.CDSHelper",
+      "team_id": "S2ZMFGQM93",
+      "designated_requirement": "identifier \"com.omnissa.horizon.CDSHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S2ZMFGQM93"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.omnissa.horizon.CDSHelper",
+      "identifier_type": "path",
+      "identifier": "com.omnissa.horizon.CDSHelper",
+      "team_id": "S2ZMFGQM93",
+      "designated_requirement": "identifier \"com.omnissa.horizon.CDSHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S2ZMFGQM93"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.omnissa.horizon.CDSHelper.plist",
+      "identifier_type": "path",
+      "identifier": "com.omnissa.horizon.CDSHelper",
+      "team_id": "S2ZMFGQM93",
+      "designated_requirement": "identifier \"com.omnissa.horizon.CDSHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S2ZMFGQM93"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/MacOS/horizon-client: AXIsProcessTrusted",
+        "/Applications/Omnissa Horizon Client.app/Contents/MacOS/horizon-client: AXIsProcessTrustedWithOptions",
+        "/Applications/Omnissa Horizon Client.app/Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: AXIsProcessTrusted",
+        "Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/MacOS/horizon-client: IOHIDCheckAccess",
+        "/Applications/Omnissa Horizon Client.app/Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: IOHIDCheckAccess",
+        "Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: CGEventPost",
+        "Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/Library/pcoip/vchan_plugins/vdpservice/libHorizon-html5Client.dylib: CGDisplayCreateImage",
+        "/Applications/Omnissa Horizon Client.app/Contents/MacOS/horizon-client: CGDisplayCreateImage",
+        "/Applications/Omnissa Horizon Client.app/Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: SCShareableContent",
+        "/Applications/Omnissa Horizon Client.app/Contents/Resources/Horizon Protocol.app/Contents/MacOS/horizon-protocol: SCStream",
+        "Contents/Library/pcoip/vchan_plugins/vdpservice/libHorizon-html5Client.dylib: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/Frameworks/librtavCliLib.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "/Applications/Omnissa Horizon Client.app/Contents/Frameworks/librtavCliLib.dylib: AVCaptureDeviceTypeExternalUnknown",
+        "/Applications/Omnissa Horizon Client.app/Contents/Frameworks/librtavCliLib.dylib: AVCaptureVideoDataOutput",
+        "/Applications/Omnissa Horizon Client.app/Contents/Library/pcoip/vchan_plugins/libmmredir_plugin.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "/Applications/Omnissa Horizon Client.app/Contents/Library/pcoip/vchan_plugins/libmmredir_plugin.dylib: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/Frameworks/librtavCliLib.dylib: AVCaptureAudioDataOutput",
+        "/Applications/Omnissa Horizon Client.app/Contents/Library/pcoip/vchan_plugins/libmmredir_plugin.dylib: AVCaptureAudioDataOutput",
+        "Contents/Library/pcoip/vchan_plugins/libmmredir_plugin.dylib: AVCaptureAudioDataOutput",
+        "Contents/MonoBundle/librtavCliLib.dylib: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "/Applications/Omnissa Horizon Client.app/Contents/Library/pcoip/vchan_plugins/vdpservice/libHorizon-html5Client.dylib: requestAlwaysAuthorization",
+        "Contents/Library/pcoip/vchan_plugins/vdpservice/libHorizon-html5Client.dylib: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.omnissa.horizon.CDSHelper",
+      "program": "/Library/PrivilegedHelperTools/com.omnissa.horizon.CDSHelper",
+      "team_id": "S2ZMFGQM93"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.ws1.deem.MacUIEvents",
+      "program": "/usr/local/bin/MacUIEvents",
+      "team_id": "S2ZMFGQM93"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.ws1.deemd"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.ws1.deemdCompat",
+      "program": "/usr/local/bin/deemd",
+      "team_id": "S2ZMFGQM93"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.ws1.ws1etlm",
+      "program": "/usr/local/bin/ws1etlm",
+      "team_id": "S2ZMFGQM93"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.ws1.ws1etlmu",
+      "program": "/usr/local/bin/ws1etlmu",
+      "team_id": "S2ZMFGQM93"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.omnissa.horizon.client.mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
