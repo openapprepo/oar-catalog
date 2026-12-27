@@ -1,0 +1,143 @@
+{
+  "id": "second-display",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.3.472",
+    "at": "2026-12-27T22:46:19Z",
+    "source_sha256": "236d7cdbfed14769b92be58cbf479dedad61466d9aad3bc479ce880b6cce0aa4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.seconddisplay.SecondDisplay",
+    "team_id": "Z26LH56G3H",
+    "designated_requirement": "anchor apple generic and identifier \"app.seconddisplay.SecondDisplay\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/SignInService",
+      "identifier_type": "path",
+      "identifier": "app.seconddisplay.SecondDisplay.SignInService",
+      "team_id": "Z26LH56G3H",
+      "designated_requirement": "anchor apple generic and identifier \"app.seconddisplay.SecondDisplay.SignInService\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: AXIsProcessTrusted",
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: AXIsProcessTrustedWithOptions",
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: Privacy_Accessibility",
+        "Contents/MacOS/Second Display: AXIsProcessTrusted",
+        "Contents/MacOS/Second Display: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: IOHIDCheckAccess",
+        "Contents/MacOS/Second Display: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: CGPreflightPostEventAccess",
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: CGRequestPostEventAccess",
+        "Contents/MacOS/Second Display: CGPreflightPostEventAccess",
+        "Contents/MacOS/Second Display: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: CGPreflightScreenCaptureAccess",
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: CGRequestScreenCaptureAccess",
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: Privacy_ScreenCapture",
+        "Contents/MacOS/Second Display: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Second Display: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: Privacy_Camera",
+        "Contents/MacOS/Second Display: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: Privacy_Microphone",
+        "Contents/MacOS/Second Display: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/SignInAgent.app/Contents/MacOS/SignInAgent: Privacy_LocalNetwork",
+        "Contents/MacOS/Second Display: Privacy_LocalNetwork"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "app.seconddisplay.SecondDisplay.CameraExtension",
+      "team_id": "Z26LH56G3H",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"app.seconddisplay.SecondDisplay.CameraExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "app.seconddisplay.SecondDisplay.SignInService",
+      "bundle_id": "app.seconddisplay.SecondDisplay",
+      "program": "Contents/MacOS/SignInService",
+      "team_id": "Z26LH56G3H"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "app.seconddisplay.SecondDisplay.SpareSignInService",
+      "bundle_id": "app.seconddisplay.SecondDisplay",
+      "program": "Contents/MacOS/SignInService",
+      "team_id": "Z26LH56G3H"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "app.seconddisplay.SecondDisplay",
+    "app.seconddisplay.SecondDisplay.SignInAgent"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.seconddisplay.SecondDisplay.FilesExtension",
+      "team_id": "Z26LH56G3H",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/Second Display Files.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.seconddisplay.SecondDisplay.FilesExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)"
+    }
+  ],
+  "advice": []
+}
