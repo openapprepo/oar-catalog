@@ -1,0 +1,29 @@
+id: file-juicer
+name: File Juicer
+vendor: Henrik Dalgaard
+bundle_id: com.echoone.FileJuicer
+team_id: HCFWG8346D
+homepage: https://echoone.com/filejuicer/
+description: Pulls images, text and other embedded content out of PDFs, Office documents, archives and caches into plain files.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: page
+    url: https://echoone.com/filejuicer/latestversion
+  download: https://echoone.com/filejuicer/FileJuicer-*.zip
+  blocking:
+    - com.echoone.FileJuicer
+  app: File Juicer.app
+uninstall:
+  quit:
+    - com.echoone.FileJuicer
+  remove:
+    - /Applications/File Juicer.app
+  remove_user_data:
+    - ~/Library/HTTPStorages/com.echoone.FileJuicer
+    - ~/Library/Preferences/com.echoone.FileJuicer.plist
+    - ~/Library/Saved Application State/com.echoone.FileJuicer.savedState
+aliases: []
+sources:
+  homebrew: file-juicer

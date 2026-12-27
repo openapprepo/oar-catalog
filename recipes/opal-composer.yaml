@@ -1,0 +1,32 @@
+id: opal-composer
+name: Opal Composer
+vendor: Opal Camera Inc
+bundle_id: com.opalcamera.Opal.v2
+team_id: 97Z3HJWCRT
+homepage: https://opalcamera.com/opal-composer
+description: Companion app for Opal webcams to adjust the image, lighting and effects and update the camera.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.opal.camera/release/appcast.xml
+  blocking:
+    - com.opalcamera.Opal.v2
+  self_updates: true
+  app: Opal Composer.app
+uninstall:
+  quit:
+    - com.opalcamera.Opal.v2
+  remove:
+    - /Applications/Opal Composer.app
+  remove_user_data:
+    - ~/Library/Application Scripts/97Z3HJWCRT.com.opalcamera.v2.Opal
+    - ~/Library/Caches/com.opalcamera.Opal.v2
+    - ~/Library/Group Containers/97Z3HJWCRT.com.opalcamera.v2.Opal
+    - ~/Library/HTTPStorages/com.opalcamera.Opal.v2
+    - ~/Library/Preferences/97Z3HJWCRT.com.opalcamera.v2.Opal.plist
+    - ~/Library/Preferences/com.opalcamera.Opal.v2.plist
+aliases: []
+sources:
+  homebrew: opal-composer

@@ -1,0 +1,95 @@
+{
+  "id": "opal-composer",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0",
+    "at": "2026-12-27T09:39:52Z",
+    "source_sha256": "4eaa1225a203b057dbabaa7b17d7bbff91512cac32e942359b651dbef06928b3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.opalcamera.Opal.v2",
+    "team_id": "97Z3HJWCRT",
+    "designated_requirement": "identifier \"com.opalcamera.Opal.v2\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97Z3HJWCRT\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.opalcamera.Opal.v2.cameraExtensionShim",
+      "identifier_type": "path",
+      "identifier": "com.opalcamera.Opal.v2.cameraExtensionShim",
+      "team_id": "97Z3HJWCRT",
+      "designated_requirement": "anchor apple generic and identifier \"com.opalcamera.Opal.v2.cameraExtensionShim\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97Z3HJWCRT\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/OpalLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.opalcamera.v2.Opal.OpalLaunchHelperTool",
+      "team_id": "97Z3HJWCRT",
+      "designated_requirement": "anchor apple generic and identifier \"com.opalcamera.v2.Opal.OpalLaunchHelperTool\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97Z3HJWCRT\")"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Opal Composer: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Opal Composer: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LaunchServices/com.opalcamera.Opal.v2.cameraExtensionShim: Privacy_Camera",
+        "Contents/Library/LoginItems/OpalLauncher.app/Contents/MacOS/OpalLauncher: Privacy_Camera",
+        "Contents/MacOS/Opal Camera Setup.app/Contents/Library/SystemExtensions/com.opalcamera.Opal.v2.opalCameraExtension.systemextension/Contents/MacOS/com.opalcamera.Opal.v2.opalCameraExtension: Privacy_Camera",
+        "Contents/MacOS/Opal Camera Setup.app/Contents/MacOS/Opal Camera Setup: Privacy_Camera",
+        "Contents/MacOS/Opal Composer: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LaunchServices/com.opalcamera.Opal.v2.cameraExtensionShim: Privacy_Microphone",
+        "Contents/Library/LoginItems/OpalLauncher.app/Contents/MacOS/OpalLauncher: Privacy_Microphone",
+        "Contents/MacOS/Opal Camera Setup.app/Contents/Library/SystemExtensions/com.opalcamera.Opal.v2.opalCameraExtension.systemextension/Contents/MacOS/com.opalcamera.Opal.v2.opalCameraExtension: Privacy_Microphone",
+        "Contents/MacOS/Opal Camera Setup.app/Contents/MacOS/Opal Camera Setup: Privacy_Microphone",
+        "Contents/MacOS/Opal Composer: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.opalcamera.Opal.v2.opalCameraExtension",
+      "team_id": "97Z3HJWCRT",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.opalcamera.Opal.v2.opalCameraExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"97Z3HJWCRT\")"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.opalcamera.v2.Opal.OpalLaunchHelperTool",
+      "bundle_id": "com.opalcamera.v2.Opal.OpalLaunchHelperTool",
+      "program": "Contents/Library/LoginItems/OpalLauncher.app",
+      "team_id": "97Z3HJWCRT"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

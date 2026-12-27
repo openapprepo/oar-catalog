@@ -1,0 +1,42 @@
+{
+  "id": "lifesize",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.21",
+    "at": "2026-12-27T09:45:56Z",
+    "source_sha256": "9b07d199a5ac304fb4edbaea31e027d5c8769aca56a10aa0ddd12670e9504c95",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.lifesize.cloud",
+    "team_id": "L57M4NT7Y7",
+    "designated_requirement": "identifier \"com.lifesize.cloud\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"L57M4NT7Y7\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.lifesize.cloud"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
