@@ -1,0 +1,47 @@
+# Draft from an app request: the download, Installomator label duodevicehealth and Homebrew cask duo-desktop. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://dl.duosecurity.com/DuoDeviceHealth-appcast-v2-macos-latest.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://dl.duosecurity.com/DuoDeviceHealth-3.1.0.0.dmg, which is not a pkg, and the requested link names version 7.24.0.0, so it is no latest link to pair with the appcast; settle version_from by hand
+id: duo-desktop
+name: Duo Desktop
+vendor: Duo Security LLC
+bundle_id: com.duosecurity.duo-device-health
+team_id: FNN8Z5JMFP
+homepage: https://duo.com/docs/duo-desktop
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.duosecurity.duo-device-health
+uninstall:
+  quit:
+    - com.duosecurity.duo-device-health
+  remove:
+    - /Applications/Duo Desktop.app
+    - /Library/LaunchAgents/com.duosecurity.ForceLaunchDuoDesktop.plist
+    - /Library/LaunchAgents/com.duosecurity.LaunchDuoDesktop.plist
+    - /Library/LaunchDaemons/com.duosecurity.duoappupdater.plist
+    - /Library/LaunchDaemons/com.duosecurity.DuoDesktopService.plist
+    - /Library/LaunchDaemons/com.duosecurity.trustedpeermessagebroker.plist
+  launchd:
+    - com.duosecurity.duoappupdater
+    - com.duosecurity.DuoDesktopService
+    - com.duosecurity.ForceLaunchDuoDesktop
+    - com.duosecurity.LaunchDuoDesktop
+    - com.duosecurity.trustedpeermessagebroker
+  pkgutil:
+    - com.duosecurity.duo-device-health
+  remove_user_data:
+    - ~/Library/Caches/com.duosecurity.duo-device-health
+    - ~/Library/Logs/Duo Desktop
+    - ~/Library/Preferences/com.duosecurity.devicehealth.localdata.plist
+    - ~/Library/Preferences/com.duosecurity.duo-device-health.plist
+aliases: []
+sources:
+  installomator: duodevicehealth
+  homebrew: duo-desktop
