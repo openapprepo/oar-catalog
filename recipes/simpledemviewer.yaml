@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask simpledemviewer. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - install: the app is installed into a folder, /Applications/SimpleDEMViewer 8.7.1/SimpleDEMViewer.app; check that the app alone is complete and whether the folder holds more to remove
+id: simpledemviewer
+name: SimpleDEMViewer
+vendor: Yoshiaki Katayanagi
+bundle_id: jp.jizoh.SDVr8
+team_id: 2V9Z5836V3
+homepage: https://jizoh.jp/english.html
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - jp.jizoh.SDVr*
+  app: SimpleDEMViewer 8.7.1/SimpleDEMViewer.app
+  download: https://jizoh.jp/program/SDVr_871.zip
+uninstall:
+  quit:
+    - jp.jizoh.SDVr*
+  remove:
+    - /Applications/SimpleDEMViewer 8.7.1/SimpleDEMViewer.app
+  remove_user_data:
+    - ~/Library/Preferences/jp.jizoh.SDVr8.plist
+aliases: []
+sources:
+  homebrew: simpledemviewer
