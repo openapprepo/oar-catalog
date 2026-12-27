@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says BrickLink PartDesigner, the app is called PartDesigner
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took PartDesigner.app, not Patcher.app: check which one the request means
+#   - uninstall.pkgutil: com.bricklink.pkg.PartDesigner came from the install test; drop any that another app of the vendor shares
+#   - uninstall.remove: the install test found the app in /Applications/PartDesigner/PartDesigner.app; check install.app and whether its folder holds more to remove
+id: partdesigner
+name: PartDesigner
+vendor: LEGO System A/S
+bundle_id: com.BrickLink.PartDesigner
+team_id: CVZBUKH82L
+homepage: https://www.bricklink.com/v3/studio/partdesigner.page
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.BrickLink.PartDesigner
+  download: https://studio.download.bricklink.info/PartDesigner/Archive/2.26.11_1/PartDesigner.pkg
+uninstall:
+  quit:
+    - com.BrickLink.PartDesigner
+  remove:
+    - /Applications/PartDesigner/PartDesigner.app
+  pkgutil:
+    - com.bricklink.pkg.PartDesigner
+  remove_user_data:
+    - ~/Library/Caches/com.BrickLink.PartDesigner
+    - ~/Library/HTTPStorages/com.BrickLink.PartDesigner
+    - ~/Library/Preferences/com.BrickLink.PartDesigner.plist
+    - ~/Library/Saved Application State/com.BrickLink.PartDesigner.savedState
+aliases: []
+sources: {}
