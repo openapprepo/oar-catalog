@@ -1,0 +1,105 @@
+{
+  "id": "origami-studio",
+  "status": "analysed",
+  "analysed": {
+    "version": "235.0",
+    "at": "2026-12-27T11:46:18Z",
+    "source_sha256": "90324f21ff86e006a750df1650fa915fef4d88b24229fa39370f379cf6b37075",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.facebook.Origami-Studio",
+    "team_id": "V9WTTPBFK9",
+    "designated_requirement": "identifier \"com.facebook.Origami-Studio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V9WTTPBFK9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Origami Studio: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/Origami Studio: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/Origami Studio: AVCaptureVideoDataOutput",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: AVCaptureAudioDataOutput",
+        "Contents/MacOS/Origami Studio: AVCaptureDeviceTypeBuiltInMicrophone",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: AVCaptureAudioDataOutput",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: CBCentralManager",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: requestAlwaysAuthorization",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/adb: DNSServiceBrowse"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Origami Studio: Privacy_Photos",
+        "Contents/XPCServices/OrigamiPreviewXPC.xpc/Contents/MacOS/OrigamiPreviewXPC: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.facebook.Origami-Studio"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.facebook.OrigamiQuickLookPreview",
+      "team_id": "V9WTTPBFK9",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/OrigamiQuickLookPreview.appex",
+      "designated_requirement": "identifier \"com.facebook.OrigamiQuickLookPreview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V9WTTPBFK9"
+    }
+  ],
+  "advice": []
+}

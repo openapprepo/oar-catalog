@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask origami-studio. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.facebook.com/mobile_builds/appcast.xml?app_id=892075810923571&flavor=production comes from the app's Info.plist; check that it lists the newest version first
+id: origami-studio
+name: Origami Studio
+vendor: Meta Platforms, Inc.
+bundle_id: com.facebook.Origami-Studio
+team_id: V9WTTPBFK9
+homepage: https://origami.design/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.facebook.com/mobile_builds/appcast.xml?app_id=892075810923571&flavor=production
+  blocking:
+    - com.facebook.Origami-Studio
+  app: Origami Studio.app
+uninstall:
+  quit:
+    - com.facebook.Origami-Studio
+  remove:
+    - /Applications/Origami Studio.app
+  remove_user_data:
+    - ~/Library/Application Support/com.facebook.Origami-Studio
+    - ~/Library/Application Support/Origami Studio
+    - ~/Library/Caches/com.facebook.Origami-Studio
+    - ~/Library/HTTPStorages/com.facebook.Origami-Studio
+    - ~/Library/Logs/com.facebook.Origami-Studio
+    - ~/Library/Preferences/com.facebook.Origami-Studio.plist
+    - ~/Library/Saved Application State/com.facebook.Origami-Studio.savedState
+aliases: []
+sources:
+  homebrew: origami-studio
