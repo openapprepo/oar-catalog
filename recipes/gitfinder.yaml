@@ -1,0 +1,31 @@
+id: gitfinder
+name: GitFinder
+vendor: Dragan Milic
+bundle_id: ag.zigz.GitFinder
+team_id: MQ76M469AB
+homepage: https://gitfinder.com/
+description: Git client built into Finder that shows file status as badges and lets you commit, pull and push from the context menu.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://zigz.ag/GitFinder/updates/stablecast.xml
+  blocking:
+    - ag.zigz.GitFinder
+    - ag.zigz.GitFinder.GitFinderSync
+  self_updates: true
+  app: GitFinder.app
+uninstall:
+  quit:
+    - ag.zigz.GitFinder
+    - ag.zigz.GitFinder.GitFinderSync
+  remove:
+    - /Applications/GitFinder.app
+  launchd:
+    - ag.zigz.GitFinder.GitFinderLauncher
+  remove_user_data:
+    - ~/Library/Application Scripts/MQ76M469AB.ag.zigz.GitFinder
+aliases: []
+sources:
+  homebrew: gitfinder
