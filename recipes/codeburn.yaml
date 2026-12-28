@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask codeburn-app. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: the release tag desktop-v0.10.1 is the app's version 0.9.29 behind desktop-; the draft sets tag_prefix: desktop-
+id: codeburn
+name: CodeBurn
+vendor: Resham Joshi
+bundle_id: org.agentseal.codeburn-desktop
+team_id: XRVP7P7F9M
+homepage: https://codeburn.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: getagentseal/codeburn
+    asset: CodeBurn-0.10.1-arm64.dmg
+    tag_prefix: desktop-
+  blocking:
+    - org.agentseal.codeburn-desktop
+  self_updates: true
+  app: CodeBurn.app
+uninstall:
+  quit:
+    - org.agentseal.codeburn-desktop
+  remove:
+    - /Applications/CodeBurn.app
+  remove_user_data:
+    - ~/Library/Application Support/codeburn-desktop
+    - ~/Library/Caches/codeburn-desktop-updater
+    - ~/Library/Preferences/org.agentseal.codeburn-desktop.plist
+aliases: []
+sources:
+  homebrew: codeburn-app

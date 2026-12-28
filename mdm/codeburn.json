@@ -1,0 +1,45 @@
+{
+  "id": "codeburn",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.10.1",
+    "at": "2026-12-28T09:08:13Z",
+    "source_sha256": "3f7c296e854cde54a8f7f9671dc633e9193d66fecdfa7b0eb33d5cb204b8c177",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.agentseal.codeburn-desktop",
+    "team_id": "XRVP7P7F9M",
+    "designated_requirement": "identifier \"org.agentseal.codeburn-desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XRVP7P7F9M",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.agentseal.codeburn-desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
