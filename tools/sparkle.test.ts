@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { sparkleFeed } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
-import { answerSummary, appcastVersion, parseAppcast, resolveDownload, xmlText } from "./verify.ts";
+import { answerSummary, appcastItem, appcastLink, appcastVersion, parseAppcast, resolveDownload, xmlText } from "./verify.ts";
 
 const FIXTURES = resolve(import.meta.dirname, "fixtures");
 
@@ -208,4 +208,93 @@ test("enclosure picks the items of one app in an appcast with several; a tie or 
   assert.throws(() => parseAppcast(item("1", "aXpkg"), "version", "highest_build", { enclosure: "*/a.pkg" }), /no item/);
   assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version.*item: first/);
   assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "highest_build"), /no item outside a channel/);
+});
+
+// How an item is read, as Sparkle reads it (SUAppcast.m, SUAppcastItem.m). A reader on the Mac reads it the same way.
+const NS = 'xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"';
+
+test("the version comes only from the chosen enclosure's attribute, else from the element; other elements' attributes never count", () => {
+  const critical = `<rss ${NS}><channel><item><sparkle:criticalUpdate sparkle:version="9"/><sparkle:version>2</sparkle:version><enclosure url="https://x.example/A.zip"/></item></channel></rss>`;
+  assert.equal(appcastVersion(critical, "version"), "2");
+  assert.equal(appcastVersion(critical, "version", "highest_build"), "2");
+  // The attribute on the enclosure wins over the element.
+  const both = `<rss ${NS}><channel><item><sparkle:version>2</sparkle:version><enclosure url="https://x.example/A.zip" sparkle:version="3"/></item></channel></rss>`;
+  assert.equal(appcastVersion(both, "version"), "3");
+  // Only the first enclosure is the item's; a second one says nothing.
+  const two = `<rss ${NS}><channel><item><enclosure url="https://x.example/A.zip" sparkle:shortVersionString="1.0"/><enclosure url="https://x.example/B.zip" sparkle:shortVersionString="9.0"/></item></channel></rss>`;
+  assert.deepEqual(parseAppcast(two), { url: "https://x.example/A.zip", version: "1.0" });
+  // An element nested deeper than the item's own children does not count either.
+  const nested = `<rss ${NS}><channel><item><description><sparkle:version>9</sparkle:version></description><enclosure url="https://x.example/A.zip" sparkle:shortVersionString="1.0"/></item></channel></rss>`;
+  assert.equal(appcastVersion(nested, "version"), null);
+});
+
+test("tags with attributes or white space are read, closing tags too", () => {
+  const xml = `<rss ${NS}><channel>
+    <item xml:lang="en"><sparkle:version >5</sparkle:version ><enclosure url="https://x.example/B5.zip" /></item >
+    <item><sparkle:channel xml:lang="en">beta</sparkle:channel ><sparkle:version>9</sparkle:version><enclosure url="https://x.example/B9.zip"/></item>
+    <item><sparkle:version>4</sparkle:version><sparkle:deltas ><enclosure url="https://x.example/delta.zip" sparkle:version="8"/></sparkle:deltas ><enclosure url="https://x.example/B4.zip"/></item>
+  </channel></rss>`;
+  assert.equal(parseAppcast(xml, "version", "highest_build").url, "https://x.example/B5.zip");
+  assert.equal(appcastItem(xml, "highest_build")?.elements.get("sparkle:version"), "5");
+  // The delta's enclosure is not the item's.
+  assert.equal(appcastItem(xml, "first")?.url, "https://x.example/B5.zip");
+  assert.throws(() => appcastItem(xml, "highest_build", { enclosure: "https://x.example/delta.zip" }), /no item with an enclosure/);
+});
+
+test("an empty or self-closing sparkle:channel is no channel, as in Sparkle, and so is one with a name Sparkle ignores", () => {
+  const item = (channel: string, build: string) => `<item>${channel}<sparkle:version>${build}</sparkle:version><enclosure url="https://x.example/C${build}.zip"/></item>`;
+  for (const channel of ["<sparkle:channel/>", "<sparkle:channel />", "<sparkle:channel></sparkle:channel>", "<sparkle:channel>  </sparkle:channel>", "<sparkle:channel>beta 2</sparkle:channel>"]) {
+    const xml = `<rss ${NS}><channel>${item("", "1")}${item(channel, "2")}</channel></rss>`;
+    assert.equal(parseAppcast(xml, "version", "highest_build").url, "https://x.example/C2.zip", channel);
+  }
+  const beta = `<rss ${NS}><channel>${item("", "1")}${item("<sparkle:channel>beta</sparkle:channel>", "2")}</channel></rss>`;
+  assert.equal(parseAppcast(beta, "version", "highest_build").url, "https://x.example/C1.zip");
+});
+
+test('a ">" in an attribute value does not end the tag; Sparkle\'s namespace under another prefix is refused', () => {
+  const xml = `<rss ${NS}><channel><item><enclosure sparkle:edSignature="a>b" url="https://x.example/D.zip" sparkle:version="7"/></item></channel></rss>`;
+  assert.deepEqual(parseAppcast(xml, "version", "highest_build"), { url: "https://x.example/D.zip", version: "7" });
+  const other = `<rss xmlns:sp="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sp:version="7"/></item></channel></rss>`;
+  assert.throws(() => parseAppcast(other), /another prefix|prefix sp:/);
+  // A CDATA section is text, also when it holds what looks like an item.
+  const cdata = `<rss ${NS}><channel><item><description><![CDATA[<item><enclosure url="https://evil.example/E.zip"/></item>]]></description><enclosure url="https://x.example/E.zip"/></item></channel></rss>`;
+  assert.equal(parseAppcast(cdata).url, "https://x.example/E.zip");
+});
+
+test("a relative link is completed from the recipe's feed, only within strict bounds", () => {
+  const feed = "https://x.example/app/appcast.xml";
+  assert.equal(appcastLink("/dl/App-1.0.zip", feed), "https://x.example/dl/App-1.0.zip");
+  assert.equal(appcastLink("dl/App-1.0.zip", feed), "https://x.example/app/dl/App-1.0.zip");
+  assert.equal(appcastLink("App-1.0.zip?x=1", feed), "https://x.example/app/App-1.0.zip?x=1");
+  assert.equal(appcastLink("https://cdn.example/App.zip", feed), "https://cdn.example/App.zip");
+  // A port is outside the shape every appcast link must have, completed or not.
+  assert.equal(appcastLink("/dl/App.zip", "https://x.example:8443/appcast.xml"), null);
+  for (const bad of ["", "?x=1", "//evil.example/App.zip", "http://x.example/App.zip", "file:///App.zip", "javascript:alert(1)", "HTTPS:x", "\\dl\\App.zip", "dl\\App.zip", "../App.zip", "dl/../App.zip", "./App.zip", "%2e%2e/App.zip", "dl/%2E/App.zip", "dl%2fApp.zip", "dl%5cApp.zip", "App.zip#x", "/dl/App zip.zip"]) {
+    assert.equal(appcastLink(bad, feed), null, bad);
+  }
+  assert.equal(appcastLink("/dl/App.zip", null), null);
+  assert.equal(appcastLink("/dl/App.zip", "http://x.example/appcast.xml"), null);
+});
+
+test("a relative link: the filter sees the completed link, xml:base or a redirect refuses it, a bad link only refuses when picked", async () => {
+  const feed = "https://x.example/app/appcast.xml";
+  const xml = `<rss ${NS}><channel>
+    <item><sparkle:version>2</sparkle:version><enclosure url="/dl/App-2.zip"/></item>
+    <item><sparkle:version>1</sparkle:version><enclosure url="//evil.example/App-1.zip"/></item>
+  </channel></rss>`;
+  assert.equal(parseAppcast(xml, "version", "highest_build", {}, feed).url, "https://x.example/dl/App-2.zip");
+  assert.equal(parseAppcast(xml, "version", "highest_build", { enclosure: "https://x.example/dl/App-*.zip" }, feed).version, "2");
+  assert.throws(() => parseAppcast(xml, "version", "highest_build", {}, null), /no https enclosure/);
+  assert.throws(() => parseAppcast(xml.replace("<rss ", '<rss xml:base="https://evil.example/" '), "version", "highest_build", {}, feed), /no https enclosure/);
+  const oldBad = xml.replace("<sparkle:version>1</sparkle:version>", "<sparkle:version>3</sparkle:version>");
+  assert.throws(() => parseAppcast(oldBad, "version", "highest_build", {}, feed), /no https enclosure/);
+  // Through resolveDownload: completed from the recipe's feed, refused after a redirect.
+  const vf = { type: "sparkle", feed, version: "version" };
+  assert.deepEqual(await withFetch(() => new Response(xml), () => resolveDownload(recipe(vf))), { url: "https://x.example/dl/App-2.zip", version: "2" });
+  const redirected = () => {
+    const res = new Response(xml);
+    Object.defineProperty(res, "redirected", { value: true });
+    return res;
+  };
+  await assert.rejects(withFetch(redirected, () => resolveDownload(recipe(vf))), /no https enclosure/);
 });
