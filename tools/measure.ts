@@ -28,7 +28,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip, createInflateRaw, inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
-import { checkRecipe, fitsPkgPattern, readerVersion, type Recipe } from "./recipe.ts";
+import { checkRecipe, fitsPkgPattern, installsPackage, readerVersion, topPackageName, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -187,10 +187,10 @@ async function zipDataAt(e: ZipEntry, read: Reader): Promise<number> {
   return e.local + 30 + lh.readUInt16LE(26) + lh.readUInt16LE(28);
 }
 
-/** The version of the recipe's app in a zip: from its Info.plist, or with install.pkg from the package in the zip. */
+/** The version of the recipe's app in a zip: from its Info.plist, or from the package in the zip that the recipe installs. */
 export async function zipVersion(r: Recipe, size: number, read: Reader, dir?: string): Promise<string> {
   const entries = await zipEntries(size, read);
-  if (r.install.pkg !== undefined) return zipPkgVersion(r, entries, read, dir);
+  if (installsPackage(r.install)) return zipPkgVersion(r, entries, read, dir);
   const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer, when it is the app itself.
   const want = inner ? `${inner}/Contents/Info.plist` : undefined;
   const e = entries.find(({ name }) => (want ? name === want : /^[^/]+\.app\/Contents\/Info\.plist$/.test(name)));
@@ -214,17 +214,19 @@ export class WholeFileNeeded extends Error {}
 const MAX_PKG_BYTES = 4 * 1024 * 1024 * 1024;
 
 /**
- * The version in the package install.pkg names in a zip. Exactly one path must fit, a folder included, and it must be a
+ * The version in the package install.pkg names in a zip, or without one in the only package at its top (topPkgs in
+ * tools/verify.ts). Exactly one path must fit, a folder included, and it must be a
  * flat package: a file, never a folder or a symbolic link, as findPkg and flatPkg in tools/verify.ts say on a Mac. A stored package is read where it
  * lies, by range. A deflated one has no place to start halfway: it is unpacked into `dir`, and without a `dir`
  * (a zip that is not here yet) WholeFileNeeded says so.
  */
 async function zipPkgVersion(r: Recipe, entries: ZipEntry[], read: Reader, dir?: string): Promise<string> {
-  const pattern = r.install.pkg!;
-  const depth = pattern.split("/").length;
-  const files = entries.filter((e) => !e.link && fitsPkgPattern(pattern, e.name));
+  const pattern = r.install.pkg ?? "at the top";
+  const depth = r.install.pkg?.split("/").length ?? 1;
+  const fit = (path: string) => (r.install.pkg === undefined ? topPackageName(path) : fitsPkgPattern(r.install.pkg, path));
+  const files = entries.filter((e) => !e.link && fit(e.name));
   // A folder may have no entry of its own, only the files in it.
-  const folders = new Set(entries.map((e) => e.name.split("/")).filter((s) => s.length > depth).map((s) => s.slice(0, depth).join("/")).filter((p) => fitsPkgPattern(pattern, p)));
+  const folders = new Set(entries.map((e) => e.name.split("/")).filter((s) => s.length > depth).map((s) => s.slice(0, depth).join("/")).filter(fit));
   const fits = [...files.map((e) => e.name), ...folders];
   if (fits.length > 1) throw new Error(`zip: ${fits.length} packages fit ${pattern} (${fits.slice(0, 3).join(", ")})`);
   const e = files[0];
@@ -645,7 +647,7 @@ const readBudget = { left: READ_WHOLE_BYTES };
 
 /**
  * The version in the file behind `link`, read on Linux without installing: by range for a zip or pkg whose server
- * serves ranges, else the whole file (a dmg always, and a zip whose install.pkg is compressed), within what this
+ * serves ranges, else the whole file (a dmg always, and a zip whose package is compressed), within what this
  * process may still download.
  */
 export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
@@ -745,7 +747,7 @@ async function main(): Promise<void> {
   const left = { left: budget };
   const results: Measured[] = [];
   // pkg and zip first, a few at a time; then what may be read whole one by one: the dmgs, and zips with a package in them.
-  const large = (r: Recipe) => r.install.format === "dmg" || (r.install.format === "zip" && r.install.pkg !== undefined);
+  const large = (r: Recipe) => r.install.format === "dmg" || (r.install.format === "zip" && installsPackage(r.install));
   const small = todo.filter((r) => !large(r));
   for (let i = 0; i < small.length; i += 4) results.push(...(await Promise.all(small.slice(i, i + 4).map((r) => measure(r, published, { full, headOnly, budget: left })))));
   for (const r of todo.filter(large)) results.push(await measure(r, published, { full, headOnly, budget: left }));

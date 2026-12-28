@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { buildSplit, bundlePlace, bundleRelativePath, checkRecipe, toolBinary, toolHomeData, toolLink, toolReceipt, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { installsPackage, onlyPackage, buildSplit, bundlePlace, bundleRelativePath, checkRecipe, toolBinary, toolHomeData, toolLink, toolReceipt, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -193,7 +193,7 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.install.version_from = { type: "github", repo: "x/x", asset: "X-*.dmg" }), /install\.download.*not with this version_from/);
   refuse((r) => (r.install.download = "http://x.example/x.dmg"), /install\.download/);
   refuse((r) => (r.install.app = "../../etc/x.app"), /install\.app/);
-  refuse((r) => (r.install.pkg = "X.pkg"), /either app, pkg or installer/);
+  refuse((r) => (r.install.pkg = "X.pkg"), /either app or pkg, not both/);
   refuse((r) => (r.install.installer = { app: "Install X.app", kind: "installbuilder" }), /install\.installer.*instead of app or pkg/);
   refuse((r) => {
     delete r.install.app;
@@ -226,10 +226,9 @@ test("the format refuses what does not fit", () => {
     r.uninstall.remove = ["/Applications/Creative Cloud.app"];
   }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
-  // A dmg and a zip take one of app, pkg and installer.
+  // A dmg takes one of app, pkg and installer; a zip at most one (without any, its only package is installed).
   for (const format of ["dmg", "zip"]) {
-    refuse((r) => { r.install.format = format; r.install.pkg = "Install X.pkg"; }, new RegExp(`a ${format} needs either app, pkg or installer`));
-    refuse((r) => { r.install.format = format; delete r.install.app; }, new RegExp(`a ${format} needs either app, pkg or installer`));
+    refuse((r) => { r.install.format = format; r.install.pkg = "Install X.pkg"; }, new RegExp(`a ${format} takes either app or pkg, not both`));
     refuse((r) => { r.install.format = format; delete r.install.app; r.install.pkg = "../X.pkg"; }, /install\.pkg/);
   }
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
@@ -256,6 +255,38 @@ test("install.pkg names a package in a dmg or a zip, with a * where the version 
       assert.equal(checkRecipe("x-app.yaml", r).install.pkg, pkg);
     }
   }
+});
+
+test("a zip without app, pkg and installer installs the only package in it; a dmg needs one of them", () => {
+  const r = structuredClone(good()) as Record<string, any>;
+  delete r.install.app;
+  r.install.format = "dmg";
+  assert.throws(() => checkRecipe("x-app.yaml", r), /a dmg needs either app, pkg or installer/);
+  r.install.format = "zip";
+  assert.ok(checkRecipe("x-app.yaml", r));
+  assert.ok(onlyPackage(r.install) && installsPackage(r.install));
+  assert.throws(() => checkRecipe("x-app.yaml", { ...r, install: { ...r.install, app: "X.app", pkg: "X.pkg" } }), /not both/);
+  assert.ok(!installsPackage({ format: "zip", app: "X.app" }) && !onlyPackage({ format: "zip", pkg: "X.pkg" }) && !onlyPackage({ format: "dmg" }));
+});
+
+test("a json path can choose from a list", () => {
+  const json = (version: unknown, download?: unknown) => {
+    const r = structuredClone(good()) as Record<string, any>;
+    if (download !== undefined) delete r.install.download;
+    r.install.version_from = { type: "json", url: "https://x.example/apps.json", version, ...(download === undefined ? {} : { download }) };
+    return r;
+  };
+  const mac = "data.apps[app_id=38].items[platform=mac][is_test=false][max:version]";
+  assert.ok(checkRecipe("x-app.yaml", json(`${mac}.version`, `${mac}.channels[channel=official].download_url`)));
+  assert.ok(checkRecipe("x-app.yaml", json(`${mac}.version`)), "a version only");
+  assert.ok(checkRecipe("x-app.yaml", json("version", "files[platform=mac].url")), "a filter alone may differ");
+  assert.ok(checkRecipe("x-app.yaml", json("items[max:version].version")));
+  for (const path of ["a[b=]", "a[=b]", "a[b= c]", "a[b=c ]", "a[b=*]", "a[b=c]d", "a[b=c][0]", "a[0][b=c]", "a[max:]", "a[max:b][max:c]", "a[max:b][c=d]", "a[max:b].c[max:d]", "a[min:b]", "a[b.c=d]", "[b=c]", "a[b=c][b=c][b=c][b=c][b=c]", `a[b=${"c".repeat(61)}]`, `a.${"b".repeat(299)}`, "a[b=c]\n"])
+    assert.throws(() => checkRecipe("x-app.yaml", json(path)), /version and download are paths/, path);
+  assert.ok(checkRecipe("x-app.yaml", json(`a[b=${"c".repeat(60)}]`)));
+  // Version and download come from one element: the same text up to and including [max:...].
+  for (const [v, d] of [[`${mac}.version`, "data.url"], ["version", "items[max:version].url"], ["items[p=mac][max:version].version", "items[p=win][max:version].url"], ["items[max:version].version", "items[max:build].url"]])
+    assert.throws(() => checkRecipe("x-app.yaml", json(v, d)), /both come from one element/, `${v} ${d}`);
 });
 
 test("self_updates_when takes running or background next to self_updates", () => {
