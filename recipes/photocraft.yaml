@@ -1,0 +1,28 @@
+id: photocraft
+name: PhotoCraft
+vendor: Learning Machines LLC
+bundle_id: ai.storyteller.photocraft
+team_id: DJ6XS33FX8
+homepage: https://getartcraft.com/apps/photocraft
+description: "Image editor with layers, masks, adjustment layers, type, vectors and brushes, written in Rust and working offline."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: storytold/photocraft
+    asset: photocraft-*-macos-universal.dmg
+  blocking:
+    - ai.storyteller.photocraft
+  app: PhotoCraft.app
+uninstall:
+  quit:
+    - ai.storyteller.photocraft
+  remove:
+    - /Applications/PhotoCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/Photocraft
+    - ~/Library/Preferences/ai.storyteller.photocraft.plist
+aliases: []
+sources:
+  homebrew: photocraft
