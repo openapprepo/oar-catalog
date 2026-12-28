@@ -261,10 +261,12 @@ test('a ">" in an attribute value does not end the tag; Sparkle\'s namespace und
   const other = `<rss xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><ns0:version>7</ns0:version><enclosure url="https://x.example/D.zip" ns0:shortVersionString="7.0"/></item></channel></rss>`;
   assert.deepEqual(parseAppcast(other, "version", "highest_build"), { url: "https://x.example/D.zip", version: "7" });
   assert.equal(appcastVersion(other, "shortVersionString"), "7.0");
-  const two = `<rss ${NS} xmlns:sp="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sp:version="7"/></item></channel></rss>`;
-  assert.throws(() => parseAppcast(two), /more than one prefix/);
-  const wrong = `<rss xmlns:sparkle="https://example.com/other"><channel><item><enclosure url="https://x.example/D.zip" sparkle:version="7"/></item></channel></rss>`;
-  assert.throws(() => parseAppcast(wrong), /bound to https:\/\/example\.com\/other/);
+  const two = `<rss xmlns:sp="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sp:version="7"/></item></channel></rss>`;
+  assert.throws(() => parseAppcast(two), /more than one other prefix/);
+  // sparkle: as written always counts, as Sparkle reads a name outside its namespace by its name: Cakebrew, NeoFinder
+  // and Pacifist bind it to https://www.andymatuschak.org/... instead of http://.
+  const https = `<rss xmlns:sparkle="https://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sparkle:version="7"/></item></channel></rss>`;
+  assert.equal(appcastVersion(https, "version", "highest_build"), "7");
   // A CDATA section is text, also when it holds what looks like an item.
   const cdata = `<rss ${NS}><channel><item><description><![CDATA[<item><enclosure url="https://evil.example/E.zip"/></item>]]></description><enclosure url="https://x.example/E.zip"/></item></channel></rss>`;
   assert.equal(parseAppcast(cdata).url, "https://x.example/E.zip");
