@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask imageoptim. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://imageoptim.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: imageoptim
+name: ImageOptim
+vendor: Kornel Lesinski
+bundle_id: net.pornel.ImageOptim
+team_id: 59KZTZA4XR
+homepage: https://imageoptim.com/mac
+description: REVIEW
+category: REVIEW
+install:
+  format: tar
+  version_from:
+    type: sparkle
+    feed: https://imageoptim.com/appcast.xml
+  blocking:
+    - net.pornel.ImageOptim
+  self_updates: true
+  app: ImageOptim.app
+uninstall:
+  quit:
+    - net.pornel.ImageOptim
+  remove:
+    - /Applications/ImageOptim.app
+  remove_user_data:
+    - ~/Library/Caches/ImageOptimResults.db
+    - ~/Library/Caches/net.pornel.ImageOptim
+    - ~/Library/Preferences/net.pornel.ImageOptim.plist
+    - ~/Library/Saved Application State/net.pornel.ImageOptim.savedState
+aliases: []
+sources:
+  homebrew: imageoptim
