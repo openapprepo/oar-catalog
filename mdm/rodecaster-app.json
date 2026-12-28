@@ -1,0 +1,53 @@
+{
+  "id": "rodecaster-app",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.118",
+    "at": "2026-12-28T05:39:08Z",
+    "source_sha256": "20afde496d118afc7cb422901e5158353ee0df26765dbf76ac0711797a27ba91",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.rode.rodecastercomp",
+    "team_id": "Z9T72PWTJA",
+    "designated_requirement": "identifier \"com.rode.rodecastercomp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z9T72PWTJA",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureScreenInput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureVideoDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Frameworks/libavdevice.61.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
