@@ -5,7 +5,7 @@
 //      redirect, page, extract), the same way a reader on a Mac does; with electron the download must have the SHA-512
 //      the update file names;
 //   2. download it from the vendor and compute the SHA-256;
-//   3. open it (dmg, zip, pkg) and check the app: bundle ID, version, Developer ID signature with the recipe's Team ID,
+//   3. open it (dmg, zip, tar, pkg) and check the app: bundle ID, version, Developer ID signature with the recipe's Team ID,
 //      and notarisation by Apple;
 //   4. with --install: install it, check what landed on disk, uninstall it with exactly the recipe's paths and check
 //      it is gone. Package receipts and launchd jobs the install added must be in the recipe.
@@ -38,6 +38,7 @@ import { applyAccepted, readAccepted, stopFlag, strictFlag, strictSeen, type Acc
 import { readCask, stopMark, type Stop } from "./homebrew.ts";
 import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
+import { realFolder, unpackTar } from "./tar.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
 import { checkRecipe, compareVersions, installsPackage, onlyPackage, parseJsonPath, topPackageName, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type JsonStep, type Recipe } from "./recipe.ts";
@@ -642,7 +643,7 @@ function appSignature(app: string, asRoot = false): Signed {
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
     stopped: stopped(d, verifyOut, strictOut, spctl),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
-    strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
+    strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|tar|pkg)\//g, "").slice(0, 300),
     strictFull: ok(strictOut) ? null : real === app ? strictOut : strictOut.replaceAll(real, app),
     signedAt: signingTime(d),
   };
@@ -1455,6 +1456,11 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (r.install.installer) payload.installer = join(work, "zip", inner!);
       else if (installsPackage(r.install)) payload.pkg = packageIn(join(work, "zip"), true);
       else payload.app = join(work, "zip", inner!);
+    } else if (r.install.format === "tar") {
+      unpackTar(file, join(work, "tar"));
+      // As on a Mac: the app is a real folder, reached without a symbolic link.
+      if (realFolder(join(work, "tar"), inner!)) payload.app = join(work, "tar", inner!);
+      else res.failures.push(`download: no app at ${inner} in the tar archive (as a real folder, not through a symbolic link)`);
     } else {
       const mounted = join(work, "mnt");
       disk = attachDmg(file, mounted, work);
