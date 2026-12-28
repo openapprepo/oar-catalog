@@ -61,9 +61,11 @@ test("the list of a tar archive: only files, folders and symbolic links, within 
   assert.deepEqual(checkTarList(ok + END), { entries: 3, bytes: 1884 });
   assert.deepEqual(checkTarList(`${file()}Archive Format: POSIX pax interchange format,  Compression: xz\n`), { entries: 1, bytes: 1 });
   assert.deepEqual(checkTarList(`${file()}Archive Format: GNU tar format,  Compression: bzip2\n`), { entries: 1, bytes: 1 });
+  assert.equal(checkTarList(`${file(0, "hard link to a")}${file(0, "new\\nArchive Format: zip")}${END}`).entries, 2); // only names
   const refused: [string, RegExp][] = [
+    [`${file()}Archive Format: tar,  Compression: gzip\n`, /no tar archive/],
+    [`${file()}Archive Format: Empty file,  Compression: gzip\n`, /no tar archive/],
     [`hrw-r--r--  0 0      0           0 Jan  1  1970 hard link to a\n${END}`, /hard link/],
-    [`${file(0, "hard link to a")}${END}`, /hard link/],
     [`prw-r--r--  0 0      0           0 Jan  1  1970 fifo\n${END}`, /not a file/],
     [`crw-r--r--  0 0      0         1,3 Jan  1  1970 dev\n${END}`, /not a file/],
     [`brw-r--r--  0 0      0         1,3 Jan  1  1970 dev\n${END}`, /not a file/],
@@ -84,9 +86,14 @@ test("the list of a tar archive: only files, folders and symbolic links, within 
 
 test("unpacking: an ordinary archive comes out, and what the rules refuse is never unpacked", { skip: bsdtar ? false : "no bsdtar on this machine" }, () => {
   const to = join(dir(), "out");
-  unpackTar(write(gzipSync(tar(good("./")))), to, bsdtar);
+  unpackTar(write(gzipSync(tar([...good("./"), { name: "X.app/Contents/Größe.txt", data: "x" }]))), to, bsdtar);
+  assert.ok(existsSync(join(to, "X.app/Contents/Größe.txt")));
   assert.equal(readFileSync(join(to, "X.app/Contents/Info.plist"), "utf8"), plist("1.2.3"));
   assert.ok(lstatSync(join(to, "X.app/Contents/Cur")).isSymbolicLink());
+  // A pax archive writes such a name as UTF-8 in a record of its own.
+  const pax = join(dir(), "out");
+  unpackTar(write(gzipSync(tar([...good(), { name: "PaxHeader", type: "x", data: "26 path=X.app/Größe.txt\n" }, { name: "x", data: "x" }]))), pax, bsdtar);
+  assert.ok(existsSync(join(pax, "X.app/Größe.txt")));
   const refused: [Entry[], RegExp][] = [
     [[...good(), { name: "h", type: "1", link: "X.app/Contents/Info.plist" }], /hard link/],
     [[...good(), { name: "h", type: "1", link: "/etc/hosts" }], /hard link/],

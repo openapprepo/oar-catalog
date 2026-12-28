@@ -19,6 +19,8 @@ export type TarCompression = "gzip" | "bzip2" | "xz";
 export const MAX_TAR_ENTRIES = 200_000;
 /** The most an archive may unpack to, by the sizes it lists. */
 export const MAX_TAR_BYTES = 8 * 1024 ** 3;
+/** The names the program gives the tar formats. Everything else it opens is refused. */
+const TAR_FORMATS = new Set(["POSIX pax interchange format", "POSIX ustar format", "GNU tar format", "tar (non-POSIX)"]);
 /** The most text of the list that is read. */
 const MAX_LIST = 64 * 1024 * 1024;
 const TIMEOUT = 15 * 60_000;
@@ -68,18 +70,18 @@ export function checkTarList(list: string): { entries: number; bytes: number } {
       format = f[1]!;
       continue;
     }
-    const m = /^(\S)(\S{9})\S*\s+\d+\s+\d+\s+\d+\s+(\d+(?:,\s*\d+)?)\s+(.*)$/.exec(line);
+    const m = /^(\S)(\S{9})\S*\s+\d+\s+\d+\s+\d+\s+(\d+(?:,\s*\d+)?)\s+(.*)$/s.exec(line);
     if (!m) throw new Error(`tar: a line of its list cannot be read: ${line.slice(0, 120)}`);
     const [, kind, mode, size, rest] = m as unknown as [string, string, string, string, string];
-    // Some versions of the program show a hard link as a file, and only say so behind the name.
-    if (kind === "h" || (kind === "-" && / link to /.test(rest))) throw new Error(`tar: it holds a hard link (${rest.slice(0, 120)})`);
+    // By the first letter, not by "link to" behind the name: a file may be called that.
+    if (kind === "h") throw new Error(`tar: it holds a hard link (${rest.slice(0, 120)})`);
     if (kind !== "-" && kind !== "d" && kind !== "l") throw new Error(`tar: it holds something that is not a file, folder or symbolic link (${rest.slice(0, 120)})`);
     if (kind !== "l" && (/[sS]/.test(mode[2]!) || /[sS]/.test(mode[5]!))) throw new Error(`tar: it holds an entry with the setuid or setgid bit (${rest.slice(0, 120)})`);
     if (++entries > MAX_TAR_ENTRIES) throw new Error(`tar: it holds more than ${MAX_TAR_ENTRIES} entries`);
     if ((bytes += Number(size)) > MAX_TAR_BYTES) throw new Error(`tar: it unpacks to more than ${MAX_TAR_BYTES / 1024 ** 3} GB`);
   }
   if (format === null) throw new Error("tar: its list does not end with the archive's format");
-  if (!/\b(?:tar|pax|ustar)\b/.test(format)) throw new Error(`tar: it is no tar archive but ${format.slice(0, 60)}`);
+  if (!TAR_FORMATS.has(format)) throw new Error(`tar: it is no tar archive but ${format.slice(0, 60)}`);
   if (!entries) throw new Error("tar: it is empty");
   return { entries, bytes };
 }
@@ -87,11 +89,13 @@ export function checkTarList(list: string): { entries: number; bytes: number } {
 /**
  * Unpacks a download of format tar into the new folder `to`, after its list passed. Owners, access lists and file flags
  * of the archive are not taken over. Extended attributes are: some vendors keep code signatures in them (Sigil).
+ * `--xattrs` has to come after `--no-same-permissions`, which leaves them out (measured on macOS 27.3.1).
  * `program` is a bsdtar: macOS's own by default.
  */
 export function unpackTar(file: string, to: string, program = "/usr/bin/tar"): void {
   checkTarCompression(file);
-  const env = { PATH: "/usr/bin:/bin", LC_ALL: "en_US.UTF-8" };
+  // UTF-8: with the C locale the program fails on a pax archive that names a file with a letter outside ASCII.
+  const env = { PATH: "/usr/bin:/bin", LC_ALL: process.platform === "darwin" ? "en_US.UTF-8" : "C.UTF-8" };
   const run = (args: string[]): string => {
     try {
       return execFileSync(program, args, { encoding: "utf8", env, maxBuffer: MAX_LIST, timeout: TIMEOUT, stdio: ["ignore", "pipe", "pipe"] });
@@ -103,7 +107,7 @@ export function unpackTar(file: string, to: string, program = "/usr/bin/tar"): v
   };
   checkTarList(run(["-tvv", "--numeric-owner", "-f", file]));
   mkdirSync(to, { mode: 0o700 });
-  run(["-x", "--no-same-owner", "--no-same-permissions", "--no-acls", "--no-fflags", "-f", file, "-C", to]);
+  run(["-x", "--no-same-owner", "--no-same-permissions", "--no-acls", "--no-fflags", "--xattrs", "-f", file, "-C", to]);
 }
 
 /** Whether `relative` below `root` is a folder, reached only through real folders and never through a symbolic link. */

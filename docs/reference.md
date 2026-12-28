@@ -179,12 +179,12 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 An archive has to be unpacked before anything has checked it: the signature can only be checked once the app is out of it. So a reader first lets the program that will unpack it list what it holds, and refuses the download when any of this is not so:
 
 - **Compression:** the file starts with the bytes of gzip (`1f 8b`), bzip2 (`BZh`) or xz (`fd 37 7a 58 5a 00`). Its name says nothing.
-- **A tar archive inside.** macOS's `tar` also opens zip, iso, mtree and other formats; those are refused.
+- **A tar archive inside.** macOS's `tar` also opens zip, iso, mtree and other formats; those are refused. The program calls the archive `POSIX pax interchange format`, `POSIX ustar format`, `GNU tar format` or `tar (non-POSIX)`; any other name is refused.
 - **Only files, folders and symbolic links:** no hard links, devices, pipes or sockets.
 - **No setuid or setgid bit** on any entry.
 - **At most 200,000 entries** that unpack to at most 8 GB (8 × 1024³ bytes) in all, by the sizes the archive lists.
 
-Then it unpacks the archive in a new, empty folder that only the installing process can open, and makes sure the unpacking can write nowhere else, whatever the names and links in the archive say. It does not take over owners, access lists or file flags. It does take over extended attributes, because some vendors keep code signatures in them. The app at `app` must be a real folder, reached without following a symbolic link. From there everything is as for a `zip`: bundle ID, Team ID, signature, notarisation and version are checked before the app is installed.
+Then it unpacks the archive in a new, empty folder that only the installing process can open, and makes sure the unpacking can write nowhere else, whatever the names and links in the archive say. It does not take over owners, access lists or file flags. It does take over extended attributes, because some vendors keep code signatures in them; macOS's `tar` needs `--xattrs` after `--no-same-permissions` for that. The app at `app` must be a real folder, reached without following a symbolic link. From there everything is as for a `zip`: bundle ID, Team ID, signature, notarisation and version are checked before the app is installed.
 
 The recipe check applies the same rules (`tools/tar.ts`). The version of an `extract` recipe is read from the whole file: a tar archive has no list of its files to jump by.
 
