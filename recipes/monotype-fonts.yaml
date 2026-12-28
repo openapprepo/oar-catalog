@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.monotype.monotype-fonts came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.monotype.mfep, com.monotype.ms, com.monotype.updater came from the install test; drop any that another app of the vendor shares
+#   - uninstall.remove: the install test found the app in /Applications/Monotype Fonts/Monotype Fonts.app; check install.app and whether its folder holds more to remove
+id: monotype-fonts
+name: Monotype Fonts
+vendor: Monotype Imaging
+bundle_id: com.monotype.monotype-fonts
+team_id: 9TY7K37N87
+homepage: https://support.monotype.com/en/articles/7860542-monotype-desktop-app
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.monotype.monotype-fonts
+  pkg: MTFInstaller.pkg
+  download: https://monotypeapp.monotype.com/release/782/mac/arm/MTFInstallerMacOsArm.zip
+uninstall:
+  quit:
+    - com.monotype.monotype-fonts
+  remove:
+    - /Applications/Monotype Fonts/Monotype Fonts.app
+  launchd:
+    - com.monotype.mfep
+    - com.monotype.ms
+    - com.monotype.updater
+  pkgutil:
+    - com.monotype.monotype-fonts
+  remove_user_data:
+    - ~/Library/Caches/com.monotype.monotype-fonts
+    - ~/Library/HTTPStorages/com.monotype.monotype-fonts
+    - ~/Library/Preferences/com.monotype.monotype-fonts.plist
+    - ~/Library/Saved Application State/com.monotype.monotype-fonts.savedState
+aliases: []
+sources: {}

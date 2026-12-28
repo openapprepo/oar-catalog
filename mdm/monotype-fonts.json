@@ -1,0 +1,64 @@
+{
+  "id": "monotype-fonts",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.8.2",
+    "at": "2026-12-28T05:44:57Z",
+    "source_sha256": "57221f0ae804fb7486795dd6169614d978e8ae8285546e986f526990a44d7ead",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.monotype.monotype-fonts",
+    "team_id": "9TY7K37N87",
+    "designated_requirement": "identifier \"com.monotype.monotype-fonts\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9TY7K37N87\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.monotype.mfep",
+      "program": "/Applications/Monotype Fonts/.Components/Services/CoreServices/MonotypeFontsMFEP",
+      "team_id": "9TY7K37N87"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.monotype.ms",
+      "program": "/Applications/Monotype Fonts/.Components/Services/CoreServices/MonotypeFontsMonitorService",
+      "team_id": "9TY7K37N87"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.monotype.updater",
+      "program": "/Applications/Monotype Fonts/.Components/Services/CoreServices/MonotypeFontsUpdater",
+      "team_id": "9TY7K37N87"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.monotype.monotype-fonts"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
