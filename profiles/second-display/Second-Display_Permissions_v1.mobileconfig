@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Second Display – Permissions v1 (schema 27.3, 2026-12-28)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Second Display (app.seconddisplay.SecondDisplay, Team ID Z26LH56G3H) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 1.3.472, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.second-display</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>6D3D4C48-8778-5DEF-908F-4DDBAE6BFCEB</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Second Display: privacy</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.second-display.privacy</string>
+			<key>PayloadType</key>
+			<string>com.apple.TCC.configuration-profile-policy</string>
+			<key>PayloadUUID</key>
+			<string>8EB10D8A-F941-5262-B3EB-2F862B3C7C59</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Services</key>
+			<dict>
+				<key>ListenEvent</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>app.seconddisplay.SecondDisplay</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>anchor apple generic and identifier "app.seconddisplay.SecondDisplay" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+				<key>ScreenCapture</key>
+				<array>
+					<dict>
+						<key>Identifier</key>
+						<string>app.seconddisplay.SecondDisplay</string>
+						<key>IdentifierType</key>
+						<string>bundleID</string>
+						<key>CodeRequirement</key>
+						<string>anchor apple generic and identifier "app.seconddisplay.SecondDisplay" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z26LH56G3H)</string>
+						<key>Authorization</key>
+						<string>AllowStandardUserToSetSystemService</string>
+						<key>StaticCode</key>
+						<false/>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Second Display: system-extensions</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.second-display.system-extensions</string>
+			<key>PayloadType</key>
+			<string>com.apple.system-extension-policy</string>
+			<key>PayloadUUID</key>
+			<string>D72D7B28-D950-58FE-9405-06A18C371CC1</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>AllowedSystemExtensions</key>
+			<dict>
+				<key>Z26LH56G3H</key>
+				<array>
+					<string>app.seconddisplay.SecondDisplay.CameraExtension</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Second Display: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.second-display.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>5C7745A1-B318-5C6E-9E96-F412A7C8BB67</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>app.seconddisplay.SecondDisplay.SignInService</string>
+					<key>TeamIdentifier</key>
+					<string>Z26LH56G3H</string>
+					<key>Comment</key>
+					<string>Second Display: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>app.seconddisplay.SecondDisplay.SpareSignInService</string>
+					<key>TeamIdentifier</key>
+					<string>Z26LH56G3H</string>
+					<key>Comment</key>
+					<string>Second Display: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

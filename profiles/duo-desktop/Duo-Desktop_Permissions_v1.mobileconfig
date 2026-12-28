@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Duo Desktop – Permissions v1 (schema 27.3, 2026-12-28)</string>
+	<key>PayloadDescription</key>
+	<string>Lets Duo Desktop (com.duosecurity.duo-device-health, Team ID FNN8Z5JMFP) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 7.24.0.0, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.duo-desktop</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>43D12384-4D43-5E22-A87E-C19ABF9AA431</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Duo Desktop: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.duo-desktop.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>6C6B4D60-B59F-5446-A693-33D12022907A</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.healthapp-launcher</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: login item</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.duoappupdater</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.DuoDesktopService</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: daemon</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.ForceLaunchDuoDesktop</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.LaunchDuoDesktop</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>com.duosecurity.trustedpeermessagebroker</string>
+					<key>TeamIdentifier</key>
+					<string>FNN8Z5JMFP</string>
+					<key>Comment</key>
+					<string>Duo Desktop: daemon</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
