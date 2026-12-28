@@ -1,0 +1,32 @@
+id: bibdesk
+name: BibDesk
+vendor: Christiaan Hofman
+bundle_id: edu.ucsd.cs.mmccrack.bibdesk
+team_id: J33JTA7SY9
+homepage: https://bibdesk.sourceforge.io/
+description: "Reference manager for BibTeX bibliographies that organises, searches and links papers and their PDFs."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://bibdesk.sourceforge.io/bibdesk.xml
+  blocking:
+    - edu.ucsd.cs.mmccrack.bibdesk
+  self_updates: true
+  app: BibDesk.app
+uninstall:
+  quit:
+    - edu.ucsd.cs.mmccrack.bibdesk
+  remove:
+    - /Applications/BibDesk.app
+  remove_user_data:
+    - ~/Library/Application Support/BibDesk
+    - ~/Library/Caches/edu.ucsd.cs.mmccrack.bibdesk
+    - ~/Library/Cookies/edu.ucsd.cs.mmccrack.bibdesk.binarycookies
+    - ~/Library/HTTPStorages/edu.ucsd.cs.mmccrack.bibdesk
+    - ~/Library/Preferences/edu.ucsd.cs.mmccrack.bibdesk.plist
+aliases: []
+sources:
+  installomator: bibdesk
+  homebrew: bibdesk
