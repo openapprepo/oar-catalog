@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label instantview and Homebrew cask instantview. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://www.siliconmotion.com/downloads/InstantView/Mac/MacAppupdate.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - install.format: the appcast offers a zip (https://www.siliconmotion.com/downloads/SM770/InstantView/Mac/macOS%20InstantViewV2NoIcon.zip) where the requested link is a dmg; format is zip with app macOS InstantView.app
+#   - version_number: the app says 3.24 R0004, which a reader cannot compare; the draft sets version_number: leading, so 3.24 counts. Check that the source says the same kind of version
+id: macos-instantview
+name: macOS InstantView
+vendor: SILICON MOTION, INC.
+bundle_id: com.SMI-Inc.InstantView
+team_id: JAGYSS7E9A
+homepage: https://www.siliconmotion.com/
+description: REVIEW
+category: REVIEW
+version_number: leading
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.siliconmotion.com/downloads/InstantView/Mac/MacAppupdate.xml
+  blocking:
+    - com.SMI-Inc.InstantView
+  self_updates: true
+  app: macOS InstantView.app
+uninstall:
+  quit:
+    - com.SMI-Inc.InstantView
+  remove:
+    - /Applications/macOS InstantView.app
+  remove_user_data:
+    - ~/Library/Application Support/InstantView
+    - ~/Library/Caches/com.SMI-Inc.InstantView
+aliases: []
+sources:
+  installomator: instantview
+  homebrew: instantview
