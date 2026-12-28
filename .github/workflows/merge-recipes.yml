@@ -1,0 +1,65 @@
+# Merges the recipe pull requests of the maintainers and their own agent when every check passed and nothing is left for
+# a maintainer to decide. What may merge, and why, is in tools/merge-recipes.ts and the README ("What merges by itself").
+#
+# Runs main's own code only (workflow_run, schedule and workflow_dispatch use the default branch), checks out nothing of
+# a pull request and never runs on the pull request itself. Each run looks at every open pull request, so it takes
+# nothing from the event that started it.
+#
+# The workflow's own token only reads. Approving and merging is done with a token of a GitHub App made for this alone.
+# That app is not on the bypass list of main: its approval is the one approval the rules ask for, and every rule still
+# holds for it. It cannot merge a change to a workflow (it has no such permission). Its key is a secret of the
+# environment recipe-merge, which only deploys from main.
+#
+# Off in one step: delete the variable AUTO_MERGE of that environment, or set it to anything but "on". A run then only
+# says what it would do. One pull request is held back with the label "hold".
+name: merge recipes
+on:
+  workflow_run:
+    workflows: ["check", "recipes"]
+    types: [completed]
+  schedule:
+    # For a pull request that became ready for review after its checks, which starts no run of its own.
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+permissions: {}
+# One at a time: two runs would approve and merge the same pull request twice.
+concurrency:
+  group: merge-recipes
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    environment: recipe-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm ci --ignore-scripts
+      # Only when merging is on. For this repository alone, and revoked at the end of the job.
+      - name: Token of the merge app
+        id: app
+        if: ${{ vars.AUTO_MERGE == 'on' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Look at the open pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MERGE_TOKEN: ${{ steps.app.outputs.token }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
+        run: node tools/merge-recipes.ts
