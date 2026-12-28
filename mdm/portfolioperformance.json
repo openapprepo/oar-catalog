@@ -1,0 +1,43 @@
+{
+  "id": "portfolioperformance",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.91.0",
+    "at": "2026-12-28T09:35:20Z",
+    "source_sha256": "aecb57fc0d033fd09ad20b35fc4c4c4205c86339b70ec86ed8fea27d0034f347",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "name.abuchen.portfolio.distro.product",
+    "team_id": "P3N6NZSUQK",
+    "designated_requirement": "identifier \"name.abuchen.portfolio.distro.product\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P3N6NZSUQK",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Eclipse/plugins/name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Eclipse/plugins/name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

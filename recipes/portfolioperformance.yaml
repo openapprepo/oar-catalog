@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask portfolioperformance. Check before merging:
+#   - name: the request says Portfolio Performance, the app is called PortfolioPerformance
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: buchen/portfolio moved to portfolio-performance/portfolio; the draft reads portfolio-performance/portfolio
+id: portfolioperformance
+name: PortfolioPerformance
+vendor: MSM Mannheimer Software-Manufaktur UG (haftungsbeschrankt)
+bundle_id: name.abuchen.portfolio.distro.product
+team_id: P3N6NZSUQK
+homepage: https://www.portfolio-performance.info/en/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: portfolio-performance/portfolio
+    asset: PortfolioPerformance-*-aarch64.dmg
+  blocking:
+    - name.abuchen.portfolio.distro.product
+  self_updates: true
+  app: PortfolioPerformance.app
+uninstall:
+  quit:
+    - name.abuchen.portfolio.distro.product
+  remove:
+    - /Applications/PortfolioPerformance.app
+  remove_user_data:
+    - ~/Library/Application Support/name.abuchen.portfolio.product
+    - ~/Library/Caches/name.abuchen.portfolio.distro.product
+    - ~/Library/Preferences/name.abuchen.portfolio.distro.product.plist
+aliases: []
+sources:
+  homebrew: portfolioperformance
