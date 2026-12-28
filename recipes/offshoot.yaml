@@ -1,0 +1,45 @@
+# Draft from an app request: the download, Installomator label offshoot and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the Sparkle feed https://updates.hedge.video/hedge/macos/appcast/hedge-prod.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took OffShoot.app, not HedgeHelperInstaller.app, HedgeHelperInstaller.app, HedgeHelperInstaller.app: check which one the request means
+#   - uninstall.pkgutil: nl.syncfactory.Hedge.Mac came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.prograde.refreshpro.helpertool, nl.syncfactory.Hedge.Mac.OwcHelper, nl.syncfactory.HedgeHelper.Mac came from the install test; drop any that another app of the vendor shares
+id: offshoot
+name: OffShoot
+vendor: The Sync Factory
+bundle_id: nl.syncfactory.Hedge.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/offshoot
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/hedge/macos/appcast/hedge-prod.xml
+  blocking:
+    - nl.syncfactory.Hedge.Mac
+  pkg: OffShoot Installer.pkg
+uninstall:
+  quit:
+    - nl.syncfactory.Hedge.Mac
+  remove:
+    - /Applications/OffShoot.app
+  launchd:
+    - com.prograde.refreshpro.helpertool
+    - nl.syncfactory.Hedge.Mac.OwcHelper
+    - nl.syncfactory.HedgeHelper.Mac
+  pkgutil:
+    - nl.syncfactory.Hedge.Mac
+  remove_user_data:
+    - ~/Library/Caches/nl.syncfactory.Hedge.Mac
+    - ~/Library/HTTPStorages/nl.syncfactory.Hedge.Mac
+    - ~/Library/Preferences/nl.syncfactory.Hedge.Mac.plist
+    - ~/Library/Saved Application State/nl.syncfactory.Hedge.Mac.savedState
+aliases: []
+sources:
+  installomator: offshoot
