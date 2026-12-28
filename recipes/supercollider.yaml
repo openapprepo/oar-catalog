@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label supercollider and Homebrew cask supercollider. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: the release tag Version-3.14.1 is the app's version 3.14.1 behind Version-; the draft sets tag_prefix: Version-
+id: supercollider
+name: SuperCollider
+vendor: Joshua Parmenter
+bundle_id: net.sourceforge.supercollider
+team_id: HE5VJFE9E4
+homepage: https://supercollider.github.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: supercollider/supercollider
+    asset: SuperCollider-3.14.1-macOS-universal.dmg
+    tag_prefix: Version-
+  blocking:
+    - net.sourceforge.supercollider
+  app: SuperCollider.app
+uninstall:
+  quit:
+    - net.sourceforge.supercollider
+  remove:
+    - /Applications/SuperCollider.app
+  remove_user_data:
+    - ~/Library/Application Support/SuperCollider
+    - ~/Library/Preferences/net.sourceforge.supercollider.plist
+    - ~/Library/Saved Application State/net.sourceforge.supercollider.savedState
+aliases: []
+sources:
+  installomator: supercollider
+  homebrew: supercollider
