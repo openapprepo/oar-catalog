@@ -1,0 +1,36 @@
+# One-off measurement for the Insta360 Studio request (#1278), not for merging.
+name: measure-insta360
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/measure-insta360.yml"
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: sudo apt-get install -y p7zip-full cpio jq > /dev/null
+      - name: Read the vendor's list and the newest macOS package
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://openapi.insta360.com/app/appDownload/getGroupApp?group=insta360-go2&X-Language=en-us' -o list.json
+          echo "## Newest macOS items (app_id 38)"
+          jq -r '.data.apps[] | select(.app_id==38) | .items[] | select(.platform=="mac") | [.version, .releaseStatus, .is_test, .website_visible, .app_visible, (.channels|map(.channel)|join(",")), (.channels[0].download_url|split("/")|last)] | @tsv' list.json | tail -6
+          url=$(jq -r '[.data.apps[] | select(.app_id==38) | .items[] | select(.platform=="mac")] | last | .channels[] | select(.channel=="official") | .download_url' list.json)
+          echo "url: $url"
+          curl -fsSL "$url" -o studio.zip
+          mkdir z && cd z && unzip -q ../studio.zip && echo "## zip contents" && find . -maxdepth 2 | head -20
+          pkg=$(find . -maxdepth 2 -name '*.pkg' | head -1)
+          mkdir ../x && cd ../x && 7z x -y "../z/$pkg" > /dev/null
+          echo "## Distribution / PackageInfo"
+          find . -maxdepth 2 -name 'PackageInfo' -o -maxdepth 2 -name 'Distribution' | head
+          for p in $(find . -maxdepth 2 -name PackageInfo); do echo "== $p"; grep -oE '<pkg-info[^>]*>' "$p"; done
+          for d in $(find . -maxdepth 1 -type d -name '*.pkg'); do
+            echo "== payload of $d"
+            mkdir -p "/tmp/p/$d" && (cd "/tmp/p/$d" && 7z x -so "$OLDPWD/$d/Payload" 2>/dev/null | cpio -idm --quiet 2>/dev/null || true)
+            (cd "/tmp/p/$d" && find . -maxdepth 4 | grep -vE '/Contents/(Resources|Frameworks|PlugIns|Helpers|MacOS|_CodeSignature)/' | head -40)
+            for plist in $(find "/tmp/p/$d" -path '*.app/Contents/Info.plist' -maxdepth 5 2>/dev/null | head -3); do echo "-- $plist"; grep -A1 -E 'CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier' "$plist" | grep -oE '<string>[^<]*' | sed 's/<string>//'; done
+          done
+          for s in $(find . -maxdepth 3 -path '*Scripts*' -type f | head -5); do echo "== script $s"; head -40 "$s"; done
