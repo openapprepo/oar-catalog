@@ -49,4 +49,5 @@ jobs:
           echo "## Sparkle.framework"
           find "$app" -maxdepth 4 -iname '*sparkle*' | head -10
           echo "## Update URLs in the executables and resources"
-          find "$app/Contents" -type f \( -perm -u+x -o -name '*.plist' -o -name '*.json' -o -name '*.ini' \) -size -200M 2>/dev/null | head -400 | xargs -I{} sh -c 'strings -n 12 "{}" 2>/dev/null' | grep -oiE 'https?://[A-Za-z0-9./_?=&%-]*(appcast|sparkle|update|upgrade|appDownload|getGroupApp)[A-Za-z0-9./_?=&%-]*' | sort | uniq -c | sort -rn | head -30
+          find "$app/Contents" -type f \( -perm -u+x -o -name '*.plist' -o -name '*.json' -o -name '*.ini' \) -size -200M 2>/dev/null | head -400 | xargs -I{} sh -c 'strings -n 12 "{}" 2>/dev/null' | grep -oiE '(https?://)?[A-Za-z0-9.-]*insta360[A-Za-z0-9./_?=&%-]*|[A-Za-z0-9./_-]*(appcast|feedurl|SUFeed|getGroupApp|appDownload)[A-Za-z0-9./_?=&%-]*' | sort | uniq -c | sort -rn | head -60 || true
+          echo "## Sparkle in frameworks"; find "$app/Contents/Frameworks" -maxdepth 1 | head -60
