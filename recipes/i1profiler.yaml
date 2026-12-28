@@ -20,11 +20,18 @@ uninstall:
   quit:
     - com.x-rite.i1Profiler
   remove:
+    - /Applications/i1Profiler/i1Profiler.app
     - /Applications/i1Profiler
   launchd:
+    - com.aladdin.aksusbd
+    - com.aladdin.hasplmd
+    - com.xrite.device.xrdd.plist
+    - com.xrite.device.xrdd.restart.plist
     - com.xrite.i1Profiler.tray
   pkgutil:
     - com.xrite.i1profiler.i1Profiler.pkg
+    - com.xrite.i1profiler.sentinel.pkg
+    - com.xrite.xritedeviceservices.installer.pkg
   remove_user_data:
     - ~/Library/Caches/com.x-rite.i1Profiler
     - ~/Library/HTTPStorages/com.x-rite.i1Profiler
