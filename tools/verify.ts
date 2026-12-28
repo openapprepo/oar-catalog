@@ -415,8 +415,8 @@ export type AppcastItem = {
   enclosure: Map<string, string> | null;
   /** The download link of that enclosure, a relative one completed (see appcastLink): undefined without a url attribute, null when the link is refused. */
   url: string | null | undefined;
-  /** The text of each first-level element by name, the first of each name: entities decoded, CDATA as it stands, trimmed; null when the element holds other elements. */
-  elements: Map<string, string | null>;
+  /** The text of each first-level element by name, the first of each name: all text inside it (also inside elements within it), entities decoded, CDATA as it stands, trimmed. */
+  elements: Map<string, string>;
 };
 
 /** The namespace URI Sparkle reads its own elements and attributes by. */
@@ -427,57 +427,72 @@ const SPARKLE_NS = "http://www.andymatuschak.org/xml-namespaces/sparkle";
  * children of an <item> count, so the enclosures inside <sparkle:deltas> and an attribute on any other element (such
  * as <sparkle:criticalUpdate sparkle:version="...">) never do. Tags may carry attributes and white space, closing tags
  * too (</item >), and a ">" inside a quoted attribute value does not end the tag. XML comments are no part of the
- * appcast; a CDATA section is text. A document that declares Sparkle's namespace under another prefix than sparkle:
- * is refused: it occurs in no known appcast, and a reader that reads prefixes would read it otherwise than Sparkle.
+ * appcast; a CDATA section is text. Sparkle's namespace may be bound to another prefix, read as sparkle:. A feed that
+ * is not well-formed XML is refused, as Sparkle's own parser refuses it: a closing tag that does not close the element
+ * opened last, a "<" that starts no valid tag, an element that is never closed.
  */
 export function appcastItems(xml: string, feed: string | null = null): AppcastItem[] {
   // xml:base would change what a relative link means; no known appcast has it, so a relative link is refused then.
   const base = /\sxml:base\s*=/.test(xml) ? null : feed;
-  for (const m of xml.matchAll(/\sxmlns:([A-Za-z_][\w.-]*)\s*=\s*(["'])([\s\S]*?)\2/g)) {
-    if (xmlText(m[3]!) === SPARKLE_NS && m[1] !== "sparkle") throw new Error(`appcast: the Sparkle namespace under the prefix ${m[1]}: instead of sparkle:`);
+  // Sparkle matches its names by namespace, not by prefix, as XML does: a feed may bind Sparkle's namespace to another
+  // prefix (Fetch's appcast says ns0:), read as if it said sparkle:. Two prefixes bound to it, or sparkle: bound to
+  // another namespace, refuse the feed.
+  const prefixes = new Set<string>();
+  for (const m of xml.matchAll(/\sxmlns:([A-Za-z_][\w.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    const uri = xmlText(m[2] ?? m[3]!);
+    if (uri === SPARKLE_NS) prefixes.add(m[1]!);
+    else if (m[1] === "sparkle") throw new Error(`appcast: the prefix sparkle: is bound to ${uri}, not to Sparkle's namespace`);
   }
+  if (prefixes.size > 1) throw new Error(`appcast: Sparkle's namespace is bound to more than one prefix (${[...prefixes].join(", ")})`);
+  const alias = [...prefixes].find((p) => p !== "sparkle");
+  const named = (n: string): string => (alias !== undefined && n.startsWith(`${alias}:`) ? `sparkle:${n.slice(alias.length + 1)}` : n);
   const token = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[?!][^>]*>|<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)|</g;
   const items: AppcastItem[] = [];
+  // Every open element by name, so a closing tag must close the element opened last, as in any XML parser: a feed
+  // that is not well-formed (<p hidden>, a lone <br>, </p> without its <p>) is refused, never read around.
+  const open: string[] = [];
   let item: AppcastItem | null = null;
-  let depth = 0; // inside an item: 1 in the item itself, 2 in one of its first-level elements, and so on
-  let child: { name: string; text: string; mixed: boolean } | null = null;
+  let itemDepth = 0; // the length of `open` with the item itself on it
+  let child: { name: string; text: string } | null = null;
   for (const m of xml.matchAll(token)) {
-    const [whole, cdata, close, name, attrs, selfClose, text] = m;
-    if (whole.startsWith("<!--") || (whole.startsWith("<") && name === undefined && cdata === undefined)) continue;
+    const [whole, cdata, close, rawName, attrs, selfClose, text] = m;
+    const name = rawName === undefined ? undefined : named(rawName);
+    if (whole.startsWith("<!--") || whole.startsWith("<?") || (whole.startsWith("<!") && cdata === undefined)) continue;
+    if (whole === "<") throw new Error("appcast: not well-formed XML (a \"<\" that starts no valid tag)");
     if (cdata !== undefined || text !== undefined) {
+      // An element's text is all the text inside it, also inside elements within it, as Sparkle's stringValue.
       if (child !== null) child.text += cdata ?? xmlText(text!);
       continue;
     }
-    if (item === null) {
-      if (name === "item" && !close) {
-        item = { enclosure: null, url: undefined, elements: new Map() };
-        if (selfClose) (items.push(done(item)), (item = null));
-        else depth = 1;
-      }
-      continue;
-    }
     if (close) {
-      depth--;
-      if (depth === 1 && child !== null) {
-        if (!item.elements.has(child.name)) item.elements.set(child.name, child.mixed ? null : child.text.trim());
+      if (open.length === 0 || open[open.length - 1] !== name) throw new Error(`appcast: not well-formed XML (</${name}> closes ${open.length === 0 ? "nothing" : `<${open[open.length - 1]}>`})`);
+      open.pop();
+      if (item !== null && open.length === itemDepth && child !== null) {
+        if (!item.elements.has(child.name)) item.elements.set(child.name, child.text.trim());
         child = null;
       }
-      if (depth === 0) (items.push(done(item)), (item = null));
+      if (item !== null && open.length === itemDepth - 1) (items.push(done(item)), (item = null));
       continue;
     }
-    if (depth === 1) {
-      if (name === "enclosure" && item.enclosure === null) item.enclosure = tagAttributes(attrs!);
+    if (item === null) {
+      if (name === "item") {
+        item = { enclosure: null, url: undefined, elements: new Map() };
+        if (selfClose) (items.push(done(item)), (item = null));
+        else (open.push(name), (itemDepth = open.length));
+      } else if (!selfClose) open.push(name!);
+      continue;
+    }
+    if (open.length === itemDepth) {
+      if (name === "enclosure" && item.enclosure === null) item.enclosure = tagAttributes(attrs!, named);
       if (selfClose) {
         if (!item.elements.has(name!)) item.elements.set(name!, "");
-      } else {
-        child = { name: name!, text: "", mixed: false };
-        depth = 2;
+        continue;
       }
-      continue;
+      child = { name: name!, text: "" };
     }
-    if (child !== null) child.mixed = true;
-    if (!selfClose) depth++;
+    if (!selfClose) open.push(name!);
   }
+  if (open.length > 0) throw new Error(`appcast: not well-formed XML (<${open[open.length - 1]}> is never closed)`);
   return items;
 
   function done(it: AppcastItem): AppcastItem {
@@ -515,9 +530,9 @@ export function appcastLink(raw: string, feed: string | null): string | null {
 }
 
 /** The attributes of one tag, by name as written, values with their entities decoded. */
-function tagAttributes(attrs: string): Map<string, string> {
+function tagAttributes(attrs: string, named: (n: string) => string = (n) => n): Map<string, string> {
   const map = new Map<string, string>();
-  for (const a of attrs.matchAll(/([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (!map.has(a[1]!)) map.set(a[1]!, xmlText(a[2] ?? a[3]!));
+  for (const a of attrs.matchAll(/([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (!map.has(named(a[1]!))) map.set(named(a[1]!), xmlText(a[2] ?? a[3]!));
   return map;
 }
 
@@ -528,7 +543,7 @@ function tagAttributes(attrs: string): Map<string, string> {
  */
 function appcastChannel(item: AppcastItem): string | null {
   const channel = item.elements.get("sparkle:channel");
-  if (channel === undefined || channel === null || channel === "" || !/^[A-Za-z0-9._-]+$/.test(channel)) return null;
+  if (channel === undefined || channel === "" || !/^[A-Za-z0-9._-]+$/.test(channel)) return null;
   return channel;
 }
 

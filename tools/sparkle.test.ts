@@ -207,7 +207,7 @@ test("enclosure picks the items of one app in an appcast with several; a tie or 
   assert.throws(() => parseAppcast(tv, "version", "highest_build", { enclosure: "*/TeamViewer.pkgX" }), /no item/);
   assert.throws(() => parseAppcast(item("1", "aXpkg"), "version", "highest_build", { enclosure: "*/a.pkg" }), /no item/);
   assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version.*item: first/);
-  assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "highest_build"), /no item outside a channel/);
+  assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6) + "</channel></rss>", "version", "highest_build"), /no item outside a channel/);
 });
 
 // How an item is read, as Sparkle reads it (SUAppcast.m, SUAppcastItem.m). A reader on the Mac reads it the same way.
@@ -243,6 +243,9 @@ test("tags with attributes or white space are read, closing tags too", () => {
 
 test("an empty or self-closing sparkle:channel is no channel, as in Sparkle, and so is one with a name Sparkle ignores", () => {
   const item = (channel: string, build: string) => `<item>${channel}<sparkle:version>${build}</sparkle:version><enclosure url="https://x.example/C${build}.zip"/></item>`;
+  // A channel's name is all the text inside it, also around an element within it.
+  const nested = `<rss ${NS}><channel>${item("", "1")}${item("<sparkle:channel>beta<x/></sparkle:channel>", "2")}</channel></rss>`;
+  assert.equal(parseAppcast(nested, "version", "highest_build").url, "https://x.example/C1.zip");
   for (const channel of ["<sparkle:channel/>", "<sparkle:channel />", "<sparkle:channel></sparkle:channel>", "<sparkle:channel>  </sparkle:channel>", "<sparkle:channel>beta 2</sparkle:channel>"]) {
     const xml = `<rss ${NS}><channel>${item("", "1")}${item(channel, "2")}</channel></rss>`;
     assert.equal(parseAppcast(xml, "version", "highest_build").url, "https://x.example/C2.zip", channel);
@@ -254,8 +257,14 @@ test("an empty or self-closing sparkle:channel is no channel, as in Sparkle, and
 test('a ">" in an attribute value does not end the tag; Sparkle\'s namespace under another prefix is refused', () => {
   const xml = `<rss ${NS}><channel><item><enclosure sparkle:edSignature="a>b" url="https://x.example/D.zip" sparkle:version="7"/></item></channel></rss>`;
   assert.deepEqual(parseAppcast(xml, "version", "highest_build"), { url: "https://x.example/D.zip", version: "7" });
-  const other = `<rss xmlns:sp="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sp:version="7"/></item></channel></rss>`;
-  assert.throws(() => parseAppcast(other), /another prefix|prefix sp:/);
+  // Sparkle's namespace under another prefix is read as sparkle:, as XML and Sparkle read names by namespace.
+  const other = `<rss xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><ns0:version>7</ns0:version><enclosure url="https://x.example/D.zip" ns0:shortVersionString="7.0"/></item></channel></rss>`;
+  assert.deepEqual(parseAppcast(other, "version", "highest_build"), { url: "https://x.example/D.zip", version: "7" });
+  assert.equal(appcastVersion(other, "shortVersionString"), "7.0");
+  const two = `<rss ${NS} xmlns:sp="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><enclosure url="https://x.example/D.zip" sp:version="7"/></item></channel></rss>`;
+  assert.throws(() => parseAppcast(two), /more than one prefix/);
+  const wrong = `<rss xmlns:sparkle="https://example.com/other"><channel><item><enclosure url="https://x.example/D.zip" sparkle:version="7"/></item></channel></rss>`;
+  assert.throws(() => parseAppcast(wrong), /bound to https:\/\/example\.com\/other/);
   // A CDATA section is text, also when it holds what looks like an item.
   const cdata = `<rss ${NS}><channel><item><description><![CDATA[<item><enclosure url="https://evil.example/E.zip"/></item>]]></description><enclosure url="https://x.example/E.zip"/></item></channel></rss>`;
   assert.equal(parseAppcast(cdata).url, "https://x.example/E.zip");
@@ -297,4 +306,16 @@ test("a relative link: the filter sees the completed link, xml:base or a redirec
     return res;
   };
   await assert.rejects(withFetch(redirected, () => resolveDownload(recipe(vf))), /no https enclosure/);
+});
+
+test("a feed that is not well-formed XML is refused, never read around", () => {
+  const item = (inner: string, build: string) => `<item>${inner}<sparkle:version>${build}</sparkle:version><enclosure url="https://x.example/F${build}.zip"/></item>`;
+  const feed = (newest: string) => `<rss ${NS}><channel>${item(newest, "9")}${item("", "8")}</channel></rss>`;
+  assert.equal(parseAppcast(feed("<description><p>b</p></description>"), "version", "highest_build").url, "https://x.example/F9.zip");
+  for (const bad of ["<description><p hidden>b</p></description>", "<description>a<br>b</description>", "<description>b</p></description>", "<description>a < b</description>", "<description>b"]) {
+    assert.throws(() => parseAppcast(feed(bad), "version", "highest_build"), /not well-formed/, bad);
+    assert.throws(() => parseAppcast(feed(bad)), /not well-formed/, bad);
+  }
+  // Escaped or in CDATA, HTML in a description is text.
+  assert.equal(parseAppcast(feed("<description>&lt;p hidden&gt;b<![CDATA[<br>]]></description>"), "version", "highest_build").url, "https://x.example/F9.zip");
 });
