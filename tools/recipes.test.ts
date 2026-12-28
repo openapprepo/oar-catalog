@@ -54,6 +54,29 @@ test("the format accepts a complete recipe and every version_from type", () => {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", ...(asset === undefined ? {} : { asset }) })), /install\.version_from\.asset/, String(asset));
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "first" })));
+  for (const item of ["highest_build", "newest", "latest", "", 1]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item } as never)), /install\.version_from\.item/, String(item));
+  }
+  for (const enclosure of ["*/TeamViewerHost.pkg", "https://dl.example/*/X.pkg"]) {
+    assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure })), enclosure);
+  }
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute: { "teamviewer:module": "host" } })));
+  for (const enclosure_attribute of [{}, [], "host", { module: "host" }, { "sparkle:version": "1" }, { "teamviewer:module": "" }, { "teamviewer:module": " host" }, { "teamviewer:module": 1 }, { "a:a": "1", "a:b": "1", "a:c": "1", "a:d": "1", "a:e": "1" }]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute } as never)), /install\.version_from\.enclosure_attribute/, JSON.stringify(enclosure_attribute));
+  }
+  for (const enclosure of ["", "*", "**", "TeamViewer.pkg", "http://x.example/*", "*/a b.pkg", "*" + "x".repeat(300), 1]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure } as never)), /install\.version_from\.enclosure/, String(enclosure));
+  }
+  // The schema says the same about enclosure as the check, at the edges too.
+  const schemaText = readFileSync(resolve("schemas/oar.recipes.v1.schema.json"), "utf8");
+  const enclosureSchema = JSON.parse(schemaText.slice(schemaText.indexOf('{', schemaText.indexOf('"enclosure":')), schemaText.indexOf("}", schemaText.indexOf('"enclosure":')) + 1));
+  const bySchema = (x: string) => x.length <= enclosureSchema.maxLength && new RegExp(enclosureSchema.pattern, "u").test(x);
+  for (const enclosure of ["*", "**", "*/a.zip", "https://x/*.zip", "*" + "a".repeat(292), "*" + "a".repeat(299), "*" + "a".repeat(300), "https://" + "a".repeat(292), "https://" + "a".repeat(293), "http://x", "*/a b"]) {
+    let byCheck = true;
+    try { checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure })); } catch { byCheck = false; }
+    assert.equal(bySchema(enclosure), byCheck, `${enclosure.slice(0, 20)}… (${enclosure.length})`);
+  }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "json", url: "https://x.example/latest.json", version: "version", download: "sources[0].url" })));
   // The types that keep the fixed "latest" URL: the source only gives the version.
   const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });

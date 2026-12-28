@@ -1,0 +1,62 @@
+{
+  "id": "fxfactory",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.0.8",
+    "at": "2026-12-28T05:38:22Z",
+    "source_sha256": "33ee2810f9968be0e833a5c31fadd015a9669e26208c3ff64f8dbae757d678f5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fxfactory.FxFactory",
+    "team_id": "AZLNLGPTT3",
+    "designated_requirement": "anchor apple generic and identifier \"com.fxfactory.FxFactory\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AZLNLGPTT3)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/com.fxfactory.FxFactory.helper",
+      "identifier_type": "path",
+      "identifier": "com.fxfactory.FxFactory.helper",
+      "team_id": "AZLNLGPTT3",
+      "designated_requirement": "anchor apple generic and identifier \"com.fxfactory.FxFactory.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AZLNLGPTT3)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "/Library/Frameworks/FxFactory.framework/Versions/A/FxFactory: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Library/Frameworks/FxCore.framework/Versions/A/FxCore: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.fxfactory.FxFactory.helper",
+      "bundle_id": "com.fxfactory.FxFactory",
+      "program": "Contents/MacOS/com.fxfactory.FxFactory.helper",
+      "team_id": "AZLNLGPTT3"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.fxfactory.FxFactory"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

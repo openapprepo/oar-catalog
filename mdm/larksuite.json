@@ -3,10 +3,11 @@
   "status": "analysed",
   "analysed": {
     "version": "147.0.7727.149",
-    "at": "2026-12-21T08:59:30Z",
-    "source_sha256": "289118a7c5eb735000cc641a6629fd9b407ace1bd2871f804a52e8937003686d",
+    "at": "2026-12-28T06:40:02Z",
+    "source_sha256": "c88d2f32df525ddf9b2b53270744eebf3ac1575371ff7a59dbaa1338d135a6de",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.larksuite.larkApp",
@@ -58,6 +59,40 @@
         "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libvoixcap.dylib: CGPreflightScreenCaptureAccess",
         "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Resources/webcontent/video-conference-live-page.asar: Privacy_ScreenCapture",
         "Contents/Resources/cua/libaha_cua.dylib: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libbyteview-bytertc.dylib: Privacy_Camera",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Resources/webcontent/video-conference-live-page.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libbyteview-bytertc.dylib: Privacy_Microphone",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Resources/webcontent/video-conference-live-page.asar: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libanker_minutes.dylib: CBCentralManager",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libanker_minutes.dylib: CBPeripheralManager",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libanker_minutes.dylib: IOBluetoothDevice",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libnfdble.dylib: CBCentralManager",
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libnfdble.dylib: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/Lark Framework.framework/Versions/147.0.7727.149/Libraries/libanker_minutes.dylib: requestWhenInUseAuthorization"
       ]
     }
   ],

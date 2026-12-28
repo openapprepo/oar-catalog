@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { bothAs, bundlesIn, checkedAsRoot, findPkg, flatPkg, topPkgs, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, quietFlag, report, signingTime, siteOf } from "./verify.ts";
+import { bothAs, bundlesIn, checkedAsRoot, findPkg, flatPkg, topPkgs, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, readJsonFeed, lacksIcons, ownPath, quietFlag, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -45,6 +45,16 @@ test("a JSON path chooses exactly one element of a list, or refuses", () => {
   assert.equal(max("1", "1", "2"), 2, "two lower ones may be equal");
   for (const v of ["2.0-beta", "v2", "", null, undefined, true, 1.5, -1, ["2"], "1..2"]) assert.throws(() => max("1.0", v), /no plain version number/, String(v));
   assert.throws(() => jsonPath({ l: [{ v: "1" }, "2"] }, "l[max:v].v"), /no plain version number/);
+});
+
+test("a JSON feed gives a version with its link; only an index path may give a link alone", () => {
+  const read = (version: string, download: string | undefined, doc: unknown) => readJsonFeed({ install: { format: "zip", download: "https://x.example/latest.zip", version_from: { type: "json", url: "https://x.example/v.json", version, ...(download === undefined ? {} : { download }) } } }, doc);
+  const doc = { l: [{ os: "mac", v: "1.2", n: 3, url: "https://x.example/1.2.zip" }], http: "http://x.example/1.zip" };
+  assert.deepEqual(read("l[os=mac].v", "l[os=mac].url", doc), { url: "https://x.example/1.2.zip", version: "1.2" });
+  assert.deepEqual(read("l[max:v].v", undefined, doc), { url: "https://x.example/latest.zip", version: "1.2" });
+  assert.deepEqual(read("l[0].none", "l[0].url", doc), { url: "https://x.example/1.2.zip", version: null });
+  for (const [v, d] of [["l[os=mac].none", "l[os=mac].url"], ["l[os=mac].n", "l[os=mac].url"], ["none", "l[os=mac].url"], ["none", undefined]] as const) assert.throws(() => read(v, d, doc), /no version at/, v);
+  assert.throws(() => read("l[os=mac].v", "http", doc), /no https URL/);
 });
 
 test("without install.pkg the packages at the top of the zip count, and nothing else", () => {
