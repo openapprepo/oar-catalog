@@ -1,0 +1,125 @@
+{
+  "id": "openclaw",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.12.21",
+    "at": "2026-12-28T02:17:45Z",
+    "source_sha256": "63e6f730a237f4ca39f9f55546bf95a3279ba4af0f735dfd8d3ff15d43070ed6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ai.openclaw.mac",
+    "team_id": "FWJYW4S8P8",
+    "designated_requirement": "identifier \"ai.openclaw.mac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FWJYW4S8P8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone",
+    "Reminders",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: AXIsProcessTrusted",
+        "Contents/MacOS/OpenClaw: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/OpenClaw: Privacy_Accessibility",
+        "Contents/Resources/cua-driver: AXIsProcessTrusted",
+        "Contents/Resources/cua-driver: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/cua-driver: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: CGPreflightPostEventAccess",
+        "Contents/MacOS/OpenClaw: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/OpenClaw: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/OpenClaw: Privacy_ScreenCapture",
+        "Contents/Resources/cua-driver: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/cua-driver: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/cua-driver: com.apple.TCC/TCC.db"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/OpenClaw: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/OpenClaw: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/OpenClaw: AVCapturePhotoOutput",
+        "Contents/MacOS/OpenClaw: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: AVAudioRecorder",
+        "Contents/MacOS/OpenClaw: AVCaptureDeviceTypeMicrophone",
+        "Contents/Resources/cua-driver: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: requestAlwaysAuthorization",
+        "Contents/MacOS/OpenClaw: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/openclaw-mac: NWBrowser"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/OpenClaw: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "ai.openclaw.mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

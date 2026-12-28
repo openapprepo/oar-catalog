@@ -1,0 +1,32 @@
+id: spencer
+name: Spencer
+vendor: Kamil Daniel
+bundle_id: com.pineapple.spencer
+team_id: T74F3W89RM
+homepage: https://macspencer.app/
+description: Saves the size and position of your windows as layouts and puts them back with one click or shortcut.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://get.macspencer.app/appcast.xml
+  blocking:
+    - com.pineapple.spencer
+  self_updates: true
+  app: Spencer.app
+uninstall:
+  quit:
+    - com.pineapple.spencer
+  remove:
+    - /Applications/Spencer.app
+  remove_user_data:
+    - ~/Library/Application Support/com.pineapple.spencer
+    - ~/Library/Application Support/Spencer
+    - ~/Library/Caches/com.pineapple.spencer
+    - ~/Library/HTTPStorages/com.pineapple.spencer
+    - ~/Library/Preferences/com.pineapple.spencer.plist
+    - ~/Library/Saved Application State/com.pineapple.spencer.savedState
+aliases: []
+sources:
+  homebrew: spencer

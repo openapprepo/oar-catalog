@@ -1,0 +1,28 @@
+id: doughnut
+name: Doughnut
+vendor: Chris Dyer
+bundle_id: com.cdyer.doughnut
+team_id: Y8C2QHZQ3Q
+homepage: https://github.com/dyerc/Doughnut/
+description: Open-source podcast player that subscribes to feeds, downloads episodes and keeps your library in a folder.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: dyerc/Doughnut
+    asset: Doughnut-*.dmg
+  blocking:
+    - com.cdyer.doughnut
+  self_updates: true
+  app: Doughnut.app
+uninstall:
+  quit:
+    - com.cdyer.doughnut
+  remove:
+    - /Applications/Doughnut.app
+  remove_user_data:
+    - ~/Library/Preferences/com.cdyer.doughnut.plist
+aliases: []
+sources:
+  homebrew: doughnut

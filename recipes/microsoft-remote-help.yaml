@@ -1,0 +1,33 @@
+id: microsoft-remote-help
+name: Microsoft Remote Help
+vendor: Microsoft Corporation
+bundle_id: com.microsoft.remotehelp
+team_id: UBF8T346G9
+homepage: https://learn.microsoft.com/mem/intune/fundamentals/remote-help
+description: Helpdesk tool for Intune-managed Macs that lets support staff view or take over a screen during a support session.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: pkg
+  download: https://aka.ms/downloadremotehelpmacos
+  version_from:
+    type: redirect
+  blocking:
+    - com.microsoft.remotehelp
+  self_updates: true
+uninstall:
+  quit:
+    - com.microsoft.remotehelp
+  remove:
+    - /Applications/Microsoft Remote Help.app
+  pkgutil:
+    - com.microsoft.remotehelp
+  remove_user_data:
+    - ~/Library/Caches/com.microsoft.remotehelp
+    - ~/Library/HTTPStorages/com.microsoft.remotehelp
+    - ~/Library/Preferences/com.microsoft.remotehelp.plist
+    - ~/Library/Saved Application State/com.microsoft.remotehelp.savedState
+aliases: []
+sources:
+  installomator: microsoftremotehelp
+  homebrew: microsoft-remote-help

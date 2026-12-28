@@ -1,0 +1,31 @@
+id: managed-app-schema-builder
+name: Managed App Schema Builder
+vendor: Leslie Helou
+bundle_id: com.jamf.pse.ManagedAppSchemaBuilder
+team_id: PS2F6S478M
+homepage: https://github.com/BIG-RAT/Managed-App-Schema-Builder
+description: Builds JSON schemas for app preferences, so admins can set them in Jamf Pro with a form.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: BIG-RAT/Managed-App-Schema-Builder
+    asset: Managed.App.Schema.Builder.zip
+  blocking:
+    - com.jamf.pse.ManagedAppSchemaBuilder
+  app: Managed App Schema Builder.app
+uninstall:
+  quit:
+    - com.jamf.pse.ManagedAppSchemaBuilder
+  remove:
+    - /Applications/Managed App Schema Builder.app
+  remove_user_data:
+    - ~/Library/Containers/com.jamf.pse.ManagedAppSchemaBuilder
+    - ~/Library/Caches/com.jamf.pse.ManagedAppSchemaBuilder
+    - ~/Library/HTTPStorages/com.jamf.pse.ManagedAppSchemaBuilder
+    - ~/Library/Preferences/com.jamf.pse.ManagedAppSchemaBuilder.plist
+    - ~/Library/Saved Application State/com.jamf.pse.ManagedAppSchemaBuilder.savedState
+aliases: []
+sources:
+  installomator: managedappschemabuilder

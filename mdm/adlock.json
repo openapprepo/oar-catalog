@@ -1,0 +1,66 @@
+{
+  "id": "adlock",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.0.9",
+    "at": "2026-12-27T13:00:32Z",
+    "source_sha256": "f59acca251efa50d877d421012eb18ccc1c213b187aeed2930958eddb155acb7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.hankuper.adlock.desktop",
+    "team_id": "27RWUKWF7R",
+    "designated_requirement": "anchor apple generic and identifier \"com.hankuper.adlock.desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"27RWUKWF7R\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/AdLock launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.hankuper.adlock.desktop.launcher",
+      "team_id": "27RWUKWF7R",
+      "designated_requirement": "anchor apple generic and identifier \"com.hankuper.adlock.desktop.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"27RWUKWF7R\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.hankuper.adlock.desktop",
+      "team_id": "27RWUKWF7R",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.hankuper.adlock.desktop\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"27RWUKWF7R\")",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.hankuper.adlock.desktop.launcher",
+      "bundle_id": "com.hankuper.adlock.desktop.launcher",
+      "program": "Contents/Library/LoginItems/AdLock launcher.app",
+      "team_id": "27RWUKWF7R"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "application.com.hankuper.adlock.desktop.146095782.146095788"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.hankuper.adlock.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

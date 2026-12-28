@@ -1,0 +1,61 @@
+{
+  "id": "charmstone",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.46",
+    "at": "2026-12-27T06:57:17Z",
+    "source_sha256": "e2f35d667c936a0f0c43551dd8a062d14b8bb0c857a256bd3d8ef8cc883fc231",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.knollsoft.CharmstonePro",
+    "team_id": "XSYZ3E4B7D",
+    "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.CharmstonePro\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CharmstoneProLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.knollsoft.CharmstoneProLauncher",
+      "team_id": "XSYZ3E4B7D",
+      "designated_requirement": "anchor apple generic and identifier \"com.knollsoft.CharmstoneProLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XSYZ3E4B7D)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Charmstone: AXIsProcessTrusted",
+        "Contents/MacOS/Charmstone: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Charmstone: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.knollsoft.CharmstoneProLauncher",
+      "bundle_id": "com.knollsoft.CharmstoneProLauncher",
+      "program": "Contents/Library/LoginItems/CharmstoneProLauncher.app",
+      "team_id": "XSYZ3E4B7D"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

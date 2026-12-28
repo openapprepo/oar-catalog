@@ -1,0 +1,32 @@
+id: rencal
+name: renCal
+vendor: Tristan Henriksson Edwards
+bundle_id: org.ren.rencal
+team_id: 32B4PT2579
+homepage: https://rencal.org/
+description: Calendar app built for the keyboard, to view, create and move events quickly in the calendars you already use.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: t4t5/rencal
+    asset: renCal_*_aarch64.dmg
+  blocking:
+    - org.ren.rencal
+  self_updates: true
+  app: renCal.app
+uninstall:
+  quit:
+    - org.ren.rencal
+  remove:
+    - /Applications/renCal.app
+  remove_user_data:
+    - ~/Library/Application Support/rencal
+    - ~/Library/Caches/org.ren.rencal
+    - ~/Library/Caches/rencal
+    - ~/Library/Logs/org.ren.rencal
+    - ~/Library/WebKit/org.ren.rencal
+aliases: []
+sources:
+  homebrew: rencal

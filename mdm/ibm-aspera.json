@@ -1,0 +1,41 @@
+{
+  "id": "ibm-aspera",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.2",
+    "at": "2026-12-27T22:20:17Z",
+    "source_sha256": "850911c462e19221d159344300f354bb940deb75a13334adb30cdb60194af1dc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ibm.software.aspera.desktop",
+    "team_id": "PETKK2G752",
+    "designated_requirement": "identifier \"com.ibm.software.aspera.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PETKK2G752",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.ibm.software.aspera.desktop"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.ibm.software.aspera.desktop.safari-extension",
+      "team_id": "PETKK2G752",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/IBM Aspera for Safari.appex",
+      "designated_requirement": "identifier \"com.ibm.software.aspera.desktop.safari-extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PETKK2G752"
+    }
+  ],
+  "advice": []
+}

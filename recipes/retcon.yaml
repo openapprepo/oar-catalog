@@ -1,0 +1,31 @@
+id: retcon
+name: Retcon
+vendor: Nathan Manceaux-Panot
+bundle_id: garden.lemon.Retcon
+team_id: 6XWJB5YJ6J
+homepage: https://retcon.app/
+description: "Git client for rewriting history: reorder, edit, squash and split commits by dragging them, with undo."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://lemon.garden/retcon/appcast.xml
+  blocking:
+    - garden.lemon.Retcon
+  self_updates: true
+  app: Retcon.app
+uninstall:
+  quit:
+    - garden.lemon.Retcon
+  remove:
+    - /Applications/Retcon.app
+  remove_user_data:
+    - ~/Library/Application Support/Retcon
+    - ~/Library/Caches/garden.lemon.Retcon
+    - ~/Library/HTTPStorages/garden.lemon.Retcon
+    - ~/Library/Preferences/garden.lemon.Retcon.plist
+    - ~/Library/Saved Application State/garden.lemon.Retcon.savedState
+aliases: []
+sources:
+  homebrew: retcon

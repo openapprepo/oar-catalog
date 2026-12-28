@@ -1,0 +1,31 @@
+id: jellybox
+name: JellyBox
+vendor: Oleksandr Synelnykov
+bundle_id: com.prodigytech.jellybox
+team_id: RVM9F3VSHV
+homepage: https://jellybox.app/
+description: Music player for Jellyfin servers that streams your own music library with albums, playlists and search.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: avdept/JellyBoxPlayer
+    asset: JellyBox-notarized.dmg
+  blocking:
+    - com.prodigytech.jellybox
+  app: JellyBox.app
+uninstall:
+  quit:
+    - com.prodigytech.jellybox
+  remove:
+    - /Applications/JellyBox.app
+  remove_user_data:
+    - ~/Library/Application Support/com.prodigytech.jellybox
+    - ~/Library/Caches/com.prodigytech.jellybox
+    - ~/Library/HTTPStorages/com.prodigytech.jellybox
+    - ~/Library/Preferences/com.prodigytech.jellybox.plist
+    - ~/Library/Saved Application State/com.prodigytech.jellybox.savedState
+aliases: []
+sources:
+  homebrew: jellybox

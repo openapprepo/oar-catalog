@@ -1,0 +1,58 @@
+{
+  "id": "hora-calendar",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.6",
+    "at": "2026-12-27T12:28:25Z",
+    "source_sha256": "46c2dff122608e86f170548832360ee773e78ecbe98cd95ab1ce91baf6b99f33",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "szamowski.Hora-direct",
+    "team_id": "CKWYP7CT7C",
+    "designated_requirement": "anchor apple generic and identifier \"szamowski.Hora-direct\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKWYP7CT7C)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hora Calendar: Privacy_LocationServices",
+        "Contents/MacOS/hora Calendar: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/hora Calendar: Privacy_Contacts"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "szamowski.Hora-direct"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "szamowski.Hora-direct.HoraWidgets",
+      "team_id": "CKWYP7CT7C",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/HoraWidgetsExtensionDirect.appex",
+      "designated_requirement": "anchor apple generic and identifier \"szamowski.Hora-direct.HoraWidgets\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CKWYP7CT7C)"
+    }
+  ],
+  "advice": []
+}

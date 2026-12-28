@@ -1,0 +1,30 @@
+id: captain
+name: Captain
+vendor: Yiu Lung Wong
+bundle_id: com.electron.captain
+team_id: U6X2HP972P
+homepage: https://getcaptain.co/
+description: Menu bar app that lists your Docker containers and starts, stops or restarts them with one click.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: RickWong/Captain
+    asset: Captain-*-arm64.dmg
+  blocking:
+    - com.electron.captain
+  app: Captain.app
+uninstall:
+  quit:
+    - com.electron.captain
+  remove:
+    - /Applications/Captain.app
+  remove_user_data:
+    - ~/Library/Application Support/captain
+    - ~/Library/Preferences/com.electron.captain.helper.plist
+    - ~/Library/Preferences/com.electron.captain.plist
+    - ~/Library/Saved Application State/com.electron.captain.savedState
+aliases: []
+sources:
+  homebrew: captain

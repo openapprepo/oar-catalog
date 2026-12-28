@@ -1,0 +1,35 @@
+id: omnigent
+name: Omnigent
+vendor: Databricks, Inc.
+bundle_id: ai.omnigent.desktop
+team_id: 8RMX4WU6F8
+homepage: https://omnigent.ai/
+description: Runs, combines and supervises AI agents from one desktop app, with shared context and controls.
+category: development
+install:
+  format: dmg
+  download: https://omnigent.ai/download/mac
+  version_from:
+    type: redirect
+  blocking:
+    - ai.omnigent.desktop
+  self_updates: true
+  app: Omnigent.app
+uninstall:
+  quit:
+    - ai.omnigent.desktop
+  remove:
+    - /Applications/Omnigent.app
+  remove_user_data:
+    - ~/Library/Application Support/Omnigent
+    - ~/Library/Caches/ai.omnigent.desktop
+    - ~/Library/Caches/ai.omnigent.desktop.ShipIt
+    - ~/Library/Caches/omnigent-desktop-electron-updater
+    - ~/Library/HTTPStorages/ai.omnigent.desktop
+    - ~/Library/Logs/Omnigent
+    - ~/Library/Preferences/ai.omnigent.desktop.plist
+    - ~/Library/Saved Application State/ai.omnigent.desktop.savedState
+aliases: []
+sources:
+  installomator: omnigent
+  homebrew: omnigent

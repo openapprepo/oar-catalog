@@ -1,0 +1,42 @@
+{
+  "id": "lunatask",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.29",
+    "at": "2026-12-27T09:07:43Z",
+    "source_sha256": "93dedebb249e12250c798738d50599b60a14d1adcc60a2cf0714ef2d6c1ec2e9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mikekreeki.tasks",
+    "team_id": "24KNYM7WQY",
+    "designated_requirement": "identifier \"com.mikekreeki.tasks\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"24KNYM7WQY\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.mikekreeki.tasks"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

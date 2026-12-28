@@ -1,0 +1,31 @@
+id: 8x8-work
+name: 8x8 Work
+vendor: 8x8, Inc.
+bundle_id: com.electron.8x8---virtual-office
+team_id: FC967L3QRG
+homepage: https://docs.8x8.com/8x8WebHelp/8x8-work-for-desktop/Content/workd/about-the-app.htm
+description: Business phone, video meetings and team chat of the 8x8 platform in one desktop app.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://help.8x8.com/docs/download-8x8-work-for-desktop
+    version: "work-arm64-dmg-v*.dmg"
+  download: https://work-desktop-assets.8x8.com/prod-publish/ga/work-arm64-dmg-v*.dmg
+  blocking:
+    - com.electron.8x8---virtual-office
+  app: 8x8 Work.app
+uninstall:
+  quit:
+    - com.electron.8x8---virtual-office
+  remove:
+    - /Applications/8x8 Work.app
+  remove_user_data:
+    - ~/Library/Application Support/8x8 Work
+    - ~/Library/Logs/8x8 Work
+    - ~/Library/Preferences/com.electron.8x8---virtual-office.plist
+aliases: []
+sources:
+  installomator: 8x8
+  homebrew: 8x8-work

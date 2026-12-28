@@ -1,0 +1,27 @@
+id: darkmodebuddy
+name: DarkModeBuddy
+vendor: GUILHERME RAMBO
+bundle_id: codes.rambo.DarkModeBuddy
+team_id: 8C7439RJLG
+homepage: https://github.com/insidegui/DarkModeBuddy
+description: Switches macOS between light and dark mode automatically, based on how bright the room is according to the light sensor.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://su.darkmodebuddy.app/appcast.xml
+  blocking:
+    - codes.rambo.DarkModeBuddy
+  self_updates: true
+  app: DarkModeBuddy.app
+uninstall:
+  quit:
+    - codes.rambo.DarkModeBuddy
+  remove:
+    - /Applications/DarkModeBuddy.app
+  remove_user_data:
+    - ~/Library/Preferences/codes.rambo.DarkModeBuddy.plist
+aliases: []
+sources:
+  homebrew: darkmodebuddy

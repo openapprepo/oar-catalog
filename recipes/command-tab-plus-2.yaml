@@ -1,0 +1,31 @@
+id: command-tab-plus-2
+name: Command-Tab Plus 2
+vendor: Sergii Gerasimenko
+bundle_id: com.sergey-gerasimenko.Command-Tab-Plus-2
+team_id: ZCQ7H77CA9
+homepage: https://noteifyapp.com/command-tab-plus/
+description: Replaces the Command-Tab switcher with one that also shows windows, lets you filter by typing and hide or quit apps.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macplus-software.com/downloads/CommandTabPlus2.xml
+  blocking:
+    - com.sergey-gerasimenko.Command-Tab-Plus-2
+  self_updates: true
+  app: Command-Tab Plus 2.app
+uninstall:
+  quit:
+    - com.sergey-gerasimenko.Command-Tab-Plus-2
+  remove:
+    - /Applications/Command-Tab Plus 2.app
+  remove_user_data:
+    - ~/Library/Application Support/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/Caches/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/HTTPStorages/com.sergey-gerasimenko.Command-Tab-Plus-2
+    - ~/Library/HTTPStorages/com.sergey-gerasimenko.Command-Tab-Plus-2.binarycookies
+    - ~/Library/Preferences/com.sergey-gerasimenko.Command-Tab-Plus-2.plist
+aliases: []
+sources:
+  homebrew: command-tab-plus

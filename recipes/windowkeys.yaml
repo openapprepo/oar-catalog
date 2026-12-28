@@ -1,0 +1,29 @@
+id: windowkeys
+name: WindowKeys
+vendor: Apptorium
+bundle_id: com.apptorium.WindowKeys
+team_id: MLZTD8K9AU
+homepage: https://www.apptorium.com/windowkeys
+description: Gathers the macOS window tiling commands under keyboard shortcuts you choose, to arrange windows without the mouse.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.apptorium.com/updates/windowkeys
+  blocking:
+    - com.apptorium.WindowKeys
+  app: WindowKeys.app
+uninstall:
+  quit:
+    - com.apptorium.WindowKeys
+  remove:
+    - /Applications/WindowKeys.app
+  remove_user_data:
+    - ~/Library/Caches/com.apptorium.WindowKeys
+    - ~/Library/HTTPStorages/com.apptorium.WindowKeys
+    - ~/Library/Preferences/com.apptorium.WindowKeys.plist
+    - ~/Library/WebKit/com.apptorium.WindowKeys
+aliases: []
+sources:
+  homebrew: windowkeys

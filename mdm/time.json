@@ -1,0 +1,42 @@
+{
+  "id": "time",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.30.5",
+    "at": "2026-12-27T18:17:21Z",
+    "source_sha256": "726cfff6783f23d37d86b31023887d890988afe002b2e8ffe5fedd03d2ce5110",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ru.tfinance.itsa-orcs.messenger.desktop",
+    "team_id": "35CMT9F8X3",
+    "designated_requirement": "identifier \"ru.tfinance.itsa-orcs.messenger.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"35CMT9F8X3\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus('screen')"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "ru.tfinance.itsa-orcs.messenger.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: supportcompanion
+name: SupportCompanion
+vendor: Mac Admins Open Source
+bundle_id: com.github.macadmins.SupportCompanion
+team_id: T4SK8ZXCXG
+homepage: https://github.com/macadmins/SupportCompanion
+description: Open-source self-service app for managed Macs that shows device health, updates and support actions.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: macadmins/SupportCompanion
+    asset: SupportCompanion-*.pkg
+  blocking:
+    - com.github.macadmins.SupportCompanion
+uninstall:
+  quit:
+    - com.github.macadmins.SupportCompanion
+  remove:
+    - /Applications/SupportCompanion.app
+  launchd:
+    - com.github.macadmins.SupportCompanion.helper
+  pkgutil:
+    - com.github.macadmins.SupportCompanion
+  remove_user_data:
+    - ~/Library/Application Support/SupportCompanion
+    - ~/Library/Preferences/com.github.macadmins.SupportCompanion.plist
+aliases: []
+sources:
+  homebrew: supportcompanion

@@ -1,0 +1,123 @@
+{
+  "id": "find-any-file",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.7",
+    "at": "2026-12-23T02:03:23Z",
+    "source_sha256": "e87ef59865bee7a13ca883d4c34b724a79185cc3a97c0c0e10abbc775ac0d37a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.tempel.findanyfile",
+    "team_id": "25856V4B4X",
+    "designated_requirement": "identifier \"org.tempel.findanyfile\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"25856V4B4X\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/org.tempel.findanyfile.helper",
+      "identifier_type": "path",
+      "identifier": "org.tempel.findanyfile.helper",
+      "team_id": "25856V4B4X",
+      "designated_requirement": "identifier \"org.tempel.findanyfile.helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"25856V4B4X\""
+    },
+    {
+      "path": "Contents/Library/LoginItems/Find Any File Hotkey.app",
+      "identifier_type": "bundleID",
+      "identifier": "org.tempel.findanyfile.hotkey",
+      "team_id": "25856V4B4X",
+      "designated_requirement": "identifier \"org.tempel.findanyfile.hotkey\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"25856V4B4X\""
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "LocalNetwork",
+    "MediaLibrary",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Find Any File: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AccessKit.framework/Versions/A/AccessKit: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "org.tempel.findanyfile.hotkey",
+      "bundle_id": "org.tempel.findanyfile.hotkey",
+      "program": "Contents/Library/LoginItems/Find Any File Hotkey.app",
+      "team_id": "25856V4B4X"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "org.tempel.findanyfile"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

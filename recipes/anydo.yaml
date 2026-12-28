@@ -1,0 +1,30 @@
+id: anydo
+name: Any.do
+vendor: Any.DO inc.
+bundle_id: com.anydo.mac
+team_id: FW4RAPJ9FF
+homepage: https://www.any.do/
+description: To-do list and planner that brings tasks, reminders and calendar events into one daily view, synced across devices.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://electron-app.any.do/latest-mac.yml
+    asset: "Anydo-*-universal.dmg"
+  blocking:
+    - com.anydo.mac
+  self_updates: true
+  app: Anydo.app
+uninstall:
+  quit:
+    - com.anydo.mac
+  remove:
+    - /Applications/Anydo.app
+  remove_user_data:
+    - ~/Library/Application Support/@anydo
+    - ~/Library/Preferences/com.anydo.mac.plist
+    - ~/Library/Saved Application State/com.anydo.mac.savedState
+aliases: []
+sources:
+  homebrew: anydo

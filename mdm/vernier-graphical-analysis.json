@@ -1,0 +1,51 @@
+{
+  "id": "vernier-graphical-analysis",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.3.1-4464",
+    "at": "2026-12-27T15:10:38Z",
+    "source_sha256": "4743422c61d7930250dd07368407eaa72f7d8c42f02a22603200fb0f6dbde497",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "Vernier.GraphicalAnalysis",
+    "team_id": "75WN2B2WR8",
+    "designated_requirement": "identifier \"Vernier.GraphicalAnalysis\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"75WN2B2WR8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/chunk/chunk-V2RR6CNK.js: desktopCapturer",
+        "Contents/Resources/app/node_modules/@electron/remote/dist/src/common/module-names.js: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/resources/vstNativeModules.node: CBCentralManager",
+        "Contents/Resources/app/resources/vstNativeModules.node: IOBluetoothDevice"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "Vernier.GraphicalAnalysis"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
