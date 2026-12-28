@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask blave. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: the release tag desktop-v0.2.9 is the app's version 0.2.4 behind desktop-; the draft sets tag_prefix: desktop-
+id: blave
+name: Blave
+vendor: WuChi tech. co. ltd.
+bundle_id: org.blave.desktop
+team_id: QRN2TFCH8G
+homepage: https://blave.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Blave-TW/blave-agent
+    asset: Blave-0.2.9-universal.dmg
+    tag_prefix: desktop-
+  blocking:
+    - org.blave.desktop
+  self_updates: true
+  app: Blave.app
+uninstall:
+  quit:
+    - org.blave.desktop
+  remove:
+    - /Applications/Blave.app
+  remove_user_data:
+    - ~/Library/Application Support/Blave
+    - ~/Library/Caches/blave-desktop-updater
+    - ~/Library/Caches/org.blave.desktop
+    - ~/Library/Caches/org.blave.desktop.ShipIt
+    - ~/Library/HTTPStorages/org.blave.desktop
+    - ~/Library/Preferences/org.blave.desktop.plist
+    - ~/Library/Saved Application State/org.blave.desktop.savedState
+aliases: []
+sources:
+  homebrew: blave

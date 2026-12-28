@@ -1,0 +1,42 @@
+{
+  "id": "blave",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.2.9",
+    "at": "2026-12-28T09:38:28Z",
+    "source_sha256": "ce7f0996919fb0edd32d2a1c9abdaea0466555afab8eb91ad9733a40fa279214",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.blave.desktop",
+    "team_id": "QRN2TFCH8G",
+    "designated_requirement": "identifier \"org.blave.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QRN2TFCH8G",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "org.blave.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
