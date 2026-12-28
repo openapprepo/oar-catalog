@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { bothAs, bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { bothAs, bundlesIn, checkedAsRoot, findPkg, flatPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -151,12 +151,17 @@ test("install.pkg may hold a * where the version is, and exactly one package mus
   mkdirSync(join(zip, "Real"));
   writeFileSync(join(zip, "Real/Inner.pkg"), "");
   symlinkSync(join(zip, "Real"), join(zip, "Linked"));
-  assert.deepEqual(findPkg(zip, "Flat.pkg", true), ["Flat.pkg"]);
-  assert.deepEqual(findPkg(zip, "Bundle.pkg", true), []);
+  assert.deepEqual(findPkg(zip, "Flat.pkg"), ["Flat.pkg"]);
+  assert.ok(flatPkg(zip, "Flat.pkg"));
   assert.deepEqual(findPkg(zip, "Bundle.pkg"), ["Bundle.pkg"]);
-  assert.deepEqual(findPkg(zip, "Link.pkg", true), []);
-  assert.deepEqual(findPkg(zip, "Real/Inner.pkg", true), ["Real/Inner.pkg"]);
-  assert.deepEqual(findPkg(zip, "Linked/Inner.pkg", true), []);
+  assert.ok(!flatPkg(zip, "Bundle.pkg"));
+  assert.deepEqual(findPkg(zip, "Link.pkg"), []);
+  assert.deepEqual(findPkg(zip, "Real/Inner.pkg"), ["Real/Inner.pkg"]);
+  assert.deepEqual(findPkg(zip, "Linked/Inner.pkg"), []);
+  // A folder that fits next to a file that fits are two: a reader never quietly takes the file.
+  writeFileSync(join(zip, "App-1.0.pkg"), "");
+  mkdirSync(join(zip, "App-2.0.pkg"));
+  assert.equal(findPkg(zip, "App-*.pkg").length, 2);
 });
 
 test("a package without an app: its bundle is found by name and bundle ID, never inside another bundle or through a link", () => {

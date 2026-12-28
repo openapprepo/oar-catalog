@@ -565,10 +565,9 @@ export function appsIn(dir: string, depth = 4): string[] {
  * The paths in `root` (a mounted disk image or an unpacked zip) that fit install.pkg, which may hold a `*` per
  * segment (pkgPattern). Only names that are listed are followed, never a symbolic link, so nothing outside it is looked
  * at. A flat package is a file, a bundle package a folder; both count in a disk image. From a zip only a flat package
- * does (`flat`): unlike an image, an unpacked folder is not read-only and may hold links, so what is checked need not
- * be what is installed.
+ * is installed (flatPkg).
  */
-export function findPkg(root: string, pattern: string, flat = false): string[] {
+export function findPkg(root: string, pattern: string): string[] {
   const segs = pattern.split("/");
   let found = [""];
   for (const [n, seg] of segs.entries()) {
@@ -576,7 +575,7 @@ export function findPkg(root: string, pattern: string, flat = false): string[] {
     found = found.flatMap((dir) => {
       let names: string[];
       try {
-        names = readdirSync(join(root, dir), { withFileTypes: true }).filter((e) => (last ? e.isFile() || (!flat && e.isDirectory()) : e.isDirectory())).map((e) => e.name);
+        names = readdirSync(join(root, dir), { withFileTypes: true }).filter((e) => (last ? e.isFile() || e.isDirectory() : e.isDirectory())).map((e) => e.name);
       } catch {
         return [];
       }
@@ -585,6 +584,13 @@ export function findPkg(root: string, pattern: string, flat = false): string[] {
   }
   return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
 }
+
+/**
+ * Whether the package findPkg found in an unpacked zip is a flat one, a file. Unlike a disk image, an unpacked folder is
+ * not read-only and may hold links, so for a bundle package what is checked need not be what is installed. It is asked
+ * after findPkg, so a bundle package that fits still counts: next to a flat one, two fit and a reader refuses both.
+ */
+export const flatPkg = (root: string, pkg: string): boolean => lstatSync(join(root, pkg)).isFile();
 
 export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
   const exe = executableOf(app);
@@ -1297,11 +1303,11 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const payload: { app?: string; pkg?: string; installer?: string } = {};
     // install.pkg may hold a `*` where the version is: exactly one package in the image or zip must fit it.
     const packageIn = (root: string, flat: boolean): string | undefined => {
-      const pkgs = findPkg(root, r.install.pkg!, flat);
+      const pkgs = findPkg(root, r.install.pkg!);
       if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
-      else if (!pkgs.length && flat && findPkg(root, r.install.pkg!).length) res.failures.push(`download: ${r.install.pkg} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
       else if (!pkgs.length) res.failures.push(`download: no package at ${r.install.pkg}`);
-      if (pkgs.length !== 1) return undefined;
+      else if (flat && !flatPkg(root, pkgs[0]!)) res.failures.push(`download: ${r.install.pkg} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
+      if (pkgs.length !== 1 || (flat && !flatPkg(root, pkgs[0]!))) return undefined;
       if (pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
       return join(root, pkgs[0]!);
     };

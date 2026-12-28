@@ -214,16 +214,20 @@ export class WholeFileNeeded extends Error {}
 const MAX_PKG_BYTES = 4 * 1024 * 1024 * 1024;
 
 /**
- * The version in the package install.pkg names in a zip. Exactly one entry must fit, and it is a flat package: a file,
- * never a folder or a symbolic link, as findPkg in tools/verify.ts finds it on a Mac. A stored package is read where it
+ * The version in the package install.pkg names in a zip. Exactly one path must fit, a folder included, and it must be a
+ * flat package: a file, never a folder or a symbolic link, as findPkg and flatPkg in tools/verify.ts say on a Mac. A stored package is read where it
  * lies, by range. A deflated one has no place to start halfway: it is unpacked into `dir`, and without a `dir`
  * (a zip that is not here yet) WholeFileNeeded says so.
  */
 async function zipPkgVersion(r: Recipe, entries: ZipEntry[], read: Reader, dir?: string): Promise<string> {
   const pattern = r.install.pkg!;
-  const fits = entries.filter((e) => !e.link && fitsPkgPattern(pattern, e.name));
-  if (fits.length > 1) throw new Error(`zip: ${fits.length} packages fit ${pattern} (${fits.slice(0, 3).map((e) => e.name).join(", ")})`);
-  const e = fits[0];
+  const depth = pattern.split("/").length;
+  const files = entries.filter((e) => !e.link && fitsPkgPattern(pattern, e.name));
+  // A folder may have no entry of its own, only the files in it.
+  const folders = new Set(entries.map((e) => e.name.split("/")).filter((s) => s.length > depth).map((s) => s.slice(0, depth).join("/")).filter((p) => fitsPkgPattern(pattern, p)));
+  const fits = [...files.map((e) => e.name), ...folders];
+  if (fits.length > 1) throw new Error(`zip: ${fits.length} packages fit ${pattern} (${fits.slice(0, 3).join(", ")})`);
+  const e = files[0];
   if (!e) throw new Error(`zip: no package file ${pattern} found`);
   const at = await zipDataAt(e, read);
   if (e.method === 0) return pkgVersion(r, (s, end) => read(at + s, at + Math.min(end, e.csize - 1)));

@@ -112,6 +112,8 @@ test("zipVersion reads the package install.pkg names in a zip: stored by range, 
   await assert.rejects(zipVersion(recipe({ pkg: "App *.pkg" }), two.length, reader(two)), /2 packages fit/);
   const folder = zip({ "App.pkg/": Buffer.alloc(0), "App.pkg/Contents/Info.plist": plist("1") }, { stored: true });
   await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), folder.length, reader(folder)), /no package file/);
+  const both = zip({ "App 1.0.pkg": pkg, "App 2.0.pkg/Contents/Info.plist": plist("1") }, { stored: true });
+  await assert.rejects(zipVersion(recipe({ pkg: "App *.pkg" }), both.length, reader(both)), /2 packages fit/);
   const link = zip({ "App.pkg": pkg }, { stored: true, links: ["App.pkg"] });
   await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), link.length, reader(link)), /no package file/);
 });
