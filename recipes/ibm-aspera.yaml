@@ -1,0 +1,32 @@
+id: ibm-aspera
+name: IBM Aspera
+vendor: International Business Machines Corp
+bundle_id: com.ibm.software.aspera.desktop
+team_id: PETKK2G752
+homepage: https://www.ibm.com/products/aspera
+description: IBM Aspera desktop client for fast, resumable transfers of large files and folders to and from Aspera servers and IBM Aspera on Cloud.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: json
+    url: https://downloads.ibmaspera.com/downloads/desktop/latest/stable/latest.json
+    version: entries[0].version
+    download: entries[0].url
+  blocking:
+    - com.ibm.software.aspera.desktop
+uninstall:
+  quit:
+    - com.ibm.software.aspera.desktop
+  remove:
+    - /Applications/IBM Aspera.app
+  pkgutil:
+    - com.ibm.software.aspera.desktop
+  remove_user_data:
+    - ~/Library/Caches/com.ibm.software.aspera.desktop
+    - ~/Library/HTTPStorages/com.ibm.software.aspera.desktop
+    - ~/Library/Preferences/com.ibm.software.aspera.desktop.plist
+    - ~/Library/Saved Application State/com.ibm.software.aspera.desktop.savedState
+aliases: []
+sources:
+  installomator: aspera

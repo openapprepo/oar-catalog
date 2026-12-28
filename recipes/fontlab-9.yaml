@@ -1,0 +1,29 @@
+id: fontlab-9
+name: FontLab 9
+vendor: Fontlab, Ltd. Inc.
+bundle_id: com.fontlab.fontlab9
+team_id: TL8MM67DL9
+homepage: https://www.fontlab.com/font-editor/fontlab-9/
+description: Professional font editor to draw, space and kern typefaces, including variable and color fonts.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.fontlab.com/fontlab-9/mac/appcast.xml
+  blocking:
+    - com.fontlab.fontlab9
+  self_updates: true
+  app: FontLab 9.app
+uninstall:
+  quit:
+    - com.fontlab.fontlab9
+  remove:
+    - /Applications/FontLab 9.app
+  remove_user_data:
+    - ~/Library/Caches/com.fontlab.fontlab9
+    - ~/Library/HTTPStorages/com.fontlab.fontlab9
+    - ~/Library/Preferences/com.fontlab.fontlab9.plist
+    - ~/Library/Saved Application State/com.fontlab.fontlab9.savedState
+aliases: []
+sources: {}

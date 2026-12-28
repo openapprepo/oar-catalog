@@ -40,7 +40,7 @@ import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, compareVersions, installsPackage, onlyPackage, parseJsonPath, topPackageName, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type JsonStep, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -156,14 +156,54 @@ export function siteOf(host: string): string {
   return labels.slice(-2).join(".");
 }
 
-/** Value at a path like "releases[0].updateTo.url". */
+/** The highest version a `[max:key]` compares: numbers joined by ".", as text or as one whole number in the JSON. */
+const MAX_KEY_RE = /^\d{1,12}(\.\d{1,12}){0,11}$/;
+
+/** Whether a field of a list element is the value `[key=value]` names: that text, that whole number, or that true or false. */
+function isJsonValue(v: unknown, value: string): boolean {
+  if (typeof v === "string" || typeof v === "boolean") return String(v) === value;
+  return typeof v === "number" && Number.isInteger(v) && /^(0|[1-9]\d{0,14})$/.test(value) && v === Number(value);
+}
+
+/**
+ * The one element of `list` that a path step chooses. `[key=value]` keeps the elements whose own field is that value;
+ * `[max:key]` then takes the one with the highest version. Throws, never guesses, when that is not exactly one element:
+ * none or several left without a max, a version that is no plain number in any element left, or two that share the
+ * highest.
+ */
+function chooseElement(list: unknown, step: JsonStep): unknown {
+  const said = `${step.name}${step.where.map((w) => `[${w.key}=${w.value}]`).join("")}`;
+  if (!Array.isArray(list)) throw new Error(`version feed: ${step.name} is not a list`);
+  const own = (e: unknown, key: string): unknown => (e !== null && typeof e === "object" && !Array.isArray(e) && Object.hasOwn(e, key) ? (e as Record<string, unknown>)[key] : undefined);
+  const left = list.filter((e) => step.where.every((w) => isJsonValue(own(e, w.key), w.value)));
+  if (left.length === 0) throw new Error(`version feed: no element fits ${said}`);
+  if (step.max === undefined) {
+    if (left.length > 1) throw new Error(`version feed: ${left.length} elements fit ${said}, not exactly one`);
+    return left[0];
+  }
+  const versions = left.map((e) => {
+    const v = own(e, step.max!);
+    const text = typeof v === "number" ? String(v) : v;
+    if (typeof text !== "string" || !MAX_KEY_RE.test(text) || (typeof v === "number" && !Number.isInteger(v))) throw new Error(`version feed: an element of ${said} has no plain version number in ${step.max}, so none is the highest`);
+    return text;
+  });
+  const best = versions.reduce((a, b) => (compareVersions(b, a) > 0 ? b : a));
+  const at = versions.flatMap((v, n) => (compareVersions(v, best) === 0 ? [n] : []));
+  if (at.length > 1) throw new Error(`version feed: ${at.length} elements of ${said} share the highest ${step.max}, ${best}`);
+  return left[at[0]!];
+}
+
+/**
+ * Value at a path like "releases[0].updateTo.url" or "items[platform=mac][max:version].url" (parseJsonPath). undefined
+ * when a field or index is not there; a choice from a list that does not give exactly one element throws.
+ */
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
-  for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
-    if (!m || cur === null || typeof cur !== "object") return undefined;
-    cur = (cur as Record<string, unknown>)[m[1]!];
-    if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+  for (const step of parseJsonPath(path) ?? [null]) {
+    if (step === null || cur === null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[step.name];
+    if (step.index !== undefined) cur = Array.isArray(cur) ? cur[step.index] : undefined;
+    else if (step.where.length || step.max !== undefined) cur = chooseElement(cur, step);
   }
   return cur;
 }
@@ -212,16 +252,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   if (vf.type === "json") {
     const res = await fetch(vf.url);
     if (!res.ok) throw new Error(`version feed: HTTP ${res.status}`);
-    const doc = await res.json();
-    const version = jsonPath(doc, vf.version);
-    // Without a download path the feed only gives the version; then a feed without one is of no use at all.
-    if (vf.download === undefined) {
-      if (typeof version !== "string" || !version) throw new Error(`version feed: no version at ${vf.version}`);
-      return { url: r.install.download!, version };
-    }
-    const url = jsonPath(doc, vf.download);
-    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
-    return { url, version: typeof version === "string" ? version : null };
+    return readJsonFeed(r, await res.json());
   }
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
@@ -248,6 +279,23 @@ export function answerSummary(status: number, contentType: string | null, redire
     ...(redirectedTo ? [`redirected to ${redirectedTo.slice(0, 100)}`] : []),
     start ? `starts with: ${start}` : "empty body",
   ].join(", ");
+}
+
+/**
+ * Download and version from a vendor's JSON, as version_from asks for them. Without a download path the feed only gives
+ * the version, so one without it is of no use at all. The same goes when either path chooses from a list: a link without
+ * a version would then hide that the choice took the wrong element.
+ */
+export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version: string; download?: string };
+  const found = jsonPath(doc, vf.version);
+  const version = typeof found === "string" && found !== "" ? found : null;
+  const chooses = [vf.version, vf.download].some((p) => p !== undefined && parseJsonPath(p)?.some((s) => s.where.length > 0 || s.max !== undefined));
+  if (version === null && (vf.download === undefined || chooses)) throw new Error(`version feed: no version at ${vf.version}`);
+  if (vf.download === undefined) return { url: r.install.download!, version };
+  const url = jsonPath(doc, vf.download);
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
+  return { url, version };
 }
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
@@ -663,6 +711,14 @@ export function findPkg(root: string, pattern: string): string[] {
   }
   return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
 }
+
+/**
+ * The packages at the top of an unpacked zip, for a recipe that names none (onlyPackage in tools/recipe.ts): files and
+ * folders whose name ends in ".pkg" and does not start with ".". No folder is opened and a symbolic link never counts.
+ * A reader installs only when there is exactly one, and only a flat one (flatPkg).
+ */
+export const topPkgs = (root: string): string[] =>
+  readdirSync(root, { withFileTypes: true }).filter((e) => (e.isFile() || e.isDirectory()) && topPackageName(e.name)).map((e) => e.name).sort();
 
 /**
  * Whether the package findPkg found in an unpacked zip is a flat one, a file. Unlike a disk image, an unpacked folder is
@@ -1382,12 +1438,14 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const payload: { app?: string; pkg?: string; installer?: string } = {};
     // install.pkg may hold a `*` where the version is: exactly one package in the image or zip must fit it.
     const packageIn = (root: string, flat: boolean): string | undefined => {
-      const pkgs = findPkg(root, r.install.pkg!);
-      if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
+      const only = onlyPackage(r.install);
+      const pkgs = only ? topPkgs(root) : findPkg(root, r.install.pkg!);
+      if (only && pkgs.length !== 1) res.failures.push(`download: ${pkgs.length} packages at the top of the zip${pkgs.length ? ` (${pkgs.slice(0, 3).join(", ")})` : ""}; without install.pkg a reader installs only when there is exactly one`);
+      else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
       else if (!pkgs.length) res.failures.push(`download: no package at ${r.install.pkg}`);
-      else if (flat && !flatPkg(root, pkgs[0]!)) res.failures.push(`download: ${r.install.pkg} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
+      else if (flat && !flatPkg(root, pkgs[0]!)) res.failures.push(`download: ${pkgs[0]} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
       if (pkgs.length !== 1 || (flat && !flatPkg(root, pkgs[0]!))) return undefined;
-      if (pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
+      if (pkgs[0] !== r.install.pkg) res.notes.push(only ? `download: the only package in the zip is ${pkgs[0]}` : `download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
       return join(root, pkgs[0]!);
     };
     const inner = r.install.installer?.app ?? r.install.app;
@@ -1395,7 +1453,7 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     else if (r.install.format === "zip") {
       run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
       if (r.install.installer) payload.installer = join(work, "zip", inner!);
-      else if (r.install.pkg) payload.pkg = packageIn(join(work, "zip"), true);
+      else if (installsPackage(r.install)) payload.pkg = packageIn(join(work, "zip"), true);
       else payload.app = join(work, "zip", inner!);
     } else {
       const mounted = join(work, "mnt");

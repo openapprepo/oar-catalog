@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, movedRepo, proposedTagPrefix, proposeLeading, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { distributionLocation, installTarget, packageApp, packageBundle, packageReceipts, packageTool, receiptMatches, toolRemovalPlan, toolRequirement, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
@@ -397,4 +397,48 @@ test("option A: which files of a tool's receipt a reader removes", () => {
   assert.match(plan.keep.at(-1)!.why, /also in receipt com.other/);
   // A tool in /usr/local/bin has no own folder: only its file there and the shared places.
   assert.deepEqual(toolRemovalPlan(["/usr/local/bin/op", "/usr/local/op/x"], "", () => []).remove, ["/usr/local/bin/op"]);
+});
+
+test("a draft follows a moved GitHub repository and proposes a tag prefix only for fixed text before the app's version", () => {
+  // Renamed repositories from app requests on 28 December 2026: GitHub redirects the old name to the new one.
+  assert.equal(movedRepo("https://github.com/MacPacker/MacPacker/releases/tag/v1.4.0", "sarensw/MacPacker"), "MacPacker/MacPacker");
+  assert.equal(movedRepo("https://github.com/portfolio-performance/portfolio/releases/tag/0.91.0", "buchen/portfolio"), "portfolio-performance/portfolio");
+  assert.equal(movedRepo("https://github.com/o/r/releases/tag/v1", "O/R"), null);
+  assert.equal(movedRepo(null, "o/r"), null);
+  assert.equal(movedRepo("https://github.com/x/y/releases", "o/r"), null);
+  assert.equal(movedRepo("https://evil.example/x/y/releases/tag/v1", "o/r"), null);
+  assert.equal(proposedTagPrefix("Version-3.14.1", "3.14.1"), "Version-");
+  assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.29"), "desktop-");
+  assert.equal(proposedTagPrefix("prod-app-v5.5.13", "5.5.13"), "prod-app-");
+  assert.equal(proposedTagPrefix("nod-v0.11.3", "0.11.3"), "nod-");
+  assert.equal(proposedTagPrefix("core@13.5.0", "13.5.0"), "core@");
+  // A build number in the text changes with every release: no prefix.
+  assert.equal(proposedTagPrefix("processing-1436-4.5.8", "4.5.8"), null);
+  // Not the app's version, no separator, or nothing before it.
+  assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.30"), null);
+  assert.equal(proposedTagPrefix("release3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("v3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("a/b-1.0", "1.0"), null);
+  assert.equal(proposedTagPrefix("x-1.0", null), null);
+});
+
+test("a draft proposes version_number: leading only for a version with a number at its start that a reader cannot compare", () => {
+  const draft = () => ({ id: "x", name: "X", description: "REVIEW", category: "REVIEW", install: {} }) as Record<string, unknown>;
+  // Versions from app requests on 28 December 2026 (Unclutter, Hubstaff, Qobuz, Hue Sync).
+  for (const [said, lead] of [["2.3.0d", "2.3.0"], ["1.9.10-984740bc", "1.9.10"], ["8.4.0-b027", "8.4.0"], ["1.13.1fc83", "1.13.1"]]) {
+    const r = draft();
+    assert.match(proposeLeading(r, said)!, new RegExp(`so ${lead.replaceAll(".", "\\.")} counts`), said);
+    assert.deepEqual(Object.keys(r), ["id", "name", "description", "category", "version_number", "install"], said);
+  }
+  const keyed = { id: "x", category: "REVIEW", version_key: "CFBundleVersion", install: {} } as Record<string, unknown>;
+  proposeLeading(keyed, "7.0.0-51543-release");
+  assert.deepEqual(Object.keys(keyed), ["id", "category", "version_key", "version_number", "install"]);
+  // Comparable already, no number at the start, a bracket or space (no leading rule fits), or already settled.
+  for (const said of ["2.3.0", "beta", "19.1 (2837)", "4.8 R0004", null]) {
+    const r = draft();
+    assert.equal(proposeLeading(r, said), null, String(said));
+    assert.equal(r.version_number, undefined);
+  }
+  assert.equal(proposeLeading({ ...draft(), version_build: "suffix" }, "2.3.0d"), null);
 });

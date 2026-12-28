@@ -1,0 +1,30 @@
+id: rodecaster-app
+name: RODECaster App
+vendor: FREEDMAN ELECTRONICS PTY LTD
+bundle_id: com.rode.rodecastercomp
+team_id: Z9T72PWTJA
+homepage: https://rode.com/en/apps/rodecaster-app
+description: RØDE's companion app for RØDECaster consoles and the Streamer X, for firmware updates, settings, pad sounds and show set-up.
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rode.rodecastercomp
+  pkg: RØDECaster App (*).pkg
+  download: https://update.rode.com/rc-app/RODECaster_App_MACOS.zip
+uninstall:
+  quit:
+    - com.rode.rodecastercomp
+  remove:
+    - /Applications/RODECaster App.app
+  pkgutil:
+    - com.rodecastercomp.installer
+  remove_user_data:
+    - ~/Library/Caches/com.rode.rodecastercomp
+    - ~/Library/HTTPStorages/com.rode.rodecastercomp
+    - ~/Library/Preferences/com.rode.rodecastercomp.plist
+    - ~/Library/Saved Application State/com.rode.rodecastercomp.savedState
+aliases: []
+sources: {}

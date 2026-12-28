@@ -1,0 +1,105 @@
+{
+  "id": "insta360-studio",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.0.8",
+    "at": "2026-12-28T05:46:24Z",
+    "source_sha256": "cb7545c6380701adfcb815173ce35e25444d8e8504ba0071bbfca1b287fd9f10",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.insta360.studio",
+    "team_id": "847R5ZLN8S",
+    "designated_requirement": "identifier \"com.insta360.studio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"847R5ZLN8S\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/studio-exporter-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
+        "Contents/MacOS/studio-thumbnail-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/studio-exporter-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)",
+        "Contents/MacOS/studio-thumbnail-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/studio-exporter-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)",
+        "Contents/MacOS/studio-thumbnail-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Chromium Embedded Framework.framework/Versions/A/Chromium Embedded Framework: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/MacOS/studio-exporter-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)",
+        "Contents/MacOS/studio-thumbnail-service.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Library/QuickLook/QLInsta360Picture.qlgenerator/Contents/Resources/libopencv_videoio.4.1.dylib: AVCaptureVideoDataOutput",
+        "Contents/Frameworks/libopencv_world.407.dylib: AVCaptureVideoDataOutput",
+        "Contents/PlugIns/QuickLookHost.app/Contents/PlugIns/Preview.appex/Contents/Frameworks/libopencv_world.407.dylib: AVCaptureVideoDataOutput",
+        "Contents/PlugIns/QuickLookHost.app/Contents/PlugIns/Thumbnail.appex/Contents/Frameworks/libopencv_world.407.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libdarwinmediaplugin.dylib: AVCaptureAudioDataOutput (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.insta360.studio"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.insta360.studio.QuickLookHost.preview",
+      "team_id": "847R5ZLN8S",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuickLookHost.app/Contents/PlugIns/Preview.appex",
+      "designated_requirement": "identifier \"com.insta360.studio.QuickLookHost.preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"847R5ZLN8S\""
+    },
+    {
+      "bundle_id": "com.insta360.studio.QuickLookHost.thumbnail",
+      "team_id": "847R5ZLN8S",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/QuickLookHost.app/Contents/PlugIns/Thumbnail.appex",
+      "designated_requirement": "identifier \"com.insta360.studio.QuickLookHost.thumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"847R5ZLN8S\""
+    }
+  ],
+  "advice": []
+}
