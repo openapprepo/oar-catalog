@@ -1,0 +1,40 @@
+id: updf
+name: UPDF
+vendor: Superace Software Technology Co., Ltd.
+bundle_id: com.superace.updf.mac
+team_id: A8LR28GNC5
+homepage: https://updf.com/
+description: "PDF editor that reads, annotates, edits, converts and runs OCR on PDF documents."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.updf.com/updf/update/mac/apple/appcast.xml
+  blocking:
+    - com.superace.updf.mac
+  self_updates: true
+  app: UPDF.app
+uninstall:
+  quit:
+    - com.superace.updf.mac
+  remove:
+    - /Applications/UPDF.app
+  remove_user_data:
+    - ~/Library/Application Support/com.superace.updf.installer
+    - ~/Library/Application Support/com.superace.updf.mac
+    - ~/Library/Caches/com.superace.updf.installer
+    - ~/Library/Caches/com.superace.updf.mac
+    - ~/Library/Caches/UPDF Installer
+    - ~/Library/Caches/UPDF
+    - ~/Library/HTTPStorages/com.superace.updf.installer
+    - ~/Library/HTTPStorages/com.superace.updf.mac
+    - ~/Library/HTTPStorages/com.superace.updf.mac.binarycookies
+    - ~/Library/Preferences/com.superace.updf.installer.plist
+    - ~/Library/Preferences/com.superace.updf.mac.file.plist
+    - ~/Library/Preferences/com.superace.updf.mac.plist
+    - ~/Library/Saved Application State/com.superace.updf.mac.savedState
+    - ~/Library/WebKit/com.superace.updf.mac
+aliases: []
+sources:
+  homebrew: updf

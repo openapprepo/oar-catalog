@@ -1,0 +1,69 @@
+{
+  "id": "bibdesk",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.14",
+    "at": "2026-12-23T08:28:54Z",
+    "source_sha256": "4914bf0b282fbb492e414a49c87611270d60b21907237b314b458bb84657353f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "edu.ucsd.cs.mmccrack.bibdesk",
+    "team_id": "J33JTA7SY9",
+    "designated_requirement": "identifier \"edu.ucsd.cs.mmccrack.bibdesk\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/FileView.framework/Versions/A/FileView: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BibDesk: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BibDesk: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "edu.ucsd.cs.mmccrack.bibdesk.quicklook-preview",
+      "team_id": "J33JTA7SY9",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/BibDeskQuickLookPreview.appex",
+      "designated_requirement": "identifier \"edu.ucsd.cs.mmccrack.bibdesk.quicklook-preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9"
+    },
+    {
+      "bundle_id": "edu.ucsd.cs.mmccrack.bibdesk.quicklook-thumbnails",
+      "team_id": "J33JTA7SY9",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/BibDeskQuickLookThumbnails.appex",
+      "designated_requirement": "identifier \"edu.ucsd.cs.mmccrack.bibdesk.quicklook-thumbnails\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = J33JTA7SY9"
+    }
+  ],
+  "advice": []
+}

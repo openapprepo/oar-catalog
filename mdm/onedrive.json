@@ -1,0 +1,124 @@
+{
+  "id": "onedrive",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.189.0928",
+    "at": "2026-12-23T13:50:38Z",
+    "source_sha256": "5592663c4607e3e3501e794555823baba474a0720d375379222a64c7f1ab26db",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.microsoft.OneDrive",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.OneDrive\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Launcher Disabler.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.microsoft.SkyDriveLauncher",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.SkyDriveLauncher\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
+    {
+      "path": "Contents/Library/LoginItems/OneDrive Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.microsoft.OneDriveLauncher",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.OneDriveLauncher\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/OneDriveUI.app/Contents/MacOS/OneDriveUI: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/OneDrive: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/OneDriveUI.app/Contents/MacOS/OneDriveUI: Privacy_AllFiles",
+        "Contents/MacOS/OneDrive: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.microsoft.SkyDriveLauncher",
+      "bundle_id": "com.microsoft.SkyDriveLauncher",
+      "program": "Contents/Library/LoginItems/Launcher Disabler.app",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.microsoft.OneDriveLauncher",
+      "bundle_id": "com.microsoft.OneDriveLauncher",
+      "program": "Contents/Library/LoginItems/OneDrive Launcher.app",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.microsoft.OneDriveStandaloneUpdater",
+      "program": "/Applications/OneDrive.app/Contents/StandaloneUpdater.app/Contents/MacOS/OneDriveStandaloneUpdater",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.microsoft.OneDriveStandaloneUpdaterDaemon",
+      "program": "/Applications/OneDrive.app/Contents/StandaloneUpdaterDaemon.xpc/Contents/MacOS/StandaloneUpdaterDaemon",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.microsoft.OneDriveUpdaterDaemon",
+      "program": "/Applications/OneDrive.app/Contents/OneDriveUpdaterDaemon.xpc/Contents/MacOS/OneDriveUpdaterDaemon",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.microsoft.SyncReporter",
+      "program": "/Applications/OneDrive.app/Contents/SyncReporter.app/Contents/MacOS/SyncReporter",
+      "team_id": "UBF8T346G9"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.microsoft.OneDrive",
+    "com.microsoft.OneDrive.UI",
+    "com.microsoft.SharePoint-mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.microsoft.OneDrive.FinderSync",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSync.appex",
+      "designated_requirement": "identifier \"com.microsoft.OneDrive.FinderSync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    },
+    {
+      "bundle_id": "com.microsoft.OneDrive.FileProvider",
+      "team_id": "UBF8T346G9",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/OneDrive File Provider.appex",
+      "designated_requirement": "identifier \"com.microsoft.OneDrive.FileProvider\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "advice": []
+}
