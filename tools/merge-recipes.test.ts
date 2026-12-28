@@ -96,7 +96,7 @@ function deps(w: World): Deps {
     if (p.startsWith("/contents/recipes/example.yaml?ref=main")) return { sha: "old" };
     throw new Error(`unexpected: ${path}`);
   };
-  return { api, reports: async () => w.report, cask: async () => w.cask, team: async () => w.team, now: new Date("2026-12-28T09:00:00Z") };
+  return { api, reports: async () => w.report, cask: async () => w.cask, team: async () => w.team, now: new Date("2026-12-28T09:00:00Z"), sleep: async () => {} };
 }
 const outcome = async (change: (w: World) => void = () => {}) => {
   const w = world();
@@ -206,6 +206,17 @@ test("waits while a check runs or GitHub does not know yet", async () => {
     "last push": (w) => { w.activity.shift(); },
   };
   for (const [name, change] of Object.entries(cases)) assert.equal((await outcome(change)).do, "wait", name);
+});
+
+test("asks GitHub again whether it can be merged, and only judges the commit it started with", async () => {
+  const again = async (change: (w: World) => void) => {
+    const w = world();
+    w.pr.mergeable = null;
+    return judge(5, { ...deps(w), sleep: async () => change(w) });
+  };
+  assert.equal((await again((w) => { w.pr.mergeable = true; })).do, "merge");
+  assert.equal((await again((w) => { w.pr.mergeable = false; })).do, "person");
+  assert.equal((await again((w) => { w.pr.mergeable = true; w.pr.head = { ...w.pr.head, sha: OLD }; })).do, "wait");
 });
 
 test("a maintainer decides about removals, others' files and accepted findings", async () => {
