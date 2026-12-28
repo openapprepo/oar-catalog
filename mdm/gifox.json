@@ -1,0 +1,76 @@
+{
+  "id": "gifox",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.11.0",
+    "at": "2026-12-25T03:19:21Z",
+    "source_sha256": "1b7cbb7516f8fe0871f640eba450a5b8b69f6be6375d175d762f2adf4109c2da",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.gifox.gifox2",
+    "team_id": "XMV2TR3XRX",
+    "designated_requirement": "anchor apple generic and identifier \"com.gifox.gifox2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XMV2TR3XRX)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Agent.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.gifox.gifox2.agent",
+      "team_id": "XMV2TR3XRX",
+      "designated_requirement": "anchor apple generic and identifier \"com.gifox.gifox2.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XMV2TR3XRX)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gifox: AXIsProcessTrusted",
+        "Contents/MacOS/Gifox: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Gifox: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gifox: CGPreflightListenEventAccess",
+        "Contents/MacOS/Gifox: CGRequestListenEventAccess",
+        "Contents/MacOS/Gifox: IOHIDCheckAccess",
+        "Contents/MacOS/Gifox: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Gifox: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Gifox: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Gifox: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.gifox.gifox2.agent",
+      "bundle_id": "com.gifox.gifox2.agent",
+      "program": "Contents/Library/LoginItems/Agent.app",
+      "team_id": "XMV2TR3XRX"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.gifox.gifox2"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
