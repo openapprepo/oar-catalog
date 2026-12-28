@@ -1,0 +1,29 @@
+id: cakebrew
+name: Cakebrew
+vendor: Bruno P R Silva
+bundle_id: com.brunophilipe.Cakebrew
+team_id: R85D3K8ATT
+homepage: https://www.cakebrew.com/
+description: Graphical front end for the Homebrew package manager to browse, install, update and remove formulae.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.cakebrew.com/appcast/profileInfo.php
+  blocking:
+    - com.brunophilipe.Cakebrew
+  app: Cakebrew.app
+uninstall:
+  quit:
+    - com.brunophilipe.Cakebrew
+  remove:
+    - /Applications/Cakebrew.app
+  remove_user_data:
+    - ~/Library/Caches/com.brunophilipe.Cakebrew
+    - ~/Library/HTTPStorages/com.brunophilipe.Cakebrew
+    - ~/Library/Preferences/com.brunophilipe.Cakebrew.plist
+    - ~/Library/Saved Application State/com.brunophilipe.Cakebrew.savedState
+aliases: []
+sources:
+  installomator: cakebrew

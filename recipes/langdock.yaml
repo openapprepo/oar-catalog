@@ -1,0 +1,30 @@
+id: langdock
+name: Langdock
+vendor: Langdock GmbH
+bundle_id: com.langdock.desktop
+team_id: UZBT4G82M6
+homepage: https://langdock.com/products/desktop
+description: Desktop app for the Langdock AI workspace, with chat assistants and agents that work with company data.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://desktop.langdock.com/global/stable/latest-mac.yml
+    version: '"version": "*"'
+  download: https://desktop.langdock.com/global/stable/Langdock-*.dmg
+  blocking:
+    - com.langdock.desktop
+  app: Langdock.app
+uninstall:
+  quit:
+    - com.langdock.desktop
+  remove:
+    - /Applications/Langdock.app
+  remove_user_data:
+    - ~/Library/Application Support/langdock
+    - ~/Library/Logs/Langdock
+    - ~/Library/Preferences/com.langdock.desktop.plist
+aliases: []
+sources:
+  homebrew: langdock
