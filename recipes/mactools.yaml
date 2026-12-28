@@ -1,0 +1,35 @@
+id: mactools
+name: MacTools
+vendor: MINGQIU TANG
+bundle_id: cc.ggbond.mactools
+team_id: 457NGPGGUZ
+homepage: https://github.com/mactools-app/MacTools
+description: "Collection of menu bar tools in configurable panels, extended with plugins from a built-in marketplace."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mactools-app/MacTools
+    asset: MacTools.dmg
+  blocking:
+    - cc.ggbond.mactools
+  self_updates: true
+  app: MacTools.app
+uninstall:
+  quit:
+    - cc.ggbond.mactools
+  remove:
+    - /Applications/MacTools.app
+  remove_user_data:
+    - ~/Library/Application Scripts/cc.ggbond.mactools.right-click.finder-sync
+    - ~/Library/Application Support/MacTools
+    - ~/Library/Caches/cc.ggbond.mactools
+    - ~/Library/Containers/cc.ggbond.mactools.right-click.finder-sync
+    - ~/Library/HTTPStorages/cc.ggbond.mactools
+    - ~/Library/Preferences/cc.ggbond.mactools.plist
+    - ~/Library/Preferences/cc.ggbond.mactools.right-click.finder-sync.plist
+    - ~/Library/Saved Application State/cc.ggbond.mactools.savedState
+aliases: []
+sources:
+  homebrew: mactools

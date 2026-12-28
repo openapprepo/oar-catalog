@@ -1,0 +1,29 @@
+id: macpacker
+name: MacPacker
+vendor: Stephan Arenswald
+bundle_id: com.sarensx.MacPacker
+team_id: ZJ2TSMMJWF
+homepage: https://macpacker.app/
+description: "Archive manager that shows the contents of an archive and extracts single files from it."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: MacPacker/MacPacker
+    asset: MacPacker_v*.zip
+  blocking:
+    - com.sarensx.MacPacker
+  self_updates: true
+  app: MacPacker.app
+uninstall:
+  quit:
+    - com.sarensx.MacPacker
+  remove:
+    - /Applications/MacPacker.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.app.macpacker
+    - ~/Library/Group Containers/group.app.macpacker
+aliases: []
+sources:
+  homebrew: macpacker

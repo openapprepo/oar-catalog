@@ -1,0 +1,32 @@
+id: ente
+name: ente
+vendor: Ente Technologies, Inc.
+bundle_id: io.ente.bhari-frame
+team_id: 6Z68YJY9Q2
+homepage: https://ente.io/
+description: "Backs up and syncs photos and videos with end-to-end encryption to Ente's cloud, and browses the library on the Mac."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ente/photos-desktop
+    asset: ente-*-universal.dmg
+  blocking:
+    - io.ente.bhari-frame
+  self_updates: true
+  app: ente.app
+uninstall:
+  quit:
+    - io.ente.bhari-frame
+  remove:
+    - /Applications/ente.app
+  remove_user_data:
+    - ~/Library/Application Support/ente
+    - ~/Library/Logs/ente
+    - ~/Library/Preferences/io.ente.bhari-frame.helper.plist
+    - ~/Library/Preferences/io.ente.bhari-frame.plist
+    - ~/Library/Saved Application State/io.ente.bhari-frame.savedState
+aliases: []
+sources:
+  homebrew: ente
