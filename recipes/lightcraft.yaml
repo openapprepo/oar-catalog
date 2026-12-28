@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask lightcraft. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: lightcraft
+name: LightCraft
+vendor: Learning Machines LLC
+bundle_id: ai.storyteller.lightcraft
+team_id: DJ6XS33FX8
+homepage: https://getartcraft.com/apps/lightcraft
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: storytold/lightcraft
+    asset: lightcraft-*-macos-universal.dmg
+  blocking:
+    - ai.storyteller.lightcraft
+  app: LightCraft.app
+uninstall:
+  quit:
+    - ai.storyteller.lightcraft
+  remove:
+    - /Applications/LightCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/LightCraft
+    - ~/Library/Preferences/ai.storyteller.lightcraft.plist
+aliases: []
+sources:
+  homebrew: lightcraft
