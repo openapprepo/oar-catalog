@@ -434,17 +434,16 @@ const SPARKLE_NS = "http://www.andymatuschak.org/xml-namespaces/sparkle";
 export function appcastItems(xml: string, feed: string | null = null): AppcastItem[] {
   // xml:base would change what a relative link means; no known appcast has it, so a relative link is refused then.
   const base = /\sxml:base\s*=/.test(xml) ? null : feed;
-  // Sparkle matches its names by namespace, not by prefix, as XML does: a feed may bind Sparkle's namespace to another
-  // prefix (Fetch's appcast says ns0:), read as if it said sparkle:. Two prefixes bound to it, or sparkle: bound to
-  // another namespace, refuse the feed.
+  // Sparkle reads a name in its namespace by that namespace, whatever the prefix (Fetch's appcast says ns0:), and any
+  // other name as written, so sparkle: always counts, also when a feed binds it to another URI (Cakebrew, NeoFinder
+  // and Pacifist write https://www.andymatuschak.org/...). Another prefix bound to Sparkle's namespace is read as
+  // sparkle:; two such prefixes refuse the feed.
   const prefixes = new Set<string>();
   for (const m of xml.matchAll(/\sxmlns:([A-Za-z_][\w.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-    const uri = xmlText(m[2] ?? m[3]!);
-    if (uri === SPARKLE_NS) prefixes.add(m[1]!);
-    else if (m[1] === "sparkle") throw new Error(`appcast: the prefix sparkle: is bound to ${uri}, not to Sparkle's namespace`);
+    if (m[1] !== "sparkle" && xmlText(m[2] ?? m[3]!) === SPARKLE_NS) prefixes.add(m[1]!);
   }
-  if (prefixes.size > 1) throw new Error(`appcast: Sparkle's namespace is bound to more than one prefix (${[...prefixes].join(", ")})`);
-  const alias = [...prefixes].find((p) => p !== "sparkle");
+  if (prefixes.size > 1) throw new Error(`appcast: Sparkle's namespace is bound to more than one other prefix (${[...prefixes].join(", ")})`);
+  const alias = [...prefixes][0];
   const named = (n: string): string => (alias !== undefined && n.startsWith(`${alias}:`) ? `sparkle:${n.slice(alias.length + 1)}` : n);
   const token = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[?!][^>]*>|<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)|</g;
   const items: AppcastItem[] = [];
