@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label mailmate and Homebrew cask mailmate. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - install.download: the Installomator label's URL (https://updates.mailmate-app.com/archives/MailMateBeta.tbz) differs from the requested one (https://updates.mailmate-app.com/archives/MailMate_r5673.tbz)
+id: mailmate
+name: MailMate
+vendor: Freron Software
+bundle_id: com.freron.MailMate
+team_id: VP8UL4YCJC
+homepage: https://freron.com/
+description: REVIEW
+category: REVIEW
+version_key: CFBundleVersion
+install:
+  format: tar
+  download: https://updates.mailmate-app.com/archives/MailMateBeta.tbz
+  version_from:
+    type: extract
+  blocking:
+    - com.freron.MailMate
+  self_updates: true
+  app: MailMate.app
+uninstall:
+  quit:
+    - com.freron.MailMate
+  remove:
+    - /Applications/MailMate.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.freron.MailMate.MailMateShare
+    - ~/Library/Application Support/MailMate
+    - ~/Library/Caches/com.freron.MailMate
+    - ~/Library/Containers/com.freron.MailMate.MailMateShare
+    - ~/Library/Preferences/com.freron.MailMate.plist
+    - ~/Library/Saved Application State/com.freron.MailMate.savedState
+aliases: []
+sources:
+  installomator: mailmate
+  homebrew: mailmate
