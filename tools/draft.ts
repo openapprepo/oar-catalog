@@ -19,7 +19,7 @@ import { stopFlag } from "./accepted.ts";
 import { attachDmg } from "./dmg.ts";
 import { stopMark, type CaskMark } from "./homebrew.ts";
 import { parseRequest } from "./precheck.ts";
-import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { comparableVersion, githubAsset, githubRelease, sameVersion, tagPrefix, versionInFileName, type Recipe } from "./recipe.ts";
 import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -283,6 +283,27 @@ export function githubRedirectNote(location: string | null, repo: string): strin
   if (!m) return `GitHub: the latest release of ${repo} redirects outside its releases (${location.slice(0, 120)})`;
   if (m[1]!.toLowerCase() !== repo.toLowerCase()) return `GitHub: ${repo} redirects to another repository, ${m[1]}; the repository probably moved, use the new name in version_from.repo`;
   return null;
+}
+
+/**
+ * The repository the latest release of `repo` now lives in, when https://github.com/<repo>/releases/latest redirects to a
+ * tag of another repository (it was renamed or moved, as GitHub keeps the old name redirecting); null otherwise.
+ */
+export function movedRepo(location: string | null, repo: string): string | null {
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/releases\/tag\/[^/]+$/i.exec(location ?? "");
+  return m && m[1]!.toLowerCase() !== repo.toLowerCase() ? m[1]! : null;
+}
+
+/**
+ * The tag prefix a draft can propose when a release tag is the app's own version behind fixed text ("Version-3.14.1",
+ * "desktop-v0.9.29", "prod-app-v5.5.13"): the text before the version, without a "v" or "V" right before it, when that
+ * text is a tag prefix the recipe format accepts, holds no digit (so it does not change with the version) and ends in
+ * "-", "_", "@" or ".". Null when the tag is not prefix + version.
+ */
+export function proposedTagPrefix(tag: string, appVersion: string | null): string | null {
+  if (!appVersion || !tag.endsWith(appVersion)) return null;
+  const prefix = tag.slice(0, -appVersion.length).replace(/[vV]$/, "");
+  return prefix && !/\d/.test(prefix) && /[-_@.]$/.test(prefix) && tagPrefix(prefix) ? prefix : null;
 }
 
 /** -1, 0 or 1 for dotted versions such as 2.8.0 and 2.10; non-numeric parts are ignored. */
@@ -625,10 +646,30 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const githubFlags: string[] = [];
     const vfNow = install.version_from as Json | string;
     if (typeof vfNow === "object" && vfNow.type === "github") {
-      const repo = String(vfNow.repo);
+      let repo = String(vfNow.repo);
       try {
-        const res = await fetch(`https://github.com/${repo}/releases/latest`, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
-        const location = res.status >= 300 && res.status <= 399 ? res.headers.get("location") : null;
+        const latest = async (r: string) => {
+          const res = await fetch(`https://github.com/${r}/releases/latest`, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "oar-catalog-draft" }, signal: AbortSignal.timeout(30_000) });
+          return res.status >= 300 && res.status <= 399 ? res.headers.get("location") : null;
+        };
+        let location = await latest(repo);
+        // A renamed or moved repository: GitHub redirects the old name, a reader on the Mac does not follow it. The
+        // draft takes the new name, and a person sees that it did.
+        const moved = movedRepo(location, repo);
+        if (moved) {
+          githubFlags.push(`GitHub: ${repo} moved to ${moved}; the draft reads ${moved}`);
+          vfNow.repo = repo = moved;
+          location = await latest(repo);
+        }
+        // A tag that is the app's version behind fixed text: propose that text as tag_prefix.
+        const tagNow = location?.split("/releases/tag/")[1];
+        if (tagNow && vfNow.tag_prefix === undefined && !comparableVersion(/^[vV]/.test(tagNow) ? tagNow.slice(1) : tagNow)) {
+          const prefix = proposedTagPrefix(decodeURIComponent(tagNow), version);
+          if (prefix) {
+            vfNow.tag_prefix = prefix;
+            githubFlags.push(`GitHub: the release tag ${decodeURIComponent(tagNow)} is the app's version ${version} behind ${prefix}; the draft sets tag_prefix: ${prefix}`);
+          }
+        }
         const note = githubRedirectNote(location, repo);
         if (note) githubFlags.push(note);
         else {

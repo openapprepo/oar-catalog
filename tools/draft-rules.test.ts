@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
+import { adoptFound, appcastPlan, appsOneFolderDown, entries, hiddenPkgs, isUninstaller, pkgsOneFolderDown, rankPackageApps, enclosureKind, githubRedirectNote, movedRepo, proposedTagPrefix, pickPackageApp, systemUserData, cleanUp, formatOf } from "./draft.ts";
 import type { Recipe } from "./recipe.ts";
 import { distributionLocation, installTarget, packageApp, packageBundle, packageReceipts, packageTool, receiptMatches, toolRemovalPlan, toolRequirement, packageInfoAppName, packageInstallLocation, packedApp, payloadBundles } from "./verify.ts";
 
@@ -397,4 +397,28 @@ test("option A: which files of a tool's receipt a reader removes", () => {
   assert.match(plan.keep.at(-1)!.why, /also in receipt com.other/);
   // A tool in /usr/local/bin has no own folder: only its file there and the shared places.
   assert.deepEqual(toolRemovalPlan(["/usr/local/bin/op", "/usr/local/op/x"], "", () => []).remove, ["/usr/local/bin/op"]);
+});
+
+test("a draft follows a moved GitHub repository and proposes a tag prefix only for fixed text before the app's version", () => {
+  // Renamed repositories from app requests on 28 December 2026: GitHub redirects the old name to the new one.
+  assert.equal(movedRepo("https://github.com/MacPacker/MacPacker/releases/tag/v1.4.0", "sarensw/MacPacker"), "MacPacker/MacPacker");
+  assert.equal(movedRepo("https://github.com/portfolio-performance/portfolio/releases/tag/0.91.0", "buchen/portfolio"), "portfolio-performance/portfolio");
+  assert.equal(movedRepo("https://github.com/o/r/releases/tag/v1", "O/R"), null);
+  assert.equal(movedRepo(null, "o/r"), null);
+  assert.equal(movedRepo("https://github.com/x/y/releases", "o/r"), null);
+  assert.equal(movedRepo("https://evil.example/x/y/releases/tag/v1", "o/r"), null);
+  assert.equal(proposedTagPrefix("Version-3.14.1", "3.14.1"), "Version-");
+  assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.29"), "desktop-");
+  assert.equal(proposedTagPrefix("prod-app-v5.5.13", "5.5.13"), "prod-app-");
+  assert.equal(proposedTagPrefix("nod-v0.11.3", "0.11.3"), "nod-");
+  assert.equal(proposedTagPrefix("core@13.5.0", "13.5.0"), "core@");
+  // A build number in the text changes with every release: no prefix.
+  assert.equal(proposedTagPrefix("processing-1436-4.5.8", "4.5.8"), null);
+  // Not the app's version, no separator, or nothing before it.
+  assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.30"), null);
+  assert.equal(proposedTagPrefix("release3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("v3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("3.1", "3.1"), null);
+  assert.equal(proposedTagPrefix("a/b-1.0", "1.0"), null);
+  assert.equal(proposedTagPrefix("x-1.0", null), null);
 });
