@@ -1464,12 +1464,27 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     disk?.detach();
     rmSync(work, { recursive: true, force: true });
   }
+  // A new app must be maintained (docs/app-policy.md): a version signed long ago asks a person to check that the vendor still supports it.
+  const quiet = o.base && !baseRecipe(o.base, id) ? quietFlag(res.signedAt, new Date()) : null;
+  if (quiet) res.flags.push(quiet);
   try {
     applyAccepted(res, readAccepted(ROOT, id));
   } catch (e) {
     res.failures.push((e as Error).message);
   }
   return res;
+}
+
+/** Days after which the newest version of a new app counts as quiet: the "It is maintained" rule of docs/app-policy.md. */
+export const QUIET_DAYS = 180;
+
+/** The flag for a new app whose newest version was signed more than QUIET_DAYS ago, or null. Without a signing time there is nothing to go by. */
+export function quietFlag(signedAt: string | null, now: Date): string | null {
+  const t = signedAt === null ? NaN : Date.parse(signedAt);
+  if (Number.isNaN(t)) return null;
+  const days = Math.floor((now.getTime() - t) / 86_400_000);
+  if (days <= QUIET_DAYS) return null;
+  return `the newest version was signed ${days} days ago (${signedAt!.slice(0, 10)}); check that the vendor still supports the app before it is added`;
 }
 
 export function report(results: Result[], o: { install: boolean; system: string }): string {

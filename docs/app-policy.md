@@ -18,6 +18,8 @@ Every recipe has a cost. A person reviews it, the checks download and install th
 - its latest release is not older than 180 days;
 - it is older, and the vendor still supports it: the vendor says so, or still answers and fixes problems.
 
+For a new recipe, the recipe check asks a person to check this when the newest version was signed more than 180 days ago.
+
 A recipe for one major version (`nvivo-14`) is only added while the vendor still maintains that version. When there is a successor, the request is for the successor (see [A new major version](#a-new-major-version)).
 
 **People use it, or will.** An app with a track record shows this by itself: it has existed for more than a year and is installed widely. Signs that count are a cask in Homebrew or a label in Installomator (another community already reviewed it), and 👍 on the request.
