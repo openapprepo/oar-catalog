@@ -65,9 +65,11 @@ export type VersionFrom =
    * version and install.download is the fixed "latest" URL (TeamViewer: its appcast offers an update package, not the
    * installer). `version` says which attribute holds the version: shortVersionString (the default) or version, for a
    * vendor whose appcast names nothing else or whose shortVersionString carries words or brackets ("1.60.1 (92169)"); in
-   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion.
+   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion. With
+   * `item: newest` the item is not the first but the one with the highest sparkle:version among the items of the
+   * default channel (see appcastItem), for a vendor whose appcast does not list its newest version first.
    */
-  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "newest" }
   /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
   | { type: "json"; url: string; version: string; download?: string }
   /**
@@ -692,7 +694,7 @@ export const RECIPE_FIELDS = {
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
-    sparkle: ["type", "feed", "version"],
+    sparkle: ["type", "feed", "version", "item"],
     json: ["type", "url", "version", "download"],
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
@@ -828,6 +830,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
+      if (vf.item !== undefined && vf.item !== "newest") throw bad("install.version_from.item", "newest");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");

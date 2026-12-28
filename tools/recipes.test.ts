@@ -54,6 +54,10 @@ test("the format accepts a complete recipe and every version_from type", () => {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", ...(asset === undefined ? {} : { asset }) })), /install\.version_from\.asset/, String(asset));
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "newest" })));
+  for (const item of ["first", "latest", "", 1]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item } as never)), /install\.version_from\.item/, String(item));
+  }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "json", url: "https://x.example/latest.json", version: "version", download: "sources[0].url" })));
   // The types that keep the fixed "latest" URL: the source only gives the version.
   const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });
