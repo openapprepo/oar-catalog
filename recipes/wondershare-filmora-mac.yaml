@@ -1,0 +1,41 @@
+id: wondershare-filmora-mac
+name: Wondershare Filmora
+vendor: Wondershare Software Co., Ltd
+bundle_id: com.wondershare.filmoramacos
+team_id: YZC2T44ZDX
+homepage: https://filmora.wondershare.com/video-editor-mac/
+description: Video editor with templates, effects, transitions and AI tools for titles, audio and cutouts.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://crm.wondershare.com/api/v1/support/14792/release-versions
+    version: '"version_name":"*"'
+  download: https://download.wondershare.com/cbs_down/filmora-mac_arm_*_full14792.dmg
+  blocking:
+    - com.wondershare.filmoramacos
+  app: Wondershare Filmora Mac.app
+uninstall:
+  quit:
+    - com.wondershare.filmoramacos
+  remove:
+    - /Applications/Wondershare Filmora Mac.app
+  remove_user_data:
+    - ~/Library/Application Support/com.wondershare.Installer
+    - ~/Library/Application Support/Wondershare Filmora 10
+    - ~/Library/Application Support/wondershare
+    - ~/Library/Caches/com.wondershare.filmoramac
+    - ~/Library/Caches/com.wondershare.Installer
+    - ~/Library/HTTPStorages/com.wondershare.filmoramac
+    - ~/Library/HTTPStorages/com.wondershare.filmoramac.binarycookies
+    - ~/Library/HTTPStorages/com.wondershare.Installer
+    - ~/Library/Preferences/com.wondershare.filmoramac.plist
+    - ~/Library/Preferences/com.wondershare.helper_compact.plist
+    - ~/Library/Preferences/com.wondershare.Installer.plist
+    - ~/Library/Saved Application State/com.wondershare.filmoramac.savedState
+    - ~/Library/Saved Application State/com.wondershare.Installer.savedState
+    - ~/Library/WebKit/com.wondershare.Installer
+aliases: []
+sources:
+  homebrew: wondershare-filmora

@@ -1,0 +1,30 @@
+id: devutils
+name: DevUtils
+vendor: Dinh Quang Trung
+bundle_id: tonyapp.devutils
+team_id: 432TM87K7L
+homepage: https://devutils.com/
+description: Collection of offline developer tools such as JSON formatting, Base64 and JWT decoding, regex testing and hashing.
+category: development
+install:
+  format: dmg
+  download: https://devutils.com/archives/DevUtils-*.dmg
+  version_from:
+    type: page
+    url: https://devutils.com/
+  blocking:
+    - tonyapp.devutils
+  app: DevUtils.app
+uninstall:
+  quit:
+    - tonyapp.devutils
+  remove:
+    - /Applications/DevUtils.app
+  remove_user_data:
+    - ~/Library/Application Support/DevUtils
+    - ~/Library/Caches/tonyapp.devutils
+    - ~/Library/HTTPStorages/tonyapp.devutils
+    - ~/Library/Preferences/tonyapp.devutils.plist
+    - ~/Library/Saved Application State/tonyapp.devutils.savedState
+aliases: []
+sources: {}

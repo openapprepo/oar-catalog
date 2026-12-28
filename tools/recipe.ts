@@ -5,6 +5,8 @@
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
 export const KINDS = ["app", "bundle", "tool"] as const;
+/** The values of major_upgrade: what a reader does with an installed app when a new major version is out. */
+export const MAJOR_UPGRADES = ["auto", "confirm", "hold"] as const;
 export const COMPONENT_TYPES = ["cli", "runtime", "driver"] as const;
 
 /**
@@ -91,6 +93,9 @@ export type VersionFrom =
    */
   | { type: "page"; url: string; version?: string; folder?: string };
 
+/** `info.role` of an app whose main job is to install and update other software (docs/reference.md, `info`). */
+export const UPDATE_MANAGER = "update-manager";
+
 export interface Recipe {
   id: string;
   /**
@@ -113,6 +118,8 @@ export interface Recipe {
   version_number?: "leading";
   /** "suffix": the number after "+", "-" or "_" is a build number, compared only when the version numbers are equal (see buildSplit). */
   version_build?: "suffix";
+  /** What a reader does when the update is a new major version: "auto" (the default), "confirm" (only after the user chose it) or "hold" (never). See docs/reference.md, "A new major version of an installed app". */
+  major_upgrade?: (typeof MAJOR_UPGRADES)[number];
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -122,7 +129,7 @@ export interface Recipe {
     format: (typeof FORMATS)[number];
     /** What to copy out of a dmg or zip. */
     app?: string;
-    /** A pkg inside a dmg, installed whole. */
+    /** A pkg inside a dmg or zip, installed whole. In a zip it is a flat package: a file, never a folder. */
     pkg?: string;
     /**
      * A vendor's installer app inside a dmg or zip, run without questions in place of copying an app or installing a
@@ -133,7 +140,7 @@ export interface Recipe {
     /**
      * A package without an app: the absolute path of the one bundle it installs, in one of BUNDLE_PLACES, such as
      * /Library/Filesystems/macfuse.fs. That bundle carries the recipe's bundle ID, its version and its signature, as the
-     * app does for any other recipe. Only a package installs one (format pkg, or a dmg with pkg).
+     * app does for any other recipe. Only a package installs one (format pkg, or a dmg or zip with pkg).
      */
     bundle?: string;
     /**
@@ -175,7 +182,6 @@ export interface Recipe {
     vendor_script?: string;
   };
   aliases?: string[];
-  shares_bundle_id_with?: string[];
   /** Where the data came from, to find an app quickly in those projects. Both optional: the catalog does not depend on them. */
   sources: { installomator?: string; homebrew?: string };
 }
@@ -414,11 +420,11 @@ export function fillPattern(pattern: string, version: string): string | null {
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
 /**
- * install.pkg: a relative path to a package inside the disk image, like innerPath, but a vendor that puts the version in
+ * install.pkg: a relative path to a package inside the disk image or zip, like innerPath, but a vendor that puts the version in
  * the package's name and folder (Adobe Acrobat Reader: `AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg`) may
  * write a `*` for it: at most one per path segment and four in all, each next to at least three literal characters in
  * its segment. A `*` stands for 1 to 100 letters, digits, ".", "_", "+" or "-" inside one segment, as in a link
- * pattern. A reader installs the package only when exactly one path in the image fits (findPkg).
+ * pattern. A reader installs the package only when exactly one path in it fits (findPkg).
  */
 export const pkgPattern = (v: unknown): v is string => {
   if (typeof v !== "string" || !v.endsWith(".pkg") || v.startsWith("/") || v.length > 300 || /[?[\]\n\\]/.test(v)) return false;
@@ -428,7 +434,7 @@ export const pkgPattern = (v: unknown): v is string => {
   return stars.every((n, k) => n <= 1 && (n === 0 || segs[k]!.length - 1 >= 3)) && stars.reduce((a, b) => a + b, 0) <= 4;
 };
 
-/** Whether a relative path in a disk image fits an install.pkg (pkgPattern), segment by segment. */
+/** Whether a relative path in a disk image or zip fits an install.pkg (pkgPattern), segment by segment. */
 export function fitsPkgPattern(pattern: string, path: string): boolean {
   if (!pkgPattern(pattern)) return false;
   const want = pattern.split("/");
@@ -447,7 +453,7 @@ export function fitsPkgSegment(w: string, h: string): boolean {
 /**
  * Where a package without an app may leave the bundle that install.bundle names, or the bundles its uninstall.remove
  * names: one bundle directly in one of these system folders, with that folder's extension. A fixed list, the same as
- * AppToDate's BundlePlaces: a new place is a change on every reader first, never only a recipe.
+ * the app updater's: a new place is a change on every reader first, never only a recipe.
  */
 export const BUNDLE_PLACES = [
   { folder: "/Library/Filesystems/", ext: ".fs" },
@@ -519,7 +525,7 @@ const userDataPath = (v: unknown): v is string => (typeof v === "string" && v.in
 
 /**
  * One part of a path below /usr/local/ for a command-line tool: 1 to 255 characters, not hidden (so never "." or ".."),
- * no control character and none of : * ? [ ] \. The same rule as AppToDate.
+ * no control character and none of : * ? [ ] \. The same rule as the app updater.
  */
 const plainName = (p: string) => p.length >= 1 && p.length <= 255 && !p.startsWith(".") && !/[\u0000-\u001f\u007f:*?[\]\\]/.test(p);
 
@@ -595,8 +601,8 @@ export function versionInFileName(url: string): string | null {
  * one ".", "_", "-" or "+", and nothing else: no spaces, no brackets, no empty part and no separator at the start or the
  * end. At most 60 characters. "1.2.3", "90.0-82050", "12_3_1" and "0.4.30+2" are; "1.60.1 (92169)", "1..2", "1.2.",
  * "0.1.936-beta", "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. The separators only
- * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. AppToDate compares versions by exactly
- * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
+ * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. The app updater compares versions by
+ * exactly this rule and cannot compare any other pair, so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
 /** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */
@@ -673,14 +679,14 @@ export function sameVersion(a: string, b: string): boolean {
 
 /** Every field the recipe format knows, per place. checkRecipe() refuses any other. */
 /**
- * min_update_frequency: within how many days an app is expected to have a new version. Without the field it is the
- * default. When the version a recipe's source gives has not changed for longer, the app is deprecated in status.json
- * (docs/reference.md, "How the catalog keeps itself current").
+ * min_update_frequency: after how many days without a new version the weekly report names an app. Without the field it is
+ * the default. Nothing else follows from it: only a person deprecates an app (docs/reference.md, "When an app may have
+ * stopped"). Only for the checks of this repository: build.ts leaves it out of recipes.json.
  */
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "major_upgrade", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "bundle", "receipt", "binary", "binary_identifier", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
@@ -737,9 +743,16 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
   if (r.version_build !== undefined && r.version_build !== "suffix") throw bad("version_build", "only suffix");
   if (r.version_build !== undefined && r.version_number !== undefined) throw bad("version_build", "not together with version_number");
+  if (r.major_upgrade !== undefined) {
+    if (!MAJOR_UPGRADES.includes(r.major_upgrade as (typeof MAJOR_UPGRADES)[number])) throw bad("major_upgrade", MAJOR_UPGRADES.join(" | "));
+    // A build number says nothing about the major version, so a reader could not tell when to ask.
+    if (r.major_upgrade !== "auto" && r.version_key === "CFBundleVersion") throw bad("major_upgrade", "not with version_key: CFBundleVersion");
+  }
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
+  // The one key with a fixed value: the site shows it, so a typo must not pass.
+  if (r.info?.role !== undefined && r.info.role !== UPDATE_MANAGER) throw bad("info.role", `only ${UPDATE_MANAGER}`);
   if (r.updates !== undefined) {
     if (!isObj(r.updates)) throw bad("updates");
     only(r.updates, "updates.", RECIPE_FIELDS.updates);
@@ -765,8 +778,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (fixed !== undefined && installed !== fixed) throw bad("uninstall.remove", `the installer of kind ${i.installer.kind} always installs ${fixed}: name exactly that as the app`);
   } else {
     if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
-    if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
-    if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
+    if ((i.format === "dmg" || i.format === "zip") && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", `a ${i.format} needs either app, pkg or installer`);
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
@@ -774,7 +786,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (bundle !== undefined) {
     // A package without an app: the bundle it installs stands in for the app. Only a package installs it.
     if (!bundlePlace(bundle)) throw bad("install.bundle", `one bundle directly in ${BUNDLE_PLACES.map((b) => `${b.folder}*${b.ext}`).join(", ")}`);
-    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg with pkg");
+    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg or zip with pkg");
   }
   if (r.kind !== undefined && !KINDS.includes(r.kind as (typeof KINDS)[number])) throw bad("kind", KINDS.join(" | "));
   const kind = (r.kind ?? (bundle !== undefined ? "bundle" : "app")) as (typeof KINDS)[number];
@@ -787,7 +799,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   let ownFolder: string | undefined;
   if (kind === "tool") {
     if (i.app !== undefined || i.installer !== undefined) throw bad("install", "a tool comes from a package: no app or installer");
-    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg with pkg");
+    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg or zip with pkg");
     if (!toolReceipt(i.receipt)) throw bad("install.receipt", "the package receipt ID, or a prefix of at least 8 characters with one * at the end");
     const own = toolBinary(i.binary);
     if (own === null) throw bad("install.binary", `/usr/local/bin/<name>, or a path in the tool's own folder /usr/local/<folder>/... (not ${SHARED_LOCAL_FOLDERS.join(", ")}), at most 10 plain names and 300 characters`);
@@ -882,7 +894,6 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   }
 
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
-  list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
   if (!isObj(r.sources)) throw bad("sources");
   only(r.sources, "sources.", RECIPE_FIELDS.sources);
   if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");

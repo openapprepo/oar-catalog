@@ -2,16 +2,12 @@
   "id": "cleanshot-x",
   "status": "analysed",
   "analysed": {
-    "version": "3.7.1",
-    "at": "2026-12-18T23:38:22Z",
-    "source_sha256": "a84c59aa792e24651448e19893df68b364a36ce29113b9b081491daebfa10240",
+    "version": "5.0.5",
+    "at": "2026-12-24T03:44:01Z",
+    "source_sha256": "81f85cd85f4deccc1edf2f9172a85b31f9c62e69811887139cf84cbdb41544ad",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:04:43Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "pl.maketheweb.cleanshotx",
@@ -42,9 +38,27 @@
       ]
     },
     {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CleanShot X: CGPreflightListenEventAccess",
+        "Contents/MacOS/CleanShot X: CGRequestListenEventAccess",
+        "Contents/MacOS/CleanShot X: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CleanShot X: CGPreflightPostEventAccess"
+      ]
+    },
+    {
       "service": "ScreenCapture",
       "level": "requested",
       "evidence": [
+        "Contents/MacOS/CleanShot X: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/CleanShot X: CGRequestScreenCaptureAccess",
         "Contents/MacOS/CleanShot X: Privacy_ScreenCapture"
       ]
     },
@@ -93,6 +107,20 @@
       "extension_point": "com.apple.share-services",
       "path": "Contents/PlugIns/PinShareExtension.appex",
       "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.cleanshotx.PinShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
+    },
+    {
+      "bundle_id": "pl.maketheweb.cleanshotx.QuickLookExtension",
+      "team_id": "AFJU4P8ZV4",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/QuickLookExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.cleanshotx.QuickLookExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
+    },
+    {
+      "bundle_id": "pl.maketheweb.cleanshotx.QuickLookThumbnailingExtension",
+      "team_id": "AFJU4P8ZV4",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/QuickLookThumbnailingExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.cleanshotx.QuickLookThumbnailingExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
     }
   ],
   "advice": []

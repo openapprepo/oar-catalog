@@ -1,0 +1,71 @@
+{
+  "id": "powerphotos",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.6",
+    "at": "2026-12-23T03:49:42Z",
+    "source_sha256": "f1ce02cdeef340beeb8771a405b30d5e937616f1fe4e92d8a42ae2dd66fd801a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fatcatsoftware.PowerPhotos",
+    "team_id": "8NQ43ND65V",
+    "designated_requirement": "anchor apple generic and identifier \"com.fatcatsoftware.PowerPhotos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8NQ43ND65V\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/PowerPhotosMenu.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.fatcatsoftware.PowerPhotosMenu",
+      "team_id": "8NQ43ND65V",
+      "designated_requirement": "anchor apple generic and identifier \"com.fatcatsoftware.PowerPhotosMenu\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8NQ43ND65V\")"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BWSupport.framework/Versions/A/BWSupport: ABAddressBook"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PowerPhotosLibraryStore.framework/Versions/A/PowerPhotosLibraryStore: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.fatcatsoftware.PowerPhotosMenu",
+      "bundle_id": "com.fatcatsoftware.PowerPhotosMenu",
+      "program": "Contents/Library/LoginItems/PowerPhotosMenu.app",
+      "team_id": "8NQ43ND65V"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.fatcatsoftware.PowerPhotos"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: tiles
+name: Tiles
+vendor: Michelangelo De Simone
+bundle_id: com.sempliva.Tiles
+team_id: 2CLM6AE45H
+homepage: https://www.sempliva.com/tiles/
+description: Window manager that arranges windows into halves, thirds and corners by dragging them or with shortcuts.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.sempliva.com/tiles/updates.xml
+  blocking:
+    - com.sempliva.Tiles
+  self_updates: true
+  app: Tiles.app
+uninstall:
+  quit:
+    - com.sempliva.Tiles
+  remove:
+    - /Applications/Tiles.app
+  launchd:
+    - com.sempliva.TilesHelper
+  remove_user_data:
+    - ~/Library/Application Support/com.sempliva.Tiles
+    - ~/Library/Caches/com.sempliva.Tiles
+    - ~/Library/Preferences/com.semplive.Tiles.plist
+aliases: []
+sources:
+  homebrew: tiles

@@ -1,0 +1,42 @@
+{
+  "id": "screencloud-player",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.13.1",
+    "at": "2026-12-27T22:02:03Z",
+    "source_sha256": "d012ff78093f4b0ff904da9add5fda5a718ef5cd932839ab882745368d1c941f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.electron.screencloud-player",
+    "team_id": "3C4F953K6P",
+    "designated_requirement": "identifier \"com.electron.screencloud-player\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3C4F953K6P\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.electron.screencloud-player"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

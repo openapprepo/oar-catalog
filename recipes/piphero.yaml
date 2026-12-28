@@ -1,0 +1,28 @@
+id: piphero
+name: PiPHero
+vendor: André Ruffert
+bundle_id: com.piphero.app
+team_id: 36K946H7U5
+homepage: https://piphero.app/
+description: Floats a live copy of any window on top of other apps, like picture-in-picture, from the menu bar.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: pipheroapp/downloads
+    asset: PiPHero-*-mac-arm64.dmg
+  blocking:
+    - com.piphero.app
+  app: PiPHero.app
+uninstall:
+  quit:
+    - com.piphero.app
+  remove:
+    - /Applications/PiPHero.app
+  remove_user_data:
+    - ~/Library/Application Support/piphero
+    - ~/Library/Preferences/com.piphero.app.plist
+aliases: []
+sources:
+  homebrew: piphero

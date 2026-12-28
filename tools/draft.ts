@@ -10,12 +10,14 @@
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { draftRecipe, findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
+import { stopFlag } from "./accepted.ts";
 import { attachDmg } from "./dmg.ts";
+import { stopMark, type CaskMark } from "./homebrew.ts";
 import { parseRequest } from "./precheck.ts";
 import { githubAsset, githubRelease, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
 import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
@@ -93,7 +95,7 @@ export function appsOneFolderDown(dir: string): string[] {
 }
 
 /**
- * The packages one folder down in a disk image ("Adobe Acrobat/Acrobat Installer.pkg"): a flat package is a file, an
+ * The packages one folder down in a disk image or zip ("Adobe Acrobat/Acrobat Installer.pkg"): a flat package is a file, an
  * older bundle package a folder. Like appsOneFolderDown, only real folders and files are followed, never a symbolic link.
  */
 export function pkgsOneFolderDown(dir: string): string[] {
@@ -105,7 +107,7 @@ export function pkgsOneFolderDown(dir: string): string[] {
 }
 
 /**
- * Packages at the top of a disk image whose names start with "." (Jump Desktop Connect's `.jdc.sparkle_guided.pkg`,
+ * Packages at the top of a disk image or zip whose names start with "." (Jump Desktop Connect's `.jdc.sparkle_guided.pkg`,
  * #368): Finder hides them, but they are the installer when nothing else is there. Only real files or folders.
  */
 export function hiddenPkgs(dir: string): string[] {
@@ -200,9 +202,18 @@ function open(file: string, work: string, hint?: string): { found: Found; detach
   if (format === "zip") {
     const dir = join(work, "zip");
     sh("/usr/bin/ditto", ["-x", "-k", file, dir]);
-    const top = entries(dir, ".app");
-    const inner = top[0] ?? appsOneFolderDown(dir)[0];
-    if (!inner) throw new Error("no .app in the zip");
+    const inner = entries(dir, ".app")[0] ?? appsOneFolderDown(dir)[0];
+    if (!inner) {
+      // No app: a package, at the top, else one folder down, else hidden at the top. Only a flat one: a reader installs
+      // no bundle package (a folder) from a zip.
+      const flat = (p: string) => lstatSync(join(dir, p)).isFile();
+      const hidden = hiddenPkgs(dir).filter(flat)[0];
+      const pkg = entries(dir, ".pkg").filter(flat)[0] ?? pkgsOneFolderDown(dir).filter(flat)[0] ?? hidden;
+      if (!pkg) throw new Error("no .app or .pkg in the zip");
+      const inside = pkgApp(join(dir, pkg));
+      const review = [...(inside.review ?? []), ...(pkg === hidden ? [`install.pkg: the only package is hidden (${hidden}); check that the vendor means it to be installed`] : [])];
+      return { found: { format, app: inside.app, inner: { pkg }, appFile: basename(inside.app), installed: inside.installed, review: review.length ? review : undefined }, detach };
+    }
     // Rule F: an app one folder down installs into that folder of /Applications.
     return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner), installed: inner }, detach };
   }
@@ -462,7 +473,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     // A package whose app is packed (its scripts unpack the code on install; Acrobat Reader, #187): the app has no
     // signature yet, so Team ID and vendor come from the package's Developer ID Installer certificate, and the install
     // test checks the installed app's own signature. PackageInfo names the app as it is installed.
-    const pkgFile = f.format === "pkg" ? file : f.inner.pkg ? join(work, "mnt", f.inner.pkg) : null;
+    const pkgFile = f.format === "pkg" ? file : f.inner.pkg ? join(work, f.format === "zip" ? "zip" : "mnt", f.inner.pkg) : null;
     const packedExe = pkgFile ? packedApp(f.app) : null;
     if (pkgFile && packedExe) {
       const s = pkgSignature(pkgFile);
@@ -502,6 +513,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     const none: LabelInfo = { names: [], type: null, downloadURL: null, pkgName: null, versionKey: null };
     const { recipe, review, cask } = draftRecipe({ id, name, vendor, bundleId, team, label: label ?? none, labelName: label?.names[0] ?? null, cask: findCask(casks, id, f.appFile) });
     d.cask = typeof cask?.token === "string" ? cask.token : null;
+    const stop = cask ? stopMark(cask as unknown as CaskMark) : null;
     d.review.push(...review);
 
     // What the download showed beats what the sources guessed.
@@ -542,6 +554,8 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
           mkdirSync(zipWork);
           const z = open(zipFile, zipWork, req.name).found;
           if (z.format !== "zip") throw new Error("the appcast's .zip is not a zip");
+          // A package in it is as a rule for the vendor's own updater, not the installer the request names.
+          if (!z.inner.app) throw new Error("no .app in the zip");
           install.format = "zip";
           delete install.pkg;
           install.app = z.inner.app;
@@ -673,6 +687,7 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
     delete result.found;
     result.flags.unshift("new recipe, drafted from an app request");
     result.flags.push(...githubFlags);
+    if (stop) result.flags.push(stopFlag(stop));
     // The check downloaded through version_from, not the requested link. Does that feed find this app at least at the
     // version people asked for? An older version means the feed is probably not the right one.
     if (recipe.install && (recipe.install as Json).version_from === REVIEW) {

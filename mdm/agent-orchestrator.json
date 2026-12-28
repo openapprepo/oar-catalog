@@ -1,0 +1,58 @@
+{
+  "id": "agent-orchestrator",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.16.2",
+    "at": "2026-12-24T08:18:51Z",
+    "source_sha256": "b6ec2ce5da8ab05175e31b8f7de26f4e886b3c10dfff46d44582a19dd8d8746f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dev.agent-orchestrator.desktop",
+    "team_id": "X9LNSP8MC2",
+    "designated_requirement": "identifier \"dev.agent-orchestrator.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = X9LNSP8MC2",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/dictation-helper/Orchestrator.app/Contents/MacOS/Orchestrator: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.agent-orchestrator.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

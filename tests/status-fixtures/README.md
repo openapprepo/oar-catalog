@@ -1,6 +1,6 @@
 # status.json conformance cases
 
-One folder per case, the same rules for every catalog that writes or reads `status.json` (oar.status.v1): this repository's `tools/status.ts`, and AppToDate's `apptodatectl catalog sign` for own catalogs. `tools/status.test.ts` runs them here.
+One folder per case, the same rules for every catalog that writes or reads `status.json` (oar.status.v1): this repository's `tools/status.ts`, and the app updater's signing command for own catalogs. `tools/status.test.ts` runs them here.
 
 Each folder has:
 

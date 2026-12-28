@@ -1,0 +1,110 @@
+{
+  "id": "graphicconverter-12",
+  "status": "analysed",
+  "analysed": {
+    "version": "12.6",
+    "at": "2026-12-25T02:18:50Z",
+    "source_sha256": "908a801f75056102b13950d5fea0d49a6b39508bfc847f6364e29fc9dbcfac7b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.lemkesoft.graphicconverter12",
+    "team_id": "FAVZJT8J4U",
+    "designated_requirement": "anchor apple generic and identifier \"com.lemkesoft.graphicconverter12\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FAVZJT8J4U)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone",
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/GraphicConverter 12: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/ZXingObjC.framework/Versions/A/ZXingObjC: AVCaptureVideoDataOutput",
+        "Contents/MacOS/GraphicConverter 12: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/GraphicConverter 12: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/GraphicConverter 12: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/GraphicConverter 12: AVCapturePhotoOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/GraphicConverter 12: AVAudioRecorder",
+        "Contents/MacOS/GraphicConverter 12: AVCaptureDeviceTypeBuiltInMicrophone"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/GraphicConverter 12: ABAddressBook"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/GraphicConverter 12: PHPhotoLibrary"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.lemkesoft.graphicconverter12"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.lemkesoft.graphicconverter12.findersynchelper",
+      "team_id": "FAVZJT8J4U",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderSyncHelper.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.lemkesoft.graphicconverter12.findersynchelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FAVZJT8J4U)"
+    },
+    {
+      "bundle_id": "com.lemkesoft.graphicconverter12.GCEditWith",
+      "team_id": "FAVZJT8J4U",
+      "extension_point": "com.apple.photo-editing",
+      "path": "Contents/PlugIns/GCEditWith.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.lemkesoft.graphicconverter12.GCEditWith\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FAVZJT8J4U)"
+    },
+    {
+      "bundle_id": "com.lemkesoft.graphicconverter12.GCShareOpen",
+      "team_id": "FAVZJT8J4U",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/GCShareOpen.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.lemkesoft.graphicconverter12.GCShareOpen\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FAVZJT8J4U)"
+    },
+    {
+      "bundle_id": "com.lemkesoft.graphicconverter12.Xe8472",
+      "team_id": "FAVZJT8J4U",
+      "extension_point": "com.apple.photo-editing",
+      "path": "Contents/PlugIns/Xe847.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.lemkesoft.graphicconverter12.Xe8472\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FAVZJT8J4U)"
+    }
+  ],
+  "advice": []
+}

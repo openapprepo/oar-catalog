@@ -1,0 +1,31 @@
+id: dockfix
+name: DockFix
+vendor: FirstForm ApS
+bundle_id: dk.FIrstForm.DockFix
+team_id: TL3MYG2528
+homepage: https://www.dockfix.app/
+description: Replaces the macOS Dock with a customizable one, with window previews, folders and more layout options.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.dockfix.app/appcast.xml
+  blocking:
+    - dk.FIrstForm.DockFix
+  self_updates: true
+  app: DockFix.app
+uninstall:
+  quit:
+    - dk.FIrstForm.DockFix
+  remove:
+    - /Applications/DockFix.app
+  remove_user_data:
+    - ~/Library/Application Support/DockFix
+    - ~/Library/Caches/dk.FIrstForm.DockFix
+    - ~/Library/HTTPStorages/dk.FIrstForm.DockFix
+    - ~/Library/Logs/DockFix
+    - ~/Library/Preferences/dk.FIrstForm.DockFix.plist
+aliases: []
+sources:
+  homebrew: dockfix

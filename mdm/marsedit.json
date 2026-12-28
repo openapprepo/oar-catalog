@@ -1,0 +1,77 @@
+{
+  "id": "marsedit",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.4.8",
+    "at": "2026-12-27T10:59:39Z",
+    "source_sha256": "09199df13770af0e0d205fd9798985fa40046c93a366fb712f8b11edf78817e0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.red-sweater.marsedit5",
+    "team_id": "493CVA9A35",
+    "designated_requirement": "identifier \"com.red-sweater.marsedit5\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"493CVA9A35\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/RSFoundation.framework/Versions/A/RSFoundation: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RSScripting.framework/Versions/A/RSScripting: CGEventPost"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/iMedia.framework/Versions/A/iMedia: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.red-sweater.marsedit5"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.red-sweater.marsedit5.micropost-extension",
+      "team_id": "493CVA9A35",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/MarsEdit Micropost.appex",
+      "designated_requirement": "identifier \"com.red-sweater.marsedit5.micropost-extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"493CVA9A35\""
+    },
+    {
+      "bundle_id": "com.red-sweater.marsedit5.MarsEdit-Share-Extension",
+      "team_id": "493CVA9A35",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/MarsEdit Share Extension.appex",
+      "designated_requirement": "identifier \"com.red-sweater.marsedit5.MarsEdit-Share-Extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"493CVA9A35\""
+    },
+    {
+      "bundle_id": "com.red-sweater.marsedit5.Send-to-MarsEdit",
+      "team_id": "493CVA9A35",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/Send to MarsEdit.appex",
+      "designated_requirement": "identifier \"com.red-sweater.marsedit5.Send-to-MarsEdit\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"493CVA9A35\""
+    }
+  ],
+  "advice": []
+}

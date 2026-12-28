@@ -1,0 +1,34 @@
+id: whatroute
+name: WhatRoute
+vendor: Bryan Christianson
+bundle_id: net.whatroute.whatroute2
+team_id: H5879E8LML
+homepage: https://www.whatroute.net/
+description: Network diagnostics with traceroute, ping, DNS lookups, port scans and a view of the route packets take.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.whatroute.net/whatroute2appcast.xml
+  blocking:
+    - net.whatroute.whatroute2
+  self_updates: true
+  app: WhatRoute.app
+uninstall:
+  quit:
+    - net.whatroute.whatroute2
+  remove:
+    - /Applications/WhatRoute.app
+    - /Library/PrivilegedHelperTools/net.whatroute.whatroute2helper
+  launchd:
+    - net.whatroute.LaunchHelper
+    - net.whatroute.whatroute2helper
+  remove_user_data:
+    - ~/Library/Caches/net.whatroute.whatroute2
+    - ~/Library/Logs/net.whatroute.whatroute2
+    - ~/Library/Preferences/net.whatroute.whatroute2.plist
+aliases: []
+sources:
+  installomator: whatroute
+  homebrew: whatroute

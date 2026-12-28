@@ -1,0 +1,30 @@
+id: lycheeslicer
+name: LycheeSlicer
+vendor: Julien Delnatte
+bundle_id: com.mango3d.lychee
+team_id: QEHS3E9BP6
+homepage: https://mango3d.io/
+description: Slicer that prepares 3D models for resin printers, with supports, hollowing and print settings.
+category: design
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://mango-lychee.nyc3.digitaloceanspaces.com/latest-mac.yml
+  blocking:
+    - com.mango3d.lychee
+  app: LycheeSlicer.app
+uninstall:
+  quit:
+    - com.mango3d.lychee
+  remove:
+    - /Applications/LycheeSlicer.app
+  remove_user_data:
+    - ~/Library/Application Support/LycheeSlicer
+    - ~/Library/Application Support/LycheeSlicerconfig.json
+    - ~/Library/Logs/LycheeSlicer
+    - ~/Library/Preferences/com.mango3d.lychee.plist
+    - ~/Library/Saved Application State/com.mango3d.lychee.savedState
+aliases: []
+sources:
+  homebrew: lycheeslicer

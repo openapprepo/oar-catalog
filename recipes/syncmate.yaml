@@ -1,0 +1,35 @@
+id: syncmate
+name: SyncMate
+vendor: Electronic Team, Inc.
+bundle_id: com.eltima.SyncMate
+team_id: XS85JU6YZ3
+homepage: https://mac.eltima.com/sync-mac.html
+description: Syncs contacts, calendars, photos and folders between the Mac and phones, other Macs, drives and cloud storage.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://cdn.electronic.us/products/syncmate/mac/update/syncmate6.xml
+  blocking:
+    - com.eltima.SyncMate
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  app: SyncMate.app
+uninstall:
+  quit:
+    - com.eltima.SyncMate
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  remove:
+    - /Applications/SyncMate.app
+  launchd:
+    - com.eltima.SyncMate.com.eltima.SyncMateService
+  remove_user_data:
+    - ~/Library/Caches/com.eltima.SyncMate
+    - ~/Library/HTTPStorages/com.eltima.SyncMate
+    - ~/Library/Logs/SyncMate.log
+    - ~/Library/Preferences/com.eltima.SyncMate.com.eltima.SyncMateService.plist
+    - ~/Library/Preferences/com.eltima.SyncMate.plist
+    - ~/Library/Saved Application State/com.eltima.SyncMate.savedState
+aliases: []
+sources:
+  homebrew: syncmate

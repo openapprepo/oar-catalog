@@ -1,0 +1,37 @@
+{
+  "id": "last-window-quits",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.6",
+    "at": "2026-12-24T12:05:54Z",
+    "source_sha256": "56aaf1efcc3b3a9f10c6cf2ca7fdaccf4ae30deabe049b4f2012fc7293d06127",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.lawand.last-window-quits",
+    "team_id": "XTRB75C6PG",
+    "designated_requirement": "anchor apple generic and identifier \"io.lawand.last-window-quits\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XTRB75C6PG)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Last Window Quits: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Last Window Quits: Privacy_Accessibility"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

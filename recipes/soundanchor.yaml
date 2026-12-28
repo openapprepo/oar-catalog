@@ -1,0 +1,28 @@
+id: soundanchor
+name: SoundAnchor
+vendor: Flavio De Stefano
+bundle_id: me.kopiro.soundanchor
+team_id: B8R4H99K58
+homepage: https://apps.kopiro.me/soundanchor/
+description: Menu bar app that keeps your chosen audio input and output devices and their volumes when devices connect or change.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://cdn.kopiro.me/soundanchor/appcast.xml
+  blocking:
+    - me.kopiro.soundanchor
+  self_updates: true
+  app: soundanchor.app
+uninstall:
+  quit:
+    - me.kopiro.soundanchor
+  remove:
+    - /Applications/soundanchor.app
+  remove_user_data:
+    - ~/Library/Application Scripts/me.kopiro.soundanchor
+    - ~/Library/Containers/me.kopiro.soundanchor
+aliases: []
+sources:
+  homebrew: soundanchor

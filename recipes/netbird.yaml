@@ -1,0 +1,33 @@
+id: netbird
+name: NetBird
+vendor: NetBird GmbH
+bundle_id: io.netbird.client
+team_id: TA739QLA7A
+homepage: https://netbird.io/
+description: Client for NetBird, an open source VPN that connects devices in a private WireGuard mesh network.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: netbirdio/netbird
+    asset: netbird_*_darwin.pkg
+  blocking:
+    - io.netbird.client
+uninstall:
+  quit:
+    - io.netbird.client
+  remove:
+    - /Applications/NetBird.app
+  launchd:
+    - netbird
+  pkgutil:
+    - io.netbird.client
+  remove_user_data:
+    - ~/Library/Caches/io.netbird.client
+    - ~/Library/HTTPStorages/io.netbird.client
+    - ~/Library/Preferences/io.netbird.client.plist
+    - ~/Library/Saved Application State/io.netbird.client.savedState
+aliases: []
+sources:
+  installomator: netbird

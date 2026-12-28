@@ -1,0 +1,47 @@
+{
+  "id": "vanilla",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.3",
+    "at": "2026-12-23T06:49:38Z",
+    "source_sha256": "18a06d1b329673026764f23b75412a2033e0dcc6f476014c756fda974d3ed9c1",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.matthewpalmer.Vanilla",
+    "team_id": "Z4JV2M65MH",
+    "designated_requirement": "anchor apple generic and identifier \"net.matthewpalmer.Vanilla\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z4JV2M65MH)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Vanilla: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Vanilla: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.matthewpalmer.Vanilla"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

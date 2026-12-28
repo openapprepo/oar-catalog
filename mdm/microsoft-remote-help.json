@@ -1,0 +1,75 @@
+{
+  "id": "microsoft-remote-help",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.0.2606021",
+    "at": "2026-12-27T06:57:33Z",
+    "source_sha256": "9199369e1351d9c2796d7b86946aa76d9aef2e832128121537a96357b9a0ee8a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.microsoft.remotehelp",
+    "team_id": "UBF8T346G9",
+    "designated_requirement": "identifier \"com.microsoft.remotehelp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "identifier_type": "path",
+      "identifier": "com.microsoft.autoupdate.fba",
+      "team_id": "UBF8T346G9",
+      "designated_requirement": "identifier \"com.microsoft.autoupdate.fba\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9"
+    }
+  ],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft Remote Help: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Microsoft Remote Help: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Microsoft Remote Help: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Microsoft Remote Help: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.microsoft.update.agent",
+      "program": "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft Update Assistant.app/Contents/MacOS/Microsoft Update Assistant",
+      "team_id": "UBF8T346G9"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.microsoft.autoupdate.helper",
+      "program": "/Library/PrivilegedHelperTools/com.microsoft.autoupdate.helper"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

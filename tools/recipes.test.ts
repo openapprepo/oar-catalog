@@ -226,6 +226,12 @@ test("the format refuses what does not fit", () => {
     r.uninstall.remove = ["/Applications/Creative Cloud.app"];
   }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
+  // A dmg and a zip take one of app, pkg and installer.
+  for (const format of ["dmg", "zip"]) {
+    refuse((r) => { r.install.format = format; r.install.pkg = "Install X.pkg"; }, new RegExp(`a ${format} needs either app, pkg or installer`));
+    refuse((r) => { r.install.format = format; delete r.install.app; }, new RegExp(`a ${format} needs either app, pkg or installer`));
+    refuse((r) => { r.install.format = format; delete r.install.app; r.install.pkg = "../X.pkg"; }, /install\.pkg/);
+  }
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove_user_data = ["~/Library/../../.ssh"]), /remove_user_data/);
@@ -238,6 +244,18 @@ test("the format refuses what does not fit", () => {
   refuse((r) => { delete r.install.self_updates; r.install.self_updates_when = "running"; }, /install\.self_updates_when.*only with self_updates/);
   refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
   refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("install.pkg names a package in a dmg or a zip, with a * where the version is", () => {
+  for (const format of ["dmg", "zip"] as const) {
+    for (const pkg of ["Install X.pkg", "App_*/App_*.pkg"]) {
+      const r = structuredClone(good()) as Record<string, any>;
+      r.install.format = format;
+      delete r.install.app;
+      r.install.pkg = pkg;
+      assert.equal(checkRecipe("x-app.yaml", r).install.pkg, pkg);
+    }
+  }
 });
 
 test("self_updates_when takes running or background next to self_updates", () => {
@@ -465,6 +483,15 @@ test("a draft takes install data from the label or Homebrew and leaves the rest 
   assert.throws(() => checkRecipe("x-app.yaml", recipe), /description|category/, "a draft never builds before a person finishes it");
 });
 
+test("a draft names the package in a zip, from the label or from Homebrew", () => {
+  const base = { id: "z-app", name: "Z", vendor: "Z Inc.", bundleId: "com.z.app", team: "ABCDE12345", labelName: "zapp" };
+  const cask = { token: "z-app", homepage: "https://z.example/", url: "https://z.example/Z-1.zip", artifacts: [{ pkg: ["Install Z.pkg"] }] };
+  const label = draftRecipe({ ...base, label: { names: ["zapp"], type: "pkgInZip", downloadURL: "https://z.example/z.zip", pkgName: "Z.pkg", versionKey: null }, cask: null }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([label.format, label.pkg, label.app], ["zip", "Z.pkg", undefined]);
+  const brew = draftRecipe({ ...base, label: { names: ["zapp"], type: null, downloadURL: null, pkgName: null, versionKey: null }, cask }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([brew.format, brew.pkg, brew.app], ["zip", "Install Z.pkg", undefined]);
+});
+
 test("a draft never takes the Homebrew description: a person writes it in our own words", () => {
   const cask = { token: "y-app", desc: "App that does y for the whole team", homepage: "https://y.example/", artifacts: [{ app: ["Y.app"] }] };
   const { recipe, review } = draftRecipe({ id: "y-app", name: "Y", vendor: "Y Inc.", bundleId: "com.y.app", team: "ABCDE12345", label: { names: ["yapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "yapp", cask });
@@ -670,6 +697,14 @@ test("version_build: suffix splits a version number from its build number, and g
   assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix", version_number: "leading" }), /version_build/);
 });
 
+test("major_upgrade takes auto, confirm or hold, and only where the version shows the major version", () => {
+  for (const v of ["auto", "confirm", "hold"]) assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }).major_upgrade, v);
+  assert.equal(checkRecipe("x-app.yaml", structuredClone(good())).major_upgrade, undefined, "optional: without it a new major version is an update like any other");
+  for (const v of ["silent", "", true, null]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }), /major_upgrade/);
+  for (const v of ["confirm", "hold"]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: v }), /major_upgrade.*CFBundleVersion/);
+  assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: "auto" }).major_upgrade, "auto");
+});
+
 /** A command-line tool from a package, shaped like the AWS CLI: its own folder, and links in /usr/local/bin. */
 const awsLike = (): Recipe => ({
   id: "x-app",
@@ -752,4 +787,10 @@ test("kind tool: the fixed places of its program, its links, its receipt and its
   for (const no of ["com.x*", "*", "com.x.*.y", "-com.x", "com x"]) assert.ok(!toolReceipt(no), no);
   for (const ok of ["~/.config/op", "~/.aws", "~/.config/gh"]) assert.ok(toolHomeData(ok), ok);
   for (const no of ["~/.config", "~/.config/", "~/.config/op/sub", "~/.ssh", "~/.SSH", "~/.zshrc", "~/.config/local", "~/.aws/credentials", "~/.x..y", "~/x", "~/.", "~/.config/.x"]) assert.ok(!toolHomeData(no), no);
+});
+
+test("info is free, but info.role has one value", () => {
+  const withInfo = (info: unknown) => ({ ...good(), info });
+  assert.ok(checkRecipe("x-app.yaml", withInfo({ role: "update-manager", anything: 1 })));
+  assert.throws(() => checkRecipe("x-app.yaml", withInfo({ role: "update_manager" })), /info\.role/);
 });

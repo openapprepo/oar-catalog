@@ -1,0 +1,29 @@
+id: popchar
+name: PopChar
+vendor: Ergonis Software GmbH
+bundle_id: com.macility.popchar3
+team_id: TU7D9Y7GTQ
+homepage: https://www.ergonis.com/products/popcharx/
+description: Menu bar character picker that finds special characters, symbols and emoji in every installed font and inserts them.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://update.ergonis.com/sparkle/popchar/production/appcast.xml
+  blocking:
+    - com.macility.popchar3
+  app: PopChar.app
+uninstall:
+  quit:
+    - com.macility.popchar3
+  remove:
+    - /Applications/PopChar.app
+  remove_user_data:
+    - ~/Library/Application Support/PopChar
+    - ~/Library/Caches/com.macility.popchar3
+    - ~/Library/HTTPStorages/com.macility.popchar3
+    - ~/Library/Preferences/com.macility.popchar3.plist
+aliases: []
+sources:
+  homebrew: popchar

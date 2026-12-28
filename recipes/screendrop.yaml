@@ -1,0 +1,31 @@
+id: screendrop
+name: Screendrop
+vendor: Fayaz Ahmed Aralikatti
+bundle_id: com.fayazahmed.Screendrop
+team_id: TB2S44TFQS
+homepage: https://github.com/fayazara/Screendrop
+description: Takes screenshots and screen recordings with hotkeys, lets you mark them up and keeps a history of captures.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: fayazara/Screendrop
+    asset: Screendrop.dmg
+  blocking:
+    - com.fayazahmed.Screendrop
+  self_updates: true
+  app: Screendrop.app
+uninstall:
+  quit:
+    - com.fayazahmed.Screendrop
+  remove:
+    - /Applications/Screendrop.app
+  remove_user_data:
+    - ~/Library/Application Support/Screendrop
+    - ~/Library/Caches/com.fayazahmed.Screendrop
+    - ~/Library/HTTPStorages/com.fayazahmed.Screendrop
+    - ~/Library/Preferences/com.fayazahmed.Screendrop.plist
+aliases: []
+sources:
+  homebrew: screendrop

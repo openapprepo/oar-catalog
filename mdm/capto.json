@@ -1,0 +1,123 @@
+{
+  "id": "capto",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.6",
+    "at": "2026-12-27T10:11:33Z",
+    "source_sha256": "4b5f7c4cead5ddbfd4a28f7e9f0a954f941a52fe974af08495b15076a58e9d90",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.globaldelight.Capto",
+    "team_id": "U4MRT5KL8R",
+    "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.Capto\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CaptoDaemon.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.globaldelight.CaptoDaemon",
+      "team_id": "U4MRT5KL8R",
+      "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.CaptoDaemon\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/CaptoHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.globaldelight.CaptoHelper",
+      "team_id": "U4MRT5KL8R",
+      "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.CaptoHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: AXIsProcessTrusted",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: AXIsProcessTrustedWithOptions",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: Privacy_Accessibility",
+        "Contents/MacOS/Capto: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: AVCaptureScreenInput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: CGDisplayCreateImageForRect",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: CGWindowListCreateImage",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: CGWindowListCreateImageFromArray",
+        "Contents/MacOS/Capto: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureStillImageOutput",
+        "Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureVideoDataOutput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureStillImageOutput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureVideoDataOutput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureAudioDataOutput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/Frameworks/GDCaptureKitForMac.framework/Versions/A/GDCaptureKitForMac: AVCaptureAudioDataOutput",
+        "Contents/Library/LoginItems/CaptoHelper.app/Contents/MacOS/CaptoHelper: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BonjourKit.framework/Versions/A/BonjourKit: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.globaldelight.CaptoDaemon",
+      "bundle_id": "com.globaldelight.CaptoDaemon",
+      "program": "Contents/Library/LoginItems/CaptoDaemon.app",
+      "team_id": "U4MRT5KL8R"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.globaldelight.CaptoHelper",
+      "bundle_id": "com.globaldelight.CaptoHelper",
+      "program": "Contents/Library/LoginItems/CaptoHelper.app",
+      "team_id": "U4MRT5KL8R"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.globaldelight.Capto",
+    "com.globaldelight.CaptoHelper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

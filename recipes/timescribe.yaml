@@ -1,0 +1,29 @@
+id: timescribe
+name: TimeScribe
+vendor: Adrian Buck
+bundle_id: de.amplussoftware.timescribe
+team_id: 69A277BV6W
+homepage: https://timescribe.app/
+description: Tracks working hours, breaks and project time locally on the Mac, with reports and export.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: WINBIGFOX/TimeScribe
+    asset: TimeScribe-*-arm64.zip
+  blocking:
+    - de.amplussoftware.timescribe
+  self_updates: true
+  app: TimeScribe.app
+uninstall:
+  quit:
+    - de.amplussoftware.timescribe
+  remove:
+    - /Applications/TimeScribe.app
+  remove_user_data:
+    - ~/Library/Application Support/timescribe
+    - ~/Library/Preferences/de.amplussoftware.timescribe.plist
+aliases: []
+sources:
+  homebrew: timescribe

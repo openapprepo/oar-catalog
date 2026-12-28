@@ -1,0 +1,54 @@
+{
+  "id": "pronotes",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.7.8.2",
+    "at": "2026-12-23T06:47:00Z",
+    "source_sha256": "c4f8ff1beae55203453e3c674cfb161828f91223a10d23e3891916646331de59",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.dexterleng.ProNotes",
+    "team_id": "LQ2VH8VB84",
+    "designated_requirement": "anchor apple generic and identifier \"com.dexterleng.ProNotes\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LQ2VH8VB84)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ProNotes: AXIsProcessTrusted",
+        "Contents/MacOS/ProNotes: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/ProNotes: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ProNotes: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ProNotes: CGEventPostToPid"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

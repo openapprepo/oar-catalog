@@ -1,0 +1,30 @@
+id: overlord
+name: Overlord
+vendor: Battle Axe, Inc.
+bundle_id: com.battleaxe.Overlord
+team_id: 4BF6YF8AAU
+homepage: https://www.battleaxe.co/overlord
+description: Connects After Effects and Illustrator so shapes and paths move between them without export and import.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: battleaxedotco/underling
+    asset: Overlord_*_universal.dmg
+  blocking:
+    - com.battleaxe.Overlord
+  app: Overlord.app
+uninstall:
+  quit:
+    - com.battleaxe.Overlord
+  remove:
+    - /Applications/Overlord.app
+  remove_user_data:
+    - ~/Library/Caches/com.battleaxe.Overlord
+    - ~/Library/HTTPStorages/com.battleaxe.Overlord
+    - ~/Library/Preferences/com.battleaxe.Overlord.plist
+    - ~/Library/Saved Application State/com.battleaxe.Overlord.savedState
+aliases: []
+sources:
+  installomator: overlord

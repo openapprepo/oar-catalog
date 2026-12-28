@@ -1,0 +1,33 @@
+id: skills-manager
+name: Skills Manager
+vendor: Tianliang Zhang
+bundle_id: com.agentskills.desktop
+team_id: L5SCDD4TAX
+homepage: https://github.com/xingkongliang/skills-manager
+description: Desktop app for browsing, installing and organizing skills for AI coding agents in one place.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: xingkongliang/skills-manager
+    asset: skills-manager_*_aarch64.dmg
+  blocking:
+    - com.agentskills.desktop
+  self_updates: true
+  app: skills-manager.app
+uninstall:
+  quit:
+    - com.agentskills.desktop
+  remove:
+    - /Applications/skills-manager.app
+  remove_user_data:
+    - ~/Library/Application Support/com.agentskills.desktop
+    - ~/Library/Application Support/skills-manager
+    - ~/Library/Caches/com.agentskills.desktop
+    - ~/Library/Logs/com.agentskills.desktop
+    - ~/Library/Preferences/com.agentskills.desktop.plist
+    - ~/Library/WebKit/com.agentskills.desktop
+aliases: []
+sources:
+  homebrew: skills-manager

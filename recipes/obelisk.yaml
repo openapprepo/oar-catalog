@@ -1,0 +1,35 @@
+id: obelisk
+name: Obelisk
+vendor: Mathieu GRIES-PEROZ
+bundle_id: com.zagrios.obelisk
+team_id: FGW3Z8B82D
+homepage: https://github.com/Zagrios/Obelisk
+description: Game launcher that shows installed Steam, Epic Games and GOG titles together in one library.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Zagrios/Obelisk
+    asset: Obelisk-*-arm64.dmg
+  blocking:
+    - com.zagrios.obelisk
+  self_updates: true
+  app: Obelisk.app
+uninstall:
+  quit:
+    - com.zagrios.obelisk
+  remove:
+    - /Applications/Obelisk.app
+  remove_user_data:
+    - ~/Library/Application Support/com.zagrios.obelisk
+    - ~/Library/Caches/com.zagrios.obelisk
+    - ~/Library/HTTPStorages/com.zagrios.obelisk
+    - ~/Library/HTTPStorages/com.zagrios.obelisk.binarycookies
+    - ~/Library/Logs/Obelisk
+    - ~/Library/Preferences/com.zagrios.obelisk.plist
+    - ~/Library/Saved Application State/com.zagrios.obelisk.savedState
+    - ~/Library/WebKit/com.zagrios.obelisk
+aliases: []
+sources:
+  homebrew: obelisk

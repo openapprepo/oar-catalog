@@ -1,0 +1,28 @@
+id: batfi
+name: BatFi
+vendor: Adam Rozynski
+bundle_id: software.micropixels.BatFi
+team_id: YL78V8PY6H
+homepage: https://micropixels.software/batfi
+description: Menu bar app that manages MacBook charging, with a charge limit to extend battery life and detailed power statistics.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://files.micropixels.software/batfi/appcast.xml
+  blocking:
+    - software.micropixels.BatFi
+  self_updates: true
+  app: BatFi.app
+uninstall:
+  quit:
+    - software.micropixels.BatFi
+  remove:
+    - /Applications/BatFi.app
+  remove_user_data:
+    - ~/Library/Application Support/BatFi
+    - ~/Library/Preferences/software.micropixels.BatFi.plist
+aliases: []
+sources:
+  homebrew: batfi

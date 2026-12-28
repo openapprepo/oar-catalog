@@ -1,0 +1,114 @@
+{
+  "id": "egnyte",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.23.1",
+    "at": "2026-12-27T05:00:01Z",
+    "source_sha256": "20eb3efbb8a11b53e5992c02074a9880a7ed7a7072a259c975926332fcc18d47",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.egnyte.DesktopApp",
+    "team_id": "FELUD555VC",
+    "designated_requirement": "identifier \"com.egnyte.DesktopApp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.egnyte.Upgrader.Helper",
+      "identifier_type": "path",
+      "identifier": "com.egnyte.Upgrader.Helper",
+      "team_id": "FELUD555VC",
+      "designated_requirement": "anchor apple generic and identifier \"com.egnyte.Upgrader.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/EgnyteLaunchHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.egnyte.DesktopLaunchHelper",
+      "team_id": "FELUD555VC",
+      "designated_requirement": "anchor apple generic and identifier \"com.egnyte.DesktopLaunchHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/EgnyteXPCBroker.app",
+      "identifier_type": "bundleID",
+      "identifier": "FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker",
+      "team_id": "FELUD555VC",
+      "designated_requirement": "anchor apple generic and identifier \"FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Egnyte: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Applications/EgnyteFPSyncService.app/Contents/Frameworks/Foundation/_Foundation.cpython-313-darwin.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.egnyte.DesktopLaunchHelper",
+      "bundle_id": "com.egnyte.DesktopLaunchHelper",
+      "program": "Contents/Library/LoginItems/EgnyteLaunchHelper.app",
+      "team_id": "FELUD555VC"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker",
+      "bundle_id": "FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker",
+      "program": "Contents/Library/LoginItems/EgnyteXPCBroker.app",
+      "team_id": "FELUD555VC"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.egnyte.DesktopApp",
+    "com.egnyte.DesktopApp.Uninstaller",
+    "com.egnyte.UpgradeChecker",
+    "com.egnyte.Upgrader",
+    "com.egnyte.DesktopLaunchHelper"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.egnyte.DesktopApp.FileProvider",
+      "team_id": "FELUD555VC",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/EgnyteFileProvider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.egnyte.DesktopApp.FileProvider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    },
+    {
+      "bundle_id": "com.egnyte.DesktopApp.FileProviderUI",
+      "team_id": "FELUD555VC",
+      "extension_point": "com.apple.fileprovider-actionsui",
+      "path": "Contents/PlugIns/EgnyteFileProviderUI.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.egnyte.DesktopApp.FileProviderUI\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    },
+    {
+      "bundle_id": "com.egnyte.DesktopApp.FinderHelper.FinderSync",
+      "team_id": "FELUD555VC",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/Applications/FinderHelper.app/Contents/PlugIns/EgnyteFinderSync.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.egnyte.DesktopApp.FinderHelper.FinderSync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FELUD555VC)"
+    }
+  ],
+  "advice": []
+}

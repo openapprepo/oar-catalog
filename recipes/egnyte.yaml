@@ -1,0 +1,49 @@
+id: egnyte
+name: Egnyte
+vendor: Egnyte Inc
+bundle_id: com.egnyte.DesktopApp
+team_id: FELUD555VC
+homepage: https://www.egnyte.com/
+description: Desktop client for Egnyte that shows company files from the cloud in Finder and keeps chosen folders available offline.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://egnyte-cdn.egnyte.com/desktopapp/mac/en-us/versions/default.xml
+  blocking:
+    - com.egnyte.DesktopApp
+    - com.egnyte.DesktopApp.FinderHelper
+    - com.egnyte.UpgradeChecker
+  app: Egnyte.app
+uninstall:
+  quit:
+    - com.egnyte.DesktopApp
+    - com.egnyte.DesktopApp.FinderHelper
+    - com.egnyte.UpgradeChecker
+  remove:
+    - /Applications/Egnyte.app
+  launchd:
+    - com.egnyte.DesktopLaunchHelper
+    - FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker
+  remove_user_data:
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FinderHelper
+    - ~/Library/Application Scripts/com.egnyte.DesktopApp.FinderHelper.FinderSync
+    - ~/Library/Application Scripts/com.egnyte.DesktopLaunchHelper
+    - ~/Library/Application Scripts/FELUD555VC.group.com.egnyte.DesktopApp
+    - ~/Library/Application Support/FileProvider/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Caches/SentryCrash/EgnyteLaunchHelper
+    - ~/Library/Caches/SentryCrash/EgnyteUpgradeChecker
+    - ~/Library/Containers/com.egnyte.DesktopApp
+    - ~/Library/Containers/com.egnyte.DesktopApp.FileProvider
+    - ~/Library/Containers/com.egnyte.DesktopApp.FinderHelper
+    - ~/Library/Containers/com.egnyte.DesktopApp.FinderHelper.FinderSync
+    - ~/Library/Containers/com.egnyte.DesktopLaunchHelper
+    - ~/Library/Containers/FELUD555VC.group.com.egnyte.DesktopApp.XPCBroker
+    - ~/Library/Group Containers/FELUD555VC.group.com.egnyte.DesktopApp
+    - ~/Library/Preferences/com.apple.FileProvider/com.egnyte.DesktopApp.FileProvider
+aliases: []
+sources:
+  homebrew: egnyte

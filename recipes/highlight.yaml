@@ -1,0 +1,30 @@
+id: highlight
+name: Highlight
+vendor: Medal B.V.
+bundle_id: tv.medal.highlight
+team_id: J5RSYY66DN
+homepage: https://highlightai.com/
+description: AI assistant that can use what is on your screen and in your meetings as context for answers and notes.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://cdn.highlightai.com/releases/darwin/arm64/latest-mac.yml
+    asset: "Highlight-*-arm64.dmg"
+  blocking:
+    - tv.medal.highlight
+  self_updates: true
+  app: Highlight.app
+uninstall:
+  quit:
+    - tv.medal.highlight
+  remove:
+    - /Applications/Highlight.app
+  remove_user_data:
+    - ~/Library/Application Support/Highlight
+    - ~/Library/Preferences/tv.medal.highlight.plist
+    - ~/Library/Saved Application State/tv.medal.highlight.savedState
+aliases: []
+sources:
+  homebrew: highlight-ai

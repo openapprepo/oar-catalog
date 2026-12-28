@@ -1,0 +1,33 @@
+id: rize
+name: Rize
+vendor: Rize Labs, Inc
+bundle_id: io.rize
+team_id: 3Y3295MGQ6
+homepage: https://rize.io/
+description: Time tracker that records which apps and sites you use, sorts that time into projects and reminds you to take breaks.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rize-io/lua
+    asset: Rize-*-arm64.dmg
+  blocking:
+    - io.rize
+  self_updates: true
+  app: Rize.app
+uninstall:
+  quit:
+    - io.rize
+  remove:
+    - /Applications/Rize.app
+  remove_user_data:
+    - ~/Library/Application Support/Rize
+    - ~/Library/Caches/io.rize
+    - ~/Library/Caches/io.rize.ShipIt
+    - ~/Library/HTTPStorages/io.rize
+    - ~/Library/Preferences/io.rize.plist
+    - ~/Library/Saved Application State/io.rize.savedState
+aliases: []
+sources:
+  homebrew: rize

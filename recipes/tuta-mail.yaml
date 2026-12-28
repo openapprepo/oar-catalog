@@ -1,0 +1,30 @@
+id: tuta-mail
+name: Tuta Mail
+vendor: Tutao GmbH
+bundle_id: de.tutao.tutanota
+team_id: JKCH89Z3M9
+homepage: https://tuta.com/
+description: Desktop client for Tuta, an end-to-end encrypted email and calendar service from Germany.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - de.tutao.tutanota
+  self_updates: true
+  app: Tuta Mail.app
+  download: https://app.tuta.com/desktop/tutanota-desktop-mac.dmg
+uninstall:
+  quit:
+    - de.tutao.tutanota
+  remove:
+    - /Applications/Tuta Mail.app
+  remove_user_data:
+    - ~/Library/Application Support/tutanota-desktop
+    - ~/Library/Caches/de.tutao.tutanota
+    - ~/Library/Caches/de.tutao.tutanota.ShipIt
+    - ~/Library/Preferences/de.tutao.tutanota.plist
+aliases: []
+sources:
+  homebrew: tuta-mail

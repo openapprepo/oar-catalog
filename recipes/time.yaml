@@ -1,0 +1,30 @@
+id: time
+name: Time
+vendor: LLC MANAGEMENT GROUP
+bundle_id: ru.tfinance.itsa-orcs.messenger.desktop
+team_id: 35CMT9F8X3
+homepage: https://time-messenger.ru/
+description: Corporate messenger with channels, threads and calls that organizes team chat around topics.
+category: communication
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://messenger-desktop-clients.t-static.ru/on-premise/desktop/latest-mac-arm64.yml
+    asset: "time-desktop-*-mac-arm64.zip"
+  blocking:
+    - ru.tfinance.itsa-orcs.messenger.desktop
+  self_updates: true
+  app: Time.app
+uninstall:
+  quit:
+    - ru.tfinance.itsa-orcs.messenger.desktop
+  remove:
+    - /Applications/Time.app
+  remove_user_data:
+    - ~/Library/Application Support/TiMe
+    - ~/Library/Logs/Time
+    - ~/Library/Preferences/ru.tfinance.itsa-orcs.messenger.desktop.plist
+aliases: []
+sources:
+  homebrew: time-messenger

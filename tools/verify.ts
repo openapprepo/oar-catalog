@@ -34,7 +34,8 @@ import { basename, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
-import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { applyAccepted, readAccepted, stopFlag, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { readCask, stopMark, type Stop } from "./homebrew.ts";
 import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
@@ -73,6 +74,8 @@ export interface Result {
   flags: string[];
   /** What codesign --strict complained about, per copy of the app, in full; the flag only has the first words. */
   strict?: StrictSeen[];
+  /** In a pull request: Homebrew's mark that the app stopped. */
+  stop?: Stop;
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
@@ -100,16 +103,40 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
   }
 };
 
-/** codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. */
-const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
+/**
+ * codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. With --strict codesign
+ * names every file it complains about, over 1 MB for a large app (Epic Games Launcher), which is more than Node reads
+ * by default: the rest was cut off, and half a line reads as a complaint nobody knows.
+ */
+export const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
   const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
   try {
-    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, TZ: "UTC" } });
   } catch (e) {
-    return String((e as { stdout?: string }).stdout ?? "");
+    return outputOfFailed(cmd, e);
   }
 };
 const both = (cmd: string, args: string[]) => bothAs(cmd, args);
+
+/**
+ * What a tool said that ended with an error. A tool that ran to its end and complained said everything. One that was
+ * stopped (after 5 minutes, or for too much output) or crashed did not: that gets a line of its own, which `stopped`
+ * finds. Such a check fails: nothing it did not get to say may pass, also when it had said nothing yet.
+ */
+export function outputOfFailed(cmd: string, e: unknown): string {
+  const { stdout, status, signal, code } = e as { stdout?: string; status?: number | null; signal?: string | null; code?: string };
+  const said = String(stdout ?? "");
+  // `code` is set when Node stopped it; the shell reports a tool that a signal ended as 128 plus the signal.
+  if (code === undefined && typeof status === "number" && status <= 128) return said;
+  const why = code === "ETIMEDOUT" ? "it took longer than 5 minutes" : (code ?? signal ?? `status ${status}`);
+  return `${said}${said === "" || said.endsWith("\n") ? "" : "\n"}output incomplete: ${basename(cmd)} was stopped (${why})\n`;
+}
+
+/** The first of these outputs that is incomplete, as "codesign was stopped (…)", or null when all are whole. */
+export const stopped = (...outputs: string[]): string | null => /^output incomplete: (.+)$/m.exec(outputs.join("\n"))?.[1] ?? null;
+
+/** The failure for a signature check that was stopped. Not worded as a bad signature: withholdReason must not take it for one. */
+export const unfinished = (where: string, why: string): string => `${where}: the check of the signature and notarisation did not finish: ${why}; run the check again`;
 
 /** Suffixes under which unrelated owners each get their own name: on these the site is one label longer. */
 const SHARED_SUFFIXES = new Set([
@@ -416,6 +443,8 @@ interface Signed {
   notarized: boolean;
   /** What spctl said, for the report when notarisation is not accepted. */
   gatekeeper: string;
+  /** Set when a tool was stopped before it had said everything: then nothing else here counts. */
+  stopped: string | null;
   detail?: string;
   strict?: string | null;
   /** The whole of what --strict said, with the app's path written one way. */
@@ -459,7 +488,7 @@ export function signingTime(codesignOutput: string): string | null {
 
 /**
  * The signature facts of an app. `asRoot` runs codesign and spctl as root: an app the install test put in place as
- * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and AppToDate's helper checks it as root too.
+ * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and the app updater checks it as root too.
  */
 function appSignature(app: string, asRoot = false): Signed {
   const both = (cmd: string, args: string[]) => bothAs(cmd, args, { sudo: asRoot });
@@ -484,6 +513,7 @@ function appSignature(app: string, asRoot = false): Signed {
     valid,
     notarized: /accepted/.test(spctl) && /Notarized Developer ID/.test(spctl),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(d, verifyOut, strictOut, spctl),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
     strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
     strictFull: ok(strictOut) ? null : real === app ? strictOut : strictOut.replaceAll(real, app),
@@ -501,6 +531,7 @@ export function pkgSignature(pkg: string): Signed {
     valid: /Status: signed by a (developer )?certificate issued by Apple/.test(out),
     notarized: /Notarized Developer ID/.test(spctl) || /Notarization: trusted by the Apple notary service/.test(out),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(out, spctl),
   };
 }
 
@@ -531,9 +562,10 @@ export function appsIn(dir: string, depth = 4): string[] {
  * app has its executable. Such an app has no code signature to check until it is installed.
  */
 /**
- * The paths in `root` (a mounted disk image) that fit install.pkg, which may hold a `*` per segment (pkgPattern). Only
- * names that are listed are followed, never a symbolic link, so nothing outside the image is looked at. A flat package
- * is a file, a bundle package a folder; both count.
+ * The paths in `root` (a mounted disk image or an unpacked zip) that fit install.pkg, which may hold a `*` per
+ * segment (pkgPattern). Only names that are listed are followed, never a symbolic link, so nothing outside it is looked
+ * at. A flat package is a file, a bundle package a folder; both count in a disk image. From a zip only a flat package
+ * is installed (flatPkg).
  */
 export function findPkg(root: string, pattern: string): string[] {
   const segs = pattern.split("/");
@@ -552,6 +584,13 @@ export function findPkg(root: string, pattern: string): string[] {
   }
   return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
 }
+
+/**
+ * Whether the package findPkg found in an unpacked zip is a flat one, a file. Unlike a disk image, an unpacked folder is
+ * not read-only and may hold links, so for a bundle package what is checked need not be what is installed. It is asked
+ * after findPkg, so a bundle package that fits still counts: next to a flat one, two fit and a reader refuses both.
+ */
+export const flatPkg = (root: string, pkg: string): boolean => lstatSync(join(root, pkg)).isFile();
 
 export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
   const exe = executableOf(app);
@@ -835,7 +874,7 @@ export function installTarget(r: Recipe): string {
 export const checkedAsRoot = (where: string): boolean => where.startsWith("installed");
 /**
  * Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package, and not for the app a
- * package installed (see checkApp). The AppToDate Mac app does the same: for a pkg recipe it checks the package's
+ * package installed (see checkApp). The app updater does the same: for a pkg recipe it checks the package's
  * notarisation before it runs it, and the installed app's code signature, not Gatekeeper's verdict on that app.
  */
 export const gatekeeperCounts = (where: string): boolean => where !== "package payload" && where !== PKG_INSTALLED;
@@ -865,6 +904,10 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   }
   if (where !== "installed") versionsComparable(r, plist, res, where, version);
   const s = appSignature(app, checkedAsRoot(where));
+  if (s.stopped) {
+    res.failures.push(unfinished(where, s.stopped));
+    return;
+  }
   // Only of a signature that holds, and of the app the version was read from.
   if (s.valid && !fromInstall(where)) res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
@@ -1219,11 +1262,25 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "major_upgrade", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
     if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
+
+    // Only for a pull request; the apps already in the catalog are looked at every day by tools/discontinued.ts.
+    if (o.base && r.sources.homebrew) {
+      try {
+        const cask = await readCask(r.sources.homebrew);
+        const stop = cask && stopMark(cask);
+        if (stop) {
+          res.stop = stop;
+          res.flags.push(stopFlag(stop));
+        }
+      } catch (e) {
+        res.notes.push(`Homebrew: ${(e as Error).message}`);
+      }
+    }
 
     const { url, version, sha512 } = await resolveDownload(r, o.link);
     res.version = version === null ? null : readerVersion(r, version);
@@ -1244,34 +1301,41 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     }
 
     const payload: { app?: string; pkg?: string; installer?: string } = {};
+    // install.pkg may hold a `*` where the version is: exactly one package in the image or zip must fit it.
+    const packageIn = (root: string, flat: boolean): string | undefined => {
+      const pkgs = findPkg(root, r.install.pkg!);
+      if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
+      else if (!pkgs.length) res.failures.push(`download: no package at ${r.install.pkg}`);
+      else if (flat && !flatPkg(root, pkgs[0]!)) res.failures.push(`download: ${r.install.pkg} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
+      if (pkgs.length !== 1 || (flat && !flatPkg(root, pkgs[0]!))) return undefined;
+      if (pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
+      return join(root, pkgs[0]!);
+    };
     const inner = r.install.installer?.app ?? r.install.app;
     if (r.install.format === "pkg") payload.pkg = file;
     else if (r.install.format === "zip") {
       run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
       if (r.install.installer) payload.installer = join(work, "zip", inner!);
+      else if (r.install.pkg) payload.pkg = packageIn(join(work, "zip"), true);
       else payload.app = join(work, "zip", inner!);
     } else {
       const mounted = join(work, "mnt");
       disk = attachDmg(file, mounted, work);
       if (r.install.installer) payload.installer = join(mounted, inner!);
       else if (r.install.app) payload.app = join(mounted, r.install.app);
-      else {
-        // install.pkg may hold a `*` where the version is: exactly one package in the image must fit it.
-        const pkgs = findPkg(mounted, r.install.pkg!);
-        if (pkgs.length === 1) payload.pkg = join(mounted, pkgs[0]!);
-        else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
-        else payload.pkg = join(mounted, r.install.pkg!);
-        if (pkgs.length === 1 && pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
-      }
+      else payload.pkg = packageIn(mounted, false);
     }
     if (payload.installer) {
       // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.
       if (!existsSync(join(payload.installer, "Contents/Info.plist"))) res.failures.push(`download: no installer at ${inner}`);
       else {
         const s = appSignature(payload.installer);
-        if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
-        if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
+          if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        }
         if (!existsSync(join(payload.installer, INSTALLER_KINDS[r.install.installer!.kind].program))) res.failures.push(`download: the installer has no ${INSTALLER_KINDS[r.install.installer!.kind].program}, so it is not of kind ${r.install.installer!.kind}`);
         const v = plistValue(join(payload.installer, "Contents/Info.plist"), r.version_key ?? "CFBundleShortVersionString");
         if (v) res.notes.push(`download: installer version ${v}`);
@@ -1293,9 +1357,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!existsSync(payload.pkg)) res.failures.push(`download: no package at ${r.install.pkg ?? "the download"}`);
       else {
         const s = pkgSignature(payload.pkg);
-        if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
-        if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
+          if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        }
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
@@ -1409,12 +1476,27 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     disk?.detach();
     rmSync(work, { recursive: true, force: true });
   }
+  // A new app must be maintained (docs/app-policy.md): a version signed long ago asks a person to check that the vendor still supports it.
+  const quiet = o.base && !baseRecipe(o.base, id) ? quietFlag(res.signedAt, new Date()) : null;
+  if (quiet) res.flags.push(quiet);
   try {
     applyAccepted(res, readAccepted(ROOT, id));
   } catch (e) {
     res.failures.push((e as Error).message);
   }
   return res;
+}
+
+/** Days after which the newest version of a new app counts as quiet: the "It is maintained" rule of docs/app-policy.md. */
+export const QUIET_DAYS = 180;
+
+/** The flag for a new app whose newest version was signed more than QUIET_DAYS ago, or null. Without a signing time there is nothing to go by. */
+export function quietFlag(signedAt: string | null, now: Date): string | null {
+  const t = signedAt === null ? NaN : Date.parse(signedAt);
+  if (Number.isNaN(t)) return null;
+  const days = Math.floor((now.getTime() - t) / 86_400_000);
+  if (days <= QUIET_DAYS) return null;
+  return `the newest version was signed ${days} days ago (${signedAt!.slice(0, 10)}); check that the vendor still supports the app before it is added`;
 }
 
 export function report(results: Result[], o: { install: boolean; system: string }): string {
@@ -1436,7 +1518,8 @@ export function report(results: Result[], o: { install: boolean; system: string 
     for (const f of r.flags) lines.push(`- **Needs a person:** ${f}`);
     for (const a of r.accepted ?? []) {
       const pr = a.pull_request !== undefined ? `, pull request #${a.pull_request}` : "";
-      lines.push(`- **Accepted before:** ${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app). ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
+      const what = a.finding === "discontinued" ? "Homebrew marks the app as stopped" : `${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app)`;
+      lines.push(`- **Accepted before:** ${what}. ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
     }
     for (const n of r.notes) lines.push(`- ${n}`);
     lines.push("");

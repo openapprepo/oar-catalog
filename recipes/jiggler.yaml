@@ -1,0 +1,26 @@
+id: jiggler
+name: Jiggler
+vendor: Ben Haller
+bundle_id: com.stick.app.jiggler
+team_id: C5P6M43RZ7
+homepage: https://www.sticksoftware.com/software/Jiggler.html
+description: Keeps the Mac awake by nudging the mouse pointer slightly while the computer is idle.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.stick.app.jiggler
+  app: Jiggler.app
+  download: https://downloads.sticksoftware.com/Jiggler.dmg
+uninstall:
+  quit:
+    - com.stick.app.jiggler
+  remove:
+    - /Applications/Jiggler.app
+  remove_user_data:
+    - ~/Library/Preferences/com.stick.app.jiggler.plist
+aliases: []
+sources:
+  homebrew: jiggler

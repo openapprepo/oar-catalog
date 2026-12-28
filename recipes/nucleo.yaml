@@ -1,0 +1,31 @@
+id: nucleo
+name: Nucleo
+vendor: Amber Creative SRL
+bundle_id: co.ambercreative.nucleo
+team_id: 62YXLY7NMM
+homepage: https://nucleoapp.com/
+description: Icon manager to collect, search and edit icon sets and export them as SVG or for use in code.
+category: design
+install:
+  format: zip
+  version_from:
+    type: page
+    url: https://nucleoapp.com/updates
+    version: "Nucleo_*.zip"
+  download: https://downloads.nucleoapp.com/mac-silicon/Nucleo_*.zip
+  blocking:
+    - co.ambercreative.nucleo
+  app: Nucleo.app
+uninstall:
+  quit:
+    - co.ambercreative.nucleo
+  remove:
+    - /Applications/Nucleo.app
+  remove_user_data:
+    - ~/Library/Application Support/Nucleo
+    - ~/Library/Logs/Nucleo
+    - ~/Library/Preferences/co.ambercreative.nucleo.plist
+    - ~/Library/Saved Application State/co.ambercreative.nucleo.savedState
+aliases: []
+sources:
+  homebrew: nucleo

@@ -1,0 +1,36 @@
+id: adlock
+name: AdLock
+vendor: Hankuper s.r.o.
+bundle_id: com.hankuper.adlock.desktop
+team_id: 27RWUKWF7R
+homepage: https://adlock.com/
+description: Blocks ads, trackers and malicious sites for all apps on the Mac by filtering network traffic.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.hankuper.adlock.desktop
+  self_updates: true
+  pkg: AdLock-Installer.pkg
+  download: https://downloads.adlock.com/mac/AdLock_Installer.dmg
+uninstall:
+  quit:
+    - com.hankuper.adlock.desktop
+  remove:
+    - /Applications/AdLock.app
+    - /Library/Application Support/com.hankuper.adlock.desktop
+  launchd:
+    - application.com.hankuper.adlock.desktop.146095782.146095788
+    - com.hankuper.adlock.desktop.launcher
+  pkgutil:
+    - com.hankuper.adlock-desktop-ui.pkg
+    - com.hankuper.adlock-resourses.pkg
+  remove_user_data:
+    - ~/Library/Caches/com.hankuper.adlock.desktop
+    - ~/Library/HTTPStorages/com.hankuper.adlock.desktop
+    - ~/Library/WebKit/com.hankuper.adlock.desktop
+aliases: []
+sources:
+  homebrew: adlock

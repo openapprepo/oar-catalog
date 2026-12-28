@@ -1,0 +1,36 @@
+id: viscosity
+name: Viscosity
+vendor: SparkLabs Pty Ltd
+bundle_id: com.viscosityvpn.Viscosity
+team_id: 34XR7GXFPX
+homepage: https://www.sparklabs.com/viscosity/
+description: OpenVPN client with a menu bar interface for managing, connecting and monitoring VPN connections.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://swupdate.sparklabs.com/appcast/mac/release/viscosity/
+  blocking:
+    - com.viscosityvpn.Viscosity
+  self_updates: true
+  app: Viscosity.app
+uninstall:
+  quit:
+    - com.viscosityvpn.Viscosity
+  remove:
+    - /Applications/Viscosity.app
+    - /Library/Application Support/Viscosity
+    - /Library/PrivilegedHelperTools/com.sparklabs.ViscosityHelper
+  launchd:
+    - com.sparklabs.ViscosityHelper
+  remove_user_data:
+    - ~/Library/Application Support/Viscosity
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.viscosityvpn.Viscosity
+    - ~/Library/Caches/com.viscosityvpn.Viscosity
+    - ~/Library/HTTPStorages/com.viscosityvpn.Viscosity
+    - ~/Library/Preferences/com.viscosityvpn.Viscosity.plist
+aliases: []
+sources:
+  installomator: viscosity
+  homebrew: viscosity

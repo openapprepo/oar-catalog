@@ -1,0 +1,48 @@
+{
+  "id": "mamp-pro",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.6",
+    "at": "2026-12-27T21:54:48Z",
+    "source_sha256": "b48ba5b42ad72e3167efa71e26306014996d6c948685ce9b840353e8132a452c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.appsolute.mamppro",
+    "team_id": "5KCB5KHK77",
+    "designated_requirement": "anchor apple generic and identifier \"de.appsolute.mamppro\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5KCB5KHK77\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/de.appsolute.mampprohelper",
+      "identifier_type": "path",
+      "identifier": "de.appsolute.mampprohelper",
+      "team_id": "5KCB5KHK77",
+      "designated_requirement": "anchor apple generic and identifier \"de.appsolute.mampprohelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5KCB5KHK77\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MAMP PRO: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "de.appsolute.mamppro"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

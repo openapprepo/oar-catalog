@@ -1,0 +1,53 @@
+{
+  "id": "nightfall",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.0",
+    "at": "2026-12-25T00:21:27Z",
+    "source_sha256": "b98e86466bb89b04b9f5d3f98e4b74c03950052e8821b515ec1ea0c7f71bef6a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.ryanthomson.Nightfall",
+    "team_id": "48NA7APC3F",
+    "designated_requirement": "anchor apple generic and identifier \"net.ryanthomson.Nightfall\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"48NA7APC3F\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/NightfallLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "net.ryanthomson.NightfallLauncher",
+      "team_id": "48NA7APC3F",
+      "designated_requirement": "anchor apple generic and identifier \"net.ryanthomson.NightfallLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"48NA7APC3F\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Nightfall: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "net.ryanthomson.NightfallLauncher",
+      "bundle_id": "net.ryanthomson.NightfallLauncher",
+      "program": "Contents/Library/LoginItems/NightfallLauncher.app",
+      "team_id": "48NA7APC3F"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,95 @@
+{
+  "id": "sensei",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.1.3",
+    "at": "2026-12-23T14:30:40Z",
+    "source_sha256": "837b64711684aac349aaf6c242dbed32e1527f387aa74e19c68e7ea2625d6180",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.cindori.Sensei",
+    "team_id": "ZQK6SX26CE",
+    "designated_requirement": "anchor apple generic and identifier \"org.cindori.Sensei\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZQK6SX26CE)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Sensei Monitor.app",
+      "identifier_type": "bundleID",
+      "identifier": "org.cindori.SenseiMonitor",
+      "team_id": "ZQK6SX26CE",
+      "designated_requirement": "anchor apple generic and identifier \"org.cindori.SenseiMonitor\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZQK6SX26CE)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/Sensei Monitor.app/Contents/MacOS/Sensei Monitor",
+      "identifier_type": "path",
+      "identifier": "org.cindori.SenseiMonitor",
+      "team_id": "ZQK6SX26CE",
+      "designated_requirement": "anchor apple generic and identifier \"org.cindori.SenseiMonitor\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZQK6SX26CE)"
+    },
+    {
+      "path": "Contents/Resources/SenseiDaemon",
+      "identifier_type": "path",
+      "identifier": "SenseiDaemon",
+      "team_id": "ZQK6SX26CE",
+      "designated_requirement": "anchor apple generic and identifier SenseiDaemon and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZQK6SX26CE)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/Sensei Monitor.app/Contents/MacOS/Sensei Monitor: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/SenseiDaemon: IOBluetoothDevice"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "org.cindori.SenseiMonitor.agent",
+      "program": "Contents/Library/LoginItems/Sensei Monitor.app/Contents/MacOS/Sensei Monitor",
+      "team_id": "ZQK6SX26CE"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "org.cindori.Sensei.Daemon",
+      "program": "Contents/Resources/SenseiDaemon",
+      "team_id": "ZQK6SX26CE"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "org.cindori.SenseiMonitor",
+      "bundle_id": "org.cindori.SenseiMonitor",
+      "program": "Contents/Library/LoginItems/Sensei Monitor.app",
+      "team_id": "ZQK6SX26CE"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "org.cindori.SenseiTool"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "org.cindori.Sensei"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

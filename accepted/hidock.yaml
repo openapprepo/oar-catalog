@@ -1,0 +1,13 @@
+id: hidock
+findings:
+  - finding: strict-signature
+    kinds:
+      - Disallowed xattr com.apple.FinderInfo
+      - resource fork, Finder information, or similar detritus not allowed
+    reason: >-
+      In the vendor's download, files inside the app, among them its login item helper and Sparkle's updater, carry Finder information (the extended attribute com.apple.FinderInfo). That is
+      not part of what the signature seals: the signature verifies without --strict, the Team ID is the recipe's
+      (BYCD2RR67G), and the app installs and is removed in the recipe check. macOS itself does not refuse an app for this.
+    accepted_by: basdeg
+    accepted_on: "2026-12-26"
+    pull_request: 1997

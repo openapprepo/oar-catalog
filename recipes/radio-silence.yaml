@@ -1,0 +1,33 @@
+id: radio-silence
+name: Radio Silence
+vendor: Juuso Salonen
+bundle_id: com.radiosilenceapp.client
+team_id: 6JQLCT6DRB
+homepage: https://radiosilenceapp.com/
+description: Simple firewall that blocks chosen apps from connecting to the internet and shows which apps connect.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://radiosilenceapp.com/update
+  download: https://radiosilenceapp.com/downloads/Radio_Silence_*.pkg
+  blocking:
+    - com.radiosilenceapp.client
+uninstall:
+  quit:
+    - com.radiosilenceapp.client
+  remove:
+    - /Applications/Radio Silence.app
+  launchd:
+    - com.radiosilenceapp.agent
+    - com.radiosilenceapp.nke
+    - com.radiosilenceapp.trial
+  pkgutil:
+    - com.radiosilenceapp.client
+  remove_user_data:
+    - ~/Library/Application Support/Radio Silence
+aliases: []
+sources:
+  installomator: radiosilence
+  homebrew: radio-silence

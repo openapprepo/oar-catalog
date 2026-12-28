@@ -1,0 +1,40 @@
+{
+  "id": "incident-io",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.22",
+    "at": "2026-12-25T13:52:29Z",
+    "source_sha256": "616fef5f9fe837cef9091307d1764ae0bc13a427a69ab783c810d9ccc024640c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.incidentio.desktop",
+    "team_id": "2B35RJ426W",
+    "designated_requirement": "identifier \"com.incidentio.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2B35RJ426W\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/incident.io: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.incidentio.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

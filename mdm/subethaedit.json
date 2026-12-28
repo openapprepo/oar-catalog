@@ -1,0 +1,41 @@
+{
+  "id": "subethaedit",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.2.4",
+    "at": "2026-12-27T00:26:20Z",
+    "source_sha256": "11f9cce3e33988a912f9c1df085ebd0d58b65fc856dc7806041b70bcd30c5043",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.codingmonkeys.SubEthaEdit.MacFULL",
+    "team_id": "S76GCAG929",
+    "designated_requirement": "anchor apple generic and identifier \"de.codingmonkeys.SubEthaEdit.MacFULL\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S76GCAG929)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera"
+  ],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SubEthaEdit: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "de.codingmonkeys.SubEthaEdit.MacFULL"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

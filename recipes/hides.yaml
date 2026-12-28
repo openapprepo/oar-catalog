@@ -1,0 +1,28 @@
+id: hides
+name: Hides
+vendor: SweetP Productions, Inc.
+bundle_id: com.sweetpproductions.Hides
+team_id: U928YCMMNK
+homepage: https://hides.sweetpproductions.com/
+description: Hides all other app windows automatically so you can focus on the app you are working in.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://sweetpproductions.com/products/hides/appcast.xml
+  blocking:
+    - com.sweetpproductions.Hides
+  self_updates: true
+  app: Hides.app
+uninstall:
+  quit:
+    - com.sweetpproductions.Hides
+  remove:
+    - /Applications/Hides.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.sweetpproductions.Hides
+    - ~/Library/Containers/com.sweetpproductions.Hides
+aliases: []
+sources:
+  homebrew: hides

@@ -1,0 +1,42 @@
+id: tunnelbear
+name: TunnelBear
+vendor: TunnelBear, LLC
+bundle_id: com.tunnelbear.mac.TunnelBear
+team_id: P2PHZ9K5JJ
+homepage: https://www.tunnelbear.com/
+description: Consumer VPN with a simple interface that encrypts traffic and connects through servers in many countries.
+category: security
+install:
+  format: zip
+  download: https://s3.amazonaws.com/tunnelbear/downloads/mac/TunnelBear.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.tunnelbear.mac.TunnelBear
+  self_updates: true
+  app: TunnelBear.app
+uninstall:
+  quit:
+    - com.tunnelbear.mac.TunnelBear
+  remove:
+    - /Applications/TunnelBear.app
+    - /Library/PrivilegedHelperTools/com.tunnelbear.mac.tbeard
+  launchd:
+    - com.tunnelbear.mac.tbeard
+  remove_user_data:
+    - ~/Library/Application Scripts/P2PHZ9K5JJ.group.com.tunnelbear.main.DataContainer
+    - ~/Library/Application Support/com.tunnelbear.mac.TunnelBear
+    - ~/Library/Application Support/TunnelBear
+    - ~/Library/Caches/com.crashlytics.data/com.tunnelbear.mac.TunnelBear
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.tunnelbear.mac.TunnelBear
+    - ~/Library/Caches/io.fabric.sdk.mac.data/com.tunnelbear.mac.TunnelBear
+    - ~/Library/Cookies/com.tunnelbear.mac.TunnelBear.binarycookies
+    - ~/Library/Group Containers/P2PHZ9K5JJ.group.com.tunnelbear.main.DataContainer
+    - ~/Library/HTTPStorages/com.tunnelbear.mac.TunnelBear
+    - ~/Library/LaunchAgents/com.tunnelbear.mac.tbeara.plist
+    - ~/Library/Logs/TunnelBear
+    - ~/Library/WebKit/com.tunnelbear.mac.TunnelBear
+aliases: []
+sources:
+  installomator: tunnelbear
+  homebrew: tunnelbear

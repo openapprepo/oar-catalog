@@ -1,0 +1,20 @@
+id: snowsql
+name: SnowSQL
+vendor: Snowflake Inc.
+bundle_id: net.snowflake.snowsql
+team_id: W4NT6CRQ7U
+homepage: https://docs.snowflake.com/en/user-guide/snowsql
+description: Command-line client (snowsql) to connect to Snowflake and run SQL queries, loads and unloads from scripts and terminals.
+category: development
+install:
+  format: pkg
+  download: https://sfc-repo.snowflakecomputing.com/snowsql/bootstrap/1.5/darwin_arm64/snowsql-*-darwin_arm64.pkg
+  version_from:
+    type: page
+    url: https://sfc-repo.snowflakecomputing.com/snowsql/bootstrap/1.5/darwin_arm64/index.html
+uninstall:
+  remove: [/Applications/SnowSQL.app]
+  pkgutil: [net.snowflake.snowsql]
+aliases: []
+sources:
+  homebrew: snowflake-snowsql

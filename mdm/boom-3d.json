@@ -1,0 +1,107 @@
+{
+  "id": "boom-3d",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.1",
+    "at": "2026-12-24T02:20:59Z",
+    "source_sha256": "dcdcf70fb9b302d6d87f90021e06e7c8415d7c846ef61323c08519e850dc351b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.globaldelight.Boom3D",
+    "team_id": "U4MRT5KL8R",
+    "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.Boom3D\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/BoomHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.globaldelight.Boom3DHelper",
+      "team_id": "U4MRT5KL8R",
+      "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.Boom3DHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/BoomPlayer.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.globaldelight.BoomPlayer",
+      "team_id": "U4MRT5KL8R",
+      "designated_requirement": "anchor apple generic and identifier \"com.globaldelight.BoomPlayer\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U4MRT5KL8R)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "MediaLibrary",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Boom 3D: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Boom 3D: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Boom 3D: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Boom 3D: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/BonjourKit.framework/Versions/A/BonjourKit: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.globaldelight.Boom3DHelper",
+      "bundle_id": "com.globaldelight.Boom3DHelper",
+      "program": "Contents/Library/LoginItems/BoomHelper.app",
+      "team_id": "U4MRT5KL8R"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.globaldelight.BoomPlayer",
+      "bundle_id": "com.globaldelight.BoomPlayer",
+      "program": "Contents/Library/LoginItems/BoomPlayer.app",
+      "team_id": "U4MRT5KL8R"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.globaldelight.Boom3D"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.globaldelight.Boom3D"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

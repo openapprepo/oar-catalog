@@ -1,0 +1,33 @@
+id: syncovery
+name: Syncovery
+vendor: Super Flexible Software GmbH & Co. KG
+bundle_id: com.company.Syncovery
+team_id: 89729G5J2H
+homepage: https://www.syncovery.com/
+description: Synchronizes and backs up files between folders, servers and cloud storage, on a schedule or in real time.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.syncovery.com/download/mac/
+  download: https://www.syncovery.com/release/SyncoveryMac*-Apple.dmg
+  blocking:
+    - com.company.Syncovery
+  pkg: SyncoveryMac (double-click to install).pkg
+uninstall:
+  quit:
+    - com.company.Syncovery
+  remove:
+    - /Applications/Syncovery.app
+  pkgutil:
+    - com.company.Syncovery
+  remove_user_data:
+    - ~/Library/Application Support/Syncovery
+    - ~/Library/Logs/Syncovery
+    - ~/Library/Preferences/Syncovery
+    - ~/Library/Preferences/Syncovery.ini
+    - ~/Library/Saved Application State/com.company.Syncovery.savedState
+aliases: []
+sources:
+  homebrew: syncovery

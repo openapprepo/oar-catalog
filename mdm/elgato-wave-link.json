@@ -1,0 +1,62 @@
+{
+  "id": "elgato-wave-link",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.5.0",
+    "at": "2026-12-23T05:04:56Z",
+    "source_sha256": "e464493fdbdeb5a7e6cdd68f1d3c6972de3e12241caea1b6ebf1782d30001b85",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.elgato.WaveLink3",
+    "team_id": "Y93VXCB8Q5",
+    "designated_requirement": "anchor apple generic and identifier \"com.elgato.WaveLink3\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93VXCB8Q5)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.elgato.WaveLink3.DriverHelper",
+      "identifier_type": "path",
+      "identifier": "com.elgato.WaveLink3.DriverHelper",
+      "team_id": "Y93VXCB8Q5",
+      "designated_requirement": "anchor apple generic and identifier \"com.elgato.WaveLink3.DriverHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93VXCB8Q5)"
+    }
+  ],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WaveLinkMacOS: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.elgato.WaveLink"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.elgato.WaveLink3"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.elgato.WaveLink3.AppIntents",
+      "team_id": "Y93VXCB8Q5",
+      "extension_point": "com.apple.appintents-extension",
+      "path": "Contents/Extensions/WaveLinkAppIntents.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.elgato.WaveLink3.AppIntents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Y93VXCB8Q5)"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: binance
+name: Binance
+vendor: Binance Switzerland AG
+bundle_id: com.binance.BinanceDesktop
+team_id: 89H83DPVB8
+homepage: https://binance.com/
+description: Desktop app of the Binance cryptocurrency exchange for trading, charts and managing an exchange account.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://ftp.binance.com/electron-desktop/mac/production/latest-mac.yml
+    asset: "binance-*-arm64.dmg"
+  blocking:
+    - com.binance.BinanceDesktop
+  self_updates: true
+  app: Binance.app
+uninstall:
+  quit:
+    - com.binance.BinanceDesktop
+  remove:
+    - /Applications/Binance.app
+  remove_user_data:
+    - ~/Library/Application Support/Binance
+    - ~/Library/Logs/Binance
+    - ~/Library/Preferences/com.binance.BinanceDesktop.plist
+    - ~/Library/Saved Application State/com.binance.BinanceDesktop.savedState
+aliases: []
+sources:
+  homebrew: binance

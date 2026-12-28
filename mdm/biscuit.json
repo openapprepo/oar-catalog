@@ -1,0 +1,56 @@
+{
+  "id": "biscuit",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.15",
+    "at": "2026-12-26T13:02:01Z",
+    "source_sha256": "3d1e138b724a98c0921a6040d524e9bb779a9e854072d77245e9629564fd3e75",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.eatbiscult.biscult",
+    "team_id": "5ZM2K55Y8Y",
+    "designated_requirement": "identifier \"com.eatbiscult.biscult\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5ZM2K55Y8Y\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus('camera')"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: getMediaAccessStatus('microphone')"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.eatbiscult.biscult"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

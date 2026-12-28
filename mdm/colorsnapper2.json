@@ -1,0 +1,76 @@
+{
+  "id": "colorsnapper2",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.1",
+    "at": "2026-12-27T02:47:01Z",
+    "source_sha256": "82617dffd3ddeda0eeeb30e75deab5249b5c667affd02bb2995ad57ffb9d3145",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.koolesache.ColorSnapper2",
+    "team_id": "6U325Z8W3G",
+    "designated_requirement": "anchor apple generic and identifier \"com.koolesache.ColorSnapper2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6U325Z8W3G\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ColorSnapper2Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.koolesache.ColorSnapper2Helper",
+      "team_id": "6U325Z8W3G",
+      "designated_requirement": "anchor apple generic and identifier \"com.koolesache.ColorSnapper2Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6U325Z8W3G\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ColorSnapper2: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ColorSnapper2: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ColorSnapper2: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ColorSnapper2: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.koolesache.ColorSnapper2Helper",
+      "bundle_id": "com.koolesache.ColorSnapper2Helper",
+      "program": "Contents/Library/LoginItems/ColorSnapper2Helper.app",
+      "team_id": "6U325Z8W3G"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.koolesache.ColorSnapper2"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

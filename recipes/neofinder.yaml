@@ -1,0 +1,31 @@
+id: neofinder
+name: NeoFinder
+vendor: NORBERT M. DOERNER
+bundle_id: de.wfs-apps.neofinder
+team_id: HBM3S22B4A
+homepage: https://www.cdfinder.de/
+description: Catalogs disks, archives and network volumes so their files can be searched while they are offline.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.wfs-apps.de/updates/neofinder9-appcast.xml
+  blocking:
+    - de.wfs-apps.neofinder
+  self_updates: true
+  app: NeoFinder.app
+uninstall:
+  quit:
+    - de.wfs-apps.neofinder
+  remove:
+    - /Applications/NeoFinder.app
+  remove_user_data:
+    - ~/Library/Application Support/NeoFinder
+    - ~/Library/Caches/de.wfs-apps.neofinder
+    - ~/Library/Caches/de.wfs-apps.neofinder.quicklaunch.cache
+    - ~/Library/Preferences/de.wfs-apps.neofinder.plist
+    - ~/Library/Preferences/de.wfs-apps.neofinder.statusBar.plist
+aliases: []
+sources:
+  homebrew: neofinder

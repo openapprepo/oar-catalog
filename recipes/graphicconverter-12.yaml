@@ -1,0 +1,27 @@
+id: graphicconverter-12
+name: GraphicConverter 12
+vendor: Lemke Software GmbH
+bundle_id: com.lemkesoft.graphicconverter12
+team_id: FAVZJT8J4U
+homepage: https://www.lemkesoft.de/en/products/graphicconverter/
+description: Image editor and browser that converts between hundreds of image formats and processes many files at once.
+category: design
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.lemkesoft.info/sparkle/graphicconverter/graphicconverter12.xml
+  blocking:
+    - com.lemkesoft.graphicconverter12
+  self_updates: true
+  app: GraphicConverter 12.app
+uninstall:
+  quit:
+    - com.lemkesoft.graphicconverter12
+  remove:
+    - /Applications/GraphicConverter 12.app
+  remove_user_data:
+    - ~/Library/Application Support/GraphicConverter
+aliases: []
+sources:
+  homebrew: graphicconverter

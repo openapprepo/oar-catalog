@@ -1,0 +1,37 @@
+id: hora-calendar
+name: hora Calendar
+vendor: MACIEJ PIOTR SZAMOWSKI
+bundle_id: szamowski.Hora-direct
+team_id: CKWYP7CT7C
+homepage: https://horacal.app/
+description: Calendar app for Google Calendar accounts, with a menu bar agenda, quick event entry and meeting links.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://downloads.horacal.app/direct/stable/appcast.xml
+  blocking:
+    - szamowski.Hora-direct
+  self_updates: true
+  app: hora Calendar.app
+uninstall:
+  quit:
+    - szamowski.Hora-direct
+  remove:
+    - /Applications/hora Calendar.app
+  remove_user_data:
+    - ~/Library/Application Scripts/CKWYP7CT7C.szamowski.Hora-direct
+    - ~/Library/Application Scripts/szamowski.Hora-direct
+    - ~/Library/Application Scripts/szamowski.Hora-direct.HoraWidgets
+    - ~/Library/Application Support/szamowski.Hora-direct
+    - ~/Library/Application Support/szamowski.Hora-direct.revenuecat
+    - ~/Library/Caches/szamowski.Hora-direct
+    - ~/Library/Containers/szamowski.Hora-direct
+    - ~/Library/Containers/szamowski.Hora-direct.HoraWidgets
+    - ~/Library/Group Containers/CKWYP7CT7C.szamowski.Hora-direct
+    - ~/Library/HTTPStorages/szamowski.Hora-direct
+    - ~/Library/Preferences/szamowski.Hora-direct.plist
+aliases: []
+sources:
+  homebrew: hora-calendar

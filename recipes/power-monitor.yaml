@@ -1,0 +1,34 @@
+id: power-monitor
+name: Power Monitor
+vendor: SAP SE
+bundle_id: corp.sap.PowerMonitor
+team_id: 7R5ZEU67FQ
+homepage: https://github.com/SAP/power-monitoring-tool-for-macos
+description: Reports the status of the power adapter and battery, from SAP's open source Mac tools.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: SAP/power-monitoring-tool-for-macos
+    asset: PowerMonitor_*.pkg
+  blocking:
+    - corp.sap.PowerMonitor
+uninstall:
+  quit:
+    - corp.sap.PowerMonitor
+  remove:
+    - /Applications/Power Monitor.app
+  launchd:
+    - corp.sap.PowerMonitorDaemon
+  pkgutil:
+    - corp.sap.PowerMonitor.pkg
+  remove_user_data:
+    - ~/Library/Caches/corp.sap.PowerMonitor
+    - ~/Library/HTTPStorages/corp.sap.PowerMonitor
+    - ~/Library/Preferences/corp.sap.PowerMonitor.plist
+    - ~/Library/Saved Application State/corp.sap.PowerMonitor.savedState
+aliases: []
+sources:
+  installomator: powermonitor
+  homebrew: power-monitor

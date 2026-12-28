@@ -1,0 +1,34 @@
+id: elevate24
+name: Elevate24
+vendor: Jigsaw Systems Ltd
+bundle_id: com.jigsaw24.Elevate24
+team_id: 563MYW3H73
+homepage: https://github.com/Jigsaw24/Elevate24
+description: Gives standard users temporary admin rights on a managed Mac for a set time, with a reason that is logged.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Jigsaw24/Elevate24
+    asset: Elevate24-*.pkg
+  blocking:
+    - com.jigsaw24.Elevate24
+uninstall:
+  quit:
+    - com.jigsaw24.Elevate24
+  remove:
+    - /Applications/Elevate24.app
+  launchd:
+    - com.jigsaw24.Elevate24Helper
+    - com.jigsaw24.Elevate24
+  pkgutil:
+    - com.jigsaw24.Elevate24
+  remove_user_data:
+    - ~/Library/Caches/com.jigsaw24.Elevate24
+    - ~/Library/HTTPStorages/com.jigsaw24.Elevate24
+    - ~/Library/Preferences/com.jigsaw24.Elevate24.plist
+    - ~/Library/Saved Application State/com.jigsaw24.Elevate24.savedState
+aliases: []
+sources:
+  installomator: elevate24

@@ -1,0 +1,30 @@
+id: elephas
+name: Elephas
+vendor: Selvam S
+bundle_id: com.kamban.elephas
+team_id: Y8TM6F3MC9
+homepage: https://elephas.app/
+description: AI writing assistant that answers questions from your own documents and notes and rewrites text in any app.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://assets.elephas.app/index.xml
+  blocking:
+    - com.kamban.elephas
+  self_updates: true
+  app: Elephas.app
+uninstall:
+  quit:
+    - com.kamban.elephas
+  remove:
+    - /Applications/Elephas.app
+  remove_user_data:
+    - ~/Library/Application Support/Elephas
+    - ~/Library/Caches/com.kamban.elephas
+    - ~/Library/HTTPStorages/com.kamban.elephas
+    - ~/Library/Preferences/com.kamban.elephas.plist
+aliases: []
+sources:
+  homebrew: elephas

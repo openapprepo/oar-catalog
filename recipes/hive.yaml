@@ -1,0 +1,31 @@
+id: hive
+name: Hive
+vendor: M.A Tedooo Group Ltd
+bundle_id: com.hive.app
+team_id: SQ65AQ9V2J
+homepage: https://github.com/morapelker/hive
+description: Orchestrates several AI coding agents that work in parallel across different projects.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: morapelker/hive
+    asset: Hive-*-arm64.dmg
+  blocking:
+    - com.hive.app
+  self_updates: true
+  app: Hive.app
+uninstall:
+  quit:
+    - com.hive.app
+  remove:
+    - /Applications/Hive.app
+  remove_user_data:
+    - ~/Library/Application Support/hive
+    - ~/Library/Logs/hive
+    - ~/Library/Preferences/com.hive.app.plist
+    - ~/Library/Saved Application State/com.hive.app.savedState
+aliases: []
+sources:
+  homebrew: hive-app

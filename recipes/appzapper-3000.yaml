@@ -1,0 +1,30 @@
+id: appzapper-3000
+name: AppZapper 3000
+vendor: Austin Sarner
+bundle_id: com.appzapper.appzapper3000
+team_id: H6UVA2SS4K
+homepage: https://appzapper.com/
+description: Uninstaller that removes an app together with its support files, preferences and caches when you drop it on the window.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://appzapper.com/3000-updates/appcast.xml
+  blocking:
+    - com.appzapper.appzapper3000
+  app: AppZapper 3000.app
+uninstall:
+  quit:
+    - com.appzapper.appzapper3000
+  remove:
+    - /Applications/AppZapper 3000.app
+  remove_user_data:
+    - ~/Library/Application Support/AppZapper
+    - ~/Library/Caches/com.appzapper.appzapper3000
+    - ~/Library/HTTPStorages/com.appzapper.appzapper3000
+    - ~/Library/Preferences/com.appzapper.appzapper2.plist
+    - ~/Library/Preferences/com.appzapper.appzapper3000.plist
+aliases: []
+sources:
+  homebrew: appzapper

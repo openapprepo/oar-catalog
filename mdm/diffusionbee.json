@@ -1,0 +1,49 @@
+{
+  "id": "diffusionbee",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.3",
+    "at": "2026-12-22T20:26:09Z",
+    "source_sha256": "1c6deb9f4c745ca86631cc830951b69d5359a13bad13e87e34712617881c2977",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.diffusionbee.diffusionbee",
+    "team_id": "6QF6Z7X8UW",
+    "designated_requirement": "identifier \"com.diffusionbee.diffusionbee\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6QF6Z7X8UW\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGDisplayStreamCreate (web engine)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/core/cv2/cv2.abi3.so: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.diffusionbee.diffusionbee"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

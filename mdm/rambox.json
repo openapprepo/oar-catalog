@@ -1,0 +1,140 @@
+{
+  "id": "rambox",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.0",
+    "at": "2026-12-23T21:14:08Z",
+    "source_sha256": "3ff54ac108b98aa8ff18988a245e00545076e410b075573664086723c36ac578",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.rambox",
+    "team_id": "7F292FPD69",
+    "designated_requirement": "identifier \"com.rambox\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"7F292FPD69\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_LocationServices",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: requestAlwaysAuthorization",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/.vite/build/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.rambox"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

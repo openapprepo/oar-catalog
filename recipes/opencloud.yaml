@@ -1,0 +1,34 @@
+id: opencloud
+name: OpenCloud
+vendor: OpenCloud GmbH
+bundle_id: eu.opencloud.desktop
+team_id: 8P6LQ2M542
+homepage: https://github.com/opencloud-eu/desktop
+description: Desktop client that keeps files and folders in sync between the Mac and an OpenCloud server.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: opencloud-eu/desktop
+    asset: OpenCloud_Desktop-v*-macos-clang-arm64.pkg
+  blocking:
+    - eu.opencloud.desktop
+uninstall:
+  quit:
+    - eu.opencloud.desktop
+  remove:
+    - /Applications/OpenCloud.app
+  pkgutil:
+    - eu.opencloud.client
+    - eu.opencloud.desktop
+    - eu.opencloud.finderPlugin
+  remove_user_data:
+    - ~/Library/Application Scripts/eu.opencloud.desktopclient.FinderSyncExt
+    - ~/Library/Application Support/OpenCloud
+    - ~/Library/Caches/eu.opencloud.desktopclient
+    - ~/Library/Preferences/eu.opencloud.desktopclient.plist
+    - ~/Library/Preferences/OpenCloud
+aliases: []
+sources:
+  homebrew: opencloud

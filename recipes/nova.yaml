@@ -1,0 +1,36 @@
+id: nova
+name: Nova
+vendor: Panic, Inc.
+bundle_id: com.panic.Nova
+team_id: VE8FC488U5
+homepage: https://nova.app/
+description: Native code editor from Panic with a built-in terminal, Git tools, task runner and extension library.
+category: development
+install:
+  format: zip
+  download: https://download.panic.com/nova/Nova-Latest.zip
+  version_from:
+    type: redirect
+  blocking:
+    - com.panic.Nova
+  self_updates: true
+  app: Nova.app
+uninstall:
+  quit:
+    - com.panic.Nova
+  remove:
+    - /Applications/Nova.app
+    - /Library/LaunchDaemons/com.panic.NovaPrivilegedHelper.plist
+    - /Library/PrivilegedHelperTools/com.panic.NovaPrivilegedHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/com.panic.Nova.NovaQuickLookPreview
+    - ~/Library/Application Scripts/com.panic.Nova.NovaQuickLookThumbnail
+    - ~/Library/Caches/com.panic.Nova
+    - ~/Library/Containers/com.panic.Nova.NovaQuickLookPreview
+    - ~/Library/Containers/com.panic.Nova.NovaQuickLookThumbnail
+    - ~/Library/Preferences/com.panic.Nova.plist
+    - ~/Library/WebKit/com.panic.Nova
+aliases: []
+sources:
+  installomator: nova
+  homebrew: nova

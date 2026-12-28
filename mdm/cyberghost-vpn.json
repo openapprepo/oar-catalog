@@ -1,0 +1,38 @@
+{
+  "id": "cyberghost-vpn",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.2.0",
+    "at": "2026-12-23T22:55:19Z",
+    "source_sha256": "1a16ca06a0dc50a8ed598d2b673d188fc175dde1b7a0d21d2a631101de611cab",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.cyberghostsrl.cyberghostmac",
+    "team_id": "JHBA9UTELB",
+    "designated_requirement": "anchor apple generic and identifier \"com.cyberghostsrl.cyberghostmac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JHBA9UTELB)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.cyberghostsrl.cyberghostmac.CGHelper",
+      "identifier_type": "path",
+      "identifier": "com.cyberghostsrl.cyberghostmac.CGHelper",
+      "team_id": "JHBA9UTELB",
+      "designated_requirement": "anchor apple generic and identifier \"com.cyberghostsrl.cyberghostmac.CGHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JHBA9UTELB)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.cyberghostsrl.cyberghostmac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

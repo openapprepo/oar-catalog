@@ -1,0 +1,100 @@
+{
+  "id": "riverside",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.37.1",
+    "at": "2026-12-26T17:10:40Z",
+    "source_sha256": "69b9c8b3e8cc814d285704414880878407d7ebcc9af1efe0ced6e14862c78dc8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "RVS-Riverside.fm-Mac",
+    "team_id": "LH94UTHM4U",
+    "designated_requirement": "anchor apple generic and identifier \"RVS-Riverside.fm-Mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LH94UTHM4U)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/RiversideHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "RVS-Riverside.fm.Riverside-Helper",
+      "team_id": "LH94UTHM4U",
+      "designated_requirement": "anchor apple generic and identifier \"RVS-Riverside.fm.Riverside-Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LH94UTHM4U)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/RVSDesktopShared.framework/Versions/A/RVSDesktopShared: addGlobalMonitorForEventsMatchingMask",
+        "Contents/MacOS/RiversideStudio: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/RiversideStudio: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/RVSBase.framework/Versions/A/RVSBase: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Frameworks/RVSBase.framework/Versions/A/RVSBase: AVCaptureDeviceTypeExternal",
+        "Contents/Frameworks/RVSBase.framework/Versions/A/RVSBase: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/RiversideStudio: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Permissions.framework/Versions/A/Permissions: PHPhotoLibrary",
+        "Contents/Frameworks/RVSBase.framework/Versions/A/RVSBase: PHPhotoLibrary",
+        "Contents/Frameworks/Utils.framework/Versions/A/Utils: PHPhotoLibrary"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "RVS-Riverside.fm.Riverside-Helper",
+      "bundle_id": "RVS-Riverside.fm.Riverside-Helper",
+      "program": "Contents/Library/LoginItems/RiversideHelper.app",
+      "team_id": "LH94UTHM4U"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "RVS-Riverside.fm-Mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "RVS-Riverside.fm-Mac.FileProvider",
+      "team_id": "LH94UTHM4U",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/RiversideFileProvider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"RVS-Riverside.fm-Mac.FileProvider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LH94UTHM4U)"
+    }
+  ],
+  "advice": []
+}

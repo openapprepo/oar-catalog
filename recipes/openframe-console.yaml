@@ -1,0 +1,33 @@
+id: openframe-console
+name: OpenFrame Console
+vendor: Flamingo AI, Inc.
+bundle_id: com.openframe.console
+team_id: F7LDSU8JPJ
+homepage: https://openframe.ai/
+description: Desktop console for OpenFrame, an open-source platform for IT teams to manage and remotely reach devices.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: flamingo-stack/openframe-oss-frontend
+    asset: OpenFrame-Console_*_universal.dmg
+  blocking:
+    - com.openframe.console
+  self_updates: true
+  app: OpenFrame Console.app
+uninstall:
+  quit:
+    - com.openframe.console
+  remove:
+    - /Applications/OpenFrame Console.app
+  launchd:
+    - com.openframe.console
+  remove_user_data:
+    - ~/Library/Application Support/com.openframe.console
+    - ~/Library/Caches/com.openframe.console
+    - ~/Library/Logs/com.openframe.console
+    - ~/Library/WebKit/com.openframe.console
+aliases: []
+sources:
+  homebrew: openframe-console

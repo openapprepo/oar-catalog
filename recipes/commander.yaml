@@ -1,0 +1,32 @@
+id: commander
+name: Commander
+vendor: Marcin Krzyzanowski
+bundle_id: com.krzyzanowskim.Commander
+team_id: 67RAULRX93
+homepage: https://thecommander.app/
+description: Dual-pane file manager with keyboard-driven navigation and built-in AI help for file tasks.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://softwareupdate.thecommander.app/appcast/commanderai-appcast.xml
+  blocking:
+    - com.krzyzanowskim.Commander
+  self_updates: true
+  app: Commander.app
+uninstall:
+  quit:
+    - com.krzyzanowskim.Commander
+  remove:
+    - /Applications/Commander.app
+  remove_user_data:
+    - ~/Library/Application Support/Commander
+    - ~/Library/Caches/com.krzyzanowskim.Commander
+    - ~/Library/Caches/Commander
+    - ~/Library/Commander
+    - ~/Library/HTTPStorages/com.krzyzanowskim.Commander
+    - ~/Library/Preferences/com.krzyzanowskim.Commander.plist
+aliases: []
+sources:
+  homebrew: commander

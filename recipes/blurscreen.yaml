@@ -1,0 +1,31 @@
+id: blurscreen
+name: BlurScreen
+vendor: Sanskar Tiwari
+bundle_id: com.sanskar.blurscreen
+team_id: 5B3TSSBFG3
+homepage: https://www.blurscreen.app/
+description: Blurs sensitive information on the screen, such as passwords and messages, while you share or record it.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://www.blurscreen.app/update/mac/blurscreen.xml
+  blocking:
+    - com.sanskar.blurscreen
+  self_updates: true
+  download: https://www.blurscreen.app/assets/BlurScreen-v2.pkg
+uninstall:
+  quit:
+    - com.sanskar.blurscreen
+  remove:
+    - /Applications/BlurScreen.app
+  pkgutil:
+    - com.sanskar.blurscreen
+  remove_user_data:
+    - ~/Library/Caches/com.sanskar.blurscreen
+    - ~/Library/HTTPStorages/com.sanskar.blurscreen
+    - ~/Library/Preferences/com.sanskar.blurscreen.plist
+aliases: []
+sources:
+  homebrew: blurscreen

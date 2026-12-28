@@ -1,0 +1,65 @@
+{
+  "id": "batfi",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.2.1",
+    "at": "2026-12-22T23:36:55Z",
+    "source_sha256": "5fd07caab8165fb6da95e6965dce795fa0977d84db7eb9bdf02fa09de66be400",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "software.micropixels.BatFi",
+    "team_id": "YL78V8PY6H",
+    "designated_requirement": "anchor apple generic and identifier \"software.micropixels.BatFi\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YL78V8PY6H)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/BatFiHelper",
+      "identifier_type": "path",
+      "identifier": "software.micropixels.BatFi.Helper",
+      "team_id": "YL78V8PY6H",
+      "designated_requirement": "anchor apple generic and identifier \"software.micropixels.BatFi.Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YL78V8PY6H)"
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/BatFi: SCShareableContent",
+        "Contents/MacOS/BatFi: SCStream"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BatFi: Privacy_LocationServices",
+        "Contents/MacOS/BatFi: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "software.micropixels.BatFi.Helper",
+      "program": "Contents/MacOS/BatFiHelper",
+      "team_id": "YL78V8PY6H"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "software.micropixels.BatFi"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

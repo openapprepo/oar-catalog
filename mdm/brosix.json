@@ -1,0 +1,77 @@
+{
+  "id": "brosix",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.2.4",
+    "at": "2026-12-27T17:56:36Z",
+    "source_sha256": "c46b9a5abac555a427d5e1a6fab11577495c4fd5dbc536ff001b8016617058b0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.brosix.mac",
+    "team_id": "TA6P23NW8H",
+    "designated_requirement": "identifier \"com.brosix.mac\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TA6P23NW8H",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/screensharing/screensharing.dylib: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/plugins/screensharing/screensharing.dylib: CGDisplayCreateImage",
+        "Contents/MacOS/plugins/screenshot/screenshot.dylib: CGDisplayCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libvideo_engine.so: AVCaptureVideoDataOutput",
+        "Contents/PlugIns/mediaservice/libqavfcamera.dylib: AVCaptureStillImageOutput",
+        "Contents/PlugIns/mediaservice/libqavfcamera.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

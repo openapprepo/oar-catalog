@@ -1,0 +1,88 @@
+{
+  "id": "airbuild",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.9",
+    "at": "2026-12-27T00:24:53Z",
+    "source_sha256": "cfdf285f5c2a5f0ef8c2e9c8bc3896a822230f89c9e95a0dc008e611cbd85ccf",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "plus.yellow.AirBuild",
+    "team_id": "QDJ93ZUQ9B",
+    "designated_requirement": "identifier \"plus.yellow.AirBuild\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QDJ93ZUQ9B",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: AXUIElementCreateApplication",
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: AXUIElementPerformAction"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: CGPreflightPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AirBuild: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/Resources/environment-local.bundle/lib/libsimkit.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AirBuild: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "plus.yellow.AirBuild"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "plus.yellow.AirBuild.NotificationService",
+      "team_id": "QDJ93ZUQ9B",
+      "extension_point": "com.apple.usernotifications.service",
+      "path": "Contents/PlugIns/AirBuildNotificationService.appex",
+      "designated_requirement": "identifier \"plus.yellow.AirBuild.NotificationService\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = QDJ93ZUQ9B"
+    }
+  ],
+  "advice": []
+}

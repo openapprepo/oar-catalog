@@ -30,7 +30,7 @@ test("the report lists what needs work, oldest first, and leaves out what does n
   assert.doesNotMatch(md, /\.\.\/x|nope/);
   assert.match(md, /#7 Version check: a-app {4}b  \| 2 days/);
   assert.match(md, /Install failing \(1\)\n\n- `a-app` since 2026-12-14T00:00:00Z \(1 day\)/);
-  assert.match(md, /within 30 days without a new version \(1\)[\s\S]*`c-app` \| 3\.0 \| 2026-11-20 \| 2026-12-20/);
+  assert.doesNotMatch(md, /c-app/, "a quiet app is not on its way out");
   assert.match(md, /## Deprecated \(0\)/);
 });
 

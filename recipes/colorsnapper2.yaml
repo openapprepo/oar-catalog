@@ -1,0 +1,30 @@
+id: colorsnapper2
+name: ColorSnapper2
+vendor: Alexander Danmayer
+bundle_id: com.koolesache.ColorSnapper2
+team_id: 6U325Z8W3G
+homepage: https://colorsnapper.com/
+description: Picks colors from anywhere on screen with a magnifier and copies them in the code format you need.
+category: design
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://cs2-appcast.s3.amazonaws.com/appcast.xml
+  blocking:
+    - com.koolesache.ColorSnapper2
+  app: ColorSnapper2.app
+uninstall:
+  quit:
+    - com.koolesache.ColorSnapper2
+  remove:
+    - /Applications/ColorSnapper2.app
+  remove_user_data:
+    - ~/Library/Application Support/ColorSnapper2
+    - ~/Library/Application Support/com.koolesache.ColorSnapper2
+    - ~/Library/Caches/com.koolesache.ColorSnapper2
+    - ~/Library/Cookies/com.koolesache.ColorSnapper2.binarycookies
+    - ~/Library/Preferences/com.koolesache.ColorSnapper2.plist
+aliases: []
+sources:
+  homebrew: colorsnapper

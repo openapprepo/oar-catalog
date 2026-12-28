@@ -1,0 +1,61 @@
+{
+  "id": "elevate24",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6.2",
+    "at": "2026-12-27T18:37:56Z",
+    "source_sha256": "e09f54a7a486a6811e9b02434ca482fb099532f0a3fdbf21e89cf6fa84a04653",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.jigsaw24.Elevate24",
+    "team_id": "563MYW3H73",
+    "designated_requirement": "anchor apple generic and identifier \"com.jigsaw24.Elevate24\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"563MYW3H73\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Elevate24.app/Contents/MacOS/Elevate24",
+      "identifier_type": "path",
+      "identifier": "com.jigsaw24.Elevate24",
+      "team_id": "563MYW3H73",
+      "designated_requirement": "anchor apple generic and identifier \"com.jigsaw24.Elevate24\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"563MYW3H73\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.jigsaw24.Elevate24Extension",
+      "team_id": "563MYW3H73",
+      "types": [
+        "endpoint_security"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.jigsaw24.Elevate24Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"563MYW3H73\")"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.jigsaw24.Elevate24",
+      "program": "/Applications/Elevate24.app/Contents/MacOS/Elevate24",
+      "team_id": "563MYW3H73"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.jigsaw24.Elevate24Helper",
+      "program": "/Library/PrivilegedHelperTools/com.jigsaw24.Elevate24Helper.app/Contents/MacOS/com.jigsaw24.Elevate24Helper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.jigsaw24.Elevate24"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

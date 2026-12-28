@@ -1,0 +1,30 @@
+id: monokle
+name: Monokle
+vendor: Kubeshop
+bundle_id: io.kubeshop.monokle
+team_id: EJ53GLCU2E
+homepage: https://github.com/kubeshop/monokle
+description: Desktop tool to browse, edit and validate Kubernetes YAML manifests, Helm charts and Kustomize overlays before deploying.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: kubeshop/monokle
+    asset: Monokle-mac-*-universal.dmg
+  blocking:
+    - io.kubeshop.monokle
+  app: Monokle.app
+uninstall:
+  quit:
+    - io.kubeshop.monokle
+  remove:
+    - /Applications/Monokle.app
+  remove_user_data:
+    - ~/Library/Application Support/monokle
+    - ~/Library/Logs/monokle
+    - ~/Library/Preferences/io.kubeshop.monokle.plist
+    - ~/Library/Saved Application State/io.kubeshop.monokle.savedState
+aliases: []
+sources:
+  homebrew: monokle

@@ -1,6 +1,6 @@
 # Catalog keys
 
-`catalog-keys.json` holds the **public** keys that the published catalog is signed with (`oar.catalog-keys.v1`: one ECDSA P-256 key and one ML-DSA-65 key, both required). A reader trusts `catalog.json`, `recipes.json`, `mdm.json` and `versions.json` only when both signatures in the `.sig` file next to them are valid for these keys. `npm run check-signature` does that check on `dist/`, and CI runs it before anything is published. How any other program checks the published files, step by step and with OpenSSL, is in [Checking a published file yourself](../README.md#checking-a-published-file-yourself).
+`catalog-keys.json` holds the **public** keys that the published catalog is signed with (`oar.catalog-keys.v1`: one ECDSA P-256 key and one ML-DSA-65 key, both required). A reader trusts `catalog.json`, `recipes.json`, `mdm.json`, `versions.json` and `status.json` only when both signatures in the `.sig` file next to them are valid for these keys. `npm run check-signature` does that check on `dist/`, and CI runs it before anything is published. How any other program checks the published files, step by step and with OpenSSL, is in [Checking a published file yourself](../README.md#checking-a-published-file-yourself).
 
 ## Fingerprints
 
@@ -25,7 +25,7 @@ The key IDs say so: `catalog-oar-dev-ec-20261207` and `catalog-oar-dev-mldsa-202
 
 - The private half is not in this repository. It is kept as the secret `CATALOG_DEV_KEY` of the GitHub environment `catalog-signing`, and the workflow [`publish.yml`](../.github/workflows/publish.yml) signs with it.
 - The environment only deploys from `main`, so pull requests (also from branches in this repository) and runs on other branches never get the key. Still, a CI secret is not the final protection: whoever can change `main` can sign a catalog. It is good enough to develop against, and nothing more.
-- The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a runner. This file then gets the new public keys, and readers need those too. `versions.json` then gets a key of its own: it is renewed every 6 hours by a job that reads vendor downloads, and that job must not be able to sign recipes. How the keys are changed is in [SECURITY.md](../SECURITY.md#changing-the-catalog-keys).
+- The key will be replaced by a key in Google Cloud KMS, which signs without the private key ever being on a runner. This file then gets the new public keys, and readers need those too. `versions.json` then gets a key of its own: it is renewed every hour by a job that reads vendor downloads, and that job must not be able to sign recipes. How the keys are changed is in [SECURITY.md](../SECURITY.md#changing-the-catalog-keys).
 
 ## The secret
 

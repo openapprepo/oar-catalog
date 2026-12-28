@@ -1,0 +1,68 @@
+{
+  "id": "radio-silence",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.4",
+    "at": "2026-12-25T10:12:11Z",
+    "source_sha256": "5c21f1da03100e6b024f244fe453f7f6a844ab1137acbc755577ed39e707352c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.radiosilenceapp.client",
+    "team_id": "6JQLCT6DRB",
+    "designated_requirement": "anchor apple generic and identifier \"com.radiosilenceapp.client\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JQLCT6DRB\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/Radio Silence.app/Contents/MacOS/Radio Silence",
+      "identifier_type": "path",
+      "identifier": "com.radiosilenceapp.client",
+      "team_id": "6JQLCT6DRB",
+      "designated_requirement": "anchor apple generic and identifier \"com.radiosilenceapp.client\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JQLCT6DRB\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.radiosilenceapp.client.NetworkExtension",
+      "team_id": "6JQLCT6DRB",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.radiosilenceapp.client.NetworkExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JQLCT6DRB\")",
+      "network_providers": [
+        "filter-data"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.radiosilenceapp.trial",
+      "program": "/Applications/Radio Silence.app/Contents/MacOS/Radio Silence"
+    },
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.radiosilenceapp.agent",
+      "bundle_id": "com.radiosilenceapp.client",
+      "program": "/Applications/Radio Silence.app/Contents/MacOS/Radio Silence",
+      "team_id": "6JQLCT6DRB"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.radiosilenceapp.nke"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

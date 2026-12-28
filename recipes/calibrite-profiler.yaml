@@ -1,0 +1,35 @@
+id: calibrite-profiler
+name: calibrite PROFILER
+vendor: Calibrite LLC
+bundle_id: com.calibrite.profiler
+team_id: 5C392763F5
+homepage: https://calibrite.com/calibrite-profiler/
+description: Calibrates and profiles displays with Calibrite, ColorChecker and X-Rite measuring devices.
+category: design
+install:
+  format: dmg
+  download: https://github.com/LUMESCA/calibrite-profiler-releases/releases/download/v*/calibrite-PROFILER-*.dmg
+  version_from:
+    type: page
+    url: https://calibrite.com/us/software-downloads/
+  blocking:
+    - com.calibrite.profiler
+  self_updates: true
+  app: calibrite PROFILER.app
+uninstall:
+  quit:
+    - com.calibrite.profiler
+  remove:
+    - /Applications/calibrite PROFILER.app
+  remove_user_data:
+    - ~/Library/Application Support/calibrite PROFILER
+    - ~/Library/Application Support/calibrite-profiler
+    - ~/Library/Caches/calibrite PROFILER
+    - ~/Library/Logs/calibrite PROFILER
+    - ~/Library/Logs/calibrite-profiler
+    - ~/Library/Preferences/com.calibrite.profiler.plist
+    - ~/Library/Saved Application State/com.calibrite.profiler.savedState
+aliases: []
+sources:
+  installomator: calibriteprofiler
+  homebrew: calibrite-profiler

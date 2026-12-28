@@ -1,0 +1,27 @@
+id: hotkeyclash
+name: HotkeyClash
+vendor: Kemal Esensoy
+bundle_id: com.hotkeyclash.app
+team_id: FBT967MAS7
+homepage: https://hotkeyclash.com/
+description: Menu bar tool that scans installed apps for keyboard shortcuts that clash with each other or with the system.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Wunderlandmedia/HotkeyClash
+    asset: HotkeyClash-*.dmg
+  blocking:
+    - com.hotkeyclash.app
+  app: HotkeyClash.app
+uninstall:
+  quit:
+    - com.hotkeyclash.app
+  remove:
+    - /Applications/HotkeyClash.app
+  remove_user_data:
+    - ~/Library/Preferences/com.hotkeyclash.app.plist
+aliases: []
+sources:
+  homebrew: hotkeyclash

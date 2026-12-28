@@ -1,0 +1,33 @@
+id: postlab
+name: PostLab
+vendor: The Sync Factory
+bundle_id: video.hedge.PostLab.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/postlab
+description: Version control and collaboration for video editing projects in Final Cut Pro, Premiere Pro and Resolve.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/postlab/macos/appcast/postlab-prod.xml
+  blocking:
+    - video.hedge.PostLab.Mac
+  pkg: PostLab Installer.pkg
+uninstall:
+  quit:
+    - video.hedge.PostLab.Mac
+  remove:
+    - /Applications/PostLab.app
+  launchd:
+    - nl.syncfactory.HedgeHelper.Mac
+  pkgutil:
+    - video.hedge.PostLab.Mac
+  remove_user_data:
+    - ~/Library/Caches/video.hedge.PostLab.Mac
+    - ~/Library/HTTPStorages/video.hedge.PostLab.Mac
+    - ~/Library/Preferences/video.hedge.PostLab.Mac.plist
+    - ~/Library/Saved Application State/video.hedge.PostLab.Mac.savedState
+aliases: []
+sources:
+  installomator: postlab

@@ -1,0 +1,66 @@
+{
+  "id": "clipboard-remote",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.3",
+    "at": "2026-12-27T17:24:49Z",
+    "source_sha256": "039828ddef25e503c110d3eb9482045652061f6055366313c41025cce297ac34",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ntwind.remote.clipboard",
+    "team_id": "38G42XKPST",
+    "designated_requirement": "identifier \"com.ntwind.remote.clipboard\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"38G42XKPST\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.ntwind.remote.clipboard-LaunchAtLoginHelper",
+      "team_id": "38G42XKPST",
+      "designated_requirement": "identifier \"com.ntwind.remote.clipboard-LaunchAtLoginHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"38G42XKPST\""
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Location",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clipboard Remote: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Clipboard Remote: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Clipboard Remote: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/app_settings.framework/Versions/A/app_settings: Privacy_Camera"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.ntwind.remote.clipboard-LaunchAtLoginHelper",
+      "bundle_id": "com.ntwind.remote.clipboard-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "38G42XKPST"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

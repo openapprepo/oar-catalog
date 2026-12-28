@@ -1,0 +1,30 @@
+id: atoll
+name: Atoll
+vendor: Hariharan Mudaliar
+bundle_id: com.Ebullioscopic.Atoll
+team_id: 9Y64TRM77N
+homepage: https://getatoll.app/
+description: Turns the MacBook notch into an interactive area for media controls, system stats and live activities.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Ebullioscopic/Atoll
+    asset: Atoll-*.dmg
+  blocking:
+    - com.Ebullioscopic.Atoll
+  self_updates: true
+  app: Atoll.app
+uninstall:
+  quit:
+    - com.Ebullioscopic.Atoll
+  remove:
+    - /Applications/Atoll.app
+  remove_user_data:
+    - ~/Library/Caches/com.Ebullioscopic.Atoll
+    - ~/Library/HTTPStorages/com.Ebullioscopic.Atoll
+    - ~/Library/Preferences/com.Ebullioscopic.Atoll.plist
+aliases: []
+sources:
+  homebrew: atoll

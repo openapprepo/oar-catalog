@@ -1,0 +1,80 @@
+{
+  "id": "openscreen",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.0",
+    "at": "2026-12-23T08:22:09Z",
+    "source_sha256": "88babdfa844f8b2f6b7928ee6e972f0be76f3a2e4ab1429256411685a7795597",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.etiennelescot.openscreen",
+    "team_id": "M4LK7C6S84",
+    "designated_requirement": "identifier \"com.etiennelescot.openscreen\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = M4LK7C6S84",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/electron/native/bin/darwin-arm64/openscreen-macos-cursor-helper: AXIsProcessTrusted",
+        "Contents/Resources/electron/native/bin/darwin-arm64/openscreen-macos-cursor-helper: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/electron/native/bin/darwin-arm64/openscreen-macos-cursor-helper: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/electron/native/bin/darwin-arm64/openscreen-screencapturekit-helper: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/electron/native/bin/darwin-arm64/openscreen-screencapturekit-helper: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar: askForMediaAccess(\"camera\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.etiennelescot.openscreen"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

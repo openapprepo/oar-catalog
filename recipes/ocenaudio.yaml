@@ -1,0 +1,29 @@
+id: ocenaudio
+name: ocenaudio
+vendor: Rui Seara Junior
+bundle_id: com.ocenaudio
+team_id: ZMUMSKSPM6
+homepage: https://www.ocenaudio.com/en
+description: Free, cross-platform audio editor for recording, editing and analyzing sound files with real-time effect previews.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.ocenaudio
+  app: ocenaudio.app
+  download: https://www.ocenaudio.com/downloads/index.php/ocenaudio_universal.dmg?
+uninstall:
+  quit:
+    - com.ocenaudio
+  remove:
+    - /Applications/ocenaudio.app
+  remove_user_data:
+    - ~/Library/Application Support/ocenaudio
+    - ~/Library/Caches/ocenaudio
+    - ~/Library/Preferences/com.ocenaudio.plist
+    - ~/Library/Saved Application State/com.ocenaudio.savedState
+aliases: []
+sources:
+  homebrew: ocenaudio

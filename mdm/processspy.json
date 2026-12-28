@@ -1,0 +1,60 @@
+{
+  "id": "processspy",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.15.2",
+    "at": "2026-12-23T11:00:30Z",
+    "source_sha256": "9426eadddebe0f0b2aba1da36c0522f309fe14d0abee72d3ae6dccd8e0d1b0aa",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.itone.ProcessSpy",
+    "team_id": "CU2ZY4UU43",
+    "designated_requirement": "anchor apple generic and identifier \"com.itone.ProcessSpy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CU2ZY4UU43)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/com.itone.ProcessSpy.PrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.itone.ProcessSpy.PrivilegedHelper",
+      "team_id": "CU2ZY4UU43",
+      "designated_requirement": "anchor apple generic and identifier \"com.itone.ProcessSpy.PrivilegedHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CU2ZY4UU43)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ProcessSpy: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/ProcessSpy: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.itone.ProcessSpy.Helper",
+      "bundle_id": "com.itone.ProcessSpy",
+      "program": "Contents/MacOS/com.itone.ProcessSpy.PrivilegedHelper",
+      "team_id": "CU2ZY4UU43"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

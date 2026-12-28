@@ -1,0 +1,28 @@
+id: subtitle-edit
+name: Subtitle Edit
+vendor: Nikolaj Olsson
+bundle_id: dk.nikse.subtitleedit
+team_id: MFC9L2T4RB
+homepage: https://www.nikse.dk/subtitleedit
+description: Editor for video subtitles that syncs, translates and converts between hundreds of subtitle formats.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: SubtitleEdit/subtitleedit
+    asset: SubtitleEdit-macOS-ARM64.dmg
+  blocking:
+    - dk.nikse.subtitleedit
+  app: Subtitle Edit.app
+uninstall:
+  quit:
+    - dk.nikse.subtitleedit
+  remove:
+    - /Applications/Subtitle Edit.app
+  remove_user_data:
+    - ~/Library/Application Support/Subtitle Edit
+    - ~/Library/Preferences/dk.nikse.subtitleedit.plist
+aliases: []
+sources:
+  homebrew: subtitle-edit

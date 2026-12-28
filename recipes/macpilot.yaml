@@ -1,0 +1,32 @@
+id: macpilot
+name: MacPilot
+vendor: Koingo Software, Inc.
+bundle_id: com.koingosw.MacPilot
+team_id: CH23HELMP2
+homepage: https://www.koingosw.com/products/macpilot/
+description: Gives access to hundreds of hidden macOS settings and maintenance tasks from one window, without using Terminal.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.koingosw.MacPilot
+  self_updates: true
+  app: MacPilot.app
+  download: https://www.koingosw.com/products/macpilot/download/macpilot.dmg
+uninstall:
+  quit:
+    - com.koingosw.MacPilot
+  remove:
+    - /Applications/MacPilot.app
+  remove_user_data:
+    - ~/Library/Application Support/com.koingosw.MacPilot
+    - ~/Library/Caches/com.koingosw.MacPilot
+    - ~/Library/HTTPStorages/com.koingosw.MacPilot
+    - ~/Library/Preferences/com.koingosw.MacPilot.plist
+    - ~/Library/Saved Application State/com.koingosw.MacPilot.savedState
+    - ~/Library/WebKit/com.koingosw.MacPilot
+aliases: []
+sources:
+  homebrew: macpilot

@@ -1,0 +1,29 @@
+id: sanesidebuttons
+name: SaneSideButtons
+vendor: Jan-Philipp Hülsmann
+bundle_id: com.janhuelsmann.SaneSideButtons
+team_id: B7HSFEB698
+homepage: https://janhuelsmann.com/sanesidebuttons
+description: Makes the back and forward side buttons of a mouse work in apps and browsers.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: thealpa/SaneSideButtons
+    asset: SaneSideButtons.dmg
+  blocking:
+    - com.janhuelsmann.SaneSideButtons
+  app: SaneSideButtons.app
+uninstall:
+  quit:
+    - com.janhuelsmann.SaneSideButtons
+  remove:
+    - /Applications/SaneSideButtons.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.janhuelsmann.SaneSideButtons
+    - ~/Library/Containers/com.janhuelsmann.SaneSideButtons
+    - ~/Library/Preferences/com.janhuelsmann.sanesidebuttons.plist
+aliases: []
+sources:
+  homebrew: sanesidebuttons

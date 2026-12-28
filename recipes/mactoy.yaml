@@ -1,0 +1,32 @@
+id: mactoy
+name: Mactoy
+vendor: Clayton Conway
+bundle_id: com.mactoy.Mactoy
+team_id: MUQ3H79Y4N
+homepage: https://github.com/cashcon57/mactoy
+description: Creates Ventoy multi-boot USB drives on a Mac, so several ISO images can boot from one stick.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: cashcon57/mactoy
+    asset: Mactoy-*.dmg
+  blocking:
+    - com.mactoy.Mactoy
+  app: Mactoy.app
+uninstall:
+  quit:
+    - com.mactoy.Mactoy
+  remove:
+    - /Applications/Mactoy.app
+  launchd:
+    - com.mactoy.mactoyd
+  remove_user_data:
+    - ~/Library/Application Support/Mactoy
+    - ~/Library/Caches/com.mactoy.Mactoy
+    - ~/Library/HTTPStorages/com.mactoy.Mactoy
+    - ~/Library/Preferences/com.mactoy.Mactoy.plist
+aliases: []
+sources:
+  homebrew: mactoy
