@@ -34,3 +34,14 @@ jobs:
             for plist in $(find "/tmp/p/$d" -path '*.app/Contents/Info.plist' -maxdepth 5 2>/dev/null | head -3); do echo "-- $plist"; grep -A1 -E 'CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier' "$plist" | grep -oE '<string>[^<]*' | sed 's/<string>//'; done
           done
           for s in $(find . -maxdepth 3 -path '*Scripts*' -type f | head -5); do echo "== script $s"; head -40 "$s"; done
+      - name: Look for a Sparkle feed in the app
+        run: |
+          set -uo pipefail
+          app=$(find /tmp/p -maxdepth 4 -name '*.app' -type d | grep -i studio | head -1)
+          echo "app: $app"
+          echo "## SUFeedURL and Sparkle keys in Info.plist"
+          grep -A1 -E 'SU[A-Za-z]+' "$app/Contents/Info.plist" | head -20 || true
+          echo "## Sparkle.framework"
+          find "$app" -maxdepth 4 -iname '*sparkle*' | head -10
+          echo "## Update URLs in the executables and resources"
+          find "$app/Contents" -type f \( -perm -u+x -o -name '*.plist' -o -name '*.json' -o -name '*.ini' \) -size -200M 2>/dev/null | head -400 | xargs -I{} sh -c 'strings -n 12 "{}" 2>/dev/null' | grep -oiE 'https?://[A-Za-z0-9./_?=&%-]*(appcast|sparkle|update|upgrade|appDownload|getGroupApp)[A-Za-z0-9./_?=&%-]*' | sort | uniq -c | sort -rn | head -30
