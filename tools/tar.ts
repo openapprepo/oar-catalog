@@ -2,7 +2,7 @@
 //
 // An archive is unpacked before anything has checked it: the signature can only be checked once the app is out of it. So
 // what it lists decides first whether it is unpacked at all, by these rules, the same on every reader:
-//   - compressed with gzip, bzip2 or xz, by its first bytes, never by its name;
+//   - compressed with gzip, bzip2 or xz, by its first bytes and by what the program says it took off, never by its name;
 //   - a tar archive inside: macOS's tar also opens zip, iso, mtree and other formats, and those are refused;
 //   - only files, folders and symbolic links: no hard links, devices, pipes or sockets;
 //   - nothing with the setuid or setgid bit;
@@ -58,19 +58,22 @@ export function checkTarCompression(file: string): TarCompression {
  * Checks what `tar -tvv --numeric-owner` lists, by the rules at the top of this file, and throws with the first one it
  * breaks. One line per entry (the program writes a line end in a name as `\n`), then a line with the archive's format.
  */
-export function checkTarList(list: string): { entries: number; bytes: number } {
+export function checkTarList(list: string, compression: TarCompression): { entries: number; bytes: number } {
   let entries = 0;
   let bytes = 0;
   let format: string | null = null;
-  for (const line of list.split("\n")) {
-    if (line === "") continue;
+  if (!list.endsWith("\n")) throw new Error("tar: its list stops halfway");
+  for (const line of list.slice(0, -1).split("\n")) {
     if (format !== null) throw new Error("tar: its list goes on after the archive's format");
-    const f = /^Archive Format: ([^,]*),/.exec(line);
+    const f = /^Archive Format: ([^,]*), +Compression: (.*)$/.exec(line);
     if (f) {
       format = f[1]!;
+      // The program must have taken off the very compression the file starts with: an uncompressed archive whose first
+      // file is called "BZh..." starts with those bytes too.
+      if (f[2] !== compression) throw new Error(`tar: the file starts like ${compression}, but its compression is ${f[2]!.slice(0, 60)}`);
       continue;
     }
-    const m = /^(\S)(\S{9})\S*\s+\d+\s+\d+\s+\d+\s+(\d+(?:,\s*\d+)?)\s+(.*)$/s.exec(line);
+    const m = /^(\S)(\S{9})\S* +\d+ +\d+ +\d+ +(\d+(?:, *\d+)?) +(.*)$/s.exec(line);
     if (!m) throw new Error(`tar: a line of its list cannot be read: ${line.slice(0, 120)}`);
     const [, kind, mode, size, rest] = m as unknown as [string, string, string, string, string];
     // By the first letter, not by "link to" behind the name: a file may be called that.
@@ -93,7 +96,7 @@ export function checkTarList(list: string): { entries: number; bytes: number } {
  * `program` is a bsdtar: macOS's own by default.
  */
 export function unpackTar(file: string, to: string, program = "/usr/bin/tar"): void {
-  checkTarCompression(file);
+  const compression = checkTarCompression(file);
   // UTF-8: with the C locale the program fails on a pax archive that names a file with a letter outside ASCII.
   const env = { PATH: "/usr/bin:/bin", LC_ALL: process.platform === "darwin" ? "en_US.UTF-8" : "C.UTF-8" };
   const run = (args: string[]): string => {
@@ -105,7 +108,7 @@ export function unpackTar(file: string, to: string, program = "/usr/bin/tar"): v
       throw new Error(`tar: it could not be read: ${(err.stderr || err.message).replace(/\s+/g, " ").trim().slice(0, 200)}`);
     }
   };
-  checkTarList(run(["-tvv", "--numeric-owner", "-f", file]));
+  checkTarList(run(["-tvv", "--numeric-owner", "-f", file]), compression);
   mkdirSync(to, { mode: 0o700 });
   run(["-x", "--no-same-owner", "--no-same-permissions", "--no-acls", "--no-fflags", "--xattrs", "-f", file, "-C", to]);
 }

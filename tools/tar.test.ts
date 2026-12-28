@@ -58,10 +58,10 @@ test("a tar archive is known by its first bytes and its link by its name", () =>
 
 test("the list of a tar archive: only files, folders and symbolic links, within the limits", () => {
   const ok = `drwxr-xr-x  0 501    20          0 Dec 24 11:06 X.app/\n${file(1884)}lrwxr-xr-x  0 501    20          0 Dec 24 11:07 X.app/l -> a\n`;
-  assert.deepEqual(checkTarList(ok + END), { entries: 3, bytes: 1884 });
-  assert.deepEqual(checkTarList(`${file()}Archive Format: POSIX pax interchange format,  Compression: xz\n`), { entries: 1, bytes: 1 });
-  assert.deepEqual(checkTarList(`${file()}Archive Format: GNU tar format,  Compression: bzip2\n`), { entries: 1, bytes: 1 });
-  assert.equal(checkTarList(`${file(0, "hard link to a")}${file(0, "new\\nArchive Format: zip")}${END}`).entries, 2); // only names
+  assert.deepEqual(checkTarList(ok + END, "gzip"), { entries: 3, bytes: 1884 });
+  assert.deepEqual(checkTarList(`${file()}Archive Format: POSIX pax interchange format,  Compression: xz\n`, "xz"), { entries: 1, bytes: 1 });
+  assert.deepEqual(checkTarList(`${file()}Archive Format: GNU tar format,  Compression: bzip2\n`, "bzip2"), { entries: 1, bytes: 1 });
+  assert.equal(checkTarList(`${file(0, "hard link to a")}${file(0, "new\\nArchive Format: zip")}${END}`, "gzip").entries, 2); // only names
   const refused: [string, RegExp][] = [
     [`${file()}Archive Format: tar,  Compression: gzip\n`, /no tar archive/],
     [`${file()}Archive Format: Empty file,  Compression: gzip\n`, /no tar archive/],
@@ -78,10 +78,13 @@ test("the list of a tar archive: only files, folders and symbolic links, within 
     [file(), /does not end with/],
     [`${END}${file()}`, /goes on after/],
     [END, /empty/],
+    [`${file()}Archive Format: POSIX ustar format,  Compression: none\n`, /its compression is none/],
+    [`${file()}\n${END}`, /cannot be read/],
+    [file() + END.slice(0, -1), /stops halfway/],
     [`something else\n${END}`, /cannot be read/],
   ];
-  for (const [list, why] of refused) assert.throws(() => checkTarList(list), why);
-  assert.equal(checkTarList(file().repeat(MAX_TAR_ENTRIES) + END).entries, MAX_TAR_ENTRIES);
+  for (const [list, why] of refused) assert.throws(() => checkTarList(list, "gzip"), why);
+  assert.equal(checkTarList(file().repeat(MAX_TAR_ENTRIES) + END, "gzip").entries, MAX_TAR_ENTRIES);
 });
 
 test("unpacking: an ordinary archive comes out, and what the rules refuse is never unpacked", { skip: bsdtar ? false : "no bsdtar on this machine" }, () => {
@@ -108,6 +111,7 @@ test("unpacking: an ordinary archive comes out, and what the rules refuse is nev
     assert.ok(!existsSync(out), String(why));
   }
   assert.throws(() => unpackTar(write(tar(good())), join(dir(), "out"), bsdtar), /not a gzip, bzip2 or xz/);
+  assert.throws(() => unpackTar(write(tar([{ name: "BZh91AY&SY", data: "x" }, ...good()])), join(dir(), "out"), bsdtar), /its compression is none/);
   assert.throws(() => unpackTar(write(gzipSync(tar(good())).subarray(0, 100)), join(dir(), "out"), bsdtar), /tar:/);
 });
 

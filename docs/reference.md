@@ -178,7 +178,7 @@ Top level: the head, and `recipes`, one recipe per app, in the same order as `ap
 
 An archive has to be unpacked before anything has checked it: the signature can only be checked once the app is out of it. So a reader first lets the program that will unpack it list what it holds, and refuses the download when any of this is not so:
 
-- **Compression:** the file starts with the bytes of gzip (`1f 8b`), bzip2 (`BZh`) or xz (`fd 37 7a 58 5a 00`). Its name says nothing.
+- **Compression:** the file starts with the bytes of gzip (`1f 8b`), bzip2 (`BZh`) or xz (`fd 37 7a 58 5a 00`). Its name says nothing. The program must also say that it took off that same compression: an uncompressed archive whose first file is called `BZh…` starts with those bytes too.
 - **A tar archive inside.** macOS's `tar` also opens zip, iso, mtree and other formats; those are refused. The program calls the archive `POSIX pax interchange format`, `POSIX ustar format`, `GNU tar format` or `tar (non-POSIX)`; any other name is refused.
 - **Only files, folders and symbolic links:** no hard links, devices, pipes or sockets.
 - **No setuid or setgid bit** on any entry.
