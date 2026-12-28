@@ -215,7 +215,7 @@ export function locate(r: Recipe, root: string): { app: string; roots: { root: s
     if (!apps.length) throw new Error(`no ${r.install.app} with bundle ID ${r.bundle_id} in the unpacked download`);
     return { app: apps[0]!, roots: [] };
   }
-  // A package inside a disk image (install.pkg) is unpacked with the rest; its payloads are where the app is.
+  // A package inside a disk image or zip (install.pkg) is unpacked with the rest; its payloads are where the app is.
   if (r.install.pkg && !findPkg(root, r.install.pkg).length && !payloadRootsIn(root).length) throw new Error(`no package ${r.install.pkg} in the unpacked download`);
   const roots = payloadRootsIn(root);
   if (!roots.length) throw new Error("no package payload in the unpacked download");

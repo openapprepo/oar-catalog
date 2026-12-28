@@ -5,7 +5,8 @@
 //   - one HEAD of the link the recipe downloads from now: size, Last-Modified, ETag, and whether the server says it
 //     serves byte ranges;
 //   - pkg and zip: only the parts that hold the version, with range requests. A zip's central directory, then the one
-//     Info.plist of the app; a pkg's table of contents, then its PackageInfo. How many bytes that took;
+//     Info.plist of the app; a pkg's table of contents, then its PackageInfo. How many bytes that took. A package in a
+//     zip (install.pkg) is read where it lies when it is stored; a compressed one needs the whole file, as below;
 //   - dmg, and a pkg or zip whose server does not serve ranges: only with --full, and then the whole file; a dmg is
 //     opened with 7-Zip (7zz or 7z) to read the app's Info.plist. At most --budget bytes of whole downloads in all (default
 //     5 GB), smallest first; the rest is reported as skipped;
@@ -25,7 +26,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { createGunzip, inflateRawSync, inflateSync } from "node:zlib";
+import { createGunzip, createInflateRaw, inflateRawSync, inflateSync } from "node:zlib";
 import { parse } from "yaml";
 import { checkRecipe, fitsPkgPattern, readerVersion, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
@@ -129,8 +130,18 @@ function bplistString(buf: Buffer, key: string): string | undefined {
 
 const versionKey = (r: Recipe) => r.version_key ?? "CFBundleShortVersionString";
 
-/** The Info.plist of the recipe's app in a zip, read with range requests: end of central directory, directory, one entry. */
-export async function zipVersion(r: Recipe, size: number, read: Reader): Promise<string> {
+interface ZipEntry {
+  name: string;
+  /** 0 stored, 8 deflated. */
+  method: number;
+  csize: number;
+  /** Where its local header is. */
+  local: number;
+  link: boolean;
+}
+
+/** The entries of a zip, read with range requests: end of central directory, then the directory. */
+async function zipEntries(size: number, read: Reader): Promise<ZipEntry[]> {
   const tail = await read(Math.max(0, size - 65_557), size - 1);
   const eocd = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   if (eocd < 0) throw new Error("zip: no end of central directory");
@@ -145,16 +156,13 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
   }
   if (dirSize > 64 * 1024 * 1024) throw new Error("zip: central directory larger than 64 MB");
   const dir = await read(dirAt, dirAt + dirSize - 1);
-  const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer, when it is the app itself.
-  const want = inner ? `${inner}/Contents/Info.plist` : undefined;
+  const out: ZipEntry[] = [];
   for (let p = 0; p + 46 <= dir.length && dir.readUInt32LE(p) === 0x02014b50; ) {
-    const method = dir.readUInt16LE(p + 10);
     let csize = dir.readUInt32LE(p + 20);
     const nameLen = dir.readUInt16LE(p + 28);
     const extraLen = dir.readUInt16LE(p + 30);
     const commentLen = dir.readUInt16LE(p + 32);
     let local = dir.readUInt32LE(p + 42);
-    const name = dir.subarray(p + 46, p + 46 + nameLen).toString("utf8");
     if (csize === 0xffffffff || local === 0xffffffff) {
       const extra = dir.subarray(p + 46 + nameLen, p + 46 + nameLen + extraLen);
       for (let e = 0; e + 4 <= extra.length; e += 4 + extra.readUInt16LE(e + 2)) {
@@ -165,22 +173,93 @@ export async function zipVersion(r: Recipe, size: number, read: Reader): Promise
         if (local === 0xffffffff) local = Number(extra.readBigUInt64LE(q));
       }
     }
-    if (want ? name === want : /^[^/]+\.app\/Contents\/Info\.plist$/.test(name)) {
-      if (csize > 4 * 1024 * 1024) throw new Error("zip: Info.plist larger than 4 MB");
-      const lh = await read(local, local + 29);
-      const dataAt = local + 30 + lh.readUInt16LE(26) + lh.readUInt16LE(28);
-      const data = await read(dataAt, dataAt + csize - 1);
-      const plist = method === 0 ? data : method === 8 ? inflateRawSync(data) : null;
-      if (!plist) throw new Error(`zip: compression method ${method}`);
-      // An installer app's own version is the app's only when it is the app (has the recipe's bundle ID).
-      if (r.install.installer && plistString(plist, "CFBundleIdentifier") !== r.bundle_id) throw new Error(`zip: ${name} is the installer, not ${r.bundle_id}; its version is not the app's`);
-      const v = plistString(plist, versionKey(r));
-      if (!v) throw new Error(`zip: no ${versionKey(r)} in ${name}`);
-      return v;
-    }
+    const name = dir.subarray(p + 46, p + 46 + nameLen).toString("utf8");
+    // The high half of the external attributes is the Unix mode: a symbolic link is an entry too.
+    out.push({ name, method: dir.readUInt16LE(p + 10), csize, local, link: (dir.readUInt16LE(p + 40) & 0xf000) === 0xa000 });
     p += 46 + nameLen + extraLen + commentLen;
   }
-  throw new Error(`zip: ${want ?? "an app's Info.plist"} not found`);
+  return out;
+}
+
+/** Where an entry's data starts: after its local header, whose name and extra field have their own lengths. */
+async function zipDataAt(e: ZipEntry, read: Reader): Promise<number> {
+  const lh = await read(e.local, e.local + 29);
+  return e.local + 30 + lh.readUInt16LE(26) + lh.readUInt16LE(28);
+}
+
+/** The version of the recipe's app in a zip: from its Info.plist, or with install.pkg from the package in the zip. */
+export async function zipVersion(r: Recipe, size: number, read: Reader, dir?: string): Promise<string> {
+  const entries = await zipEntries(size, read);
+  if (r.install.pkg !== undefined) return zipPkgVersion(r, entries, read, dir);
+  const inner = r.install.installer?.app ?? r.install.app; // An installer recipe: the installer, when it is the app itself.
+  const want = inner ? `${inner}/Contents/Info.plist` : undefined;
+  const e = entries.find(({ name }) => (want ? name === want : /^[^/]+\.app\/Contents\/Info\.plist$/.test(name)));
+  if (!e) throw new Error(`zip: ${want ?? "an app's Info.plist"} not found`);
+  if (e.csize > 4 * 1024 * 1024) throw new Error("zip: Info.plist larger than 4 MB");
+  const at = await zipDataAt(e, read);
+  const data = await read(at, at + e.csize - 1);
+  const plist = e.method === 0 ? data : e.method === 8 ? inflateRawSync(data) : null;
+  if (!plist) throw new Error(`zip: compression method ${e.method}`);
+  // An installer app's own version is the app's only when it is the app (has the recipe's bundle ID).
+  if (r.install.installer && plistString(plist, "CFBundleIdentifier") !== r.bundle_id) throw new Error(`zip: ${e.name} is the installer, not ${r.bundle_id}; its version is not the app's`);
+  const v = plistString(plist, versionKey(r));
+  if (!v) throw new Error(`zip: no ${versionKey(r)} in ${e.name}`);
+  return v;
+}
+
+/** The version is in the file, but ranges cannot reach it: it has to be downloaded whole. */
+export class WholeFileNeeded extends Error {}
+
+/** The most a package in a zip may unpack to, as for a package on a disk image. */
+const MAX_PKG_BYTES = 4 * 1024 * 1024 * 1024;
+
+/**
+ * The version in the package install.pkg names in a zip. Exactly one entry must fit, and it is a flat package: a file,
+ * never a folder or a symbolic link, as findPkg in tools/verify.ts finds it on a Mac. A stored package is read where it
+ * lies, by range. A deflated one has no place to start halfway: it is unpacked into `dir`, and without a `dir`
+ * (a zip that is not here yet) WholeFileNeeded says so.
+ */
+async function zipPkgVersion(r: Recipe, entries: ZipEntry[], read: Reader, dir?: string): Promise<string> {
+  const pattern = r.install.pkg!;
+  const fits = entries.filter((e) => !e.link && fitsPkgPattern(pattern, e.name));
+  if (fits.length > 1) throw new Error(`zip: ${fits.length} packages fit ${pattern} (${fits.slice(0, 3).map((e) => e.name).join(", ")})`);
+  const e = fits[0];
+  if (!e) throw new Error(`zip: no package file ${pattern} found`);
+  const at = await zipDataAt(e, read);
+  if (e.method === 0) return pkgVersion(r, (s, end) => read(at + s, at + Math.min(end, e.csize - 1)));
+  if (e.method !== 8) throw new Error(`zip: compression method ${e.method}`);
+  if (dir === undefined) throw new WholeFileNeeded(`zip: ${e.name} is compressed, so the whole file is needed`);
+  const file = join(dir, "inner.pkg");
+  async function* packed() {
+    for (let s = 0; s < e!.csize; s += 8 * 1024 * 1024) yield await read(at + s, at + Math.min(s + 8 * 1024 * 1024, e!.csize) - 1);
+  }
+  let bytes = 0;
+  await pipeline(
+    packed,
+    createInflateRaw(),
+    async function* (chunks: AsyncIterable<Buffer>) {
+      for await (const c of chunks) {
+        if ((bytes += c.length) > MAX_PKG_BYTES) throw new Error(`zip: ${e!.name} unpacks to more than 4 GB`);
+        yield c;
+      }
+    },
+    createWriteStream(file),
+  );
+  return withFile(file, bytes, (local) => pkgVersion(r, local));
+}
+
+/** Runs `use` with a reader of the `size` bytes in `file`. */
+async function withFile<T>(file: string, size: number, use: (read: Reader) => Promise<T>): Promise<T> {
+  const fd = openSync(file, "r");
+  try {
+    return await use(async (s, e) => {
+      const b = Buffer.alloc(Math.max(0, Math.min(e, size - 1) - s + 1));
+      readSync(fd, b, 0, b.length, s);
+      return b;
+    });
+  } finally {
+    closeSync(fd);
+  }
 }
 
 /**
@@ -542,17 +621,7 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
     });
     await pipeline(counted, createWriteStream(file));
     if (r.install.format !== "dmg") {
-      const fd = openSync(file, "r");
-      try {
-        const local: Reader = async (s, e) => {
-          const b = Buffer.alloc(Math.max(0, Math.min(e, bytes - 1) - s + 1));
-          readSync(fd, b, 0, b.length, s);
-          return b;
-        };
-        return { version: r.install.format === "zip" ? await zipVersion(r, bytes, local) : await pkgVersion(r, local), bytes };
-      } finally {
-        closeSync(fd);
-      }
+      return { version: await withFile(file, bytes, (local) => (r.install.format === "zip" ? zipVersion(r, bytes, local, dir) : pkgVersion(r, local))), bytes };
     }
     const found = await dmgVersionIn(r, file, dir);
     const v = typeof found === "string" ? found : plistString(found, versionKey(r));
@@ -572,7 +641,8 @@ const readBudget = { left: READ_WHOLE_BYTES };
 
 /**
  * The version in the file behind `link`, read on Linux without installing: by range for a zip or pkg whose server
- * serves ranges, else the whole file (a dmg always), within what this process may still download.
+ * serves ranges, else the whole file (a dmg always, and a zip whose install.pkg is compressed), within what this
+ * process may still download.
  */
 export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
   // What a reader compares: with version_number: leading only the number at the start of what the app says.
@@ -590,8 +660,9 @@ async function readRawVersion(r: Recipe, link: string, size: number | undefined)
     try {
       return { version: r.install.format === "zip" ? await zipVersion(r, size, read) : await pkgVersion(r, read) };
     } catch (e) {
-      // A server that answers the first range but not the next ones: read the whole file instead.
-      if (!/range|HTTP 4\d\d/.test((e as Error).message)) throw e;
+      // A server that answers the first range but not the next ones, or a compressed package in a zip: read the whole
+      // file instead.
+      if (!(e instanceof WholeFileNeeded) && !/range|HTTP 4\d\d/.test((e as Error).message)) throw e;
     }
   }
   if ((size ?? 0) > readBudget.left) throw new Error("no download budget left in this run to read it whole");
@@ -622,7 +693,18 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
     };
     out.ranges = h.size !== undefined && (await rangeGet(h.finalUrl, 0, 0).catch(() => null)) !== null;
     if (o.headOnly) return done();
-    if (r.install.format === "dmg" || !out.ranges) {
+    let whole = r.install.format === "dmg" || !out.ranges;
+    if (!whole) {
+      out.method = "range";
+      try {
+        out.version = r.install.format === "zip" ? await zipVersion(r, h.size!, reader) : await pkgVersion(r, reader);
+        out.bytes_read = read;
+      } catch (e) {
+        if (!(e instanceof WholeFileNeeded)) throw e;
+        whole = true;
+      }
+    }
+    if (whole) {
       // Without a size the download itself stops at the budget that is left.
       if (!o.full || (h.size ?? 0) > o.budget.left) {
         out.method = "skipped";
@@ -631,10 +713,6 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
         o.budget.left -= res.bytes;
         Object.assign(out, { method: "full", bytes_read: res.bytes, version: res.version });
       }
-    } else {
-      out.method = "range";
-      out.version = r.install.format === "zip" ? await zipVersion(r, h.size!, reader) : await pkgVersion(r, reader);
-      out.bytes_read = read;
     }
   } catch (e) {
     out.error = (e as Error).message.slice(0, 300);
@@ -662,10 +740,11 @@ async function main(): Promise<void> {
   if (previous) for (const e of (JSON.parse(readFileSync(previous, "utf8")).versions ?? []) as { id: string; version: string; first_seen?: string }[]) published.set(e.id, e);
   const left = { left: budget };
   const results: Measured[] = [];
-  // pkg and zip first, a few at a time; then the dmgs one by one.
-  const small = todo.filter((r) => r.install.format !== "dmg");
+  // pkg and zip first, a few at a time; then what may be read whole one by one: the dmgs, and zips with a package in them.
+  const large = (r: Recipe) => r.install.format === "dmg" || (r.install.format === "zip" && r.install.pkg !== undefined);
+  const small = todo.filter((r) => !large(r));
   for (let i = 0; i < small.length; i += 4) results.push(...(await Promise.all(small.slice(i, i + 4).map((r) => measure(r, published, { full, headOnly, budget: left })))));
-  for (const r of todo.filter((r) => r.install.format === "dmg")) results.push(await measure(r, published, { full, headOnly, budget: left }));
+  for (const r of todo.filter(large)) results.push(await measure(r, published, { full, headOnly, budget: left }));
   writeFileSync(outFile, JSON.stringify({ measured_at: new Date().toISOString(), budget, results }, null, 2) + "\n");
   const by = (f: (m: Measured) => boolean) => results.filter(f).length;
   console.log(`${results.length} extract recipes: ${by((m) => !!m.version)} read (${by((m) => m.method === "range" && !!m.version)} by range, ${by((m) => m.method === "full" && !!m.version)} in full), ${by((m) => m.same_as_published === false)} differ from published, ${by((m) => m.method === "skipped")} skipped, ${by((m) => !!m.error)} errors`);
