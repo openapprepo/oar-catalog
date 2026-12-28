@@ -19,7 +19,7 @@ import { stopFlag } from "./accepted.ts";
 import { attachDmg } from "./dmg.ts";
 import { stopMark, type CaskMark } from "./homebrew.ts";
 import { parseRequest } from "./precheck.ts";
-import { comparableVersion, githubAsset, githubRelease, sameVersion, tagPrefix, versionInFileName, type Recipe } from "./recipe.ts";
+import { comparableVersion, githubAsset, leadingNumber, githubRelease, sameVersion, tagPrefix, versionInFileName, type Recipe } from "./recipe.ts";
 import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -304,6 +304,24 @@ export function proposedTagPrefix(tag: string, appVersion: string | null): strin
   if (!appVersion || !tag.endsWith(appVersion)) return null;
   const prefix = tag.slice(0, -appVersion.length).replace(/[vV]$/, "");
   return prefix && !/\d/.test(prefix) && /[-_@.]$/.test(prefix) && tagPrefix(prefix) ? prefix : null;
+}
+
+/**
+ * For an app whose version always carries a word, a letter or a build tag ("2.3.0d", "1.9.10-984740bc"), which a
+ * reader cannot compare: add version_number: leading to the draft (after version_key, else after category) and return
+ * the note a person sees, who confirms it. Null, and the draft unchanged, when the version is comparable as it is,
+ * has no number at its start, or the draft already says how to read it.
+ */
+export function proposeLeading(recipe: Json, said: string | null): string | null {
+  if (!said || comparableVersion(said) || recipe.version_number !== undefined || recipe.version_build !== undefined) return null;
+  const lead = leadingNumber(said);
+  if (!lead) return null;
+  const entries = Object.entries(recipe);
+  const key = entries.some(([k]) => k === "version_key") ? "version_key" : "category";
+  entries.splice(entries.findIndex(([k]) => k === key) + 1, 0, ["version_number", "leading"]);
+  for (const k of Object.keys(recipe)) delete recipe[k];
+  Object.assign(recipe, Object.fromEntries(entries));
+  return `version_number: the app says ${said}, which a reader cannot compare; the draft sets version_number: leading, so ${lead} counts. Check that the source says the same kind of version`;
 }
 
 /** -1, 0 or 1 for dotted versions such as 2.8.0 and 2.10; non-numeric parts are ignored. */
@@ -683,6 +701,8 @@ async function draft(body: string, o: { labels: string; out: string; install: bo
       d.review.push(...githubFlags.map((g) => `version_from: ${g}`));
     }
 
+    const leadNote = proposeLeading(recipe, recipe.version_key === "CFBundleVersion" ? plist(f.app, "CFBundleVersion") : version);
+    if (leadNote) d.review.push(leadNote);
     d.versionSource = versionSource(install.version_from, install.download as string | undefined, origin);
     mkdirSync(join(o.out, "recipes"), { recursive: true });
     mkdirSync(join(o.out, "icons"), { recursive: true });
