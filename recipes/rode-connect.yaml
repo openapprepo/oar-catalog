@@ -1,0 +1,30 @@
+id: rode-connect
+name: RODE Connect
+vendor: FREEDMAN ELECTRONICS PTY LTD
+bundle_id: com.rode.rodeconnect
+team_id: Z9T72PWTJA
+homepage: https://rode.com/en-us/software/rodeconnect
+description: "Podcast and streaming mixer software for RØDE USB microphones, with virtual inputs and outputs per app."
+category: media
+install:
+  format: zip
+  download: https://update.rode.com/connect/RODE_Connect_MACOS.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rode.rodeconnect
+uninstall:
+  quit:
+    - com.rode.rodeconnect
+  remove:
+    - /Applications/RODE Connect.app
+  pkgutil:
+    - com.rodeconnect.installer
+  remove_user_data:
+    - ~/Library/Caches/com.rode.rodeconnect
+    - ~/Library/HTTPStorages/com.rode.rodeconnect
+    - ~/Library/Preferences/com.rode.rodeconnect.plist
+aliases: []
+sources:
+  installomator: rodeconnect
+  homebrew: rode-connect
