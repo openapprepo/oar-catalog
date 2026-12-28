@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { bothAs, bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, report, signingTime, siteOf } from "./verify.ts";
+import { bothAs, bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, quietFlag, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -206,4 +206,12 @@ test("all that codesign says is read, also when it is more than 1 MB and codesig
   const out = bothAs("/bin/sh", ["-c", 'i=0; while [ $i -lt 6000 ]; do printf "%0250d\\n" $i; i=$((i+1)); done >&2; echo last >&2; exit 1']);
   assert.equal(out.length, 6000 * 251 + 5);
   assert.ok(out.endsWith("\nlast\n"));
+});
+
+test("a new app whose newest version was signed more than 180 days ago asks a person; a recent one or one without a signing time does not", () => {
+  const now = new Date("2026-12-28T12:00:00Z");
+  assert.match(quietFlag("2021-03-12T00:05:00Z", now)!, /signed 2117 days ago \(2021-03-12\); check that the vendor still supports the app/);
+  assert.equal(quietFlag("2026-07-01T00:00:00Z", now), null);
+  assert.equal(quietFlag(null, now), null);
+  assert.equal(quietFlag("not a date", now), null);
 });
