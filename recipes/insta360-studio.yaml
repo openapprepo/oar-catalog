@@ -1,0 +1,35 @@
+id: insta360-studio
+name: Insta360 Studio
+vendor: Shenzhen Arashi Vision Co., Ltd.
+bundle_id: com.insta360.studio
+team_id: 847R5ZLN8S
+homepage: https://www.insta360.com/
+description: Insta360's desktop editor for footage from its 360-degree and action cameras, with reframing, stitching and export.
+category: media
+install:
+  format: zip
+  version_from:
+    type: json
+    url: https://openapi.insta360.com/app/appDownload/getGroupApp?group=insta360-go2&X-Language=en-us
+    version: data.apps[app_id=38].items[platform=mac][is_test=false][max:version].version
+    download: data.apps[app_id=38].items[platform=mac][is_test=false][max:version].channels[channel=official].download_url
+  blocking:
+    - com.insta360.studio
+uninstall:
+  quit:
+    - com.insta360.studio
+  remove:
+    - /Applications/Insta360 Studio.app
+    - /Library/QuickLook/QLInsta360Picture.qlgenerator
+  pkgutil:
+    - com.insta360.insta360Studio
+    - com.insta360.ThumbnailPlugin
+  remove_user_data:
+    - ~/Library/Application Support/Insta360/Insta360 Studio
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.insta360.studio
+    - ~/Library/Caches/Insta360/Insta360 Studio
+    - ~/Library/Saved Application State/com.insta360.studio.savedState
+aliases: []
+sources:
+  installomator: insta360studio
+  homebrew: insta360-studio
