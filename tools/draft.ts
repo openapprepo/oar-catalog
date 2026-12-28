@@ -290,7 +290,8 @@ export function githubRedirectNote(location: string | null, repo: string): strin
  * tag of another repository (it was renamed or moved, as GitHub keeps the old name redirecting); null otherwise.
  */
 export function movedRepo(location: string | null, repo: string): string | null {
-  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/releases\/tag\/[^/]+$/i.exec(location ?? "");
+  // GitHub answers the old name with the same path under the new one (".../releases/latest"), or with the tag itself.
+  const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/releases\/(?:tag\/[^/]+|latest)$/i.exec(location ?? "");
   return m && m[1]!.toLowerCase() !== repo.toLowerCase() ? m[1]! : null;
 }
 
@@ -301,8 +302,16 @@ export function movedRepo(location: string | null, repo: string): string | null 
  * "-", "_", "@" or ".". Null when the tag is not prefix + version.
  */
 export function proposedTagPrefix(tag: string, appVersion: string | null): string | null {
-  if (!appVersion || !tag.endsWith(appVersion)) return null;
-  const prefix = tag.slice(0, -appVersion.length).replace(/[vV]$/, "");
+  if (!appVersion) return null;
+  // The latest release can be newer than the app in the requested download: then the version at the end of the tag
+  // counts when it has as many parts as the app's. The recipe check still compares it with the app it downloads.
+  let version = appVersion;
+  if (!tag.endsWith(appVersion)) {
+    const m = /(\d+(?:\.\d+)*)$/.exec(tag);
+    if (!m || m[1]!.split(".").length !== appVersion.split(".").length) return null;
+    version = m[1]!;
+  }
+  const prefix = tag.slice(0, -version.length).replace(/[vV]$/, "");
   return prefix && !/\d/.test(prefix) && /[-_@.]$/.test(prefix) && tagPrefix(prefix) ? prefix : null;
 }
 

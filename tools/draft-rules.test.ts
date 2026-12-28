@@ -407,6 +407,9 @@ test("a draft follows a moved GitHub repository and proposes a tag prefix only f
   assert.equal(movedRepo(null, "o/r"), null);
   assert.equal(movedRepo("https://github.com/x/y/releases", "o/r"), null);
   assert.equal(movedRepo("https://evil.example/x/y/releases/tag/v1", "o/r"), null);
+  // A renamed repository: GitHub sends the same path under the new name.
+  assert.equal(movedRepo("https://github.com/MacPacker/MacPacker/releases/latest", "sarensw/MacPacker"), "MacPacker/MacPacker");
+  assert.equal(movedRepo("https://github.com/o/r/releases/latest", "o/r"), null);
   assert.equal(proposedTagPrefix("Version-3.14.1", "3.14.1"), "Version-");
   assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.29"), "desktop-");
   assert.equal(proposedTagPrefix("prod-app-v5.5.13", "5.5.13"), "prod-app-");
@@ -414,8 +417,11 @@ test("a draft follows a moved GitHub repository and proposes a tag prefix only f
   assert.equal(proposedTagPrefix("core@13.5.0", "13.5.0"), "core@");
   // A build number in the text changes with every release: no prefix.
   assert.equal(proposedTagPrefix("processing-1436-4.5.8", "4.5.8"), null);
-  // Not the app's version, no separator, or nothing before it.
-  assert.equal(proposedTagPrefix("desktop-v0.9.29", "0.9.30"), null);
+  // A newer release than the requested download: the version at the end of the tag, with as many parts as the app's.
+  assert.equal(proposedTagPrefix("desktop-v0.10.1", "0.9.29"), "desktop-");
+  assert.equal(proposedTagPrefix("desktop-v0.10", "0.9.29"), null);
+  assert.equal(proposedTagPrefix("processing-1436-4.5.9", "4.5.8"), null);
+  // No separator, or nothing before it.
   assert.equal(proposedTagPrefix("release3.1", "3.1"), null);
   assert.equal(proposedTagPrefix("v3.1", "3.1"), null);
   assert.equal(proposedTagPrefix("3.1", "3.1"), null);
