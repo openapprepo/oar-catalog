@@ -1,0 +1,30 @@
+id: cleanclip
+name: CleanClip
+vendor: Nanjing Zuimeijia Technology Co., Ltd.
+bundle_id: com.antiless.cleanclip.mac
+team_id: JDZMWLF652
+homepage: https://cleanclip.cc/
+description: Clipboard manager that keeps a searchable history of copied text, images and files, with pinned items, paste stacks and iCloud sync.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: CleanClip/CleanClipApp
+    asset: CleanClip-*.zip
+  blocking:
+    - com.antiless.cleanclip.mac
+  self_updates: true
+  app: CleanClip.app
+uninstall:
+  quit:
+    - com.antiless.cleanclip.mac
+  remove:
+    - /Applications/CleanClip.app
+  remove_user_data:
+    - ~/Library/Application Support/CleanClip
+    - ~/Library/Caches/com.antiless.cleanclip.mac
+    - ~/Library/Preferences/com.antiless.cleanclip.mac.plist
+aliases: []
+sources:
+  homebrew: cleanclip

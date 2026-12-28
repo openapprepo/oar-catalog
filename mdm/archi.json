@@ -1,0 +1,43 @@
+{
+  "id": "archi",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.12.1",
+    "at": "2026-12-27T22:07:52Z",
+    "source_sha256": "6b2872afbdda9208c0709ab7ca7cb8bf4c9a76ddea5fa7612b6ed29485021c8f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.archimatetool.editor",
+    "team_id": "375WT5T296",
+    "designated_requirement": "identifier \"com.archimatetool.editor\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"375WT5T296\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/jre/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jre/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

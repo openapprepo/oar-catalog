@@ -1,0 +1,57 @@
+{
+  "id": "loopcloud",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.0.13",
+    "at": "2026-12-28T05:33:04Z",
+    "source_sha256": "8872c87bc4a82b7779e88a25f12d972de4d0902d4b6dded5f4429a25a16921c2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.loopmasters.Loopcloud",
+    "team_id": "6J526HR25E",
+    "designated_requirement": "identifier \"com.loopmasters.Loopcloud\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6J526HR25E\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LoopcloudCore.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.loopmasters.LoopcloudCore",
+      "team_id": "6J526HR25E",
+      "designated_requirement": "identifier \"com.loopmasters.LoopcloudCore\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6J526HR25E\""
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "/Library/Audio/Plug-Ins/Components/Loopcloud Drum.component/Contents/MacOS/Loopcloud Drum: CGWindowListCreateImage",
+        "/Library/Audio/Plug-Ins/Components/Loopcloud Play.component/Contents/MacOS/Loopcloud Play: CGWindowListCreateImage",
+        "/Library/Audio/Plug-Ins/VST/Loopmasters/Loopcloud Drum.vst/Contents/MacOS/Loopcloud Drum: CGWindowListCreateImage",
+        "/Library/Audio/Plug-Ins/VST/Loopmasters/Loopcloud Play.vst/Contents/MacOS/Loopcloud Play: CGWindowListCreateImage",
+        "/Library/Audio/Plug-Ins/VST3/Loopcloud Drum.vst3/Contents/MacOS/Loopcloud Drum: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.loopmasters.LoopcloudCore",
+      "bundle_id": "com.loopmasters.LoopcloudCore",
+      "program": "Contents/Library/LoginItems/LoopcloudCore.app",
+      "team_id": "6J526HR25E"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
