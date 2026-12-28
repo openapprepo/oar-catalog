@@ -165,6 +165,12 @@ test("the item with the highest sparkle:version outside a channel counts, as Spa
   // Dotted build numbers are compared number by number: 1.10 is newer than 1.9.
   const dotted = '<item><enclosure url="https://x.example/A.dmg" sparkle:version="1.9"/></item><item><enclosure url="https://x.example/B.dmg" sparkle:version="1.10"/></item>';
   assert.equal(parseAppcast(dotted, "version", "highest_build").url, "https://x.example/B.dmg");
+  // An item may carry attributes: Deckset's newest item declares the sparkle namespace on <item> itself.
+  const deckset = `<item><enclosure url="https://x.example/2823.dmg" sparkle:version="2823" sparkle:shortVersionString="2.1.0"/></item>
+    <item xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><sparkle:version>2836</sparkle:version><sparkle:shortVersionString>2.1.1</sparkle:shortVersionString><enclosure url="https://x.example/2836.dmg"/></item>`;
+  assert.deepEqual(parseAppcast(deckset, "shortVersionString", "highest_build"), { url: "https://x.example/2836.dmg", version: "2.1.1" });
+  // Only an item element counts, not another element whose name starts with item.
+  assert.equal(parseAppcast(`<items><enclosure url="https://x.example/9.dmg" sparkle:version="9"/></items>` + deckset, "version", "highest_build").url, "https://x.example/2836.dmg");
 });
 
 test("a commented-out item and the delta enclosures of an item never count, with either pick", () => {
