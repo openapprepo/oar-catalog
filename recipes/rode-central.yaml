@@ -1,0 +1,30 @@
+id: rode-central
+name: RODE Central
+vendor: FREEDMAN ELECTRONICS PTY LTD
+bundle_id: com.rode.rodecentral
+team_id: Z9T72PWTJA
+homepage: https://rode.com/en/apps/rode-central
+description: RØDE's companion app for updating the firmware of RØDE microphones and wireless systems and changing their settings.
+category: media
+install:
+  format: zip
+  download: https://update.rode.com/central/RODE_Central_MACOS.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rode.rodecentral
+  pkg: RODE_Central_MACOS.pkg
+uninstall:
+  quit:
+    - com.rode.rodecentral
+  remove:
+    - /Applications/RODE Central.app
+  pkgutil:
+    - com.rodecentral.installer
+  remove_user_data:
+    - ~/Library/Caches/com.rode.rodecentral
+    - ~/Library/HTTPStorages/com.rode.rodecentral
+aliases: []
+sources:
+  installomator: rodecentral
+  homebrew: rode-central

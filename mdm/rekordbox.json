@@ -1,0 +1,54 @@
+{
+  "id": "rekordbox",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.3.0.0379",
+    "at": "2026-12-28T05:32:35Z",
+    "source_sha256": "b43d73b8c0bb718da3ec41d40a5d46ead44ac70d296122baa49ede5f63372633",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.pioneerdj.rekordboxdj",
+    "team_id": "6BRHGXQ6VU",
+    "designated_requirement": "identifier \"com.pioneerdj.rekordboxdj\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6BRHGXQ6VU\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Upmgr rekordbox.app/Contents/MacOS/Upmgr rekordbox: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/rekordbox: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/rekordbox: AVCaptureDeviceTypeExternalUnknown",
+        "Contents/MacOS/rekordbox: AVCapturePhotoOutput",
+        "Contents/MacOS/rekordbox: AVCaptureStillImageOutput",
+        "Contents/MacOS/rekordbox: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.pioneerdj.rekordboxdj",
+    "com.pioneer.Upmgr_rekordbox",
+    "com.electron.rekordboxagent"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
