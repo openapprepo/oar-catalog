@@ -1,0 +1,32 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask sqlectron. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: sqlectron/sqlectron-gui moved to sqlectron/sqlectron; the draft reads sqlectron/sqlectron
+id: sqlectron
+name: sqlectron
+vendor: Matthew Peveler
+bundle_id: org.sqlectron.gui
+team_id: 636PQWRU63
+homepage: https://sqlectron.github.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: sqlectron/sqlectron
+    asset: sqlectron-*-arm64.dmg
+  blocking:
+    - org.sqlectron.gui
+  app: sqlectron.app
+uninstall:
+  quit:
+    - org.sqlectron.gui
+  remove:
+    - /Applications/sqlectron.app
+  remove_user_data:
+    - ~/Library/Application Support/Sqlectron
+aliases: []
+sources:
+  homebrew: sqlectron
