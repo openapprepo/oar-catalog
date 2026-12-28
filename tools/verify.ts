@@ -376,7 +376,7 @@ export function appcastItem(xml: string, pick: "first" | "highest_build" = "firs
   // XML comments (outside CDATA) are no part of the appcast, and an item's <sparkle:deltas> lists delta updates with
   // enclosures of their own, never the full download: neither counts, as in Sparkle.
   const text = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, (m) => (m.startsWith("<!--") ? "" : m));
-  let items = [...text.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!.replace(/<sparkle:deltas>[\s\S]*?<\/sparkle:deltas>/g, ""));
+  let items = [...text.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/g)].map((m) => m[1]!.replace(/<sparkle:deltas>[\s\S]*?<\/sparkle:deltas>/g, ""));
   const { enclosure, attributes } = filter;
   if (enclosure !== undefined || attributes !== undefined) {
     const re = enclosure === undefined ? null : enclosureMatcher(enclosure);
