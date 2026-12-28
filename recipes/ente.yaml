@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask ente. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: ente-io/photos-desktop moved to ente/photos-desktop; the draft reads ente/photos-desktop
+id: ente
+name: ente
+vendor: Ente Technologies, Inc.
+bundle_id: io.ente.bhari-frame
+team_id: 6Z68YJY9Q2
+homepage: https://ente.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: ente/photos-desktop
+    asset: ente-*-universal.dmg
+  blocking:
+    - io.ente.bhari-frame
+  self_updates: true
+  app: ente.app
+uninstall:
+  quit:
+    - io.ente.bhari-frame
+  remove:
+    - /Applications/ente.app
+  remove_user_data:
+    - ~/Library/Application Support/ente
+    - ~/Library/Logs/ente
+    - ~/Library/Preferences/io.ente.bhari-frame.helper.plist
+    - ~/Library/Preferences/io.ente.bhari-frame.plist
+    - ~/Library/Saved Application State/io.ente.bhari-frame.savedState
+aliases: []
+sources:
+  homebrew: ente
