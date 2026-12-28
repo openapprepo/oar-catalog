@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask qobuz. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (8.4.0-b027), so it is not a latest link; find the vendor's feed
+#   - version_number: the app says 8.4.0-b027, which a reader cannot compare; the draft sets version_number: leading, so 8.4.0 counts. Check that the source says the same kind of version
+id: qobuz
+name: Qobuz
+vendor: qobuz
+bundle_id: com.qobuz.desktop
+team_id: 7UCG7QB3B7
+homepage: https://www.qobuz.com/applications
+description: REVIEW
+category: REVIEW
+version_number: leading
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.qobuz.desktop
+  self_updates: true
+  app: Qobuz.app
+uninstall:
+  quit:
+    - com.qobuz.desktop
+  remove:
+    - /Applications/Qobuz.app
+  remove_user_data:
+    - ~/Library/Application Support/Qobuz
+    - ~/Library/Application Support/QobuzDesktop
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.qobuz.QobuzDesktop
+    - ~/Library/Caches/com.qobuz.QobuzDesktop
+    - ~/Library/Logs/QobuzDesktop
+    - ~/Library/Preferences/com.qobuz.desktop.plist
+    - ~/Library/Preferences/com.qobuz.QobuzDesktop.plist
+aliases: []
+sources:
+  homebrew: qobuz
