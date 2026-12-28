@@ -1,17 +1,11 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask choosy. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the Sparkle feed https://choosy.app/sparkle/feed comes from the app's Info.plist; check that it lists the newest version first
 id: choosy
 name: Choosy
 vendor: George Brocklehurst
 bundle_id: com.choosyosx.Choosy
 team_id: 5YVSNS92FV
 homepage: https://choosy.app/
-description: REVIEW
-category: REVIEW
+description: Picks which browser opens a clicked link, by rules on the address and the app it was clicked in, or by asking each time.
+category: utilities
 install:
   format: zip
   version_from:
