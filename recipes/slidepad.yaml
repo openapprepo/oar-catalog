@@ -1,0 +1,35 @@
+id: slidepad
+name: Slidepad
+vendor: Heya Studio Inc.
+bundle_id: com.slidepad.slidepad
+team_id: 9ADSHQJW8B
+homepage: https://slidepad.app/
+description: Browser panel that slides in from the edge of the screen to keep web apps one gesture away.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: json
+    url: https://slidepad.app/release/0.0.1.json
+    version: version
+    download: url
+  blocking:
+    - com.slidepad.slidepad
+  self_updates: true
+  app: Slidepad.app
+uninstall:
+  quit:
+    - com.slidepad.slidepad
+  remove:
+    - /Applications/Slidepad.app
+  remove_user_data:
+    - ~/Library/Application Support/com.slidepad.slidepad
+    - ~/Library/Application Support/Slidepad
+    - ~/Library/Caches/com.slidepad.slidepad
+    - ~/Library/Caches/com.slidepad.slidepad.ShipIt
+    - ~/Library/HTTPStorages/com.slidepad.slidepad
+    - ~/Library/Preferences/com.slidepad.slidepad.plist
+    - ~/Library/WebKit/com.slidepad.slidepad
+aliases: []
+sources:
+  homebrew: slidepad

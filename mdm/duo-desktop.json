@@ -1,0 +1,106 @@
+{
+  "id": "duo-desktop",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.24.0.0",
+    "at": "2026-12-27T04:42:51Z",
+    "source_sha256": "c40aa70ee1df5254a0f92e7319602f9ab62b8b87c208be409422637fe4d9f1fa",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.duosecurity.duo-device-health",
+    "team_id": "FNN8Z5JMFP",
+    "designated_requirement": "anchor apple generic and identifier \"com.duosecurity.duo-device-health\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FNN8Z5JMFP)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.duosecurity.ToggleAutoUpdates",
+      "identifier_type": "path",
+      "identifier": "com.duosecurity.ToggleAutoUpdates",
+      "team_id": "FNN8Z5JMFP",
+      "designated_requirement": "anchor apple generic and identifier \"com.duosecurity.ToggleAutoUpdates\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FNN8Z5JMFP)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.duosecurity.UninstallDuoDeviceHealth",
+      "identifier_type": "path",
+      "identifier": "com.duosecurity.UninstallDuoDeviceHealth",
+      "team_id": "FNN8Z5JMFP",
+      "designated_requirement": "anchor apple generic and identifier \"com.duosecurity.UninstallDuoDeviceHealth\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FNN8Z5JMFP)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/LauncherApplication.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.duosecurity.healthapp-launcher",
+      "team_id": "FNN8Z5JMFP",
+      "designated_requirement": "anchor apple generic and identifier \"com.duosecurity.healthapp-launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FNN8Z5JMFP)"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Duo Desktop: CBPeripheralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.duosecurity.healthapp-launcher",
+      "bundle_id": "com.duosecurity.healthapp-launcher",
+      "program": "Contents/Library/LoginItems/LauncherApplication.app",
+      "team_id": "FNN8Z5JMFP"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.duosecurity.duoappupdater",
+      "program": "/Applications/Duo Desktop.app/Contents/Resources/duoappupdater",
+      "team_id": "FNN8Z5JMFP"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.duosecurity.DuoDesktopService",
+      "program": "/Applications/Duo Desktop.app/Contents/Resources/DuoDesktopService",
+      "team_id": "FNN8Z5JMFP"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.duosecurity.ForceLaunchDuoDesktop",
+      "program": "/Applications/Duo Desktop.app/Contents/MacOS/LaunchDuoDesktop",
+      "team_id": "FNN8Z5JMFP"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.duosecurity.LaunchDuoDesktop",
+      "program": "/Applications/Duo Desktop.app/Contents/MacOS/LaunchDuoDesktop",
+      "team_id": "FNN8Z5JMFP"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.duosecurity.trustedpeermessagebroker",
+      "program": "/Applications/Duo Desktop.app/Contents/Resources/TrustedPeerMessageBroker",
+      "team_id": "FNN8Z5JMFP"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.duosecurity.duo-device-health"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
