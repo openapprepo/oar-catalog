@@ -1,0 +1,36 @@
+id: lumo
+name: Lumo
+vendor: Proton AG
+bundle_id: me.proton.lumo-app
+team_id: 2SB5Z68H26
+homepage: https://proton.me/lumo
+description: Proton's AI assistant as a desktop app, with chats that are encrypted and not used to train models.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://proton.me/download/lumo/desktop/macos/v1/version.json
+    version: Releases[CategoryName=Stable][max:Version].Version
+    download: Releases[CategoryName=Stable][max:Version].File[Identifier=dmg].Url
+  blocking:
+    - me.proton.lumo-app
+  self_updates: true
+  app: Lumo.app
+uninstall:
+  quit:
+    - me.proton.lumo-app
+  remove:
+    - /Applications/Lumo.app
+  remove_user_data:
+    - ~/Library/Application Support/me.proton.lumo-app
+    - ~/Library/Caches/me.proton.lumo-app
+    - ~/Library/HTTPStorages/me.proton.lumo-app.binarycookies
+    - ~/Library/LaunchAgents/Lumo.plist
+    - ~/Library/Logs/me.proton.lumo-app
+    - ~/Library/Preferences/me.proton.lumo-app.plist
+    - ~/Library/Saved Application State/me.proton.lumo-app.savedState
+    - ~/Library/WebKit/me.proton.lumo-app
+aliases: []
+sources:
+  homebrew: lumo
