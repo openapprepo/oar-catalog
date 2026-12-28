@@ -1,0 +1,31 @@
+id: deutschlandgpt
+name: DeutschlandGPT
+vendor: DeutschlandGPT GmbH
+bundle_id: de.deutschlandgpt.desktop
+team_id: XT228V86UU
+homepage: https://www.deutschlandgpt.de/
+description: Desktop client for DeutschlandGPT, a chat platform for AI models hosted in Germany and built to comply with the GDPR.
+category: productivity
+install:
+  format: dmg
+  download: https://www.deutschlandgpt.de/api/desktop/download/darwin
+  version_from:
+    type: redirect
+  blocking:
+    - de.deutschlandgpt.desktop
+  self_updates: true
+  app: DeutschlandGPT.app
+uninstall:
+  quit:
+    - de.deutschlandgpt.desktop
+  remove:
+    - /Applications/DeutschlandGPT.app
+  remove_user_data:
+    - ~/Library/Application Support/de.deutschlandgpt.desktop
+    - ~/Library/Caches/de.deutschlandgpt.desktop
+    - ~/Library/Logs/de.deutschlandgpt.desktop
+    - ~/Library/Preferences/de.deutschlandgpt.desktop.plist
+    - ~/Library/WebKit/de.deutschlandgpt.desktop
+aliases: []
+sources:
+  homebrew: deutschlandgpt
