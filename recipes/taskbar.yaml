@@ -1,0 +1,31 @@
+id: taskbar
+name: Taskbar
+vendor: OMAR LAWAND DALATIEH
+bundle_id: com.fpfxtknjju.wbgcdolfev
+team_id: XTRB75C6PG
+homepage: https://lawand.io/taskbar/
+description: "Adds a Windows-style taskbar to the bottom of the screen with open windows, previews and a start menu."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://raw.githubusercontent.com/lawand-dot-io/taskbar/main/appcast.xml
+  blocking:
+    - com.fpfxtknjju.wbgcdolfev
+  self_updates: true
+  app: Taskbar.app
+uninstall:
+  quit:
+    - com.fpfxtknjju.wbgcdolfev
+  remove:
+    - /Applications/Taskbar.app
+  remove_user_data:
+    - ~/Library/Caches/com.fpfxtknjju.wbgcdolfev
+    - ~/Library/HTTPStorages/com.fpfxtknjju.wbgcdolfev
+    - ~/Library/LaunchAgents/com.fpfxtknjju.wbgcdolfev.plist
+    - ~/Library/Preferences/com.fpfxtknjju.wbgcdolfev.plist
+    - ~/Library/WebKit/com.fpfxtknjju.wbgcdolfev
+aliases: []
+sources:
+  homebrew: taskbar

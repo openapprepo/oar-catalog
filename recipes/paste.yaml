@@ -1,0 +1,31 @@
+id: paste
+name: Paste
+vendor: Paste Team
+bundle_id: com.wiheads.paste-direct
+team_id: 4788TTJ39Y
+homepage: https://pasteapp.io/
+description: "Clipboard manager that keeps everything you copy in a searchable visual history and syncs it across devices."
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: redirect
+  blocking:
+    - com.wiheads.paste-direct
+  self_updates: true
+  app: Paste.app
+  download: https://hub.pasteapp.io/downloads/stable/latest
+uninstall:
+  quit:
+    - com.wiheads.paste-direct
+  remove:
+    - /Applications/Paste.app
+  remove_user_data:
+    - ~/Library/Application Support/com.wiheads.paste-direct
+    - ~/Library/Caches/com.wiheads.paste-direct
+    - ~/Library/Group Containers/group.com.wiheads.paste
+    - ~/Library/HTTPStorages/com.wiheads.paste-direct
+    - ~/Library/Preferences/com.wiheads.paste-direct.plist
+aliases: []
+sources:
+  homebrew: paste

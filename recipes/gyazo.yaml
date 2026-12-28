@@ -1,0 +1,37 @@
+id: gyazo
+name: Gyazo
+vendor: Helpfeel Inc.
+bundle_id: com.gyazo.mac
+team_id: 9647Y3B7A4
+homepage: https://gyazo.com/
+description: "Screenshot and screen recording tool that uploads captures and GIFs and gives a share link at once."
+category: productivity
+install:
+  format: pkg
+  version_from:
+    type: sparkle
+    feed: https://gyazo.com/api/gy_mac.xml?version=11.4.0
+    version: version
+  blocking:
+    - com.gyazo.menu
+  self_updates: true
+uninstall:
+  quit:
+    - com.gyazo.menu
+  remove:
+    - /Applications/Gyazo.app
+    - /Applications/Gyazo Menu.app
+    - /Applications/Gyazo Video.app
+  launchd:
+    - com.gyazo.menu.helper
+  pkgutil:
+    - com.gyazo.pkg
+  remove_user_data:
+    - ~/Library/Caches/com.gyazo.gif
+    - ~/Library/Caches/com.gyazo.mac
+    - ~/Library/Preferences/com.gyazo.gif.plist
+    - ~/Library/Preferences/com.gyazo.mac.plist
+aliases: []
+sources:
+  installomator: gyazo
+  homebrew: gyazo
