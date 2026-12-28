@@ -1,26 +1,18 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no Homebrew cask found: homepage and uninstall need a person
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
-#   - uninstall.pkgutil: com.rodecastercomp.installer came from the install test; drop any that another app of the vendor shares
 id: rodecaster-app
 name: RODECaster App
 vendor: FREEDMAN ELECTRONICS PTY LTD
 bundle_id: com.rode.rodecastercomp
 team_id: Z9T72PWTJA
 homepage: https://rode.com/en/apps/rodecaster-app
-description: REVIEW
-category: REVIEW
+description: RØDE's companion app for RØDECaster consoles and the Streamer X: firmware updates, settings, pad sounds and show set-up.
+category: media
 install:
   format: zip
   version_from:
     type: extract
   blocking:
     - com.rode.rodecastercomp
-  pkg: RØDECaster App (2.0.118).pkg
+  pkg: RØDECaster App (*).pkg
   download: https://update.rode.com/rc-app/RODECaster_App_MACOS.zip
 uninstall:
   quit:
