@@ -17,7 +17,7 @@ import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import type { Fact, History } from "./history.ts";
 import { readState, type Checked } from "./mdm-refresh.ts";
 import { parseApp, type AppProfiles, type ProfileVersion } from "./profiles.ts";
-import { UPDATE_MANAGER, type Recipe } from "./recipe.ts";
+import { onlyPackage, UPDATE_MANAGER, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -512,7 +512,7 @@ export function appPage(r: Recipe, d: SiteData): string {
   const updates = ins.self_updates ? `yes${ins.self_updates_when === "background" ? ", also while it is closed" : ", while it is open"}` : r.updates?.by === "vendor" ? `by the vendor's own tool: ${esc(r.updates.reason)}` : "no: the catalog updates it";
   const download = httpsLink(v?.download) ?? (ins.download && !ins.download.includes("*") ? httpsLink(ins.download) : undefined);
   const install = dl([
-    ["Format", esc(ins.format) + (ins.pkg ? ` with ${code(ins.pkg)}` : ins.installer ? `, runs ${code(ins.installer.app)}` : ins.app ? `, copies ${code(ins.app)}` : "")],
+    ["Format", esc(ins.format) + (ins.pkg ? ` with ${code(ins.pkg)}` : ins.installer ? `, runs ${code(ins.installer.app)}` : ins.app ? `, copies ${code(ins.app)}` : onlyPackage(ins) ? " with one package" : "")],
     ["Version from", esc(VERSION_FROM[ins.version_from.type] ?? ins.version_from.type)],
     ["Download", download ? `<a href="${esc(download)}">${esc(download.length > 80 ? download.slice(0, 77) + "…" : download)}</a>` : ""],
     ["Quit before updating", (ins.blocking ?? []).map(code).join(" ")],

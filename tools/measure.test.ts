@@ -114,6 +114,11 @@ test("zipVersion reads the package install.pkg names in a zip: stored by range, 
   await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), folder.length, reader(folder)), /no package file/);
   const both = zip({ "App 1.0.pkg": pkg, "App 2.0.pkg/Contents/Info.plist": plist("1") }, { stored: true });
   await assert.rejects(zipVersion(recipe({ pkg: "App *.pkg" }), both.length, reader(both)), /2 packages fit/);
+  // Without install.pkg: the only package at the top, whatever its name.
+  const only = zip({ "Some Studio(6.7).pkg": pkg, "._Some Studio(6.7).pkg": plist("1"), "__MACOSX/._Some Studio(6.7).pkg": plist("1"), "More/Other.pkg": pkg }, { stored: true });
+  assert.equal(await zipVersion(recipe({ format: "zip" }), only.length, reader(only)), "6.7");
+  await assert.rejects(zipVersion(recipe({ format: "zip" }), both.length, reader(both)), /2 packages fit at the top/);
+  await assert.rejects(zipVersion(recipe({ format: "zip" }), folder.length, reader(folder)), /no package file at the top/);
   const link = zip({ "App.pkg": pkg }, { stored: true, links: ["App.pkg"] });
   await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), link.length, reader(link)), /no package file/);
 });
