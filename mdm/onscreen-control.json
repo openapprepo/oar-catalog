@@ -1,0 +1,56 @@
+{
+  "id": "onscreen-control",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.39",
+    "at": "2026-12-28T05:37:40Z",
+    "source_sha256": "2bce614d63ac125ac025b989b89dc260c9212b93c2baa7838750fb7fe49a931e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.LGSI.OnScreen-Control",
+    "team_id": "5SKT5H4CPQ",
+    "designated_requirement": "anchor apple generic and identifier \"com.LGSI.OnScreen-Control\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5SKT5H4CPQ\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchService.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.lgsi.LaunchService",
+      "team_id": "5SKT5H4CPQ",
+      "designated_requirement": "anchor apple generic and identifier \"com.lgsi.LaunchService\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5SKT5H4CPQ\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "/usr/local/lmm/OSCMultiMonitor.app/Contents/MacOS/OSCMultiMonitor: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/OnScreen Control: AXIsProcessTrustedWithOptions"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.lgsi.LaunchService",
+      "bundle_id": "com.lgsi.LaunchService",
+      "program": "Contents/Library/LoginItems/LaunchService.app",
+      "team_id": "5SKT5H4CPQ"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.LGSI.OnScreen-Control"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

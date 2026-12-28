@@ -1,0 +1,45 @@
+# Draft from an app request: the download, Installomator label onscreencontrol and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took OnScreen Control.app, not OSCMultiMonitor.app: check which one the request means
+#   - uninstall.pkgutil: com.OSCMultiMonitor.pkg, com.OSC_Directory.pkg, com.uninstallOSC.pkg, com.OSCApp.pkg, com.OSC.Fonts.pkg, com.OSC_Library.pkg came from the install test; drop any that another app of the vendor shares
+id: onscreen-control
+name: OnScreen Control
+vendor: LG Electronics
+bundle_id: com.LGSI.OnScreen-Control
+team_id: 5SKT5H4CPQ
+homepage: https://www.lg.com/us/support/monitors
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.LGSI.OnScreen-Control
+  pkg: OSC_V7.39_signed.pkg
+  download: https://gscs-b2c.lge.com/downloadFile?fileId=gPI06ofEqtedIDtWCXJQ
+uninstall:
+  quit:
+    - com.LGSI.OnScreen-Control
+  remove:
+    - /Applications/OnScreen Control.app
+  pkgutil:
+    - com.OSCMultiMonitor.pkg
+    - com.OSC_Directory.pkg
+    - com.uninstallOSC.pkg
+    - com.OSCApp.pkg
+    - com.OSC.Fonts.pkg
+    - com.OSC_Library.pkg
+  remove_user_data:
+    - ~/Library/Caches/com.LGSI.OnScreen-Control
+    - ~/Library/HTTPStorages/com.LGSI.OnScreen-Control
+    - ~/Library/Preferences/com.LGSI.OnScreen-Control.plist
+    - ~/Library/Saved Application State/com.LGSI.OnScreen-Control.savedState
+aliases: []
+sources:
+  installomator: onscreencontrol
