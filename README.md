@@ -316,6 +316,35 @@ Run the commands from the root of this repository. Existing recipes are left alo
 - **A later app with the same name from another vendor takes the vendor-prefixed name Homebrew uses.** JetBrains' Air is `JetBrains Air`, id `jetbrains-air`, like its cask. The draft takes the name from the app file (`Air.app`), so for now a person sets that name and id by hand.
 - **The draft refuses a cask that is evidently another vendor's.** When a cask's `uninstall` or `zap` data names bundle IDs (`quit`, `launchctl`, `pkgutil`, or reverse-DNS names such as `com.jetbrains.air.plist`) and none is the app's bundle ID or shares its vendor prefix (`com.jetbrains`), the draft leaves the cask out and says so at the top. A cask that names no bundle IDs is kept, since there is no evidence either way.
 
+### What merges by itself
+
+Most recipe pull requests are made by the maintainers' own agent, about apps a maintainer already decided on. The workflow [`merge recipes`](.github/workflows/merge-recipes.yml) (`tools/merge-recipes.ts`) approves and merges such a pull request when all of this holds:
+
+- **Whose it is.** Opened by a maintainer or their agent (`TRUSTED`, by account number), from a branch of this repository, and everything on that branch was pushed by them. Who pushed is what GitHub recorded, not the name in the commit. The only exception is the icons the recipe check adds. A draft made from an app request is opened by `github-actions[bot]` and never merges by itself; when the agent has gone over it, it goes into a pull request of the agent's own.
+- **What it changes.** Only recipes with their icons and MDM facts, and new files in `declined/` and `deprecated/`. Tools, docs, workflows, the format, `accepted/`, `withheld/`, `ci-overrides/`, and removing or renaming a file stay with a maintainer.
+- **Ready, and to `main`.** A draft never merges, so a recipe that waits for a release of a reader stays a draft.
+- **Checked.** Every check passed on exactly the commit that is merged, for this pull request and against `main`, with the install test, at most 7 days ago. Nothing merges while the last check of `main` itself failed.
+- **No point for a person.** These points of the recipe check are settled without one; every other point, also one added later, waits for a maintainer:
+
+| Point | Merges by itself when |
+| --- | --- |
+| New recipe | Always, with the other rules here |
+| Changed install or uninstall data | The app keeps its name, bundle ID, Team ID, homepage and `major_upgrade`, and reads from no new place |
+| The download is not on the homepage's site | Installomator expects the same Team ID, or the Homebrew cask downloads from the same place |
+
+A recipe pull request that does not merge by itself gets one comment that says why. One such recipe holds back its whole pull request, so give it one of its own.
+
+**To hold back one pull request,** add the label `hold`. Only a maintainer can undo it: taken off by anyone else, the pull request still waits for a maintainer. **To stop it all,** delete the variable `AUTO_MERGE` of the environment `recipe-merge`: the workflow then only says what it would do. What was merged is in the catalog after the next daily publish, so until then a revert reaches no Mac.
+
+**Why this is safe enough, and what is left.** The workflow runs only `main`'s own code, reads a pull request as data and has a read-only token. It approves and merges as a GitHub App of its own that is not on the bypass list: the rules of `main` still ask for an approval of the last push, and the app's approval is that one. The app cannot merge a change to a workflow, as it has no permission for that. What is left is trust in the agent: whoever takes over its account can get a recipe in without a maintainer, for an app that is signed, notarised by Apple and passes the install test. A point the check finds only by running a vendor's installer can also be hidden by that installer, on the machine that writes the report.
+
+**Setting it up**, once, by an owner of the organisation, and the environment before the workflow is on `main` (GitHub otherwise makes one without a branch rule):
+
+1. Repository settings → Environments → New environment `recipe-merge`; deployment branches: Selected branches, `main` only.
+2. Organisation settings → Developer settings → GitHub Apps → New GitHub App. Webhook off; repository permissions: Contents and Pull requests, both Read and write, nothing else; "Only on this account". Install it on this repository only. Do not add it to the bypass list.
+3. In the environment: the variable `MERGE_APP_CLIENT_ID` (the app's client ID) and the secret `MERGE_APP_PRIVATE_KEY` (a private key generated on the app's page). Delete the downloaded key file afterwards.
+4. Look at a run of `merge recipes`: it says what it would do. Then add the variable `AUTO_MERGE` with the value `on`.
+
 ### Many apps at once
 
 This repository has no job that drafts a whole list of apps. Whoever wants to add many apps does so in their own fork and opens a pull request, which the recipe check checks like any other: every recipe it changes is installed, in groups of 8, each group in its own macOS job. Keep such a pull request small, a few apps at a time: macOS runners are the expensive part.
@@ -642,7 +671,7 @@ OpenAppRepo is an open-source project. The recipes in this repository are writte
 
 **What a reader should check.** The signature, schema, catalog name, expiry and sequence before it uses `catalog.json`, `recipes.json` or `mdm.json`, and the size and hash of each icon against `catalog.json` before decoding it; otherwise it keeps the last good catalog. A link in `versions.json` should only be installed from for a `page` recipe, and only when it fits that recipe's pattern. Before installing, a download should be checked against its recipe: the Team ID, Apple's notarisation and never an older version than the one installed.
 
-**How a change gets in.** Every recipe change goes through a pull request that a maintainer reviews; contributors cannot publish. After a reviewed merge, CI signs and publishes the catalog automatically (built). For now it signs with a temporary development key that is kept as a CI secret of this repository. That is not the final protection: whoever can run a workflow here with that secret can sign. Moving the key to Google Cloud KMS is decided but not built.
+**How a change gets in.** Every recipe change goes through a pull request. A maintainer reviews it, except a recipe of the maintainers' own agent that passes every rule under [What merges by itself](#what-merges-by-itself); contributors cannot publish. After the merge, CI signs and publishes the catalog automatically (built). For now it signs with a temporary development key that is kept as a CI secret of this repository. That is not the final protection: whoever can run a workflow here with that secret can sign. Moving the key to Google Cloud KMS is decided but not built.
 
 **Our advice.**
 

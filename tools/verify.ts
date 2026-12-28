@@ -1076,11 +1076,13 @@ function versionsComparable(r: Recipe, plist: string, res: Result, where: string
   if (res.version && !readerComparable(r, res.version)) res.failures.push(`the source's version ${notReaderComparable(r, readerVersion(r, res.version))} (${both})`);
 }
 
+/** Words that say nothing about whose a path is: "app", the end of many a bundle ID, is in "Application Support" too. */
+const ANY_APP = new Set(["app", "apps", "application", "mac", "macos", "macosx", "osx", "desktop", "client", "com", "the", "library", "data", "support", "service", "manager", "helper"]);
 /** Is this path one of the app's own locations? Used to flag uninstall paths, never to fail. */
 export function ownPath(r: Recipe, path: string): boolean {
   const p = path.toLowerCase();
   const name = r.name.toLowerCase();
-  const tokens = [r.bundle_id, r.team_id, name, name.replace(/\s+/g, ""), name.split(/\s+/)[0]!, r.bundle_id.split(".").slice(-1)[0]!, r.id].map((t) => t.toLowerCase()).filter((t) => t.length >= 3);
+  const tokens = [r.bundle_id, r.team_id, name, name.replace(/\s+/g, ""), name.split(/\s+/)[0]!, r.bundle_id.split(".").slice(-1)[0]!, r.id].map((t) => t.toLowerCase()).filter((t) => t.length >= 3 && !ANY_APP.has(t));
   return tokens.some((t) => p.includes(t));
 }
 
@@ -1344,7 +1346,7 @@ function toolInstallTest(r: Recipe, pkg: string, res: Result): void {
 }
 
 /** The Installomator label's expected Team ID, read as text from the Installomator repository. */
-async function labelTeam(label: string): Promise<string | null> {
+export async function labelTeam(label: string): Promise<string | null> {
   const res = await fetch(`https://raw.githubusercontent.com/Installomator/Installomator/main/fragments/labels/${encodeURIComponent(label)}.sh`);
   if (!res.ok) return null;
   return /^\s*expectedTeamID="([A-Z0-9]{10})"/m.exec(await res.text())?.[1] ?? null;
