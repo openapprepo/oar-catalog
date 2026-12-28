@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask openclaw. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the app's Sparkle feed https://raw.githubusercontent.com/openclaw/openclaw/main/appcast.xml is not on the site of the download or the homepage; check who runs it before using it
+id: openclaw
+name: OpenClaw
+vendor: OpenClaw Foundation
+bundle_id: ai.openclaw.mac
+team_id: FWJYW4S8P8
+homepage: https://openclaw.ai/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: openclaw/openclaw
+    asset: OpenClaw-*.dmg
+  blocking:
+    - ai.openclaw.mac
+  self_updates: true
+  app: OpenClaw.app
+uninstall:
+  quit:
+    - ai.openclaw.mac
+  remove:
+    - /Applications/OpenClaw.app
+  remove_user_data:
+    - ~/Library/Application Support/OpenClaw
+    - ~/Library/Caches/ai.openclaw.mac
+    - ~/Library/Caches/openclaw
+    - ~/Library/HTTPStorages/ai.openclaw.mac
+    - ~/Library/HTTPStorages/bot.molt.mac
+    - ~/Library/Preferences/ai.openclaw.mac.plist
+    - ~/Library/Preferences/ai.openclaw.shared.plist
+    - ~/Library/Preferences/bot.molt.mac.plist
+    - ~/Library/Preferences/bot.molt.shared.plist
+    - ~/Library/WebKit/ai.openclaw.mac
+aliases: []
+sources:
+  homebrew: openclaw
