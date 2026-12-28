@@ -1,0 +1,22 @@
+id: container
+kind: tool
+component_type: cli
+name: container
+vendor: Apple Inc.
+bundle_id: com.apple.container-installer
+team_id: UPBK2H6LZM
+homepage: https://github.com/apple/container
+description: Apple's command-line tool (container) that runs Linux containers as lightweight virtual machines on a Mac.
+category: development
+install:
+  format: pkg
+  receipt: com.apple.container-installer
+  binary: /usr/local/bin/container
+  version_from:
+    type: github
+    repo: apple/container
+    asset: container-*-installer-signed.pkg
+uninstall:
+  pkgutil: [com.apple.container-installer]
+aliases: []
+sources: {}
