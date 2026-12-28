@@ -1,26 +1,22 @@
-# Draft from an app request: the download, Installomator label (none) and Homebrew cask gitfox. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
 id: gitfox
 name: Gitfox
 vendor: Erik Aigner
 bundle_id: com.bytieful.Gitfox-retail
 team_id: MCZZULX74P
 homepage: https://www.gitfox.app/
-description: REVIEW
-category: REVIEW
+description: Native macOS app for working with Git repositories, to commit, branch, merge and browse a project's history.
+category: development
 install:
   format: zip
   version_from:
-    type: extract
+    type: json
+    url: https://api.gitfox.app/v1/versions
+    version: response.builds[max:build].short_version_string
+    download: response.builds[max:build].url
   blocking:
     - com.bytieful.Gitfox-retail
   self_updates: true
   app: Gitfox.app
-  download: https://update.gitfox.app/builds/retail/12624/Gitfox.12624.zip
 uninstall:
   quit:
     - com.bytieful.Gitfox-retail
