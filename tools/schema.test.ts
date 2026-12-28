@@ -63,6 +63,7 @@ const everyVersionFrom = (): Recipe[] => {
     of("h-page", { download: "https://cdn.x.example/releases/*/X-*.dmg", version_from: { type: "page", url: "https://x.example/download", version: "X-*.dmg" } }),
     { ...full(), id: "i-pkg", install: { format: "pkg", download: "https://x.example/x.pkg", version_from: { type: "redirect" } } },
     of("j-pkg-in-dmg", { app: undefined, pkg: "Install X.pkg", download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
+    of("j-pkg-in-zip", { format: "zip", app: undefined, version_from: { type: "json", url: "https://x.example/v.json", version: "apps[id=38].items[os=mac][max:version].version", download: "apps[id=38].items[os=mac][max:version].files[kind=full].url" } }),
     of("k-installer", { app: undefined, installer: { app: "Install X.app", kind: "installbuilder" }, download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
   ].map((r) => JSON.parse(JSON.stringify(r)) as Recipe);
 };
