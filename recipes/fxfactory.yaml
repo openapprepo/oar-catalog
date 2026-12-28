@@ -1,23 +1,20 @@
-# Draft from an app request: the download, Installomator label fxfactory and Homebrew cask fxfactory. Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - version_from: the download URL contains the version (9.0.8), so it is not a latest link; find the vendor's feed
 id: fxfactory
 name: FxFactory
 vendor: Noise Industries, LLC
 bundle_id: com.fxfactory.FxFactory
 team_id: AZLNLGPTT3
 homepage: https://fxfactory.com/
-description: REVIEW
-category: REVIEW
+description: Plug-in platform that installs and manages visual effects, transitions and titles for Final Cut Pro, Motion, Premiere Pro and After Effects.
+category: media
 install:
   format: zip
-  version_from: REVIEW
+  download: https://files.fxfactory.com/fxfactory/FxFactory-*-*.zip
+  version_from:
+    type: page
+    url: https://fxfactory.com/download/
   blocking:
     - com.fxfactory.FxFactory
-  pkg: Install FxFactory 9.0.8.pkg
+  pkg: Install FxFactory *.pkg
 uninstall:
   quit:
     - com.fxfactory.FxFactory
