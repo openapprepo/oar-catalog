@@ -1,0 +1,51 @@
+{
+  "id": "hubstaff",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.10",
+    "at": "2026-12-28T07:16:25Z",
+    "source_sha256": "29001d2694fddc86ad5ab6f5465737845b189fec4d56c1322732da3441fae430",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.netsoft.Hubstaff",
+    "team_id": "24BCJT3JW2",
+    "designated_requirement": "anchor apple generic and identifier \"com.netsoft.Hubstaff\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"24BCJT3JW2\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hubstaff: AXIsProcessTrusted",
+        "Contents/MacOS/Hubstaff: Privacy_Accessibility",
+        "Contents/MacOS/HubstaffHelper: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Hubstaff: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Hubstaff: Privacy_ScreenCapture",
+        "Contents/MacOS/HubstaffHelper: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.netsoft.Hubstaff"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
