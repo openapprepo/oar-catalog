@@ -27,17 +27,22 @@ jobs:
           echo "## Distribution / PackageInfo"
           find . -maxdepth 2 -name 'PackageInfo' -o -maxdepth 2 -name 'Distribution' | head
           for p in $(find . -maxdepth 2 -name PackageInfo); do echo "== $p"; grep -oE '<pkg-info[^>]*>' "$p"; done
-          for d in $(find . -maxdepth 1 -type d -name '*.pkg'); do
+          find . -maxdepth 1 -type d -name '*.pkg' | while IFS= read -r d; do
             echo "== payload of $d"
-            mkdir -p "/tmp/p/$d" && (cd "/tmp/p/$d" && 7z x -so "$OLDPWD/$d/Payload" 2>/dev/null | cpio -idm --quiet 2>/dev/null || true)
-            (cd "/tmp/p/$d" && find . -maxdepth 4 | grep -vE '/Contents/(Resources|Frameworks|PlugIns|Helpers|MacOS|_CodeSignature)/' | head -40)
-            for plist in $(find "/tmp/p/$d" -path '*.app/Contents/Info.plist' -maxdepth 5 2>/dev/null | head -3); do echo "-- $plist"; grep -A1 -E 'CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier' "$plist" | grep -oE '<string>[^<]*' | sed 's/<string>//'; done
+            mkdir -p "/tmp/p/$d"
+            ( cd "/tmp/p/$d" && 7z x -so "$OLDPWD/$d/Payload" 2>/dev/null | cpio -idm --quiet 2>/dev/null ) || true
+            ( cd "/tmp/p/$d" && find . -maxdepth 3 | head -30 )
           done
-          for s in $(find . -maxdepth 3 -path '*Scripts*' -type f | head -5); do echo "== script $s"; head -40 "$s"; done
+          echo "## Info.plist of each app and plug-in"
+          find /tmp/p -maxdepth 6 -name Info.plist -path '*Contents/Info.plist' | grep -vE '/Contents/.+/Contents/' | while IFS= read -r plist; do
+            echo "-- $plist"
+            grep -A1 -E '<key>(CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier|SUFeedURL)</key>' "$plist" | grep -oE '<(key|string)>[^<]*' | sed -E 's/<(key|string)>//' | paste - -
+          done
+          cat Distribution | grep -E 'pkg-ref|choice' | head -20
       - name: Look for a Sparkle feed in the app
         run: |
           set -uo pipefail
-          app=$(find /tmp/p -maxdepth 4 -name '*.app' -type d | grep -i studio | head -1)
+          app=$(find /tmp/p -maxdepth 4 -name 'Insta360 Studio.app' -type d | head -1)
           echo "app: $app"
           echo "## SUFeedURL and Sparkle keys in Info.plist"
           grep -A1 -E 'SU[A-Za-z]+' "$app/Contents/Info.plist" | head -20 || true
