@@ -1,0 +1,63 @@
+{
+  "id": "whispering",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.11.0",
+    "at": "2026-12-28T08:53:58Z",
+    "source_sha256": "7c15883a5562e594633e2636db5abbc8197b8ae93c4714711bf802b531eaf2d0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.bradenwong.whispering",
+    "team_id": "3C7J97QA5Z",
+    "designated_requirement": "identifier \"com.bradenwong.whispering\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3C7J97QA5Z\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/whispering: AXIsProcessTrusted",
+        "Contents/MacOS/whispering: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/whispering: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/whispering: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/whispering: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/whispering: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.bradenwong.whispering"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
