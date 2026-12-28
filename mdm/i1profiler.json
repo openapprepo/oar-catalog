@@ -1,0 +1,127 @@
+{
+  "id": "i1profiler",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.8.8",
+    "at": "2026-12-28T05:44:02Z",
+    "source_sha256": "20b7b7373f22c9b4108353be2394ac7b64704c3f4e30f2ba55033ce3c2a351cd",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.x-rite.i1Profiler",
+    "team_id": "2K7GT73B4R",
+    "designated_requirement": "identifier \"com.x-rite.i1Profiler\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2K7GT73B4R\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/usr/local/sentinel/aksusbd",
+      "identifier_type": "path",
+      "identifier": "com.gemalto.ldk.aksusbd",
+      "team_id": "JULFT3Z5HK",
+      "designated_requirement": "identifier \"com.gemalto.ldk.aksusbd\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JULFT3Z5HK"
+    },
+    {
+      "path": "/usr/local/sentinel/hasplmd",
+      "identifier_type": "path",
+      "identifier": "com.gemalto.ldk.hasplmd",
+      "team_id": "JULFT3Z5HK",
+      "designated_requirement": "identifier \"com.gemalto.ldk.hasplmd\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JULFT3Z5HK"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "/Applications/i1Profiler/i1ProfilerTray.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "/Applications/i1Profiler/i1ProfilerTray.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "/Applications/i1Profiler/i1ProfilerTray.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "/Applications/i1Profiler/i1ProfilerTray.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libopencv_videoio.4.10.0.dylib: AVCaptureVideoDataOutput",
+        "Contents/Frameworks/libopencv_videoio.410.dylib: AVCaptureVideoDataOutput",
+        "Contents/PlugIns/mediaservice/libqavfcamera.dylib: AVCaptureStillImageOutput",
+        "Contents/PlugIns/mediaservice/libqavfcamera.dylib: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "/Library/Application Support/X-Rite/Frameworks/XRiteDevice.framework/Versions/B/XRiteDevice: DNSServiceBrowse"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.xrite.i1Profiler.tray",
+      "program": "open"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.aladdin.aksusbd",
+      "program": "/usr/local/sentinel/aksusbd",
+      "team_id": "JULFT3Z5HK"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.aladdin.hasplmd",
+      "program": "/usr/local/sentinel/hasplmd",
+      "team_id": "JULFT3Z5HK"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.xrite.device.xrdd.plist",
+      "program": "/Library/Application Support/X-Rite/Frameworks/XRiteDevice.framework/Versions/B/Resources/xrdd",
+      "team_id": "2K7GT73B4R"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.xrite.device.xrdd.restart.plist",
+      "program": "sh"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
