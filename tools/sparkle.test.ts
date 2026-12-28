@@ -151,7 +151,7 @@ test("a warning about an appcast says what came back", () => {
   assert.ok(!/[`"']/.test(answerSummary(200, "application/xml", null, "`a` \"b\" 'c'")));
 });
 
-test("with item: newest the item with the highest sparkle:version outside a channel counts, as Sparkle picks", () => {
+test("with item: highest_build the item with the highest sparkle:version outside a channel counts, as Sparkle picks", () => {
   // Shaped like Luna Display's appcast on 28 December 2026: the oldest item first, then the newest, then the rest.
   const xml = `<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>
     <item><enclosure url="https://x.example/Luna-5.3.5.4919.dmg" sparkle:version="4919" sparkle:shortVersionString="5.3.5"/></item>
@@ -160,17 +160,17 @@ test("with item: newest the item with the highest sparkle:version outside a chan
     <item><enclosure url="https://x.example/Luna-5.3.9.5015.dmg" sparkle:version="5015" sparkle:shortVersionString="5.3.9"/></item>
   </channel></rss>`;
   assert.deepEqual(parseAppcast(xml), { url: "https://x.example/Luna-5.3.5.4919.dmg", version: "5.3.5" });
-  assert.deepEqual(parseAppcast(xml, "shortVersionString", "newest"), { url: "https://x.example/Luna-5.3.10.5049.dmg", version: "5.3.10" });
-  assert.equal(appcastVersion(xml, "version", "newest"), "5049");
+  assert.deepEqual(parseAppcast(xml, "shortVersionString", "highest_build"), { url: "https://x.example/Luna-5.3.10.5049.dmg", version: "5.3.10" });
+  assert.equal(appcastVersion(xml, "version", "highest_build"), "5049");
   // Dotted build numbers are compared number by number: 1.10 is newer than 1.9.
   const dotted = '<item><enclosure url="https://x.example/A.dmg" sparkle:version="1.9"/></item><item><enclosure url="https://x.example/B.dmg" sparkle:version="1.10"/></item>';
-  assert.equal(parseAppcast(dotted, "version", "newest").url, "https://x.example/B.dmg");
+  assert.equal(parseAppcast(dotted, "version", "highest_build").url, "https://x.example/B.dmg");
 });
 
-test("with item: newest an appcast without a clear newest item is refused", () => {
+test("with item: highest_build an appcast without one clear highest build is refused", () => {
   const item = (v: string) => `<item><enclosure url="https://x.example/${v}.dmg" sparkle:version="${v}"/></item>`;
-  assert.throws(() => parseAppcast(item("12") + item("12"), "version", "newest"), /share the highest/);
-  assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "newest"), /numeric sparkle:version/);
-  assert.throws(() => parseAppcast(item("12") + '<item><enclosure url="https://x.example/c.dmg"/></item>', "version", "newest"), /numeric sparkle:version/);
-  assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "newest"), /no item outside a channel/);
+  assert.throws(() => parseAppcast(item("12") + item("12"), "version", "highest_build"), /share the highest/);
+  assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version/);
+  assert.throws(() => parseAppcast(item("12") + '<item><enclosure url="https://x.example/c.dmg"/></item>', "version", "highest_build"), /numeric sparkle:version/);
+  assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "highest_build"), /no item outside a channel/);
 });

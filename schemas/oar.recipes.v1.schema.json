@@ -139,14 +139,14 @@
         },
         {
           "type": "object",
-          "description": "The first item of the vendor's Sparkle appcast, or with item newest the item with the highest sparkle:version outside a channel. Without install.download it also gives the download; with it, only the version.",
+          "description": "The first item of the vendor's Sparkle appcast, or with item highest_build the item with the highest sparkle:version outside a channel. Without install.download it also gives the download; with it, only the version.",
           "additionalProperties": false,
           "required": ["type", "feed"],
           "properties": {
             "type": { "const": "sparkle" },
             "feed": { "$ref": "#/$defs/httpsUrl", "description": "The appcast URL." },
             "version": { "enum": ["shortVersionString", "version"], "description": "Which attribute of the item holds the version: sparkle:shortVersionString (the default) or sparkle:version, which is usually the build number (such a recipe normally sets version_key: CFBundleVersion)." },
-            "item": { "const": "newest", "description": "Which item of the appcast counts: without it the first; with newest the one with the highest sparkle:version among the items that name no sparkle:channel, as Sparkle itself picks. For an appcast that does not list its newest version first. Every such item must have a numeric sparkle:version (numbers joined by .), and no two may share the highest." }
+            "item": { "const": "highest_build", "description": "Which item of the appcast counts: without it the first; with highest_build the one with the highest sparkle:version among the items that name no sparkle:channel, as Sparkle itself picks. For an appcast that does not list its newest version first. Every such item must have a numeric sparkle:version (numbers joined by .), and no two may share the highest." }
           }
         },
         {

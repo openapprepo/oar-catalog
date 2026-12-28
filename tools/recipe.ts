@@ -66,10 +66,10 @@ export type VersionFrom =
    * installer). `version` says which attribute holds the version: shortVersionString (the default) or version, for a
    * vendor whose appcast names nothing else or whose shortVersionString carries words or brackets ("1.60.1 (92169)"); in
    * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion. With
-   * `item: newest` the item is not the first but the one with the highest sparkle:version among the items of the
+   * `item: highest_build` the item is not the first but the one with the highest sparkle:version among the items of the
    * default channel (see appcastItem), for a vendor whose appcast does not list its newest version first.
    */
-  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "newest" }
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "highest_build" }
   /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
   | { type: "json"; url: string; version: string; download?: string }
   /**
@@ -830,7 +830,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
-      if (vf.item !== undefined && vf.item !== "newest") throw bad("install.version_from.item", "newest");
+      if (vf.item !== undefined && vf.item !== "highest_build") throw bad("install.version_from.item", "highest_build");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");

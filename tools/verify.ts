@@ -252,20 +252,20 @@ export function answerSummary(status: number, contentType: string | null, redire
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
-  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "newest" };
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "highest_build" };
   const pick = vf.item ?? "first";
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
     const version = appcastVersion(xml, read, pick);
-    if (!version) throw new Error(`appcast: no sparkle:${read} in the ${pick} item`);
+    if (!version) throw new Error(`appcast: no sparkle:${read} in the ${pick === "first" ? "first" : "highest-build"} item`);
     return { url: r.install.download, version };
   }
   // Without a fixed download the first item gives the download, and with version: version also its sparkle:version,
   // which the recipe asked for by name: an item without one is of no use then.
   if (vf.version === "version") {
     const found = parseAppcast(xml, "version", pick);
-    if (!found.version) throw new Error(`appcast: no sparkle:version in the ${pick} item`);
+    if (!found.version) throw new Error(`appcast: no sparkle:version in the ${pick === "first" ? "first" : "highest-build"} item`);
     return found;
   }
   return parseAppcast(xml, "shortVersionString", pick);
@@ -358,13 +358,13 @@ export function parseElectron(text: string, feed: string, format: string, asset?
 }
 
 /**
- * The text of one item of a Sparkle appcast: the first, or with "newest" the one with the highest sparkle:version
+ * The text of one item of a Sparkle appcast: the first, or with "highest_build" the one with the highest sparkle:version
  * among the items that name no sparkle:channel (Sparkle's default channel; a beta channel is never offered). That is
  * how Sparkle itself picks, for a vendor whose appcast does not list its newest version first. sparkle:version must
  * then be numbers joined by "." in every such item, compared number by number; anything else refuses the appcast,
- * and so does a tie, because then no item is the newest. A reader on the Mac picks the same item.
+ * and so does a tie, because then no item has the highest build. A reader on the Mac picks the same item.
  */
-export function appcastItem(xml: string, pick: "first" | "newest" = "first"): string {
+export function appcastItem(xml: string, pick: "first" | "highest_build" = "first"): string {
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!);
   if (pick === "first") return items[0] ?? "";
   let best: { item: string; parts: number[] } | null = null;
@@ -373,7 +373,7 @@ export function appcastItem(xml: string, pick: "first" | "newest" = "first"): st
     if (/<sparkle:channel>/.test(item)) continue;
     const raw = /\ssparkle:version\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
     const v = raw !== undefined ? xmlText(raw).trim() : element(/<sparkle:version>([\s\S]*?)<\/sparkle:version>/.exec(item)?.[1]);
-    if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item is the newest");
+    if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build");
     const parts = v.split(".").map(Number);
     const c = best === null ? 1 : compareParts(parts, best.parts);
     if (c > 0) {
@@ -395,26 +395,26 @@ function compareParts(a: number[], b: number[]): number {
 }
 
 /**
- * Download URL and version of one item in a Sparkle appcast (the first, or the newest: see appcastItem). Values are
+ * Download URL and version of one item in a Sparkle appcast (the first, or the one with the highest build: see appcastItem). Values are
  * read as XML says them: an attribute in double or single quotes with its entities decoded, an element's text trimmed
  * or a CDATA section as it stands. Only then are they checked, as strictly as on the Mac: an https URL of at most 2000
  * characters in APPCAST_URL_SHAPE, and a version from the fixed character set. A reader on the Mac must read an
  * appcast by the same rules.
  */
-export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString", pick: "first" | "newest" = "first"): { url: string; version: string | null } {
+export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString", pick: "first" | "highest_build" = "first"): { url: string; version: string | null } {
   const item = appcastItem(xml, pick);
   const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
   const url = raw === undefined ? undefined : xmlText(raw);
-  if (!url || !httpsUrl(url)) throw new Error(`appcast: no https enclosure in the ${pick} item`);
+  if (!url || !httpsUrl(url)) throw new Error(`appcast: no https enclosure in the ${pick === "first" ? "first" : "highest-build"} item`);
   return { url, version: appcastVersion(xml, read, pick) };
 }
 
 /**
- * The version of one item of a Sparkle appcast (the first, or the newest: see appcastItem), from the attribute or
+ * The version of one item of a Sparkle appcast (the first, or the one with the highest build: see appcastItem), from the attribute or
  * element `read` names, read as XML says it and checked like every version; null when the item names none. A reader
  * on the Mac reads it the same way.
  */
-export function appcastVersion(xml: string, read: "shortVersionString" | "version", pick: "first" | "newest" = "first"): string | null {
+export function appcastVersion(xml: string, read: "shortVersionString" | "version", pick: "first" | "highest_build" = "first"): string | null {
   const item = appcastItem(xml, pick);
   const attr = new RegExp(`\\ssparkle:${read}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(item)?.[2];
   const version = attr !== undefined ? xmlText(attr) : element(new RegExp(`<sparkle:${read}>([\\s\\S]*?)<\\/sparkle:${read}>`).exec(item)?.[1]);
