@@ -1,0 +1,90 @@
+{
+  "id": "droplr",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.9.19",
+    "at": "2026-12-28T05:47:36Z",
+    "source_sha256": "d2d0741f7caad6bae1d9db9a97f09d21fc2086c3d1155c3427542842b8ab9402",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.droplr.droplr-mac",
+    "team_id": "MZ25PHMY7Y",
+    "designated_requirement": "anchor apple generic and identifier \"com.droplr.droplr-mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ25PHMY7Y)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/DroplrHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.droplr.droplr-mac.DroplrHelper",
+      "team_id": "MZ25PHMY7Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.droplr.droplr-mac.DroplrHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ25PHMY7Y)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Droplr: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Droplr: AVCaptureScreenInput",
+        "Contents/MacOS/Droplr: CGDisplayStreamCreate",
+        "Contents/MacOS/ffmpeg: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ffmpeg: AVCaptureAudioDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.droplr.droplr-mac.DroplrHelper",
+      "bundle_id": "com.droplr.droplr-mac.DroplrHelper",
+      "program": "Contents/Library/LoginItems/DroplrHelper.app",
+      "team_id": "MZ25PHMY7Y"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.droplr.droplr-mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.droplr.droplr-mac.Droplr",
+      "team_id": "MZ25PHMY7Y",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Droplr.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.droplr.droplr-mac.Droplr\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ25PHMY7Y)"
+    }
+  ],
+  "advice": []
+}
