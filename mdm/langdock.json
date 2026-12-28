@@ -1,0 +1,117 @@
+{
+  "id": "langdock",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.11",
+    "at": "2026-12-27T10:45:54Z",
+    "source_sha256": "69a9d2d38e651239edf72d8f6e38a6465417ac608b29321943c758fe6ac06dad",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.langdock.desktop",
+    "team_id": "UZBT4G82M6",
+    "designated_requirement": "identifier \"com.langdock.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UZBT4G82M6",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/uiohook-napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/uiohook-napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/uiohook-napi.node: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/uiohook-napi.node: CGEventTapCreate",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: CGEventTapCreate",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: CGEventTapCreateForPid",
+        "Contents/Resources/helpers/FnKeyMonitor: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/uiohook-napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/uiohook-napi.node: CGEventPost",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: CGEventPostToPid",
+        "Contents/Resources/helpers/MeetingSpeakerMonitor: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: CGRequestScreenCaptureAccess",
+        "Contents/Resources/helpers/MeetingSpeakerMonitor: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/helpers/Computer Use.app/Contents/MacOS/sandbox-agent: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.langdock.desktop.camera.extension",
+      "team_id": "UZBT4G82M6",
+      "types": [
+        "other"
+      ],
+      "designated_requirement": "identifier \"com.langdock.desktop.camera.extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UZBT4G82M6"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.langdock.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
