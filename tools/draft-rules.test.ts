@@ -25,7 +25,8 @@ test("the kind of file an appcast offers, from its enclosure's extension", () =>
   assert.equal(enclosureKind("https://x.example/A.DMG"), "dmg");
   assert.equal(enclosureKind("https://x.example/A.pkg?x=1"), "pkg");
   assert.equal(enclosureKind("https://x.example/A.mpkg"), "pkg");
-  for (const u of ["https://x.example/ProtonDrive-3.2.0.tar.xz", "https://x.example/A.delta", "https://x.example/download", "https://x.example/A.zip.sig", "not a url"]) assert.equal(enclosureKind(u), "other", u);
+  for (const e of ["tar.xz", "tar.gz", "tar.bz2", "tgz", "tbz", "tbz2", "txz", "TGZ"]) assert.equal(enclosureKind(`https://x.example/A-3.2.0.${e}?x=1`), "tar", e);
+  for (const u of ["https://x.example/A.delta", "https://x.example/A.tar", "https://x.example/A.tar.zst", "https://x.example/download", "https://x.example/A.zip.sig", "not a url"]) assert.equal(enclosureKind(u), "other", u);
 });
 
 test("what a draft does when the appcast's file differs from the requested download", () => {
@@ -35,6 +36,10 @@ test("what a draft does when the appcast's file differs from the requested downl
   assert.equal(appcastPlan("zip", "pkg", true), "zip");
   // No install format: keep the requested link when it is a "latest" link, otherwise a person decides.
   assert.equal(appcastPlan("other", "dmg", true), "fixed");
+  // A tar archive in the feed of an app with a dmg is often only its update archive.
+  assert.equal(appcastPlan("tar", "tar", false), "same");
+  assert.equal(appcastPlan("tar", "dmg", true), "fixed");
+  assert.equal(appcastPlan("tar", "dmg", false), "review");
   assert.equal(appcastPlan("other", "dmg", false), "review");
   assert.equal(appcastPlan("pkg", "dmg", true), "fixed");
   assert.equal(appcastPlan("dmg", "pkg", false), "review");
@@ -335,6 +340,13 @@ test("the format is read from the first four bytes only, so a download over 2 Gi
   assert.equal(formatOf(f("b", "xar!")), "pkg");
   assert.equal(formatOf(f("c", "koly")), "dmg");
   assert.equal(formatOf(f("d", "")), "dmg");
+  for (const head of ["\x1f\x8b\x08", "BZh91AY", "\xfd7zXZ\x00"]) {
+    assert.equal(formatOf(f("e", head)), "tar");
+    // A dmg can start with a bzip2 or xz block: the "koly" block at its end says what it is.
+    const dmg = join(dir, "f");
+    writeFileSync(dmg, Buffer.concat([Buffer.from(head, "latin1"), Buffer.alloc(1000), Buffer.from("koly"), Buffer.alloc(508)]));
+    assert.equal(formatOf(dmg), "dmg");
+  }
 });
 
 test("a package without an app whose payload is the bundle itself (Oracle and Azul JDKs)", () => {
@@ -425,8 +437,8 @@ test("a draft follows a moved GitHub repository and proposes a tag prefix only f
 
 test("a draft proposes version_number: leading only for a version with a number at its start that a reader cannot compare", () => {
   const draft = () => ({ id: "x", name: "X", description: "REVIEW", category: "REVIEW", install: {} }) as Record<string, unknown>;
-  // Versions from app requests on 28 December 2026 (Unclutter, Hubstaff, Qobuz, Hue Sync).
-  for (const [said, lead] of [["2.3.0d", "2.3.0"], ["1.9.10-984740bc", "1.9.10"], ["8.4.0-b027", "8.4.0"], ["1.13.1fc83", "1.13.1"]]) {
+  // Versions from app requests on 28 December 2026 (Unclutter, Hubstaff, Qobuz, Hue Sync, Adobe DNG Converter, macOS InstantView).
+  for (const [said, lead] of [["2.3.0d", "2.3.0"], ["1.9.10-984740bc", "1.9.10"], ["8.4.0-b027", "8.4.0"], ["1.13.1fc83", "1.13.1"], ["19.1 (2837)", "19.1"], ["4.8 R0004", "4.8"]]) {
     const r = draft();
     assert.match(proposeLeading(r, said)!, new RegExp(`so ${lead.replaceAll(".", "\\.")} counts`), said);
     assert.deepEqual(Object.keys(r), ["id", "name", "description", "category", "version_number", "install"], said);
@@ -434,8 +446,8 @@ test("a draft proposes version_number: leading only for a version with a number 
   const keyed = { id: "x", category: "REVIEW", version_key: "CFBundleVersion", install: {} } as Record<string, unknown>;
   proposeLeading(keyed, "7.0.0-51543-release");
   assert.deepEqual(Object.keys(keyed), ["id", "category", "version_key", "version_number", "install"]);
-  // Comparable already, no number at the start, a bracket or space (no leading rule fits), or already settled.
-  for (const said of ["2.3.0", "beta", "19.1 (2837)", "4.8 R0004", null]) {
+  // Comparable already, no number at the start, two numbers with a space between (no leading rule fits), or already settled.
+  for (const said of ["2.3.0", "beta", "19.1 2837", null]) {
     const r = draft();
     assert.equal(proposeLeading(r, said), null, String(said));
     assert.equal(r.version_number, undefined);

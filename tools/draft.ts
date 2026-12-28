@@ -1,6 +1,6 @@
 // macOS runner for an app request: drafts a recipe from the real download, then checks it like the recipe check does.
 //
-//   1. download the URL from the request and open it (dmg, zip or pkg);
+//   1. download the URL from the request and open it (dmg, zip, tar or pkg);
 //   2. read the app itself: bundle ID, version, Developer ID Team ID and vendor, and the icon;
 //   3. add what the Installomator label and the Homebrew cask know (the same draft logic as tools/import-local.ts);
 //   4. run tools/verify.ts on the draft, with the install and uninstall test.
@@ -10,7 +10,7 @@
 //
 // Usage: node tools/draft.ts --labels <Installomator>/fragments/labels --body-file body.md --out <dir> [--install] [--self-test]
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -20,6 +20,7 @@ import { attachDmg } from "./dmg.ts";
 import { stopMark, type CaskMark } from "./homebrew.ts";
 import { parseRequest } from "./precheck.ts";
 import { comparableVersion, githubAsset, leadingNumber, githubRelease, sameVersion, tagPrefix, versionInFileName, type Recipe } from "./recipe.ts";
+import { TAR_NAME_RE, tarCompression, unpackTar } from "./tar.ts";
 import { adoptPayload, download, packageInfoAppName, packedApp, parseAppcast, parseElectron, payloadBundles, pkgSignature, report, siteOf, verifyRecipe, type InstallFound, type Result } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -53,26 +54,34 @@ export function isUninstaller(name: string): boolean {
 }
 
 /**
- * The format from the file's first bytes; a dmg has no magic at the start, the attach decides. Only those bytes are
- * read: a download over 2 GiB cannot be read whole into a Buffer (Ableton Live, Rider; #432, #286).
+ * The format from the file's first bytes; a dmg has no magic at the start, the attach decides. A dmg can start with its
+ * first compressed block, so with the bytes of a bzip2 or xz file: the "koly" block 512 bytes before its end tells it
+ * from a tar archive. Only those bytes are read: a download over 2 GiB cannot be read whole into a Buffer (Ableton Live, Rider; #432, #286).
  */
-export function formatOf(file: string): "dmg" | "pkg" | "zip" {
-  const buf = Buffer.alloc(4);
+export function formatOf(file: string): Format {
+  const buf = Buffer.alloc(6);
+  const end = Buffer.alloc(4);
   const fd = openSync(file, "r");
   try {
-    readSync(fd, buf, 0, 4, 0);
+    readSync(fd, buf, 0, 6, 0);
+    const size = fstatSync(fd).size;
+    if (size >= 512) readSync(fd, end, 0, 4, size - 512);
   } finally {
     closeSync(fd);
   }
-  const head = buf.toString("latin1");
-  return head === "PK\u0003\u0004" ? "zip" : head === "xar!" ? "pkg" : "dmg";
+  const head = buf.toString("latin1", 0, 4);
+  if (head === "PK\u0003\u0004") return "zip";
+  if (head === "xar!") return "pkg";
+  return tarCompression(buf) && end.toString("latin1") !== "koly" ? "tar" : "dmg";
 }
 
+type Format = Recipe["install"]["format"];
+
 interface Found {
-  format: "dmg" | "pkg" | "zip";
+  format: Format;
   /** Path of the app to read (inside the opened download). */
   app: string;
-  /** install.app or install.pkg, relative to the dmg or zip root. */
+  /** install.app or install.pkg, relative to the root of the dmg, zip or tar. */
   inner: { app?: string; pkg?: string };
   /** The app's file name once installed. */
   appFile: string;
@@ -217,6 +226,14 @@ function open(file: string, work: string, hint?: string): { found: Found; detach
     // Rule F: an app one folder down installs into that folder of /Applications.
     return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner), installed: inner }, detach };
   }
+  if (format === "tar") {
+    // Only an app: a recipe takes no package or installer from a tar archive.
+    const dir = join(work, "tar");
+    unpackTar(file, dir);
+    const inner = entries(dir, ".app")[0] ?? appsOneFolderDown(dir)[0];
+    if (!inner) throw new Error("no .app in the tar archive");
+    return { found: { format, app: join(dir, inner), inner: { app: inner }, appFile: basename(inner), installed: inner }, detach };
+  }
   if (format === "pkg") {
     const { app, installed, review } = pkgApp(file);
     return { found: { format, app, inner: {}, appFile: basename(app), installed, review }, detach };
@@ -246,7 +263,7 @@ function open(file: string, work: string, hint?: string): { found: Found; detach
 }
 
 /** The kind of file an appcast item offers, from the extension of its enclosure URL's path. */
-export function enclosureKind(url: string): "dmg" | "pkg" | "zip" | "other" {
+export function enclosureKind(url: string): Format | "other" {
   let path: string;
   try {
     path = new URL(url).pathname.toLowerCase();
@@ -256,6 +273,7 @@ export function enclosureKind(url: string): "dmg" | "pkg" | "zip" | "other" {
   if (path.endsWith(".dmg")) return "dmg";
   if (path.endsWith(".pkg") || path.endsWith(".mpkg")) return "pkg";
   if (path.endsWith(".zip")) return "zip";
+  if (TAR_NAME_RE.test(path)) return "tar";
   return "other";
 }
 
@@ -263,11 +281,12 @@ export function enclosureKind(url: string): "dmg" | "pkg" | "zip" | "other" {
  * What a draft does with an appcast whose first item offers `kind` while the requested download is `requested`:
  *   same      the appcast gives version and download as it is;
  *   zip       the appcast offers a zip: format zip, and the app is looked up in that zip;
- *   fixed     a type that is no install format (tar.xz, a delta, unknown): keep the requested link as a fixed
+ *   fixed     another type (a tar archive, which is often the update archive of an app that has a dmg too, a delta,
+ *             unknown): keep the requested link as a fixed
  *             install.download and take only the version from the appcast, when the requested link is a "latest" link;
  *   review    the same, but the requested link names a version, so it is no "latest" link: a person decides.
  */
-export function appcastPlan(kind: ReturnType<typeof enclosureKind>, requested: "dmg" | "pkg" | "zip", requestedIsLatest: boolean): "same" | "zip" | "fixed" | "review" {
+export function appcastPlan(kind: ReturnType<typeof enclosureKind>, requested: Format, requestedIsLatest: boolean): "same" | "zip" | "fixed" | "review" {
   if (kind === requested) return "same";
   if (kind === "zip") return "zip";
   return requestedIsLatest ? "fixed" : "review";

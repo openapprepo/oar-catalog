@@ -7,7 +7,7 @@
 //   - pkg and zip: only the parts that hold the version, with range requests. A zip's central directory, then the one
 //     Info.plist of the app; a pkg's table of contents, then its PackageInfo. How many bytes that took. A package in a
 //     zip (install.pkg) is read where it lies when it is stored; a compressed one needs the whole file, as below;
-//   - dmg, and a pkg or zip whose server does not serve ranges: only with --full, and then the whole file; a dmg is
+//   - dmg and tar, and a pkg or zip whose server does not serve ranges: only with --full, and then the whole file; a dmg is
 //     opened with 7-Zip (7zz or 7z) to read the app's Info.plist. At most --budget bytes of whole downloads in all (default
 //     5 GB), smallest first; the rest is reported as skipped;
 //   - the version read, next to the version of the published versions.json, and how old the file is by its
@@ -30,6 +30,7 @@ import { createGunzip, createInflateRaw, inflateRawSync, inflateSync } from "nod
 import { parse } from "yaml";
 import { checkRecipe, fitsPkgPattern, installsPackage, readerVersion, topPackageName, type Recipe } from "./recipe.ts";
 import { countBytes } from "./stats.ts";
+import { readTarFile } from "./tar.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const USER_AGENT = "oar-catalog-measure";
@@ -604,7 +605,18 @@ async function dmgVersionIn(r: Recipe, file: string, dir: string, depth = 0): Pr
   return dmgVersionIn(r, inner, dir, depth + 1);
 }
 
-/** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a pkg or zip as above. */
+/** The version of the recipe's app in a tar archive, from its Info.plist: exactly the one at install.app. */
+export function tarVersion(r: Recipe, file: string): string {
+  const path = `${r.install.app}/Contents/Info.plist`;
+  const v = plistString(readTarFile(file, path, 4 * 1024 * 1024), versionKey(r));
+  if (!v) throw new Error(`tar: no ${versionKey(r)} in ${path}`);
+  return v;
+}
+
+/** Whether a format can only be read whole: a dmg, and a tar archive, which has no list of its files to jump by. */
+const readWhole = (format: string) => format === "dmg" || format === "tar";
+
+/** Downloads the whole file to a temporary folder and reads the version there: a dmg with 7-Zip, a tar with tar, a pkg or zip as above. */
 async function fullVersion(r: Recipe, link: string, max: number): Promise<{ version: string; bytes: number }> {
   const dir = mkdtempSync(join(tmpdir(), "measure-"));
   try {
@@ -626,6 +638,7 @@ async function fullVersion(r: Recipe, link: string, max: number): Promise<{ vers
       if (bytes > max) counted.destroy(new Error("download larger than the budget left"));
     });
     await pipeline(counted, createWriteStream(file));
+    if (r.install.format === "tar") return { version: tarVersion(r, file), bytes };
     if (r.install.format !== "dmg") {
       return { version: await withFile(file, bytes, (local) => (r.install.format === "zip" ? zipVersion(r, bytes, local, dir) : pkgVersion(r, local))), bytes };
     }
@@ -647,7 +660,7 @@ const readBudget = { left: READ_WHOLE_BYTES };
 
 /**
  * The version in the file behind `link`, read on Linux without installing: by range for a zip or pkg whose server
- * serves ranges, else the whole file (a dmg always, and a zip whose package is compressed), within what this
+ * serves ranges, else the whole file (a dmg and a tar always, and a zip whose package is compressed), within what this
  * process may still download.
  */
 export async function readVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
@@ -657,7 +670,7 @@ export async function readVersion(r: Recipe, link: string, size: number | undefi
 }
 
 async function readRawVersion(r: Recipe, link: string, size: number | undefined): Promise<{ version: string; bytes?: number }> {
-  if (r.install.format !== "dmg" && size !== undefined && (await rangeGet(link, 0, 0).catch(() => null)) !== null) {
+  if (!readWhole(r.install.format) && size !== undefined && (await rangeGet(link, 0, 0).catch(() => null)) !== null) {
     const read: Reader = async (s, e) => {
       const b = await rangeGet(link, s, e);
       if (!b) throw new Error("the server ignores range requests");
@@ -699,7 +712,7 @@ async function measure(r: Recipe, published: Map<string, { version: string; firs
     };
     out.ranges = h.size !== undefined && (await rangeGet(h.finalUrl, 0, 0).catch(() => null)) !== null;
     if (o.headOnly) return done();
-    let whole = r.install.format === "dmg" || !out.ranges;
+    let whole = readWhole(r.install.format) || !out.ranges;
     if (!whole) {
       out.method = "range";
       try {
@@ -747,7 +760,7 @@ async function main(): Promise<void> {
   const left = { left: budget };
   const results: Measured[] = [];
   // pkg and zip first, a few at a time; then what may be read whole one by one: the dmgs, and zips with a package in them.
-  const large = (r: Recipe) => r.install.format === "dmg" || (r.install.format === "zip" && installsPackage(r.install));
+  const large = (r: Recipe) => readWhole(r.install.format) || (r.install.format === "zip" && installsPackage(r.install));
   const small = todo.filter((r) => !large(r));
   for (let i = 0; i < small.length; i += 4) results.push(...(await Promise.all(small.slice(i, i + 4).map((r) => measure(r, published, { full, headOnly, budget: left })))));
   for (const r of todo.filter(large)) results.push(await measure(r, published, { full, headOnly, budget: left }));

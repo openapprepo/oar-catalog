@@ -171,7 +171,28 @@ test("version_number: leading reads only the number at the start, and gives noth
     ["AI-262.10968.63", null],
     ["1.2.", null], // a dot after the number: not a number, not a tag
     ["1..2", null],
-    ["1.2 beta", null], // a space is not allowed
+    // A build in brackets or a word after a space (Airy, CloudMounter, CursorSense, Adobe DNG Converter, macOS InstantView).
+    ["3.29.2(400)", "3.29.2"],
+    ["4.19(2622)", "4.19"],
+    ["2.5.2(2F3A)", "2.5.2"],
+    ["19.1 (2837)", "19.1"],
+    ["4.8 R0004", "4.8"],
+    ["1.2 beta", "1.2"],
+    ["1.2 3", null], // a second number after a space is never dropped
+    ["1.2  (3)", null], // one space at most
+    ["1.2  b", null],
+    ["1.2 ", null],
+    ["1.2 (3", null],
+    ["1.2 3)", null],
+    ["1.2()", null],
+    ["1.2(3 4)", null],
+    ["1.2 (3) x", null],
+    ["1.2(3)(4)", null],
+    ["1.2b (3)", null],
+    ["1.2 beta 2", null],
+    ["1.2\t(3)", null],
+    ["1.2\u00a0(3)", null],
+    ["1.2 (3)\n", null],
     ["1.2/3", null],
     ["1.2b\n", null],
     ["1.2.3.4.5.6.7.8.9.10.11.12.13", null],

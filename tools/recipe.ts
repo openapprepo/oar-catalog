@@ -3,7 +3,7 @@
 // whether a recipe file is acceptable; build.ts, the importer and the tests all use it.
 
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
-export const FORMATS = ["dmg", "pkg", "zip"] as const;
+export const FORMATS = ["dmg", "pkg", "zip", "tar"] as const;
 export const KINDS = ["app", "bundle", "tool"] as const;
 /** The values of major_upgrade: what a reader does with an installed app when a new major version is out. */
 export const MAJOR_UPGRADES = ["auto", "confirm", "hold"] as const;
@@ -136,7 +136,7 @@ export interface Recipe {
   updates?: { by: "vendor"; reason: string };
   install: {
     format: (typeof FORMATS)[number];
-    /** What to copy out of a dmg or zip. */
+    /** What to copy out of a dmg, zip or tar. */
     app?: string;
     /**
      * A pkg inside a dmg or zip, installed whole. In a zip it is a flat package: a file, never a folder. A zip without
@@ -663,14 +663,16 @@ export const notComparable = (v: string): string =>
 /**
  * With `version_number: leading` a recipe says that only the number at the start of a version counts, for an app whose
  * version always carries a word, a letter or a build tag (`1.27.1b`, `v2.1.0`, `7.86.0_f6d0464u`, `0.1.939-beta`,
- * `2026.12.180832-latest`). The number is numbers joined by "." only: at most 12, each of 1 to 12 digits, after at most
- * one leading "v" or "V". What follows it must start with "-", "_", "+" or a letter, and the whole version is at most
- * 60 characters of letters, digits, ".", "-", "_" and "+". Anything else gives null: no version, so no update, never a
+ * `2026.12.180832-latest`) or a build in brackets or after a space (`3.29.2(400)`, `19.1 (2837)`, `4.8 R0004`). The
+ * number is numbers joined by "." only: at most 12, each of 1 to 12 digits, after at most one leading "v" or "V". What follows it is one word of letters, digits, ".", "-", "_" and "+": directly behind the
+ * number when it starts with "-", "_", "+" or a letter; after one space when it starts with a letter; or in one pair of
+ * brackets, with or without one space before it. So a number after a space ("1.2 3") is never dropped. The whole version
+ * is at most 60 characters. Anything else gives null: no version, so no update, never a
  * guess. Applying it twice gives the same answer, so a version that versions.json already carries in this form stays as
  * it is. A reader applies exactly this rule to the installed app's version and to the source's, and a reader that does
  * not know the field leaves the recipe out.
  */
-export const LEADING_NUMBER_RE = /^[vV]?([0-9]{1,12}(?:\.[0-9]{1,12}){0,11})(?:[-_+A-Za-z][A-Za-z0-9._+-]*)?$/;
+export const LEADING_NUMBER_RE = /^[vV]?([0-9]{1,12}(?:\.[0-9]{1,12}){0,11})(?:[-_+A-Za-z][A-Za-z0-9._+-]*| ?\([A-Za-z0-9._+-]+\)| [A-Za-z][A-Za-z0-9._+-]*)?$/;
 
 /** The number at the start of `v` (see LEADING_NUMBER_RE), or null. */
 export function leadingNumber(v: string): string | null {
@@ -856,6 +858,8 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   const i = r.install;
   only(i, "install.", RECIPE_FIELDS.install);
   if (!FORMATS.includes(i.format as Recipe["install"]["format"])) throw bad("install.format", FORMATS.join(" | "));
+  // A tar archive only ever holds an app that is copied: the one thing vendors ship in one, and the least a reader opens.
+  if (i.format === "tar" && (i.app === undefined || i.pkg !== undefined || i.installer !== undefined)) throw bad("install", "a tar needs app, and takes no pkg or installer");
   if (i.installer !== undefined) {
     // An installer app replaces app and pkg: it is run, not copied, and it decides where the app goes.
     if (!isObj(i.installer)) throw bad("install.installer", "a mapping with app and kind");
@@ -932,6 +936,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       fixed = vf.download === undefined;
     } else if (vf.type === "electron") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.electron);
+      if (i.format === "tar") throw bad("install.version_from", "electron names a dmg, pkg or zip, never a tar");
       if (!electronFeed(vf.feed)) throw bad("install.version_from.feed", "the https URL of the app's update file, ending in .yml, without a query or fragment");
       if (vf.asset !== undefined && (!githubAsset(vf.asset) || !(vf.asset as string).toLowerCase().endsWith(`.${i.format}`))) throw bad("install.version_from.asset", 'the file name in the update file\'s files list, with a "*" where the version goes, of the recipe\'s format');
       fixed = false;

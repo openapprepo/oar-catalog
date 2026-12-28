@@ -18,6 +18,7 @@ import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
 import { stopMark, stopText, type CaskMark } from "./homebrew.ts";
+import { tarCompression } from "./tar.ts";
 import { siteOf } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -78,8 +79,8 @@ export interface Probe {
   finalUrl: string;
   contentType: string;
   size: number | null;
-  /** dmg, pkg or zip from the first bytes, when the server sent them. */
-  format: "dmg" | "pkg" | "zip" | null;
+  /** pkg, zip or tar from the first bytes, when the server sent them; bzip2 and xz can be a dmg too, so they say nothing. */
+  format: "dmg" | "pkg" | "zip" | "tar" | null;
 }
 
 /** Status, type, size and the first bytes of the download, without fetching it. */
@@ -102,7 +103,7 @@ export async function probe(url: string): Promise<Probe> {
     finalUrl: res.url,
     contentType: (res.headers.get("content-type") ?? "").toLowerCase(),
     size: range ? Number(range) : length ? Number(length) : null,
-    format: magic === "PK\u0003\u0004" ? "zip" : magic === "xar!" ? "pkg" : null,
+    format: magic === "PK\u0003\u0004" ? "zip" : magic === "xar!" ? "pkg" : tarCompression(first) === "gzip" ? "tar" : null,
   };
 }
 
@@ -179,7 +180,7 @@ export async function precheck(body: string, ctx: Context): Promise<Decision> {
   if (p) {
     if (!p.ok) hard.push(`download answers HTTP ${p.status}`);
     else if (!p.finalUrl.startsWith("https://")) hard.push("download redirects to a non-https address");
-    else if (p.contentType.startsWith("text/html")) hard.push("the download URL serves a web page, not an installer; use the direct link to the dmg, pkg or zip");
+    else if (p.contentType.startsWith("text/html")) hard.push("the download URL serves a web page, not an installer; use the direct link to the dmg, pkg, zip or tar archive");
     else if (p.size !== null && (p.size < MIN_SIZE || p.size > MAX_SIZE)) hard.push(`download size ${p.size} bytes is not plausible for an app (100 KB to 4 GB)`);
     else passed.push(`download reachable${p.format ? ` (${p.format})` : ""}${p.size ? `, ${Math.round(p.size / 1024 / 1024)} MB` : ""}, served from ${new URL(p.finalUrl).hostname}`);
   }
