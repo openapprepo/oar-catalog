@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask binary-ninja-free. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - version_number: the app says 6.0.10905_free, which a reader cannot compare; the draft sets version_number: leading, so 6.0.10905 counts. Check that the source says the same kind of version
+id: binary-ninja
+name: Binary Ninja
+vendor: Vector 35 Inc
+bundle_id: com.vector35.binaryninja
+team_id: 6ZMTJ2Y7Q2
+homepage: https://binary.ninja/
+description: REVIEW
+category: REVIEW
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.vector35.binaryninja
+  app: Binary Ninja.app
+  download: https://cdn.binary.ninja/installers/binaryninja_free_macosx.dmg
+uninstall:
+  quit:
+    - com.vector35.binaryninja
+  remove:
+    - /Applications/Binary Ninja.app
+  remove_user_data:
+    - ~/Library/Application Support/Binary Ninja
+    - ~/Library/Preferences/com.vector35.Binary Ninja.plist
+aliases: []
+sources:
+  homebrew: binary-ninja-free
