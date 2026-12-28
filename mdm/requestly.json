@@ -1,0 +1,38 @@
+{
+  "id": "requestly",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.12.16",
+    "at": "2026-12-28T08:52:42Z",
+    "source_sha256": "f93d1d954717d8433c2c429454a88293fe99fb61961905a2f1e4bc618f539865",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.requestly.beta",
+    "team_id": "YQ5FZQ855D",
+    "designated_requirement": "identifier \"io.requestly.beta\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"YQ5FZQ855D\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.requestly.beta"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
