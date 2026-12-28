@@ -252,16 +252,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   if (vf.type === "json") {
     const res = await fetch(vf.url);
     if (!res.ok) throw new Error(`version feed: HTTP ${res.status}`);
-    const doc = await res.json();
-    const version = jsonPath(doc, vf.version);
-    // Without a download path the feed only gives the version; then a feed without one is of no use at all.
-    if (vf.download === undefined) {
-      if (typeof version !== "string" || !version) throw new Error(`version feed: no version at ${vf.version}`);
-      return { url: r.install.download!, version };
-    }
-    const url = jsonPath(doc, vf.download);
-    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
-    return { url, version: typeof version === "string" ? version : null };
+    return readJsonFeed(r, await res.json());
   }
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
@@ -288,6 +279,23 @@ export function answerSummary(status: number, contentType: string | null, redire
     ...(redirectedTo ? [`redirected to ${redirectedTo.slice(0, 100)}`] : []),
     start ? `starts with: ${start}` : "empty body",
   ].join(", ");
+}
+
+/**
+ * Download and version from a vendor's JSON, as version_from asks for them. Without a download path the feed only gives
+ * the version, so one without it is of no use at all. The same goes when either path chooses from a list: a link without
+ * a version would then hide that the choice took the wrong element.
+ */
+export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version: string; download?: string };
+  const found = jsonPath(doc, vf.version);
+  const version = typeof found === "string" && found !== "" ? found : null;
+  const chooses = [vf.version, vf.download].some((p) => p !== undefined && parseJsonPath(p)?.some((s) => s.where.length > 0 || s.max !== undefined));
+  if (version === null && (vf.download === undefined || chooses)) throw new Error(`version feed: no version at ${vf.version}`);
+  if (vf.download === undefined) return { url: r.install.download!, version };
+  const url = jsonPath(doc, vf.download);
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
+  return { url, version };
 }
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
