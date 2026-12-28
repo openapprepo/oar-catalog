@@ -1,0 +1,124 @@
+{
+  "id": "starface",
+  "status": "analysed",
+  "analysed": {
+    "version": "1913",
+    "at": "2026-12-27T22:35:07Z",
+    "source_sha256": "873b04f5303d62a157c4109dcf61a936baf7ad9e236008468ffabee912fd261b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.starface.STARFACE-Client",
+    "team_id": "Q965D3UXEW",
+    "designated_requirement": "anchor apple generic and identifier \"de.starface.STARFACE-Client\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q965D3UXEW)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar.unpacked/node_modules/macos-accessibility-permissions/permissions: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/STARFACE: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/STARFACE: EKEvent",
+        "Contents/MacOS/STARFACE: predicateForEventsWithStartDate"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/STARFACE: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/STARFACE-NEON.app/Contents/Resources/app.asar: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "de.starface.STARFACE-Client",
+      "program": "/Applications/STARFACE.app/Contents/MacOS/STARFACE"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "de.starface.STARFACE-Client",
+    "com.starface.neon-client"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
