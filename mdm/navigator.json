@@ -1,0 +1,45 @@
+{
+  "id": "navigator",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.1.0",
+    "at": "2026-12-27T12:08:59Z",
+    "source_sha256": "4fab13598467f1db1024dcecff2b60f40f283364c8c39c9049ac19c52472f506",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.zsa.navigator",
+    "team_id": "V32BWKSNYH",
+    "designated_requirement": "anchor apple generic and identifier \"io.zsa.navigator\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V32BWKSNYH)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Navigator: AXIsProcessTrusted",
+        "Contents/MacOS/Navigator: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Navigator: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Navigator: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,29 @@
+id: navigator
+name: Navigator
+vendor: ZSA Technology Labs Inc.
+bundle_id: io.zsa.navigator
+team_id: V32BWKSNYH
+homepage: https://www.zsa.io/voyager/navigator
+description: "Companion app for ZSA keyboards that shows the active layout and layers on screen while you type."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://oryx.nyc3.digitaloceanspaces.com/navigator-app/appcast.xml
+  blocking:
+    - io.zsa.navigator
+  self_updates: true
+  app: Navigator.app
+uninstall:
+  quit:
+    - io.zsa.navigator
+  remove:
+    - /Applications/Navigator.app
+  remove_user_data:
+    - ~/Library/Caches/io.zsa.navigator
+    - ~/Library/HTTPStorages/io.zsa.navigator
+    - ~/Library/Preferences/io.zsa.navigator.plist
+aliases: []
+sources:
+  homebrew: navigator

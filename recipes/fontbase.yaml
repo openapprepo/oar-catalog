@@ -1,0 +1,32 @@
+id: fontbase
+name: FontBase
+vendor: Dominik Levitskiy
+bundle_id: com.dominiklevitsky.fontbase
+team_id: 457B89RFCZ
+homepage: https://fontba.se/
+description: "Font manager that previews, organises and activates local fonts and Google Fonts."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://releases.fontba.se/mac/latest-mac.yml
+  blocking:
+    - com.dominiklevitsky.fontbase
+  self_updates: true
+  app: FontBase.app
+uninstall:
+  quit:
+    - com.dominiklevitsky.fontbase
+  remove:
+    - /Applications/FontBase.app
+  remove_user_data:
+    - ~/Library/Application Support/FontBase
+    - ~/Library/Logs/FontBase
+    - ~/Library/Preferences/com.dominiklevitsky.fontbase.helper.plist
+    - ~/Library/Preferences/com.dominiklevitsky.fontbase.plist
+    - ~/Library/Saved Application State/com.dominiklevitsky.fontbase.savedState
+aliases: []
+sources:
+  installomator: fontbase
+  homebrew: fontbase

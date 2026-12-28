@@ -1,0 +1,31 @@
+id: supercollider
+name: SuperCollider
+vendor: Joshua Parmenter
+bundle_id: net.sourceforge.supercollider
+team_id: HE5VJFE9E4
+homepage: https://supercollider.github.io/
+description: "Platform for audio synthesis and algorithmic composition with its own programming language and IDE."
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: supercollider/supercollider
+    asset: SuperCollider-*-macOS-universal.dmg
+    tag_prefix: Version-
+  blocking:
+    - net.sourceforge.supercollider
+  app: SuperCollider.app
+uninstall:
+  quit:
+    - net.sourceforge.supercollider
+  remove:
+    - /Applications/SuperCollider.app
+  remove_user_data:
+    - ~/Library/Application Support/SuperCollider
+    - ~/Library/Preferences/net.sourceforge.supercollider.plist
+    - ~/Library/Saved Application State/net.sourceforge.supercollider.savedState
+aliases: []
+sources:
+  installomator: supercollider
+  homebrew: supercollider

@@ -1,0 +1,31 @@
+id: fastmail
+name: Fastmail
+vendor: Fastmail Pty Ltd
+bundle_id: com.fastmail.mac.Fastmail
+team_id: XWGA7UXNF3
+homepage: https://www.fastmail.com/
+description: "Desktop client for the Fastmail email, calendar and contacts service."
+category: communication
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://dl.fastmailcdn.com/desktop/production/mac/arm64/latest-mac.yml
+    asset: "Fastmail-*-mac.zip"
+  blocking:
+    - com.fastmail.mac.Fastmail
+  self_updates: true
+  app: Fastmail.app
+uninstall:
+  quit:
+    - com.fastmail.mac.Fastmail
+  remove:
+    - /Applications/Fastmail.app
+  remove_user_data:
+    - ~/Library/Application Support/Fastmail
+    - ~/Library/HTTPStorages/com.fastmail.mac.Fastmail
+    - ~/Library/Logs/Fastmail
+    - ~/Library/Preferences/com.fastmail.mac.Fastmail.plist
+aliases: []
+sources:
+  homebrew: fastmail

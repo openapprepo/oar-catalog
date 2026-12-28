@@ -1,0 +1,53 @@
+{
+  "id": "unclutter",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3.0",
+    "at": "2026-12-28T07:17:22Z",
+    "source_sha256": "be9330ffc91137b5c6e7ff411395aee7b238be7a4ccfed61d6dc556a2a59edf6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.softwareambience.Unclutter",
+    "team_id": "GH83R9Y33Z",
+    "designated_requirement": "anchor apple generic and identifier \"com.softwareambience.Unclutter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH83R9Y33Z)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/UnclutterStartupLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.softwareambience.Unclutter.StartupLauncher",
+      "team_id": "GH83R9Y33Z",
+      "designated_requirement": "anchor apple generic and identifier \"com.softwareambience.Unclutter.StartupLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = GH83R9Y33Z)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Unclutter: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.softwareambience.Unclutter.StartupLauncher",
+      "bundle_id": "com.softwareambience.Unclutter.StartupLauncher",
+      "program": "Contents/Library/LoginItems/UnclutterStartupLauncher.app",
+      "team_id": "GH83R9Y33Z"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
