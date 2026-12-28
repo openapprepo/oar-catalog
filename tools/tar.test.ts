@@ -111,7 +111,7 @@ test("unpacking: an ordinary archive comes out, and what the rules refuse is nev
     assert.ok(!existsSync(out), String(why));
   }
   assert.throws(() => unpackTar(write(tar(good())), join(dir(), "out"), bsdtar), /not a gzip, bzip2 or xz/);
-  assert.throws(() => unpackTar(write(tar([{ name: "BZh91AY&SY", data: "x" }, ...good()])), join(dir(), "out"), bsdtar), /its compression is none/);
+  assert.throws(() => unpackTar(write(tar([{ name: "BZhello", data: "x" }, ...good()])), join(dir(), "out"), bsdtar), /its compression is none/);
   assert.throws(() => unpackTar(write(gzipSync(tar(good())).subarray(0, 100)), join(dir(), "out"), bsdtar), /tar:/);
 });
 
