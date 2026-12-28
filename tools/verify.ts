@@ -252,24 +252,26 @@ export function answerSummary(status: number, contentType: string | null, redire
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
-  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first" };
-  // Like Sparkle itself: the item with the highest build, unless the recipe asks for the first (see appcastItem).
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> };
+  // Like Sparkle itself: the item with the highest build, unless the recipe asks for the first (see appcastItem); with
+  // enclosure and enclosure_attribute only among the items whose enclosure matches them.
   const pick = vf.item ?? "highest_build";
+  const only: AppcastFilter = { enclosure: vf.enclosure, attributes: vf.enclosure_attribute };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
-    const version = appcastVersion(xml, read, pick);
+    const version = appcastVersion(xml, read, pick, only);
     if (!version) throw new Error(`appcast: no sparkle:${read} in the ${pick === "first" ? "first" : "highest-build"} item`);
     return { url: r.install.download, version };
   }
   // Without a fixed download the first item gives the download, and with version: version also its sparkle:version,
   // which the recipe asked for by name: an item without one is of no use then.
   if (vf.version === "version") {
-    const found = parseAppcast(xml, "version", pick);
+    const found = parseAppcast(xml, "version", pick, only);
     if (!found.version) throw new Error(`appcast: no sparkle:version in the ${pick === "first" ? "first" : "highest-build"} item`);
     return found;
   }
-  return parseAppcast(xml, "shortVersionString", pick);
+  return parseAppcast(xml, "shortVersionString", pick, only);
 }
 
 /** A version as the Mac accepts one from a feed ; the same set as versions.json. */
@@ -361,25 +363,65 @@ export function parseElectron(text: string, feed: string, format: string, asset?
 /**
  * The text of one item of a Sparkle appcast: with "highest_build" (what a recipe gets unless it says item: first) the
  * one with the highest sparkle:version among the items that name no sparkle:channel, as Sparkle itself picks: Apple
- * has a macOS app raise its build (CFBundleVersion) with every release, and a beta channel is never offered. When
- * several items share the highest build, the first of them counts (TeamViewer lists TeamViewer and TeamViewer Host
- * with one build). sparkle:version must be numbers joined by "." in every such item, compared number by number;
- * anything else refuses the appcast, and such a recipe says item: first. A reader on the Mac picks the same item.
+ * has a macOS app raise its build (CFBundleVersion) with every release, and a beta channel is never offered.
+ * sparkle:version must be numbers joined by "." in every such item, compared number by number; anything else refuses
+ * the appcast, and such a recipe says item: first. So does a tie: then no item has the highest build. An item without
+ * an enclosure URL (release notes only) is no update and does not count. The filter (a recipe's
+ * install.version_from.enclosure and enclosure_attribute) keeps only the items whose enclosure URL matches the pattern
+ * and whose enclosure has every attribute with that value, for an appcast that lists several apps (TeamViewer lists
+ * TeamViewer and TeamViewer Host with one build, marked teamviewer:module="full" and "host"); none left refuses it too.
+ * A reader on the Mac picks the same item.
  */
-export function appcastItem(xml: string, pick: "first" | "highest_build" = "first"): string {
-  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!);
+export function appcastItem(xml: string, pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): string {
+  let items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!);
+  const { enclosure, attributes } = filter;
+  if (enclosure !== undefined || attributes !== undefined) {
+    const re = enclosure === undefined ? null : enclosureMatcher(enclosure);
+    items = items.filter((item) => (re === null || re.test(enclosureUrl(item) ?? "")) && Object.entries(attributes ?? {}).every(([k, v]) => enclosureAttribute(item, k) === v));
+    if (items.length === 0) throw new Error(`appcast: no item with an enclosure that matches ${[enclosure, ...Object.entries(attributes ?? {}).map(([k, v]) => `${k}="${v}"`)].filter(Boolean).join(" and ")}`);
+  }
   if (pick === "first") return items[0] ?? "";
+  items = items.filter((item) => enclosureUrl(item) !== undefined);
   let best: { item: string; parts: number[] } | null = null;
+  let tie = false;
   for (const item of items) {
     if (/<sparkle:channel>/.test(item)) continue;
     const raw = /\ssparkle:version\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
     const v = raw !== undefined ? xmlText(raw).trim() : element(/<sparkle:version>([\s\S]*?)<\/sparkle:version>/.exec(item)?.[1]);
     if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build (the recipe may say item: first)");
     const parts = v.split(".").map(Number);
-    if (best === null || compareParts(parts, best.parts) > 0) best = { item, parts };
+    const c = best === null ? 1 : compareParts(parts, best.parts);
+    if (c > 0) {
+      best = { item, parts };
+      tie = false;
+    } else if (c === 0) tie = true;
   }
   if (best === null) throw new Error("appcast: no item outside a channel");
+  if (tie) throw new Error("appcast: two items share the highest sparkle:version (an appcast with several apps needs enclosure)");
   return best.item;
+}
+
+/** Which items of an appcast count: those whose enclosure URL matches `enclosure` and that have every attribute. */
+export type AppcastFilter = { enclosure?: string; attributes?: Record<string, string> };
+
+/** One attribute of the enclosure of an appcast item, such as teamviewer:module, entities decoded; undefined without it. */
+function enclosureAttribute(item: string, name: string): string | undefined {
+  const tag = /<enclosure\s[^>]*>/.exec(item)?.[0];
+  if (tag === undefined) return undefined;
+  const raw = new RegExp(`\\s${name.replace(/[.]/g, "\\.")}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(tag)?.[2];
+  return raw === undefined ? undefined : xmlText(raw);
+}
+
+/** The enclosure URL of one appcast item as XML says it, entities decoded; undefined without one. */
+function enclosureUrl(item: string): string | undefined {
+  const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
+  return raw === undefined ? undefined : xmlText(raw);
+}
+
+/** A recipe's enclosure pattern as a matcher for a whole URL: "*" stands for any text, everything else for itself. */
+export function enclosureMatcher(pattern: string): RegExp {
+  const literal = pattern.split("*").map((part) => part.replace(/[.+?^$|{}()[\]\\]/g, "\\$&"));
+  return new RegExp("^" + literal.join(".*") + "$");
 }
 
 function compareParts(a: number[], b: number[]): number {
@@ -397,12 +439,10 @@ function compareParts(a: number[], b: number[]): number {
  * characters in APPCAST_URL_SHAPE, and a version from the fixed character set. A reader on the Mac must read an
  * appcast by the same rules.
  */
-export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString", pick: "first" | "highest_build" = "first"): { url: string; version: string | null } {
-  const item = appcastItem(xml, pick);
-  const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
-  const url = raw === undefined ? undefined : xmlText(raw);
+export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString", pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): { url: string; version: string | null } {
+  const url = enclosureUrl(appcastItem(xml, pick, filter));
   if (!url || !httpsUrl(url)) throw new Error(`appcast: no https enclosure in the ${pick === "first" ? "first" : "highest-build"} item`);
-  return { url, version: appcastVersion(xml, read, pick) };
+  return { url, version: appcastVersion(xml, read, pick, filter) };
 }
 
 /**
@@ -410,8 +450,8 @@ export function parseAppcast(xml: string, read: "shortVersionString" | "version"
  * element `read` names, read as XML says it and checked like every version; null when the item names none. A reader
  * on the Mac reads it the same way.
  */
-export function appcastVersion(xml: string, read: "shortVersionString" | "version", pick: "first" | "highest_build" = "first"): string | null {
-  const item = appcastItem(xml, pick);
+export function appcastVersion(xml: string, read: "shortVersionString" | "version", pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): string | null {
+  const item = appcastItem(xml, pick, filter);
   const attr = new RegExp(`\\ssparkle:${read}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(item)?.[2];
   const version = attr !== undefined ? xmlText(attr) : element(new RegExp(`<sparkle:${read}>([\\s\\S]*?)<\\/sparkle:${read}>`).exec(item)?.[1]);
   return version !== null && FEED_VERSION_RE.test(version) ? version : null;

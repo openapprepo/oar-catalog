@@ -167,11 +167,27 @@ test("the item with the highest sparkle:version outside a channel counts, as Spa
   assert.equal(parseAppcast(dotted, "version", "highest_build").url, "https://x.example/B.dmg");
 });
 
-test("the highest build: the first of several items that share it counts, and a build that is not a plain number refuses the appcast", () => {
-  const item = (v: string, name = v) => `<item><enclosure url="https://x.example/${name}.dmg" sparkle:version="${v}"/></item>`;
-  // TeamViewer's appcast on 28 December 2026: TeamViewer and TeamViewer Host with one build; TeamViewer comes first.
-  assert.equal(parseAppcast(item("15.85.6", "TeamViewer") + item("15.85.6", "TeamViewerHost"), "version", "highest_build").url, "https://x.example/TeamViewer.dmg");
+test("enclosure picks the items of one app in an appcast with several; a tie or a build that is not a plain number refuses the appcast", () => {
+  const item = (v: string, name = v) => `<item><enclosure url="https://x.example/${name}.pkg" sparkle:version="${v}"/></item>`;
+  // TeamViewer's appcast on 28 December 2026: TeamViewer and TeamViewer Host with one build.
+  const tv = item("15.85.6", "TeamViewer") + item("15.85.6", "TeamViewerHost");
+  assert.throws(() => parseAppcast(tv, "version", "highest_build"), /share the highest sparkle:version.*enclosure/);
+  assert.equal(parseAppcast(tv, "version", "highest_build", { enclosure: "*/TeamViewerHost.pkg" }).url, "https://x.example/TeamViewerHost.pkg");
+  assert.equal(parseAppcast(tv, "version", "highest_build", { enclosure: "*/TeamViewer.pkg" }).url, "https://x.example/TeamViewer.pkg");
+  assert.equal(parseAppcast(item("15.80", "TeamViewerHost") + tv, "version", "first", { enclosure: "*/TeamViewerHost.pkg" }).version, "15.80");
+  assert.throws(() => parseAppcast(tv, "version", "highest_build", { enclosure: "*/TeamViewerQS.pkg" }), /no item with an enclosure that matches/);
+  // TeamViewer's own attribute picks the same items; with both, an item must match both.
+  const tva = `<item><enclosure url="https://x.example/TeamViewer.pkg" sparkle:version="15.85.6" teamviewer:module="full"/></item><item><enclosure url="https://x.example/TeamViewerHost.pkg" sparkle:version='15.85.6' teamviewer:module='host'/></item>`;
+  assert.equal(parseAppcast(tva, "version", "highest_build", { attributes: { "teamviewer:module": "host" } }).url, "https://x.example/TeamViewerHost.pkg");
+  assert.equal(parseAppcast(tva, "version", "highest_build", { attributes: { "teamviewer:module": "full" } }).url, "https://x.example/TeamViewer.pkg");
+  assert.equal(parseAppcast(tva, "version", "highest_build", { enclosure: "*/TeamViewerHost.pkg", attributes: { "teamviewer:module": "host" } }).url, "https://x.example/TeamViewerHost.pkg");
+  assert.throws(() => parseAppcast(tva, "version", "highest_build", { enclosure: "*/TeamViewer.pkg", attributes: { "teamviewer:module": "host" } }), /no item with an enclosure that matches \*\/TeamViewer\.pkg and teamviewer:module="host"/);
+  assert.throws(() => parseAppcast(tva, "version", "highest_build", { attributes: { "teamviewer:module": "Host" } }), /no item/);
+  // An item without an enclosure (release notes only, as Captin and Default Folder X list) is no update and does not count.
+  assert.equal(parseAppcast(item("209", "Captin") + "<item><sparkle:version>209</sparkle:version></item>" + item("179", "Captin1.3.1"), "version", "highest_build").url, "https://x.example/Captin.pkg");
+  // "." and other characters stand for themselves: only "*" is a wildcard.
+  assert.throws(() => parseAppcast(tv, "version", "highest_build", { enclosure: "*/TeamViewer.pkgX" }), /no item/);
+  assert.throws(() => parseAppcast(item("1", "aXpkg"), "version", "highest_build", { enclosure: "*/a.pkg" }), /no item/);
   assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version.*item: first/);
-  assert.throws(() => parseAppcast(item("12") + '<item><enclosure url="https://x.example/c.dmg"/></item>', "version", "highest_build"), /numeric sparkle:version/);
   assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "highest_build"), /no item outside a channel/);
 });
