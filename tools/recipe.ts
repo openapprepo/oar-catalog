@@ -61,13 +61,19 @@ export type VersionFrom =
    */
   | { type: "github"; repo: string; asset: string; tag_prefix?: string }
   /**
-   * Without install.download the appcast's first item also gives the download. With it the appcast only gives the
+   * Without install.download the appcast's item also gives the download. With it the appcast only gives the
    * version and install.download is the fixed "latest" URL (TeamViewer: its appcast offers an update package, not the
    * installer). `version` says which attribute holds the version: shortVersionString (the default) or version, for a
    * vendor whose appcast names nothing else or whose shortVersionString carries words or brackets ("1.60.1 (92169)"); in
-   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion.
+   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion. The item is
+   * the one with the highest sparkle:version outside a channel, as Sparkle picks (see appcastItem); `item: first` takes
+   * the first item instead, for a vendor whose builds do not rise with every release or are not plain numbers.
+   * `enclosure` is a pattern for the download URL ("*" for any text): only the items whose enclosure matches it count,
+   * for an appcast that lists several apps, such as TeamViewer's with TeamViewer and TeamViewer Host.
+   * `enclosure_attribute` names attributes of the enclosure with the value they must have, such as
+   * teamviewer:module: host; with both, an item must match both.
    */
-  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> }
   /**
    * Without `download` the feed only gives the version and install.download is the fixed "latest" URL. Both are paths
    * (parseJsonPath), which can choose from a list: `items[platform=mac][max:version].version`.
@@ -421,6 +427,22 @@ export function fillPattern(pattern: string, version: string): string | null {
   return fitsPattern(pattern, link) ? link : null;
 }
 
+/** A Sparkle enclosure pattern: a whole https URL with "*" for any text, such as the TeamViewer Host package after "*". */
+export function enclosurePattern(x: unknown): boolean {
+  return typeof x === "string" && /^[!-~]{1,300}$/.test(x) && (x.startsWith("https://") || x.startsWith("*")) && /[^*]/.test(x);
+}
+
+/** Attributes an enclosure must have: a vendor's own, such as teamviewer:module, never one Sparkle or RSS defines. */
+export function enclosureAttributes(x: unknown): boolean {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
+  const entries = Object.entries(x);
+  return (
+    entries.length >= 1 &&
+    entries.length <= 4 &&
+    entries.every(([k, v]) => /^[A-Za-z][\w.-]{0,39}:[A-Za-z][\w.-]{0,39}$/.test(k) && !k.startsWith("sparkle:") && typeof v === "string" && /^[ -~]{1,100}$/.test(v) && v.trim() === v)
+  );
+}
+
 /** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
@@ -763,7 +785,7 @@ export const RECIPE_FIELDS = {
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
-    sparkle: ["type", "feed", "version"],
+    sparkle: ["type", "feed", "version", "item", "enclosure", "enclosure_attribute"],
     json: ["type", "url", "version", "download"],
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
@@ -899,6 +921,9 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
+      if (vf.item !== undefined && vf.item !== "first") throw bad("install.version_from.item", "first");
+      if (vf.enclosure !== undefined && !enclosurePattern(vf.enclosure)) throw bad("install.version_from.enclosure", 'a pattern for the whole download URL: https:// or "*" first, "*" for any text, at most 300 characters, no white space, more than "*" alone');
+      if (vf.enclosure_attribute !== undefined && !enclosureAttributes(vf.enclosure_attribute)) throw bad("install.version_from.enclosure_attribute", "1 to 4 attributes of the enclosure, each a name such as teamviewer:module (not url, length, type or a sparkle: one) with the text it must have, at most 100 characters");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
