@@ -122,8 +122,8 @@ test("rule S: resolveDownload takes the enclosure and sparkle:version without a 
   const vf = { type: "sparkle", feed, version: "version" };
   assert.deepEqual(await withFetch(() => new Response(xml('sparkle:version="200" sparkle:shortVersionString="2.0 (build 200)"')), () => resolveDownload(recipe(vf))), { url: "https://x.example/X-2.0.zip", version: "200" });
   // Asked for by name: an item without a valid sparkle:version is of no use.
-  await assert.rejects(withFetch(() => new Response(xml('sparkle:shortVersionString="2.0"')), () => resolveDownload(recipe(vf))), /no sparkle:version/);
-  await assert.rejects(withFetch(() => new Response(xml('sparkle:version="2.0&quot;; x"')), () => resolveDownload(recipe(vf))), /no sparkle:version/);
+  await assert.rejects(withFetch(() => new Response(xml('sparkle:shortVersionString="2.0"')), () => resolveDownload(recipe(vf))), /sparkle:version/);
+  await assert.rejects(withFetch(() => new Response(xml('sparkle:version="2.0&quot;; x"')), () => resolveDownload(recipe(vf))), /sparkle:version/);
   // Without version: unchanged, the shortVersionString or nothing.
   assert.deepEqual(await withFetch(() => new Response(xml('sparkle:version="200"')), () => resolveDownload(recipe({ type: "sparkle", feed }))), { url: "https://x.example/X-2.0.zip", version: null });
   // With a fixed download: unchanged, the appcast only gives the version.
@@ -151,7 +151,7 @@ test("a warning about an appcast says what came back", () => {
   assert.ok(!/[`"']/.test(answerSummary(200, "application/xml", null, "`a` \"b\" 'c'")));
 });
 
-test("with item: highest_build the item with the highest sparkle:version outside a channel counts, as Sparkle picks", () => {
+test("the item with the highest sparkle:version outside a channel counts, as Sparkle picks; item: first takes the first", () => {
   // Shaped like Luna Display's appcast on 28 December 2026: the oldest item first, then the newest, then the rest.
   const xml = `<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>
     <item><enclosure url="https://x.example/Luna-5.3.5.4919.dmg" sparkle:version="4919" sparkle:shortVersionString="5.3.5"/></item>
@@ -167,10 +167,11 @@ test("with item: highest_build the item with the highest sparkle:version outside
   assert.equal(parseAppcast(dotted, "version", "highest_build").url, "https://x.example/B.dmg");
 });
 
-test("with item: highest_build an appcast without one clear highest build is refused", () => {
-  const item = (v: string) => `<item><enclosure url="https://x.example/${v}.dmg" sparkle:version="${v}"/></item>`;
-  assert.throws(() => parseAppcast(item("12") + item("12"), "version", "highest_build"), /share the highest/);
-  assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version/);
+test("the highest build: the first of several items that share it counts, and a build that is not a plain number refuses the appcast", () => {
+  const item = (v: string, name = v) => `<item><enclosure url="https://x.example/${name}.dmg" sparkle:version="${v}"/></item>`;
+  // TeamViewer's appcast on 28 December 2026: TeamViewer and TeamViewer Host with one build; TeamViewer comes first.
+  assert.equal(parseAppcast(item("15.85.6", "TeamViewer") + item("15.85.6", "TeamViewerHost"), "version", "highest_build").url, "https://x.example/TeamViewer.dmg");
+  assert.throws(() => parseAppcast(item("12") + item("12a"), "version", "highest_build"), /numeric sparkle:version.*item: first/);
   assert.throws(() => parseAppcast(item("12") + '<item><enclosure url="https://x.example/c.dmg"/></item>', "version", "highest_build"), /numeric sparkle:version/);
   assert.throws(() => parseAppcast("<rss><channel><item><sparkle:channel>beta</sparkle:channel>" + item("3").slice(6), "version", "highest_build"), /no item outside a channel/);
 });

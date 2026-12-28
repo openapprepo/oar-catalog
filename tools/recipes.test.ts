@@ -54,8 +54,8 @@ test("the format accepts a complete recipe and every version_from type", () => {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", ...(asset === undefined ? {} : { asset }) })), /install\.version_from\.asset/, String(asset));
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
-  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "highest_build" })));
-  for (const item of ["first", "newest", "latest", "", 1]) {
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "first" })));
+  for (const item of ["highest_build", "newest", "latest", "", 1]) {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item } as never)), /install\.version_from\.item/, String(item));
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "json", url: "https://x.example/latest.json", version: "version", download: "sources[0].url" })));

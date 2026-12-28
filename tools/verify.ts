@@ -252,8 +252,9 @@ export function answerSummary(status: number, contentType: string | null, redire
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
-  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "highest_build" };
-  const pick = vf.item ?? "first";
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first" };
+  // Like Sparkle itself: the item with the highest build, unless the recipe asks for the first (see appcastItem).
+  const pick = vf.item ?? "highest_build";
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
@@ -358,31 +359,26 @@ export function parseElectron(text: string, feed: string, format: string, asset?
 }
 
 /**
- * The text of one item of a Sparkle appcast: the first, or with "highest_build" the one with the highest sparkle:version
- * among the items that name no sparkle:channel (Sparkle's default channel; a beta channel is never offered). That is
- * how Sparkle itself picks, for a vendor whose appcast does not list its newest version first. sparkle:version must
- * then be numbers joined by "." in every such item, compared number by number; anything else refuses the appcast,
- * and so does a tie, because then no item has the highest build. A reader on the Mac picks the same item.
+ * The text of one item of a Sparkle appcast: with "highest_build" (what a recipe gets unless it says item: first) the
+ * one with the highest sparkle:version among the items that name no sparkle:channel, as Sparkle itself picks: Apple
+ * has a macOS app raise its build (CFBundleVersion) with every release, and a beta channel is never offered. When
+ * several items share the highest build, the first of them counts (TeamViewer lists TeamViewer and TeamViewer Host
+ * with one build). sparkle:version must be numbers joined by "." in every such item, compared number by number;
+ * anything else refuses the appcast, and such a recipe says item: first. A reader on the Mac picks the same item.
  */
 export function appcastItem(xml: string, pick: "first" | "highest_build" = "first"): string {
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!);
   if (pick === "first") return items[0] ?? "";
   let best: { item: string; parts: number[] } | null = null;
-  let tie = false;
   for (const item of items) {
     if (/<sparkle:channel>/.test(item)) continue;
     const raw = /\ssparkle:version\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
     const v = raw !== undefined ? xmlText(raw).trim() : element(/<sparkle:version>([\s\S]*?)<\/sparkle:version>/.exec(item)?.[1]);
-    if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build");
+    if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build (the recipe may say item: first)");
     const parts = v.split(".").map(Number);
-    const c = best === null ? 1 : compareParts(parts, best.parts);
-    if (c > 0) {
-      best = { item, parts };
-      tie = false;
-    } else if (c === 0) tie = true;
+    if (best === null || compareParts(parts, best.parts) > 0) best = { item, parts };
   }
   if (best === null) throw new Error("appcast: no item outside a channel");
-  if (tie) throw new Error("appcast: two items share the highest sparkle:version");
   return best.item;
 }
 
