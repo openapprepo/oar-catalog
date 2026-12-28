@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask jumpshare. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://apps.jumpshare.com/desktop/mac/updates/v2/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+id: jumpshare
+name: Jumpshare
+vendor: Jumpshare, Inc.
+bundle_id: com.jumpshare.Jumpshare
+team_id: 697K87ALT7
+homepage: https://jumpshare.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: tar
+  version_from:
+    type: sparkle
+    feed: https://apps.jumpshare.com/desktop/mac/updates/v2/appcast.xml
+  blocking:
+    - com.jumpshare.Jumpshare
+  self_updates: true
+  app: Jumpshare.app
+uninstall:
+  quit:
+    - com.jumpshare.Jumpshare
+  remove:
+    - /Applications/Jumpshare.app
+  launchd:
+    - com.jumpshare.JumpshareLoginHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/697K87ALT7.com.jumpshare.Jumpshare
+    - ~/Library/Application Scripts/com.jumpshare.JumpshareLoginHelper
+    - ~/Library/Application Support/com.jumpshare.Jumpshare
+    - ~/Library/Containers/com.jumpshare.JumpshareLoginHelper
+    - ~/Library/Cookies/com.jumpshare.Jumpshare.binarycookies
+    - ~/Library/Group Containers/697K87ALT7.com.jumpshare.Jumpshare
+    - ~/Library/Preferences/com.jumpshare.Jumpshare.plist
+aliases: []
+sources:
+  homebrew: jumpshare
