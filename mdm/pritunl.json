@@ -1,0 +1,71 @@
+{
+  "id": "pritunl",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.4823.50",
+    "at": "2026-12-28T09:30:31Z",
+    "source_sha256": "31c26a1866a0917950d6ba2130011f412601429e443a6590db6d98ea14f7329f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.electron.pritunl",
+    "team_id": "U22BLATN63",
+    "designated_requirement": "identifier \"com.electron.pritunl\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U22BLATN63",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "../../Library/PrivilegedHelperTools/pritunl-client/pritunl-service",
+      "identifier_type": "path",
+      "identifier": "pritunl-service",
+      "team_id": "U22BLATN63",
+      "designated_requirement": "identifier \"pritunl-service\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U22BLATN63"
+    },
+    {
+      "path": "/Library/PrivilegedHelperTools/pritunl-client/pritunl-service",
+      "identifier_type": "path",
+      "identifier": "pritunl-service",
+      "team_id": "U22BLATN63",
+      "designated_requirement": "identifier \"pritunl-service\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U22BLATN63"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.pritunl.service",
+      "bundle_id": "com.electron.pritunl",
+      "program": "/Library/PrivilegedHelperTools/pritunl-client/pritunl-service",
+      "team_id": "U22BLATN63"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.pritunl.client"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.electron.pritunl"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
