@@ -1,0 +1,22 @@
+id: utiluti
+kind: tool
+component_type: cli
+name: utiluti
+vendor: Armin Briegel
+bundle_id: com.scriptingosx.utiluti
+team_id: JME5BW3F3R
+homepage: https://github.com/scriptingosx/utiluti
+description: Command-line tool (utiluti) that sets the default apps for URL schemes and file types on macOS.
+category: utilities
+install:
+  format: pkg
+  receipt: com.scriptingosx.utiluti
+  binary: /usr/local/bin/utiluti
+  version_from:
+    type: github
+    repo: scriptingosx/utiluti
+    asset: utiluti-*.pkg
+uninstall:
+  pkgutil: [com.scriptingosx.utiluti]
+aliases: []
+sources: {}
