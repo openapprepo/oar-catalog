@@ -1,0 +1,31 @@
+id: oka-unarchiver-2-website
+name: Oka Unarchiver 2 Website
+vendor: Chenghao Wu
+bundle_id: com.chenhaowu.mac.utility.website.zip
+team_id: UFC6W2DD6Z
+homepage: https://okaapps.com/product/1441507725
+description: "Opens and creates archives such as RAR, 7z, zip and tar, with support for encrypted files."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.chenhaowu.mac.utility.website.zip
+  self_updates: true
+  app: Oka Unarchiver 2 Website.app
+  download: https://cdn.okaapps.com/resource/download/OkaUnarchiver.dmg
+uninstall:
+  quit:
+    - com.chenhaowu.mac.utility.website.zip
+  remove:
+    - /Applications/Oka Unarchiver 2 Website.app
+  remove_user_data:
+    - ~/Library/Containers/com.chenhaowu.mac.utility.website.zip
+    - ~/Library/Caches/com.chenhaowu.mac.utility.website.zip
+    - ~/Library/HTTPStorages/com.chenhaowu.mac.utility.website.zip
+    - ~/Library/Preferences/com.chenhaowu.mac.utility.website.zip.plist
+    - ~/Library/Saved Application State/com.chenhaowu.mac.utility.website.zip.savedState
+aliases: []
+sources:
+  homebrew: oka-unarchiver

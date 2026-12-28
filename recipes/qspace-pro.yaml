@@ -1,0 +1,37 @@
+id: qspace-pro
+name: QSpace Pro
+vendor: Wenda Tian
+bundle_id: com.jinghaoshe.qspace.pro
+team_id: 6JAT6A85B6
+homepage: https://qspace.awehunt.com/
+description: "Dual-pane file manager with tabs, custom views and support for cloud and network storage."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://qspace.awehunt.com/en-us/index.html
+    version: QSpace%20Pro_V*.dmg
+  blocking:
+    - com.jinghaoshe.qspace.pro
+  self_updates: true
+  app: QSpace Pro.app
+  download: https://cdn.awehunt.com/qs/rel/QSpace%20Pro_V*.dmg
+uninstall:
+  quit:
+    - com.jinghaoshe.qspace.pro
+  remove:
+    - /Applications/QSpace Pro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.com.jinghaoshe.qspace.pro.shared
+    - ~/Library/Application Support/com.jinghaoshe.qspace.pro
+    - ~/Library/Caches/com.jinghaoshe.qspace.pro
+    - ~/Library/Group Containers/group.com.jinghaoshe.qspace.pro.shared
+    - ~/Library/HTTPStorages/com.jinghaoshe.qspace.pro
+    - ~/Library/HTTPStorages/com.jinghaoshe.qspace.pro.binarycookies
+    - ~/Library/Preferences/com.jinghaoshe.qspace.pro.plist
+    - ~/Library/Saved Application State/com.jinghaoshe.qspace.pro.savedState
+    - ~/Library/WebKit/com.jinghaoshe.qspace.pro
+aliases: []
+sources:
+  homebrew: qspace-pro

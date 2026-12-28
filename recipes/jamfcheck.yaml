@@ -1,0 +1,30 @@
+id: jamfcheck
+name: JamfCheck
+vendor: Thijs Xhaflaire
+bundle_id: com.txhaflaire.JamfCheck
+team_id: CLQKFNPCCP
+homepage: https://github.com/txhaflaire/JamfCheck
+description: "Shows whether a Mac is enrolled in Jamf Pro and checks the state of its management framework and profiles."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: txhaflaire/JamfCheck
+    asset: JamfCheck-*.pkg
+  blocking:
+    - com.txhaflaire.JamfCheck
+uninstall:
+  quit:
+    - com.txhaflaire.JamfCheck
+  remove:
+    - /Applications/JamfCheck.app
+  pkgutil:
+    - com.txhaflaire.JamfCheck
+  remove_user_data:
+    - ~/Library/Caches/com.txhaflaire.JamfCheck
+    - ~/Library/HTTPStorages/com.txhaflaire.JamfCheck
+    - ~/Library/Preferences/com.txhaflaire.JamfCheck.plist
+    - ~/Library/Saved Application State/com.txhaflaire.JamfCheck.savedState
+aliases: []
+sources: {}

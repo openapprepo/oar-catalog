@@ -1,0 +1,28 @@
+id: airfoil-satellite
+name: Airfoil Satellite
+vendor: Rogue Amoeba Software, Inc.
+bundle_id: com.rogueamoeba.AirfoilSpeakers
+team_id: 7266XEXAPM
+homepage: https://rogueamoeba.com/airfoil/mac/
+description: "Receives audio streamed from Airfoil on another computer and plays it on this Mac's speakers."
+category: media
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rogueamoeba.AirfoilSpeakers
+  app: Airfoil/Airfoil Satellite.app
+  download: https://cdn.rogueamoeba.com/airfoil/mac/download/Airfoil.zip
+uninstall:
+  quit:
+    - com.rogueamoeba.AirfoilSpeakers
+  remove:
+    - /Applications/Airfoil/Airfoil Satellite.app
+  remove_user_data:
+    - ~/Library/Caches/com.rogueamoeba.AirfoilSpeakers
+    - ~/Library/HTTPStorages/com.rogueamoeba.AirfoilSpeakers
+    - ~/Library/Preferences/com.rogueamoeba.AirfoilSpeakers.plist
+    - ~/Library/Saved Application State/com.rogueamoeba.AirfoilSpeakers.savedState
+aliases: []
+sources: {}

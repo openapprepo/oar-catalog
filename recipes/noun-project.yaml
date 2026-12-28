@@ -1,0 +1,30 @@
+id: noun-project
+name: Noun Project
+vendor: NOUN PROJECT, INC., THE
+bundle_id: com.thenounproject.Noun-Project
+team_id: LR7ZLCPTEG
+homepage: https://thenounproject.com/
+description: "Search and drag icons and photos from the Noun Project library straight into design apps."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.thenounproject.Noun-Project
+  app: Noun Project.app
+  download: https://nounproject.s3.amazonaws.com/mac/NounProject.dmg
+uninstall:
+  quit:
+    - com.thenounproject.Noun-Project
+  remove:
+    - /Applications/Noun Project.app
+  remove_user_data:
+    - ~/Library/Application Support/com.thenounproject.Noun-Project
+    - ~/Library/Caches/com.thenounproject.Noun-Project
+    - ~/Library/HTTPStorages/com.thenounproject.Noun-Project
+    - ~/Library/Preferences/com.thenounproject.Noun-Project.plist
+    - ~/Library/Saved Application State/com.thenounproject.Noun-Project.savedState
+aliases: []
+sources:
+  homebrew: noun-project

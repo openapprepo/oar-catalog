@@ -1,0 +1,43 @@
+{
+  "id": "noun-project",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.3",
+    "at": "2026-12-27T13:28:06Z",
+    "source_sha256": "07b00d337ff6ff12ac6efa059ff789bfb64707adaa8cdf3aca01e4e7e724052a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.thenounproject.Noun-Project",
+    "team_id": "LR7ZLCPTEG",
+    "designated_requirement": "anchor apple generic and identifier \"com.thenounproject.Noun-Project\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LR7ZLCPTEG)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Noun Project: CGDisplayCreateImageForRect"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Sentry.framework/Versions/A/Sentry: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: psso-utility
+name: PSSO Utility
+vendor: JAMF Software
+bundle_id: com.jamf.concepts.psso-utility
+team_id: 483DWKW443
+homepage: https://github.com/jamf-concepts/psso-utility
+description: "Shows and tests the state of Platform Single Sign-On on a Mac, for administrators who roll it out."
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: jamf-concepts/psso-utility
+    asset: PSSOUtility.pkg
+  blocking:
+    - com.jamf.concepts.psso-utility
+uninstall:
+  quit:
+    - com.jamf.concepts.psso-utility
+  remove:
+    - /Applications/PSSO Utility.app
+  pkgutil:
+    - com.jamf.concepts.psso-utility
+  remove_user_data:
+    - ~/Library/Caches/com.jamf.concepts.psso-utility
+    - ~/Library/HTTPStorages/com.jamf.concepts.psso-utility
+    - ~/Library/Preferences/com.jamf.concepts.psso-utility.plist
+    - ~/Library/Saved Application State/com.jamf.concepts.psso-utility.savedState
+aliases: []
+sources:
+  installomator: jamfpssoutility

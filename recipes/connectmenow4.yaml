@@ -1,0 +1,31 @@
+id: connectmenow4
+name: ConnectMeNow4
+vendor: Johannes Luijten
+bundle_id: com.Tweaking4all.ConnectMeNow4
+team_id: S5F66M6JG7
+homepage: https://www.tweaking4all.com/os-tips-and-tricks/macosx-tips-and-tricks/connectmenow-v4/
+description: "Mounts network shares from the menu bar and reconnects them automatically when the network comes back."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.tweaking4all.com/os-tips-and-tricks/macosx-tips-and-tricks/connectmenow-v4/
+    version: ConnectMeNow4-v*-macOS-arm64.dmg
+  blocking:
+    - com.Tweaking4all.ConnectMeNow4
+  app: ConnectMeNow4.app
+  download: https://www.tweaking4all.com/downloads/network/ConnectMeNow4-v*-macOS-arm64.dmg
+uninstall:
+  quit:
+    - com.Tweaking4all.ConnectMeNow4
+  remove:
+    - /Applications/ConnectMeNow4.app
+  remove_user_data:
+    - ~/Library/Caches/com.Tweaking4all.ConnectMeNow4
+    - ~/Library/HTTPStorages/com.Tweaking4all.ConnectMeNow4
+    - ~/Library/Preferences/com.Tweaking4all.ConnectMeNow4.plist
+    - ~/Library/Saved Application State/com.Tweaking4all.ConnectMeNow4.savedState
+aliases: []
+sources:
+  homebrew: connectmenow
