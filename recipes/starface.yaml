@@ -1,22 +1,18 @@
-# Draft from an app request: the download, Installomator label starface10x and Homebrew cask (none). Check before merging:
-#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
-#   - category: pick one
-#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
-#   - no Homebrew cask found: homepage and uninstall need a person
-#   - version_from: the download URL contains the version (11.0.0), so it is not a latest link; find the vendor's feed
-#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
 id: starface
 name: STARFACE
 vendor: STARFACE GmbH
 bundle_id: de.starface.STARFACE-Client
 team_id: Q965D3UXEW
 homepage: https://www.starface.com/
-description: REVIEW
-category: REVIEW
+description: Desktop client for the STARFACE phone system, for calls, chat, presence and contacts from the Mac, with integration into CRM and Microsoft Teams.
+category: communication
 version_key: CFBundleVersion
 install:
   format: dmg
-  version_from: REVIEW
+  version_from:
+    type: sparkle
+    feed: https://www.starface-cdn.de/starface/clients/mac/appcast.xml
+    version: version
   blocking:
     - de.starface.STARFACE-Client
   app: STARFACE.app
