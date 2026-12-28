@@ -1,0 +1,55 @@
+{
+  "id": "rocket",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.5.1",
+    "at": "2026-12-23T01:16:13Z",
+    "source_sha256": "964f74383f045c4fba107a9bdf43bdc880c1c1a6f2321c8cf85534baf0f54811",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.matthewpalmer.Rocket",
+    "team_id": "Z4JV2M65MH",
+    "designated_requirement": "anchor apple generic and identifier \"net.matthewpalmer.Rocket\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Z4JV2M65MH)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rocket: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Rocket: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rocket: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Rocket: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.matthewpalmer.Rocket"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

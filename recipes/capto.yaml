@@ -1,0 +1,27 @@
+id: capto
+name: Capto
+vendor: Global Delight Technologies Pvt. Ltd
+bundle_id: com.globaldelight.Capto
+team_id: U4MRT5KL8R
+homepage: https://www.globaldelight.com/capto/
+description: Screen recorder and screenshot tool with a built-in editor to trim videos and annotate images.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.globaldelight.Capto
+  app: Capto.app
+  download: https://d3l6g06uqih57x.cloudfront.net/Captomac/webstore/Capto.dmg
+uninstall:
+  quit:
+    - com.globaldelight.Capto
+  remove:
+    - /Applications/Capto.app
+  remove_user_data:
+    - ~/Library/Application Scripts/U4MRT5KL8R.com.globaldelight.Capto.Web
+    - ~/Library/Group Containers/U4MRT5KL8R.com.globaldelight.Capto.Web
+aliases: []
+sources:
+  homebrew: capto

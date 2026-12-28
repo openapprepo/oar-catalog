@@ -1,0 +1,32 @@
+id: amie
+name: Amie
+vendor: Amie GmbH
+bundle_id: so.amie.electron-app
+team_id: 64VV6PCRWU
+homepage: https://amie.so/
+description: Calendar, to-do list and email in one app, with AI notes for your meetings.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: amieso/electron-releases
+    asset: Amie-*-arm64-mac.zip
+  blocking:
+    - so.amie.electron-app
+  self_updates: true
+  app: Amie.app
+uninstall:
+  quit:
+    - so.amie.electron-app
+  remove:
+    - /Applications/Amie.app
+  remove_user_data:
+    - ~/Library/Application Support/amie-desktop
+    - ~/Library/Caches/amie-desktop
+    - ~/Library/Logs/amie-desktop
+    - ~/Library/Preferences/so.amie.electron-app.plist
+    - ~/Library/Saved Application State/so.amie.electron-app.savedState
+aliases: []
+sources:
+  homebrew: amie

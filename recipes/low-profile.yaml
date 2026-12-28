@@ -1,0 +1,31 @@
+id: low-profile
+name: Low Profile
+vendor: Nindi Gill
+bundle_id: com.ninxsoft.lowprofile
+team_id: 7K3HVCLV7Z
+homepage: https://github.com/ninxsoft/LowProfile
+description: Opens configuration profiles and shows the payloads and settings they hold in readable form, also those installed on the Mac.
+category: utilities
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: ninxsoft/LowProfile
+    asset: Low.Profile.*.pkg
+  blocking:
+    - com.ninxsoft.lowprofile
+uninstall:
+  quit:
+    - com.ninxsoft.lowprofile
+  remove:
+    - /Applications/Low Profile.app
+  pkgutil:
+    - com.ninxsoft.pkg.lowprofile
+  remove_user_data:
+    - ~/Library/Caches/com.ninxsoft.lowprofile
+    - ~/Library/Preferences/com.ninxsoft.lowprofile.plist
+    - ~/Library/Saved Application State/com.ninxsoft.lowprofile.savedState
+aliases: []
+sources:
+  installomator: lowprofile
+  homebrew: low-profile

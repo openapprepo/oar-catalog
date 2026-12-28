@@ -1,0 +1,37 @@
+id: jupyterlab
+name: JupyterLab
+vendor: NumFOCUS, Inc.
+bundle_id: org.jupyter.jupyterlab-desktop
+team_id: 2YJ64GUAVW
+homepage: https://github.com/jupyterlab/jupyterlab-desktop
+description: Desktop app for JupyterLab that bundles a Python environment for working with notebooks, code and data.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: jupyterlab/jupyterlab-desktop
+    asset: JupyterLab-Setup-macOS-arm64.dmg
+  blocking:
+    - org.jupyter.jupyterlab-desktop
+  app: JupyterLab.app
+uninstall:
+  quit:
+    - org.jupyter.jupyterlab-desktop
+  remove:
+    - /Applications/JupyterLab.app
+  pkgutil:
+    - com.electron.jupyterlab-desktop
+  remove_user_data:
+    - ~/Library/Application Support/jupyterlab-desktop
+    - ~/Library/Caches/org.jupyter.jupyterlab-desktop
+    - ~/Library/Caches/org.jupyter.jupyterlab-desktop.ShipIt
+    - ~/Library/HTTPStorages/org.jupyter.jupyterlab-desktop
+    - ~/Library/Logs/JupyterLab
+    - ~/Library/Logs/jupyterlab-desktop
+    - ~/Library/Preferences/com.electron.jupyterlab-desktop.plist
+    - ~/Library/Saved Application State/com.electron.jupyterlab-desktop.savedState
+aliases: []
+sources:
+  installomator: jupyterlab
+  homebrew: jupyterlab-app

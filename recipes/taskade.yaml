@@ -1,0 +1,29 @@
+id: taskade
+name: Taskade
+vendor: Taskcade Inc.
+bundle_id: com.taskade
+team_id: MJ5G3T7YTV
+homepage: https://www.taskade.com/
+description: Workspace for team task lists, outlines, mind maps and projects, with chat, video calls and AI assistants.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.taskade.com/
+  download: https://apps.taskade.com/updates/Taskade-*-universal.dmg
+  blocking:
+    - com.taskade
+  app: Taskade.app
+uninstall:
+  quit:
+    - com.taskade
+  remove:
+    - /Applications/Taskade.app
+  remove_user_data:
+    - ~/Library/Application Support/taskade
+    - ~/Library/Preferences/com.taskade.plist
+    - ~/Library/Saved Application State/com.taskade.savedState
+aliases: []
+sources:
+  homebrew: taskade

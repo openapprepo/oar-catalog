@@ -1,0 +1,71 @@
+{
+  "id": "neofinder",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.3.1",
+    "at": "2026-12-26T17:16:58Z",
+    "source_sha256": "375ef64fb0ed84930f7961fc2a5200e2aa06e0294c15e70d4b60513e804b006f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.wfs-apps.neofinder",
+    "team_id": "HBM3S22B4A",
+    "designated_requirement": "anchor apple generic and identifier \"de.wfs-apps.neofinder\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HBM3S22B4A)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/NeoFinder Global QuickFind.app",
+      "identifier_type": "bundleID",
+      "identifier": "de.wfs-apps.neofinder.statusBar",
+      "team_id": "HBM3S22B4A",
+      "designated_requirement": "anchor apple generic and identifier \"de.wfs-apps.neofinder.statusBar\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HBM3S22B4A)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Camera",
+    "Photos",
+    "Reminders",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/ZXingObjC.framework/Versions/A/ZXingObjC: AVCaptureVideoDataOutput",
+        "Contents/MacOS/NeoFinder: AVCaptureDeviceTypeBuiltInWideAngleCamera",
+        "Contents/MacOS/NeoFinder: AVCaptureDeviceTypeContinuityCamera",
+        "Contents/MacOS/NeoFinder: AVCaptureDeviceTypeExternal",
+        "Contents/MacOS/NeoFinder: AVCaptureDeviceTypeExternalUnknown"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "de.wfs-apps.neofinder.statusBar",
+      "bundle_id": "de.wfs-apps.neofinder.statusBar",
+      "program": "Contents/Library/LoginItems/NeoFinder Global QuickFind.app",
+      "team_id": "HBM3S22B4A"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "de.wfs-apps.neofinder"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

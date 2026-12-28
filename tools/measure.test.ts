@@ -1,35 +1,40 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { randomBytes } from "node:crypto";
 import { brotliDecompressSync, deflateRawSync, deflateSync, gzipSync } from "node:zlib";
 import type { Recipe } from "./recipe.ts";
-import { pkgInImage, pkgVersion, plistString, zipVersion } from "./measure.ts";
+import { pkgInImage, pkgVersion, plistString, WholeFileNeeded, zipVersion } from "./measure.ts";
 
 const recipe = (install: Partial<Recipe["install"]>): Recipe => ({ id: "x", bundle_id: "com.x.app", install: { format: "zip", version_from: { type: "extract" }, ...install } }) as Recipe;
 const reader = (b: Buffer) => async (s: number, e: number) => b.subarray(s, e + 1);
 const plist = (v: string) => Buffer.from(`<?xml version="1.0"?><plist><dict><key>CFBundleShortVersionString</key><string>${v}</string><key>CFBundleVersion</key><string>999</string></dict></plist>`);
 
-/** A zip with the given files, each deflated, with a central directory. */
-function zip(files: Record<string, Buffer>): Buffer {
+/** A zip with the given files, each deflated or all stored, with a central directory; `links` are symbolic links. */
+function zip(files: Record<string, Buffer>, o: { stored?: boolean; links?: string[] } = {}): Buffer {
+  const method = o.stored ? 0 : 8;
   const locals: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
   for (const [name, data] of Object.entries(files)) {
     const n = Buffer.from(name);
-    const c = deflateRawSync(data);
+    const c = o.stored ? data : deflateRawSync(data);
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034b50, 0);
-    lh.writeUInt16LE(8, 8);
+    lh.writeUInt16LE(method, 8);
     lh.writeUInt32LE(c.length, 18);
     lh.writeUInt32LE(data.length, 22);
     lh.writeUInt16LE(n.length, 26);
     const ch = Buffer.alloc(46);
     ch.writeUInt32LE(0x02014b50, 0);
-    ch.writeUInt16LE(8, 10);
+    ch.writeUInt16LE(method, 10);
     ch.writeUInt32LE(c.length, 20);
     ch.writeUInt32LE(data.length, 24);
     ch.writeUInt16LE(n.length, 28);
+    ch.writeUInt16LE(o.links?.includes(name) ? 0xa1ff : 0x81a4, 40);
     ch.writeUInt32LE(offset, 42);
     locals.push(lh, n, c);
     central.push(ch, n);
@@ -85,6 +90,37 @@ test("zipVersion finds the recipe's app among others", async () => {
   const z = zip({ "Other.app/Contents/Info.plist": plist("9"), "X.app/Contents/Info.plist": plist("2.0.1"), "X.app/Contents/Frameworks/Y.framework/Info.plist": plist("7") });
   assert.equal(await zipVersion(recipe({ app: "X.app" }), z.length, reader(z)), "2.0.1");
   await assert.rejects(zipVersion(recipe({ app: "Z.app" }), z.length, reader(z)), /not found/);
+});
+
+test("zipVersion reads the package install.pkg names in a zip: stored by range, compressed from the whole file", async () => {
+  const pkg = xar([{ path: ["App.pkg", "PackageInfo"], data: Buffer.from('<pkg-info><bundle id="com.x.app" CFBundleShortVersionString="6.7" CFBundleVersion="1"/></pkg-info>') }]);
+  const files = { "Read me.txt": Buffer.from("hi"), "App 6.7/Install App 6.7.pkg": pkg, "__MACOSX/App 6.7/._Install App 6.7.pkg": Buffer.from("x") };
+  const r = recipe({ pkg: "App 6.7/Install App *.pkg" });
+  const stored = zip(files, { stored: true });
+  assert.equal(await zipVersion(r, stored.length, reader(stored)), "6.7");
+  const packed = zip(files);
+  await assert.rejects(zipVersion(r, packed.length, reader(packed)), WholeFileNeeded);
+  const dir = mkdtempSync(join(tmpdir(), "measure-test-"));
+  try {
+    assert.equal(await zipVersion(r, packed.length, reader(packed), dir), "6.7");
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+  // None, more than one, a folder and a link: no version.
+  await assert.rejects(zipVersion(recipe({ pkg: "Other.pkg" }), stored.length, reader(stored)), /no package file Other\.pkg/);
+  const two = zip({ "App 1.0.pkg": pkg, "App 2.0.pkg": pkg }, { stored: true });
+  await assert.rejects(zipVersion(recipe({ pkg: "App *.pkg" }), two.length, reader(two)), /2 packages fit/);
+  const folder = zip({ "App.pkg/": Buffer.alloc(0), "App.pkg/Contents/Info.plist": plist("1") }, { stored: true });
+  await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), folder.length, reader(folder)), /no package file/);
+  const both = zip({ "App 1.0.pkg": pkg, "App 2.0.pkg/Contents/Info.plist": plist("1") }, { stored: true });
+  await assert.rejects(zipVersion(recipe({ pkg: "App *.pkg" }), both.length, reader(both)), /2 packages fit/);
+  // Without install.pkg: the only package at the top, whatever its name.
+  const only = zip({ "Some Studio(6.7).pkg": pkg, "._Some Studio(6.7).pkg": plist("1"), "__MACOSX/._Some Studio(6.7).pkg": plist("1"), "More/Other.pkg": pkg }, { stored: true });
+  assert.equal(await zipVersion(recipe({ format: "zip" }), only.length, reader(only)), "6.7");
+  await assert.rejects(zipVersion(recipe({ format: "zip" }), both.length, reader(both)), /2 packages fit at the top/);
+  await assert.rejects(zipVersion(recipe({ format: "zip" }), folder.length, reader(folder)), /no package file at the top/);
+  const link = zip({ "App.pkg": pkg }, { stored: true, links: ["App.pkg"] });
+  await assert.rejects(zipVersion(recipe({ pkg: "App.pkg" }), link.length, reader(link)), /no package file/);
 });
 
 test("pkgVersion reads the bundle of the recipe from a component PackageInfo, ignoring extended attributes", async () => {

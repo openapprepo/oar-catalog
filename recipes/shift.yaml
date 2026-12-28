@@ -1,0 +1,32 @@
+id: shift
+name: Shift
+vendor: Redbrick Technologies Inc.
+bundle_id: com.rdbrck.shift
+team_id: TYR24A9JU5
+homepage: https://shift.com/
+description: Desktop workspace that brings mail accounts, web apps and browser tabs together in one window.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.tryshift.com/appcast/stable/mac-arm64.xml
+  blocking:
+    - com.rdbrck.shift
+  app: Shift.app
+uninstall:
+  quit:
+    - com.rdbrck.shift
+  remove:
+    - /Applications/Shift.app
+  remove_user_data:
+    - ~/Library/Application Support/.Shift
+    - ~/Library/Application Support/Shift
+    - ~/Library/Caches/com.rdbrck.shift
+    - ~/Library/Caches/com.rdbrck.shift.ShipIt
+    - ~/Library/HTTPStorages/com.rdbrck.shift
+    - ~/Library/Preferences/com.rdbrck.shift.plist
+    - ~/Library/Saved Application State/com.rdbrck.shift.savedState
+aliases: []
+sources:
+  homebrew: shift

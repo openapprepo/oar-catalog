@@ -1,0 +1,31 @@
+id: pacifist
+name: Pacifist
+vendor: Charles Srstka
+bundle_id: com.charlessoft.pacifist
+team_id: HRLUCP7QP4
+homepage: https://www.charlessoft.com/
+description: "Opens macOS installer packages, disk images and archives to inspect their contents and extract single files."
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.charlessoft.com/cgi-bin/pacifist_sparkle.cgi
+  blocking:
+    - com.charlessoft.pacifist
+  self_updates: true
+  app: Pacifist.app
+uninstall:
+  quit:
+    - com.charlessoft.pacifist
+  remove:
+    - /Applications/Pacifist.app
+  remove_user_data:
+    - ~/Library/Containers/com.charlessoft.pacifist
+    - ~/Library/Group Containers/HRLUCP7QP4.com.charlessoft.pacifist.suite
+    - ~/Library/Preferences/com.charlessoft.pacifist.plist
+    - ~/Library/Saved Application State/com.charlessoft.pacifist.savedState
+aliases: []
+sources:
+  installomator: pacifist
+  homebrew: pacifist

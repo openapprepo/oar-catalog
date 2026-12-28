@@ -1,0 +1,28 @@
+id: codeedit
+name: CodeEdit
+vendor: Austin Condiff
+bundle_id: app.codeedit.CodeEdit
+team_id: 9VS2VKC5LQ
+homepage: https://www.codeedit.app/
+description: Open-source native code editor for macOS with syntax highlighting, a file navigator, Git and an integrated terminal.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: CodeEditApp/CodeEdit
+    asset: CodeEdit.dmg
+  blocking:
+    - app.codeedit.CodeEdit
+  self_updates: true
+  app: CodeEdit.app
+uninstall:
+  quit:
+    - app.codeedit.CodeEdit
+  remove:
+    - /Applications/CodeEdit.app
+  remove_user_data:
+    - ~/Library/Application Support/CodeEdit
+aliases: []
+sources:
+  homebrew: codeedit

@@ -2,11 +2,12 @@
   "id": "beeper-desktop",
   "status": "analysed",
   "analysed": {
-    "version": "4.3.446",
-    "at": "2026-12-18T16:27:52Z",
-    "source_sha256": "49236c4cef4424f99250e65fe580b519586164363abbbec010e7f74a053efe81",
+    "version": "4.3.462",
+    "at": "2026-12-23T01:34:42Z",
+    "source_sha256": "48f673851aee8caae8025e69cb456d73dee33aef26906456e50be165cc319839",
     "method": "install",
-    "detector": 4
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.automattic.beeper.desktop",
@@ -66,6 +67,73 @@
       "evidence": [
         "Contents/Resources/app.asar.unpacked/build/platform-imessage/darwin-arm64/IMessage.node: Privacy_AllFiles",
         "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@beeper/webauthn-authenticator-darwin-arm64/webauthn_authenticator.darwin-arm64.node: CBCentralManager",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CLLocationManager"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/build/_darwin-arm64/TextsSwift.framework/Versions/A/TextsSwift.node: EKEvent",
+        "Contents/Resources/app.asar.unpacked/build/_darwin-arm64/TextsSwift.framework/Versions/A/TextsSwift.node: predicateForEventsWithStartDate"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/build/_darwin-arm64/TextsSwift.framework/Versions/A/TextsSwift.node: EKEventStore",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
       ]
     }
   ],

@@ -1,0 +1,28 @@
+id: optimus-player
+name: Optimus Player
+vendor: Darren Mo
+bundle_id: mo.darren.optimus.player.mac
+team_id: PVLQ49LAH3
+homepage: https://www.optimusplayer.com/
+description: Video and audio player that opens many formats without extra codecs, with subtitles and a minimal interface.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.optimusplayer.com/appcast.xml
+  blocking:
+    - mo.darren.optimus.player.mac
+  self_updates: true
+  app: Optimus Player.app
+uninstall:
+  quit:
+    - mo.darren.optimus.player.mac
+  remove:
+    - /Applications/Optimus Player.app
+  remove_user_data:
+    - ~/Library/Preferences/mo.darren.optimus.player.mac.plist
+    - ~/Library/Saved Application State/mo.darren.optimus.player.mac.savedState
+aliases: []
+sources:
+  homebrew: optimus-player

@@ -1,0 +1,31 @@
+id: activedock-2
+name: ActiveDock 2
+vendor: Sergii Gerasimenko
+bundle_id: com.sergey-gerasimenko.ActiveDock-2
+team_id: ZCQ7H77CA9
+homepage: https://www.noteifyapp.com/activedock/
+description: Replacement for the Dock with app groups, window previews, a launcher and customizable appearance.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macplus-software.com/downloads/ActiveDock.xml
+  blocking:
+    - com.sergey-gerasimenko.ActiveDock-2
+  self_updates: true
+  app: ActiveDock 2.app
+uninstall:
+  quit:
+    - com.sergey-gerasimenko.ActiveDock-2
+  remove:
+    - /Applications/ActiveDock 2.app
+  remove_user_data:
+    - ~/Library/Application Support/ActiveDock 2
+    - ~/Library/Application Support/com.sergey-gerasimenko.ActiveDock-2
+    - ~/Library/Caches/com.sergey-gerasimenko.ActiveDock-2
+    - ~/Library/HTTPStorages/com.sergey-gerasimenko.ActiveDock-2
+    - ~/Library/Preferences/com.sergey-gerasimenko.ActiveDock-2.plist
+aliases: []
+sources:
+  homebrew: activedock

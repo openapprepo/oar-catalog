@@ -1,0 +1,28 @@
+id: navicat-for-postgresql
+name: Navicat for PostgreSQL
+vendor: PremiumSoft CyberTech Ltd.
+bundle_id: com.navicat.NavicatForPostgreSQL
+team_id: VH7G2MRF27
+homepage: https://www.navicat.com/products/navicat-for-postgresql
+description: Connects to PostgreSQL servers to browse tables, run queries and design schemas visually.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.navicat.NavicatForPostgreSQL
+  app: Navicat for PostgreSQL.app
+  download: https://dn.navicat.com/download/navicat17_pgsql_en.dmg
+uninstall:
+  quit:
+    - com.navicat.NavicatForPostgreSQL
+  remove:
+    - /Applications/Navicat for PostgreSQL.app
+  remove_user_data:
+    - ~/Library/Application Support/PremiumSoft CyberTech/Navicat CC/Navicat for PostgreSQL
+    - ~/Library/Preferences/com.navicat.NavicatForPostgreSQL.plist
+    - ~/Library/Saved Application State/com.navicat.NavicatForPostgreSQL.savedState
+aliases: []
+sources:
+  homebrew: navicat-for-postgresql

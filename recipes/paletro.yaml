@@ -1,0 +1,35 @@
+id: paletro
+name: Paletro
+vendor: Abner Lee
+bundle_id: io.appmakes.Paletro
+team_id: 9HWK5273G4
+homepage: https://appmakes.io/paletro
+description: Adds a searchable command palette to almost any app, so menu commands can be run from the keyboard.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://appmakes.io/paletro/update.xml
+  blocking:
+    - io.appmakes.Paletro
+  self_updates: true
+  app: Paletro.app
+uninstall:
+  quit:
+    - io.appmakes.Paletro
+  remove:
+    - /Applications/Paletro.app
+  remove_user_data:
+    - ~/Library/Application Scripts/io.appmakes.PaletroLaunchHelper
+    - ~/Library/Application Support/io.appmakes.Paletro
+    - ~/Library/Application Support/Paletro Preferences
+    - ~/Library/Application Support/Paletro
+    - ~/Library/Containers/io.appmakes.PaletroLaunchHelper
+    - ~/Library/Cookies/io.appmakes.Paletro.binarycookies
+    - ~/Library/Group Containers/io.appmakes.Paletro.shared
+    - ~/Library/Preferences/io.appmakes.Paletro.plist
+    - ~/Library/Preferences/io.appmakes.Paletro.Preferences.plist
+aliases: []
+sources:
+  homebrew: paletro

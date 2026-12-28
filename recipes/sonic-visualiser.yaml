@@ -1,0 +1,31 @@
+id: sonic-visualiser
+name: Sonic Visualiser
+vendor: Particular Programs Ltd
+bundle_id: org.sonicvisualiser.SonicVisualiser
+team_id: 73F996B92S
+homepage: https://www.sonicvisualiser.org/
+description: Open-source audio analysis app that shows waveforms and spectrograms and runs plugins to annotate music recordings.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: sonic-visualiser/sonic-visualiser
+    asset: Sonic.Visualiser.*.dmg
+    tag_prefix: sv_v
+  blocking:
+    - org.sonicvisualiser.SonicVisualiser
+  app: Sonic Visualiser.app
+uninstall:
+  quit:
+    - org.sonicvisualiser.SonicVisualiser
+  remove:
+    - /Applications/Sonic Visualiser.app
+  remove_user_data:
+    - ~/Library/Application Support/sonic-visualiser
+    - ~/Library/Preferences/org.sonicvisualiser.Sonic Visualiser.plist
+    - ~/Library/Preferences/org.sonicvisualiser.SonicVisualiser.plist
+    - ~/Library/Saved Application State/org.sonicvisualiser.SonicVisualiser.savedState
+aliases: []
+sources:
+  homebrew: sonic-visualiser

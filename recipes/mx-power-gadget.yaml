@@ -1,0 +1,27 @@
+id: mx-power-gadget
+name: Mx Power Gadget
+vendor: Fabrice Leyne
+bundle_id: com.fabriceleyne.MxPowerGadget
+team_id: 3EYN7PPTPF
+homepage: https://www.seense.com/menubarstats/mxpg/
+description: Charts power draw, clock speeds, temperatures and usage of the CPU and GPU on Apple silicon Macs.
+category: utilities
+install:
+  format: zip
+  download: https://www.seense.com/menubarstats/mxpg/updateapp/mxpg.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.fabriceleyne.MxPowerGadget
+  app: Mx Power Gadget.app
+uninstall:
+  quit:
+    - com.fabriceleyne.MxPowerGadget
+  remove:
+    - /Applications/Mx Power Gadget.app
+  remove_user_data:
+    - ~/Library/Caches/com.fabriceleyne.MxPowerGadget
+    - ~/Library/Preferences/com.fabriceleyne.MxPowerGadget.plist
+aliases: []
+sources:
+  homebrew: mx-power-gadget

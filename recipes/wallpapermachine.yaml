@@ -1,0 +1,36 @@
+id: wallpapermachine
+name: WallpaperMachine
+vendor: ling Yang
+bundle_id: app.wallpapermachine
+team_id: DT6YQU64FF
+homepage: https://www.wallpapermachine.app/
+description: Sets animated and video wallpapers on the desktop, with a library to browse and per-display choices.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: MMFoundation/WallpaperMachine
+    asset: WallpaperMachine-*-arm64.dmg
+  blocking:
+    - app.wallpapermachine
+  self_updates: true
+  app: WallpaperMachine.app
+uninstall:
+  quit:
+    - app.wallpapermachine
+  remove:
+    - /Applications/WallpaperMachine.app
+  remove_user_data:
+    - ~/Library/Application Scripts/app.wallpapermachine.wallpaper-extension
+    - ~/Library/Application Support/app.wallpapermachine
+    - ~/Library/Application Support/WallpaperMachine
+    - ~/Library/Caches/app.wallpapermachine
+    - ~/Library/Containers/app.wallpapermachine.wallpaper-extension
+    - ~/Library/HTTPStorages/app.wallpapermachine
+    - ~/Library/HTTPStorages/app.wallpapermachine.binarycookies
+    - ~/Library/Preferences/app.wallpapermachine.plist
+    - ~/Library/WebKit/app.wallpapermachine
+aliases: []
+sources:
+  homebrew: wallpapermachine

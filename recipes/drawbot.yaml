@@ -1,0 +1,28 @@
+id: drawbot
+name: DrawBot
+vendor: Frederik Berlaen
+bundle_id: com.drawbot
+team_id: NNVFASZ82V
+homepage: https://www.drawbot.com/
+description: Makes 2D graphics, animations and type specimens from short Python scripts, exported as PDF, SVG or video.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: typemytype/drawbot
+    asset: DrawBot.dmg
+  blocking:
+    - com.drawbot
+  app: DrawBot.app
+uninstall:
+  quit:
+    - com.drawbot
+  remove:
+    - /Applications/DrawBot.app
+  remove_user_data:
+    - ~/Library/Preferences/com.drawbot.plist
+    - ~/Library/Saved Application State/com.drawbot.savedState
+aliases: []
+sources:
+  homebrew: drawbot

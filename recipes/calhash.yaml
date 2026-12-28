@@ -1,0 +1,28 @@
+id: calhash
+name: CalHash
+vendor: Joel BARRIERE
+bundle_id: com.titanium.CalHash
+team_id: T49MRBL8UL
+homepage: https://www.titanium-software.fr/en/calhash.html
+description: Calculates and compares checksums such as MD5 and SHA-256 to check that a file is intact.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.titanium.CalHash
+  app: CalHash.app
+  download: https://www.titanium-software.fr/download/27/CalHash.dmg
+uninstall:
+  quit:
+    - com.titanium.CalHash
+  remove:
+    - /Applications/CalHash.app
+  remove_user_data:
+    - ~/Library/Logs/CalHash.log
+    - ~/Library/Preferences/com.titanium.Calhash.plist
+    - ~/Library/Saved Application State/com.titanium.Calhash.savedState
+aliases: []
+sources:
+  homebrew: calhash

@@ -1,0 +1,30 @@
+id: recordly
+name: Recordly
+vendor: Fido Tech
+bundle_id: dev.recordly.app
+team_id: 54QUWA9PZA
+homepage: https://github.com/webadderallorg/Recordly
+description: Open-source screen recorder that adds automatic zooms, cursor effects and backgrounds for product demos.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: webadderallorg/Recordly
+    asset: Recordly-arm64.dmg
+  blocking:
+    - dev.recordly.app
+  app: Recordly.app
+uninstall:
+  quit:
+    - dev.recordly.app
+  remove:
+    - /Applications/Recordly.app
+  remove_user_data:
+    - ~/Library/Application Support/Recordly
+    - ~/Library/Logs/Recordly
+    - ~/Library/Preferences/dev.recordly.app.plist
+    - ~/Library/Saved Application State/dev.recordly.app.savedState
+aliases: []
+sources:
+  homebrew: recordly

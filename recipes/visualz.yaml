@@ -1,0 +1,30 @@
+id: visualz
+name: Visualz
+vendor: Karl Steltenpohl Development LLC
+bundle_id: com.visualzstudio.visualz3
+team_id: 6RLU6426R3
+homepage: https://github.com/madchops1/visualz-releases
+description: Plays music-reactive visuals live for DJs, venues and streams, with scenes you control in real time.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: madchops1/visualz-releases
+    asset: Visualz-*-arm64.dmg
+  blocking:
+    - com.visualzstudio.visualz3
+  app: Visualz.app
+uninstall:
+  quit:
+    - com.visualzstudio.visualz3
+  remove:
+    - /Applications/Visualz.app
+  remove_user_data:
+    - ~/Library/Caches/com.visualzstudio.visualz3
+    - ~/Library/HTTPStorages/com.visualzstudio.visualz3
+    - ~/Library/Preferences/com.visualzstudio.visualz3.plist
+    - ~/Library/Saved Application State/com.visualzstudio.visualz3.savedState
+aliases: []
+sources:
+  installomator: visualz

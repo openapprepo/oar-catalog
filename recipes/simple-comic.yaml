@@ -1,0 +1,30 @@
+id: simple-comic
+name: Simple Comic
+vendor: Nicholas Vance
+bundle_id: com.ToWatchList.SimpleComic
+team_id: 3D9SMH4RWM
+homepage: https://github.com/MaddTheSane/Simple-Comic
+description: Open-source comic book reader for CBZ, CBR and PDF files, with two-page spreads and keyboard navigation.
+category: media
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: MaddTheSane/Simple-Comic
+    asset: Simple.Comic.*.zip
+    tag_prefix: App-Store-
+  blocking:
+    - com.ToWatchList.SimpleComic
+  app: Simple Comic.app
+uninstall:
+  quit:
+    - com.ToWatchList.SimpleComic
+  remove:
+    - /Applications/Simple Comic.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.ToWatchList.SimpleComic
+    - ~/Library/Application Support/Simple Comic
+    - ~/Library/Containers/com.ToWatchList.SimpleComic
+aliases: []
+sources:
+  homebrew: simple-comic

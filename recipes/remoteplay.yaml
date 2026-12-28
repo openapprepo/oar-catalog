@@ -1,0 +1,30 @@
+id: remoteplay
+name: RemotePlay
+vendor: Sony Interactive Entertainment Inc.
+bundle_id: com.playstation.RemotePlay
+team_id: 8UT4NVUACP
+homepage: https://remoteplay.dl.playstation.net/remoteplay/lang/en/
+description: Streams a PlayStation console to the Mac over the network so it can be controlled with a connected controller.
+category: media
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.playstation.RemotePlay
+  download: https://remoteplay.dl.playstation.net/remoteplay/module/mac/RemotePlayInstaller.pkg
+uninstall:
+  quit:
+    - com.playstation.RemotePlay
+  remove:
+    - /Applications/RemotePlay.app
+  pkgutil:
+    - com.playstation.RemotePlay.pkg
+  remove_user_data:
+    - ~/Library/Containers/com.playstation.RemotePlay
+    - ~/Library/Caches/com.playstation.RemotePlay
+    - ~/Library/HTTPStorages/com.playstation.RemotePlay
+    - ~/Library/Preferences/com.playstation.RemotePlay.plist
+    - ~/Library/Saved Application State/com.playstation.RemotePlay.savedState
+aliases: []
+sources: {}

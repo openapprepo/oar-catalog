@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { build } from "./build.ts";
 import { ANALYSED_KEYS, CODE_SERVICES, PLATFORMS, OPTIONAL_ANALYSED_KEYS, PRIVACY_LEVELS, BACKGROUND_KINDS, checkMdm, EXTENSION_TYPES, FAIL_REASONS, FOUND_IN, standardRequirement, STATUSES, USAGE_KEYS } from "./mdm.ts";
-import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
+import { CATEGORIES, checkRecipe, FORMATS, INSTALLER_KINDS, RECIPE_FIELDS, UPDATE_MANAGER, VERSION_FROM_TYPES, type Recipe } from "./recipe.ts";
 import { readSchema, SCHEMA_FILES, schemaNames, validate, type Schema } from "./schema.ts";
 import { APP_KEYS, checkStatus, DEPRECATED_KEYS, FILE_KEYS as STATUS_FILE_KEYS, OPTIONAL_APP_KEYS, OPTIONAL_FILE_KEYS as OPTIONAL_STATUS_FILE_KEYS, OPTIONAL_DEPRECATED_KEYS, OPTIONAL_WITHHELD_KEYS, REASONS, WITHHELD_KEYS, WITHHELD_REASONS } from "./status.ts";
 import { assemble, checkVersions, ENTRY_KEYS, FILE_KEYS, OPTIONAL_KEYS } from "./versions.ts";
@@ -39,12 +39,11 @@ const full = (): Recipe => ({
   version_number: "leading",
   min_macos: "13.3",
   min_update_frequency: 365,
-  info: { anything: ["goes", 1, { here: true }] },
+  info: { role: UPDATE_MANAGER, anything: ["goes", 1, { here: true }] },
   updates: { by: "vendor", reason: "The vendor's own updater is the only supported way." },
   install: { format: "dmg", app: "X.app", download: "https://x.example/x.dmg", version_from: { type: "extract" }, blocking: ["com.x.app"], self_updates: true, self_updates_when: "background" },
   uninstall: { quit: ["com.x.app"], remove: ["/Applications/X.app"], launchd: ["com.x.helper"], pkgutil: ["com.x.pkg"], remove_user_data: ["~/Library/Application Support/X", "~/Library/Caches/X/X20*"] },
   aliases: ["x"],
-  shares_bundle_id_with: ["x-app-beta"],
   sources: { installomator: "xapp", homebrew: "x-app" },
 });
 
@@ -64,6 +63,7 @@ const everyVersionFrom = (): Recipe[] => {
     of("h-page", { download: "https://cdn.x.example/releases/*/X-*.dmg", version_from: { type: "page", url: "https://x.example/download", version: "X-*.dmg" } }),
     { ...full(), id: "i-pkg", install: { format: "pkg", download: "https://x.example/x.pkg", version_from: { type: "redirect" } } },
     of("j-pkg-in-dmg", { app: undefined, pkg: "Install X.pkg", download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
+    of("j-pkg-in-zip", { format: "zip", app: undefined, version_from: { type: "json", url: "https://x.example/v.json", version: "apps[id=38].items[os=mac][max:version].version", download: "apps[id=38].items[os=mac][max:version].files[kind=full].url" } }),
     of("k-installer", { app: undefined, installer: { app: "Install X.app", kind: "installbuilder" }, download: "https://x.example/x.dmg", version_from: { type: "extract" } }),
   ].map((r) => JSON.parse(JSON.stringify(r)) as Recipe);
 };
@@ -90,6 +90,8 @@ test("the files a build writes fit their schemas", () => {
   fits(recipesSchema, read("recipes.json"));
   fits(mdmSchema, read("mdm.json"));
   const recipes = read("recipes.json");
+  // A reader that does not know this field leaves the app out, so it never goes into the published file.
+  assert.deepEqual((recipes.recipes as Obj[]).filter((r) => "min_update_frequency" in r), []);
   fits(versionsSchema, assemble({ catalog: recipes.catalog, sequence: recipes.sequence, generated_at: recipes.generated_at, recipes: recipes.recipes }, undefined, undefined));
   // The schemas go out with the build, for the page on cdn.openapprepo.com.
   for (const name of schemaNames()) assert.deepEqual(read(`schemas/${name}`), readSchema(name));
@@ -100,6 +102,7 @@ test("the recipe schema names exactly the fields and fixed values of the recipe 
   assert.deepEqual(fields(recipe), sorted(RECIPE_FIELDS.top));
   for (const part of ["updates", "install", "uninstall", "sources"] as const) assert.deepEqual(fields(recipe.properties[part]), sorted(RECIPE_FIELDS[part]), part);
   assert.deepEqual(recipe.properties.category.enum, [...CATEGORIES]);
+  assert.deepEqual(recipe.properties.info.properties.role.enum, [UPDATE_MANAGER]);
   assert.deepEqual(recipe.properties.install.properties.format.enum, [...FORMATS]);
   assert.deepEqual(recipe.properties.install.properties.installer.properties.kind.enum, Object.keys(INSTALLER_KINDS));
   assert.deepEqual(fields(recipe.properties.install.properties.installer), sorted(RECIPE_FIELDS.installer));
@@ -175,7 +178,7 @@ test("a recipe with every field, and one of every version_from type, passes the 
     install: { format: "pkg", receipt: "com.x.cli", binary: "/usr/local/x-cli/x", binary_identifier: "x", download: "https://x.example/x.pkg", version_from: { type: "extract" } },
     uninstall: { remove: ["/usr/local/bin/x", "/usr/local/share/zsh/site-functions/_x"], pkgutil: ["com.x.cli"], remove_user_data: ["~/.config/x", "~/.x", "~/Library/Caches/X"] },
   };
-  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix" } as Recipe, { ...bundle, kind: "bundle", component_type: "driver" } as Recipe, tool];
+  const recipes = [full(), ...everyVersionFrom(), { ...noLeading, id: "z-build", version_build: "suffix", version_key: "CFBundleShortVersionString", major_upgrade: "confirm" } as Recipe, { ...bundle, kind: "bundle", component_type: "driver" } as Recipe, tool];
   // Every field of the format is in at least one of them, so none goes untested.
   const seen = new Set(recipes.flatMap((r) => [...Object.keys(r), ...Object.keys(r.install).map((k) => `install.${k}`), ...Object.keys(r.uninstall ?? {}).map((k) => `uninstall.${k}`)]));
   for (const k of RECIPE_FIELDS.top) assert.ok(seen.has(k), k);
@@ -189,11 +192,13 @@ test("what the recipe check refuses for its shape, the schema refuses too", () =
   const broken: [string, (r: Obj) => void, RegExp][] = [
     ["an unknown field", (r) => (r.auto_updates = true), /auto_updates: unknown field/],
     ["an unknown install field", (r) => (r.install.script = "x"), /fits none|unknown field/],
+    ["a role that does not exist", (r) => (r.info = { role: "updatemanager" }), /info/],
     ["a category that does not exist", (r) => (r.category = "games"), /category/],
     ["a version_from type that does not exist", (r) => (r.install.version_from = { type: "scrape" }), /version_from/],
     ["download, which is no longer a way to find the version", (r) => (r.install.version_from = "download"), /version_from/],
     ["download as a mapping", (r) => (r.install.version_from = { type: "download" }), /version_from/],
     ["a Team ID in lowercase", (r) => (r.team_id = "abcde12345"), /team_id/],
+    ["a major_upgrade value that does not exist", (r) => (r.major_upgrade = "silent"), /major_upgrade/],
     ["a homepage over http", (r) => (r.homepage = "http://x.example/"), /homepage/],
     ["removal outside the allowed roots", (r) => (r.uninstall.remove = ["/usr/bin/x"]), /uninstall\.remove/],
     ["user data outside ~/Library", (r) => (r.uninstall.remove_user_data = ["~/Documents/X"]), /remove_user_data/],

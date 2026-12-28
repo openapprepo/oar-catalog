@@ -7,31 +7,15 @@ import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import { loadWithholdings, type Withholding } from "./withheld.ts";
 import { buildStatus, checkStatus, issuesUrl, type StatusFile } from "./status.ts";
 
-const recipe = (id: string, min_update_frequency?: number) => ({ id, ...(min_update_frequency && { min_update_frequency }) }) as Recipe;
-const recipes = [recipe("a"), recipe("b", 365), recipe("c"), recipe("d")];
+const recipe = (id: string) => ({ id }) as Recipe;
+const recipes = [recipe("a"), recipe("b"), recipe("c"), recipe("d")];
 const build = (generated_at: string) => ({ catalog: "oar", sequence: Date.parse(generated_at) / 1000, generated_at, recipes });
-const versions = (lines: Record<string, string | undefined>) => ({
-  versions: Object.entries(lines).map(([id, first_seen]) => ({ id, version: "1", ...(first_seen && { first_seen }) })),
-});
 
-test("an app is deprecated when its version is older than its term, counted from first_seen", () => {
-  const doc = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z", b: "2026-12-01T00:00:00Z", c: "2027-06-01T00:00:00Z", d: undefined }), null);
-  // a: 212 days > 180. b: 212 days < 365. c: 30 days. d: no first_seen.
-  assert.deepEqual(doc.apps, [{ id: "a", deprecated: { since: "2027-07-01T00:00:00Z", reason: "no-update", removed_after: "2027-09-29T00:00:00Z" } }]);
-  assert.deepEqual(checkStatus(doc, recipes), doc);
-});
-
-test("since is kept from the published file, and a new version ends the mark", () => {
-  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), null);
-  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), first);
-  assert.equal(later.apps[0]!.deprecated!.since, "2027-07-01T00:00:00Z");
-  const updated = buildStatus(build("2027-07-03T00:00:00Z"), versions({ a: "2027-07-02T12:00:00Z" }), later);
-  assert.deepEqual(updated.apps, []);
-});
-
-test("the seen lines of versions.json count as well", () => {
-  const doc = buildStatus(build("2027-07-01T00:00:00Z"), { versions: [], seen: [{ id: "c", version: "1", first_seen: "2026-01-01T00:00:00Z" }] }, null);
-  assert.deepEqual(doc.apps.map((e) => e.id), ["c"]);
+test("no check deprecates an app: a mark for being quiet, published before, is dropped", () => {
+  assert.deepEqual(buildStatus(build("2030-01-01T00:00:00Z"), null).apps, []);
+  const published = { schema: "oar.status.v1", catalog: "oar", sequence: 1, generated_at: "2027-07-01T00:00:00Z", apps: [{ id: "a", deprecated: { since: "2027-06-01T00:00:00Z", reason: "no-update", removed_after: "2027-08-30T00:00:00Z" } }] };
+  assert.doesNotThrow(() => checkStatus(published, recipes));
+  assert.deepEqual(buildStatus(build("2027-07-02T00:00:00Z"), published).apps, []);
 });
 
 test("install_failing_since and an install-failing mark stay; a published entry for a removed recipe is dropped", () => {
@@ -46,27 +30,26 @@ test("install_failing_since and an install-failing mark stay; a published entry 
       { id: "gone", install_failing_since: "2027-06-20T00:00:00Z" },
     ],
   };
-  const doc = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), published);
+  const doc = buildStatus(build("2027-07-02T00:00:00Z"), published);
   assert.deepEqual(doc.apps, published.apps.slice(0, 2));
 });
 
-test("a maintainer's decision marks the app with its successor, comes before no-update, and ends with its file", () => {
+test("a maintainer's decision marks the app with its successor, and ends with its file", () => {
   const decisions = new Map<string, Deprecation>([
     ["a", { id: "a", reason: "Replaced by c.", successor: "c", deprecated_by: "someone", deprecated_on: "2027-06-30" }],
     ["d", { id: "d", reason: "Discontinued by the vendor.", deprecated_by: "someone", deprecated_on: "2027-06-30" }],
   ]);
-  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), null, decisions);
+  const first = buildStatus(build("2027-07-01T00:00:00Z"), null, decisions);
   assert.deepEqual(first.apps, [
     { id: "a", deprecated: { since: "2027-07-01T00:00:00Z", reason: "maintainer", removed_after: "2027-09-29T00:00:00Z", successor: "c" } },
     { id: "d", deprecated: { since: "2027-07-01T00:00:00Z", reason: "maintainer", removed_after: "2027-09-29T00:00:00Z" } },
   ]);
   assert.deepEqual(checkStatus(first, recipes), first);
   // since is kept from the published file.
-  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), first, decisions);
+  const later = buildStatus(build("2027-07-02T00:00:00Z"), first, decisions);
   assert.equal(later.apps[0]!.deprecated!.since, "2027-07-01T00:00:00Z");
-  // Without the files: a falls back to no-update (with a new since), d has nothing to say.
-  const without = buildStatus(build("2027-07-03T00:00:00Z"), versions({ a: "2026-12-01T00:00:00Z" }), later);
-  assert.deepEqual(without.apps, [{ id: "a", deprecated: { since: "2027-07-03T00:00:00Z", reason: "no-update", removed_after: "2027-10-01T00:00:00Z" } }]);
+  // Without the files the marks are gone.
+  assert.deepEqual(buildStatus(build("2027-07-03T00:00:00Z"), later).apps, []);
 });
 
 test("the check refuses what does not fit", () => {
@@ -92,16 +75,16 @@ test("the check refuses what does not fit", () => {
 test("a withheld version is marked for as long as its file is there, and keeps its since", () => {
   const hold = (version: string, reason: "not-notarised" | "broken" = "not-notarised") =>
     new Map<string, Withholding>([["c", { id: "c", version, reason, withheld_by: "someone", withheld_on: "2027-06-30", issue: 42 }]]);
-  const first = buildStatus(build("2027-07-01T00:00:00Z"), versions({ c: "2027-06-30T00:00:00Z" }), null, new Map(), hold("2.4.1"));
+  const first = buildStatus(build("2027-07-01T00:00:00Z"), null, new Map(), hold("2.4.1"));
   assert.deepEqual(first.apps, [{ id: "c", withheld: { version: "2.4.1", since: "2027-07-01T00:00:00Z", reason: "not-notarised", issue: 42 } }]);
   assert.deepEqual(checkStatus(first, recipes), first);
-  const later = buildStatus(build("2027-07-02T00:00:00Z"), versions({}), first, new Map(), hold("2.4.1"));
+  const later = buildStatus(build("2027-07-02T00:00:00Z"), first, new Map(), hold("2.4.1"));
   assert.equal(later.apps[0]!.withheld!.since, "2027-07-01T00:00:00Z");
   // Another version or another reason is a new mark.
-  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later, new Map(), hold("2.4.2")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
-  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later, new Map(), hold("2.4.1", "broken")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
+  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), later, new Map(), hold("2.4.2")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
+  assert.equal(buildStatus(build("2027-07-03T00:00:00Z"), later, new Map(), hold("2.4.1", "broken")).apps[0]!.withheld!.since, "2027-07-03T00:00:00Z");
   // Without the file the mark is gone.
-  assert.deepEqual(buildStatus(build("2027-07-03T00:00:00Z"), versions({}), later).apps, []);
+  assert.deepEqual(buildStatus(build("2027-07-03T00:00:00Z"), later).apps, []);
 });
 
 test("the check refuses a withheld mark that does not fit", () => {
@@ -132,7 +115,7 @@ for (const name of readdirSync(FIXTURES).filter((n) => !n.includes("."))) {
     const prevFile = join(dir, "previous.json");
     const previous = existsSync(prevFile) ? JSON.parse(readFileSync(prevFile, "utf8")) : null;
     const run = () => {
-      const doc = buildStatus({ catalog: c.catalog, sequence: c.sequence, generated_at: c.generated_at, recipes }, null, previous, loadDeprecations(dir, c.recipes), loadWithholdings(dir, c.recipes), c.issues_url);
+      const doc = buildStatus({ catalog: c.catalog, sequence: c.sequence, generated_at: c.generated_at, recipes }, previous, loadDeprecations(dir, c.recipes), loadWithholdings(dir, c.recipes), c.issues_url);
       // What is written must also pass the reader's check.
       return checkStatus(JSON.parse(JSON.stringify(doc)), recipes);
     };

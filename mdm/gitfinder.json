@@ -1,0 +1,63 @@
+{
+  "id": "gitfinder",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.7.12",
+    "at": "2026-12-27T10:44:18Z",
+    "source_sha256": "cdfa4866755809382c866ad8d7881be313ee62cc4ffdc01ce9b63aa432375d9c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ag.zigz.GitFinder",
+    "team_id": "MQ76M469AB",
+    "designated_requirement": "anchor apple generic and identifier \"ag.zigz.GitFinder\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MQ76M469AB)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/GitFinderLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "ag.zigz.GitFinder.GitFinderLauncher",
+      "team_id": "MQ76M469AB",
+      "designated_requirement": "anchor apple generic and identifier \"ag.zigz.GitFinder.GitFinderLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MQ76M469AB)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook"
+  ],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/XPCServices/ag.zigz.GitFinder.AvatarService.xpc/Contents/MacOS/ag.zigz.GitFinder.AvatarService: CNContactStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "ag.zigz.GitFinder.GitFinderLauncher",
+      "bundle_id": "ag.zigz.GitFinder.GitFinderLauncher",
+      "program": "Contents/Library/LoginItems/GitFinderLauncher.app",
+      "team_id": "MQ76M469AB"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "ag.zigz.GitFinder.GitFinderSync",
+      "team_id": "MQ76M469AB",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/GitFinderSync.appex",
+      "designated_requirement": "anchor apple generic and identifier \"ag.zigz.GitFinder.GitFinderSync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MQ76M469AB)"
+    }
+  ],
+  "advice": []
+}

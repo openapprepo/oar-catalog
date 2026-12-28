@@ -1,0 +1,27 @@
+id: sqlpro-for-mssql
+name: SQLPro for MSSQL
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.tinysqlstudio
+team_id: LKJB72232C
+homepage: https://www.macsqlclient.com/
+description: Database client for Microsoft SQL Server, with a query editor, table designer and result export.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  download: https://www.macsqlclient.com/download.php
+  blocking:
+    - com.hankinsoft.osx.tinysqlstudio
+  app: SQLPro for MSSQL.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.tinysqlstudio
+  remove:
+    - /Applications/SQLPro for MSSQL.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.tinysqlstudio
+    - ~/Library/Containers/com.hankinsoft.osx.tinysqlstudio
+aliases: []
+sources:
+  homebrew: sqlpro-for-mssql

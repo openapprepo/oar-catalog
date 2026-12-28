@@ -1,0 +1,121 @@
+{
+  "id": "dropshare-6",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.18",
+    "at": "2026-12-25T10:13:45Z",
+    "source_sha256": "3394e2760c2a9ee5a7d1435623041915454c74cdf1f6a947c1d3c2156c366d9b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.mkswap.Dropshare5",
+    "team_id": "JM595RRAB5",
+    "designated_requirement": "anchor apple generic and identifier \"net.mkswap.Dropshare5\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JM595RRAB5)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Dropshare4Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "net.mkswap.Dropshare4Helper",
+      "team_id": "JM595RRAB5",
+      "designated_requirement": "anchor apple generic and identifier \"net.mkswap.Dropshare4Helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JM595RRAB5)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: AXIsProcessTrusted",
+        "Contents/MacOS/Dropshare 6: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Dropshare 6: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Dropshare 6: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Dropshare 6: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Dropshare 6: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "net.mkswap.Dropshare4Helper",
+      "bundle_id": "net.mkswap.Dropshare4Helper",
+      "program": "Contents/Library/LoginItems/Dropshare4Helper.app",
+      "team_id": "JM595RRAB5"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "net.mkswap.Dropshare5"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "net.mkswap.Dropshare5.Upload-with-Dropshare",
+      "team_id": "JM595RRAB5",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Share.appex",
+      "designated_requirement": "anchor apple generic and identifier \"net.mkswap.Dropshare5.Upload-with-Dropshare\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JM595RRAB5)"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,75 @@
+{
+  "id": "xcreds",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.11",
+    "at": "2026-12-27T17:51:20Z",
+    "source_sha256": "3ebbb78842501c47f807a8ddcd866e78587090395cc3df8ed65b63dd74376907",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.twocanoes.xcreds",
+    "team_id": "UXP6YEHSPW",
+    "designated_requirement": "anchor apple generic and identifier \"com.twocanoes.xcreds\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UXP6YEHSPW)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/FileVaultLoginHelper",
+      "identifier_type": "path",
+      "identifier": "FileVaultLoginHelper",
+      "team_id": "UXP6YEHSPW",
+      "designated_requirement": "anchor apple generic and identifier FileVaultLoginHelper and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UXP6YEHSPW)"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "app",
+      "label": "com.twocanoes.FileVaultLoginHelper",
+      "program": "Contents/MacOS/FileVaultLoginHelper",
+      "team_id": "UXP6YEHSPW"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.twocanoes.xcreds-overlay",
+      "program": "/Applications/XCreds.app/Contents/Resources/XCreds Login Overlay.app/Contents/MacOS/XCreds Login Overlay",
+      "team_id": "UXP6YEHSPW"
+    },
+    {
+      "kind": "agent",
+      "found_in": "install",
+      "label": "com.twocanoes.xcreds-launchagent",
+      "program": "/Applications/XCreds.app/Contents/MacOS/XCreds",
+      "team_id": "UXP6YEHSPW"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.twocanoes.xcreds-tap",
+      "team_id": "UXP6YEHSPW",
+      "extension_point": "com.apple.ctk-tokens",
+      "path": "Contents/PlugIns/xcredstap.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.twocanoes.xcreds-tap\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UXP6YEHSPW)"
+    },
+    {
+      "bundle_id": "com.twocanoes.xcreds.XCreds-AutoFill.XCreds-AutoFill-Extension",
+      "team_id": "UXP6YEHSPW",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/Resources/XCreds Login Autofill.app/Contents/PlugIns/XCreds Login Password.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.twocanoes.xcreds.XCreds-AutoFill.XCreds-AutoFill-Extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UXP6YEHSPW)"
+    }
+  ],
+  "advice": []
+}

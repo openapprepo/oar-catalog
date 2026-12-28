@@ -1,0 +1,35 @@
+id: lasso
+name: Lasso
+vendor: Ivan Sapozhnik
+bundle_id: com.heavylightapps.lasso
+team_id: 54HW5825ZV
+homepage: https://thelasso.app/
+description: Moves and resizes windows by dragging them with the mouse.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.thelasso.app/appcast.xml
+  blocking:
+    - com.heavylightapps.lasso
+  self_updates: true
+  app: Lasso.app
+uninstall:
+  quit:
+    - com.heavylightapps.lasso
+  remove:
+    - /Applications/Lasso.app
+  remove_user_data:
+    - ~/Library/Application Support/com.heavylightapps.lasso
+    - ~/Library/Application Support/Lasso
+    - ~/Library/Caches/com.heavylightapps.lasso
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.heavylightapps.lasso
+    - ~/Library/Caches/SentryCrash/Lasso
+    - ~/Library/HTTPStorages/com.heavylightapps.lasso
+    - ~/Library/HTTPStorages/com.heavylightapps.lasso.binarycookies
+    - ~/Library/Preferences/com.heavylightapps.lasso.plist
+    - ~/Library/Preferences/group.com.heavylightapps.lasso.firebase.plist
+aliases: []
+sources:
+  homebrew: lasso-app

@@ -2,16 +2,12 @@
   "id": "lovable",
   "status": "analysed",
   "analysed": {
-    "version": "1.10.38",
-    "at": "2026-12-19T13:26:09Z",
-    "source_sha256": "82c2da2cfd2dd29317885266fdb216971a02e1a4353e7ff9c858c428f865e1ff",
+    "version": "1.10.42",
+    "at": "2026-12-25T02:26:50Z",
+    "source_sha256": "443255fb566c01e492e0c1f2355a37f147172a20df436497fc1a31829593a749",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:28:49Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "dev.lovable.build",
@@ -39,10 +35,9 @@
     },
     {
       "service": "ListenEvent",
-      "level": "possible",
+      "level": "requested",
       "evidence": [
-        "Contents/Resources/connected-computer/cua-driver: CGEventTapCreateForPid",
-        "Contents/Resources/connected-computer/lovable-computer-helper: CGEventTapCreate"
+        "Contents/Resources/connected-computer/cua-driver: CGPreflightListenEventAccess"
       ]
     },
     {

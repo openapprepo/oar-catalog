@@ -1,0 +1,30 @@
+id: rambox
+name: Rambox
+vendor: Rambox LLC
+bundle_id: com.rambox
+team_id: 7F292FPD69
+homepage: https://rambox.app/
+description: Workspace browser that puts messaging, mail and web apps such as Slack, WhatsApp and Gmail in one window.
+category: communication
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: ramboxapp/download
+    asset: Rambox-*-mac.zip
+    tag_prefix: v
+  blocking:
+    - com.rambox
+  app: Rambox.app
+uninstall:
+  quit:
+    - com.rambox
+  remove:
+    - /Applications/Rambox.app
+  remove_user_data:
+    - ~/Library/Caches/com.rambox
+    - ~/Library/HTTPStorages/com.rambox
+    - ~/Library/Preferences/com.rambox.plist
+    - ~/Library/Saved Application State/com.rambox.savedState
+aliases: []
+sources: {}

@@ -1,0 +1,37 @@
+id: languagetool-for-desktop
+name: LanguageTool for Desktop
+vendor: LanguageTooler GmbH
+bundle_id: org.languagetool.desktop
+team_id: N6PF5J2JR8
+homepage: https://languagetool.org/
+description: Checks grammar, spelling and style in many languages while typing in almost any app.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://languagetool.org/download/mac-app/appcast.xml
+  blocking:
+    - org.languagetool.desktop
+  self_updates: true
+  app: LanguageTool for Desktop.app
+uninstall:
+  quit:
+    - org.languagetool.desktop
+  remove:
+    - /Applications/LanguageTool for Desktop.app
+  launchd:
+    - org.languageTool.desktop.LauncherApplication
+    - org.languageTool.desktop.UninstallHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/N6PF5J2JR8.org.languagetool.desktop.group
+    - ~/Library/Application Scripts/org.languagetool.desktop.ShareExtension
+    - ~/Library/Application Support/LanguageTool for Desktop
+    - ~/Library/Caches/org.languagetool.desktop
+    - ~/Library/Containers/org.languagetool.desktop.ShareExtension
+    - ~/Library/Group Containers/N6PF5J2JR8.org.languagetool.desktop.group
+    - ~/Library/LaunchAgents/org.languageTool.desktop.UninstallHelper.plist
+    - ~/Library/Preferences/org.languagetool.desktop.plist
+aliases: []
+sources:
+  homebrew: languagetool-desktop

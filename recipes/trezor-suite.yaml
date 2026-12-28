@@ -1,0 +1,29 @@
+id: trezor-suite
+name: Trezor Suite
+vendor: Trezor Company s.r.o.
+bundle_id: io.trezor.TrezorSuite
+team_id: C3P22XVH2C
+homepage: https://suite.trezor.io/
+description: Desktop app for Trezor hardware wallets to manage crypto accounts, send and receive coins and update the device.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: trezor/trezor-suite
+    asset: Trezor-Suite-*-mac-arm64.dmg
+  blocking:
+    - io.trezor.TrezorSuite
+  self_updates: true
+  app: Trezor Suite.app
+uninstall:
+  quit:
+    - io.trezor.TrezorSuite
+  remove:
+    - /Applications/Trezor Suite.app
+  remove_user_data:
+    - ~/Library/Application Support/@trezor/suite-desktop
+    - ~/Library/Preferences/io.trezor.TrezorSuite.plist
+aliases: []
+sources:
+  homebrew: trezor-suite

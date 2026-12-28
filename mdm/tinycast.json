@@ -2,16 +2,12 @@
   "id": "tinycast",
   "status": "analysed",
   "analysed": {
-    "version": "0.22.0",
-    "at": "2026-12-21T08:56:20Z",
-    "source_sha256": "efa55575f1ae3dd80d7dbf5ace7bf10303ee3b1a1001ade8a02c9258a2c222f8",
+    "version": "0.23.0",
+    "at": "2026-12-26T06:30:31Z",
+    "source_sha256": "c562ec88b7f745de900c42267207768c66e0266cdb6c7357eaca088fbd6c00fd",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:28:17Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.abueammar.tinycast",
@@ -50,6 +46,14 @@
       "evidence": [
         "Contents/MacOS/Tinycast: CGEventPost",
         "Contents/MacOS/Tinycast: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tinycast: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Tinycast: CGRequestScreenCaptureAccess"
       ]
     },
     {
@@ -93,17 +97,19 @@
     },
     {
       "service": "Reminders",
-      "level": "possible",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/Tinycast: EKEventStore"
+        "Contents/MacOS/Tinycast: requestFullAccessToRemindersWithCompletion"
       ]
     }
   ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
-  "notifications": false,
-  "notification_senders": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.abueammar.tinycast"
+  ],
   "app_extensions": [],
   "advice": []
 }

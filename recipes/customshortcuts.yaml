@@ -1,0 +1,31 @@
+id: customshortcuts
+name: CustomShortcuts
+vendor: Houdah Studios GmbH
+bundle_id: com.houdah.CustomShortcuts
+team_id: F4RY2ABRFQ
+homepage: https://www.houdah.com/customShortcuts/
+description: Adds or changes keyboard shortcuts for menu commands in any app, managed from one list.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.houdah.com/customShortcuts/download.html
+  download: https://www.houdah.com/customShortcuts/download_assets/CustomShortcuts_*.dmg
+  blocking:
+    - com.houdah.CustomShortcuts
+  self_updates: true
+  app: CustomShortcuts.app
+uninstall:
+  quit:
+    - com.houdah.CustomShortcuts
+  remove:
+    - /Applications/CustomShortcuts.app
+  remove_user_data:
+    - ~/Library/Application Support/com.houdah.CustomShortcuts
+    - ~/Library/Caches/com.houdah.CustomShortcuts
+    - ~/Library/HTTPStorages/com.houdah.CustomShortcuts
+    - ~/Library/Preferences/com.houdah.CustomShortcuts.plist
+aliases: []
+sources:
+  homebrew: customshortcuts

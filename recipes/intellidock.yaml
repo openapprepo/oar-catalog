@@ -1,0 +1,27 @@
+id: intellidock
+name: IntelliDock
+vendor: Aris Feryanto
+bundle_id: app.mightymac.IntelliDock
+team_id: MN8FVBVLCH
+homepage: https://mightymac.app/intellidock/
+description: Hides the Dock automatically when a window overlaps it and shows it again when there is room.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://mightymac.app/intellidock/download/appcast.xml
+  blocking:
+    - app.mightymac.IntelliDock
+  self_updates: true
+  app: IntelliDock.app
+uninstall:
+  quit:
+    - app.mightymac.IntelliDock
+  remove:
+    - /Applications/IntelliDock.app
+  remove_user_data:
+    - ~/Library/Preferences/app.mightymac.IntelliDock.plist
+aliases: []
+sources:
+  homebrew: intellidock

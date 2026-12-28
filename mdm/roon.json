@@ -1,0 +1,162 @@
+{
+  "id": "roon",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.76.1736",
+    "at": "2026-12-23T02:49:15Z",
+    "source_sha256": "b802cc4d30b90c4d09a416bf8db1e15edb24f52cf618a47e365c6bb1190c66ad",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.roon.Roon",
+    "team_id": "WU8DGC424P",
+    "designated_requirement": "identifier \"com.roon.Roon\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WU8DGC424P",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: AVCaptureScreenInput",
+        "Contents/MacOS/RAATServer: SCScreenshotManager",
+        "Contents/MacOS/RAATServer: SCShareableContent",
+        "Contents/MacOS/RAATServer: SCStream",
+        "Contents/MacOS/Roon: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: AVCapturePhotoOutput",
+        "Contents/MacOS/RAATServer: AVCaptureStillImageOutput",
+        "Contents/MacOS/RAATServer: AVCaptureVideoDataOutput",
+        "Contents/MacOS/Roon: AVCapturePhotoOutput",
+        "Contents/MacOS/Roon: AVCaptureStillImageOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: AVAudioRecorder",
+        "Contents/MacOS/RAATServer: AVCaptureAudioDataOutput",
+        "Contents/MacOS/Roon: AVAudioRecorder",
+        "Contents/MacOS/Roon: AVCaptureAudioDataOutput",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: AVAudioRecorder"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: CBCentralManager",
+        "Contents/MacOS/RAATServer: CBPeripheralManager",
+        "Contents/MacOS/Roon: CBCentralManager",
+        "Contents/MacOS/Roon: CBPeripheralManager",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: CLLocationManager",
+        "Contents/MacOS/Roon: CLLocationManager",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: CLLocationManager",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: CLLocationManager",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: NSNetServiceBrowser",
+        "Contents/MacOS/Roon: NSNetServiceBrowser",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: NSNetServiceBrowser",
+        "Contents/RoonServer.app/Contents/MonoBundle/libohNet.dylib: DNSServiceBrowse",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: CNContactStore",
+        "Contents/MacOS/Roon: CNContactStore",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: CNContactStore",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: CNContactStore",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: EKEvent",
+        "Contents/MacOS/Roon: EKEvent",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: EKEvent",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: EKEvent",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: EKReminder",
+        "Contents/MacOS/Roon: EKReminder",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: EKReminder",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: EKReminder",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: PHPhotoLibrary",
+        "Contents/MacOS/Roon: PHPhotoLibrary",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: PHPhotoLibrary",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: PHPhotoLibrary",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/RAATServer: SFSpeechRecognizer",
+        "Contents/MacOS/Roon: SFSpeechRecognizer",
+        "Contents/RoonServer.app/Contents/MacOS/RoonServer: SFSpeechRecognizer",
+        "Contents/RoonServer.app/Contents/RAATServer.app/Contents/MacOS/RAATServer: SFSpeechRecognizer",
+        "Contents/RoonServer.app/Contents/RoonAppliance.app/Contents/MacOS/RoonAppliance: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.roon.Roon",
+    "com.roon.RoonHeadlessManager",
+    "com.roon.RAATServer",
+    "com.roon.RoonAppliance"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

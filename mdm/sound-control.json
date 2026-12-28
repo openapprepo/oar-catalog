@@ -1,0 +1,113 @@
+{
+  "id": "sound-control",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.4.2",
+    "at": "2026-12-26T12:51:16Z",
+    "source_sha256": "7f3e54ea673ad4a483a3406cc2d341ec314c87e567d3f367d9b3b8423273bc4b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.staticz.SoundControl",
+    "team_id": "LDG5AR2ES5",
+    "designated_requirement": "anchor apple generic and identifier \"com.staticz.SoundControl\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LDG5AR2ES5)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SoundControlLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.staticz.SoundControl.Launcher",
+      "team_id": "LDG5AR2ES5",
+      "designated_requirement": "anchor apple generic and identifier \"com.staticz.SoundControl.Launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = LDG5AR2ES5)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sound Control: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Sound Control: CGEventTapCreate",
+        "Contents/MacOS/Sound Control: CGEventTapCreateForPid"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sound Control: CGPreflightPostEventAccess",
+        "Contents/MacOS/Sound Control: CGRequestPostEventAccess"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/STZAppKit.framework/Versions/A/STZAppKit: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Sound Control: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Sound Control: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Sound Control: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sound Control: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Sound Control: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.staticz.SoundControl.Launcher",
+      "bundle_id": "com.staticz.SoundControl.Launcher",
+      "program": "Contents/Library/LoginItems/SoundControlLauncher.app",
+      "team_id": "LDG5AR2ES5"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.static.soundsiphon.inputagent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.staticz.audio.soundsiphon.playeragent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.staticz.soundsiphon.bridgedaemon"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.staticz.SoundControl"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

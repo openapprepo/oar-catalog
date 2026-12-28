@@ -1,0 +1,34 @@
+id: pdf-pals
+name: PDF Pals
+vendor: Podzim LLC
+bundle_id: co.podzim.PDFPals
+team_id: 6D5N473QP3
+homepage: https://pdfpals.com/
+description: Lets you ask questions about PDF files and get answers from an AI model, also offline with a local model.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://pdfpals.com/sparkle/appcast.xml
+  blocking:
+    - co.podzim.PDFPals
+  self_updates: true
+  app: PDF Pals.app
+uninstall:
+  quit:
+    - co.podzim.PDFPals
+  remove:
+    - /Applications/PDF Pals.app
+  remove_user_data:
+    - ~/Library/Application Scripts/6D5N473QP3.co.podzim.PDFPals
+    - ~/Library/Application Scripts/co.podzim.PDFPals
+    - ~/Library/Caches/co.podzim.PDFPals
+    - ~/Library/Containers/co.podzim.PDFPals
+    - ~/Library/Group Containers/6D5N473QP3.co.podzim.PDFPals
+    - ~/Library/HTTPStorages/co.podzim.PDFPals
+    - ~/Library/Preferences/co.podzim.PDFPals.plist
+    - ~/Library/WebKit/co.podzim.PDFPals
+aliases: []
+sources:
+  homebrew: pdf-pals

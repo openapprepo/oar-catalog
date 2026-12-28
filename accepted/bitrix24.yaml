@@ -1,0 +1,14 @@
+id: bitrix24
+findings:
+  - finding: strict-signature
+    kinds:
+      - Disallowed xattr com.apple.FinderInfo
+      - resource fork, Finder information, or similar detritus not allowed
+    reason: >-
+      In the vendor's download, helpers inside Bitrix24.app (the app_mode_loader of its framework and the Finder extension) carry
+      Finder information (the extended attribute com.apple.FinderInfo). That is not part of what the signature seals: the signature
+      verifies without --strict, the Team ID is the recipe's (5B3T3A994N), and the app installs and is removed in the recipe check.
+      macOS itself does not refuse an app for this.
+    accepted_by: basdeg
+    accepted_on: "2026-12-27"
+    pull_request: 2155

@@ -1,0 +1,35 @@
+id: purevpn
+name: PureVPN
+vendor: GZ Systems Limited
+bundle_id: com.purevpn.app.mac
+team_id: 4H849Z7V2K
+homepage: https://www.purevpn.com/
+description: Client for the PureVPN service, with servers in many countries, split tunnelling and a kill switch.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.purevpn.app.mac
+  download: https://dzglif4kkvz04.cloudfront.net/mac-2.0/packages/Production/PureVPN.pkg
+uninstall:
+  quit:
+    - com.purevpn.app.mac
+  remove:
+    - /Applications/PureVPN.app
+  pkgutil:
+    - com.purevpn.mac.installer
+  remove_user_data:
+    - ~/Library/Application Scripts/4H849Z7V2K.com.purevpn.app.mac
+    - ~/Library/Application Support/com.purevpn.app.mac
+    - ~/Library/Caches/com.purevpn.app.mac
+    - ~/Library/Group Containers/4H849Z7V2K.com.purevpn.app.mac
+    - ~/Library/HTTPStorages/com.purevpn.app.mac
+    - ~/Library/HTTPStorages/com.purevpn.app.mac.binarycookies
+    - ~/Library/Preferences/com.purevpn.app.mac.plist
+    - ~/Library/Preferences/group.com.purevpn.app.mac.firebase.plist
+    - ~/Library/Saved Application State/com.purevpn.app.mac.savedState
+aliases: []
+sources:
+  homebrew: purevpn

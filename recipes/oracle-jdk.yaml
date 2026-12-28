@@ -1,0 +1,22 @@
+id: oracle-jdk
+name: Oracle Java JDK
+vendor: Oracle America, Inc.
+bundle_id: com.oracle.java.jdk
+team_id: VB5E2TV963
+homepage: https://www.oracle.com/java/
+description: Oracle's Java Development Kit in its latest long-term support version, under the Oracle No-Fee Terms and Conditions, installed as a JDK that every Java tool on the Mac can use.
+category: development
+install:
+  format: dmg
+  pkg: JDK *.pkg
+  bundle: /Library/Java/JavaVirtualMachines/jdk-25.jdk
+  download: https://download.oracle.com/java/25/latest/jdk-25_macos-aarch64_bin.dmg
+  version_from:
+    type: extract
+uninstall:
+  remove:
+    - /Library/Java/JavaVirtualMachines/jdk-25.jdk
+aliases:
+  - oracle-jdk-27
+sources:
+  homebrew: oracle-jdk@25

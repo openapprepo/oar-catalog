@@ -1,0 +1,31 @@
+id: pen
+name: Pen
+vendor: High Agency Inc.
+bundle_id: dev.pencil.desktop
+team_id: N438VX24T8
+homepage: https://pen.dev/
+description: Design tool for interfaces that works on real code, so designs can be handed to developers as working components.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: highagency/pen-desktop-releases
+    asset: Pen-*-mac-arm64.dmg
+  blocking:
+    - dev.pencil.desktop
+  self_updates: true
+  app: Pen.app
+uninstall:
+  quit:
+    - dev.pencil.desktop
+  remove:
+    - /Applications/Pen.app
+  remove_user_data:
+    - ~/Library/Application Support/Pen
+    - ~/Library/Caches/pen-updater
+    - ~/Library/Logs/Pen
+    - ~/Library/Preferences/dev.pencil.desktop.plist
+aliases: []
+sources:
+  homebrew: pen

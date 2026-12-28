@@ -11,7 +11,7 @@
 //                      recipe stays an ordinary `page` recipe whose `url` (and `version` mark) reads the version; the
 //                      link is built from it with this template and must fit the recipe's `install.download` pattern,
 //                      which is what a Mac checks. Readers take the link and version from versions.json as for every
-//                      page recipe, after this CI checked the file (signature, notarisation, the app's own version).
+//                      page recipe, after this CI read the app's own version from the file.
 //   check              `daily`: the vendor is asked at most once a day instead of every hourly run (DAILY in
 //                      tools/versions.ts), to keep the requests to its servers down.
 //

@@ -1,0 +1,47 @@
+{
+  "id": "hides",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.4.1",
+    "at": "2026-12-27T15:00:52Z",
+    "source_sha256": "bfe833d9f1d36c134f5e78c0e7bb1e2750404a64dc96d27c020f6e6da686a4f4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sweetpproductions.Hides",
+    "team_id": "U928YCMMNK",
+    "designated_requirement": "anchor apple generic and identifier \"com.sweetpproductions.Hides\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U928YCMMNK)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.sweetpproductions.HidesHelper",
+      "team_id": "U928YCMMNK",
+      "designated_requirement": "anchor apple generic and identifier \"com.sweetpproductions.HidesHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = U928YCMMNK)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.sweetpproductions.HidesHelper",
+      "bundle_id": "com.sweetpproductions.HidesHelper",
+      "program": "Contents/Library/LoginItems/Helper.app",
+      "team_id": "U928YCMMNK"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.sweetpproductions.Hides"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

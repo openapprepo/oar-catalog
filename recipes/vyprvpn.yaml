@@ -1,0 +1,35 @@
+id: vyprvpn
+name: VyprVPN
+vendor: Golden Frog, Inc.
+bundle_id: com.goldenfrog.vyprvpn.mac
+team_id: 6F2BA92582
+homepage: https://www.vyprvpn.com/
+description: VPN client for the VyprVPN service, with servers worldwide, a kill switch and its own Chameleon protocol.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.vyprvpn.com/vpn-apps/vpn-for-mac
+  download: https://downloads.vyprvpn.com/downloads/vyprvpn/desktop/mac/production/*/VyprVPN_v*.dmg
+  blocking:
+    - com.goldenfrog.vyprvpn.mac
+  self_updates: true
+  app: VyprVPN.app
+uninstall:
+  quit:
+    - com.goldenfrog.vyprvpn.mac
+  remove:
+    - /Applications/VyprVPN.app
+  launchd:
+    - com.goldenfrog.resourcewatchdog
+    - com.goldenfrog.VyprVPNUserAgent
+    - vyprvpnservice
+  remove_user_data:
+    - ~/Library/Caches/com.goldenfrog.VyprVPN
+    - ~/Library/LaunchAgents/com.goldenfrog.VyprVPNUserAgent.plist
+    - ~/Library/Logs/GoldenFrog/VyprVPN.log
+    - ~/Library/Preferences/com.goldenfrog.VyprVPN.plist
+aliases: []
+sources:
+  homebrew: vyprvpn

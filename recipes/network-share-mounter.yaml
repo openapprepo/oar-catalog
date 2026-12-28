@@ -1,0 +1,30 @@
+id: network-share-mounter
+name: Network Share Mounter
+vendor: Universitaet Erlangen-Nuernberg RRZE
+bundle_id: de.fau.rrze.NetworkShareMounter
+team_id: C8F68RFW4L
+homepage: https://www.nsm.faumac.rrze.de/
+description: Mounts SMB network shares automatically at login and when the network changes, managed through profiles.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://faumac.rrze.fau.de/nsm-appcast
+  blocking:
+    - de.fau.rrze.NetworkShareMounter
+  self_updates: true
+  app: Network Share Mounter.app
+uninstall:
+  quit:
+    - de.fau.rrze.NetworkShareMounter
+  remove:
+    - /Applications/Network Share Mounter.app
+  remove_user_data:
+    - ~/Library/Caches/de.fau.rrze.NetworkShareMounter
+    - ~/Library/HTTPStorages/de.fau.rrze.NetworkShareMounter
+    - ~/Library/Preferences/de.fau.rrze.NetworkShareMounter.doge.state.plist
+    - ~/Library/Preferences/de.fau.rrze.NetworkShareMounter.plist
+aliases: []
+sources:
+  homebrew: network-share-mounter

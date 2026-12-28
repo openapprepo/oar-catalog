@@ -1,0 +1,30 @@
+id: geany
+name: Geany
+vendor: Jiri Techet
+bundle_id: org.geany.geany
+team_id: SJQ2ZZ5SLU
+homepage: https://www.geany.org/
+description: Lightweight programming editor with syntax highlighting, code navigation and a simple build system for many languages.
+category: development
+install:
+  format: dmg
+  download: https://download.geany.org/geany-*_osx_arm64.dmg
+  version_from:
+    type: page
+    url: https://www.geany.org/download/releases/
+  blocking:
+    - org.geany.geany
+  app: Geany.app
+uninstall:
+  quit:
+    - org.geany.geany
+  remove:
+    - /Applications/Geany.app
+  remove_user_data:
+    - ~/Library/Caches/org.geany.geany
+    - ~/Library/HTTPStorages/org.geany.geany
+    - ~/Library/Preferences/org.geany.geany.plist
+    - ~/Library/Saved Application State/org.geany.geany.savedState
+aliases: []
+sources:
+  homebrew: geany

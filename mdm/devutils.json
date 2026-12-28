@@ -1,0 +1,53 @@
+{
+  "id": "devutils",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.17.0",
+    "at": "2026-12-22T23:16:11Z",
+    "source_sha256": "2e14de0f2b5f6c3a4611b808d05a3ae1408d3c1c0caa9b1dd7d887c9f33d717e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "tonyapp.devutils",
+    "team_id": "432TM87K7L",
+    "designated_requirement": "anchor apple generic and identifier \"tonyapp.devutils\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"432TM87K7L\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/DevUtilsLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "tonyapp.devutils.launcher",
+      "team_id": "432TM87K7L",
+      "designated_requirement": "anchor apple generic and identifier \"tonyapp.devutils.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"432TM87K7L\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/DevUtils: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "tonyapp.devutils.launcher",
+      "bundle_id": "tonyapp.devutils.launcher",
+      "program": "Contents/Library/LoginItems/DevUtilsLauncher.app",
+      "team_id": "432TM87K7L"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

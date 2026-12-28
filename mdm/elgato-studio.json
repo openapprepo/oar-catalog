@@ -2,16 +2,12 @@
   "id": "elgato-studio",
   "status": "analysed",
   "analysed": {
-    "version": "1.1.0",
-    "at": "2026-12-19T02:16:54Z",
-    "source_sha256": "90eb81b1b06b166f69e309e0861f176e99159555aaccd86993f79f1563e54795",
+    "version": "2.1.0",
+    "at": "2026-12-24T07:26:40Z",
+    "source_sha256": "e787dfa8b75afb43e024c466c5087ba8058a2af560951c22723e86f2ab8d4574",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:14:07Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.elgato.studio",
@@ -23,7 +19,8 @@
   "declared_privacy": [
     "Camera",
     "Microphone",
-    "Photos"
+    "Photos",
+    "SpeechRecognition"
   ],
   "detected_privacy": [
     {
@@ -45,6 +42,13 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Elgato Studio: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Elgato Studio: Privacy_SpeechRecognition"
       ]
     }
   ],

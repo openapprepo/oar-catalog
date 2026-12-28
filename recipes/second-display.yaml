@@ -1,0 +1,29 @@
+id: second-display
+name: Second Display
+vendor: Borys Harholinskyi
+bundle_id: app.seconddisplay.SecondDisplay
+team_id: Z26LH56G3H
+homepage: https://seconddisplay.app/
+description: Turns another Mac, iPad or device into an extra display for this Mac over the network or a cable.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://seconddisplay.app/updates/appcast.xml
+  blocking:
+    - app.seconddisplay.SecondDisplay
+  app: Second Display.app
+uninstall:
+  quit:
+    - app.seconddisplay.SecondDisplay
+  remove:
+    - /Applications/Second Display.app
+  remove_user_data:
+    - ~/Library/Caches/app.seconddisplay.SecondDisplay
+    - ~/Library/HTTPStorages/app.seconddisplay.SecondDisplay
+    - ~/Library/Preferences/app.seconddisplay.SecondDisplay.plist
+    - ~/Library/Saved Application State/app.seconddisplay.SecondDisplay.savedState
+aliases: []
+sources:
+  installomator: seconddisplay

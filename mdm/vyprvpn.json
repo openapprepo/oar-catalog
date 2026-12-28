@@ -1,0 +1,85 @@
+{
+  "id": "vyprvpn",
+  "status": "analysed",
+  "analysed": {
+    "version": "6.0.4.11438",
+    "at": "2026-12-27T11:42:45Z",
+    "source_sha256": "11429f4c5f35a9ffa3086a1b7ee4b9740405e5fdbcd1b912dbbfcc8f54c0ef98",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.goldenfrog.vyprvpn.mac",
+    "team_id": "6F2BA92582",
+    "designated_requirement": "anchor apple generic and identifier \"com.goldenfrog.vyprvpn.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6F2BA92582\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/vyprvpnservice",
+      "identifier_type": "path",
+      "identifier": "vyprvpnservice",
+      "team_id": "6F2BA92582",
+      "designated_requirement": "anchor apple generic and identifier vyprvpnservice and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6F2BA92582\")"
+    }
+  ],
+  "declared_privacy": [
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VyprVPN: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.goldenfrog.vyprvpn.mac.trptproxy",
+      "team_id": "6F2BA92582",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.goldenfrog.vyprvpn.mac.trptproxy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6F2BA92582\")",
+      "network_providers": [
+        "app-proxy"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.goldenfrog.VyprVPNUserAgent",
+      "program": "~/Library/Application Support/Goldenfrog/VyprVPN/Uninstall VyprVPN.app/Contents/Resources/VyprVPNUserAgent.app/Contents/MacOS/VyprVPNUserAgent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.goldenfrog.resourcewatchdog"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "vyprvpnservice"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.goldenfrog.vyprvpn.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.goldenfrog.vyprvpn.mac.widget",
+      "team_id": "6F2BA92582",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/WidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.goldenfrog.vyprvpn.mac.widget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6F2BA92582\")"
+    }
+  ],
+  "advice": []
+}

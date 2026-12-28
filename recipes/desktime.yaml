@@ -1,0 +1,30 @@
+id: desktime
+name: DeskTime
+vendor: DeskTime
+bundle_id: com.desktime.DeskTime
+team_id: 842JX7BMPS
+homepage: https://desktime.com/
+description: Time tracker for teams that logs work time and app use automatically, with projects and productivity reports.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://desktime.com/storage/updates/electro-builder-auto-updater/stable/latest-mac.yml
+    asset: "DeskTime-*-arm64.dmg"
+  blocking:
+    - DeskTime
+  self_updates: true
+  app: DeskTime.app
+uninstall:
+  quit:
+    - DeskTime
+  remove:
+    - /Applications/DeskTime.app
+  remove_user_data:
+    - ~/Library/Application Support/DeskTime
+    - ~/Library/Logs/DeskTime
+    - ~/Library/Preferences/com.desktime.DeskTime.plist
+aliases: []
+sources:
+  homebrew: desktime

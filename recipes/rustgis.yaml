@@ -1,0 +1,29 @@
+id: rustgis
+name: RustGIS
+vendor: Qiusheng Wu
+bundle_id: org.rustgis.RustGIS
+team_id: Z6ABKZWLA7
+homepage: https://rustgis.app/
+description: Open source desktop GIS for viewing and analysing vector and raster map data.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: opengeos/RustGIS
+    asset: RustGIS-*-macos-aarch64.dmg
+  blocking:
+    - org.rustgis.RustGIS
+  app: RustGIS.app
+uninstall:
+  quit:
+    - org.rustgis.RustGIS
+  remove:
+    - /Applications/RustGIS.app
+  remove_user_data:
+    - ~/Library/Application Support/RustGIS
+    - ~/Library/Caches/RustGIS
+    - ~/Library/Saved Application State/org.rustgis.RustGIS.savedState
+aliases: []
+sources:
+  homebrew: rustgis

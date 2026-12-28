@@ -1,0 +1,32 @@
+id: hazeover
+name: HazeOver
+vendor: Maxim Ananov
+bundle_id: com.pointum.hazeover
+team_id: 5C8K7Y3PE6
+homepage: https://hazeover.com/
+description: Dims every window behind the active one, so attention stays on the current task.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://hazeover.com/updates.xml
+  blocking:
+    - com.pointum.hazeover
+  self_updates: true
+  app: HazeOver.app
+  download: https://hazeover.com/HazeOver.dmg
+uninstall:
+  quit:
+    - com.pointum.hazeover
+  remove:
+    - /Applications/HazeOver.app
+  launchd:
+    - com.pointum.hazeover.launcher
+  remove_user_data:
+    - ~/Library/Caches/com.pointum.hazeover
+    - ~/Library/HTTPStorages/com.pointum.hazeover
+    - ~/Library/Preferences/com.pointum.hazeover.plist
+aliases: []
+sources:
+  homebrew: hazeover

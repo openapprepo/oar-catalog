@@ -1,0 +1,59 @@
+{
+  "id": "rotato",
+  "status": "analysed",
+  "analysed": {
+    "version": "163",
+    "at": "2026-12-27T06:57:17Z",
+    "source_sha256": "b0da3157dd076bfef61533aa3b4d14d575b22f391b41ca35e0f431d36663dfe7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.mortenjust.Rendermock",
+    "team_id": "UDGLB23X37",
+    "designated_requirement": "anchor apple generic and identifier \"com.mortenjust.Rendermock\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UDGLB23X37)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Camera",
+    "Microphone",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Rotato: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Rotato: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Rotato: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Rotato: AVCapturePhotoOutput",
+        "Contents/MacOS/Rotato: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.mortenjust.Rendermock"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

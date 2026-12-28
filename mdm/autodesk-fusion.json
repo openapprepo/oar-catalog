@@ -2,11 +2,12 @@
   "id": "autodesk-fusion",
   "status": "analysed",
   "analysed": {
-    "version": "2707.1.23",
-    "at": "2026-12-17T21:47:59Z",
-    "source_sha256": "7004ce3d8fe9c1baad80948b578e17fb7b75c8932ebb3214c5d988537838405f",
+    "version": "2707.1.38",
+    "at": "2026-12-26T03:47:18Z",
+    "source_sha256": "3febd6e5eb09e24fbf96904e9c173fab26f8ab67577b458fc1bba857aea014cc",
     "method": "install",
-    "detector": 2
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.autodesk.edu.fusion360",
@@ -23,8 +24,8 @@
       "service": "Accessibility",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
-        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask",
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)",
         "Contents/Libraries/Neutron/NuBase10.dylib: addGlobalMonitorForEventsMatchingMask"
       ]
     },
@@ -32,8 +33,8 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid",
-        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
@@ -41,18 +42,17 @@
       "level": "used",
       "evidence": [
         "Contents/Frameworks/AcCoreView/libWinAPI.dylib: CGEventPost",
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGEventPost",
         "Contents/Helpers/AcCoreConsole.app/Contents/Frameworks/libWinAPI.dylib: CGEventPost",
-        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost",
         "Contents/Libraries/Neutron/NuBase10.dylib: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect",
-        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect"
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/Frameworks/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)",
+        "Contents/Helpers/AcCoreConsole.app/Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
       ]
     }
   ],
@@ -60,5 +60,7 @@
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }

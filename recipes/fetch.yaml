@@ -1,0 +1,30 @@
+id: fetch
+name: Fetch
+vendor: Fetch Softworks
+bundle_id: com.fetchsoftworks.Fetch
+team_id: BXJFHF532H
+homepage: https://fetchsoftworks.com/fetch/
+description: FTP and SFTP client to upload, download and manage files on web servers, with drag and drop and folder mirroring.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    item: first
+    feed: https://updates.fetchsoftworks.com/list/fetch-5K1506-release.xml
+  blocking:
+    - com.fetchsoftworks.Fetch
+  app: Fetch.app
+uninstall:
+  quit:
+    - com.fetchsoftworks.Fetch
+  remove:
+    - /Applications/Fetch.app
+  remove_user_data:
+    - ~/Library/Application Support/com.fetchsoftworks.Fetch
+    - ~/Library/HTTPStorages/com.fetchsoftworks.Fetch
+    - ~/Library/Preferences/com.fetchsoftworks.Fetch.plist
+    - ~/Library/Saved Application State/com.fetchsoftworks.Fetch.savedState
+aliases: []
+sources:
+  homebrew: fetch-app

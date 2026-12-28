@@ -1,0 +1,27 @@
+id: sqlpro-for-mysql
+name: SQLPro for MySQL
+vendor: Hankinsoft Development Inc
+bundle_id: com.hankinsoft.osx.mysql
+team_id: LKJB72232C
+homepage: https://www.mysqlui.com/
+description: Native client for MySQL and MariaDB databases, with a query editor, table designer and data browser.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  download: https://www.mysqlui.com/download.php
+  blocking:
+    - com.hankinsoft.osx.mysql
+  app: SQLPro for MySQL.app
+uninstall:
+  quit:
+    - com.hankinsoft.osx.mysql
+  remove:
+    - /Applications/SQLPro for MySQL.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.hankinsoft.osx.mysql
+    - ~/Library/Containers/com.hankinsoft.osx.mysql
+aliases: []
+sources:
+  homebrew: sqlpro-for-mysql

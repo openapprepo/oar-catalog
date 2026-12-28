@@ -1,0 +1,35 @@
+id: mimestream
+name: Mimestream
+vendor: Mimestream, LLC
+bundle_id: com.mimestream.Mimestream
+team_id: P2759L65T8
+homepage: https://mimestream.com/
+description: Native Mac email client for Gmail that uses the Gmail API and supports several accounts.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://mimestream.com/appcast.xml
+  blocking:
+    - com.mimestream.Mimestream
+  self_updates: true
+  app: Mimestream.app
+uninstall:
+  quit:
+    - com.mimestream.Mimestream
+  remove:
+    - /Applications/Mimestream.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.mimestream.Mimestream
+    - ~/Library/Application Scripts/com.mimestream.Mimestream.ShareExtension
+    - ~/Library/Application Scripts/group.com.mimestream.Mimestream
+    - ~/Library/Caches/com.mimestream.Mimestream
+    - ~/Library/Containers/com.mimestream.Mimestream
+    - ~/Library/Containers/com.mimestream.Mimestream.ShareExtension
+    - ~/Library/Group Containers/group.com.mimestream.Mimestream
+    - ~/Library/Preferences/com.mimestream.Mimestream.plist
+    - ~/Library/Saved Application State/com.mimestream.Mimestream.savedState
+aliases: []
+sources:
+  homebrew: mimestream

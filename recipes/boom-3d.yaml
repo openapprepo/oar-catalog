@@ -1,0 +1,32 @@
+id: boom-3d
+name: Boom 3D
+vendor: Global Delight Technologies Pvt. Ltd
+bundle_id: com.globaldelight.Boom3D
+team_id: U4MRT5KL8R
+homepage: https://www.globaldelight.com/boom/
+description: Audio enhancer that adds a system-wide equalizer, volume boost and virtual 3D surround sound for any headphones.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.globaldelight.Boom3D
+  app: Boom 3D.app
+  download: https://dfvk972795zr9.cloudfront.net/Boom3Dmac/webstore/Boom3D.dmg
+uninstall:
+  quit:
+    - com.globaldelight.Boom3D
+  remove:
+    - /Applications/Boom 3D.app
+  launchd:
+    - com.globaldelight.Boom3D
+    - com.globaldelight.Boom3DHelper
+  remove_user_data:
+    - ~/Library/Application Support/Boom3D
+    - ~/Library/Application Support/com.globaldelight.Boom3D
+    - ~/Library/Caches/com.globaldelight.Boom3D
+    - ~/Library/HTTPStorages/com.globaldelight.Boom3D
+aliases: []
+sources:
+  homebrew: boom-3d

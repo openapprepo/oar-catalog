@@ -1,0 +1,29 @@
+id: xca
+name: XCA
+vendor: Christian Hohnstaedt
+bundle_id: de.hohnstaedt.xca
+team_id: HWR8GSJ73M
+homepage: https://hohnstaedt.de/xca/
+description: Open-source certificate authority tool that creates and manages X.509 certificates, keys and requests in a local database.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: chris2511/xca
+    asset: xca-*-Darwin.dmg
+    tag_prefix: RELEASE.
+  blocking:
+    - de.hohnstaedt.xca
+  app: xca.app
+uninstall:
+  quit:
+    - de.hohnstaedt.xca
+  remove:
+    - /Applications/xca.app
+  remove_user_data:
+    - ~/Library/Application Support/xca
+    - ~/Library/Saved Application State/de.hohnstaedt.xca.savedState
+aliases: []
+sources:
+  homebrew: xca

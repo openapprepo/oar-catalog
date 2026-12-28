@@ -1,0 +1,29 @@
+id: balsamiq-wireframes
+name: Balsamiq Wireframes
+vendor: Balsamiq Studios, LLC
+bundle_id: com.balsamiq.wireframes
+team_id: 3DPKD72KQ7
+homepage: https://balsamiq.com/
+description: Sketch-style wireframing tool for laying out screens and quick low-fidelity mockups of apps and websites.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://builds.balsamiq.com/bwd/mac.jsonp
+    version: '"version":"*"'
+  download: https://builds.balsamiq.com/bwd/Balsamiq%20Wireframes%20*.dmg
+  blocking:
+    - com.balsamiq.wireframes
+  app: Balsamiq Wireframes.app
+uninstall:
+  quit:
+    - com.balsamiq.wireframes
+  remove:
+    - /Applications/Balsamiq Wireframes.app
+  remove_user_data:
+    - ~/Library/Preferences/BalsamiqMockups4
+aliases: []
+sources:
+  installomator: balsamiqwireframes
+  homebrew: balsamiq-wireframes

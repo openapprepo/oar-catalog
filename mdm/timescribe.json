@@ -1,0 +1,44 @@
+{
+  "id": "timescribe",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.18.0",
+    "at": "2026-12-25T03:28:56Z",
+    "source_sha256": "64aebe49706ffab3e66fe2a320bb705a945ef88e6afe042d42c233a5a2adeacd",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "de.amplussoftware.timescribe",
+    "team_id": "69A277BV6W",
+    "designated_requirement": "identifier \"de.amplussoftware.timescribe\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"69A277BV6W\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "de.amplussoftware.timescribe"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

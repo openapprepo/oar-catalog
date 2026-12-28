@@ -1,0 +1,32 @@
+id: aircall
+name: Aircall
+vendor: Aircall.io Inc.
+bundle_id: io.aircall.phone
+team_id: 3ML357Q795
+homepage: https://aircall.io/
+description: Desktop app for the Aircall cloud phone system, for calls, call history and team numbers in sales and support.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://aircall.io/api/app-infos/
+    version: '"name":"*"'
+  download: https://download-electron.aircall.io/Aircall-*.dmg
+  blocking:
+    - io.aircall.phone
+  self_updates: true
+  app: Aircall.app
+uninstall:
+  quit:
+    - io.aircall.phone
+  remove:
+    - /Applications/Aircall.app
+  remove_user_data:
+    - ~/Library/Application Support/Aircall
+    - ~/Library/Caches/io.aircall.phone
+    - ~/Library/Caches/io.aircall.phone.ShipIt
+    - ~/Library/Preferences/io.aircall.phone.plist
+aliases: []
+sources:
+  homebrew: aircall

@@ -1,0 +1,32 @@
+id: bitrix24
+name: Bitrix24
+vendor: Bitrix, Inc.
+bundle_id: com.bitrixsoft.bitrix24desktop
+team_id: 5B3T3A994N
+homepage: https://www.bitrix24.com/apps/mobile-and-desktop-apps.php#desktop_app
+description: Desktop app for a Bitrix24 workspace, with chat, video calls, tasks and file sync for your company portal.
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.bitrix24.com/osx_arm_version.php
+  blocking:
+    - com.bitrixsoft.bitrix24desktop
+  self_updates: true
+  app: Bitrix24.app
+uninstall:
+  quit:
+    - com.bitrixsoft.bitrix24desktop
+  remove:
+    - /Applications/Bitrix24.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.bitrixsoft.bitrix24desktop
+    - ~/Library/Application Scripts/com.bitrixsoft.bitrix24desktop.finder-ext
+    - ~/Library/Containers/com.bitrixsoft.bitrix24desktop.finder-ext
+    - ~/Library/Group Containers/com.bitrixsoft.bitrix24desktop
+    - ~/Library/HTTPStorages/com.bitrixsoft.bitrix24desktop
+aliases: []
+sources:
+  installomator: bitrix24
+  homebrew: bitrix24

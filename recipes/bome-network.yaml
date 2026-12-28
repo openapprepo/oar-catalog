@@ -1,0 +1,27 @@
+id: bome-network
+name: Bome Network
+vendor: Bome Software GmbH & Co.KG
+bundle_id: com.bome.network
+team_id: SWQLJ53D4Z
+homepage: https://www.bome.com/products/bomenet
+description: Sends MIDI between computers and devices over a local network or Wi-Fi with low latency.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.bome.com/products/bomenet
+  download: https://download.bome.com/BomeNet*_macOS.dmg
+  blocking:
+    - com.bome.network
+  app: Bome Network.app
+uninstall:
+  quit:
+    - com.bome.network
+  remove:
+    - /Applications/Bome Network.app
+  remove_user_data:
+    - ~/Library/Preferences/com.bome.mt.player.plist
+aliases: []
+sources:
+  homebrew: bome-network

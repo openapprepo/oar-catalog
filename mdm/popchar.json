@@ -1,0 +1,53 @@
+{
+  "id": "popchar",
+  "status": "analysed",
+  "analysed": {
+    "version": "11.0",
+    "at": "2026-12-27T04:34:13Z",
+    "source_sha256": "ce59c43179e9c455e18f22a565ceff82dcdf5768f442903e794dabd8c8b6ba2c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.macility.popchar3",
+    "team_id": "TU7D9Y7GTQ",
+    "designated_requirement": "anchor apple generic and identifier \"com.macility.popchar3\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TU7D9Y7GTQ)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/PopChar: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/PopChar: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/PopChar: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/PopChar: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

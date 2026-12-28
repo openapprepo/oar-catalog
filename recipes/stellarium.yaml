@@ -1,0 +1,28 @@
+id: stellarium
+name: Stellarium
+vendor: Alexander Wolf
+bundle_id: org.stellarium.Stellarium
+team_id: 3WW8XR23DF
+homepage: https://stellarium.org/
+description: Open-source planetarium that draws a realistic sky with stars, planets and constellations for any place and time.
+category: other
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: Stellarium/stellarium
+    asset: Stellarium-*-qt6-macOS.zip
+  blocking:
+    - org.stellarium.Stellarium
+  app: Stellarium.app
+uninstall:
+  quit:
+    - org.stellarium.Stellarium
+  remove:
+    - /Applications/Stellarium.app
+  remove_user_data:
+    - ~/Library/Application Support/Stellarium
+    - ~/Library/Preferences/Stellarium
+aliases: []
+sources:
+  homebrew: stellarium

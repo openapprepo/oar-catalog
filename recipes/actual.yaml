@@ -1,0 +1,30 @@
+id: actual
+name: Actual
+vendor: Matiss Janis Aboltins
+bundle_id: com.actualbudget.actual
+team_id: 79ANZ983YF
+homepage: https://actualbudget.org/
+description: Open-source personal finance app for envelope budgeting, with local data and optional sync.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: actualbudget/actual
+    asset: Actual-mac-arm64.dmg
+  blocking:
+    - com.actualbudget.actual
+  app: Actual.app
+uninstall:
+  quit:
+    - com.actualbudget.actual
+  remove:
+    - /Applications/Actual.app
+  remove_user_data:
+    - ~/Library/Application Support/Actual
+    - ~/Library/Logs/Actual
+    - ~/Library/Preferences/com.actualbudget.actual.plist
+    - ~/Library/Saved Application State/com.actualbudget.actual.savedState
+aliases: []
+sources:
+  homebrew: actual

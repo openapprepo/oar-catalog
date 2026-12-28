@@ -1,0 +1,43 @@
+{
+  "id": "binance",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6.1",
+    "at": "2026-12-23T15:17:04Z",
+    "source_sha256": "917d93de715225ee0189d223300e77f765401a9a9dc8bb507d99b0cdff243296",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.binance.BinanceDesktop",
+    "team_id": "89H83DPVB8",
+    "designated_requirement": "identifier \"com.binance.BinanceDesktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"89H83DPVB8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer",
+        "Contents/Resources/app.asar.unpacked/resources/apps/square-web-ui/static/chunks/7141.da20cf27.js: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.binance.BinanceDesktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

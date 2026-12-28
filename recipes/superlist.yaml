@@ -1,0 +1,29 @@
+id: superlist
+name: Superlist
+vendor: Superlist Software GmbH
+bundle_id: com.superlist.superlist
+team_id: H54QW28H73
+homepage: https://www.superlist.com/
+description: To-do app that combines tasks, notes and plans in shared lists, for personal use and for teams.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://storage.googleapis.com/superlist-appcast/beta/updates/appcast.xml
+  blocking:
+    - com.superlist.superlist
+  self_updates: true
+  app: Superlist.app
+uninstall:
+  quit:
+    - com.superlist.superlist
+  remove:
+    - /Applications/Superlist.app
+  remove_user_data:
+    - ~/Library/Caches/superlist_sounds
+    - ~/Library/Preferences/group.com.superlist.superlist.firebase.plist
+    - ~/Library/Saved Application State/com.superlist.superlist.app.savedState
+aliases: []
+sources:
+  homebrew: superlist

@@ -1,0 +1,53 @@
+{
+  "id": "poll-everywhere",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.0.4",
+    "at": "2026-12-27T21:53:25Z",
+    "source_sha256": "c863d965ce18d208bc3eb19f6dcdc5c0b11a797f5ca0b7d48e6d68d8ce74f9b5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.polleverywhere.PollEv-Presenter",
+    "team_id": "W48F3X5M8W",
+    "designated_requirement": "identifier \"com.polleverywhere.PollEv-Presenter\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = W48F3X5M8W",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Poll Everywhere: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Poll Everywhere: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Poll Everywhere: SCScreenshotManager",
+        "Contents/MacOS/Poll Everywhere: SCShareableContent"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

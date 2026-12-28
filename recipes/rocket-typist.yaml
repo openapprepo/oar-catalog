@@ -1,0 +1,35 @@
+id: rocket-typist
+name: Rocket Typist
+vendor: Daniel Witt
+bundle_id: com.witt-software.Rocket-Typist-2
+team_id: GH2Y99U35Z
+homepage: https://witt-software.com/rockettypist/
+description: Text expander that types saved phrases and snippets when you enter a short abbreviation.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.witt-software.com/downloads/rockettypist/appcast.xml
+    item: first
+  blocking:
+    - com.witt-software.Rocket-Typist-2
+  self_updates: true
+  app: Rocket Typist.app
+uninstall:
+  quit:
+    - com.witt-software.Rocket-Typist-2
+  remove:
+    - /Applications/Rocket Typist.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.witt-software.Rocket-Typist-2.Share-Text-With-Rocket-Typist
+    - ~/Library/Application Support/com.witt-software.rocket-typist
+    - ~/Library/Application Support/com.witt-software.Rocket-Typist-2
+    - ~/Library/Application Support/Rocket Typist
+    - ~/Library/Caches/com.plausiblelabs.crashreporter.data/com.witt-software.Rocket-Typist-2
+    - ~/Library/Caches/com.witt-software.Rocket-Typist-2
+    - ~/Library/Containers/com.witt-software.Rocket-Typist-2.Share-Text-With-Rocket-Typist
+    - ~/Library/Preferences/com.witt-software.Rocket-Typist-2.plist
+aliases: []
+sources:
+  homebrew: rocket-typist

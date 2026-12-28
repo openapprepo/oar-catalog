@@ -1,0 +1,32 @@
+id: apache-netbeans
+name: Apache NetBeans
+vendor: Stichting Friends of Apache NetBeans
+bundle_id: org.apache.netbeans
+team_id: 44YNN9Q525
+homepage: https://netbeans.apache.org/
+description: Open-source IDE for Java, PHP, JavaScript and C/C++, with editors, debuggers and project tools.
+category: development
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: Friends-of-Apache-NetBeans/netbeans-installers
+    tag_prefix: nb
+    asset: Apache-NetBeans-*-arm64.pkg
+  blocking:
+    - org.apache.netbeans
+uninstall:
+  quit:
+    - org.apache.netbeans
+  remove:
+    - /Applications/Apache NetBeans.app
+  pkgutil:
+    - org.apache.netbeans
+  remove_user_data:
+    - ~/Library/Caches/org.apache.netbeans
+    - ~/Library/HTTPStorages/org.apache.netbeans
+    - ~/Library/Preferences/org.apache.netbeans.plist
+    - ~/Library/Saved Application State/org.apache.netbeans.savedState
+aliases: []
+sources:
+  installomator: apachenetbeans

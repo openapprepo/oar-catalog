@@ -1,0 +1,27 @@
+id: goodsync
+name: GoodSync
+vendor: Siber Systems
+bundle_id: com.sibersystems.goodsyncmac2000
+team_id: 924KXEUXP3
+homepage: https://www.goodsync.com/
+description: Backs up and synchronises files between folders, drives, servers and cloud storage, on a schedule or live.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.sibersystems.goodsyncmac2000
+  app: GoodSync.app
+  download: https://www.goodsync.com/download/goodsync-vsub-mac.dmg
+uninstall:
+  quit:
+    - com.sibersystems.goodsyncmac2000
+  remove:
+    - /Applications/GoodSync.app
+  remove_user_data:
+    - ~/Library/Application Support/GoodSync
+    - ~/Library/Preferences/com.sibersystems.goodsyncmac2000.plist
+aliases: []
+sources:
+  homebrew: goodsync

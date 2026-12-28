@@ -1,0 +1,64 @@
+{
+  "id": "tunnelbear",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.11.0",
+    "at": "2026-12-23T03:40:00Z",
+    "source_sha256": "85f89b6200c7eca8dcf71ddec1ef51e5d383e367bfc44bbd58844f19263d57bb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.tunnelbear.mac.TunnelBear",
+    "team_id": "P2PHZ9K5JJ",
+    "designated_requirement": "identifier \"com.tunnelbear.mac.TunnelBear\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P2PHZ9K5JJ",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/TunnelBearLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.tunnelbear.mac.TunnelBear.Launcher",
+      "team_id": "P2PHZ9K5JJ",
+      "designated_requirement": "anchor apple generic and identifier \"com.tunnelbear.mac.TunnelBear.Launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P2PHZ9K5JJ)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [
+    {
+      "bundle_id": "com.tunnelbear.mac.TunnelBear.vpn-extension",
+      "team_id": "P2PHZ9K5JJ",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.tunnelbear.mac.TunnelBear.vpn-extension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = P2PHZ9K5JJ)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.tunnelbear.mac.TunnelBear.Launcher",
+      "bundle_id": "com.tunnelbear.mac.TunnelBear.Launcher",
+      "program": "Contents/Library/LoginItems/TunnelBearLauncher.app",
+      "team_id": "P2PHZ9K5JJ"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.tunnelbear.mac.tbeard"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.tunnelbear.mac.TunnelBear"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -2,16 +2,12 @@
   "id": "zoom-us",
   "status": "analysed",
   "analysed": {
-    "version": "7.2.5.90525",
-    "at": "2026-12-19T03:00:41Z",
-    "source_sha256": "f880af3051cdc08a89d94575227570fe2d7d7a155ca7632be7fe66598de8a089",
+    "version": "7.3.0.93366",
+    "at": "2026-12-26T15:25:51Z",
+    "source_sha256": "546eb348f5db77157db22be5e6e3070cc1403e846bb112388e7376bc6c87de2b",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:22:31Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "us.zoom.xos",
@@ -42,10 +38,10 @@
       "level": "requested",
       "evidence": [
         "Contents/Frameworks/CptHost.app/Contents/MacOS/CptHost: AXIsProcessTrusted",
+        "Contents/Frameworks/VoiceNotesUI.bundle/Contents/MacOS/VoiceNotesUI: AXIsProcessTrustedWithOptions",
+        "Contents/Frameworks/VoiceNotesUI.bundle/Contents/MacOS/VoiceNotesUI: Privacy_Accessibility",
         "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: AXIsProcessTrustedWithOptions",
-        "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: Privacy_Accessibility",
-        "Contents/Frameworks/annoter.bundle/Contents/MacOS/annoter: AXIsProcessTrustedWithOptions",
-        "Contents/Frameworks/nydus.framework/Versions/A/nydus: AXIsProcessTrusted"
+        "Contents/Frameworks/ZoomMeetingBridge.framework/Versions/A/ZoomMeetingBridge: Privacy_Accessibility"
       ]
     },
     {
@@ -121,7 +117,7 @@
       "service": "Calendar",
       "level": "requested",
       "evidence": [
-        "Contents/Frameworks/zPreMeetingApp.framework/Versions/A/zPreMeetingApp: Privacy_Calendars",
+        "Contents/Frameworks/zCalendarUI.bundle/Contents/MacOS/zCalendarUI: Privacy_Calendars",
         "Contents/Frameworks/zPreMeetingApp.framework/Versions/A/zPreMeetingApp: requestFullAccessToEventsWithCompletion"
       ]
     },

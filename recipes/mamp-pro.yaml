@@ -1,0 +1,33 @@
+id: mamp-pro
+name: MAMP PRO
+vendor: MAMP GmbH
+bundle_id: de.appsolute.mamppro
+team_id: 5KCB5KHK77
+homepage: https://www.mamp.info/
+description: Local web server environment with Apache, Nginx, MySQL and PHP for developing websites on the Mac.
+category: development
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://www.mamp.info/en/downloads/
+  download: https://downloads.mamp.info/MAMP-PRO/macOS/MAMP-PRO/MAMP-MAMP-PRO-*-Apple-chip.pkg
+  blocking:
+    - de.appsolute.mamppro
+uninstall:
+  quit:
+    - de.appsolute.mamppro
+  remove:
+    - /Applications/MAMP PRO.app
+  pkgutil:
+    - de.appsolute.installer.mampendinstall.pkg
+    - de.appsolute.installer.mamppro.pkg
+    - de.appsolute.installer.mamp.pkg
+  remove_user_data:
+    - ~/Library/Caches/de.appsolute.mamppro
+    - ~/Library/HTTPStorages/de.appsolute.mamppro
+    - ~/Library/Preferences/de.appsolute.mamppro.plist
+    - ~/Library/Saved Application State/de.appsolute.mamppro.savedState
+aliases: []
+sources:
+  installomator: mamp

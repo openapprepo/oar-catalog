@@ -1,0 +1,38 @@
+{
+  "id": "windowkeys",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.1",
+    "at": "2026-12-27T12:10:03Z",
+    "source_sha256": "38600e9ffc6488ec08a703bfeaa0f760efb4a26d6d1152e87e5f4f01355af8eb",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.apptorium.WindowKeys",
+    "team_id": "MLZTD8K9AU",
+    "designated_requirement": "anchor apple generic and identifier \"com.apptorium.WindowKeys\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MLZTD8K9AU)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/WindowKeys: AXIsProcessTrustedWithOptions"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

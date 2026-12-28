@@ -1,0 +1,30 @@
+id: macsyzones
+name: MacsyZones
+vendor: Emin Oguzhan Eroglu
+bundle_id: MeowingCat.MacsyZones
+team_id: 59CP56H446
+homepage: https://macsyzones.com/
+description: Window manager that snaps windows into custom zone layouts by dragging, similar to FancyZones on Windows.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: rohanrhu/MacsyZones
+    asset: MacsyZones.zip
+  blocking:
+    - MeowingCat.MacsyZones
+  self_updates: true
+  app: MacsyZones.app
+uninstall:
+  quit:
+    - MeowingCat.MacsyZones
+  remove:
+    - /Applications/MacsyZones.app
+  remove_user_data:
+    - ~/Library/Application Support/MacsyZones
+    - ~/Library/Logs/MacsyZones
+    - ~/Library/Preferences/com.macsyzones.MacsyZones.plist
+aliases: []
+sources:
+  homebrew: macsyzones

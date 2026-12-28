@@ -1,0 +1,34 @@
+id: steermouse
+name: SteerMouse
+vendor: Plentycom Systems
+bundle_id: jp.plentycom.app.SteerMouse
+team_id: UHEB36849R
+homepage: https://plentycom.jp/en/steermouse/
+description: Customizes buttons, wheels and cursor speed of third-party mice and trackballs, with settings per app.
+category: utilities
+version_key: CFBundleVersion
+install:
+  format: dmg
+  download: https://plentycom.jp/ctrl/files_sm/SteerMouse*.dmg
+  version_from:
+    type: page
+    url: https://plentycom.jp/en/steermouse/download.html
+  blocking:
+    - jp.plentycom.app.SteerMouse
+  app: SteerMouse.app
+uninstall:
+  quit:
+    - jp.plentycom.app.SteerMouse
+  remove:
+    - /Applications/SteerMouse.app
+  launchd:
+    - jp.plentycom.boa.SteerMouse
+  remove_user_data:
+    - ~/Library/Application Support/SteerMouse & CursorSense
+    - ~/Library/Caches/jp.plentycom.app.SteerMouse
+    - ~/Library/HTTPStorages/jp.plentycom.app.SteerMouse
+    - ~/Library/LaunchAgents/jp.plentycom.boa.SteerMouse.plist
+    - ~/Library/Preferences/jp.plentycom.app.SteerMouse.plist
+aliases: []
+sources:
+  homebrew: steermouse

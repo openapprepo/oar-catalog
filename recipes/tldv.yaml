@@ -1,0 +1,33 @@
+id: tldv
+name: tldv
+vendor: tldx Solutions GmbH
+bundle_id: io.tldv.desktop
+team_id: WDASY37SGG
+homepage: https://tldv.io/
+description: Records meetings on Zoom, Google Meet and Microsoft Teams and writes AI notes and summaries of what was said.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://releases.tldv.io/latest-mac.yml
+    asset: "tldv-*-arm64.dmg"
+  blocking:
+    - io.tldv.desktop
+  self_updates: true
+  app: tldv.app
+uninstall:
+  quit:
+    - io.tldv.desktop
+  remove:
+    - /Applications/tldv.app
+  remove_user_data:
+    - ~/Library/Application Support/tldv
+    - ~/Library/Caches/io.tldv.desktop
+    - ~/Library/Caches/io.tldv.desktop.ShipIt
+    - ~/Library/Caches/tldv-updater
+    - ~/Library/HTTPStorages/io.tldv.desktop
+    - ~/Library/Preferences/io.tldv.desktop.plist
+aliases: []
+sources:
+  homebrew: tldv

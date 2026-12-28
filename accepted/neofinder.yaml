@@ -1,0 +1,13 @@
+id: neofinder
+findings:
+  - finding: strict-signature
+    kinds:
+      - Disallowed xattr com.apple.FinderInfo
+      - resource fork, Finder information, or similar detritus not allowed
+    reason: >-
+      In the vendor's download, the app bundle itself carries Finder information (the extended attribute com.apple.FinderInfo). That is
+      not part of what the signature seals: the signature verifies without --strict, the Team ID is the recipe's
+      (HBM3S22B4A), and the app installs and is removed in the recipe check. macOS itself does not refuse an app for this.
+    accepted_by: basdeg
+    accepted_on: "2026-12-26"
+    pull_request: 1997

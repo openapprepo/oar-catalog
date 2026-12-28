@@ -1,0 +1,27 @@
+id: wox
+name: Wox
+vendor: jiajuan mao
+bundle_id: com.github.wox
+team_id: AGYCFD2ZGN
+homepage: https://github.com/Wox-launcher/Wox
+description: Open source launcher that finds apps, files and bookmarks from one search box, with plugins in several languages.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Wox-launcher/Wox
+    asset: wox-mac-arm64.dmg
+  blocking:
+    - com.github.wox
+  app: Wox.app
+uninstall:
+  quit:
+    - com.github.wox
+  remove:
+    - /Applications/Wox.app
+  remove_user_data:
+    - ~/Library/Preferences/com.github.wox.plist
+aliases: []
+sources:
+  homebrew: wox

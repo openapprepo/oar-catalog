@@ -2,10 +2,12 @@
   "id": "zen",
   "status": "analysed",
   "analysed": {
-    "version": "1.25.1b",
-    "at": "2026-12-08T03:49:33Z",
-    "source_sha256": "6b609c0da6f2cc92e3fc6d3345466601c18a7ace46ad6dbaaff96e0ab2ccd471",
-    "method": "install"
+    "version": "1.28",
+    "at": "2026-12-24T03:35:51Z",
+    "source_sha256": "16a9a3919fc8c57df82044066099a216dc8d27662caeec238f977e8c39810958",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "app.zen-browser.zen",
@@ -41,9 +43,22 @@
     "SystemPolicyNetworkVolumes",
     "SystemPolicyRemovableVolumes"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/XUL: SCShareableContent (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "app.zen-browser.zen"
+  ],
+  "app_extensions": [],
   "advice": []
 }

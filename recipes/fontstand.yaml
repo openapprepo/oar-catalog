@@ -1,0 +1,39 @@
+id: fontstand
+name: Fontstand
+vendor: Fontstand BV
+bundle_id: com.fontstand-bv.mac.Fontstand
+team_id: CF7GPVF5J6
+homepage: https://fontstand.com/
+description: Lets you try fonts for free and rent or buy them by the month, installed and managed from one app.
+category: design
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.fontstand-bv.mac.Fontstand
+  self_updates: true
+  app: Fontstand.app
+  download: https://api.fontstand.com/assets/Uploads/Website/App/Fontstand-v17.zip
+uninstall:
+  quit:
+    - com.fontstand-bv.mac.Fontstand
+  remove:
+    - /Applications/Fontstand.app
+  launchd:
+    - com.fontstand-bv.mac.Fontstand-Agent
+  remove_user_data:
+    - ~/Library/Application Support/com.fontstand-bv.mac.Fontstand
+    - ~/Library/Application Support/com.fontstand-bv.mac.Fontstand-Agent
+    - ~/Library/Application Support/Fontstand Agent
+    - ~/Library/Application Support/Fontstand
+    - ~/Library/Caches/com.fontstand-bv.mac.Fontstand
+    - ~/Library/HTTPStorages/com.fontstand-bv.mac.Fontstand
+    - ~/Library/HTTPStorages/com.fontstand-bv.mac.Fontstand-Agent
+    - ~/Library/LaunchAgents/com.fontstand-bv.mac.Fontstand-Agent.plist
+    - ~/Library/Preferences/com.fontstand-bv.mac.Fontstand-Agent.plist
+    - ~/Library/Preferences/com.fontstand-bv.mac.Fontstand.plist
+    - ~/Library/WebKit/com.fontstand-bv.mac.Fontstand
+aliases: []
+sources:
+  homebrew: fontstand

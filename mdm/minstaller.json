@@ -1,0 +1,77 @@
+{
+  "id": "minstaller",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.5",
+    "at": "2026-12-27T02:24:10Z",
+    "source_sha256": "58bf762d53c0a30c6b7a685152f28591c5b1ac01519e03114c5e75b3ee12e5b4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.motionvfx.mInstaller",
+    "team_id": "MVBHMUPK33",
+    "designated_requirement": "identifier \"com.motionvfx.mInstaller\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MVBHMUPK33",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.motionvfx.Helper",
+      "identifier_type": "path",
+      "identifier": "com.motionvfx.Helper",
+      "team_id": "MVBHMUPK33",
+      "designated_requirement": "identifier \"com.motionvfx.Helper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MVBHMUPK33"
+    }
+  ],
+  "declared_privacy": [
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.motionvfx.mInstaller.LaunchAtLogin",
+      "program": "/Applications/mInstaller.app/Contents/Resources/mInstallerLauncher.sh"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.motionvfx.mInstaller"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

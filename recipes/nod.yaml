@@ -1,0 +1,33 @@
+id: nod
+name: Nod
+vendor: n8n GmbH
+bundle_id: dev.nod.desktop
+team_id: GRHFXT3RL9
+homepage: https://nod.n8n.io/
+description: "Personal AI agent from n8n that takes over repetitive admin work across the browser and desktop apps."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: n8n-io/nod
+    asset: nod-arm64.dmg
+    tag_prefix: nod-v
+  blocking:
+    - dev.nod.desktop
+  self_updates: true
+  app: Nod.app
+uninstall:
+  quit:
+    - dev.nod.desktop
+  remove:
+    - /Applications/Nod.app
+  remove_user_data:
+    - ~/Library/Application Support/nod
+    - ~/Library/Caches/dev.nod.desktop
+    - ~/Library/Caches/dev.nod.desktop.ShipIt
+    - ~/Library/HTTPStorages/dev.nod.desktop
+    - ~/Library/Preferences/dev.nod.desktop.plist
+aliases: []
+sources:
+  homebrew: nod

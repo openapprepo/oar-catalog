@@ -1,0 +1,43 @@
+id: duo-desktop
+name: Duo Desktop
+vendor: Duo Security LLC
+bundle_id: com.duosecurity.duo-device-health
+team_id: FNN8Z5JMFP
+homepage: https://duo.com/docs/duo-desktop
+description: Cisco Duo agent that checks the Mac's security health before it can sign in to protected applications.
+category: security
+install:
+  format: pkg
+  version_from:
+    type: page
+    url: https://duo.com/docs/checksums
+  download: https://dl.duosecurity.com/DuoDesktop-*.pkg
+  blocking:
+    - com.duosecurity.duo-device-health
+uninstall:
+  quit:
+    - com.duosecurity.duo-device-health
+  remove:
+    - /Applications/Duo Desktop.app
+    - /Library/LaunchAgents/com.duosecurity.ForceLaunchDuoDesktop.plist
+    - /Library/LaunchAgents/com.duosecurity.LaunchDuoDesktop.plist
+    - /Library/LaunchDaemons/com.duosecurity.duoappupdater.plist
+    - /Library/LaunchDaemons/com.duosecurity.DuoDesktopService.plist
+    - /Library/LaunchDaemons/com.duosecurity.trustedpeermessagebroker.plist
+  launchd:
+    - com.duosecurity.duoappupdater
+    - com.duosecurity.DuoDesktopService
+    - com.duosecurity.ForceLaunchDuoDesktop
+    - com.duosecurity.LaunchDuoDesktop
+    - com.duosecurity.trustedpeermessagebroker
+  pkgutil:
+    - com.duosecurity.duo-device-health
+  remove_user_data:
+    - ~/Library/Caches/com.duosecurity.duo-device-health
+    - ~/Library/Logs/Duo Desktop
+    - ~/Library/Preferences/com.duosecurity.devicehealth.localdata.plist
+    - ~/Library/Preferences/com.duosecurity.duo-device-health.plist
+aliases: []
+sources:
+  installomator: duodevicehealth
+  homebrew: duo-desktop

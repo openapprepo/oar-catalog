@@ -1,0 +1,31 @@
+id: abbyy-finereader-pdf
+name: ABBYY FineReader PDF
+vendor: ABBYY USA Software House Inc
+bundle_id: com.abbyy.FineReader
+team_id: Q58QAQTUTZ
+homepage: https://pdf.abbyy.com/finereader-pdf-for-mac/
+description: Converts scans and PDFs into editable, searchable documents with text recognition in many languages.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.abbyy.FineReader
+  app: ABBYY FineReader PDF.app
+  download: https://downloads.abbyy.com/fr/fr_mac/current/ABBYY_FineReader_PDF.dmg?secure=5c11NlPrQmIZeGn6dK2PZA==
+uninstall:
+  quit:
+    - com.abbyy.FineReader
+  remove:
+    - /Applications/ABBYY FineReader PDF.app
+  remove_user_data:
+    - ~/Library/Application Support/ABBYY
+    - ~/Library/Preferences/com.abbyy.finereader.pdf.plist
+    - ~/Library/Preferences/com.abbyy.FineReader.plist
+    - ~/Library/Preferences/com.abbyy.FRPDFViewer.plist
+    - ~/Library/Saved Application State/com.abbyy.FineReader.savedState
+    - ~/Library/Saved Application State/com.abbyy.FRPDFViewer.savedState
+aliases: []
+sources:
+  homebrew: abbyy-finereader-pdf

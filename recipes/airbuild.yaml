@@ -1,0 +1,31 @@
+id: airbuild
+name: AirBuild
+vendor: YellowPlus, Inc.
+bundle_id: plus.yellow.AirBuild
+team_id: QDJ93ZUQ9B
+homepage: https://air.build/
+description: Uses AI agents to build iOS apps from a description and to prepare and submit them for App Store review.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://release.air.build/macos/appcast.xml
+    item: first
+  blocking:
+    - plus.yellow.AirBuild
+  self_updates: true
+  app: AirBuild.app
+uninstall:
+  quit:
+    - plus.yellow.AirBuild
+  remove:
+    - /Applications/AirBuild.app
+  remove_user_data:
+    - ~/Library/Application Support/plus.yellow.AirBuild
+    - ~/Library/Caches/plus.yellow.AirBuild
+    - ~/Library/HTTPStorages/plus.yellow.AirBuild
+    - ~/Library/Preferences/plus.yellow.AirBuild.plist
+aliases: []
+sources:
+  homebrew: airbuild
