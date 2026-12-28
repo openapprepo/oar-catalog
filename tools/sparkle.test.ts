@@ -167,6 +167,18 @@ test("the item with the highest sparkle:version outside a channel counts, as Spa
   assert.equal(parseAppcast(dotted, "version", "highest_build").url, "https://x.example/B.dmg");
 });
 
+test("a commented-out item and the delta enclosures of an item never count, with either pick", () => {
+  const deltas = `<item><sparkle:deltas><enclosure url="https://x.example/9-8.delta" sparkle:version="9" sparkle:deltaFrom="8"/></sparkle:deltas><enclosure url="https://x.example/9.dmg" sparkle:version="9"/></item>`;
+  for (const pick of ["first", "highest_build"] as const) {
+    assert.equal(parseAppcast(deltas, "version", pick).url, "https://x.example/9.dmg", pick);
+    const commented = `<!-- <item><enclosure url="https://x.example/99.dmg" sparkle:version="99"/></item> -->` + deltas;
+    assert.deepEqual(parseAppcast(commented, "version", pick), { url: "https://x.example/9.dmg", version: "9" }, pick);
+  }
+  // A comment inside CDATA is text, not a comment: the item around it stays.
+  const cdata = `<item><description><![CDATA[<!-- not a comment ]]></description><enclosure url="https://x.example/5.dmg" sparkle:version="5"/></item>-->`;
+  assert.equal(parseAppcast(cdata, "version", "highest_build").url, "https://x.example/5.dmg");
+});
+
 test("enclosure picks the items of one app in an appcast with several; a tie or a build that is not a plain number refuses the appcast", () => {
   const item = (v: string, name = v) => `<item><enclosure url="https://x.example/${name}.pkg" sparkle:version="${v}"/></item>`;
   // TeamViewer's appcast on 28 December 2026: TeamViewer and TeamViewer Host with one build.
