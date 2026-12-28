@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label phoenixcode and Homebrew cask phoenix-code. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: the release tag prod-app-v5.5.13 is the app's version 5.5.13 behind prod-app-; the draft sets tag_prefix: prod-app-
+id: phoenix-code
+name: Phoenix Code
+vendor: CORE.AI SCIENTIFIC TECHNOLOGIES PRIVATE LIMITED
+bundle_id: io.phcode
+team_id: 8F632A866K
+homepage: https://phcode.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: phcode-dev/phoenix-desktop
+    asset: Phoenix.Code_5.5.13_aarch64.dmg
+    tag_prefix: prod-app-
+  blocking:
+    - io.phcode
+  self_updates: true
+  app: Phoenix Code.app
+uninstall:
+  quit:
+    - io.phcode
+  remove:
+    - /Applications/Phoenix Code.app
+  remove_user_data:
+    - ~/Library/Application Support/io.phcode
+    - ~/Library/Caches/io.phcode
+    - ~/Library/HTTPStorages/io.phcode.binarycookies
+    - ~/Library/Saved Application State/io.phcode.savedState
+    - ~/Library/WebKit/io.phcode
+aliases: []
+sources:
+  installomator: phoenixcode
+  homebrew: phoenix-code

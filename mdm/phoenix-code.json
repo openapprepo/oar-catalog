@@ -1,0 +1,62 @@
+{
+  "id": "phoenix-code",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.5.13",
+    "at": "2026-12-28T07:23:27Z",
+    "source_sha256": "7419ea32a4b1fbc92ad46407ce3dea6ac93655206a36e3a7c4a134b129434acf",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.phcode",
+    "team_id": "8F632A866K",
+    "designated_requirement": "identifier \"io.phcode\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8F632A866K\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: CGRequestScreenCaptureAccess",
+        "Contents/Resources/src-node/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.phcode"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
