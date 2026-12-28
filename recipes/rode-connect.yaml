@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label rodeconnect and Homebrew cask rode-connect. Check before merging:
+#   - version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+id: rode-connect
+name: RODE Connect
+vendor: FREEDMAN ELECTRONICS PTY LTD
+bundle_id: com.rode.rodeconnect
+team_id: Z9T72PWTJA
+homepage: https://rode.com/en-us/software/rodeconnect
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  download: https://update.rode.com/connect/RODE_Connect_MACOS.zip
+  version_from:
+    type: extract
+  blocking:
+    - com.rode.rodeconnect
+  pkg: RØDE Connect (1.3.48).pkg
+uninstall:
+  quit:
+    - com.rode.rodeconnect
+  remove:
+    - /Applications/RODE Connect.app
+  pkgutil:
+    - com.rodeconnect.installer
+  remove_user_data:
+    - ~/Library/Caches/com.rode.rodeconnect
+    - ~/Library/HTTPStorages/com.rode.rodeconnect
+    - ~/Library/Preferences/com.rode.rodeconnect.plist
+aliases: []
+sources:
+  installomator: rodeconnect
+  homebrew: rode-connect
