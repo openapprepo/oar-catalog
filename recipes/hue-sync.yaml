@@ -1,0 +1,40 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Philips Hue Sync, the app is called Hue Sync
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - version_number: the app says 1.13.1fc83, which a reader cannot compare; the draft sets version_number: leading, so 1.13.1 counts. Check that the source says the same kind of version
+#   - uninstall.pkgutil: com.lighting.huesync came from the install test; drop any that another app of the vendor shares
+id: hue-sync
+name: Hue Sync
+vendor: Signify Netherlands B.V.
+bundle_id: com.lighting.huesync
+team_id: PREPN2W95S
+homepage: https://www.philips-hue.com/en-us/explore-hue/propositions/entertainment/sync-with-pc
+description: REVIEW
+category: REVIEW
+version_number: leading
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.lighting.huesync
+  download: https://firmware.meethue.com/storage/huesyncmac/83/367fa136-d05e-4de6-8f9b-318fed481842/HueSyncInstaller_1.13.1.83.pkg
+uninstall:
+  quit:
+    - com.lighting.huesync
+  remove:
+    - /Applications/Hue Sync.app
+  pkgutil:
+    - com.lighting.huesync
+  remove_user_data:
+    - ~/Library/Caches/com.lighting.huesync
+    - ~/Library/HTTPStorages/com.lighting.huesync
+    - ~/Library/Preferences/com.lighting.huesync.plist
+    - ~/Library/Saved Application State/com.lighting.huesync.savedState
+aliases: []
+sources: {}
