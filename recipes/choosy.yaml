@@ -1,0 +1,54 @@
+id: choosy
+name: Choosy
+vendor: George Brocklehurst
+bundle_id: com.choosyosx.Choosy
+team_id: 5YVSNS92FV
+homepage: https://choosy.app/
+description: Picks which browser opens a clicked link, by rules on the address and the app it was clicked in, or by asking each time.
+category: utilities
+min_update_frequency: 365
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://choosy.app/sparkle/feed
+  blocking:
+    - com.choosyosx.Choosy
+  self_updates: true
+  pkg: Choosy.pkg
+uninstall:
+  quit:
+    - com.choosyosx.Choosy
+  remove:
+    - /Applications/Choosy.app
+  pkgutil:
+    - com.choosyosx.Choosy
+  remove_user_data:
+    - ~/Library/Application Scripts/com.choosyosx.Choosy.Safari
+    - ~/Library/Application Scripts/com.choosyosx.Choosy.Share
+    - ~/Library/Application Support/BraveSoftware/Brave-Browser-Beta/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/BraveSoftware/Brave-Browser-Nightly/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Choosy
+    - ~/Library/Application Support/com.operasoftware.Opera/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/com.operasoftware.OperaDeveloper/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/com.operasoftware.OperaNext/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Google/Chrome Beta/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Google/Chrome Canary/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Google/Chrome Dev/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Microsoft Edge Beta/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Microsoft Edge Canary/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Microsoft Edge Dev/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Microsoft Edge/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Mozilla/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Vivaldi Snapshot/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Application Support/Vivaldi/NativeMessagingHosts/com.choosyosx.choosy.nativemessaging.json
+    - ~/Library/Caches/com.choosyosx.Choosy
+    - ~/Library/Containers/com.choosyosx.Choosy.Safari
+    - ~/Library/Containers/com.choosyosx.Choosy.Share
+    - ~/Library/HTTPStorages/com.choosyosx.Choosy
+    - ~/Library/Preferences/com.choosyosx.ChoosyPrefPane.plist
+aliases: []
+sources:
+  homebrew: choosy

@@ -1,0 +1,60 @@
+{
+  "id": "choosy",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.2",
+    "at": "2026-12-28T05:31:10Z",
+    "source_sha256": "9ad4bb583c48b9ddd7a90b2dfb00427c09ce3d55c9965f89d96f81ecca274dd8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.choosyosx.Choosy",
+    "team_id": "5YVSNS92FV",
+    "designated_requirement": "anchor apple generic and identifier \"com.choosyosx.Choosy\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5YVSNS92FV\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/Choosy Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.choosyosx.ChoosyLauncher",
+      "team_id": "5YVSNS92FV",
+      "designated_requirement": "anchor apple generic and identifier \"com.choosyosx.ChoosyLauncher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5YVSNS92FV\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.choosyosx.ChoosyLauncher",
+      "bundle_id": "com.choosyosx.ChoosyLauncher",
+      "program": "Contents/Library/LoginItems/Choosy Launcher.app",
+      "team_id": "5YVSNS92FV"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.choosyosx.Choosy.Safari",
+      "team_id": "5YVSNS92FV",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/PlugIns/Safari.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.choosyosx.Choosy.Safari\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5YVSNS92FV\")"
+    },
+    {
+      "bundle_id": "com.choosyosx.Choosy.Share",
+      "team_id": "5YVSNS92FV",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Share.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.choosyosx.Choosy.Share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"5YVSNS92FV\")"
+    }
+  ],
+  "advice": []
+}

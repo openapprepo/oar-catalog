@@ -1,0 +1,38 @@
+id: fxfactory
+name: FxFactory
+vendor: Noise Industries, LLC
+bundle_id: com.fxfactory.FxFactory
+team_id: AZLNLGPTT3
+homepage: https://fxfactory.com/
+description: Plug-in platform that installs and manages visual effects, transitions and titles for Final Cut Pro, Motion, Premiere Pro and After Effects.
+category: media
+install:
+  format: zip
+  download: https://files.fxfactory.com/fxfactory/FxFactory-*-*.zip
+  version_from:
+    type: page
+    url: https://fxfactory.com/download/
+  blocking:
+    - com.fxfactory.FxFactory
+  pkg: Install FxFactory *.pkg
+uninstall:
+  quit:
+    - com.fxfactory.FxFactory
+  remove:
+    - /Applications/FxFactory.app
+    - /Library/Application Support/FxFactory
+    - /Library/LaunchDaemons/com.fxfactory.FxFactory.helper.plist
+    - /Library/PrivilegedHelperTools/com.fxfactory.FxFactory.helper
+  launchd:
+    - com.fxfactory.FxFactory.helper
+  pkgutil:
+    - com.fxfactory.pkg
+  remove_user_data:
+    - ~/Library/Application Scripts/com.fxfactory.FxFactoryService.pluginkit
+    - ~/Library/Application Support/FxFactory
+    - ~/Library/Caches/com.fxfactory.FxFactory
+    - ~/Library/Preferences/com.fxfactory.FxFactory.plist
+aliases: []
+sources:
+  installomator: fxfactory
+  homebrew: fxfactory

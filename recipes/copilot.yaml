@@ -1,0 +1,31 @@
+id: copilot
+name: Copilot
+vendor: Copilot Money, Inc.
+bundle_id: com.copilot.production
+team_id: HC6S5EYZJR
+homepage: https://copilot.money/
+description: Personal finance app that tracks spending, budgets, investments and net worth across linked bank accounts.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://releases.copilot.money/last_release?channel=production
+    version: version
+    download: url
+  blocking:
+    - com.copilot.production
+  self_updates: true
+  app: Copilot.app
+uninstall:
+  quit:
+    - com.copilot.production
+  remove:
+    - /Applications/Copilot.app
+  remove_user_data:
+    - ~/Library/Application Scripts/group.com.copilot.production
+    - ~/Library/Containers/com.copilot.production
+    - ~/Library/Group Containers/group.com.copilot.production
+aliases: []
+sources:
+  homebrew: copilot-money
