@@ -1,0 +1,49 @@
+{
+  "id": "flexoptix-app",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.72.0",
+    "at": "2026-12-28T07:20:19Z",
+    "source_sha256": "41962b9739cf5c4d305da486f5a116cc93300875d0e0fd19da732608d42520b8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "net.flexoptix.flexoptix.app",
+    "team_id": "C5JETSFPHL",
+    "designated_requirement": "identifier \"net.flexoptix.flexoptix.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = C5JETSFPHL",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/@stoprocent/noble/prebuilds/darwin-x64+arm64/@stoprocent+noble.node: CBCentralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "net.flexoptix.flexoptix.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
