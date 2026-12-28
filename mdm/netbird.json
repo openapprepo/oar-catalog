@@ -1,0 +1,38 @@
+{
+  "id": "netbird",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.85.2",
+    "at": "2026-12-26T21:43:18Z",
+    "source_sha256": "d01b4e592e030262b1be15d032fe460f5168eee9a16df8a1fdb8c30cfc1ae655",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.netbird.client",
+    "team_id": "TA739QLA7A",
+    "designated_requirement": "identifier \"io.netbird.client\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TA739QLA7A",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "netbird",
+      "program": "/usr/local/bin/netbird",
+      "team_id": "TA739QLA7A"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "io.netbird.client"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

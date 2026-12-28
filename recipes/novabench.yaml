@@ -1,0 +1,30 @@
+id: novabench
+name: Novabench
+vendor: Novabench Inc.
+bundle_id: com.novabench.client
+team_id: T68B595LL8
+homepage: https://novabench.com/
+description: Benchmarks the processor, graphics, memory and storage and compares the score with other computers.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.novabench.client
+  app: Novabench.app
+  download: https://novabench.com/files/novabench.dmg
+uninstall:
+  quit:
+    - com.novabench.client
+  remove:
+    - /Applications/Novabench.app
+  remove_user_data:
+    - ~/Library/Application Support/com.novabench.client
+    - ~/Library/Application Support/Novabench
+    - ~/Library/Caches/com.novabench.client
+    - ~/Library/Saved Application State/com.novabench.client.savedState
+    - ~/Library/WebKit/com.novabench.client
+aliases: []
+sources:
+  homebrew: novabench

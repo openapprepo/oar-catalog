@@ -1,0 +1,76 @@
+{
+  "id": "openin",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.5.3",
+    "at": "2026-12-26T19:53:46Z",
+    "source_sha256": "4d2c2e3ed18ca256b4db505ee23496fe62275c689bf14e331bb7e6c45196ccc4",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.loshadki.OpenIn",
+    "team_id": "4QE86VV38D",
+    "designated_requirement": "anchor apple generic and identifier \"app.loshadki.OpenIn\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4QE86VV38D\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/OpenIn: AXIsProcessTrusted",
+        "Contents/MacOS/OpenIn: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/OpenIn: Privacy_Accessibility"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.loshadki.OpenIn"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.loshadki.OpenIn.BrowserWidget",
+      "team_id": "4QE86VV38D",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/BrowserWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.loshadki.OpenIn.BrowserWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4QE86VV38D\")"
+    },
+    {
+      "bundle_id": "app.loshadki.OpenIn.HistoryWidget",
+      "team_id": "4QE86VV38D",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/HistoryWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.loshadki.OpenIn.HistoryWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4QE86VV38D\")"
+    },
+    {
+      "bundle_id": "app.loshadki.OpenIn.SafariExtension",
+      "team_id": "4QE86VV38D",
+      "extension_point": "com.apple.Safari.web-extension",
+      "path": "Contents/PlugIns/SafariExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.loshadki.OpenIn.SafariExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4QE86VV38D\")"
+    },
+    {
+      "bundle_id": "app.loshadki.OpenIn.Share",
+      "team_id": "4QE86VV38D",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/Share.appex",
+      "designated_requirement": "anchor apple generic and identifier \"app.loshadki.OpenIn.Share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4QE86VV38D\")"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": "recents",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.0",
+    "at": "2026-12-27T12:53:37Z",
+    "source_sha256": "ff0bd3695129aa664fb7db546d2e1965ce28c4a805c80c2cc059effc5a323bec",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.lapier.Recents",
+    "team_id": "R269FLHN8Y",
+    "designated_requirement": "anchor apple generic and identifier \"com.lapier.Recents\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = R269FLHN8Y)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/RecentsHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.lapier.RecentsHelper",
+      "team_id": "R269FLHN8Y",
+      "designated_requirement": "anchor apple generic and identifier \"com.lapier.RecentsHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = R269FLHN8Y)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Recents: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.lapier.RecentsHelper",
+      "bundle_id": "com.lapier.RecentsHelper",
+      "program": "Contents/Library/LoginItems/RecentsHelper.app",
+      "team_id": "R269FLHN8Y"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

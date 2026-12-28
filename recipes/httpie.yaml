@@ -1,0 +1,30 @@
+id: httpie
+name: HTTPie
+vendor: Apible, Inc.
+bundle_id: io.httpie.desktop
+team_id: 8T89SYW982
+homepage: https://httpie.io/product
+description: Desktop API client for building, sending and inspecting HTTP requests, with collections and environments.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: httpie/desktop
+    asset: HTTPie-*-arm64.dmg
+  blocking:
+    - io.httpie.desktop
+  app: HTTPie.app
+uninstall:
+  quit:
+    - io.httpie.desktop
+  remove:
+    - /Applications/HTTPie.app
+  remove_user_data:
+    - ~/Library/Application Support/HTTPie
+    - ~/Library/Logs/HTTPie
+    - ~/Library/Preferences/io.httpie.desktop.plist
+    - ~/Library/Saved Application State/io.httpie.desktop.savedState
+aliases: []
+sources:
+  homebrew: httpie-desktop

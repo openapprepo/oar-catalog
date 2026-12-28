@@ -1,0 +1,29 @@
+id: riverside
+name: Riverside
+vendor: RIVERSIDEFM, INC
+bundle_id: RVS-Riverside.fm-Mac
+team_id: LH94UTHM4U
+homepage: https://riverside.fm/
+description: Desktop app for Riverside, which records podcasts and video interviews in local quality for each guest.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://assets.riverside.fm/mac-desktop-app/current-release/appcast.xml
+  blocking:
+    - RVS-Riverside.fm-Mac
+  app: Riverside.app
+uninstall:
+  quit:
+    - RVS-Riverside.fm-Mac
+  remove:
+    - /Applications/Riverside.app
+  remove_user_data:
+    - ~/Library/Containers/RVS-Riverside.fm-Mac
+    - ~/Library/Caches/RVS-Riverside.fm-Mac
+    - ~/Library/HTTPStorages/RVS-Riverside.fm-Mac
+    - ~/Library/Preferences/RVS-Riverside.fm-Mac.plist
+    - ~/Library/Saved Application State/RVS-Riverside.fm-Mac.savedState
+aliases: []
+sources: {}

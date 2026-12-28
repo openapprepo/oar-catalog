@@ -69,7 +69,7 @@ test("the check refuses anything but a version number bound to an extract recipe
   for (const version of ["", " 1.0", "-1.0", "1.0\n", "1.0; rm -rf /", "1.0<script>", "1.0/2", "$(id)", "1".repeat(61), "1.0 é", 1.5, null, ["1.0"]]) refuse(with_({ version }), /version is not a version number/);
   assert.ok(checkVersions(with_({ version: "1.2.3.4.5.6.7.8.9.10.11.12" }), recipes));
   assert.ok(checkVersions(with_({ version: "123456789012.1+92169" }), recipes));
-  // A version a reader cannot put in order tells a Mac nothing (a reader such as AppToDate compares by the same rule).
+  // A version a reader cannot put in order tells a Mac nothing (a reader such as the app updater compares by the same rule).
   for (const version of ["0.1.936-beta", "2026.11.261430-latest", "R 4.6.2 GUI 1.84 High Sierra build", "1.26b", "7.0.0b57", "v2.1.7-beta", "Build 2136", "AI-262.10968.63", "6.6.3-20260603142618+f60f2ff97e", "1".repeat(60), "1.2.3.4.5.6.7.8.9.10.11.12.13"]) refuse(with_({ version }), /not a version a reader can compare/);
 
   refuse(with_({ download: "https://dl.example/b-viewer.dmg" }), /download is not the recipe's/);

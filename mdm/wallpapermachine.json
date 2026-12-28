@@ -1,0 +1,41 @@
+{
+  "id": "wallpapermachine",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.23.0",
+    "at": "2026-12-23T10:52:53Z",
+    "source_sha256": "6cec7c1af73eea9296b6463fa01a22dcc1cc5d9a29d55e1184c447272cedc9c7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.wallpapermachine",
+    "team_id": "DT6YQU64FF",
+    "designated_requirement": "identifier \"app.wallpapermachine\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DT6YQU64FF",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Location"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.wallpapermachine"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "app.wallpapermachine.wallpaper-extension",
+      "team_id": "DT6YQU64FF",
+      "extension_point": "com.apple.wallpaper",
+      "path": "Contents/Extensions/WallpaperMachineExtension.appex",
+      "designated_requirement": "identifier \"app.wallpapermachine.wallpaper-extension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DT6YQU64FF"
+    }
+  ],
+  "advice": []
+}

@@ -1,0 +1,49 @@
+{
+  "id": "omnigent",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.26.0",
+    "at": "2026-12-27T15:58:58Z",
+    "source_sha256": "0bb78e8e27061843432b0932e016f8cb76338e9cee7533b0fa1ee923473d34fc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ai.omnigent.desktop",
+    "team_id": "8RMX4WU6F8",
+    "designated_requirement": "identifier \"ai.omnigent.desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8RMX4WU6F8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "ai.omnigent.desktop"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,32 @@
+id: charmstone
+name: Charmstone
+vendor: Ryan Hanson
+bundle_id: com.knollsoft.CharmstonePro
+team_id: XSYZ3E4B7D
+homepage: https://charmstone.app/
+description: Keyboard-driven app switcher that lets you jump to any app or window with your own shortcuts.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://charmstone.app/downloads/updates.xml
+  blocking:
+    - com.knollsoft.CharmstonePro
+  self_updates: true
+  app: Charmstone.app
+uninstall:
+  quit:
+    - com.knollsoft.CharmstonePro
+  remove:
+    - /Applications/Charmstone.app
+  remove_user_data:
+    - ~/Library/Application Support/Charmstone Pro
+    - ~/Library/Application Support/Charmstone
+    - ~/Library/Caches/com.knollsoft.CharmstonePro
+    - ~/Library/HTTPStorages/com.knollsoft.CharmstonePro
+    - ~/Library/HTTPStorages/com.knollsoft.CharmstonePro.binarycookies
+    - ~/Library/Preferences/com.knollsoft.CharmstonePro.plist
+aliases: []
+sources:
+  homebrew: charmstone

@@ -1,0 +1,52 @@
+{
+  "id": "moom",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.6.2",
+    "at": "2026-12-22T19:16:44Z",
+    "source_sha256": "7f6098ae61bd70b97220d614e83c7b6ecce4238820a999e5e98ee53b14433249",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.manytricks.Moom",
+    "team_id": "METK467GW2",
+    "designated_requirement": "anchor apple generic and identifier \"com.manytricks.Moom\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = METK467GW2)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Moom: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Moom: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Moom: CGPreflightListenEventAccess",
+        "Contents/MacOS/Moom: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Moom: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

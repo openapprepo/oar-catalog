@@ -1,0 +1,30 @@
+id: boltai
+name: BoltAI
+vendor: Podzim LLC
+bundle_id: co.podzim.boltai-mobile
+team_id: 6D5N473QP3
+homepage: https://boltai.com/
+description: Native AI chat app that works with many model providers and local models, with inline actions in other apps.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.boltai.com/appcast.xml
+  blocking:
+    - co.podzim.boltai-mobile
+  self_updates: true
+  app: BoltAI.app
+uninstall:
+  quit:
+    - co.podzim.boltai-mobile
+  remove:
+    - /Applications/BoltAI.app
+  remove_user_data:
+    - ~/Library/Application Scripts/co.podzim.boltai-mobile
+    - ~/Library/Application Support/BoltAI
+    - ~/Library/Containers/co.podzim.boltai-mobile
+    - ~/Library/Saved Application State/co.podzim.boltai-mobile.savedState
+aliases: []
+sources:
+  homebrew: boltai

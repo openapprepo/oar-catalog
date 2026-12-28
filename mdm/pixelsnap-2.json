@@ -1,0 +1,57 @@
+{
+  "id": "pixelsnap-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.6.5",
+    "at": "2026-12-23T22:50:36Z",
+    "source_sha256": "72a75e8be630601bb990a19c9199a1ff8ec893262e7d0714c39f2a2288c26190",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "pl.maketheweb.pixelsnap2",
+    "team_id": "AFJU4P8ZV4",
+    "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.pixelsnap2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "pl.maketheweb.pixelsnap2-LaunchAtLoginHelper",
+      "team_id": "AFJU4P8ZV4",
+      "designated_requirement": "anchor apple generic and identifier \"pl.maketheweb.pixelsnap2-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AFJU4P8ZV4)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/PixelSnap 2: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/PixelSnap 2: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/PixelSnap 2: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "pl.maketheweb.pixelsnap2-LaunchAtLoginHelper",
+      "bundle_id": "pl.maketheweb.pixelsnap2-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "AFJU4P8ZV4"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

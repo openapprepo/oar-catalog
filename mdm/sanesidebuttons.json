@@ -1,0 +1,44 @@
+{
+  "id": "sanesidebuttons",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.4.1",
+    "at": "2026-12-22T20:24:48Z",
+    "source_sha256": "694a381e7dcef5a237e2eedb203c4fb63008faea7e3615c0070c437a53740403",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.janhuelsmann.SaneSideButtons",
+    "team_id": "B7HSFEB698",
+    "designated_requirement": "anchor apple generic and identifier \"com.janhuelsmann.SaneSideButtons\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = B7HSFEB698)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/SaneSideButtons: CGPreflightListenEventAccess",
+        "Contents/MacOS/SaneSideButtons: CGRequestListenEventAccess"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/SaneSideButtons: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

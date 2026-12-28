@@ -1,0 +1,32 @@
+id: multitouch
+name: Multitouch
+vendor: Ryan Hanson
+bundle_id: com.brassmonkery.Multitouch
+team_id: XSYZ3E4B7D
+homepage: https://multitouch.app/
+description: Adds custom trackpad and Magic Mouse gestures that trigger keyboard shortcuts, clicks and window actions.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://multitouch.app/downloads/updates.xml
+  blocking:
+    - com.brassmonkery.Multitouch
+  self_updates: true
+  app: Multitouch.app
+uninstall:
+  quit:
+    - com.brassmonkery.Multitouch
+  remove:
+    - /Applications/Multitouch.app
+  remove_user_data:
+    - ~/Library/Application Support/Multitouch
+    - ~/Library/Caches/com.brassmonkery.Multitouch
+    - ~/Library/Cookies/com.brassmonkery.Multitouch.binarycookies
+    - ~/Library/HTTPStorages/com.brassmonkery.Multitouch
+    - ~/Library/HTTPStorages/com.brassmonkery.Multitouch.binarycookies
+    - ~/Library/Preferences/com.brassmonkery.Multitouch.plist
+aliases: []
+sources:
+  homebrew: multitouch

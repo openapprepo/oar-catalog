@@ -1,0 +1,54 @@
+{
+  "id": "dbeaverlite",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.3.0",
+    "at": "2026-12-24T14:35:43Z",
+    "source_sha256": "85081813d358fd545347cda9968065ccf08cfa59dae9861fe6b7527cd0c1e8bd",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.dbeaver.product.lite",
+    "team_id": "42B6MDKMW8",
+    "designated_requirement": "identifier \"com.dbeaver.product.lite\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"42B6MDKMW8\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Eclipse/jre/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Eclipse/jre/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

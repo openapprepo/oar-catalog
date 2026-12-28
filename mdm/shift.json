@@ -1,0 +1,45 @@
+{
+  "id": "shift",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.6.9.1283",
+    "at": "2026-12-26T22:36:31Z",
+    "source_sha256": "ca34a501b4b5eaa4cbf50065ce28b378d0a09e0695ff220642a5053bfc184ead",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.rdbrck.shift",
+    "team_id": "TYR24A9JU5",
+    "designated_requirement": "identifier \"com.rdbrck.shift\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TYR24A9JU5",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Shift Framework.framework/Versions/9.6.9.1283/Shift Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.rdbrck.shift",
+    "com.rdbrck.shift.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

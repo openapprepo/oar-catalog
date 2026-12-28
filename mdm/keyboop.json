@@ -1,0 +1,63 @@
+{
+  "id": "keyboop",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.4.10",
+    "at": "2026-12-27T11:17:38Z",
+    "source_sha256": "fd200194ae9d2614da74fac08df70fd321807c4dd69e7fd478a23b813ec624b6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ru.keyboop.app",
+    "team_id": "Q9244KA2SS",
+    "designated_requirement": "identifier \"ru.keyboop.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = Q9244KA2SS",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboop: AXIsProcessTrusted",
+        "Contents/MacOS/Keyboop: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Keyboop: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboop: IOHIDCheckAccess",
+        "Contents/MacOS/Keyboop: IOHIDRequestAccess",
+        "Contents/MacOS/Keyboop: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Keyboop: CGEventPost"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Keyboop: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

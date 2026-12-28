@@ -5,6 +5,8 @@
 export const CATEGORIES = ["browsers", "communication", "development", "design", "productivity", "security", "utilities", "media", "other"] as const;
 export const FORMATS = ["dmg", "pkg", "zip"] as const;
 export const KINDS = ["app", "bundle", "tool"] as const;
+/** The values of major_upgrade: what a reader does with an installed app when a new major version is out. */
+export const MAJOR_UPGRADES = ["auto", "confirm", "hold"] as const;
 export const COMPONENT_TYPES = ["cli", "runtime", "driver"] as const;
 
 /**
@@ -59,14 +61,23 @@ export type VersionFrom =
    */
   | { type: "github"; repo: string; asset: string; tag_prefix?: string }
   /**
-   * Without install.download the appcast's first item also gives the download. With it the appcast only gives the
+   * Without install.download the appcast's item also gives the download. With it the appcast only gives the
    * version and install.download is the fixed "latest" URL (TeamViewer: its appcast offers an update package, not the
    * installer). `version` says which attribute holds the version: shortVersionString (the default) or version, for a
    * vendor whose appcast names nothing else or whose shortVersionString carries words or brackets ("1.60.1 (92169)"); in
-   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion.
+   * Sparkle it is usually the build number, so such a recipe normally sets version_key: CFBundleVersion. The item is
+   * the one with the highest sparkle:version outside a channel, as Sparkle picks (see appcastItem); `item: first` takes
+   * the first item instead, for a vendor whose builds do not rise with every release or are not plain numbers.
+   * `enclosure` is a pattern for the download URL ("*" for any text): only the items whose enclosure matches it count,
+   * for an appcast that lists several apps, such as TeamViewer's with TeamViewer and TeamViewer Host.
+   * `enclosure_attribute` names attributes of the enclosure with the value they must have, such as
+   * teamviewer:module: host; with both, an item must match both.
    */
-  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version" }
-  /** Without `download` the feed only gives the version and install.download is the fixed "latest" URL. */
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> }
+  /**
+   * Without `download` the feed only gives the version and install.download is the fixed "latest" URL. Both are paths
+   * (parseJsonPath), which can choose from a list: `items[platform=mac][max:version].version`.
+   */
   | { type: "json"; url: string; version: string; download?: string }
   /**
    * `feed` is the app's electron-builder update file (latest-mac.yml or a renamed one): it names the version, the file
@@ -91,6 +102,9 @@ export type VersionFrom =
    */
   | { type: "page"; url: string; version?: string; folder?: string };
 
+/** `info.role` of an app whose main job is to install and update other software (docs/reference.md, `info`). */
+export const UPDATE_MANAGER = "update-manager";
+
 export interface Recipe {
   id: string;
   /**
@@ -113,6 +127,8 @@ export interface Recipe {
   version_number?: "leading";
   /** "suffix": the number after "+", "-" or "_" is a build number, compared only when the version numbers are equal (see buildSplit). */
   version_build?: "suffix";
+  /** What a reader does when the update is a new major version: "auto" (the default), "confirm" (only after the user chose it) or "hold" (never). See docs/reference.md, "A new major version of an installed app". */
+  major_upgrade?: (typeof MAJOR_UPGRADES)[number];
   min_macos?: string;
   min_update_frequency?: number;
   /** Informative data only: no reader acts on it, so a new field here never changes what a reader does. Free contents, at most 2000 characters as JSON. */
@@ -122,7 +138,11 @@ export interface Recipe {
     format: (typeof FORMATS)[number];
     /** What to copy out of a dmg or zip. */
     app?: string;
-    /** A pkg inside a dmg, installed whole. */
+    /**
+     * A pkg inside a dmg or zip, installed whole. In a zip it is a flat package: a file, never a folder. A zip without
+     * app, pkg and installer holds exactly one package at its top, whatever its name, and that one is installed
+     * (onlyPackage).
+     */
     pkg?: string;
     /**
      * A vendor's installer app inside a dmg or zip, run without questions in place of copying an app or installing a
@@ -133,7 +153,7 @@ export interface Recipe {
     /**
      * A package without an app: the absolute path of the one bundle it installs, in one of BUNDLE_PLACES, such as
      * /Library/Filesystems/macfuse.fs. That bundle carries the recipe's bundle ID, its version and its signature, as the
-     * app does for any other recipe. Only a package installs one (format pkg, or a dmg with pkg).
+     * app does for any other recipe. Only a package installs one (format pkg, or a dmg or zip with pkg).
      */
     bundle?: string;
     /**
@@ -175,7 +195,6 @@ export interface Recipe {
     vendor_script?: string;
   };
   aliases?: string[];
-  shares_bundle_id_with?: string[];
   /** Where the data came from, to find an app quickly in those projects. Both optional: the catalog does not depend on them. */
   sources: { installomator?: string; homebrew?: string };
 }
@@ -188,8 +207,6 @@ const HOMEBREW_RE = /^[a-z0-9][a-z0-9@._+-]{0,63}$/;
 const LAUNCHD_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
 const PKG_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
 const REPO_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
-/** Field names joined by dots, each optionally with one list index. A name may hold "-" after its first character (build-version). */
-const JSON_PATH_RE = /^[A-Za-z_][A-Za-z0-9_-]*(\[\d+\])?(\.[A-Za-z_][A-Za-z0-9_-]*(\[\d+\])?)*$/;
 const MACOS_RE = /^\d{2}(\.\d+){0,2}$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -410,15 +427,31 @@ export function fillPattern(pattern: string, version: string): string | null {
   return fitsPattern(pattern, link) ? link : null;
 }
 
+/** A Sparkle enclosure pattern: a whole https URL with "*" for any text, such as the TeamViewer Host package after "*". */
+export function enclosurePattern(x: unknown): boolean {
+  return typeof x === "string" && /^[!-~]{1,300}$/.test(x) && (x.startsWith("https://") || x.startsWith("*")) && /[^*]/.test(x);
+}
+
+/** Attributes an enclosure must have: a vendor's own, such as teamviewer:module, never one Sparkle or RSS defines. */
+export function enclosureAttributes(x: unknown): boolean {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
+  const entries = Object.entries(x);
+  return (
+    entries.length >= 1 &&
+    entries.length <= 4 &&
+    entries.every(([k, v]) => /^[A-Za-z][\w.-]{0,39}:[A-Za-z][\w.-]{0,39}$/.test(k) && !k.startsWith("sparkle:") && typeof v === "string" && /^[ -~]{1,100}$/.test(v) && v.trim() === v)
+  );
+}
+
 /** A relative path inside a disk image or archive: no leading slash, no "..", no wildcards. */
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
 /**
- * install.pkg: a relative path to a package inside the disk image, like innerPath, but a vendor that puts the version in
+ * install.pkg: a relative path to a package inside the disk image or zip, like innerPath, but a vendor that puts the version in
  * the package's name and folder (Adobe Acrobat Reader: `AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg`) may
  * write a `*` for it: at most one per path segment and four in all, each next to at least three literal characters in
  * its segment. A `*` stands for 1 to 100 letters, digits, ".", "_", "+" or "-" inside one segment, as in a link
- * pattern. A reader installs the package only when exactly one path in the image fits (findPkg).
+ * pattern. A reader installs the package only when exactly one path in it fits (findPkg).
  */
 export const pkgPattern = (v: unknown): v is string => {
   if (typeof v !== "string" || !v.endsWith(".pkg") || v.startsWith("/") || v.length > 300 || /[?[\]\n\\]/.test(v)) return false;
@@ -428,7 +461,24 @@ export const pkgPattern = (v: unknown): v is string => {
   return stars.every((n, k) => n <= 1 && (n === 0 || segs[k]!.length - 1 >= 3)) && stars.reduce((a, b) => a + b, 0) <= 4;
 };
 
-/** Whether a relative path in a disk image fits an install.pkg (pkgPattern), segment by segment. */
+/**
+ * Whether the recipe installs the only package at the top of its zip: format zip without app, pkg and installer, for a
+ * vendor whose package has a name in every version that a `*` in install.pkg does not cover (`App(6.1.2).pkg`).
+ */
+export const onlyPackage = (i: { format?: unknown; app?: unknown; pkg?: unknown; installer?: unknown }): boolean =>
+  i.format === "zip" && i.app === undefined && i.pkg === undefined && i.installer === undefined;
+
+/** Whether the recipe installs a package: the download itself, or one in a dmg or zip. */
+export const installsPackage = (i: { format?: unknown; app?: unknown; pkg?: unknown; installer?: unknown }): boolean =>
+  i.format === "pkg" || i.pkg !== undefined || onlyPackage(i);
+
+/**
+ * Whether a name at the top of a zip counts for onlyPackage: it ends in ".pkg" and does not start with ".", which
+ * leaves out the "._App.pkg" files a Mac adds to an archive.
+ */
+export const topPackageName = (name: string): boolean => name.endsWith(".pkg") && !name.startsWith(".") && !name.includes("/");
+
+/** Whether a relative path in a disk image or zip fits an install.pkg (pkgPattern), segment by segment. */
 export function fitsPkgPattern(pattern: string, path: string): boolean {
   if (!pkgPattern(pattern)) return false;
   const want = pattern.split("/");
@@ -447,7 +497,7 @@ export function fitsPkgSegment(w: string, h: string): boolean {
 /**
  * Where a package without an app may leave the bundle that install.bundle names, or the bundles its uninstall.remove
  * names: one bundle directly in one of these system folders, with that folder's extension. A fixed list, the same as
- * AppToDate's BundlePlaces: a new place is a change on every reader first, never only a recipe.
+ * the app updater's: a new place is a change on every reader first, never only a recipe.
  */
 export const BUNDLE_PLACES = [
   { folder: "/Library/Filesystems/", ext: ".fs" },
@@ -519,7 +569,7 @@ const userDataPath = (v: unknown): v is string => (typeof v === "string" && v.in
 
 /**
  * One part of a path below /usr/local/ for a command-line tool: 1 to 255 characters, not hidden (so never "." or ".."),
- * no control character and none of : * ? [ ] \. The same rule as AppToDate.
+ * no control character and none of : * ? [ ] \. The same rule as the app updater.
  */
 const plainName = (p: string) => p.length >= 1 && p.length <= 255 && !p.startsWith(".") && !/[\u0000-\u001f\u007f:*?[\]\\]/.test(p);
 
@@ -595,8 +645,8 @@ export function versionInFileName(url: string): string | null {
  * one ".", "_", "-" or "+", and nothing else: no spaces, no brackets, no empty part and no separator at the start or the
  * end. At most 60 characters. "1.2.3", "90.0-82050", "12_3_1" and "0.4.30+2" are; "1.60.1 (92169)", "1..2", "1.2.",
  * "0.1.936-beta", "2026.11.261430-latest", "v2.1.7", "1.26b" and "R 4.6.2 GUI 1.84" are not. The separators only
- * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. AppToDate compares versions by exactly
- * this rule (Versions.compare) and calls any other pair "cannot be compared", so it can never offer an update for an
+ * separate: "0.4.30+2" is compared as 0.4.30.2, a missing number counting as 0. The app updater compares versions by
+ * exactly this rule and cannot compare any other pair, so it can never offer an update for an
  * app whose version does not fit. The recipe check refuses such an app version and versions.json never carries one.
  */
 /** A version as a source or an app gives it, as versions.json, status.json, withheld/ and accepted/ take it. */
@@ -671,22 +721,71 @@ export function sameVersion(a: string, b: string): boolean {
   return parts(a) === parts(b);
 }
 
+/** One field of a JSON path, and what it takes from the list in that field: one index, or a choice. */
+export interface JsonStep {
+  name: string;
+  index?: number;
+  /** `[key=value]`, at most four: keep the elements whose own field `key` is `value`. */
+  where: { key: string; value: string }[];
+  /** `[max:key]`: of the elements left, the one with the highest version in its own field `key`. */
+  max?: string;
+}
+
+const JSON_NAME = "[A-Za-z_][A-Za-z0-9_-]*";
+const JSON_WHERE = `\\[${JSON_NAME}=[A-Za-z0-9](?:[A-Za-z0-9 ._+/-]{0,58}[A-Za-z0-9._+/-])?\\]`;
+const JSON_STEP = `${JSON_NAME}(?:\\[\\d+\\]|(?:${JSON_WHERE}){1,4}(?:\\[max:${JSON_NAME}\\])?|\\[max:${JSON_NAME}\\])?`;
+const JSON_PATH_RE = new RegExp(`^${JSON_STEP}(?:\\.${JSON_STEP})*$`);
+
+/**
+ * A path in a vendor's JSON, or null when it is not one: field names joined by dots, at most 300 characters. A name may
+ * hold "-" after its first character (build-version). After a name one element of the list in that field may be taken:
+ * by its place (`releases[0]`), or by one to four `[key=value]` and then at most one `[max:key]`, or by `[max:key]`
+ * alone. A value is 1 to 60 letters, digits, spaces, ".", "_", "+", "/" and "-", from a letter or digit and not to a
+ * space, so a dot in it does not end the name. A path holds at most one `[max:key]`. How it chooses is in jsonPath
+ * (tools/verify.ts).
+ */
+export function parseJsonPath(path: string): JsonStep[] | null {
+  if (path.length > 300 || !JSON_PATH_RE.test(path)) return null;
+  const steps = [...path.matchAll(new RegExp(JSON_STEP, "g"))].map(([text]): JsonStep => {
+    const index = /\[(\d+)\]$/.exec(text)?.[1];
+    const max = /\[max:([^\]]+)\]$/.exec(text)?.[1];
+    return {
+      name: /^[^[]+/.exec(text)![0],
+      ...(index === undefined ? {} : { index: Number(index) }),
+      where: [...text.matchAll(/\[([^\]=:]+)=([^\]]+)\]/g)].map((m) => ({ key: m[1]!, value: m[2]! })),
+      ...(max === undefined ? {} : { max }),
+    };
+  });
+  return steps.filter((s) => s.max !== undefined).length > 1 ? null : steps;
+}
+
+const jsonPathText = (v: unknown): v is string => typeof v === "string" && parseJsonPath(v) !== null;
+
+/**
+ * Whether two paths of one source choose the same element: with a `[max:key]` in either, both must be the same text up
+ * to and including it. Else the version of one element could go with the download of another.
+ */
+export function sameChoice(version: string, download: string): boolean {
+  const upTo = (p: string) => /^.*\[max:[^\]]+\]/.exec(p)?.[0];
+  return upTo(version) === upTo(download);
+}
+
 /** Every field the recipe format knows, per place. checkRecipe() refuses any other. */
 /**
- * min_update_frequency: within how many days an app is expected to have a new version. Without the field it is the
- * default. When the version a recipe's source gives has not changed for longer, the app is deprecated in status.json
- * (docs/reference.md, "How the catalog keeps itself current").
+ * min_update_frequency: after how many days without a new version the weekly report names an app. Without the field it is
+ * the default. Nothing else follows from it: only a person deprecates an app (docs/reference.md, "When an app may have
+ * stopped"). Only for the checks of this repository: build.ts leaves it out of recipes.json.
  */
 export const MIN_UPDATE_FREQUENCY = { default: 180, min: 30, max: 1825 } as const;
 
 export const RECIPE_FIELDS = {
-  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "shares_bundle_id_with", "sources"],
+  top: ["id", "kind", "component_type", "name", "vendor", "bundle_id", "team_id", "homepage", "description", "category", "version_key", "version_number", "version_build", "major_upgrade", "min_macos", "min_update_frequency", "info", "updates", "install", "uninstall", "aliases", "sources"],
   updates: ["by", "reason"],
   install: ["format", "app", "pkg", "installer", "bundle", "receipt", "binary", "binary_identifier", "download", "version_from", "blocking", "self_updates", "self_updates_when"],
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
-    sparkle: ["type", "feed", "version"],
+    sparkle: ["type", "feed", "version", "item", "enclosure", "enclosure_attribute"],
     json: ["type", "url", "version", "download"],
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
@@ -737,9 +836,16 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (r.version_number !== undefined && r.version_number !== "leading") throw bad("version_number", "only leading");
   if (r.version_build !== undefined && r.version_build !== "suffix") throw bad("version_build", "only suffix");
   if (r.version_build !== undefined && r.version_number !== undefined) throw bad("version_build", "not together with version_number");
+  if (r.major_upgrade !== undefined) {
+    if (!MAJOR_UPGRADES.includes(r.major_upgrade as (typeof MAJOR_UPGRADES)[number])) throw bad("major_upgrade", MAJOR_UPGRADES.join(" | "));
+    // A build number says nothing about the major version, so a reader could not tell when to ask.
+    if (r.major_upgrade !== "auto" && r.version_key === "CFBundleVersion") throw bad("major_upgrade", "not with version_key: CFBundleVersion");
+  }
   if (r.min_macos !== undefined && !str(r.min_macos, MACOS_RE)) throw bad("min_macos");
   if (r.min_update_frequency !== undefined && !(Number.isInteger(r.min_update_frequency) && r.min_update_frequency >= MIN_UPDATE_FREQUENCY.min && r.min_update_frequency <= MIN_UPDATE_FREQUENCY.max)) throw bad("min_update_frequency", `whole days, ${MIN_UPDATE_FREQUENCY.min} to ${MIN_UPDATE_FREQUENCY.max}`);
   if (r.info !== undefined && (!isObj(r.info) || JSON.stringify(r.info).length > 2000)) throw bad("info", "a mapping of informative data, at most 2000 characters as JSON");
+  // The one key with a fixed value: the site shows it, so a typo must not pass.
+  if (r.info?.role !== undefined && r.info.role !== UPDATE_MANAGER) throw bad("info.role", `only ${UPDATE_MANAGER}`);
   if (r.updates !== undefined) {
     if (!isObj(r.updates)) throw bad("updates");
     only(r.updates, "updates.", RECIPE_FIELDS.updates);
@@ -765,8 +871,8 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (fixed !== undefined && installed !== fixed) throw bad("uninstall.remove", `the installer of kind ${i.installer.kind} always installs ${fixed}: name exactly that as the app`);
   } else {
     if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
-    if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
-    if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
+    if (i.format === "dmg" && i.app === undefined && i.pkg === undefined) throw bad("install", "a dmg needs either app, pkg or installer");
+    if (i.app !== undefined && i.pkg !== undefined) throw bad("install", `a ${i.format} takes either app or pkg, not both`);
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
@@ -774,7 +880,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (bundle !== undefined) {
     // A package without an app: the bundle it installs stands in for the app. Only a package installs it.
     if (!bundlePlace(bundle)) throw bad("install.bundle", `one bundle directly in ${BUNDLE_PLACES.map((b) => `${b.folder}*${b.ext}`).join(", ")}`);
-    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg with pkg");
+    if (i.app !== undefined || !installsPackage(i)) throw bad("install.bundle", "only a package installs a bundle: format pkg, a dmg or zip with pkg, or a zip with only a package");
   }
   if (r.kind !== undefined && !KINDS.includes(r.kind as (typeof KINDS)[number])) throw bad("kind", KINDS.join(" | "));
   const kind = (r.kind ?? (bundle !== undefined ? "bundle" : "app")) as (typeof KINDS)[number];
@@ -787,7 +893,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   let ownFolder: string | undefined;
   if (kind === "tool") {
     if (i.app !== undefined || i.installer !== undefined) throw bad("install", "a tool comes from a package: no app or installer");
-    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg with pkg");
+    if (!installsPackage(i)) throw bad("install", "a tool comes from a package: format pkg, a dmg or zip with pkg, or a zip with only a package");
     if (!toolReceipt(i.receipt)) throw bad("install.receipt", "the package receipt ID, or a prefix of at least 8 characters with one * at the end");
     const own = toolBinary(i.binary);
     if (own === null) throw bad("install.binary", `/usr/local/bin/<name>, or a path in the tool's own folder /usr/local/<folder>/... (not ${SHARED_LOCAL_FOLDERS.join(", ")}), at most 10 plain names and 300 characters`);
@@ -815,10 +921,14 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (!httpsUrl(vf.feed)) throw bad("install.version_from.feed", "an https URL");
       fixed = i.download !== undefined;
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
+      if (vf.item !== undefined && vf.item !== "first") throw bad("install.version_from.item", "first");
+      if (vf.enclosure !== undefined && !enclosurePattern(vf.enclosure)) throw bad("install.version_from.enclosure", 'a pattern for the whole download URL: https:// or "*" first, "*" for any text, at most 300 characters, no white space, more than "*" alone');
+      if (vf.enclosure_attribute !== undefined && !enclosureAttributes(vf.enclosure_attribute)) throw bad("install.version_from.enclosure_attribute", "1 to 4 attributes of the enclosure, each a name such as teamviewer:module (not url, length, type or a sparkle: one) with the text it must have, at most 100 characters");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);
       if (!httpsUrl(vf.url)) throw bad("install.version_from.url", "an https URL");
-      if (!str(vf.version, JSON_PATH_RE) || (vf.download !== undefined && !str(vf.download, JSON_PATH_RE))) throw bad("install.version_from", "version and download are paths such as releases[0].url");
+      if (!jsonPathText(vf.version) || (vf.download !== undefined && !jsonPathText(vf.download))) throw bad("install.version_from", "version and download are paths such as releases[0].url or items[platform=mac][max:version].url");
+      if (vf.download !== undefined && !sameChoice(vf.version, vf.download)) throw bad("install.version_from", "with [max:...] in one path, version and download must be the same text up to and including it, so both come from one element");
       fixed = vf.download === undefined;
     } else if (vf.type === "electron") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.electron);
@@ -882,7 +992,6 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   }
 
   list(r.aliases, "aliases", (x) => str(x, ID_RE), "recipe IDs");
-  list(r.shares_bundle_id_with, "shares_bundle_id_with", (x) => str(x, ID_RE), "recipe IDs");
   if (!isObj(r.sources)) throw bad("sources");
   only(r.sources, "sources.", RECIPE_FIELDS.sources);
   if (r.sources.installomator !== undefined && !str(r.sources.installomator, LABEL_RE)) throw bad("sources.installomator", "the matching Installomator label");

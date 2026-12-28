@@ -1,0 +1,94 @@
+{
+  "id": "recordly",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.0",
+    "at": "2026-12-23T07:49:57Z",
+    "source_sha256": "f677651004c7bf30830f9cd57aedf6d26cfb2ea46f46a661d7ed62fac4e58ea6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dev.recordly.app",
+    "team_id": "54QUWA9PZA",
+    "designated_requirement": "identifier \"dev.recordly.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"54QUWA9PZA\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/build/Release/uiohook_napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/node.napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/node.napi.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/electron/native/bin/darwin-arm64/recordly-native-cursor-monitor: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/electron/native/bin/darwin-x64/recordly-native-cursor-monitor: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/build/Release/uiohook_napi.node: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/node.napi.node: CGEventTapCreate",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/node.napi.node: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/build/Release/uiohook_napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-arm64/node.napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-x64/node.napi.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/app.asar.unpacked/electron/native/bin/darwin-arm64/recordly-screencapturekit-helper: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/electron/native/bin/darwin-arm64/recordly-screencapturekit-helper: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/electron/native/bin/darwin-x64/recordly-screencapturekit-helper: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"camera\")"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "dev.recordly.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

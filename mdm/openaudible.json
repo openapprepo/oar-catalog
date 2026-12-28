@@ -1,0 +1,43 @@
+{
+  "id": "openaudible",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.4.0",
+    "at": "2026-12-23T04:41:44Z",
+    "source_sha256": "86a448900d664e36376bf2dd64cc36b13d5cbd3c49240d00cbab8fcfd705e5a5",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.openaudible.openaudible",
+    "team_id": "XQ3TNHB55H",
+    "designated_requirement": "identifier \"org.openaudible.openaudible\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"XQ3TNHB55H\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: istherenet
+name: IsThereNet
+vendor: THE LOW-TECH GUYS SRL
+bundle_id: com.lowtechguys.IsThereNet
+team_id: RDDXV84A73
+homepage: https://lowtechguys.com/istherenet/
+description: Draws a thin coloured line at the top of the screen when the internet connection drops, so outages are noticed at once.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://files.lowtechguys.com/istherenet/appcast.xml
+  blocking:
+    - com.lowtechguys.IsThereNet
+  self_updates: true
+  app: IsThereNet.app
+uninstall:
+  quit:
+    - com.lowtechguys.IsThereNet
+  remove:
+    - /Applications/IsThereNet.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.lowtechguys.IsThereNet
+    - ~/Library/Caches/com.lowtechguys.IsThereNet
+    - ~/Library/HTTPStorages/com.lowtechguys.IsThereNet
+    - ~/Library/Preferences/com.lowtechguys.IsThereNet.plist
+    - ~/Library/WebKit/com.lowtechguys.IsThereNet
+aliases: []
+sources:
+  homebrew: istherenet

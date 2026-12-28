@@ -1,0 +1,30 @@
+id: archi
+name: Archi
+vendor: Phillip Beauvoir
+bundle_id: com.archimatetool.editor
+team_id: 375WT5T296
+homepage: https://www.archimatetool.com/
+description: Open-source modelling tool for ArchiMate enterprise architecture models, views and reports, with scripting and collaboration plug-ins.
+category: productivity
+install:
+  format: dmg
+  download: https://github.com/archimatetool/archi.io/releases/download/*/Archi-Mac-Silicon-*.dmg
+  version_from:
+    type: page
+    url: https://www.archimatetool.com/download/
+  blocking:
+    - com.archimatetool.editor
+  app: Archi.app
+uninstall:
+  quit:
+    - com.archimatetool.editor
+  remove:
+    - /Applications/Archi.app
+  remove_user_data:
+    - ~/Library/Caches/com.archimatetool.editor
+    - ~/Library/HTTPStorages/com.archimatetool.editor
+    - ~/Library/Preferences/com.archimatetool.editor.plist
+    - ~/Library/Saved Application State/com.archimatetool.editor.savedState
+aliases: []
+sources:
+  installomator: archimate

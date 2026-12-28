@@ -1,0 +1,32 @@
+id: highball
+name: Highball
+vendor: Gauthier PIARRETTE
+bundle_id: app.highball.Highball
+team_id: B95M7DARU4
+homepage: https://github.com/gauthierpiarrette/highball
+description: Game launcher that brings PC game libraries to the Mac in one place.
+category: other
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: gauthierpiarrette/highball
+    asset: Highball.dmg
+  blocking:
+    - app.highball.Highball
+  self_updates: true
+  app: Highball.app
+uninstall:
+  quit:
+    - app.highball.Highball
+  remove:
+    - /Applications/Highball.app
+  remove_user_data:
+    - ~/Library/Application Support/Highball
+    - ~/Library/Caches/app.highball.Highball
+    - ~/Library/HTTPStorages/app.highball.Highball
+    - ~/Library/Preferences/app.highball.Highball.plist
+    - ~/Library/WebKit/app.highball.Highball
+aliases: []
+sources:
+  homebrew: highball

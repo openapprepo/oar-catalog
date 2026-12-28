@@ -1,0 +1,33 @@
+id: extradock
+name: extraDock
+vendor: AMP STUDIO LTD EOOD
+bundle_id: dignicy.extraDock
+team_id: RNPUB985DV
+homepage: https://extradock.app/
+description: Adds extra docks for apps, files and folders that can be placed and styled anywhere on the screen.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: AppitStudio/extra-dock-updates
+    asset: extraDock.dmg
+  blocking:
+    - dignicy.extraDock
+  self_updates: true
+  app: extraDock.app
+uninstall:
+  quit:
+    - dignicy.extraDock
+  remove:
+    - /Applications/extraDock.app
+  remove_user_data:
+    - ~/Library/Application Support/ExtraDock
+    - ~/Library/Caches/dignicy.extraDock
+    - ~/Library/HTTPStorages/dignicy.extraDock
+    - ~/Library/Preferences/dignicy.extraDock.lifecycle.plist
+    - ~/Library/Preferences/dignicy.extraDock.plist
+    - ~/Library/Saved Application State/dignicy.extraDock.savedState
+aliases: []
+sources:
+  homebrew: extradock

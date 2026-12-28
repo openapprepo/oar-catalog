@@ -1,0 +1,27 @@
+id: macdirstat
+name: MacDirStat
+vendor: Mind Meat Machine, LLC
+bundle_id: io.github.phalladar.MacDirStat
+team_id: G99WQY2ZW3
+homepage: https://github.com/phalladar/MacDirStat
+description: Disk usage viewer that maps folders and files as a treemap, so the largest items stand out at a glance.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: phalladar/MacDirStat
+    asset: MacDirStat.zip
+  blocking:
+    - io.github.phalladar.MacDirStat
+  app: MacDirStat.app
+uninstall:
+  quit:
+    - io.github.phalladar.MacDirStat
+  remove:
+    - /Applications/MacDirStat.app
+  remove_user_data:
+    - ~/Library/Preferences/io.github.phalladar.MacDirStat.plist
+aliases: []
+sources:
+  homebrew: macdirstat

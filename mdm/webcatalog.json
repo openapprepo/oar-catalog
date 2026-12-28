@@ -1,0 +1,42 @@
+{
+  "id": "webcatalog",
+  "status": "analysed",
+  "analysed": {
+    "version": "85.4.1",
+    "at": "2026-12-22T23:49:49Z",
+    "source_sha256": "9dd7d2d3c408f96183565d939a8808dd02a4d3d6ff2410028b08031ac8c895e6",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.webcatalog.jordan",
+    "team_id": "36UJGA8U65",
+    "designated_requirement": "identifier \"com.webcatalog.jordan\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"36UJGA8U65\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.webcatalog.jordan"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

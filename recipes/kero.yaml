@@ -1,0 +1,39 @@
+id: kero
+name: Kero
+vendor: xinyu zeng
+bundle_id: sh.kero
+team_id: GJE9R5VE87
+homepage: https://kero.sh/
+description: Terminal for coding agents that groups sessions by project, so several agents can run side by side.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: egoist/kero
+    asset: kero-*-arm64.dmg
+  blocking:
+    - sh.kero
+  self_updates: true
+  app: Kero.app
+uninstall:
+  quit:
+    - sh.kero
+  remove:
+    - /Applications/Kero.app
+  launchd:
+    - sh.kero.kerod
+  remove_user_data:
+    - ~/Library/Application Support/kero
+    - ~/Library/Caches/kero
+    - ~/Library/Caches/sh.kero
+    - ~/Library/HTTPStorages/kero.binarycookies
+    - ~/Library/HTTPStorages/sh.kero
+    - ~/Library/HTTPStorages/sh.kero.binarycookies
+    - ~/Library/Preferences/kero.plist
+    - ~/Library/Preferences/sh.kero.plist
+    - ~/Library/WebKit/kero
+    - ~/Library/WebKit/sh.kero
+aliases: []
+sources:
+  homebrew: kero

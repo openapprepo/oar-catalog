@@ -1,0 +1,32 @@
+id: iexplorer
+name: iExplorer
+vendor: Macroplant LLC
+bundle_id: com.macroplant.iExplorer
+team_id: H2C3XE4Q3U
+homepage: https://macroplant.com/iexplorer
+description: Browses an iPhone or iPad and copies its messages, photos, music and other files to the Mac.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://macroplant.com/iexplorer/mac/v4/appcast
+    version: version
+  blocking:
+    - com.macroplant.iExplorer
+  app: iExplorer.app
+uninstall:
+  quit:
+    - com.macroplant.iExplorer
+  remove:
+    - /Applications/iExplorer.app
+  remove_user_data:
+    - ~/Library/Caches/com.macroplant.iExplorer
+    - ~/Library/Caches/KSCrash/iExplorer
+    - ~/Library/HTTPStorages/com.macroplant.iExplorer
+    - ~/Library/HTTPStorages/com.macroplant.iExplorer.binarycookies
+    - ~/Library/Preferences/com.macroplant.iExplorer.plist
+    - ~/Library/Saved Application State/com.macroplant.iExplorer.savedState
+aliases: []
+sources:
+  homebrew: iexplorer

@@ -6,8 +6,11 @@
 import AppKit
 import ImageIO
 
-/// Quality 0.85: about 11 KB at 512 px and 3 KB at 128 px, with no visible loss (README, "Icons").
-let quality = 0.85
+/// Quality 0.85: about 11 KB at 512 px and 3 KB at 128 px, with no visible loss (README, "Icons"). A detailed icon can
+/// come out larger than tools/icon-check.ts allows (64 KB at 512 px, 16 KB at 128 px): then step the quality down until
+/// it fits, and fail only when even the lowest step does not.
+let qualities = [0.85, 0.75, 0.65, 0.55, 0.45]
+let maxBytes = [512: 64 * 1024, 128: 16 * 1024]
 
 let args = CommandLine.arguments
 guard args.count == 3 else {
@@ -24,10 +27,15 @@ for size in [512, 128] {
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     icon.draw(in: NSRect(x: 0, y: 0, width: size, height: size))
     NSGraphicsContext.restoreGraphicsState()
-    let data = NSMutableData()
-    guard let image = rep.cgImage,
-          let dest = CGImageDestinationCreateWithData(data, "public.avif" as CFString, 1, nil) else { exit(1) }
-    CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-    guard CGImageDestinationFinalize(dest) else { exit(1) }
-    try (data as Data).write(to: URL(fileURLWithPath: "\(args[2])-\(size).avif"))
+    guard let image = rep.cgImage else { exit(1) }
+    var encoded: Data?
+    for quality in qualities {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, "public.avif" as CFString, 1, nil) else { exit(1) }
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { exit(1) }
+        encoded = data as Data
+        if data.length <= maxBytes[size]! { break }
+    }
+    try encoded!.write(to: URL(fileURLWithPath: "\(args[2])-\(size).avif"))
 }

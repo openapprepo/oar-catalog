@@ -1,0 +1,30 @@
+id: chalk
+name: Chalk
+vendor: Pierre Chatelier
+bundle_id: fr.chachatelier.pierre.Chalk
+team_id: 7SFX84GNR7
+homepage: https://www.chachatelier.fr/chalk/
+description: Calculator with arbitrary precision and formulas shown in mathematical notation, also for equations and bases.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://pierre.chachatelier.fr/chalk/downloads/chalk-sparkle-en.rss
+  blocking:
+    - fr.chachatelier.pierre.Chalk
+  self_updates: true
+  app: Chalk.app
+uninstall:
+  quit:
+    - fr.chachatelier.pierre.Chalk
+  remove:
+    - /Applications/Chalk.app
+  remove_user_data:
+    - ~/Library/Autosave Information/Calculator.chalk
+    - ~/Library/Caches/fr.chachatelier.pierre.Chalk
+    - ~/Library/Cookies/fr.chachatelier.pierre.Chalk.binarycookies
+    - ~/Library/Preferences/fr.chachatelier.pierre.Chalk.plist
+aliases: []
+sources:
+  homebrew: chalk

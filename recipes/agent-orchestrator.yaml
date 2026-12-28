@@ -1,0 +1,30 @@
+id: agent-orchestrator
+name: Agent Orchestrator
+vendor: Prateek Karnal
+bundle_id: dev.agent-orchestrator.desktop
+team_id: X9LNSP8MC2
+homepage: https://orchestrator.inc/
+description: Runs several AI coding agents side by side, each in its own workspace, and keeps track of what every agent is doing.
+category: development
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: OrchestratorInc/agent-orchestrator
+    asset: Agent.Orchestrator-darwin-arm64-*.zip
+  blocking:
+    - dev.agent-orchestrator.desktop
+  self_updates: true
+  app: Agent Orchestrator.app
+uninstall:
+  quit:
+    - dev.agent-orchestrator.desktop
+  remove:
+    - /Applications/Agent Orchestrator.app
+  remove_user_data:
+    - ~/Library/Caches/agent-orchestrator-updater
+    - ~/Library/Preferences/dev.agent-orchestrator.desktop.plist
+    - ~/Library/Saved Application State/dev.agent-orchestrator.desktop.savedState
+aliases: []
+sources:
+  homebrew: agent-orchestrator

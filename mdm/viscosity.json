@@ -1,0 +1,72 @@
+{
+  "id": "viscosity",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.13.3",
+    "at": "2026-12-22T22:49:45Z",
+    "source_sha256": "04babd968d35c9ebd1066fe7786454443ccf734a72777b8f91cafc0efb4866ef",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.viscosityvpn.Viscosity",
+    "team_id": "34XR7GXFPX",
+    "designated_requirement": "identifier \"com.viscosityvpn.Viscosity\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34XR7GXFPX\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.sparklabs.ViscosityHelper",
+      "identifier_type": "path",
+      "identifier": "com.sparklabs.ViscosityHelper",
+      "team_id": "34XR7GXFPX",
+      "designated_requirement": "anchor apple generic and identifier \"com.sparklabs.ViscosityHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34XR7GXFPX\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Viscosity: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Viscosity: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.sparklabs.Viscosity.NetworkExtension",
+      "team_id": "34XR7GXFPX",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.sparklabs.Viscosity.NetworkExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"34XR7GXFPX\")",
+      "network_providers": [
+        "filter-data",
+        "filter-packet"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.sparklabs.ViscosityHelper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.viscosityvpn.Viscosity"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

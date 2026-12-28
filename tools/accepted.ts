@@ -8,6 +8,11 @@
 // version and per run. A complaint this file does not recognise is a kind of its own that can not be accepted, so
 // anything new asks for a person.
 //
+// Another is that the app looks stopped (`discontinued`, tools/signals.ts): a maintainer checked with the vendor and the
+// app stays. `kinds` are the signs that were seen. It holds for signs up to `accepted_on`: a later one, such as a new
+// statement of the vendor, asks for a person again. The daily check (tools/discontinued.ts) reads it too. An app that is
+// only quiet is not accepted here: that is what the recipe's min_update_frequency is for.
+//
 // The others are the findings for which the hourly MDM check withholds a version by itself (tools/withheld.ts,
 // CI_REASONS: the signature or the notarisation of a new version did not check out). Such a finding is accepted only
 // for the one `version` it names, so accepting it never lets a later bad version through: the check then does not
@@ -19,6 +24,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { stopText, type Stop } from "./homebrew.ts";
 import { VERSION_RE } from "./recipe.ts";
 import { CI_REASONS } from "./withheld.ts";
 
@@ -26,7 +32,7 @@ import { CI_REASONS } from "./withheld.ts";
 export const VERSION_FINDINGS = CI_REASONS;
 export type VersionFinding = (typeof VERSION_FINDINGS)[number];
 /** The findings that can be accepted. */
-export const FINDINGS = ["strict-signature", ...VERSION_FINDINGS] as const;
+export const FINDINGS = ["strict-signature", "discontinued", ...VERSION_FINDINGS] as const;
 export type Finding = (typeof FINDINGS)[number];
 export const isVersionFinding = (f: unknown): f is VersionFinding => (VERSION_FINDINGS as readonly unknown[]).includes(f);
 
@@ -41,6 +47,13 @@ export function httpsUrl(v: unknown): v is string {
   }
 }
 
+/** The signs in the finding `discontinued`, as tools/signals.ts names them. */
+export const STOP_KINDS: readonly string[] = ["homebrew", "archived", "repository-gone", "statement", "page", "download"];
+
+/** Whether a maintainer looked at a sign of this kind that the app stopped, and the app stays; `since` is its date. */
+export const staysDespite = (file: AcceptedFile | null, kind: string, since?: string): AcceptedFinding | undefined =>
+  file?.findings.find((f) => f.finding === "discontinued" && f.kinds?.includes(kind) && (since === undefined || since <= f.accepted_on));
+
 /** A complaint of codesign --strict that this file does not know: never accepted. */
 export const UNRECOGNISED = "unrecognised: ";
 
@@ -48,7 +61,7 @@ export interface AcceptedFinding {
   finding: Finding;
   /** For not-notarised and signature: the one version it is accepted for. */
   version?: string;
-  /** What was seen and accepted: for strict-signature the kinds of complaint of codesign --strict (required there). */
+  /** What was seen and accepted: for strict-signature the kinds of complaint of codesign --strict, for discontinued the signs (STOP_KINDS; required for both). */
   kinds?: string[];
   /** Why it is accepted, as checked fact. */
   reason: string;
@@ -117,6 +130,7 @@ export function checkAccepted(file: string, doc: unknown): AcceptedFile {
       if (!Array.isArray(f.kinds) || f.kinds.length === 0 || f.kinds.some((k) => typeof k !== "string" || k.trim() !== k || k === "")) throw bad(file, `${at}.kinds must be a list of what was seen`);
       if (new Set(f.kinds).size !== f.kinds.length) throw bad(file, `${at}.kinds names something twice`);
       if ((f.kinds as string[]).some((k) => k.startsWith(UNRECOGNISED))) throw bad(file, `${at}.kinds: a complaint the check does not recognise can not be accepted`);
+      if (f.finding === "discontinued" && !f.kinds.every((k) => STOP_KINDS.includes(k as string))) throw bad(file, `${at}.kinds must be signs that the app stopped: ${STOP_KINDS.join(", ")} (for a quiet app, set min_update_frequency in its recipe)`);
     }
     if (typeof f.reason !== "string" || f.reason.trim().length < 20) throw bad(file, `${at}.reason must say why it is accepted`);
     if (typeof f.accepted_by !== "string" || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(f.accepted_by)) throw bad(file, `${at}.accepted_by must be a GitHub login`);
@@ -191,11 +205,29 @@ export function strictSeen(out: string, app: string, where: string): StrictSeen 
 /** The flag the check raises for a strict failure starts with this; the rest is codesign's own words, cut short. */
 export const strictFlag = (where: string): string => `${where}: the signature is valid but fails codesign --strict: `;
 
+/** The flag for an app that Homebrew marks as stopped. */
+export const stopFlag = (s: Stop): string => `${stopText(s)}; check with the vendor whether the app is still maintained`;
+
 /**
  * Takes the findings a person accepted out of the flags. A strict failure is accepted only when every kind of
  * complaint seen is one the record names; one kind more and it asks for a person again.
  */
-export function applyAccepted<R extends { flags: string[]; strict?: StrictSeen[]; accepted?: AcceptedFlag[] }>(res: R, file: AcceptedFile | null): R {
+export function applyAccepted<R extends { flags: string[]; strict?: StrictSeen[]; stop?: Stop; accepted?: AcceptedFlag[] }>(res: R, file: AcceptedFile | null): R {
+  const stay = res.stop && staysDespite(file, "homebrew", res.stop.since);
+  const flag = res.stop ? res.flags.indexOf(stopFlag(res.stop)) : -1;
+  if (stay && flag >= 0) {
+    res.flags.splice(flag, 1);
+    (res.accepted ??= []).push({
+      where: "Homebrew",
+      finding: "discontinued",
+      kinds: ["homebrew"],
+      files: [],
+      reason: stay.reason.trim(),
+      accepted_by: stay.accepted_by,
+      accepted_on: stay.accepted_on,
+      ...(stay.pull_request !== undefined ? { pull_request: stay.pull_request } : {}),
+    });
+  }
   const record = file?.findings.find((f) => f.finding === "strict-signature");
   if (!record?.kinds) return res;
   for (const s of res.strict ?? []) {

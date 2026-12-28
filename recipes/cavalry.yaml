@@ -1,0 +1,28 @@
+id: cavalry
+name: Cavalry
+vendor: Scene Group Limited
+bundle_id: com.scenegroup.cavalry
+team_id: TB4YVNQHVC
+homepage: https://cavalry.studio/
+description: Procedural 2D animation tool for motion graphics, built around layers, behaviours and keyframes.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.scenegroup.cavalry
+  app: Cavalry.app
+  download: https://cavalry.studio/downloads/latest/Cavalry.dmg
+uninstall:
+  quit:
+    - com.scenegroup.cavalry
+  remove:
+    - /Applications/Cavalry.app
+  remove_user_data:
+    - ~/Library/Application Support/Cavalry
+    - ~/Library/Caches/com.scenegroup.cavalry
+    - ~/Library/Preferences/Cavalry
+aliases: []
+sources:
+  homebrew: cavalry

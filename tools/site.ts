@@ -17,7 +17,7 @@ import { loadDeprecations, type Deprecation } from "./deprecated.ts";
 import type { Fact, History } from "./history.ts";
 import { readState, type Checked } from "./mdm-refresh.ts";
 import { parseApp, type AppProfiles, type ProfileVersion } from "./profiles.ts";
-import type { Recipe } from "./recipe.ts";
+import { onlyPackage, UPDATE_MANAGER, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -161,6 +161,9 @@ ${body}
 `;
 }
 
+/** An app whose main job is to install and update other software. */
+const isUpdateManager = (r: Recipe): boolean => r.info?.role === UPDATE_MANAGER;
+
 /** The facts an app has that the list can filter on. */
 export function flags(r: Recipe, m: MdmInfo | undefined, s: StatusInfo | undefined): string[] {
   const f: string[] = [];
@@ -168,6 +171,7 @@ export function flags(r: Recipe, m: MdmInfo | undefined, s: StatusInfo | undefin
   if (m?.kernel_extensions?.length) f.push("kext");
   if (m?.background_items?.some((b) => b.found_in !== "recipe")) f.push("bg");
   if (r.install.format === "pkg") f.push("pkg");
+  if (isUpdateManager(r)) f.push("manager");
   if (s?.deprecated) f.push("deprecated");
   return f;
 }
@@ -190,6 +194,7 @@ export function homePage(d: SiteData): string {
     const f = flags(r, m, s);
     const rel = released(v);
     const badges = [
+      f.includes("manager") ? `<span class="badge">Update manager</span>` : "",
       f.includes("sysext") ? `<span class="badge">System extension</span>` : "",
       f.includes("kext") ? `<span class="badge">Kernel extension</span>` : "",
       f.includes("pkg") ? `<span class="badge">pkg</span>` : "",
@@ -204,7 +209,7 @@ export function homePage(d: SiteData): string {
   }).join("\n");
   const cats = Object.keys(CATEGORY_LABELS).filter((c) => counts.has(c))
     .map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(CATEGORY_LABELS[c])} <span class="n">${counts.get(c)}</span></button>`).join("\n");
-  const flagButtons = [["sysext", "System extension"], ["kext", "Kernel extension"], ["bg", "Runs in the background"], ["pkg", "Installs a pkg"], ["deprecated", "Deprecated"]]
+  const flagButtons = [["sysext", "System extension"], ["kext", "Kernel extension"], ["bg", "Runs in the background"], ["pkg", "Installs a pkg"], ["manager", "Update manager"], ["deprecated", "Deprecated"]]
     .map(([f, label]) => `<button type="button" class="chip flag" data-flag="${f}" aria-pressed="false">${label}</button>`).join("\n");
   const body = `<main>
 <p class="lead">An open catalog of macOS apps: how to find, check, install, update and remove them, and what an MDM needs to allow them. ${d.recipes.length} apps.</p>
@@ -268,7 +273,7 @@ function profileLinks(id: string, v: ProfileVersion): string {
 /** One file to download: what it does in a sentence, what is in it when opened, and the button. */
 function profileRow(id: string, file: string, name: string, does: string, inside: string[], review = false): string {
   const type = file.endsWith(".json") ? ".app-settings.json" : ".mobileconfig";
-  return `<li class="part"><div class="what"><h3>${name}${review ? ` <span class="badge warn">Review first</span>` : ""}</h3><p>${does}</p>${inside.length ? `<details><summary>What is in it (${inside.length})</summary><ul>${inside.join("")}</ul></details>` : ""}</div>
+  return `<li class="part"><div class="what"><h4>${name}${review ? ` <span class="badge warn">Review first</span>` : ""}</h4><p>${does}</p>${inside.length ? `<details><summary>What is in it (${inside.length})</summary><ul>${inside.join("")}</ul></details>` : ""}</div>
 <a class="get" href="${profileHref(id, file)}" download="${esc(file)}" aria-label="Download ${name} (${type})"><strong>Download</strong><span>${type}</span></a></li>`;
 }
 
@@ -315,7 +320,7 @@ function profileRows(r: Recipe, v: Pick<ProfileVersion, "file" | "privacy_file" 
 }
 
 /** Who the profiles are for: the catalog is for individuals too, and they need none of this. */
-export const PROFILE_AUDIENCE = `<p class="note paud">For system administrators and organizations that manage Macs with an MDM (mobile device management). You do not need these to use the app on your own Mac.</p>`;
+export const PROFILE_AUDIENCE = `<p class="note paud">For system administrators and organizations that manage Macs with an MDM (mobile device management). You do not need anything below to use the app on your own Mac.</p>`;
 /** Shown above every profile download: the facts are what the analysis found, not what an organization needs. */
 export const PROFILE_WARNING = `<p class="pwarn"><strong>Review before you deploy.</strong> These profiles are made automatically from an analysis of the app. They can allow more than the app needs, or than your organization wants.</p>`;
 const grantList = (v: ProfileVersion) => `<ul class="diff">${v.added.map((g) => `<li><span class="sign">+</span> <code>${esc(g)}</code></li>`).join("")}${v.removed.map((g) => `<li><span class="sign">−</span> <code>${esc(g)}</code></li>`).join("")}</ul>`;
@@ -358,8 +363,7 @@ export function profileCheck(cur: ProfileVersion, m: MdmInfo | undefined, c: Che
 function profileSection(r: Recipe, p: AppProfiles | undefined, made: boolean, m?: MdmInfo, c?: Checked | null, latest?: string): string {
   const cur = p?.versions[0];
   // Analysed, and never anything to grant: the same four rows, all without a file.
-  if (!p || !cur) return made && m?.status === "analysed" ? `<section class="profiles" aria-labelledby="profile"><h2 id="profile">MDM configuration profiles</h2>
-${PROFILE_AUDIENCE}
+  if (!p || !cur) return made && m?.status === "analysed" ? `<section class="profiles" aria-labelledby="profile"><h3 id="profile">MDM configuration profiles</h3>
 <ul class="parts">
 ${profileRows(r, { file: null, privacy_file: null, notifications_file: null, declaration: null, grants: [] }, m)}
 </ul>
@@ -367,8 +371,7 @@ ${profileRows(r, { file: null, privacy_file: null, notifications_file: null, dec
   const rows = profileRows(r, cur, m);
   const any = [cur.file, cur.privacy_file, cur.notifications_file, cur.declaration].some(Boolean);
   const history = p.versions.map((v, i) => `<li><div><strong>v${esc(v.version)}</strong> <span class="note">${esc(day(v.date))} · app ${code(v.app_version ?? "unknown")} · macOS ${esc(v.schema)}</span></div>${i ? `<div class="files">${profileLinks(r.id, v)}</div>` : ""}${changeOf(v)}</li>`).join("");
-  return `<section class="profiles" aria-labelledby="profile"><h2 id="profile">MDM configuration profiles</h2>
-${PROFILE_AUDIENCE}
+  return `<section class="profiles" aria-labelledby="profile"><h3 id="profile">MDM configuration profiles</h3>
 ${any ? `${profileCheck(cur, m, c, latest)}
 ${PROFILE_WARNING}` : ""}
 <ul class="parts">
@@ -405,7 +408,7 @@ export function readWith(an: MdmInfo["analysed"]): string {
 function identifierCard(r: Recipe, m: MdmInfo | undefined): string {
   const helpers = (m?.helpers ?? []).map((h) => copyable(`Helper (${h.identifier_type === "path" ? "executable" : "bundle"})${h.team_id && h.team_id !== r.team_id ? `, Team ID ${h.team_id}` : ""}`, h.identifier)).join("");
   const dr = m?.status === "analysed" ? m.code?.designated_requirement : undefined;
-  return `<section class="card ids"><h2>Identifiers</h2>
+  return `<section class="card ids" aria-labelledby="ids"><h3 id="ids">Identifiers</h3>
 ${copyable("Bundle ID", r.bundle_id)}${copyable("Team ID", r.team_id, `<a class="small" href="../../?q=${esc(r.team_id)}">All apps</a>`)}${helpers}
 ${dr ? `${copyable("Designated requirement", dr)}${m?.code?.requirement_from === "catalog" ? `<p class="note">The app's own requirement is weaker; this is the standard Developer ID requirement, checked to hold.</p>` : ""}` : ""}
 </section>`;
@@ -415,7 +418,7 @@ ${dr ? `${copyable("Designated requirement", dr)}${m?.code?.requirement_from ===
 function factsSection(r: Recipe, m: MdmInfo | undefined): string {
   if (!m || m.status !== "analysed") {
     const why = m?.status === "failed" ? `The analysis did not succeed (${esc(m.reason)}).` : "Not analysed yet.";
-    return `<section><h2>MDM facts</h2><p class="note">${why}</p></section>`;
+    return `<section id="asks"><h2>What the app can ask for</h2><p class="note">${why}</p></section>`;
   }
   const declared = m.declared_privacy?.length
     ? `<ul class="tags">${m.declared_privacy.map((p) => `<li title="${esc(p)}">${esc(PRIVACY_LABELS[p] ?? p)}</li>`).join("")}</ul>`
@@ -436,13 +439,30 @@ function factsSection(r: Recipe, m: MdmInfo | undefined): string {
   const kx = m.kernel_extensions?.length ? `<h3>Kernel extensions</h3><ul class="paths">${m.kernel_extensions.map((x) => `<li><code>${esc(x.bundle_id)}</code></li>`).join("")}</ul>` : "";
   const advice = m.advice?.length ? `<h3>Notes</h3><ul class="advice">${m.advice.map((a) => `<li><strong>${esc(a.service)}</strong> (${esc(a.target)}): ${esc(a.reason)}</li>`).join("")}</ul>` : "";
   const an = m.analysed;
-  return `<section class="mdm"><h2>MDM facts</h2>
+  // In plain words first, for someone who uses the app; the precise findings and where they were read are folded below.
+  const label = (p: string) => esc(PRIVACY_LABELS[p] ?? p);
+  const det = m.detected_privacy ?? [];
+  const sure = [...new Set([...(m.declared_privacy ?? []), ...det.filter((x) => x.level !== "possible").map((x) => x.service)].map(label))];
+  const maybe = [...new Set(det.filter((x) => x.level === "possible").map((x) => x.service).map(label))].filter((x) => !sure.includes(x));
+  const plain = [
+    sure.length ? `<li><strong>May ask you for access to</strong> ${words(sure)}.${maybe.length ? ` Some parts of it could also ask for ${words(maybe)}.` : ""}</li>`
+      : maybe.length ? `<li><strong>Could ask you for access to</strong> ${words(maybe)}, but only some parts of it use that.</li>`
+      : `<li><strong>Asks for no access</strong> to your camera, microphone, files or screen, as far as the catalog found.</li>`,
+    seen.length ? `<li><strong>Keeps ${plural(seen.length, "item")} in the background</strong>, which can run while the app is closed.</li>` : `<li><strong>Runs nothing in the background</strong> while it is closed, as far as the catalog found.</li>`,
+    m.system_extensions?.length || m.kernel_extensions?.length ? `<li><strong>Adds a system extension</strong>, which macOS asks you to allow in System Settings.</li>` : "",
+    m.notifications ? `<li><strong>Can send you notifications.</strong></li>` : `<li><strong>Sends no notifications</strong>, as far as the catalog found.</li>`,
+  ].join("");
+  return `<section class="mdm" id="asks"><h2>What the app can ask for</h2>
+<ul class="asks">${plain}</ul>
+<p class="note">This is the most the app may need, not what you must allow: macOS asks you first, and the choice stays yours.</p>
+<details class="more precise"><summary>The precise findings</summary>
 <h3>Privacy the app may ask for</h3>${privacy}
 <h3>Runs in the background</h3>${bg}
 ${sx}${kx}
 <h3>Notifications</h3><p class="plain">${m.notifications ? "The app can post notifications." : "No sign that the app posts notifications."}</p>
 ${advice}
-<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} These are what the app may need at most, not what to grant: that stays your choice. Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+<p class="note">Read from version ${code(an?.version ?? "unknown")} ${an?.method === "install" ? "after installing it on a test Mac" : "from the download, without installing"}, ${timeEl(an?.at)}. ${readWith(an)} Data: <a href="${REPO}/blob/main/mdm/${esc(r.id)}.json">mdm/${esc(r.id)}.json</a>.</p>
+</details>
 </section>`;
 }
 
@@ -479,9 +499,11 @@ export function appPage(r: Recipe, d: SiteData): string {
   const home = httpsLink(r.homepage);
   const host = home ? new URL(home).host.replace(/^www\./, "") : "";
   const succ = s?.deprecated?.successor && ID.test(s.deprecated.successor) ? d.recipes.find((x) => x.id === s.deprecated!.successor) : undefined;
+  const next = dep?.successor ? d.recipes.find((x) => x.id === dep.successor) : undefined;
   const banner = s?.deprecated
     ? `<div class="banner" role="note"><strong>Deprecated since ${esc(day(s.deprecated.since))}.</strong> ${esc(dep?.reason ?? DEPRECATED_REASON[s.deprecated.reason] ?? "")} ${succ ? `Use <a href="../${esc(succ.id)}/">${esc(succ.name)}</a> instead. ` : ""}The recipe stays to remove the app until ${esc(day(s.deprecated.removed_after))}.</div>`
-    : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> Unless a version that installs comes, the app is deprecated 14 days after that.</div>` : "";
+    : s?.install_failing_since ? `<div class="banner" role="note"><strong>The install test fails since ${esc(day(s.install_failing_since))}.</strong> The app stays in the catalog; a maintainer looks at it.</div>`
+    : dep?.last_day ? `<div class="banner" role="note"><strong>This app stops: its last day is ${esc(dep.last_day)}.</strong> ${esc(dep.reason)}${next ? ` Use <a href="../${esc(next.id)}/">${esc(next.name)}</a> instead.` : ""}</div>` : "";
   const rel = released(v);
   const versionBox = v
     ? `<div class="latest"><div class="k">Latest version</div><div class="v mono">${esc(v.version)}</div>${rel ? `<div class="k">released ${timeEl(rel.at)} <span class="src">(${RELEASED_FROM[rel.from]})</span></div>` : `<div class="k">release date not known</div>`}${v.first_seen ? `<div class="k">first seen by the catalog ${timeEl(v.first_seen, true)}</div>` : ""}</div>`
@@ -490,11 +512,9 @@ export function appPage(r: Recipe, d: SiteData): string {
   const updates = ins.self_updates ? `yes${ins.self_updates_when === "background" ? ", also while it is closed" : ", while it is open"}` : r.updates?.by === "vendor" ? `by the vendor's own tool: ${esc(r.updates.reason)}` : "no: the catalog updates it";
   const download = httpsLink(v?.download) ?? (ins.download && !ins.download.includes("*") ? httpsLink(ins.download) : undefined);
   const install = dl([
-    ["Format", esc(ins.format) + (ins.pkg ? ` with ${code(ins.pkg)}` : ins.installer ? `, runs ${code(ins.installer.app)}` : ins.app ? `, copies ${code(ins.app)}` : "")],
+    ["Format", esc(ins.format) + (ins.pkg ? ` with ${code(ins.pkg)}` : ins.installer ? `, runs ${code(ins.installer.app)}` : ins.app ? `, copies ${code(ins.app)}` : onlyPackage(ins) ? " with one package" : "")],
     ["Version from", esc(VERSION_FROM[ins.version_from.type] ?? ins.version_from.type)],
-    ["Updates itself", updates],
     ["Download", download ? `<a href="${esc(download)}">${esc(download.length > 80 ? download.slice(0, 77) + "…" : download)}</a>` : ""],
-    ["Minimum macOS", r.min_macos ? esc(r.min_macos) : ""],
     ["Quit before updating", (ins.blocking ?? []).map(code).join(" ")],
     ["Homebrew cask", r.sources?.homebrew ? code(r.sources.homebrew) : ""],
     ["Installomator label", r.sources?.installomator ? code(r.sources.installomator) : ""],
@@ -509,24 +529,50 @@ export function appPage(r: Recipe, d: SiteData): string {
   const versions = h?.entries.length ? historyTable(r, h) : v
     ? `<table class="versions"><thead><tr><th>Version</th><th>Released</th><th>First seen by the catalog</th></tr></thead><tbody><tr><td class="mono">${esc(v.version)}</td><td>${rel ? `${timeEl(rel.at)} <span class="note">${RELEASED_FROM[rel.from]}</span>` : ""}</td><td>${timeEl(v.first_seen, true)}</td></tr></tbody></table>`
     : `<p class="note">The catalog's check has not read a version yet.</p>`;
+  // The one thing most visitors come for: the app itself, from the vendor. A fixed link downloads it, else the vendor's site has it.
+  const get = download
+    ? `<p class="getapp"><a class="cta" href="${esc(download)}">Download${v ? ` ${esc(v.version)}` : ""}</a> <span class="note">Straight from the vendor, ${esc(new URL(download).host)}</span></p>`
+    : home ? `<p class="getapp"><a class="cta" href="${esc(home)}">Get it from ${esc(host)}</a></p>` : "";
+  const glance = dl([
+    ["Kind", isUpdateManager(r) ? "Update manager" : ""],
+    ["Updates itself", updates],
+    ["Needs", r.min_macos ? `macOS ${esc(r.min_macos)} or later` : ""],
+    ["Format", esc(ins.format)],
+  ]);
   const body = `<main class="apppage">
 <p class="crumb"><a href="../../">All apps</a> / <a href="../../?c=${esc(r.category)}">${esc(CATEGORY_LABELS[r.category] ?? r.category)}</a></p>
 ${banner}
+<div class="cols">
 <div class="hero">
 <img class="icon big" src="../../icons/${esc(r.id)}-128.avif" alt="" width="88" height="88">
-<div class="intro"><h1>${esc(r.name)}</h1><p class="by">${esc(r.vendor)}${home ? ` · <a href="${esc(home)}">${esc(host)}</a>` : ""}</p><p>${esc(r.description)}</p></div>
-${versionBox}
+<div class="intro"><h1>${esc(r.name)}</h1><p class="by">${esc(r.vendor)}${home ? ` · <a href="${esc(home)}">${esc(host)}</a>` : ""}</p><p>${esc(r.description)}</p>${isUpdateManager(r) ? `<p class="note">An update manager: it installs and updates other software itself. The version here is that of the manager, not of what it installs.</p>` : ""}${get}</div>
 </div>
-<div class="cols">
-<aside>${identifierCard(r, m)}</aside>
+<aside class="card glance">
+${versionBox}
+${glance}
+<nav aria-labelledby="toc"><h2 id="toc">On this page</h2><ul>
+<li><a href="#asks">What the app can ask for</a></li>
+<li><a href="#versions">Versions</a></li>
+<li><a href="#install">Install and update</a></li>
+<li><a href="#uninstall">Uninstall</a></li>
+<li class="toadmin"><a href="#mdm">For MDM administrators</a> <span class="note">profiles and identifiers</span></li>
+</ul></nav>
+</aside>
 <div class="main">
 ${factsSection(r, m)}
-<section><h2>Versions and MDM changes</h2>${versions}</section>
-<section><h2>Install and update</h2>${install}</section>
-<section><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
+<section id="versions"><h2>Versions and MDM changes</h2>${versions}</section>
+<section id="install"><h2>Install and update</h2>${install}</section>
+<section id="uninstall"><h2>Uninstall</h2>${uninstall || `<p class="note">Nothing listed.</p>`}</section>
 </div>
+</div>
+<section class="admin" id="mdm" aria-labelledby="mdm-h">
+<h2 id="mdm-h">For MDM administrators</h2>
+${PROFILE_AUDIENCE}
+<div class="admincols">
 ${profileSection(r, p, d.profiles !== undefined, m, d.checked ? d.checked.get(r.id) ?? null : undefined, v?.version)}
+<div class="adminside">${identifierCard(r, m)}</div>
 </div>
+</section>
 </main>`;
   return page(`${r.name}: OAR Catalog`, `${r.name} by ${r.vendor} for macOS: latest version, install and uninstall data and MDM facts.`, "../../", body, ["app.js"], d.at);
 }

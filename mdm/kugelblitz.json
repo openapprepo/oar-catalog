@@ -1,0 +1,79 @@
+{
+  "id": "kugelblitz",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.2",
+    "at": "2026-12-23T23:22:26Z",
+    "source_sha256": "b2e9429addc3b03e5ed8a8e658131a20f743ed4df98e82f024df51be398c4c34",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "me.metaebene.Kugelblitz",
+    "team_id": "MZ2D45J5VM",
+    "designated_requirement": "anchor apple generic and identifier \"me.metaebene.Kugelblitz\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ2D45J5VM)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "LocalNetwork",
+    "Location",
+    "Photos"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Helpers/Space Juggler.app/Contents/MacOS/SpaceJuggler: IOHIDCheckAccess"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kugelblitz: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kugelblitz: Privacy_LocalNetwork"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Kugelblitz: Privacy_Photos"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "me.metaebene.Kugelblitz"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "me.metaebene.Kugelblitz.Preview",
+      "team_id": "MZ2D45J5VM",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/KugelblitzPreview.appex",
+      "designated_requirement": "anchor apple generic and identifier \"me.metaebene.Kugelblitz.Preview\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ2D45J5VM)"
+    },
+    {
+      "bundle_id": "me.metaebene.Kugelblitz.Share",
+      "team_id": "MZ2D45J5VM",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/KugelblitzShare.appex",
+      "designated_requirement": "anchor apple generic and identifier \"me.metaebene.Kugelblitz.Share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MZ2D45J5VM)"
+    }
+  ],
+  "advice": []
+}

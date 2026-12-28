@@ -26,6 +26,8 @@ test("a decision that does not fit is refused", () => {
     ["a successor that is no id", { ...ok, successor: "New App" }, /not a recipe id/],
     ["no login", { ...ok, deprecated_by: "-x" }, /GitHub login/],
     ["no real date", { ...ok, deprecated_on: "2027-02-30" }, /date/],
+    ["a last day before the decision", { ...ok, last_day: "2000-01-01" }, /last_day/],
+    ["a last day that is no date", { ...ok, last_day: "soon" }, /last_day/],
     ["an issue that is no number", { ...ok, issue: "12" }, /issue/],
   ] as const) {
     const doc2 = Array.isArray(doc) ? doc : Object.fromEntries(Object.entries(doc).filter(([, v]) => v !== undefined));

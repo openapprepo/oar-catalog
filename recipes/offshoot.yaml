@@ -1,0 +1,35 @@
+id: offshoot
+name: OffShoot
+vendor: The Sync Factory
+bundle_id: nl.syncfactory.Hedge.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/offshoot
+description: Copies and verifies camera cards and footage to several backup drives at once, with checksums and transfer reports.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/hedge/macos/appcast/hedge-prod.xml
+  blocking:
+    - nl.syncfactory.Hedge.Mac
+  pkg: OffShoot Installer.pkg
+uninstall:
+  quit:
+    - nl.syncfactory.Hedge.Mac
+  remove:
+    - /Applications/OffShoot.app
+  launchd:
+    - com.prograde.refreshpro.helpertool
+    - nl.syncfactory.Hedge.Mac.OwcHelper
+    - nl.syncfactory.HedgeHelper.Mac
+  pkgutil:
+    - nl.syncfactory.Hedge.Mac
+  remove_user_data:
+    - ~/Library/Caches/nl.syncfactory.Hedge.Mac
+    - ~/Library/HTTPStorages/nl.syncfactory.Hedge.Mac
+    - ~/Library/Preferences/nl.syncfactory.Hedge.Mac.plist
+    - ~/Library/Saved Application State/nl.syncfactory.Hedge.Mac.savedState
+aliases: []
+sources:
+  installomator: offshoot

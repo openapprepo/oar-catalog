@@ -1,0 +1,30 @@
+id: ltspice
+name: LTspice
+vendor: German Ergueta
+bundle_id: com.analog.ltspice
+team_id: QV9595QPXT
+homepage: https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html
+description: Electronic circuit simulator for drawing schematics and simulating analog circuits, with models of many parts.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://ltspice.analog.com/download/MacOS/appcast.xml
+  blocking:
+    - com.analog.ltspice
+  app: LTspice.app
+uninstall:
+  quit:
+    - com.analog.ltspice
+  remove:
+    - /Applications/LTspice.app
+  pkgutil:
+    - com.analog.ltspice
+  remove_user_data:
+    - ~/Library/Application Support/LTspice
+    - ~/Library/Preferences/com.analog.ltspice.plist
+    - ~/Library/Saved Application State/com.analog.LTspice.App.savedState
+aliases: []
+sources:
+  homebrew: ltspice

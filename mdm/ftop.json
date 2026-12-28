@@ -1,0 +1,36 @@
+{
+  "id": "ftop",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.2.12",
+    "at": "2026-12-27T02:24:20Z",
+    "source_sha256": "37843db16559db2397a444364d54595cf76a444a15f5b4e9a197f2ec6771686d",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "dev.ftop.app",
+    "team_id": "YHQ2HJF58N",
+    "designated_requirement": "identifier \"dev.ftop.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = YHQ2HJF58N",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/FtopPanel: addGlobalMonitorForEventsMatchingMask"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

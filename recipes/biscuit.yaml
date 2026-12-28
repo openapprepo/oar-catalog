@@ -1,0 +1,32 @@
+id: biscuit
+name: Biscuit
+vendor: Toshitaka Agata
+bundle_id: com.eatbiscult.biscult
+team_id: 5ZM2K55Y8Y
+homepage: https://eatbiscuit.com/
+description: Browser that groups web apps and tabs into spaces, each with its own sessions and accounts.
+category: browsers
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: agata/dl.biscuit
+    asset: Biscuit-*-arm64.dmg
+  blocking:
+    - com.eatbiscult.biscult
+  self_updates: true
+  app: Biscuit.app
+uninstall:
+  quit:
+    - com.eatbiscult.biscult
+  remove:
+    - /Applications/Biscuit.app
+  remove_user_data:
+    - ~/Library/Application Support/biscuit
+    - ~/Library/Logs/Biscuit
+    - ~/Library/Preferences/com.eatbiscuit.biscuit.plist
+    - ~/Library/Preferences/com.eatbiscult.biscult.plist
+    - ~/Library/Saved Application State/com.eatbiscult.biscult.savedState
+aliases: []
+sources:
+  homebrew: biscuit

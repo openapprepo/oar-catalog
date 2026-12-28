@@ -1,0 +1,29 @@
+id: devknife
+name: DevKnife
+vendor: Solo Tuna, MB
+bundle_id: com.solotuna.devknife
+team_id: RTL2SHG8YB
+homepage: https://devknife.app/
+description: Bundles small developer tools such as JSON formatting, Base64 and JWT decoding and hash generation in one app.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://files.solotuna.com/devknife/appcast.xml
+  blocking:
+    - com.solotuna.devknife
+  self_updates: true
+  app: DevKnife.app
+uninstall:
+  quit:
+    - com.solotuna.devknife
+  remove:
+    - /Applications/DevKnife.app
+  remove_user_data:
+    - ~/Library/Application Support/com.solotuna.devknife
+    - ~/Library/Application Support/DevKnife
+    - ~/Library/Preferences/com.solotuna.devknife.plist
+aliases: []
+sources:
+  homebrew: devknife

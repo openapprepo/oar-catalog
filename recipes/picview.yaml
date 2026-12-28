@@ -1,0 +1,28 @@
+id: picview
+name: PicView
+vendor: Ruben Hyldgaard Negendahl
+bundle_id: com.ruben2776.picview
+team_id: VR9BBW77YF
+homepage: https://picview.org/
+description: Fast open-source image viewer with a clean interface, support for many formats and basic editing tools.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Ruben2776/PicView
+    asset: PicView-*-macOS-arm64.dmg
+  blocking:
+    - com.ruben2776.picview
+  app: PicView.app
+uninstall:
+  quit:
+    - com.ruben2776.picview
+  remove:
+    - /Applications/PicView.app
+  remove_user_data:
+    - ~/Library/Application Support/Ruben2776/PicView
+    - ~/Library/Preferences/com.ruben2776.picview.plist
+aliases: []
+sources:
+  homebrew: picview

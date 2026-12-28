@@ -1,0 +1,71 @@
+{
+  "id": "offshoot",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.4",
+    "at": "2026-12-28T00:37:33Z",
+    "source_sha256": "a4b050e01a3b85f0e53e354b402a191172b0f9919665aaab132e06090fea9815",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "nl.syncfactory.Hedge.Mac",
+    "team_id": "A43D9X8EYU",
+    "designated_requirement": "anchor apple generic and identifier \"nl.syncfactory.Hedge.Mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = A43D9X8EYU)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/nl.syncfactory.Hedge.Mac.OwcHelper",
+      "identifier_type": "path",
+      "identifier": "nl.syncfactory.Hedge.Mac.OwcHelper",
+      "team_id": "A43D9X8EYU",
+      "designated_requirement": "anchor apple generic and identifier \"nl.syncfactory.Hedge.Mac.OwcHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = A43D9X8EYU)"
+    }
+  ],
+  "declared_privacy": [
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.prograde.refreshpro.helpertool",
+      "program": "/Library/PrivilegedHelperTools/com.prograde.refreshpro.helpertool",
+      "team_id": "QB89T2VH28"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "nl.syncfactory.Hedge.Mac.OwcHelper",
+      "program": "/Library/PrivilegedHelperTools/nl.syncfactory.Hedge.Mac.OwcHelper",
+      "team_id": "A43D9X8EYU"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "nl.syncfactory.HedgeHelper.Mac",
+      "program": "/Library/PrivilegedHelperTools/nl.syncfactory.HedgeHelper.Mac",
+      "team_id": "A43D9X8EYU"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "nl.syncfactory.Hedge.Mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "nl.syncfactory.Hedge.Mac.OffShootFinderExtension",
+      "team_id": "A43D9X8EYU",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/OffShootFinderExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"nl.syncfactory.Hedge.Mac.OffShootFinderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = A43D9X8EYU)"
+    }
+  ],
+  "advice": []
+}

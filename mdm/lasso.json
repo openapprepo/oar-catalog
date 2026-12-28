@@ -1,0 +1,60 @@
+{
+  "id": "lasso",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.8.6",
+    "at": "2026-12-26T17:55:25Z",
+    "source_sha256": "a902baf101d1774d54d906a503ec3a4f829801f5cb9b9a9754fe996d606a974b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.heavylightapps.lasso",
+    "team_id": "54HW5825ZV",
+    "designated_requirement": "anchor apple generic and identifier \"com.heavylightapps.lasso\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"54HW5825ZV\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Lasso: AXIsProcessTrusted",
+        "Contents/MacOS/Lasso: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Lasso: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Lasso: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Lasso: CGPreflightScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.heavylightapps.lasso"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

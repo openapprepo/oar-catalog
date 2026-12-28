@@ -1,0 +1,35 @@
+id: dockview-2
+name: DockView 2
+vendor: Sergii Gerasimenko
+bundle_id: com.macplus-software.com.DockView-2
+team_id: ZCQ7H77CA9
+homepage: https://noteifyapp.com/dockview/
+description: Shows live previews of an app's open windows when you hover over its Dock icon, so you can switch to one directly.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macplus-software.com/downloads/DockView%202.xml
+  blocking:
+    - com.macplus-software.com.DockView-2
+  self_updates: true
+  app: DockView 2.app
+uninstall:
+  quit:
+    - com.macplus-software.com.DockView-2
+  remove:
+    - /Applications/DockView 2.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.macplus-software.com.DockView-2
+    - ~/Library/Application Support/com.macplus-software.com.DockView-2
+    - ~/Library/Application Support/DockView 2
+    - ~/Library/Caches/com.macplus-software.com.DockView-2
+    - ~/Library/HTTPStorages/com.macplus-software.com.DockView-2
+    - ~/Library/HTTPStorages/com.macplus-software.com.DockView-2.binarycookies
+    - ~/Library/Preferences/com.macplus-software.com.DockView-2.plist
+    - ~/Library/Saved Application State/com.macplus-software.com.DockView-2.savedState
+    - ~/Library/WebKit/com.macplus-software.com.DockView-2
+aliases: []
+sources:
+  homebrew: dockview

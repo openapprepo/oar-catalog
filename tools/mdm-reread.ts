@@ -23,7 +23,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { checkMdmEntry, DETECTOR, effectiveDetector, FULL_DETECTOR, foldSignals, installLocation, localizedPrivacy, nestedBundles, readEntry, rereadable, scanCode, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, type Recipe } from "./recipe.ts";
+import { checkRecipe, installsPackage, type Recipe } from "./recipe.ts";
 import { bundlesIn, download, findPkg, packageApp, resolveDownload } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -209,13 +209,13 @@ function hasCode(app: string): boolean {
 /** The app of a recipe in an unpacked download, and the package payloads, as tools/verify.ts finds them on the Mac. */
 export function locate(r: Recipe, root: string): { app: string; roots: { root: string; location: string }[] } {
   const idOf = (a: string) => bundleIdOf(a, r.bundle_id!);
-  const pkgMode = r.install.format === "pkg" || r.install.pkg !== undefined;
+  const pkgMode = installsPackage(r.install);
   if (!pkgMode) {
     const apps = byPath(root, r.install.app!).filter((a) => idOf(a) === r.bundle_id);
     if (!apps.length) throw new Error(`no ${r.install.app} with bundle ID ${r.bundle_id} in the unpacked download`);
     return { app: apps[0]!, roots: [] };
   }
-  // A package inside a disk image (install.pkg) is unpacked with the rest; its payloads are where the app is.
+  // A package inside a disk image or zip (install.pkg) is unpacked with the rest; its payloads are where the app is.
   if (r.install.pkg && !findPkg(root, r.install.pkg).length && !payloadRootsIn(root).length) throw new Error(`no package ${r.install.pkg} in the unpacked download`);
   const roots = payloadRootsIn(root);
   if (!roots.length) throw new Error("no package payload in the unpacked download");

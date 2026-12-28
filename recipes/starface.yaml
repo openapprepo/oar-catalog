@@ -1,0 +1,31 @@
+id: starface
+name: STARFACE
+vendor: STARFACE GmbH
+bundle_id: de.starface.STARFACE-Client
+team_id: Q965D3UXEW
+homepage: https://www.starface.com/
+description: Desktop client for the STARFACE phone system, for calls, chat, presence and contacts from the Mac, with integration into CRM and Microsoft Teams.
+category: communication
+version_key: CFBundleVersion
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://www.starface-cdn.de/starface/clients/mac/appcast.xml
+    version: version
+  blocking:
+    - de.starface.STARFACE-Client
+  app: STARFACE.app
+uninstall:
+  quit:
+    - de.starface.STARFACE-Client
+  remove:
+    - /Applications/STARFACE.app
+  remove_user_data:
+    - ~/Library/Caches/de.starface.STARFACE-Client
+    - ~/Library/HTTPStorages/de.starface.STARFACE-Client
+    - ~/Library/Preferences/de.starface.STARFACE-Client.plist
+    - ~/Library/Saved Application State/de.starface.STARFACE-Client.savedState
+aliases: []
+sources:
+  installomator: starface10x

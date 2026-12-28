@@ -1,0 +1,27 @@
+id: free-ruler
+name: Free Ruler
+vendor: Pascal Balthrop
+bundle_id: com.pascal.freeruler
+team_id: X88CY268NZ
+homepage: https://www.pascal.com/freeruler
+description: Horizontal and vertical on-screen rulers that float above other windows for measuring elements in pixels.
+category: design
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pascalpp/FreeRuler
+    asset: free-ruler-*.zip
+  blocking:
+    - com.pascal.freeruler
+  app: Free Ruler.app
+uninstall:
+  quit:
+    - com.pascal.freeruler
+  remove:
+    - /Applications/Free Ruler.app
+  remove_user_data:
+    - ~/Library/Containers/com.pascal.freeruler
+aliases: []
+sources:
+  homebrew: free-ruler

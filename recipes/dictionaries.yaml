@@ -1,0 +1,31 @@
+id: dictionaries
+name: Dictionaries
+vendor: Václav Slavík
+bundle_id: io.dictionaries.Dictionaries
+team_id: 9CD9R98CLE
+homepage: https://dictionaries.io/
+description: Adds bilingual dictionaries for many languages to the built-in Dictionary app, Look Up and Spotlight.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://dictionaries.io/updates/mac/v2/appcast
+  blocking:
+    - io.dictionaries.Dictionaries
+  self_updates: true
+  app: Dictionaries.app
+uninstall:
+  quit:
+    - io.dictionaries.Dictionaries
+  remove:
+    - /Applications/Dictionaries.app
+  remove_user_data:
+    - ~/Library/Application Scripts/io.dictionaries.Dictionaries.Helper
+    - ~/Library/Application Support/io.dictionaries.Dictionaries
+    - ~/Library/Containers/io.dictionaries.Dictionaries
+    - ~/Library/HTTPStorages/io.dictionaries.Dictionaries
+    - ~/Library/Preferences/io.dictionaries.Dictionaries.plist
+aliases: []
+sources:
+  homebrew: dictionaries

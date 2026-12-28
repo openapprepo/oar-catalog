@@ -1,0 +1,30 @@
+id: keeweb
+name: KeeWeb
+vendor: Dmitrii Vitkovskii
+bundle_id: net.antelle.keeweb
+team_id: 3LE7JZ657W
+homepage: https://keeweb.info/
+description: Open source password manager that reads and writes KeePass databases, with sync to cloud storage.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: keeweb/keeweb
+    asset: KeeWeb-*.mac.arm64.dmg
+  blocking:
+    - net.antelle.keeweb
+  self_updates: true
+  app: KeeWeb.app
+uninstall:
+  quit:
+    - net.antelle.keeweb
+  remove:
+    - /Applications/KeeWeb.app
+  remove_user_data:
+    - ~/Library/Application Support/KeeWeb
+    - ~/Library/Preferences/net.antelle.keeweb.plist
+    - ~/Library/Saved Application State/net.antelle.keeweb.savedState
+aliases: []
+sources:
+  homebrew: keeweb

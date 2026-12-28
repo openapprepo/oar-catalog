@@ -1,0 +1,29 @@
+id: xcasca
+name: Xcasca
+vendor: NetSarang, Inc.
+bundle_id: com.netsarang.xcasca
+team_id: 7Q93S432Y9
+homepage: https://www.xcasca.com/
+description: SSH client that combines terminal sessions with SFTP file transfer and saved connection profiles.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.xcasca.com/api/latest-version
+    version: '"macos":"*"'
+  download: https://cdn.netsarang.net/1bd8fb31/Xcasca-*-arm64.dmg
+  blocking:
+    - com.netsarang.xcasca
+  app: Xcasca.app
+uninstall:
+  quit:
+    - com.netsarang.xcasca
+  remove:
+    - /Applications/Xcasca.app
+  remove_user_data:
+    - ~/Library/Application Support/Xcasca
+    - ~/Library/Preferences/com.netsarang.xcasca.plist
+aliases: []
+sources:
+  homebrew: xcasca

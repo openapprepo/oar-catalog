@@ -1,0 +1,30 @@
+id: twine
+name: Twine
+vendor: Interactive Fiction Technology Foundation
+bundle_id: org.twinery.twine
+team_id: HDQS7DYW74
+homepage: https://twinery.org/
+description: Open-source tool for writing interactive, nonlinear stories that are published as HTML pages.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: klembot/twinejs
+    asset: Twine-*-macOS.dmg
+  blocking:
+    - org.twinery.twine
+  app: Twine.app
+uninstall:
+  quit:
+    - org.twinery.twine
+  remove:
+    - /Applications/Twine.app
+  remove_user_data:
+    - ~/Library/Application Support/Twine
+    - ~/Library/Logs/Twine
+    - ~/Library/Preferences/org.twinery.twine.plist
+    - ~/Library/Saved Application State/org.twinery.twine.savedState
+aliases: []
+sources:
+  homebrew: twine-app

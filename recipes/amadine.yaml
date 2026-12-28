@@ -1,0 +1,30 @@
+id: amadine
+name: Amadine
+vendor: Belight Software, ltd
+bundle_id: com.belightsoft.Amadine
+team_id: 7TJZ7EZWM6
+homepage: https://amadine.com/
+description: Vector drawing app for illustrations, logos and icons, with pen, shape and text tools and export to SVG and PDF.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.belightsoft.Amadine
+  self_updates: true
+  app: Amadine.app
+  download: https://belightsoft.s3.amazonaws.com/Amadine.dmg
+uninstall:
+  quit:
+    - com.belightsoft.Amadine
+  remove:
+    - /Applications/Amadine.app
+  remove_user_data:
+    - ~/Library/Application Support/Amadine
+    - ~/Library/Caches/com.belightsoft.Amadine
+    - ~/Library/Preferences/com.belightsoft.Amadine.plist
+    - ~/Library/Saved Application State/com.belightsoft.Amadine.savedState
+aliases: []
+sources:
+  homebrew: amadine

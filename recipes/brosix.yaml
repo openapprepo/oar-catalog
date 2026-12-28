@@ -1,0 +1,30 @@
+id: brosix
+name: Brosix
+vendor: Brosix, Inc.
+bundle_id: com.brosix.mac
+team_id: TA6P23NW8H
+homepage: https://www.brosix.com/
+description: Private team chat with file transfer, screen sharing and calls on a network that the company controls.
+category: communication
+install:
+  format: pkg
+  download: https://www.brosix.com/downloads/builds/official/Brosix.pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.brosix.mac
+uninstall:
+  quit:
+    - com.brosix.mac
+  remove:
+    - /Applications/Brosix.app
+  pkgutil:
+    - org.Brosix.5.2.4
+  remove_user_data:
+    - ~/Library/Caches/com.brosix.mac
+    - ~/Library/HTTPStorages/com.brosix.mac
+    - ~/Library/Preferences/com.brosix.mac.plist
+    - ~/Library/Saved Application State/com.brosix.mac.savedState
+aliases: []
+sources:
+  installomator: brosix

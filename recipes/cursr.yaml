@@ -1,0 +1,28 @@
+id: cursr
+name: Cursr
+vendor: Bitgapp Ltd.
+bundle_id: com.bitgapp.cursr
+team_id: JZA6C97KJA
+homepage: https://cursr.app/
+description: Shares one mouse and keyboard between several computers and lets you set where their screens meet at the edges.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: bitgapp/Cursr
+    asset: Cursr-mac-arm64.dmg
+  blocking:
+    - com.bitgapp.cursr
+  app: Cursr.app
+uninstall:
+  quit:
+    - com.bitgapp.cursr
+  remove:
+    - /Applications/Cursr.app
+  remove_user_data:
+    - ~/Library/Application Support/cursr
+    - ~/Library/Preferences/com.bitgapp.cursr.plist
+aliases: []
+sources:
+  homebrew: cursr

@@ -2,16 +2,12 @@
   "id": "openwhispr",
   "status": "analysed",
   "analysed": {
-    "version": "1.12.7",
-    "at": "2026-12-19T00:23:24Z",
-    "source_sha256": "6bd5547dff9c9bdaeb7199a20120a389385c8a1a5c877ef48fc6f1baedee2913",
+    "version": "1.12.8",
+    "at": "2026-12-25T14:30:39Z",
+    "source_sha256": "287d7205d70b173503fcedf24a9850bb0fca23aaebef4f6937e9e2bf6679da87",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:08:25Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.gizmolabs.openwhispr",
@@ -21,6 +17,7 @@
   },
   "helpers": [],
   "declared_privacy": [
+    "AppleEvents",
     "Bluetooth",
     "Calendar",
     "Camera",
@@ -33,6 +30,7 @@
       "evidence": [
         "Contents/Resources/app.asar: Privacy_Accessibility",
         "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/bin/macos-desktop-agent: AXIsProcessTrusted",
         "Contents/Resources/bin/macos-fast-paste: AXIsProcessTrusted",
         "Contents/Resources/bin/macos-meeting-chat: AXIsProcessTrusted"
       ]
@@ -41,6 +39,7 @@
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
+        "Contents/Resources/bin/macos-desktop-agent: CGEventTapCreate",
         "Contents/Resources/bin/macos-globe-listener: CGEventTapCreate"
       ]
     },
@@ -59,7 +58,8 @@
       "level": "requested",
       "evidence": [
         "Contents/Resources/app.asar: Privacy_ScreenCapture",
-        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+        "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")",
+        "Contents/Resources/bin/macos-desktop-agent: CGPreflightScreenCaptureAccess"
       ]
     },
     {

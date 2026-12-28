@@ -1,0 +1,109 @@
+{
+  "id": "timing",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.2",
+    "at": "2026-12-24T13:55:30Z",
+    "source_sha256": "6e1988fafa1d08f7ab73ff22b11fb0ff3efe0801c8b4cd7a7cf5977ce11bb390",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "info.eurocomp.Timing2",
+    "team_id": "NDB5JK3DZG",
+    "designated_requirement": "anchor apple generic and identifier \"info.eurocomp.Timing2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NDB5JK3DZG)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/TimingHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "info.eurocomp.TimingHelper",
+      "team_id": "NDB5JK3DZG",
+      "designated_requirement": "anchor apple generic and identifier \"info.eurocomp.TimingHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NDB5JK3DZG)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Calendar",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: AXIsProcessTrustedWithOptions",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingUI.framework/Versions/A/TimingUI: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingUI.framework/Versions/A/TimingUI: CGPreflightScreenCaptureAccess",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingUI.framework/Versions/A/TimingUI: CGRequestScreenCaptureAccess",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/MacOS/TimingHelper: CGPreflightScreenCaptureAccess",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/MacOS/TimingHelper: CGRequestScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: Privacy_Calendars",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingUI.framework/Versions/A/TimingUI: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingLegacy.framework/Versions/A/TimingLegacy: Privacy_Reminders",
+        "Contents/Library/LoginItems/TimingHelper.app/Contents/Frameworks/TimingUI.framework/Versions/A/TimingUI: requestFullAccessToRemindersWithCompletion"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "info.eurocomp.TimingHelper",
+      "bundle_id": "info.eurocomp.TimingHelper",
+      "program": "Contents/Library/LoginItems/TimingHelper.app",
+      "team_id": "NDB5JK3DZG"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "info.eurocomp.Timing2",
+    "info.eurocomp.TimingHelper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

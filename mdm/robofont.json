@@ -1,0 +1,66 @@
+{
+  "id": "robofont",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.6",
+    "at": "2026-12-27T12:56:15Z",
+    "source_sha256": "d4f84518091be37aa9e4d7695a4154200bf28a9ca98825eb8ad49cf19e1a44a1",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.typemytype.robofont4",
+    "team_id": "NNVFASZ82V",
+    "designated_requirement": "identifier \"com.typemytype.robofont4\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NNVFASZ82V",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreate",
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_callbacks.so: CGEventTapCreateForPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.12/lib-dynload/Quartz/CoreGraphics/_coregraphics.so: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/lib/python3.12/lib-dynload/Foundation/_Foundation.so: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "org.unifiedFontObject.UFOQuicklook",
+      "team_id": "NNVFASZ82V",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/UFOQuicklook.appex",
+      "designated_requirement": "identifier \"org.unifiedFontObject.UFOQuicklook\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NNVFASZ82V"
+    },
+    {
+      "bundle_id": "org.unifiedFontObject.UFOThumbnail",
+      "team_id": "NNVFASZ82V",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/UFOThumbnail.appex",
+      "designated_requirement": "identifier \"org.unifiedFontObject.UFOThumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = NNVFASZ82V"
+    }
+  ],
+  "advice": []
+}

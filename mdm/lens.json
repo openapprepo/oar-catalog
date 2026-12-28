@@ -2,10 +2,12 @@
   "id": "lens",
   "status": "analysed",
   "analysed": {
-    "version": "2026.11.261430-latest",
-    "at": "2026-12-17T04:25:52Z",
-    "source_sha256": "a7074c8338e977bc4bd08c5196845e143f0fbf2c507723602d5016439607ed5d",
-    "method": "install"
+    "version": "2026.12.180832",
+    "at": "2026-12-26T15:25:20Z",
+    "source_sha256": "153e9cb74bb2d4b9850292b793945ad714d9cb9d711e518c7cc6b07c6d10a6d9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.electron.kontena-lens",
@@ -19,9 +21,22 @@
     "Camera",
     "Microphone"
   ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": true,
+  "notification_senders": [
+    "com.electron.kontena-lens"
+  ],
+  "app_extensions": [],
   "advice": []
 }

@@ -1,0 +1,63 @@
+{
+  "id": "mindmac",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.9.28",
+    "at": "2026-12-26T22:48:18Z",
+    "source_sha256": "cc5f87c6b53d9f332c681ab6bc02befc2e3ed86a984b222581f75877e65665c0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.mindmac.macos",
+    "team_id": "KRMVUJ3G59",
+    "designated_requirement": "anchor apple generic and identifier \"app.mindmac.macos\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KRMVUJ3G59)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone",
+    "SpeechRecognition"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindMac: AXIsProcessTrusted",
+        "Contents/MacOS/MindMac: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MindMac: CGEventPost"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindMac: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MindMac: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "app.mindmac.macos"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

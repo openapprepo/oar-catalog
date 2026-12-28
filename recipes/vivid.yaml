@@ -1,0 +1,31 @@
+id: vivid
+name: Vivid
+vendor: Lumen Digital Ltd.
+bundle_id: com.goodsnooze.vivid
+team_id: 793V7A9UA3
+homepage: https://www.getvivid.app/
+description: Unlocks the extra brightness of XDR and HDR displays for everyday use, beyond the normal maximum brightness.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://lumen-digital.com/apps/vivid/appcast.xml
+  blocking:
+    - com.goodsnooze.vivid
+  app: Vivid.app
+uninstall:
+  quit:
+    - com.goodsnooze.vivid
+  remove:
+    - /Applications/Vivid.app
+  remove_user_data:
+    - ~/Library/Application Support/bugsnag-shared-com.goodsnooze.vivid
+    - ~/Library/Application Support/Vivid
+    - ~/Library/Caches/bugsnag-shared-com.goodsnooze.vivid
+    - ~/Library/Caches/com.goodsnooze.vivid
+    - ~/Library/HTTPStorages/com.goodsnooze.vivid
+    - ~/Library/Preferences/com.goodsnooze.vivid.plist
+aliases: []
+sources:
+  homebrew: vivid-app

@@ -1,0 +1,29 @@
+id: kilobat
+name: Kilobat
+vendor: PHILIPP SEYFI
+bundle_id: co.seifi.kilobat
+team_id: HAR874R67J
+homepage: https://kilobat.app/
+description: Menu bar app that shows battery health, charge cycles and power use of the Mac and connected devices.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://kilobat.app/updates/v1/appcast.xml
+  blocking:
+    - co.seifi.kilobat
+  app: Kilobat.app
+uninstall:
+  quit:
+    - co.seifi.kilobat
+  remove:
+    - /Applications/Kilobat.app
+  remove_user_data:
+    - ~/Library/Caches/co.seifi.kilobat
+    - ~/Library/HTTPStorages/co.seifi.kilobat
+    - ~/Library/Preferences/co.seifi.kilobat.plist
+    - ~/Library/Saved Application State/co.seifi.kilobat.savedState
+aliases: []
+sources:
+  installomator: kilobat

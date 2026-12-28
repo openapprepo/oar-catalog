@@ -1,0 +1,31 @@
+id: workflowy
+name: WorkFlowy
+vendor: FunRoutine INC
+bundle_id: com.workflowy.desktop
+team_id: SYB6NBR48V
+homepage: https://workflowy.com/download/
+description: Outliner for notes and lists built from nested bullets that can be zoomed into, tagged and searched.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: workflowy/desktop
+    asset: WorkFlowy.zip
+  blocking:
+    - com.workflowy.desktop
+  self_updates: true
+  app: WorkFlowy.app
+uninstall:
+  quit:
+    - com.workflowy.desktop
+  remove:
+    - /Applications/WorkFlowy.app
+  remove_user_data:
+    - ~/Library/Application Support/WorkFlowy
+    - ~/Library/Logs/WorkFlowy
+    - ~/Library/Preferences/com.workflowy.desktop.plist
+    - ~/Library/Saved Application State/com.workflowy.desktop.savedState
+aliases: []
+sources:
+  homebrew: workflowy

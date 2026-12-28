@@ -1,0 +1,34 @@
+id: splashtop-business
+name: Splashtop Business
+vendor: Splashtop Inc.
+bundle_id: com.splashtop.stb.macosx
+team_id: CPQQ3AW49Y
+homepage: https://www.splashtop.com/business
+description: Client for Splashtop remote access, to connect to and control Windows and Mac computers from a distance.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  download: https://redirect.splashtop.com/src/mac
+  blocking:
+    - com.splashtop.stb.macosx
+  pkg: Splashtop Business.pkg
+uninstall:
+  quit:
+    - com.splashtop.stb.macosx
+  remove:
+    - /Applications/Splashtop Business.app
+  launchd:
+    - com.splashtop.stb.macosx.helper.autoupdate
+  pkgutil:
+    - com.splashtop.stb.macosx
+  remove_user_data:
+    - ~/Library/Application Support/Splashtop Business
+    - ~/Library/Caches/com.splashtop.stb.macosx
+    - ~/Library/HTTPStorages/com.splashtop.stb.macosx
+    - ~/Library/Preferences/com.splashtop.stb.macosx.plist
+aliases: []
+sources:
+  installomator: splashtopbusiness
+  homebrew: splashtop-business

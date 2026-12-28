@@ -1,0 +1,30 @@
+id: rocket
+name: Rocket
+vendor: Matthew Palmer
+bundle_id: net.matthewpalmer.Rocket
+team_id: Z4JV2M65MH
+homepage: https://matthewpalmer.net/rocket/
+description: Brings Slack-style emoji search to every app, so typing a colon and part of a name inserts an emoji.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macrelease.matthewpalmer.net/distribution/appcasts/rocket.xml
+  blocking:
+    - net.matthewpalmer.Rocket
+  self_updates: true
+  app: Rocket.app
+uninstall:
+  quit:
+    - net.matthewpalmer.Rocket
+  remove:
+    - /Applications/Rocket.app
+  remove_user_data:
+    - ~/Library/Application Support/Rocket
+    - ~/Library/Caches/net.matthewpalmer.Rocket
+    - ~/Library/Preferences/net.matthewpalmer.Rocket.plist
+aliases: []
+sources:
+  installomator: rocket
+  homebrew: rocket

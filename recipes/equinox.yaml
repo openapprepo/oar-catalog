@@ -1,0 +1,28 @@
+id: equinox
+name: Equinox
+vendor: DZMITRY MIADZIUKHA
+bundle_id: com.rlxone.equinox
+team_id: ANWX99972B
+homepage: https://equinoxmac.com/
+description: Creates dynamic desktop wallpapers that change with the time of day, the position of the sun or light and dark mode.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: rlxone/Equinox
+    asset: Equinox-Installer.dmg
+  blocking:
+    - com.rlxone.equinox
+  app: Equinox.app
+uninstall:
+  quit:
+    - com.rlxone.equinox
+  remove:
+    - /Applications/Equinox.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.rlxone.equinox
+    - ~/Library/Containers/com.rlxone.equinox
+aliases: []
+sources:
+  homebrew: equinox

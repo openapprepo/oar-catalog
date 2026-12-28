@@ -1,0 +1,30 @@
+id: incident-io
+name: incident.io
+vendor: Pineapple Technology Ltd
+bundle_id: com.incidentio.desktop
+team_id: 2B35RJ426W
+homepage: https://incident.io/
+description: Desktop app for incident.io, for on-call alerts, incident channels and status updates.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://storage.googleapis.com/incident-io-production-downloads/appcast.xml
+  blocking:
+    - com.incidentio.desktop
+  self_updates: true
+  app: incident.io.app
+uninstall:
+  quit:
+    - com.incidentio.desktop
+  remove:
+    - /Applications/incident.io.app
+  remove_user_data:
+    - ~/Library/Application Support/incident.io
+    - ~/Library/Caches/com.incidentio.desktop
+    - ~/Library/Preferences/com.incidentio.desktop.plist
+aliases: []
+sources:
+  installomator: incidentio
+  homebrew: incident-io

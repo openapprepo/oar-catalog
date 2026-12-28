@@ -1,0 +1,32 @@
+id: vellum
+name: Vellum
+vendor: 180g LLC
+bundle_id: co.180g.Vellum
+team_id: 5KKYLJ96NW
+homepage: https://vellum.pub/
+description: Book formatting app for authors that turns a manuscript into ebook files and print-ready PDFs in a range of styles.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://get.180g.co/updates/vellum/
+  blocking:
+    - co.180g.Vellum
+  self_updates: true
+  app: Vellum.app
+uninstall:
+  quit:
+    - co.180g.Vellum
+  remove:
+    - /Applications/Vellum.app
+  remove_user_data:
+    - ~/Library/Application Scripts/co.180g.Vellum
+    - ~/Library/Application Support/co.180g.Vellum
+    - ~/Library/Caches/co.180g.Vellum
+    - ~/Library/Containers/co.180g.Vellum
+    - ~/Library/HTTPStorages/co.180g.Vellum
+    - ~/Library/Preferences/co.180g.Vellum.plist
+aliases: []
+sources:
+  homebrew: vellum

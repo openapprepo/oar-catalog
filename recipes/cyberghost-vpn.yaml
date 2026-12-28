@@ -1,0 +1,31 @@
+id: cyberghost-vpn
+name: CyberGhost VPN
+vendor: Cyberghost SRL
+bundle_id: com.cyberghostsrl.cyberghostmac
+team_id: JHBA9UTELB
+homepage: https://www.cyberghostvpn.com/
+description: VPN client of CyberGhost that encrypts the Mac's internet traffic through servers in many countries.
+category: security
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://download.cyberghostvpn.com/mac/updates/v7/cyberghost_mac_update_v3.inf
+  blocking:
+    - com.cyberghostsrl.cyberghostmac
+  app: CyberGhost VPN.app
+uninstall:
+  quit:
+    - com.cyberghostsrl.cyberghostmac
+  remove:
+    - /Applications/CyberGhost VPN.app
+  remove_user_data:
+    - ~/Library/Caches/com.cyberghostsrl.cyberghostmac
+    - ~/Library/HTTPStorages/com.cyberghostsrl.cyberghostmac
+    - ~/Library/Logs/com.cyberghostsrl.cyberghostmac
+    - ~/Library/Preferences/com.cyberghostsrl.cyberghostmac.plist
+    - ~/Library/Saved Application State/com.cyberghostsrl.cyberghostmac.savedState
+    - ~/Library/WebKit/com.cyberghostsrl.cyberghostmac
+aliases: []
+sources:
+  homebrew: cyberghost-vpn

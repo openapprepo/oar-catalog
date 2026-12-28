@@ -1,0 +1,56 @@
+{
+  "id": "shifty",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.2",
+    "at": "2026-12-26T23:00:46Z",
+    "source_sha256": "111b1df97cf5cbca91f4130e6d68d409dbefeffa9fde5f5c92f30f712a7215e9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.natethompson.Shifty",
+    "team_id": "3Q7XKEDZ36",
+    "designated_requirement": "anchor apple generic and identifier \"io.natethompson.Shifty\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3Q7XKEDZ36\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/ShiftyHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "io.natethompson.ShiftyHelper",
+      "team_id": "3Q7XKEDZ36",
+      "designated_requirement": "anchor apple generic and identifier \"io.natethompson.ShiftyHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3Q7XKEDZ36\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/AXSwift.framework/Versions/A/AXSwift: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Shifty: Privacy_Accessibility"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "io.natethompson.ShiftyHelper",
+      "bundle_id": "io.natethompson.ShiftyHelper",
+      "program": "Contents/Library/LoginItems/ShiftyHelper.app",
+      "team_id": "3Q7XKEDZ36"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

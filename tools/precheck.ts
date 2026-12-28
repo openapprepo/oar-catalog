@@ -4,7 +4,8 @@
 //   reject  the request cannot work (form incomplete, app already in the catalog, download not reachable or not an
 //           installer); the issue gets the reasons and is closed;
 //   review  it may work, but something does not add up (download domain unknown, Installomator label with another
-//           Team ID, too many requests); the issue waits for a maintainer to add the label "accepted";
+//           Team ID, an app Homebrew marks as stopped, too many requests); the issue waits for a maintainer to add
+//           the label "accepted";
 //   auto    everything adds up; the macOS runner starts.
 //
 // The download itself is not fetched here: one HEAD request (or a 1-byte range request) for status, type and size.
@@ -16,6 +17,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { findCask, readLabels, recipeId, type LabelInfo } from "./import-local.ts";
+import { stopMark, stopText, type CaskMark } from "./homebrew.ts";
 import { siteOf } from "./verify.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -188,6 +190,8 @@ export async function precheck(body: string, ctx: Context): Promise<Decision> {
   if (known) passed.push(`download location: ${known}`);
   else soft.push(`the download host ${new URL(req.download).hostname} does not belong to the homepage or to a known source`);
   if (cask) passed.push(`Homebrew cask \`${cask.token}\``);
+  const stop = cask ? stopMark(cask as unknown as CaskMark) : null;
+  if (stop) soft.push(`${stopText(stop)}; an app that is no longer maintained is not added, so check with the vendor first`);
 
   const blocks = [...ctx.labels.entries()].filter(([k]) => k.split("\u0000")[0]!.toLowerCase() === req.name.toLowerCase());
   const label = blocks.find(([k]) => !req.team || k.endsWith(`\u0000${req.team}`)) ?? null;

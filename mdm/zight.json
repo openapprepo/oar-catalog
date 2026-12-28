@@ -1,0 +1,98 @@
+{
+  "id": "zight",
+  "status": "analysed",
+  "analysed": {
+    "version": "8.8.0",
+    "at": "2026-12-27T09:31:02Z",
+    "source_sha256": "50c8ec830d573b3a0f20d35f583c564d419e00d39cd2d2044d37cfcbd7e1493a",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.linebreak.CloudAppMacOSX",
+    "team_id": "DCMDDJEW9X",
+    "designated_requirement": "anchor apple generic and identifier \"com.linebreak.CloudAppMacOSX\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DCMDDJEW9X)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.linebreak.CloudAppMacOSX-LaunchAtLoginHelper",
+      "team_id": "DCMDDJEW9X",
+      "designated_requirement": "anchor apple generic and identifier \"com.linebreak.CloudAppMacOSX-LaunchAtLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DCMDDJEW9X)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Zight: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Zight: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Zight: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Zight: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Zight: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Zight: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Zight: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Zight: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.linebreak.CloudAppMacOSX-LaunchAtLoginHelper",
+      "bundle_id": "com.linebreak.CloudAppMacOSX-LaunchAtLoginHelper",
+      "program": "Contents/Library/LoginItems/LaunchAtLoginHelper.app",
+      "team_id": "DCMDDJEW9X"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.linebreak.CloudAppMacOSX"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.linebreak.CloudAppMacOSX.Share",
+      "team_id": "DCMDDJEW9X",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/ZightShare.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.linebreak.CloudAppMacOSX.Share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DCMDDJEW9X)"
+    }
+  ],
+  "advice": []
+}

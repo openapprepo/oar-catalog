@@ -1,0 +1,31 @@
+id: monocle
+name: Monocle
+vendor: Dominik Kandravy
+bundle_id: dk.heyiam.monocle
+team_id: Y92YDG7RBQ
+homepage: https://www.heyiam.dk/monocle/
+description: Focus app that dims or blurs everything except the active window to cut visual distractions.
+category: productivity
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://files.heyiam.dk/updates/monocle/appcast.xml
+  blocking:
+    - dk.heyiam.monocle
+  self_updates: true
+  app: Monocle.app
+uninstall:
+  quit:
+    - dk.heyiam.monocle
+  remove:
+    - /Applications/Monocle.app
+  remove_user_data:
+    - ~/Library/Application Scripts/dk.heyiam.monocle
+    - ~/Library/Application Support/dk.heyiam.monocle
+    - ~/Library/Containers/dk.heyiam.monocle
+    - ~/Library/Group Containers/com.monocle.settings
+    - ~/Library/Preferences/dk.heyiam.monocle.plist
+aliases: []
+sources:
+  homebrew: monocle-app

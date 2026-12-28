@@ -2,15 +2,13 @@
 //
 // A client Mac never downloads an app only to learn its version. Most recipes name a small source the Mac reads itself
 // (version_from github, sparkle, json, electron, redirect). For the rest (version_from extract) this repository's CI
-// downloads the app, checks it like any recipe check (bundle ID, Team ID, notarisation) and publishes the version the
-// app itself says, in a file of its own that is signed like recipes.json. The recipes a Mac reads itself are listed in
-// the same file, checked the same way: the link their source named, the version the app says and the SHA-256 of that
-// file, so one signed file names the current version and file of every app. A Mac still reads those sources itself;
-// their entries are for showing and reporting. An entry's link is always one its recipe's source can name (fitsRecipe).
-// For extract an entry is something to show: the latest
-// version CI saw. A reader never installs because of it; an install downloads the recipe's own link, checks it and
-// reads the version from the app. Each entry names the SHA-256 of the file CI checked and, when the vendor's server
-// gives them, the size, Last-Modified and strong ETag of a HEAD request, so a reader can tell whether the server still
+// opens the download, without installing or running it, and publishes the version the app itself says, in a file of its
+// own that is signed like recipes.json. The recipes a Mac reads itself are listed in the same file, read the same way:
+// the link their source named and the version the app says, so one signed file names the current version and file of
+// every app. A Mac still reads those sources itself; their entries are for showing and reporting. An entry's link is
+// always one its recipe's source can name (fitsRecipe). For extract an entry is something to show: the latest version CI
+// saw. A reader never installs because of it; an install downloads the recipe's own link, checks it and reads the
+// version from the app. Each entry holds, when the vendor's server gives them, the size, Last-Modified and strong ETag of a HEAD request, so a reader can tell whether the server still
 // serves that file. A server that gives none of them still gets an entry.
 //
 // Two dates say how old a version is, each only when it is known. `app_signed_at` is when the vendor signed the app, by
@@ -24,7 +22,7 @@
 // the entry carries it. That is the one thing an entry says beyond a version: which file on the recipe's own server,
 // within the recipe's pattern. A Mac refuses a link that does not fit the pattern of its recipe.
 //
-// Three steps, so that the macOS runner only starts when a file changed, and the step that opens vendor files never
+// Three steps, so that a vendor file is only opened when it changed, and the step that opens vendor files never
 // has the signing key:
 //
 //   node tools/versions.ts plan --previous <versions.json> --out <plan.json>
@@ -33,12 +31,13 @@
 //       apps that have no published entry at all only NEW_PER_RUN per run (extract and page recipes always). A few kept entries without app_signed_at go back on it too (SIGNED_AT_PER_RUN), to read when the app was signed. When the HEAD cannot show that (only the Last-Modified moved, as vendors and
 //       CDNs do without changing the file, or the server gives neither a Last-Modified nor an ETag), plan reads
 //       the version from the file here (tools/measure.ts: a few kilobytes of a zip or pkg, a whole dmg): the same
-//       version was already checked on macOS, so the entry is kept with what the HEAD says now. Writes {keep, todo, seen}, and todo=<ids> to $GITHUB_OUTPUT. `seen` is what the published file said of
+//       version was already read before, so the entry is kept with what the HEAD says now. Writes {keep, todo, seen}, and todo=<ids> to $GITHUB_OUTPUT. `seen` is what the published file said of
 //       every recipe that is not kept (version and first_seen), so that the same version keeps its first_seen, also
 //       when its download is away for a build or more: assemble writes the lines that got no entry into the file.
 //       `stale` holds the published entries of the extract recipes that are not kept, for assemble to fall back on.
-//   node tools/versions.ts extract --out <extracted.json> <recipe id>...
-//       macOS. Downloads and checks each app (tools/verify.ts, never installs) and writes {entries}.
+//   node tools/versions.ts extract [--linux] --out <extracted.json> <recipe id>...
+//       With --linux, as publish.yml runs it: reads the version from each file (tools/measure.ts; no signature check,
+//       nothing installed or run) and writes {entries}. Without it, on macOS: checks each app too (tools/verify.ts).
 //   node tools/versions.ts assemble [--plan <plan.json>] [--extracted <extracted.json or a directory of them>]
 //                                   [--previous <versions.json> [--previous-sig <sig>]] [--dist dist]
 //       Next to the key. Merges both, keeps only what passes checkVersions and always writes dist/versions.json,
@@ -46,8 +45,8 @@
 //
 // A vendor problem (HEAD fails, the page gives no link, the download does not verify) is a warning and never fails the
 // run. The published entry stays as the last build that confirmed it left it, and its last_seen says how old that is
-// (the plan's `stale`). For version_from page that keeps the app installable: the entry names the link and the SHA-256
-// of a file this catalog checked, and a Mac installs nothing else by it. Only an entry that no longer fits its recipe
+// (the plan's `stale`). For version_from page that keeps the app installable: the entry names the link and the
+// least version a Mac may install from it. Only an entry that no longer fits its recipe
 // goes; what the file said of its version stays in the file's `seen`, which only the next plan reads.
 // An entry of the published file that no longer fits its recipe (the recipe changed since) is only a notice: the
 // recipe is planned again as if it had no entry, and nothing needs fixing.
@@ -929,8 +928,8 @@ export function assemble(build: { catalog: string; sequence: number; generated_a
     merged.set(e.id, { ...past(e), last_seen: now });
   }
   // Not confirmed by this build (the download was not reached, or did not pass the check): what the published file
-  // said stays, with the last_seen it had, so a reader sees how old it is. For a page recipe too: its entry is bound
-  // to one checked file by its SHA-256, and without an entry the app could not be installed at all.
+  // said stays, with the last_seen it had, so a reader sees how old it is. For a page recipe too: its entry names
+  // the link, and without an entry the app could not be installed at all.
   // An entry from before the file kept last_seen was confirmed by the build that published it. What does not fit the
   // recipes of this build (a recipe changed) is not an entry any more; the plan already says so, so not again here.
   const confirmed = before && utcTime(before.generated_at) ? before.generated_at : undefined;

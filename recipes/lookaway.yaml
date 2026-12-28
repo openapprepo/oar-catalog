@@ -1,0 +1,33 @@
+id: lookaway
+name: LookAway
+vendor: Mystical Bits, LLC
+bundle_id: com.mysticalbits.lookaway
+team_id: D35B5Y6JX8
+homepage: https://lookaway.com/
+description: Break reminder that prompts regular pauses from the screen to reduce eye strain, with smart pausing during calls.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: mysticalbits/lookaway-releases
+    asset: LookAway.dmg
+  blocking:
+    - com.mysticalbits.lookaway
+  self_updates: true
+  app: LookAway.app
+uninstall:
+  quit:
+    - com.mysticalbits.lookaway
+  remove:
+    - /Applications/LookAway.app
+  remove_user_data:
+    - ~/Library/Application Scripts/D35B5Y6JX8.com.mysticalbits.lookaway.shared
+    - ~/Library/Application Support/LookAway
+    - ~/Library/Caches/com.mysticalbits.lookaway
+    - ~/Library/Caches/SentryCrash/LookAway
+    - ~/Library/Group Containers/D35B5Y6JX8.com.mysticalbits.lookaway.shared
+    - ~/Library/Preferences/com.mysticalbits.lookaway.plist
+aliases: []
+sources:
+  homebrew: lookaway

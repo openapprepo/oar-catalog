@@ -1,0 +1,29 @@
+id: epidemic-sound
+name: Epidemic Sound
+vendor: Epidemic Sound AB
+bundle_id: com.electron.epidemic-sound
+team_id: LE95XJ5KXM
+homepage: https://www.epidemicsound.com/
+description: Desktop app to search, preview and download royalty-free music and sound effects from Epidemic Sound.
+category: media
+install:
+  format: dmg
+  download: https://storage.googleapis.com/es-plugin-builds/desktop/darwin/arm64/latest/Epidemic%20Sound-arm64.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.epidemic-sound
+  app: Epidemic Sound.app
+uninstall:
+  quit:
+    - com.electron.epidemic-sound
+  remove:
+    - /Applications/Epidemic Sound.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.epidemic-sound
+    - ~/Library/HTTPStorages/com.electron.epidemic-sound
+    - ~/Library/Preferences/com.electron.epidemic-sound.plist
+    - ~/Library/Saved Application State/com.electron.epidemic-sound.savedState
+aliases: []
+sources:
+  installomator: epidemicsound

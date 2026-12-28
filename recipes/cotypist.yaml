@@ -1,0 +1,30 @@
+id: cotypist
+name: Cotypist
+vendor: Accelerated Thought GmbH
+bundle_id: app.cotypist.Cotypist
+team_id: MRLF43FW3G
+homepage: https://cotypist.app/
+description: AI autocomplete that suggests how to finish the current sentence while typing in almost any app.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://cotypist.app/updates/cotypist.xml
+  blocking:
+    - app.cotypist.Cotypist
+  self_updates: true
+  app: Cotypist.app
+uninstall:
+  quit:
+    - app.cotypist.Cotypist
+  remove:
+    - /Applications/Cotypist.app
+  remove_user_data:
+    - ~/Library/Application Support/app.cotypist.Cotypist
+    - ~/Library/Caches/app.cotypist.Cotypist
+    - ~/Library/HTTPStorages/app.cotypist.Cotypist
+    - ~/Library/Preferences/app.cotypist.Cotypist.plist
+aliases: []
+sources:
+  homebrew: cotypist

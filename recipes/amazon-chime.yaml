@@ -1,0 +1,33 @@
+id: amazon-chime
+name: Amazon Chime
+vendor: AMZN Mobile LLC
+bundle_id: com.amazon.Amazon-Chime
+team_id: 94KV3E626L
+homepage: https://chime.aws/
+description: Meeting and chat app from Amazon Web Services, for video calls, screen sharing and team chat.
+category: communication
+install:
+  format: dmg
+  download: https://clients.chime.aws/mac/latest
+  version_from:
+    type: redirect
+  blocking:
+    - com.amazon.Amazon-Chime
+  self_updates: true
+  app: Amazon Chime.app
+uninstall:
+  quit:
+    - com.amazon.Amazon-Chime
+  remove:
+    - /Applications/Amazon Chime.app
+  remove_user_data:
+    - ~/Library/Application Support/Amazon Chime
+    - ~/Library/Application Support/com.amazon.Amazon-Chime
+    - ~/Library/Caches/com.amazon.Amazon-Chime
+    - ~/Library/Logs/Amazon Chime
+    - ~/Library/Preferences/com.amazon.Amazon-Chime.plist
+    - ~/Library/WebKit/com.amazon.Amazon-Chime
+aliases: []
+sources:
+  installomator: amazonchime
+  homebrew: amazon-chime

@@ -1,0 +1,36 @@
+id: tripmode
+name: TripMode
+vendor: Ludovic LEGER
+bundle_id: ch.tripmode.TripMode
+team_id: 78UFGP42EU
+homepage: https://www.tripmode.ch/
+description: Controls which apps may use the internet, to save data on mobile hotspots and limited connections.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://tripmode-updates.ch/app/appcast-v3.xml
+  blocking:
+    - ch.tripmode.TripMode
+  self_updates: true
+  app: TripMode.app
+uninstall:
+  quit:
+    - ch.tripmode.TripMode
+  remove:
+    - /Applications/TripMode.app
+    - /Library/PrivilegedHelperTools/ch.tripmode.TripMode.HelperTool
+  launchd:
+    - ch.tripmode.nke.TripMode
+    - ch.tripmode.TripMode.HelperTool
+  remove_user_data:
+    - ~/Library/Application Scripts/com.alix-sarl.TripMode
+    - ~/Library/Application Scripts/P39EL2R8C4.com.alix-sarl.TripMode
+    - ~/Library/Application Support/Tripmode
+    - ~/Library/Caches/ch.tripmode.TripMode
+    - ~/Library/Group Containers/P39EL2R8C4.com.alix-sarl.TripMode
+    - ~/Library/Preferences/ch.tripmode.TripMode.plist
+aliases: []
+sources:
+  homebrew: tripmode

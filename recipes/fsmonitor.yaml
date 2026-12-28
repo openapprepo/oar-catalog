@@ -1,0 +1,35 @@
+id: fsmonitor
+name: FSMonitor
+vendor: Matthias Keiser
+bundle_id: com.tristan.FSMonitor
+team_id: V85GBYB7B9
+homepage: https://fsmonitor.com/
+description: Shows live which files and folders are created, changed or deleted on your disks, with filters per path and process.
+category: development
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://fsmonitor.com/FSMonitor/Archives/appcast2.xml
+  blocking:
+    - com.tristan.FSMonitor
+  self_updates: true
+  app: FSMonitor.app
+uninstall:
+  quit:
+    - com.tristan.FSMonitor
+  remove:
+    - /Applications/FSMonitor.app
+    - /Library/PrivilegedHelperTools/com.tristan.fseventstool
+  launchd:
+    - com.tristan.fseventstool
+  remove_user_data:
+    - ~/Library/Application Support/com.tristan.FSMonitor
+    - ~/Library/Application Support/FSMonitor
+    - ~/Library/Caches/com.tristan.FSMonitor
+    - ~/Library/Preferences/com.tristan.FSMonitor.plist
+    - ~/Library/Saved Application State/com.tristan.FSMonitor.savedState
+aliases: []
+sources:
+  installomator: fsmonitor
+  homebrew: fsmonitor

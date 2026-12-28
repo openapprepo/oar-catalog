@@ -1,0 +1,33 @@
+id: oleafly
+name: Oleafly
+vendor: Prajwal Murthy
+bundle_id: com.oleafly.app
+team_id: 9RGK3KH92K
+homepage: https://oleafly.com/
+description: Writing app for research papers in LaTeX, Typst and Markdown, with live preview and reference management.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: Oleafly/Oleafly
+    asset: Oleafly_*_aarch64.dmg
+  blocking:
+    - com.oleafly.app
+  self_updates: true
+  app: Oleafly.app
+uninstall:
+  quit:
+    - com.oleafly.app
+  remove:
+    - /Applications/Oleafly.app
+  remove_user_data:
+    - ~/Library/Application Support/com.oleafly.app
+    - ~/Library/Caches/com.oleafly.app
+    - ~/Library/HTTPStorages/com.oleafly.app
+    - ~/Library/Preferences/com.oleafly.app.plist
+    - ~/Library/Saved Application State/com.oleafly.app.savedState
+    - ~/Library/WebKit/com.oleafly.app
+aliases: []
+sources:
+  homebrew: oleafly

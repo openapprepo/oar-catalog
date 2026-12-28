@@ -1,0 +1,78 @@
+{
+  "id": "superlist",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.60.0",
+    "at": "2026-12-25T01:00:47Z",
+    "source_sha256": "d8fc9302eaae7b65fc1bb8fc4a9f4dcb0baad94b979f45c2267ab82936003fc2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.superlist.superlist",
+    "team_id": "H54QW28H73",
+    "designated_requirement": "identifier \"com.superlist.superlist\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = H54QW28H73",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Microphone",
+    "Photos",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Superlist: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Superlist: CGWindowListCreateImage",
+        "Contents/MacOS/Superlist: CGWindowListCreateImageFromArray"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/app_settings.framework/Versions/A/app_settings: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/super_permissions.framework/Versions/A/super_permissions: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/super_reminders.framework/Versions/A/super_reminders: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/super_reminders.framework/Versions/A/super_reminders: requestFullAccessToRemindersWithCompletion"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.superlist.superlist"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

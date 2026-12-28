@@ -1,0 +1,33 @@
+id: hyprmac
+name: HyprMac
+vendor: Zachary Gray
+bundle_id: com.zachgray.HyprMac
+team_id: WYY8494SWG
+homepage: https://hyprmac.app/
+description: Keyboard-driven tiling window manager that arranges windows automatically in a dwindle layout, with workspaces.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: zacharytgray/HyprMac
+    asset: HyprMac.dmg
+    tag_prefix: v
+  blocking:
+    - com.zachgray.HyprMac
+  self_updates: true
+  app: HyprMac.app
+uninstall:
+  quit:
+    - com.zachgray.HyprMac
+  remove:
+    - /Applications/HyprMac.app
+  remove_user_data:
+    - ~/Library/Application Support/HyprMac
+    - ~/Library/Caches/com.zachgray.HyprMac
+    - ~/Library/HTTPStorages/com.zachgray.HyprMac
+    - ~/Library/Logs/HyprMac
+    - ~/Library/Preferences/com.zachgray.HyprMac.plist
+aliases: []
+sources:
+  homebrew: hyprmac

@@ -1,0 +1,30 @@
+id: imazing-converter
+name: iMazing Converter
+vendor: DigiDNA SARL
+bundle_id: com.DigiDNA.iMazingHEICConverterMac
+team_id: J5PR93692Y
+homepage: https://imazing.com/converter
+description: Free converter that turns HEIC photos into JPEG or PNG and HEVC videos into MP4.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://downloads.imazing.com/com.DigiDNA.iMazingConverterMac.xml
+  blocking:
+    - com.DigiDNA.iMazingHEICConverterMac
+  self_updates: true
+  app: iMazing Converter.app
+uninstall:
+  quit:
+    - com.DigiDNA.iMazingHEICConverterMac
+  remove:
+    - /Applications/iMazing Converter.app
+  remove_user_data:
+    - ~/Library/Application Support/com.DigiDNA.iMazingHEICConverterMac
+    - ~/Library/Caches/com.DigiDNA.iMazingHEICConverterMac
+    - ~/Library/HTTPStorages/com.DigiDNA.iMazingHEICConverterMac
+    - ~/Library/Preferences/com.DigiDNA.iMazingHEICConverterMac.plist
+aliases: []
+sources:
+  homebrew: imazing-converter

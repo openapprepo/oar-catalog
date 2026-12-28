@@ -1,0 +1,137 @@
+{
+  "id": "rize",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.0.183",
+    "at": "2026-12-27T04:59:08Z",
+    "source_sha256": "857ab9d87e8530c3ce7f5461cc75b0f558e404cb0a4b77465e61bb71adf841bc",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "io.rize",
+    "team_id": "3Y3295MGQ6",
+    "designated_requirement": "identifier \"io.rize\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3Y3295MGQ6\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: AXIsProcessTrusted",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_Accessibility",
+        "Contents/Resources/app/node_modules/@rize-io/get-windows/main: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/index.js: Privacy_ScreenCapture",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: requestAlwaysAuthorization",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app/.webpack/main/native_modules/build/Release/permissions.node: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "io.rize"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

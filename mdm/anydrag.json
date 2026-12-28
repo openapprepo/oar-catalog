@@ -1,0 +1,61 @@
+{
+  "id": "anydrag",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.12.131",
+    "at": "2026-12-26T21:50:57Z",
+    "source_sha256": "07963c7439c2498460d06e24ee55f25ca7627e833a39150b631f9cea30536fab",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "me.xueshi.anydrag",
+    "team_id": "584KQTRF3B",
+    "designated_requirement": "identifier \"me.xueshi.anydrag\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"584KQTRF3B\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AnyDrag: AXIsProcessTrusted",
+        "Contents/MacOS/AnyDrag: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/AnyDrag: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/AnyDrag: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/AnyDrag: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/AnyDrag: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/AnyDrag: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/AnyDrag: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,29 @@
+id: vanilla
+name: Vanilla
+vendor: Matthew Palmer
+bundle_id: net.matthewpalmer.Vanilla
+team_id: Z4JV2M65MH
+homepage: https://matthewpalmer.net/vanilla/
+description: Hides menu bar icons behind a single toggle to keep the menu bar tidy.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://macrelease.matthewpalmer.net/distribution/appcasts/vanilla.xml
+  blocking:
+    - net.matthewpalmer.Vanilla
+  self_updates: true
+  app: Vanilla.app
+uninstall:
+  quit:
+    - net.matthewpalmer.Vanilla
+  remove:
+    - /Applications/Vanilla.app
+  remove_user_data:
+    - ~/Library/Application Support/Vanilla
+    - ~/Library/Preferences/net.matthewpalmer.Vanilla.plist
+aliases: []
+sources:
+  installomator: vanilla
+  homebrew: vanilla

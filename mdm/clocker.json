@@ -1,0 +1,71 @@
+{
+  "id": "clocker",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.13",
+    "at": "2026-12-23T01:01:50Z",
+    "source_sha256": "b649851b978850e52841778caeb7af046b071bf9881af2acdbc8580e96d2ea56",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.abhishek.Clocker",
+    "team_id": "AJS5SNW8EY",
+    "designated_requirement": "anchor apple generic and identifier \"com.abhishek.Clocker\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AJS5SNW8EY)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Calendar",
+    "Location",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/Clocker: addGlobalMonitorForEventsMatchingMask"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clocker: Privacy_Calendars",
+        "Contents/MacOS/Clocker: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Clocker: requestFullAccessToRemindersWithCompletion"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.abhishek.ClockerHelper"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.abhishek.Clocker"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.abhishek.Clocker.ClockerWidget",
+      "team_id": "AJS5SNW8EY",
+      "extension_point": "com.apple.widgetkit-extension",
+      "path": "Contents/PlugIns/ClockerWidgetExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.abhishek.Clocker.ClockerWidget\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = AJS5SNW8EY)"
+    }
+  ],
+  "advice": []
+}

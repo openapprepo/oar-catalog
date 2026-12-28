@@ -1,0 +1,30 @@
+id: jamf-sync
+name: Jamf Sync
+vendor: JAMF Software
+bundle_id: com.jamf.jamfsync
+team_id: 483DWKW443
+homepage: https://github.com/jamf/JamfSync
+description: Syncs packages between a local folder and Jamf Pro distribution points, including cloud ones.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: jamf/JamfSync
+    asset: Jamf.Sync.app.zip
+  blocking:
+    - com.jamf.jamfsync
+  app: Jamf Sync.app
+uninstall:
+  quit:
+    - com.jamf.jamfsync
+  remove:
+    - /Applications/Jamf Sync.app
+  remove_user_data:
+    - ~/Library/Caches/com.jamf.jamfsync
+    - ~/Library/HTTPStorages/com.jamf.jamfsync
+    - ~/Library/Preferences/com.jamf.jamfsync.plist
+    - ~/Library/Saved Application State/com.jamf.jamfsync.savedState
+aliases: []
+sources:
+  installomator: jamfsync

@@ -1,0 +1,92 @@
+{
+  "id": "activedock-2",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.884",
+    "at": "2026-12-24T12:49:13Z",
+    "source_sha256": "1d69c3f723ceb8fafa1ef97ffed74223c23a4784c0b1c2f03832fad034d72bca",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sergey-gerasimenko.ActiveDock-2",
+    "team_id": "ZCQ7H77CA9",
+    "designated_requirement": "anchor apple generic and identifier \"com.sergey-gerasimenko.ActiveDock-2\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ZCQ7H77CA9)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/ActiveDock 2: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ActiveDock 2: CGEventPost",
+        "Contents/MacOS/ActiveDock 2: CGEventPostToPid"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/ActiveDock 2: CGDisplayStreamCreate",
+        "Contents/MacOS/ActiveDock 2: CGWindowListCreateImage"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: EKEventStore"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PermissionsKit.framework/Versions/A/PermissionsKit: PHPhotoLibrary"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

@@ -1,0 +1,31 @@
+id: ssh-config-editor
+name: SSH Config Editor
+vendor: Petr Hejkal
+bundle_id: org.hejki.osx.sshce
+team_id: 772G83MDGQ
+homepage: https://www.hejki.org/ssheditor/
+description: Graphical editor for the SSH config file, for managing hosts, options and keys without editing the text by hand.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://hejki.org/download/ssheditor/appcast2.xml
+  blocking:
+    - org.hejki.osx.sshce
+  self_updates: true
+  app: SSH Config Editor.app
+uninstall:
+  quit:
+    - org.hejki.osx.sshce
+  remove:
+    - /Applications/SSH Config Editor.app
+  remove_user_data:
+    - ~/Library/Application Support/SSH Config Editor
+    - ~/Library/Caches/org.hejki.osx.sshce
+    - ~/Library/Preferences/org.hejki.osx.sshce.plist
+    - ~/Library/Saved Application State/org.hejki.osx.sshce.savedState
+    - ~/Library/WebKit/org.hejki.osx.sshce
+aliases: []
+sources:
+  homebrew: ssh-config-editor

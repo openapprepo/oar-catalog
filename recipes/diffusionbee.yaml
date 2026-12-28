@@ -1,0 +1,27 @@
+id: diffusionbee
+name: DiffusionBee
+vendor: Divam Gupta
+bundle_id: com.diffusionbee.diffusionbee
+team_id: 6QF6Z7X8UW
+homepage: https://diffusionbee.com/
+description: Generates and edits images with Stable Diffusion models that run locally on the Mac.
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: divamgupta/diffusionbee-stable-diffusion-ui
+    asset: DiffusionBee_MPS_arm64-*.dmg
+  blocking:
+    - com.diffusionbee.diffusionbee
+  app: DiffusionBee.app
+uninstall:
+  quit:
+    - com.diffusionbee.diffusionbee
+  remove:
+    - /Applications/DiffusionBee.app
+  remove_user_data:
+    - ~/Library/Application Support/DiffusionBee
+aliases: []
+sources:
+  homebrew: diffusionbee

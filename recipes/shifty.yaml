@@ -1,0 +1,36 @@
+id: shifty
+name: Shifty
+vendor: Nate Thompson
+bundle_id: io.natethompson.Shifty
+team_id: 3Q7XKEDZ36
+homepage: https://shifty.natethompson.io/
+description: Adds finer Night Shift control to the menu bar, for example switching it off for chosen apps or websites.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: thompsonate/Shifty
+    asset: Shifty-*.zip
+  blocking:
+    - io.natethompson.Shifty
+  self_updates: true
+  app: Shifty.app
+uninstall:
+  quit:
+    - io.natethompson.Shifty
+  remove:
+    - /Applications/Shifty.app
+  launchd:
+    - io.natethompson.ShiftyHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/io.natethompson.ShiftyHelper
+    - ~/Library/Application Support/io.natethompson.Shifty
+    - ~/Library/Caches/com.crashlytics.data/io.natethompson.Shifty
+    - ~/Library/Caches/io.fabric.sdk.mac.data/io.natethompson.Shifty
+    - ~/Library/Caches/io.natethompson.Shifty
+    - ~/Library/Containers/io.natethompson.ShiftyHelper
+    - ~/Library/Preferences/io.natethompson.Shifty.plist
+aliases: []
+sources:
+  homebrew: shifty

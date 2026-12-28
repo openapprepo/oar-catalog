@@ -1,0 +1,84 @@
+{
+  "id": "vpn-tracker-365",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.9.98",
+    "at": "2026-12-27T09:33:09Z",
+    "source_sha256": "dcb2b0e6b347e3ede033cd0bf1cfc4d77f57bcb5c579af1760844ed40600d330",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.vpntracker.365mac",
+    "team_id": "MJMRT6WJ8S",
+    "designated_requirement": "anchor apple generic and identifier \"com.vpntracker.365mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MJMRT6WJ8S)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.vpntracker.365mac.agent",
+      "identifier_type": "path",
+      "identifier": "com.vpntracker.365mac.agent",
+      "team_id": "MJMRT6WJ8S",
+      "designated_requirement": "anchor apple generic and identifier \"com.vpntracker.365mac.agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MJMRT6WJ8S)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.vpntracker.365mac.connectiond",
+      "identifier_type": "path",
+      "identifier": "com.vpntracker.365mac.connectiond",
+      "team_id": "MJMRT6WJ8S",
+      "designated_requirement": "anchor apple generic and identifier \"com.vpntracker.365mac.connectiond\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MJMRT6WJ8S)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/VPN Tracker Launcher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.vpntracker.365mac.launcher",
+      "team_id": "MJMRT6WJ8S",
+      "designated_requirement": "anchor apple generic and identifier \"com.vpntracker.365mac.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MJMRT6WJ8S)"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Location"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VPN Tracker 365: requestAlwaysAuthorization"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.vpntracker.365mac.SysExt",
+      "team_id": "MJMRT6WJ8S",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.vpntracker.365mac.SysExt\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = MJMRT6WJ8S)",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.vpntracker.365mac.launcher",
+      "bundle_id": "com.vpntracker.365mac.launcher",
+      "program": "Contents/Library/LoginItems/VPN Tracker Launcher.app",
+      "team_id": "MJMRT6WJ8S"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.vpntracker.365mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

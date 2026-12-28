@@ -1,0 +1,75 @@
+{
+  "id": "steermouse",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.8.3",
+    "at": "2026-12-23T08:41:53Z",
+    "source_sha256": "90730bd03bab6f0f8eecf011eca4167b233160a3f5260448dadd7104e09179c3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "jp.plentycom.app.SteerMouse",
+    "team_id": "UHEB36849R",
+    "designated_requirement": "identifier \"jp.plentycom.app.SteerMouse\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UHEB36849R",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/SteerMouse Manager.app",
+      "identifier_type": "bundleID",
+      "identifier": "jp.plentycom.boa.SteerMouse",
+      "team_id": "UHEB36849R",
+      "designated_requirement": "identifier \"jp.plentycom.boa.SteerMouse\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UHEB36849R"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/SteerMouse Manager.app/Contents/MacOS/SteerMouse Manager: AXIsProcessTrusted",
+        "Contents/Library/LoginItems/SteerMouse Manager.app/Contents/MacOS/SteerMouse Manager: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/SteerMouse: AXIsProcessTrusted",
+        "Contents/MacOS/SteerMouse: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/SteerMouse: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/SteerMouse Manager.app/Contents/MacOS/SteerMouse Manager: IOHIDCheckAccess",
+        "Contents/MacOS/SteerMouse: CGPreflightListenEventAccess",
+        "Contents/MacOS/SteerMouse: CGRequestListenEventAccess",
+        "Contents/MacOS/SteerMouse: IOHIDCheckAccess",
+        "Contents/MacOS/SteerMouse: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/SteerMouse Manager.app/Contents/MacOS/SteerMouse Manager: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "jp.plentycom.boa.SteerMouse",
+      "bundle_id": "jp.plentycom.boa.SteerMouse",
+      "program": "Contents/Library/LoginItems/SteerMouse Manager.app",
+      "team_id": "UHEB36849R"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

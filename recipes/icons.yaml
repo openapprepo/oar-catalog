@@ -1,0 +1,32 @@
+id: icons
+name: Icons
+vendor: SAP SE
+bundle_id: corp.sap.Icons
+team_id: 7R5ZEU67FQ
+homepage: https://github.com/SAP/macOS-icon-generator
+description: Makes app icons for self-service portals and MDM from apps, images or files, with optional badges.
+category: design
+install:
+  format: pkg
+  version_from:
+    type: github
+    repo: SAP/macOS-icon-generator
+    asset: Icons_*.pkg
+  blocking:
+    - corp.sap.Icons
+uninstall:
+  quit:
+    - corp.sap.Icons
+  remove:
+    - /Applications/Icons.app
+  pkgutil:
+    - corp.sap.Icons.pkg
+  remove_user_data:
+    - ~/Library/Containers/corp.sap.Icons
+    - ~/Library/Caches/corp.sap.Icons
+    - ~/Library/HTTPStorages/corp.sap.Icons
+    - ~/Library/Preferences/corp.sap.Icons.plist
+    - ~/Library/Saved Application State/corp.sap.Icons.savedState
+aliases: []
+sources:
+  installomator: icons

@@ -2,16 +2,12 @@
   "id": "opera",
   "status": "analysed",
   "analysed": {
-    "version": "142.0.6098.45",
-    "at": "2026-12-21T08:30:41Z",
-    "source_sha256": "ed156d04fe7e2af74dc6f84233b596ef5a4f6a926a65f729b03303c6f68c17f9",
+    "version": "142.0.6098.63",
+    "at": "2026-12-25T14:37:25Z",
+    "source_sha256": "041df96fb7b9632e03d8cdd4ed615062e1180f03ec7de33295c2c123b98dd25b",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:27:42Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.operasoftware.Opera",
@@ -20,13 +16,19 @@
     "requirement_from": "catalog"
   },
   "helpers": [],
-  "declared_privacy": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
   "detected_privacy": [
     {
       "service": "ScreenCapture",
       "level": "possible",
       "evidence": [
-        "Contents/Frameworks/Opera Framework.framework/Versions/142.0.6098.45/Opera Framework: CGRequestScreenCaptureAccess (web engine)"
+        "Contents/Frameworks/Opera Framework.framework/Versions/142.0.6098.63/Opera Framework: CGRequestScreenCaptureAccess (web engine)"
       ]
     }
   ],

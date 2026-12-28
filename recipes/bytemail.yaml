@@ -1,0 +1,38 @@
+id: bytemail
+name: ByteMail
+vendor: Sergey Karakhanyan
+bundle_id: co.bytemail.ByteMail
+team_id: 674NP2TTQ2
+homepage: https://bytemailapp.com/
+description: Email client for Gmail, iCloud, Microsoft 365, Fastmail and other IMAP accounts in one unified inbox.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: sparkle
+    feed: https://bytemailapp.com/appcast.xml
+  blocking:
+    - co.bytemail.ByteMail
+  self_updates: true
+  app: ByteMail.app
+uninstall:
+  quit:
+    - co.bytemail.ByteMail
+  remove:
+    - /Applications/ByteMail.app
+  remove_user_data:
+    - ~/Library/Application Scripts/674NP2TTQ2.co.bytemail.ByteMail
+    - ~/Library/Application Scripts/co.bytemail.ByteMail.widgets
+    - ~/Library/Application Support/ByteMail
+    - ~/Library/Caches/ByteMail
+    - ~/Library/Caches/co.bytemail.ByteMail
+    - ~/Library/Containers/co.bytemail.ByteMail.widgets
+    - ~/Library/Group Containers/674NP2TTQ2.co.bytemail.ByteMail
+    - ~/Library/HTTPStorages/co.bytemail.ByteMail
+    - ~/Library/HTTPStorages/co.bytemail.ByteMail.binarycookies
+    - ~/Library/Logs/ByteMail
+    - ~/Library/Preferences/co.bytemail.ByteMail.plist
+    - ~/Library/WebKit/co.bytemail.ByteMail
+aliases: []
+sources:
+  homebrew: bytemail

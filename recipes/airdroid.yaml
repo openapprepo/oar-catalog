@@ -1,0 +1,30 @@
+id: airdroid
+name: AirDroid
+vendor: Sand Studio
+bundle_id: com.sandstudio.airdroid
+team_id: S7VFHSY63S
+homepage: https://www.airdroid.com/
+description: Transfers files between a Mac and Android phones and shows the phone's notifications and messages on the desktop.
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  download: https://srv3.airdroid.com/p20/web/getbinaryredirect?type=dmg&channel=&version=
+  blocking:
+    - com.sandstudio.airdroid
+  app: AirDroid.app
+uninstall:
+  quit:
+    - com.sandstudio.airdroid
+  remove:
+    - /Applications/AirDroid.app
+  remove_user_data:
+    - ~/Library/Application Support/AirDroid
+    - ~/Library/Caches/com.sandstudio.airdroid
+    - ~/Library/HTTPStorages/com.sandstudio.airdroid
+    - ~/Library/Saved Application State/com.sandstudio.airdroid.savedState
+    - ~/Library/WebKit/Databases/___IndexedDB/com.sandstudio.airdroid
+aliases: []
+sources:
+  homebrew: airdroid

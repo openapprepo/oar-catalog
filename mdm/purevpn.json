@@ -1,0 +1,93 @@
+{
+  "id": "purevpn",
+  "status": "analysed",
+  "analysed": {
+    "version": "9.49.0",
+    "at": "2026-12-24T15:13:21Z",
+    "source_sha256": "950f2a6db4d70c593c11d885cc8917da7bbfc8d2d2d58e49f44cb85d0559c9bd",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.purevpn.app.mac",
+    "team_id": "4H849Z7V2K",
+    "designated_requirement": "anchor apple generic and identifier \"com.purevpn.app.mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.purevpn.app.mac.helpertool",
+      "identifier_type": "path",
+      "identifier": "com.purevpn.app.mac.helpertool",
+      "team_id": "4H849Z7V2K",
+      "designated_requirement": "anchor apple generic and identifier \"com.purevpn.app.mac.helpertool\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/PureVPNLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.purevpn.mac.launcher",
+      "team_id": "4H849Z7V2K",
+      "designated_requirement": "anchor apple generic and identifier \"com.purevpn.mac.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/PureKeepSDK.framework/Versions/A/PureKeepSDK: NSNetServiceBrowser"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.purevpn.app.mac.wireguard-packet-tunnel",
+      "team_id": "4H849Z7V2K",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.purevpn.app.mac.wireguard-packet-tunnel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    },
+    {
+      "bundle_id": "com.purevpn.mac.packet-tunnel",
+      "team_id": "4H849Z7V2K",
+      "types": [
+        "network"
+      ],
+      "designated_requirement": "anchor apple generic and identifier \"com.purevpn.mac.packet-tunnel\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")",
+      "network_providers": [
+        "packet-tunnel"
+      ]
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.purevpn.mac.launcher",
+      "bundle_id": "com.purevpn.mac.launcher",
+      "program": "Contents/Library/LoginItems/PureVPNLauncher.app",
+      "team_id": "4H849Z7V2K"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.purevpn.app.mac"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.purevpn.app.mac.autofill",
+      "team_id": "4H849Z7V2K",
+      "extension_point": "com.apple.authentication-services-credential-provider-ui",
+      "path": "Contents/PlugIns/autofill.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.purevpn.app.mac.autofill\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"4H849Z7V2K\")"
+    }
+  ],
+  "advice": []
+}

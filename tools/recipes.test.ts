@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import { checkIcon } from "./icon-check.ts";
 import { caskBundleIds, caskMismatch, draftRecipe, readLabels, recipeId } from "./import-local.ts";
 import { fixedLatest, vendorSource } from "./draft.ts";
-import { buildSplit, bundlePlace, bundleRelativePath, checkRecipe, toolBinary, toolHomeData, toolLink, toolReceipt, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
+import { installsPackage, onlyPackage, buildSplit, bundlePlace, bundleRelativePath, checkRecipe, toolBinary, toolHomeData, toolLink, toolReceipt, comparableVersion, githubRelease, notReaderComparable, readerComparable, leadingNumber, readerVersion, RecipeError, sameVersion, userDataPattern, versionInFileName, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -54,6 +54,29 @@ test("the format accepts a complete recipe and every version_from type", () => {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "github", repo: "x/x", ...(asset === undefined ? {} : { asset }) })), /install\.version_from\.asset/, String(asset));
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml" })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "first" })));
+  for (const item of ["highest_build", "newest", "latest", "", 1]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item } as never)), /install\.version_from\.item/, String(item));
+  }
+  for (const enclosure of ["*/TeamViewerHost.pkg", "https://dl.example/*/X.pkg"]) {
+    assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure })), enclosure);
+  }
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute: { "teamviewer:module": "host" } })));
+  for (const enclosure_attribute of [{}, [], "host", { module: "host" }, { "sparkle:version": "1" }, { "teamviewer:module": "" }, { "teamviewer:module": " host" }, { "teamviewer:module": 1 }, { "a:a": "1", "a:b": "1", "a:c": "1", "a:d": "1", "a:e": "1" }]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute } as never)), /install\.version_from\.enclosure_attribute/, JSON.stringify(enclosure_attribute));
+  }
+  for (const enclosure of ["", "*", "**", "TeamViewer.pkg", "http://x.example/*", "*/a b.pkg", "*" + "x".repeat(300), 1]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure } as never)), /install\.version_from\.enclosure/, String(enclosure));
+  }
+  // The schema says the same about enclosure as the check, at the edges too.
+  const schemaText = readFileSync(resolve("schemas/oar.recipes.v1.schema.json"), "utf8");
+  const enclosureSchema = JSON.parse(schemaText.slice(schemaText.indexOf('{', schemaText.indexOf('"enclosure":')), schemaText.indexOf("}", schemaText.indexOf('"enclosure":')) + 1));
+  const bySchema = (x: string) => x.length <= enclosureSchema.maxLength && new RegExp(enclosureSchema.pattern, "u").test(x);
+  for (const enclosure of ["*", "**", "*/a.zip", "https://x/*.zip", "*" + "a".repeat(292), "*" + "a".repeat(299), "*" + "a".repeat(300), "https://" + "a".repeat(292), "https://" + "a".repeat(293), "http://x", "*/a b"]) {
+    let byCheck = true;
+    try { checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure })); } catch { byCheck = false; }
+    assert.equal(bySchema(enclosure), byCheck, `${enclosure.slice(0, 20)}… (${enclosure.length})`);
+  }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "json", url: "https://x.example/latest.json", version: "version", download: "sources[0].url" })));
   // The types that keep the fixed "latest" URL: the source only gives the version.
   const fixed = (vf: Recipe["install"]["version_from"]) => ({ ...good(), install: { ...good().install, version_from: vf } });
@@ -193,7 +216,7 @@ test("the format refuses what does not fit", () => {
   refuse((r) => (r.install.version_from = { type: "github", repo: "x/x", asset: "X-*.dmg" }), /install\.download.*not with this version_from/);
   refuse((r) => (r.install.download = "http://x.example/x.dmg"), /install\.download/);
   refuse((r) => (r.install.app = "../../etc/x.app"), /install\.app/);
-  refuse((r) => (r.install.pkg = "X.pkg"), /either app, pkg or installer/);
+  refuse((r) => (r.install.pkg = "X.pkg"), /either app or pkg, not both/);
   refuse((r) => (r.install.installer = { app: "Install X.app", kind: "installbuilder" }), /install\.installer.*instead of app or pkg/);
   refuse((r) => {
     delete r.install.app;
@@ -226,6 +249,11 @@ test("the format refuses what does not fit", () => {
     r.uninstall.remove = ["/Applications/Creative Cloud.app"];
   }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
+  // A dmg takes one of app, pkg and installer; a zip at most one (without any, its only package is installed).
+  for (const format of ["dmg", "zip"]) {
+    refuse((r) => { r.install.format = format; r.install.pkg = "Install X.pkg"; }, new RegExp(`a ${format} takes either app or pkg, not both`));
+    refuse((r) => { r.install.format = format; delete r.install.app; r.install.pkg = "../X.pkg"; }, /install\.pkg/);
+  }
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove_user_data = ["~/Library/../../.ssh"]), /remove_user_data/);
@@ -238,6 +266,50 @@ test("the format refuses what does not fit", () => {
   refuse((r) => { delete r.install.self_updates; r.install.self_updates_when = "running"; }, /install\.self_updates_when.*only with self_updates/);
   refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
   refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("install.pkg names a package in a dmg or a zip, with a * where the version is", () => {
+  for (const format of ["dmg", "zip"] as const) {
+    for (const pkg of ["Install X.pkg", "App_*/App_*.pkg"]) {
+      const r = structuredClone(good()) as Record<string, any>;
+      r.install.format = format;
+      delete r.install.app;
+      r.install.pkg = pkg;
+      assert.equal(checkRecipe("x-app.yaml", r).install.pkg, pkg);
+    }
+  }
+});
+
+test("a zip without app, pkg and installer installs the only package in it; a dmg needs one of them", () => {
+  const r = structuredClone(good()) as Record<string, any>;
+  delete r.install.app;
+  r.install.format = "dmg";
+  assert.throws(() => checkRecipe("x-app.yaml", r), /a dmg needs either app, pkg or installer/);
+  r.install.format = "zip";
+  assert.ok(checkRecipe("x-app.yaml", r));
+  assert.ok(onlyPackage(r.install) && installsPackage(r.install));
+  assert.throws(() => checkRecipe("x-app.yaml", { ...r, install: { ...r.install, app: "X.app", pkg: "X.pkg" } }), /not both/);
+  assert.ok(!installsPackage({ format: "zip", app: "X.app" }) && !onlyPackage({ format: "zip", pkg: "X.pkg" }) && !onlyPackage({ format: "dmg" }));
+});
+
+test("a json path can choose from a list", () => {
+  const json = (version: unknown, download?: unknown) => {
+    const r = structuredClone(good()) as Record<string, any>;
+    if (download !== undefined) delete r.install.download;
+    r.install.version_from = { type: "json", url: "https://x.example/apps.json", version, ...(download === undefined ? {} : { download }) };
+    return r;
+  };
+  const mac = "data.apps[app_id=38].items[platform=mac][is_test=false][max:version]";
+  assert.ok(checkRecipe("x-app.yaml", json(`${mac}.version`, `${mac}.channels[channel=official].download_url`)));
+  assert.ok(checkRecipe("x-app.yaml", json(`${mac}.version`)), "a version only");
+  assert.ok(checkRecipe("x-app.yaml", json("version", "files[platform=mac].url")), "a filter alone may differ");
+  assert.ok(checkRecipe("x-app.yaml", json("items[max:version].version")));
+  for (const path of ["a[b=]", "a[=b]", "a[b= c]", "a[b=c ]", "a[b=*]", "a[b=c]d", "a[b=c][0]", "a[0][b=c]", "a[max:]", "a[max:b][max:c]", "a[max:b][c=d]", "a[max:b].c[max:d]", "a[min:b]", "a[b.c=d]", "[b=c]", "a[b=c][b=c][b=c][b=c][b=c]", `a[b=${"c".repeat(61)}]`, `a.${"b".repeat(299)}`, "a[b=c]\n"])
+    assert.throws(() => checkRecipe("x-app.yaml", json(path)), /version and download are paths/, path);
+  assert.ok(checkRecipe("x-app.yaml", json(`a[b=${"c".repeat(60)}]`)));
+  // Version and download come from one element: the same text up to and including [max:...].
+  for (const [v, d] of [[`${mac}.version`, "data.url"], ["version", "items[max:version].url"], ["items[p=mac][max:version].version", "items[p=win][max:version].url"], ["items[max:version].version", "items[max:build].url"]])
+    assert.throws(() => checkRecipe("x-app.yaml", json(v, d)), /both come from one element/, `${v} ${d}`);
 });
 
 test("self_updates_when takes running or background next to self_updates", () => {
@@ -465,6 +537,15 @@ test("a draft takes install data from the label or Homebrew and leaves the rest 
   assert.throws(() => checkRecipe("x-app.yaml", recipe), /description|category/, "a draft never builds before a person finishes it");
 });
 
+test("a draft names the package in a zip, from the label or from Homebrew", () => {
+  const base = { id: "z-app", name: "Z", vendor: "Z Inc.", bundleId: "com.z.app", team: "ABCDE12345", labelName: "zapp" };
+  const cask = { token: "z-app", homepage: "https://z.example/", url: "https://z.example/Z-1.zip", artifacts: [{ pkg: ["Install Z.pkg"] }] };
+  const label = draftRecipe({ ...base, label: { names: ["zapp"], type: "pkgInZip", downloadURL: "https://z.example/z.zip", pkgName: "Z.pkg", versionKey: null }, cask: null }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([label.format, label.pkg, label.app], ["zip", "Z.pkg", undefined]);
+  const brew = draftRecipe({ ...base, label: { names: ["zapp"], type: null, downloadURL: null, pkgName: null, versionKey: null }, cask }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([brew.format, brew.pkg, brew.app], ["zip", "Install Z.pkg", undefined]);
+});
+
 test("a draft never takes the Homebrew description: a person writes it in our own words", () => {
   const cask = { token: "y-app", desc: "App that does y for the whole team", homepage: "https://y.example/", artifacts: [{ app: ["Y.app"] }] };
   const { recipe, review } = draftRecipe({ id: "y-app", name: "Y", vendor: "Y Inc.", bundleId: "com.y.app", team: "ABCDE12345", label: { names: ["yapp"], type: "dmg", downloadURL: null, pkgName: null, versionKey: null }, labelName: "yapp", cask });
@@ -670,6 +751,14 @@ test("version_build: suffix splits a version number from its build number, and g
   assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_build: "suffix", version_number: "leading" }), /version_build/);
 });
 
+test("major_upgrade takes auto, confirm or hold, and only where the version shows the major version", () => {
+  for (const v of ["auto", "confirm", "hold"]) assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }).major_upgrade, v);
+  assert.equal(checkRecipe("x-app.yaml", structuredClone(good())).major_upgrade, undefined, "optional: without it a new major version is an update like any other");
+  for (const v of ["silent", "", true, null]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), major_upgrade: v }), /major_upgrade/);
+  for (const v of ["confirm", "hold"]) assert.throws(() => checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: v }), /major_upgrade.*CFBundleVersion/);
+  assert.equal(checkRecipe("x-app.yaml", { ...structuredClone(good()), version_key: "CFBundleVersion", major_upgrade: "auto" }).major_upgrade, "auto");
+});
+
 /** A command-line tool from a package, shaped like the AWS CLI: its own folder, and links in /usr/local/bin. */
 const awsLike = (): Recipe => ({
   id: "x-app",
@@ -752,4 +841,10 @@ test("kind tool: the fixed places of its program, its links, its receipt and its
   for (const no of ["com.x*", "*", "com.x.*.y", "-com.x", "com x"]) assert.ok(!toolReceipt(no), no);
   for (const ok of ["~/.config/op", "~/.aws", "~/.config/gh"]) assert.ok(toolHomeData(ok), ok);
   for (const no of ["~/.config", "~/.config/", "~/.config/op/sub", "~/.ssh", "~/.SSH", "~/.zshrc", "~/.config/local", "~/.aws/credentials", "~/.x..y", "~/x", "~/.", "~/.config/.x"]) assert.ok(!toolHomeData(no), no);
+});
+
+test("info is free, but info.role has one value", () => {
+  const withInfo = (info: unknown) => ({ ...good(), info });
+  assert.ok(checkRecipe("x-app.yaml", withInfo({ role: "update-manager", anything: 1 })));
+  assert.throws(() => checkRecipe("x-app.yaml", withInfo({ role: "update_manager" })), /info\.role/);
 });

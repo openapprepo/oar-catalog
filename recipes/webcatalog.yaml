@@ -1,0 +1,33 @@
+id: webcatalog
+name: WebCatalog
+vendor: WebCatalog, Inc.
+bundle_id: com.webcatalog.jordan
+team_id: 36UJGA8U65
+homepage: https://webcatalog.io/
+description: Turns websites into separate desktop apps with their own windows, accounts and notifications.
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://cdn-2.webcatalog.io/webcatalog/latest-mac.yml
+    asset: "WebCatalog-*-universal.dmg"
+  blocking:
+    - com.webcatalog.jordan
+  self_updates: true
+  app: WebCatalog.app
+uninstall:
+  quit:
+    - com.webcatalog.jordan
+  remove:
+    - /Applications/WebCatalog.app
+  remove_user_data:
+    - ~/Library/Application Support/WebCatalog
+    - ~/Library/Caches/com.webcatalog.jordan
+    - ~/Library/Caches/com.webcatalog.jordan.ShipIt
+    - ~/Library/Preferences/com.webcatalog.jordan.plist
+    - ~/Library/Saved Application State/com.webcatalog.jordan.savedState
+aliases: []
+sources:
+  installomator: webcatalog
+  homebrew: webcatalog

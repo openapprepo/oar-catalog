@@ -1,0 +1,46 @@
+{
+  "id": "hotkeyclash",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.9.6",
+    "at": "2026-12-25T03:46:02Z",
+    "source_sha256": "0452bc9cd3fc8143775b0865874d26330a0d4cf594f37cad681cd913ff843ca2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.hotkeyclash.app",
+    "team_id": "FBT967MAS7",
+    "designated_requirement": "anchor apple generic and identifier \"com.hotkeyclash.app\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = FBT967MAS7)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HotkeyClash: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/HotkeyClash: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/HotkeyClash: CGEventTapCreate"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.hotkeyclash.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

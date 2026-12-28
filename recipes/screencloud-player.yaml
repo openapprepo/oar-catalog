@@ -1,0 +1,29 @@
+id: screencloud-player
+name: ScreenCloud Player
+vendor: ScreenCloud Limited
+bundle_id: com.electron.screencloud-player
+team_id: 3C4F953K6P
+homepage: https://screencloud.com/
+description: Shows ScreenCloud digital signage content on a Mac connected to a screen, managed from the ScreenCloud web dashboard.
+category: media
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.electron.screencloud-player
+  app: ScreenCloud Player.app
+  download: https://release.screen.cloud/player/desktop/channel/stable/scplayer_darwin_arm64.dmg
+uninstall:
+  quit:
+    - com.electron.screencloud-player
+  remove:
+    - /Applications/ScreenCloud Player.app
+  remove_user_data:
+    - ~/Library/Caches/com.electron.screencloud-player
+    - ~/Library/HTTPStorages/com.electron.screencloud-player
+    - ~/Library/Preferences/com.electron.screencloud-player.plist
+    - ~/Library/Saved Application State/com.electron.screencloud-player.savedState
+aliases: []
+sources:
+  installomator: screencloudplayer

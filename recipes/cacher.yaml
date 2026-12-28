@@ -1,0 +1,30 @@
+id: cacher
+name: Cacher
+vendor: Penguin Labs, LLC
+bundle_id: net.PenguinLabs.Cacher
+team_id: 7CPM8AVL66
+homepage: https://www.cacher.io/
+description: Snippet library to save, tag and search pieces of code, with sync to GitHub Gists and shared team libraries.
+category: development
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://cacher-download.nyc3.digitaloceanspaces.com/latest-mac.yml
+    asset: "Cacher-*-universal-mac.zip"
+  blocking:
+    - net.PenguinLabs.Cacher
+  self_updates: true
+  app: Cacher.app
+uninstall:
+  quit:
+    - net.PenguinLabs.Cacher
+  remove:
+    - /Applications/Cacher.app
+  remove_user_data:
+    - ~/Library/Application Support/Cacher
+    - ~/Library/Preferences/net.PenguinLabs.Cacher.plist
+    - ~/Library/Saved Application State/net.PenguinLabs.Cacher.savedState
+aliases: []
+sources:
+  homebrew: cacher

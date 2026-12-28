@@ -1,0 +1,86 @@
+{
+  "id": "stellarium",
+  "status": "analysed",
+  "analysed": {
+    "version": "26.3.0",
+    "at": "2026-12-23T04:00:50Z",
+    "source_sha256": "919579d2e5537089796e7fb925d8f2d07926dae657a147b60cb756cb391aba8b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "org.stellarium.Stellarium",
+    "team_id": "3WW8XR23DF",
+    "designated_requirement": "identifier \"org.stellarium.Stellarium\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"3WW8XR23DF\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGPreflightScreenCaptureAccess (bundled runtime)",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGRequestScreenCaptureAccess (bundled runtime)",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: CGWindowListCreateImage (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternalUnknown (bundled runtime)",
+        "Contents/PlugIns/multimedia/libdarwinmediaplugin.dylib: AVCaptureStillImageOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/multimedia/libdarwinmediaplugin.dylib: AVCaptureAudioDataOutput (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/position/libqtposition_cl.dylib: CLLocationManager (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

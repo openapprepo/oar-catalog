@@ -1,0 +1,44 @@
+{
+  "id": "notesollama",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.2.6",
+    "at": "2026-12-27T10:10:23Z",
+    "source_sha256": "9b2a94e5d366686bee91942bad9967e6e00558024d78438b05efd92f3bee79b1",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "app.smallest.NotesOllama",
+    "team_id": "UL38YXE4DL",
+    "designated_requirement": "anchor apple generic and identifier \"app.smallest.NotesOllama\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UL38YXE4DL)",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/NotesOllama: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/NotesOllama: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/NotesOllama: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

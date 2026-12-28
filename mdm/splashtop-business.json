@@ -1,0 +1,78 @@
+{
+  "id": "splashtop-business",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.8.6.0",
+    "at": "2026-12-24T12:49:54Z",
+    "source_sha256": "580c25996ea6ad7a8592a8ca09fa5a1662359eb69c948dd27eb084eeefea6868",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.splashtop.stb.macosx",
+    "team_id": "CPQQ3AW49Y",
+    "designated_requirement": "identifier \"com.splashtop.stb.macosx\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CPQQ3AW49Y",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.splashtop.stb.macosx.helper.autoupdate",
+      "identifier_type": "path",
+      "identifier": "com.splashtop.stb.macosx.helper.autoupdate",
+      "team_id": "CPQQ3AW49Y",
+      "designated_requirement": "identifier \"com.splashtop.stb.macosx.helper.autoupdate\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = CPQQ3AW49Y"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Splashtop Business: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Splashtop Business: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Splashtop Business: CGPreflightScreenCaptureAccess"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Splashtop Business: com.apple.TCC/TCC.db"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.splashtop.stb.macosx.helper.autoupdate",
+      "program": "/Applications/Splashtop Business.app/Contents/Library/LaunchServices/com.splashtop.stb.macosx.helper.autoupdate",
+      "team_id": "CPQQ3AW49Y"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.splashtop.stb.macosx"
+  ],
+  "app_extensions": [],
+  "advice": []
+}

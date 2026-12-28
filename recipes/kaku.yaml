@@ -1,0 +1,31 @@
+id: kaku
+name: Kaku
+vendor: wei tang
+bundle_id: fun.tw93.kaku
+team_id: 5EH69Y5X38
+homepage: https://github.com/tw93/Kaku
+description: Fast terminal emulator built on WezTerm, with ready-made defaults, a built-in theme and shell integration.
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: tw93/Kaku
+    asset: Kaku.dmg
+  blocking:
+    - fun.tw93.kaku
+  self_updates: true
+  app: Kaku.app
+uninstall:
+  quit:
+    - fun.tw93.kaku
+  remove:
+    - /Applications/Kaku.app
+  remove_user_data:
+    - ~/Library/Application Support/kaku
+    - ~/Library/Caches/kaku
+    - ~/Library/Preferences/fun.tw93.kaku.plist
+    - ~/Library/Saved Application State/fun.tw93.kaku.savedState
+aliases: []
+sources:
+  homebrew: kaku

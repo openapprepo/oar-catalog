@@ -1,0 +1,72 @@
+{
+  "id": "air",
+  "status": "analysed",
+  "analysed": {
+    "version": "262.1102.13",
+    "at": "2026-12-23T08:54:14Z",
+    "source_sha256": "ac9e4a3d56dd1f6d58aaa7aa4348dad265e926549967e4dd48ed1eed54cc108f",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.jetbrains.air",
+    "team_id": "2ZEFAR8TH3",
+    "designated_requirement": "identifier \"com.jetbrains.air\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2ZEFAR8TH3\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Camera",
+    "Location",
+    "Microphone",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/app/libs/libdesktop_macos_arm64+debug.dylib: AXIsProcessTrusted",
+        "Contents/app/libs/libdesktop_macos_arm64.dylib: AXIsProcessTrusted"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/app/libs/libdesktop_macos_arm64+debug.dylib: CGEventTapCreate",
+        "Contents/app/libs/libdesktop_macos_arm64.dylib: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/app/libs/libdesktop_macos_arm64+debug.dylib: CGEventPost",
+        "Contents/app/libs/libdesktop_macos_arm64.dylib: CGEventPost",
+        "Contents/jbr/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/jbr/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

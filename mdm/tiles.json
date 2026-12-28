@@ -1,0 +1,76 @@
+{
+  "id": "tiles",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.3.2",
+    "at": "2026-12-23T08:44:39Z",
+    "source_sha256": "b051ea7e5048bac0f7a72b6dd893bb1a02cf47ecde6def9f103d2be8e122f01e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.sempliva.Tiles",
+    "team_id": "2CLM6AE45H",
+    "designated_requirement": "identifier \"com.sempliva.Tiles\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2CLM6AE45H\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/TilesHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.sempliva.TilesHelper",
+      "team_id": "2CLM6AE45H",
+      "designated_requirement": "identifier \"com.sempliva.TilesHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2CLM6AE45H\""
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Tiles: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Tiles: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate",
+        "Contents/MacOS/Tiles: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Tiles: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Tiles: CGWindowListCreateImage"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.sempliva.TilesHelper",
+      "bundle_id": "com.sempliva.TilesHelper",
+      "program": "Contents/Library/LoginItems/TilesHelper.app",
+      "team_id": "2CLM6AE45H"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}

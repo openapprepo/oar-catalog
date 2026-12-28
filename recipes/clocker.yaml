@@ -1,0 +1,33 @@
+id: clocker
+name: Clocker
+vendor: Abhishek Banthia
+bundle_id: com.abhishek.Clocker
+team_id: AJS5SNW8EY
+homepage: https://abhishekbanthia.com/clocker
+description: Menu bar world clock that shows the time in several time zones, with upcoming calendar events.
+category: utilities
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: n0shake/Clocker
+    asset: Clocker.zip
+  blocking:
+    - com.abhishek.Clocker
+  app: Clocker.app
+uninstall:
+  quit:
+    - com.abhishek.Clocker
+  remove:
+    - /Applications/Clocker.app
+  launchd:
+    - com.abhishek.ClockerHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/com.abhishek.Clocker
+    - ~/Library/Containers/com.abhishek.Clocker
+    - ~/Library/Preferences/com.abhishek.Clocker.plist
+    - ~/Library/Preferences/com.abhishek.Clocker.prefs
+    - ~/Library/Preferences/com.abhishek.ClockerHelper.plist
+aliases: []
+sources:
+  homebrew: clocker

@@ -1,0 +1,29 @@
+id: foolcat
+name: FoolCat
+vendor: The Sync Factory
+bundle_id: nl.syncfactory.Foolcat.Mac
+team_id: A43D9X8EYU
+homepage: https://hedge.video/foolcat
+description: Makes reports with thumbnails and metadata of camera footage for film sets and post-production.
+category: media
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://updates.hedge.video/foolcat/macos/appcast/foolcat-prod.xml
+  blocking:
+    - nl.syncfactory.Foolcat.Mac
+  app: FoolCat.app
+uninstall:
+  quit:
+    - nl.syncfactory.Foolcat.Mac
+  remove:
+    - /Applications/FoolCat.app
+  remove_user_data:
+    - ~/Library/Caches/nl.syncfactory.Foolcat.Mac
+    - ~/Library/HTTPStorages/nl.syncfactory.Foolcat.Mac
+    - ~/Library/Preferences/nl.syncfactory.Foolcat.Mac.plist
+    - ~/Library/Saved Application State/nl.syncfactory.Foolcat.Mac.savedState
+aliases: []
+sources:
+  installomator: foolcat

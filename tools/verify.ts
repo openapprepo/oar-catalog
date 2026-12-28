@@ -34,12 +34,13 @@ import { basename, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parse } from "yaml";
-import { applyAccepted, readAccepted, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { applyAccepted, readAccepted, stopFlag, strictFlag, strictSeen, type AcceptedFlag, type StrictSeen } from "./accepted.ts";
+import { readCask, stopMark, type Stop } from "./homebrew.ts";
 import { withholdReason } from "./withheld.ts";
 import { attachDmg, type Attached } from "./dmg.ts";
 import { checkIcon } from "./icon-check.ts";
 import { addInstalled, inspect, installedItems, type MdmEntry } from "./mdm.ts";
-import { checkRecipe, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type Recipe } from "./recipe.ts";
+import { checkRecipe, compareVersions, installsPackage, onlyPackage, parseJsonPath, topPackageName, toolBinary, TOOL_LINK_PLACES, comparableVersion, notReaderComparable, readerComparable, fitsPkgPattern, fitsPkgSegment, githubRelease, INSTALLER_KINDS, kindInstalls, notComparable, readerVersion, sameVersion, versionInFileName, type JsonStep, type Recipe } from "./recipe.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /**
@@ -73,6 +74,8 @@ export interface Result {
   flags: string[];
   /** What codesign --strict complained about, per copy of the app, in full; the flag only has the first words. */
   strict?: StrictSeen[];
+  /** In a pull request: Homebrew's mark that the app stopped. */
+  stop?: Stop;
   /** Flags that are not asked again, because a maintainer accepted them for this app (accepted/<id>.yaml). */
   accepted?: AcceptedFlag[];
   notes: string[];
@@ -100,16 +103,40 @@ const run = (cmd: string, args: string[], o: { input?: string; sudo?: boolean; o
   }
 };
 
-/** codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. */
-const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
+/**
+ * codesign and spctl write their details to stderr, also on success. Dates they print are in UTC. With --strict codesign
+ * names every file it complains about, over 1 MB for a large app (Epic Games Launcher), which is more than Node reads
+ * by default: the rest was cut off, and half a line reads as a complaint nobody knows.
+ */
+export const bothAs = (cmd: string, args: string[], o: { sudo?: boolean } = {}) => {
   const [c, a] = o.sudo ? ["/usr/bin/sudo", ["-n", cmd, ...args]] : [cmd, args];
   try {
-    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, TZ: "UTC" } });
+    return execFileSync("/bin/sh", ["-c", '"$0" "$@" 2>&1', c, ...a], { encoding: "utf8", timeout: 5 * 60_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, TZ: "UTC" } });
   } catch (e) {
-    return String((e as { stdout?: string }).stdout ?? "");
+    return outputOfFailed(cmd, e);
   }
 };
 const both = (cmd: string, args: string[]) => bothAs(cmd, args);
+
+/**
+ * What a tool said that ended with an error. A tool that ran to its end and complained said everything. One that was
+ * stopped (after 5 minutes, or for too much output) or crashed did not: that gets a line of its own, which `stopped`
+ * finds. Such a check fails: nothing it did not get to say may pass, also when it had said nothing yet.
+ */
+export function outputOfFailed(cmd: string, e: unknown): string {
+  const { stdout, status, signal, code } = e as { stdout?: string; status?: number | null; signal?: string | null; code?: string };
+  const said = String(stdout ?? "");
+  // `code` is set when Node stopped it; the shell reports a tool that a signal ended as 128 plus the signal.
+  if (code === undefined && typeof status === "number" && status <= 128) return said;
+  const why = code === "ETIMEDOUT" ? "it took longer than 5 minutes" : (code ?? signal ?? `status ${status}`);
+  return `${said}${said === "" || said.endsWith("\n") ? "" : "\n"}output incomplete: ${basename(cmd)} was stopped (${why})\n`;
+}
+
+/** The first of these outputs that is incomplete, as "codesign was stopped (…)", or null when all are whole. */
+export const stopped = (...outputs: string[]): string | null => /^output incomplete: (.+)$/m.exec(outputs.join("\n"))?.[1] ?? null;
+
+/** The failure for a signature check that was stopped. Not worded as a bad signature: withholdReason must not take it for one. */
+export const unfinished = (where: string, why: string): string => `${where}: the check of the signature and notarisation did not finish: ${why}; run the check again`;
 
 /** Suffixes under which unrelated owners each get their own name: on these the site is one label longer. */
 const SHARED_SUFFIXES = new Set([
@@ -129,14 +156,54 @@ export function siteOf(host: string): string {
   return labels.slice(-2).join(".");
 }
 
-/** Value at a path like "releases[0].updateTo.url". */
+/** The highest version a `[max:key]` compares: numbers joined by ".", as text or as one whole number in the JSON. */
+const MAX_KEY_RE = /^\d{1,12}(\.\d{1,12}){0,11}$/;
+
+/** Whether a field of a list element is the value `[key=value]` names: that text, that whole number, or that true or false. */
+function isJsonValue(v: unknown, value: string): boolean {
+  if (typeof v === "string" || typeof v === "boolean") return String(v) === value;
+  return typeof v === "number" && Number.isInteger(v) && /^(0|[1-9]\d{0,14})$/.test(value) && v === Number(value);
+}
+
+/**
+ * The one element of `list` that a path step chooses. `[key=value]` keeps the elements whose own field is that value;
+ * `[max:key]` then takes the one with the highest version. Throws, never guesses, when that is not exactly one element:
+ * none or several left without a max, a version that is no plain number in any element left, or two that share the
+ * highest.
+ */
+function chooseElement(list: unknown, step: JsonStep): unknown {
+  const said = `${step.name}${step.where.map((w) => `[${w.key}=${w.value}]`).join("")}`;
+  if (!Array.isArray(list)) throw new Error(`version feed: ${step.name} is not a list`);
+  const own = (e: unknown, key: string): unknown => (e !== null && typeof e === "object" && !Array.isArray(e) && Object.hasOwn(e, key) ? (e as Record<string, unknown>)[key] : undefined);
+  const left = list.filter((e) => step.where.every((w) => isJsonValue(own(e, w.key), w.value)));
+  if (left.length === 0) throw new Error(`version feed: no element fits ${said}`);
+  if (step.max === undefined) {
+    if (left.length > 1) throw new Error(`version feed: ${left.length} elements fit ${said}, not exactly one`);
+    return left[0];
+  }
+  const versions = left.map((e) => {
+    const v = own(e, step.max!);
+    const text = typeof v === "number" ? String(v) : v;
+    if (typeof text !== "string" || !MAX_KEY_RE.test(text) || (typeof v === "number" && !Number.isInteger(v))) throw new Error(`version feed: an element of ${said} has no plain version number in ${step.max}, so none is the highest`);
+    return text;
+  });
+  const best = versions.reduce((a, b) => (compareVersions(b, a) > 0 ? b : a));
+  const at = versions.flatMap((v, n) => (compareVersions(v, best) === 0 ? [n] : []));
+  if (at.length > 1) throw new Error(`version feed: ${at.length} elements of ${said} share the highest ${step.max}, ${best}`);
+  return left[at[0]!];
+}
+
+/**
+ * Value at a path like "releases[0].updateTo.url" or "items[platform=mac][max:version].url" (parseJsonPath). undefined
+ * when a field or index is not there; a choice from a list that does not give exactly one element throws.
+ */
 export function jsonPath(doc: unknown, path: string): unknown {
   let cur: unknown = doc;
-  for (const part of path.split(".")) {
-    const m = /^([A-Za-z_][A-Za-z0-9_-]*)(?:\[(\d+)\])?$/.exec(part);
-    if (!m || cur === null || typeof cur !== "object") return undefined;
-    cur = (cur as Record<string, unknown>)[m[1]!];
-    if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+  for (const step of parseJsonPath(path) ?? [null]) {
+    if (step === null || cur === null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[step.name];
+    if (step.index !== undefined) cur = Array.isArray(cur) ? cur[step.index] : undefined;
+    else if (step.where.length || step.max !== undefined) cur = chooseElement(cur, step);
   }
   return cur;
 }
@@ -185,16 +252,7 @@ export async function resolveDownload(r: Recipe, link?: string): Promise<{ url: 
   if (vf.type === "json") {
     const res = await fetch(vf.url);
     if (!res.ok) throw new Error(`version feed: HTTP ${res.status}`);
-    const doc = await res.json();
-    const version = jsonPath(doc, vf.version);
-    // Without a download path the feed only gives the version; then a feed without one is of no use at all.
-    if (vf.download === undefined) {
-      if (typeof version !== "string" || !version) throw new Error(`version feed: no version at ${vf.version}`);
-      return { url: r.install.download!, version };
-    }
-    const url = jsonPath(doc, vf.download);
-    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
-    return { url, version: typeof version === "string" ? version : null };
+    return readJsonFeed(r, await res.json());
   }
   const res = await fetch(vf.feed);
   if (!res.ok) throw new Error(`appcast: HTTP ${res.status}`);
@@ -223,24 +281,45 @@ export function answerSummary(status: number, contentType: string | null, redire
   ].join(", ");
 }
 
+/**
+ * Download and version from a vendor's JSON, as version_from asks for them. Without a download path the feed only gives
+ * the version, so one without it is of no use at all. The same goes when either path chooses from a list: a link without
+ * a version would then hide that the choice took the wrong element.
+ */
+export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: string; version: string | null } {
+  const vf = r.install.version_from as { version: string; download?: string };
+  const found = jsonPath(doc, vf.version);
+  const version = typeof found === "string" && found !== "" ? found : null;
+  const chooses = [vf.version, vf.download].some((p) => p !== undefined && parseJsonPath(p)?.some((s) => s.where.length > 0 || s.max !== undefined));
+  if (version === null && (vf.download === undefined || chooses)) throw new Error(`version feed: no version at ${vf.version}`);
+  if (vf.download === undefined) return { url: r.install.download!, version };
+  const url = jsonPath(doc, vf.download);
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new Error(`version feed: no https URL at ${vf.download}`);
+  return { url, version };
+}
+
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string): { url: string; version: string | null } {
-  const vf = r.install.version_from as { version?: "shortVersionString" | "version" };
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> };
+  // Like Sparkle itself: the item with the highest build, unless the recipe asks for the first (see appcastItem); with
+  // enclosure and enclosure_attribute only among the items whose enclosure matches them.
+  const pick = vf.item ?? "highest_build";
+  const only: AppcastFilter = { enclosure: vf.enclosure, attributes: vf.enclosure_attribute };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
-    const version = appcastVersion(xml, read);
-    if (!version) throw new Error(`appcast: no sparkle:${read} in the first item`);
+    const version = appcastVersion(xml, read, pick, only);
+    if (!version) throw new Error(`appcast: no sparkle:${read} in the ${pick === "first" ? "first" : "highest-build"} item`);
     return { url: r.install.download, version };
   }
   // Without a fixed download the first item gives the download, and with version: version also its sparkle:version,
   // which the recipe asked for by name: an item without one is of no use then.
   if (vf.version === "version") {
-    const found = parseAppcast(xml, "version");
-    if (!found.version) throw new Error("appcast: no sparkle:version in the first item");
+    const found = parseAppcast(xml, "version", pick, only);
+    if (!found.version) throw new Error(`appcast: no sparkle:version in the ${pick === "first" ? "first" : "highest-build"} item`);
     return found;
   }
-  return parseAppcast(xml);
+  return parseAppcast(xml, "shortVersionString", pick, only);
 }
 
 /** A version as the Mac accepts one from a feed ; the same set as versions.json. */
@@ -330,25 +409,100 @@ export function parseElectron(text: string, feed: string, format: string, asset?
 }
 
 /**
- * Download URL and version of the first item in a Sparkle appcast. Values are read as XML says them: an attribute in
- * double or single quotes with its entities decoded, an element's text trimmed or a CDATA section as it stands. Only
- * then are they checked, as strictly as on the Mac: an https URL of at most 2000 characters in APPCAST_URL_SHAPE, and
- * a version from the fixed character set. A reader on the Mac must read an appcast by the same rules.
+ * The text of one item of a Sparkle appcast: with "highest_build" (what a recipe gets unless it says item: first) the
+ * one with the highest sparkle:version among the items that name no sparkle:channel, as Sparkle itself picks: Apple
+ * has a macOS app raise its build (CFBundleVersion) with every release, and a beta channel is never offered.
+ * sparkle:version must be numbers joined by "." in every such item, compared number by number; anything else refuses
+ * the appcast, and such a recipe says item: first. So does a tie: then no item has the highest build. An item without
+ * an enclosure URL (release notes only) is no update and does not count. The filter (a recipe's
+ * install.version_from.enclosure and enclosure_attribute) keeps only the items whose enclosure URL matches the pattern
+ * and whose enclosure has every attribute with that value, for an appcast that lists several apps (TeamViewer lists
+ * TeamViewer and TeamViewer Host with one build, marked teamviewer:module="full" and "host"); none left refuses it too.
+ * A reader on the Mac picks the same item.
  */
-export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString"): { url: string; version: string | null } {
-  const item = /<item>([\s\S]*?)<\/item>/.exec(xml)?.[1] ?? "";
+export function appcastItem(xml: string, pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): string {
+  // XML comments (outside CDATA) are no part of the appcast, and an item's <sparkle:deltas> lists delta updates with
+  // enclosures of their own, never the full download: neither counts, as in Sparkle.
+  const text = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, (m) => (m.startsWith("<!--") ? "" : m));
+  let items = [...text.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/g)].map((m) => m[1]!.replace(/<sparkle:deltas>[\s\S]*?<\/sparkle:deltas>/g, ""));
+  const { enclosure, attributes } = filter;
+  if (enclosure !== undefined || attributes !== undefined) {
+    const re = enclosure === undefined ? null : enclosureMatcher(enclosure);
+    items = items.filter((item) => (re === null || re.test(enclosureUrl(item) ?? "")) && Object.entries(attributes ?? {}).every(([k, v]) => enclosureAttribute(item, k) === v));
+    if (items.length === 0) throw new Error(`appcast: no item with an enclosure that matches ${[enclosure, ...Object.entries(attributes ?? {}).map(([k, v]) => `${k}="${v}"`)].filter(Boolean).join(" and ")}`);
+  }
+  if (pick === "first") return items[0] ?? "";
+  items = items.filter((item) => enclosureUrl(item) !== undefined);
+  let best: { item: string; parts: number[] } | null = null;
+  let tie = false;
+  for (const item of items) {
+    if (/<sparkle:channel>/.test(item)) continue;
+    const raw = /\ssparkle:version\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
+    const v = raw !== undefined ? xmlText(raw).trim() : element(/<sparkle:version>([\s\S]*?)<\/sparkle:version>/.exec(item)?.[1]);
+    if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build (the recipe may say item: first)");
+    const parts = v.split(".").map(Number);
+    const c = best === null ? 1 : compareParts(parts, best.parts);
+    if (c > 0) {
+      best = { item, parts };
+      tie = false;
+    } else if (c === 0) tie = true;
+  }
+  if (best === null) throw new Error("appcast: no item outside a channel");
+  if (tie) throw new Error("appcast: two items share the highest sparkle:version (an appcast with several apps needs enclosure)");
+  return best.item;
+}
+
+/** Which items of an appcast count: those whose enclosure URL matches `enclosure` and that have every attribute. */
+export type AppcastFilter = { enclosure?: string; attributes?: Record<string, string> };
+
+/** One attribute of the enclosure of an appcast item, such as teamviewer:module, entities decoded; undefined without it. */
+function enclosureAttribute(item: string, name: string): string | undefined {
+  const tag = /<enclosure\s[^>]*>/.exec(item)?.[0];
+  if (tag === undefined) return undefined;
+  const raw = new RegExp(`\\s${name.replace(/[.]/g, "\\.")}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(tag)?.[2];
+  return raw === undefined ? undefined : xmlText(raw);
+}
+
+/** The enclosure URL of one appcast item as XML says it, entities decoded; undefined without one. */
+function enclosureUrl(item: string): string | undefined {
   const raw = /<enclosure\s[^>]*?(?<=\s)url\s*=\s*(["'])([\s\S]*?)\1/.exec(item)?.[2];
-  const url = raw === undefined ? undefined : xmlText(raw);
-  if (!url || !httpsUrl(url)) throw new Error("appcast: no https enclosure in the first item");
-  return { url, version: appcastVersion(xml, read) };
+  return raw === undefined ? undefined : xmlText(raw);
+}
+
+/** A recipe's enclosure pattern as a matcher for a whole URL: "*" stands for any text, everything else for itself. */
+export function enclosureMatcher(pattern: string): RegExp {
+  const literal = pattern.split("*").map((part) => part.replace(/[.+?^$|{}()[\]\\]/g, "\\$&"));
+  return new RegExp("^" + literal.join(".*") + "$");
+}
+
+function compareParts(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
 }
 
 /**
- * The version of the first item of a Sparkle appcast, from the attribute or element `read` names, read as XML says it
- * and checked like every version; null when the item names none. A reader on the Mac reads it the same way.
+ * Download URL and version of one item in a Sparkle appcast (the first, or the one with the highest build: see appcastItem). Values are
+ * read as XML says them: an attribute in double or single quotes with its entities decoded, an element's text trimmed
+ * or a CDATA section as it stands. Only then are they checked, as strictly as on the Mac: an https URL of at most 2000
+ * characters in APPCAST_URL_SHAPE, and a version from the fixed character set. A reader on the Mac must read an
+ * appcast by the same rules.
  */
-export function appcastVersion(xml: string, read: "shortVersionString" | "version"): string | null {
-  const item = /<item>([\s\S]*?)<\/item>/.exec(xml)?.[1] ?? "";
+export function parseAppcast(xml: string, read: "shortVersionString" | "version" = "shortVersionString", pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): { url: string; version: string | null } {
+  const url = enclosureUrl(appcastItem(xml, pick, filter));
+  if (!url || !httpsUrl(url)) throw new Error(`appcast: no https enclosure in the ${pick === "first" ? "first" : "highest-build"} item`);
+  return { url, version: appcastVersion(xml, read, pick, filter) };
+}
+
+/**
+ * The version of one item of a Sparkle appcast (the first, or the one with the highest build: see appcastItem), from the attribute or
+ * element `read` names, read as XML says it and checked like every version; null when the item names none. A reader
+ * on the Mac reads it the same way.
+ */
+export function appcastVersion(xml: string, read: "shortVersionString" | "version", pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}): string | null {
+  const item = appcastItem(xml, pick, filter);
   const attr = new RegExp(`\\ssparkle:${read}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(item)?.[2];
   const version = attr !== undefined ? xmlText(attr) : element(new RegExp(`<sparkle:${read}>([\\s\\S]*?)<\\/sparkle:${read}>`).exec(item)?.[1]);
   return version !== null && FEED_VERSION_RE.test(version) ? version : null;
@@ -416,6 +570,8 @@ interface Signed {
   notarized: boolean;
   /** What spctl said, for the report when notarisation is not accepted. */
   gatekeeper: string;
+  /** Set when a tool was stopped before it had said everything: then nothing else here counts. */
+  stopped: string | null;
   detail?: string;
   strict?: string | null;
   /** The whole of what --strict said, with the app's path written one way. */
@@ -459,7 +615,7 @@ export function signingTime(codesignOutput: string): string | null {
 
 /**
  * The signature facts of an app. `asRoot` runs codesign and spctl as root: an app the install test put in place as
- * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and AppToDate's helper checks it as root too.
+ * root may hold files only root can read (Okta Verify, Eclipse; #384, #359), and the app updater checks it as root too.
  */
 function appSignature(app: string, asRoot = false): Signed {
   const both = (cmd: string, args: string[]) => bothAs(cmd, args, { sudo: asRoot });
@@ -484,6 +640,7 @@ function appSignature(app: string, asRoot = false): Signed {
     valid,
     notarized: /accepted/.test(spctl) && /Notarized Developer ID/.test(spctl),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(d, verifyOut, strictOut, spctl),
     detail: verifyOut.replace(/\s+/g, " ").slice(0, 400),
     strict: ok(strictOut) ? null : strictOut.replace(/\s+/g, " ").replace(/\/(private\/)?var\/folders\/\S+?\/(mnt|zip|pkg)\//g, "").slice(0, 300),
     strictFull: ok(strictOut) ? null : real === app ? strictOut : strictOut.replaceAll(real, app),
@@ -501,6 +658,7 @@ export function pkgSignature(pkg: string): Signed {
     valid: /Status: signed by a (developer )?certificate issued by Apple/.test(out),
     notarized: /Notarized Developer ID/.test(spctl) || /Notarization: trusted by the Apple notary service/.test(out),
     gatekeeper: spctl.trim().replace(/\s+/g, " "),
+    stopped: stopped(out, spctl),
   };
 }
 
@@ -531,9 +689,10 @@ export function appsIn(dir: string, depth = 4): string[] {
  * app has its executable. Such an app has no code signature to check until it is installed.
  */
 /**
- * The paths in `root` (a mounted disk image) that fit install.pkg, which may hold a `*` per segment (pkgPattern). Only
- * names that are listed are followed, never a symbolic link, so nothing outside the image is looked at. A flat package
- * is a file, a bundle package a folder; both count.
+ * The paths in `root` (a mounted disk image or an unpacked zip) that fit install.pkg, which may hold a `*` per
+ * segment (pkgPattern). Only names that are listed are followed, never a symbolic link, so nothing outside it is looked
+ * at. A flat package is a file, a bundle package a folder; both count in a disk image. From a zip only a flat package
+ * is installed (flatPkg).
  */
 export function findPkg(root: string, pattern: string): string[] {
   const segs = pattern.split("/");
@@ -552,6 +711,21 @@ export function findPkg(root: string, pattern: string): string[] {
   }
   return found.filter((f) => fitsPkgPattern(pattern, f)).sort();
 }
+
+/**
+ * The packages at the top of an unpacked zip, for a recipe that names none (onlyPackage in tools/recipe.ts): files and
+ * folders whose name ends in ".pkg" and does not start with ".". No folder is opened and a symbolic link never counts.
+ * A reader installs only when there is exactly one, and only a flat one (flatPkg).
+ */
+export const topPkgs = (root: string): string[] =>
+  readdirSync(root, { withFileTypes: true }).filter((e) => (e.isFile() || e.isDirectory()) && topPackageName(e.name)).map((e) => e.name).sort();
+
+/**
+ * Whether the package findPkg found in an unpacked zip is a flat one, a file. Unlike a disk image, an unpacked folder is
+ * not read-only and may hold links, so for a bundle package what is checked need not be what is installed. It is asked
+ * after findPkg, so a bundle package that fits still counts: next to a flat one, two fit and a reader refuses both.
+ */
+export const flatPkg = (root: string, pkg: string): boolean => lstatSync(join(root, pkg)).isFile();
 
 export function packedApp(app: string, executableOf: (app: string) => string | null = (a) => plistValue(join(a, "Contents/Info.plist"), "CFBundleExecutable")): string | null {
   const exe = executableOf(app);
@@ -835,7 +1009,7 @@ export function installTarget(r: Recipe): string {
 export const checkedAsRoot = (where: string): boolean => where.startsWith("installed");
 /**
  * Whether Gatekeeper's verdict on this app counts: not for an app inside an expanded package, and not for the app a
- * package installed (see checkApp). The AppToDate Mac app does the same: for a pkg recipe it checks the package's
+ * package installed (see checkApp). The app updater does the same: for a pkg recipe it checks the package's
  * notarisation before it runs it, and the installed app's code signature, not Gatekeeper's verdict on that app.
  */
 export const gatekeeperCounts = (where: string): boolean => where !== "package payload" && where !== PKG_INSTALLED;
@@ -865,6 +1039,10 @@ function checkApp(r: Recipe, app: string, res: Result, where: string): void {
   }
   if (where !== "installed") versionsComparable(r, plist, res, where, version);
   const s = appSignature(app, checkedAsRoot(where));
+  if (s.stopped) {
+    res.failures.push(unfinished(where, s.stopped));
+    return;
+  }
   // Only of a signature that holds, and of the app the version was read from.
   if (s.valid && !fromInstall(where)) res.signedAt ??= s.signedAt ?? null;
   if (!s.valid) res.failures.push(`${where}: the app's signature does not verify (codesign: ${s.detail})`);
@@ -1219,11 +1397,25 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     const old = baseRecipe(o.base, id);
     if (o.base && !old) res.flags.push("new recipe");
     if (old) {
-      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
+      const changed = (["bundle_id", "team_id", "version_key", "version_number", "version_build", "major_upgrade", "install", "uninstall"] as const).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(r[k]));
       if (changed.length) res.flags.push(`changed: ${changed.join(", ")}`);
     }
     // Never accepted itself: a maintainer sees every change to what is accepted.
     if (o.base && baseText(o.base, `accepted/${id}.yaml`) !== ownText(`accepted/${id}.yaml`)) res.flags.push(`changed: accepted/${id}.yaml, the findings a person accepted for this app`);
+
+    // Only for a pull request; the apps already in the catalog are looked at every day by tools/discontinued.ts.
+    if (o.base && r.sources.homebrew) {
+      try {
+        const cask = await readCask(r.sources.homebrew);
+        const stop = cask && stopMark(cask);
+        if (stop) {
+          res.stop = stop;
+          res.flags.push(stopFlag(stop));
+        }
+      } catch (e) {
+        res.notes.push(`Homebrew: ${(e as Error).message}`);
+      }
+    }
 
     const { url, version, sha512 } = await resolveDownload(r, o.link);
     res.version = version === null ? null : readerVersion(r, version);
@@ -1244,34 +1436,43 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     }
 
     const payload: { app?: string; pkg?: string; installer?: string } = {};
+    // install.pkg may hold a `*` where the version is: exactly one package in the image or zip must fit it.
+    const packageIn = (root: string, flat: boolean): string | undefined => {
+      const only = onlyPackage(r.install);
+      const pkgs = only ? topPkgs(root) : findPkg(root, r.install.pkg!);
+      if (only && pkgs.length !== 1) res.failures.push(`download: ${pkgs.length} packages at the top of the zip${pkgs.length ? ` (${pkgs.slice(0, 3).join(", ")})` : ""}; without install.pkg a reader installs only when there is exactly one`);
+      else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
+      else if (!pkgs.length) res.failures.push(`download: no package at ${r.install.pkg}`);
+      else if (flat && !flatPkg(root, pkgs[0]!)) res.failures.push(`download: ${pkgs[0]} in the zip is a folder (a bundle package); from a zip a reader only installs a package that is a file`);
+      if (pkgs.length !== 1 || (flat && !flatPkg(root, pkgs[0]!))) return undefined;
+      if (pkgs[0] !== r.install.pkg) res.notes.push(only ? `download: the only package in the zip is ${pkgs[0]}` : `download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
+      return join(root, pkgs[0]!);
+    };
     const inner = r.install.installer?.app ?? r.install.app;
     if (r.install.format === "pkg") payload.pkg = file;
     else if (r.install.format === "zip") {
       run("/usr/bin/ditto", ["-x", "-k", file, join(work, "zip")]);
       if (r.install.installer) payload.installer = join(work, "zip", inner!);
+      else if (installsPackage(r.install)) payload.pkg = packageIn(join(work, "zip"), true);
       else payload.app = join(work, "zip", inner!);
     } else {
       const mounted = join(work, "mnt");
       disk = attachDmg(file, mounted, work);
       if (r.install.installer) payload.installer = join(mounted, inner!);
       else if (r.install.app) payload.app = join(mounted, r.install.app);
-      else {
-        // install.pkg may hold a `*` where the version is: exactly one package in the image must fit it.
-        const pkgs = findPkg(mounted, r.install.pkg!);
-        if (pkgs.length === 1) payload.pkg = join(mounted, pkgs[0]!);
-        else if (pkgs.length > 1) res.failures.push(`download: ${pkgs.length} packages fit ${r.install.pkg} (${pkgs.slice(0, 3).join(", ")}); a reader installs only when exactly one does`);
-        else payload.pkg = join(mounted, r.install.pkg!);
-        if (pkgs.length === 1 && pkgs[0] !== r.install.pkg) res.notes.push(`download: install.pkg ${r.install.pkg} is ${pkgs[0]}`);
-      }
+      else payload.pkg = packageIn(mounted, false);
     }
     if (payload.installer) {
       // The installer itself must be the vendor's before it runs: the recipe's Team ID, notarised. Its bundle ID is not the app's.
       if (!existsSync(join(payload.installer, "Contents/Info.plist"))) res.failures.push(`download: no installer at ${inner}`);
       else {
         const s = appSignature(payload.installer);
-        if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
-        if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push(`download: the installer's signature does not verify (codesign: ${s.detail})`);
+          if (s.team !== r.team_id) res.failures.push(`download: installer signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the installer is not accepted as notarised by Gatekeeper (spctl: ${s.gatekeeper})`);
+        }
         if (!existsSync(join(payload.installer, INSTALLER_KINDS[r.install.installer!.kind].program))) res.failures.push(`download: the installer has no ${INSTALLER_KINDS[r.install.installer!.kind].program}, so it is not of kind ${r.install.installer!.kind}`);
         const v = plistValue(join(payload.installer, "Contents/Info.plist"), r.version_key ?? "CFBundleShortVersionString");
         if (v) res.notes.push(`download: installer version ${v}`);
@@ -1293,9 +1494,12 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
       if (!existsSync(payload.pkg)) res.failures.push(`download: no package at ${r.install.pkg ?? "the download"}`);
       else {
         const s = pkgSignature(payload.pkg);
-        if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
-        if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
-        if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        if (s.stopped) res.failures.push(unfinished("download", s.stopped));
+        else {
+          if (!s.valid) res.failures.push("download: the package is not signed with an Apple-issued certificate");
+          if (s.team !== r.team_id) res.failures.push(`download: package signed by Team ID ${s.team ?? "none"}, the recipe says ${r.team_id}`);
+          if (!s.notarized) res.failures.push(`download: the package is not notarised (spctl: ${s.gatekeeper})`);
+        }
         if (s.authority) res.notes.push(`download: ${s.authority}`);
         const expanded = join(work, "pkg");
         run("/usr/sbin/pkgutil", ["--expand-full", payload.pkg, expanded]);
@@ -1409,12 +1613,27 @@ export async function verifyRecipe(r: Recipe, o: { base: string | null; install:
     disk?.detach();
     rmSync(work, { recursive: true, force: true });
   }
+  // A new app must be maintained (docs/app-policy.md): a version signed long ago asks a person to check that the vendor still supports it.
+  const quiet = o.base && !baseRecipe(o.base, id) ? quietFlag(res.signedAt, new Date()) : null;
+  if (quiet) res.flags.push(quiet);
   try {
     applyAccepted(res, readAccepted(ROOT, id));
   } catch (e) {
     res.failures.push((e as Error).message);
   }
   return res;
+}
+
+/** Days after which the newest version of a new app counts as quiet: the "It is maintained" rule of docs/app-policy.md. */
+export const QUIET_DAYS = 180;
+
+/** The flag for a new app whose newest version was signed more than QUIET_DAYS ago, or null. Without a signing time there is nothing to go by. */
+export function quietFlag(signedAt: string | null, now: Date): string | null {
+  const t = signedAt === null ? NaN : Date.parse(signedAt);
+  if (Number.isNaN(t)) return null;
+  const days = Math.floor((now.getTime() - t) / 86_400_000);
+  if (days <= QUIET_DAYS) return null;
+  return `the newest version was signed ${days} days ago (${signedAt!.slice(0, 10)}); check that the vendor still supports the app before it is added`;
 }
 
 export function report(results: Result[], o: { install: boolean; system: string }): string {
@@ -1436,7 +1655,8 @@ export function report(results: Result[], o: { install: boolean; system: string 
     for (const f of r.flags) lines.push(`- **Needs a person:** ${f}`);
     for (const a of r.accepted ?? []) {
       const pr = a.pull_request !== undefined ? `, pull request #${a.pull_request}` : "";
-      lines.push(`- **Accepted before:** ${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app). ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
+      const what = a.finding === "discontinued" ? "Homebrew marks the app as stopped" : `${a.where}: the signature is valid but fails codesign --strict (${a.kinds.join("; ")}; ${a.files.length} ${a.files.length === 1 ? "place" : "places"} in the app)`;
+      lines.push(`- **Accepted before:** ${what}. ${/[.!?]$/.test(a.reason) ? a.reason : `${a.reason}.`} Accepted by \`${a.accepted_by}\` on ${a.accepted_on}${pr}, in \`accepted/${r.id}.yaml\`.`);
     }
     for (const n of r.notes) lines.push(`- ${n}`);
     lines.push("");
