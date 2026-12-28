@@ -1,0 +1,33 @@
+id: textmate
+name: TextMate
+vendor: MacroMates Ltd.
+bundle_id: com.macromates.TextMate
+team_id: 45TL96F76G
+homepage: https://macromates.com/
+description: "Text editor for programming with language bundles, multiple carets, snippets and macros."
+category: development
+install:
+  format: tar
+  version_from:
+    type: github
+    repo: textmate/textmate
+    asset: TextMate_*.tbz
+  blocking:
+    - com.macromates.TextMate
+  self_updates: true
+  app: TextMate.app
+uninstall:
+  quit:
+    - com.macromates.TextMate
+  remove:
+    - /Applications/TextMate.app
+  remove_user_data:
+    - ~/Library/Application Support/TextMate
+    - ~/Library/Caches/com.macromates.TextMate
+    - ~/Library/Preferences/com.macromates.TextMate.plist
+    - ~/Library/Preferences/com.macromates.TextMate.preview.plist
+    - ~/Library/Saved Application State/com.macromates.TextMate.savedState
+aliases: []
+sources:
+  installomator: textmate
+  homebrew: textmate

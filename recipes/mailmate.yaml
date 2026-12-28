@@ -1,0 +1,34 @@
+id: mailmate
+name: MailMate
+vendor: Freron Software
+bundle_id: com.freron.MailMate
+team_id: VP8UL4YCJC
+homepage: https://freron.com/
+description: "IMAP email client with Markdown composition, extensive keyboard control and smart mailboxes."
+category: communication
+version_key: CFBundleVersion
+install:
+  format: tar
+  download: https://updates.mailmate-app.com/archives/MailMateBeta.tbz
+  version_from:
+    type: extract
+  blocking:
+    - com.freron.MailMate
+  self_updates: true
+  app: MailMate.app
+uninstall:
+  quit:
+    - com.freron.MailMate
+  remove:
+    - /Applications/MailMate.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.freron.MailMate.MailMateShare
+    - ~/Library/Application Support/MailMate
+    - ~/Library/Caches/com.freron.MailMate
+    - ~/Library/Containers/com.freron.MailMate.MailMateShare
+    - ~/Library/Preferences/com.freron.MailMate.plist
+    - ~/Library/Saved Application State/com.freron.MailMate.savedState
+aliases: []
+sources:
+  installomator: mailmate
+  homebrew: mailmate

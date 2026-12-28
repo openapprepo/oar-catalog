@@ -1,0 +1,74 @@
+{
+  "id": "cursorsense",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.2",
+    "at": "2026-12-28T11:14:36Z",
+    "source_sha256": "0afa7f2dbc9d2875033834c0878eb63ebc9036201e56499accb0bc700546df40",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "jp.plentycom.CursorSense.app",
+    "team_id": "UHEB36849R",
+    "designated_requirement": "identifier \"jp.plentycom.CursorSense.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UHEB36849R",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CursorSense Manager.app",
+      "identifier_type": "bundleID",
+      "identifier": "jp.plentycom.CursorSense.boa",
+      "team_id": "UHEB36849R",
+      "designated_requirement": "identifier \"jp.plentycom.CursorSense.boa\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UHEB36849R"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Library/LoginItems/CursorSense Manager.app/Contents/MacOS/CursorSense Manager: AXIsProcessTrusted",
+        "Contents/Library/LoginItems/CursorSense Manager.app/Contents/MacOS/CursorSense Manager: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/CursorSense: AXIsProcessTrusted",
+        "Contents/MacOS/CursorSense: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/CursorSense: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/CursorSense: CGPreflightListenEventAccess",
+        "Contents/MacOS/CursorSense: CGRequestListenEventAccess",
+        "Contents/MacOS/CursorSense: IOHIDCheckAccess",
+        "Contents/MacOS/CursorSense: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Library/LoginItems/CursorSense Manager.app/Contents/MacOS/CursorSense Manager: CGEventPost"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "jp.plentycom.CursorSense.boa",
+      "bundle_id": "jp.plentycom.CursorSense.boa",
+      "program": "Contents/Library/LoginItems/CursorSense Manager.app",
+      "team_id": "UHEB36849R"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
