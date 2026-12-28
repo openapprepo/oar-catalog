@@ -139,13 +139,16 @@
         },
         {
           "type": "object",
-          "description": "The first item of the vendor's Sparkle appcast. Without install.download it also gives the download; with it, only the version.",
+          "description": "The item of the vendor's Sparkle appcast with the highest sparkle:version outside a channel, as Sparkle itself picks; with item first the first item. Without install.download it also gives the download; with it, only the version.",
           "additionalProperties": false,
           "required": ["type", "feed"],
           "properties": {
             "type": { "const": "sparkle" },
             "feed": { "$ref": "#/$defs/httpsUrl", "description": "The appcast URL." },
-            "version": { "enum": ["shortVersionString", "version"], "description": "Which attribute of the item holds the version: sparkle:shortVersionString (the default) or sparkle:version, which is usually the build number (such a recipe normally sets version_key: CFBundleVersion)." }
+            "version": { "enum": ["shortVersionString", "version"], "description": "Which attribute of the item holds the version: sparkle:shortVersionString (the default) or sparkle:version, which is usually the build number (such a recipe normally sets version_key: CFBundleVersion)." },
+            "item": { "const": "first", "description": "Without it the item with the highest sparkle:version among the items that name no sparkle:channel counts (two items with that build refuse the appcast), as Sparkle itself picks: Apple has a macOS app raise its build with every release. An item without an enclosure does not count. With first the first item counts, for a vendor whose builds do not rise with every release or are not plain numbers joined by ." },
+            "enclosure": { "type": "string", "maxLength": 300, "pattern": "^(https://|\\*)[!-~]*[!-)+-~][!-~]*$", "description": "A pattern for the whole download URL, * for any text: only the items whose enclosure URL matches it count, for an appcast that lists several apps (TeamViewer lists TeamViewer and TeamViewer Host). No item matching refuses the appcast." },
+            "enclosure_attribute": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[ -~]{1,100}$" }, "description": "1 to 4 attributes of the enclosure, each a vendor's own name with a prefix (never sparkle:), with the text each must have, such as teamviewer:module: host: only the items whose enclosure has them all count, for an appcast that lists several apps. With enclosure, an item must match both." }
           }
         },
         {
