@@ -240,6 +240,12 @@ test("the format refuses what does not fit", () => {
     r.uninstall.remove = ["/Applications/Creative Cloud.app"];
   }, /uninstall\.remove.*always installs \/Applications\/Utilities\/Adobe Creative Cloud\/ACC\/Creative Cloud\.app/);
   refuse((r) => (r.install.format = "pkg"), /installed whole/);
+  // A dmg and a zip take one of app, pkg and installer.
+  for (const format of ["dmg", "zip"]) {
+    refuse((r) => { r.install.format = format; r.install.pkg = "Install X.pkg"; }, new RegExp(`a ${format} needs either app, pkg or installer`));
+    refuse((r) => { r.install.format = format; delete r.install.app; }, new RegExp(`a ${format} needs either app, pkg or installer`));
+    refuse((r) => { r.install.format = format; delete r.install.app; r.install.pkg = "../X.pkg"; }, /install\.pkg/);
+  }
   refuse((r) => (r.uninstall.remove = ["/System/Library/x"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove = ["/Applications/X*.app"]), /uninstall\.remove/);
   refuse((r) => (r.uninstall.remove_user_data = ["~/Library/../../.ssh"]), /remove_user_data/);
@@ -252,6 +258,18 @@ test("the format refuses what does not fit", () => {
   refuse((r) => { delete r.install.self_updates; r.install.self_updates_when = "running"; }, /install\.self_updates_when.*only with self_updates/);
   refuse((r) => (r.install.app = "REVIEW"), /install\.app \(REVIEW/);
   refuse((r) => (r.uninstall.quit = ["com.x.app", "REVIEW"]), /uninstall\.quit\[1\] \(REVIEW/);
+});
+
+test("install.pkg names a package in a dmg or a zip, with a * where the version is", () => {
+  for (const format of ["dmg", "zip"] as const) {
+    for (const pkg of ["Install X.pkg", "App_*/App_*.pkg"]) {
+      const r = structuredClone(good()) as Record<string, any>;
+      r.install.format = format;
+      delete r.install.app;
+      r.install.pkg = pkg;
+      assert.equal(checkRecipe("x-app.yaml", r).install.pkg, pkg);
+    }
+  }
 });
 
 test("self_updates_when takes running or background next to self_updates", () => {
@@ -477,6 +495,15 @@ test("a draft takes install data from the label or Homebrew and leaves the rest 
   assert.equal(recipe.category, "REVIEW");
   assert.ok(review.some((r) => r.startsWith("category")));
   assert.throws(() => checkRecipe("x-app.yaml", recipe), /description|category/, "a draft never builds before a person finishes it");
+});
+
+test("a draft names the package in a zip, from the label or from Homebrew", () => {
+  const base = { id: "z-app", name: "Z", vendor: "Z Inc.", bundleId: "com.z.app", team: "ABCDE12345", labelName: "zapp" };
+  const cask = { token: "z-app", homepage: "https://z.example/", url: "https://z.example/Z-1.zip", artifacts: [{ pkg: ["Install Z.pkg"] }] };
+  const label = draftRecipe({ ...base, label: { names: ["zapp"], type: "pkgInZip", downloadURL: "https://z.example/z.zip", pkgName: "Z.pkg", versionKey: null }, cask: null }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([label.format, label.pkg, label.app], ["zip", "Z.pkg", undefined]);
+  const brew = draftRecipe({ ...base, label: { names: ["zapp"], type: null, downloadURL: null, pkgName: null, versionKey: null }, cask }).recipe.install as Record<string, unknown>;
+  assert.deepEqual([brew.format, brew.pkg, brew.app], ["zip", "Install Z.pkg", undefined]);
 });
 
 test("a draft never takes the Homebrew description: a person writes it in our own words", () => {

@@ -135,7 +135,7 @@ export interface Recipe {
     format: (typeof FORMATS)[number];
     /** What to copy out of a dmg or zip. */
     app?: string;
-    /** A pkg inside a dmg, installed whole. */
+    /** A pkg inside a dmg or zip, installed whole. In a zip it is a flat package: a file, never a folder. */
     pkg?: string;
     /**
      * A vendor's installer app inside a dmg or zip, run without questions in place of copying an app or installing a
@@ -146,7 +146,7 @@ export interface Recipe {
     /**
      * A package without an app: the absolute path of the one bundle it installs, in one of BUNDLE_PLACES, such as
      * /Library/Filesystems/macfuse.fs. That bundle carries the recipe's bundle ID, its version and its signature, as the
-     * app does for any other recipe. Only a package installs one (format pkg, or a dmg with pkg).
+     * app does for any other recipe. Only a package installs one (format pkg, or a dmg or zip with pkg).
      */
     bundle?: string;
     /**
@@ -442,11 +442,11 @@ export function enclosureAttributes(x: unknown): boolean {
 const innerPath = (v: unknown, ext: string): v is string =>
   typeof v === "string" && v.endsWith(ext) && !v.startsWith("/") && !v.split("/").includes("..") && !/[*?[\]\n]/.test(v) && v.length <= 300;
 /**
- * install.pkg: a relative path to a package inside the disk image, like innerPath, but a vendor that puts the version in
+ * install.pkg: a relative path to a package inside the disk image or zip, like innerPath, but a vendor that puts the version in
  * the package's name and folder (Adobe Acrobat Reader: `AcroRdrDC_2600322210_MUI/AcroRdrDC_2600322210_MUI.pkg`) may
  * write a `*` for it: at most one per path segment and four in all, each next to at least three literal characters in
  * its segment. A `*` stands for 1 to 100 letters, digits, ".", "_", "+" or "-" inside one segment, as in a link
- * pattern. A reader installs the package only when exactly one path in the image fits (findPkg).
+ * pattern. A reader installs the package only when exactly one path in it fits (findPkg).
  */
 export const pkgPattern = (v: unknown): v is string => {
   if (typeof v !== "string" || !v.endsWith(".pkg") || v.startsWith("/") || v.length > 300 || /[?[\]\n\\]/.test(v)) return false;
@@ -456,7 +456,7 @@ export const pkgPattern = (v: unknown): v is string => {
   return stars.every((n, k) => n <= 1 && (n === 0 || segs[k]!.length - 1 >= 3)) && stars.reduce((a, b) => a + b, 0) <= 4;
 };
 
-/** Whether a relative path in a disk image fits an install.pkg (pkgPattern), segment by segment. */
+/** Whether a relative path in a disk image or zip fits an install.pkg (pkgPattern), segment by segment. */
 export function fitsPkgPattern(pattern: string, path: string): boolean {
   if (!pkgPattern(pattern)) return false;
   const want = pattern.split("/");
@@ -800,8 +800,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
     if (fixed !== undefined && installed !== fixed) throw bad("uninstall.remove", `the installer of kind ${i.installer.kind} always installs ${fixed}: name exactly that as the app`);
   } else {
     if (i.format === "pkg" && (i.app !== undefined || i.pkg !== undefined)) throw bad("install", "a pkg is installed whole: no app or pkg");
-    if (i.format === "zip" && (!innerPath(i.app, ".app") || i.pkg !== undefined)) throw bad("install.app", "a zip needs the .app to copy, or an installer");
-    if (i.format === "dmg" && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", "a dmg needs either app, pkg or installer");
+    if ((i.format === "dmg" || i.format === "zip") && (i.app === undefined) === (i.pkg === undefined)) throw bad("install", `a ${i.format} needs either app, pkg or installer`);
   }
   if (i.app !== undefined && !innerPath(i.app, ".app")) throw bad("install.app", "a relative path ending in .app");
   if (i.pkg !== undefined && !pkgPattern(i.pkg)) throw bad("install.pkg", "a relative path ending in .pkg, with at most one * per folder or name (four in all) where the version is");
@@ -809,7 +808,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   if (bundle !== undefined) {
     // A package without an app: the bundle it installs stands in for the app. Only a package installs it.
     if (!bundlePlace(bundle)) throw bad("install.bundle", `one bundle directly in ${BUNDLE_PLACES.map((b) => `${b.folder}*${b.ext}`).join(", ")}`);
-    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg with pkg");
+    if (i.app !== undefined || !(i.format === "pkg" || i.pkg !== undefined)) throw bad("install.bundle", "only a package installs a bundle: format pkg, or a dmg or zip with pkg");
   }
   if (r.kind !== undefined && !KINDS.includes(r.kind as (typeof KINDS)[number])) throw bad("kind", KINDS.join(" | "));
   const kind = (r.kind ?? (bundle !== undefined ? "bundle" : "app")) as (typeof KINDS)[number];
@@ -822,7 +821,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
   let ownFolder: string | undefined;
   if (kind === "tool") {
     if (i.app !== undefined || i.installer !== undefined) throw bad("install", "a tool comes from a package: no app or installer");
-    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg with pkg");
+    if (!(i.format === "pkg" || i.pkg !== undefined)) throw bad("install", "a tool comes from a package: format pkg, or a dmg or zip with pkg");
     if (!toolReceipt(i.receipt)) throw bad("install.receipt", "the package receipt ID, or a prefix of at least 8 characters with one * at the end");
     const own = toolBinary(i.binary);
     if (own === null) throw bad("install.binary", `/usr/local/bin/<name>, or a path in the tool's own folder /usr/local/<folder>/... (not ${SHARED_LOCAL_FOLDERS.join(", ")}), at most 10 plain names and 300 characters`);

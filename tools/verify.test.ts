@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fitsPkgPattern, pkgPattern, type Recipe } from "./recipe.ts";
-import { bothAs, bundlesIn, checkedAsRoot, findPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, quietFlag, report, signingTime, siteOf } from "./verify.ts";
+import { bothAs, bundlesIn, checkedAsRoot, findPkg, flatPkg, installTarget, rootOnly, scriptShell, gatekeeperCounts, jsonPath, lacksIcons, ownPath, quietFlag, report, signingTime, siteOf } from "./verify.ts";
 
 test("JSON paths read vendor feeds", () => {
   const doc = { currentRelease: "1.2", releases: [{ updateTo: { url: "https://x.example/1.2.zip" } }] };
@@ -142,6 +142,26 @@ test("install.pkg may hold a * where the version is, and exactly one package mus
   mkdirSync(join(dmg, "AcroRdrDC_2500000000_MUI"));
   writeFileSync(join(dmg, "AcroRdrDC_2500000000_MUI/AcroRdrDC_2500000000_MUI.pkg"), "");
   assert.equal(findPkg(dmg, READER).length, 2);
+
+  // From a zip only a flat package counts: a bundle package is a folder, and a link is never followed.
+  const zip = mkdtempSync(join(tmpdir(), "zip-"));
+  writeFileSync(join(zip, "Flat.pkg"), "");
+  mkdirSync(join(zip, "Bundle.pkg"));
+  symlinkSync(join(zip, "Flat.pkg"), join(zip, "Link.pkg"));
+  mkdirSync(join(zip, "Real"));
+  writeFileSync(join(zip, "Real/Inner.pkg"), "");
+  symlinkSync(join(zip, "Real"), join(zip, "Linked"));
+  assert.deepEqual(findPkg(zip, "Flat.pkg"), ["Flat.pkg"]);
+  assert.ok(flatPkg(zip, "Flat.pkg"));
+  assert.deepEqual(findPkg(zip, "Bundle.pkg"), ["Bundle.pkg"]);
+  assert.ok(!flatPkg(zip, "Bundle.pkg"));
+  assert.deepEqual(findPkg(zip, "Link.pkg"), []);
+  assert.deepEqual(findPkg(zip, "Real/Inner.pkg"), ["Real/Inner.pkg"]);
+  assert.deepEqual(findPkg(zip, "Linked/Inner.pkg"), []);
+  // A folder that fits next to a file that fits are two: a reader never quietly takes the file.
+  writeFileSync(join(zip, "App-1.0.pkg"), "");
+  mkdirSync(join(zip, "App-2.0.pkg"));
+  assert.equal(findPkg(zip, "App-*.pkg").length, 2);
 });
 
 test("a package without an app: its bundle is found by name and bundle ID, never inside another bundle or through a link", () => {

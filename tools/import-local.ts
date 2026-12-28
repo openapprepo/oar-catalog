@@ -179,9 +179,9 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
   // Format and what to install: the label's type when it has a fixed URL, else the cask.
   const install: Json = {};
   const t = o.label.type;
-  if (o.label.downloadURL && t && ["dmg", "zip", "pkg", "pkgInDmg"].includes(t)) {
-    install.format = t === "pkgInDmg" ? "dmg" : t;
-    if (t === "pkgInDmg") install.pkg = o.label.pkgName ?? caskPkg ?? REVIEW;
+  if (o.label.downloadURL && t && ["dmg", "zip", "pkg", "pkgInDmg", "pkgInZip"].includes(t)) {
+    install.format = t === "pkgInDmg" ? "dmg" : t === "pkgInZip" ? "zip" : t;
+    if (t === "pkgInDmg" || t === "pkgInZip") install.pkg = o.label.pkgName ?? caskPkg ?? REVIEW;
     else if (t !== "pkg") install.app = app ?? `${o.name}.app`;
     install.download = o.label.downloadURL;
     install.version_from = { type: "extract" };
@@ -189,7 +189,7 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
   } else {
     const ext = /\.(dmg|zip|pkg)(\?|$)/.exec(caskUrl)?.[1];
     install.format = ext ?? REVIEW;
-    if (ext === "dmg" && caskPkg) install.pkg = caskPkg;
+    if ((ext === "dmg" || ext === "zip") && caskPkg) install.pkg = caskPkg;
     else if (ext !== "pkg") install.app = app ?? `${o.name}.app`;
     // A GitHub release: the file's name with a "*" where the tag's version is, such as Rectangle*.dmg for
     // releases/download/v2.0.4/Rectangle2.0.4.dmg; a name without the version stays fixed.
