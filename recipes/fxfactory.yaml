@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label fxfactory and Homebrew cask fxfactory. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (9.0.8), so it is not a latest link; find the vendor's feed
+id: fxfactory
+name: FxFactory
+vendor: Noise Industries, LLC
+bundle_id: com.fxfactory.FxFactory
+team_id: AZLNLGPTT3
+homepage: https://fxfactory.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.fxfactory.FxFactory
+  pkg: Install FxFactory 9.0.8.pkg
+uninstall:
+  quit:
+    - com.fxfactory.FxFactory
+  remove:
+    - /Applications/FxFactory.app
+    - /Library/Application Support/FxFactory
+    - /Library/LaunchDaemons/com.fxfactory.FxFactory.helper.plist
+    - /Library/PrivilegedHelperTools/com.fxfactory.FxFactory.helper
+  launchd:
+    - com.fxfactory.FxFactory.helper
+  pkgutil:
+    - com.fxfactory.pkg
+  remove_user_data:
+    - ~/Library/Application Scripts/com.fxfactory.FxFactoryService.pluginkit
+    - ~/Library/Application Support/FxFactory
+    - ~/Library/Caches/com.fxfactory.FxFactory
+    - ~/Library/Preferences/com.fxfactory.FxFactory.plist
+aliases: []
+sources:
+  installomator: fxfactory
+  homebrew: fxfactory
