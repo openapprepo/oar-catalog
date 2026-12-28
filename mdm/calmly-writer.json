@@ -1,0 +1,43 @@
+{
+  "id": "calmly-writer",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.1.0",
+    "at": "2026-12-28T19:30:09Z",
+    "source_sha256": "8088bf115d01174ae7441d41c5f9416b6fe1f169abcfdc498a6fad54a4707748",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.calmlywriter.pro",
+    "team_id": "WSB58VK782",
+    "designated_requirement": "identifier \"com.calmlywriter.pro\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = WSB58VK782",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone",
+    "SystemPolicyDocumentsFolder"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar: desktopCapturer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.calmlywriter.pro"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
