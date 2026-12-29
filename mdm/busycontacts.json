@@ -2,16 +2,12 @@
   "id": "busycontacts",
   "status": "analysed",
   "analysed": {
-    "version": "2026.4.6",
-    "at": "2026-12-18T10:42:52Z",
-    "source_sha256": "25105f9f0f62678fc2767891ec7ee00527706d50aa43496ba063d307d3d66202",
+    "version": "2027.1.1",
+    "at": "2026-12-29T17:25:00Z",
+    "source_sha256": "77efc7b167f70dac0c293fc1dd1a9a9e087d453fe9a1330697392bb01c8214b3",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T15:48:06Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.busymac.busycontacts",
@@ -19,8 +15,25 @@
     "designated_requirement": "identifier \"com.busymac.busycontacts\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW",
     "requirement_from": "app"
   },
-  "helpers": [],
+  "helpers": [
+    {
+      "path": "Contents/Helpers/BusyContactsSyncAgent.app/Contents/MacOS/BusyContactsSyncAgent",
+      "identifier_type": "path",
+      "identifier": "com.busymac.busycontacts.sync-agent",
+      "team_id": "N4RA379GBW",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycontacts.sync-agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    },
+    {
+      "path": "Contents/Library/LoginItems/BusyContactsMenu.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.busymac.busycontacts.menu",
+      "team_id": "N4RA379GBW",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycontacts.menu\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    }
+  ],
   "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
     "Camera",
     "LocalNetwork",
     "Photos"
@@ -30,6 +43,7 @@
       "service": "Camera",
       "level": "used",
       "evidence": [
+        "Contents/Library/LoginItems/BusyContactsMenu.app/Contents/MacOS/BusyContactsMenu: AVCapturePhotoOutput",
         "Contents/MacOS/BusyContacts: AVCapturePhotoOutput"
       ]
     },
@@ -61,7 +75,23 @@
   ],
   "system_extensions": [],
   "kernel_extensions": [],
-  "background_items": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "N4RA379GBW.com.busymac.busycontacts.sync-agent",
+      "program": "Contents/Helpers/BusyContactsSyncAgent.app/Contents/MacOS/BusyContactsSyncAgent",
+      "team_id": "N4RA379GBW"
+    },
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.busymac.busycontacts.menu",
+      "bundle_id": "com.busymac.busycontacts.menu",
+      "program": "Contents/Library/LoginItems/BusyContactsMenu.app",
+      "team_id": "N4RA379GBW"
+    }
+  ],
   "notifications": true,
   "notification_senders": [
     "com.busymac.busycontacts"
