@@ -1,0 +1,31 @@
+id: adobe-dng-converter
+name: Adobe DNG Converter
+vendor: Adobe Inc.
+bundle_id: com.adobe.DNGConverter
+team_id: JQ525L2MZD
+homepage: https://helpx.adobe.com/camera-raw/desktop/dng-and-file-formats/adobe-dng-converter.html
+description: "Converts camera raw files from many camera models to the open Digital Negative (DNG) format."
+category: media
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  blocking:
+    - com.adobe.DNGConverter
+  pkg: DNGConverter_*.pkg
+  download: https://www.adobe.com/go/dng_converter_mac
+uninstall:
+  quit:
+    - com.adobe.DNGConverter
+  remove:
+    - /Applications/Adobe DNG Converter.app
+  pkgutil:
+    - com.adobe.CameraRawProfiles
+    - com.adobe.DNGConverter
+  remove_user_data:
+    - ~/Library/Application Support/Adobe/CameraRaw/GPU/Adobe DNG Converter
+    - ~/Library/Saved Application State/com.adobe.DNGConverter.savedState
+aliases: []
+sources:
+  homebrew: adobe-dng-converter
