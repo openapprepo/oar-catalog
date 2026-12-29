@@ -1,0 +1,73 @@
+{
+  "id": "cloudmounter",
+  "status": "analysed",
+  "analysed": {
+    "version": "2622",
+    "at": "2026-12-29T10:31:04Z",
+    "source_sha256": "8a77ae188df4c21bc506b017b6263dba8a54773d23a4bdafa0e3b43912fa471e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.eltima.cloudmounter",
+    "team_id": "XS85JU6YZ3",
+    "designated_requirement": "anchor apple generic and identifier \"com.eltima.cloudmounter\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/CloudMounterLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.eltima.cloudmounter.launcher",
+      "team_id": "XS85JU6YZ3",
+      "designated_requirement": "anchor apple generic and identifier \"com.eltima.cloudmounter.launcher\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)"
+    }
+  ],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/FeedbackReporter.framework/Versions/A/FeedbackReporter: ABAddressBook",
+        "Contents/MacOS/CloudMounter: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.eltima.cloudmounter.launcher",
+      "bundle_id": "com.eltima.cloudmounter.launcher",
+      "program": "Contents/Library/LoginItems/CloudMounterLauncher.app",
+      "team_id": "XS85JU6YZ3"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.eltima.cloudmounter"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.eltima.cloudmounter.CMFinderSync",
+      "team_id": "XS85JU6YZ3",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/CMFinderSync.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.eltima.cloudmounter.CMFinderSync\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)"
+    },
+    {
+      "bundle_id": "com.eltima.cloudmounter.mountprovider",
+      "team_id": "XS85JU6YZ3",
+      "extension_point": "com.apple.fileprovider-nonui",
+      "path": "Contents/PlugIns/MountProvider.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.eltima.cloudmounter.mountprovider\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XS85JU6YZ3)"
+    }
+  ],
+  "advice": []
+}
