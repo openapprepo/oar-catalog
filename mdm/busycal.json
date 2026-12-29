@@ -2,16 +2,12 @@
   "id": "busycal",
   "status": "analysed",
   "analysed": {
-    "version": "2026.4.9",
-    "at": "2026-12-19T00:45:24Z",
-    "source_sha256": "d7635091743fb1abbb25c23e66db2a3aa0bd2f7c52bd3af9ddb83aa294a560ab",
+    "version": "2027.1.1",
+    "at": "2026-12-29T05:04:18Z",
+    "source_sha256": "c46f752e88202ca1d7ba84fb3c4b80b7e0ac0b5e04c4d5166ddf4d9783d3d7e8",
     "method": "install",
-    "detector": 4,
-    "privacy_reread": {
-      "at": "2026-12-21T16:11:03Z",
-      "detector": 5,
-      "platform": "linux"
-    }
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.busymac.busycal3",
@@ -21,6 +17,13 @@
   },
   "helpers": [
     {
+      "path": "Contents/Helpers/BusyCalSyncAgent.app/Contents/MacOS/BusyCalSyncAgent",
+      "identifier_type": "path",
+      "identifier": "com.busymac.busycal3.sync-agent",
+      "team_id": "N4RA379GBW",
+      "designated_requirement": "anchor apple generic and identifier \"com.busymac.busycal3.sync-agent\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N4RA379GBW)"
+    },
+    {
       "path": "Contents/Library/LoginItems/N4RA379GBW.com.busymac.busycal3.alarm.app",
       "identifier_type": "bundleID",
       "identifier": "N4RA379GBW.com.busymac.busycal3.alarm",
@@ -29,9 +32,12 @@
     }
   ],
   "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
     "Calendar",
     "LocalNetwork",
-    "Location"
+    "Location",
+    "Reminders"
   ],
   "detected_privacy": [
     {
@@ -59,8 +65,8 @@
         "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: ABAddressBook",
         "Contents/Frameworks/BusyCalModel.framework/Versions/A/BusyCalModel: CNContactStore",
         "Contents/Frameworks/BusyCore.framework/Versions/A/BusyCore: ABAddressBook",
-        "Contents/MacOS/BusyCal: ABAddressBook",
-        "Contents/MacOS/BusyCal: CNContactStore"
+        "Contents/Helpers/BusyCalSyncAgent.app/Contents/MacOS/BusyCalSyncAgent: CNContactStore",
+        "Contents/Library/LoginItems/N4RA379GBW.com.busymac.busycal3.alarm.app/Contents/MacOS/N4RA379GBW.com.busymac.busycal3.alarm: ABAddressBook"
       ]
     },
     {
@@ -83,6 +89,13 @@
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "N4RA379GBW.com.busymac.busycal3.sync-agent",
+      "program": "Contents/Helpers/BusyCalSyncAgent.app/Contents/MacOS/BusyCalSyncAgent",
+      "team_id": "N4RA379GBW"
+    },
     {
       "kind": "login_item",
       "found_in": "app",
