@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>BusyCal – Permissions v5 (schema 27.3, 2026-12-29)</string>
+	<key>PayloadDescription</key>
+	<string>Lets BusyCal (com.busymac.busycal3, Team ID N4RA379GBW) run what it brings: system extensions, kernel extensions and background items, and lets a standard user turn on what only the user may. Grants no access to data. from its facts read at version 2027.1.1, for Apple's MDM schemas of 27.3. Made by the OpenAppRepo catalog: https://github.com/openapprepo/oar-catalog</string>
+	<key>PayloadIdentifier</key>
+	<string>com.openapprepo.profile.busycal</string>
+	<key>PayloadOrganization</key>
+	<string>OpenAppRepo</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>13A0FFB9-F7E0-5E7D-8FF9-0CFD6864E291</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>BusyCal: login-items</string>
+			<key>PayloadIdentifier</key>
+			<string>com.openapprepo.profile.busycal.login-items</string>
+			<key>PayloadType</key>
+			<string>com.apple.servicemanagement</string>
+			<key>PayloadUUID</key>
+			<string>29EE5A1F-F82A-5700-A72F-E0FADFE7293D</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Rules</key>
+			<array>
+				<dict>
+					<key>RuleType</key>
+					<string>Label</string>
+					<key>RuleValue</key>
+					<string>N4RA379GBW.com.busymac.busycal3.sync-agent</string>
+					<key>TeamIdentifier</key>
+					<string>N4RA379GBW</string>
+					<key>Comment</key>
+					<string>BusyCal: agent</string>
+				</dict>
+				<dict>
+					<key>RuleType</key>
+					<string>BundleIdentifier</string>
+					<key>RuleValue</key>
+					<string>N4RA379GBW.com.busymac.busycal3.alarm</string>
+					<key>TeamIdentifier</key>
+					<string>N4RA379GBW</string>
+					<key>Comment</key>
+					<string>BusyCal: login item</string>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
