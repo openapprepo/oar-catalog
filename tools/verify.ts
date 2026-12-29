@@ -308,8 +308,6 @@ export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: s
 const FIRST_ITEM_CHANNELS: ReadonlyMap<string, string> = new Map([
   ["commander", "release"],
   ["retcon", "release"],
-  // Listed as it was found: the feed does not say whether "express" is meant for everyone.
-  ["white-rabbit", "express"],
 ]);
 
 /** Download and version from the text of an appcast, as version_from asks for them. */
