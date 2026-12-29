@@ -1,0 +1,31 @@
+id: codeburn
+name: CodeBurn
+vendor: Resham Joshi
+bundle_id: org.agentseal.codeburn-desktop
+team_id: XRVP7P7F9M
+homepage: https://codeburn.app/
+description: "Menu bar app that shows the token use and cost of AI coding agents per project, model and day."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: getagentseal/codeburn
+    asset: CodeBurn-*-arm64.dmg
+    tag_prefix: desktop-
+  blocking:
+    - org.agentseal.codeburn-desktop
+  self_updates: true
+  app: CodeBurn.app
+uninstall:
+  quit:
+    - org.agentseal.codeburn-desktop
+  remove:
+    - /Applications/CodeBurn.app
+  remove_user_data:
+    - ~/Library/Application Support/codeburn-desktop
+    - ~/Library/Caches/codeburn-desktop-updater
+    - ~/Library/Preferences/org.agentseal.codeburn-desktop.plist
+aliases: []
+sources:
+  homebrew: codeburn-app

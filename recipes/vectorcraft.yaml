@@ -1,0 +1,28 @@
+id: vectorcraft
+name: VectorCraft
+vendor: Learning Machines LLC
+bundle_id: ai.storyteller.vectorcraft
+team_id: DJ6XS33FX8
+homepage: https://getartcraft.com/apps/vectorcraft
+description: "Vector illustration app with a pen tool, panels and shortcuts like those of other illustration apps."
+category: design
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: storytold/vectorcraft
+    asset: vectorcraft-*-macos-universal.dmg
+  blocking:
+    - ai.storyteller.vectorcraft
+  app: VectorCraft.app
+uninstall:
+  quit:
+    - ai.storyteller.vectorcraft
+  remove:
+    - /Applications/VectorCraft.app
+  remove_user_data:
+    - ~/Library/Application Support/VectorCraft
+    - ~/Library/Preferences/ai.storyteller.vectorcraft.plist
+aliases: []
+sources:
+  homebrew: vectorcraft

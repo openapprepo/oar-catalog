@@ -1,0 +1,35 @@
+id: fluxer
+name: Fluxer
+vendor: Fluxer Platform AB
+bundle_id: app.fluxer
+team_id: 3G5837T29K
+homepage: https://fluxer.app/
+description: "Desktop client for Fluxer, a chat platform with communities, voice channels and direct messages."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: json
+    url: https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest.json
+    version: version
+    download: files.dmg.url
+  blocking:
+    - app.fluxer
+  self_updates: true
+  app: Fluxer.app
+uninstall:
+  quit:
+    - app.fluxer
+  remove:
+    - /Applications/Fluxer.app
+  launchd:
+    - app.fluxer.ShipIt
+  remove_user_data:
+    - ~/Library/Application Support/fluxer
+    - ~/Library/HTTPStorages/app.fluxer
+    - ~/Library/Logs/Fluxer
+    - ~/Library/Logs/fluxer_desktop
+    - ~/Library/Preferences/app.fluxer.plist
+aliases: []
+sources:
+  homebrew: fluxer

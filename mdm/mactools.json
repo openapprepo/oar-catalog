@@ -1,0 +1,170 @@
+{
+  "id": "mactools",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.2.5",
+    "at": "2026-12-28T08:51:08Z",
+    "source_sha256": "ab71d211c0ab335b9029bfdf652c56adec744be90721847ac9ba2c27374f902c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "cc.ggbond.mactools",
+    "team_id": "457NGPGGUZ",
+    "designated_requirement": "identifier \"cc.ggbond.mactools\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"457NGPGGUZ\"",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/MacOS/MacToolsCLIBroker",
+      "identifier_type": "path",
+      "identifier": "cc.ggbond.mactools.cli-broker",
+      "team_id": "457NGPGGUZ",
+      "designated_requirement": "identifier \"cc.ggbond.mactools.cli-broker\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"457NGPGGUZ\""
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Microphone",
+    "Reminders"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: AXIsProcessTrusted",
+        "Contents/MacOS/MacTools: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/MacTools: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MacToolsPluginKit.framework/Versions/A/MacToolsPluginKit: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "SystemPolicyAppBundles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_AppBundles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Bluetooth"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_LocationServices"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Calendars",
+        "Contents/MacOS/MacTools: requestFullAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Reminders",
+        "Contents/MacOS/MacTools: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MacTools: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "app",
+      "label": "cc.ggbond.mactools.cli-broker",
+      "program": "Contents/MacOS/MacToolsCLIBroker",
+      "team_id": "457NGPGGUZ"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "cc.ggbond.mactools"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "cc.ggbond.mactools.right-click.finder-sync",
+      "team_id": "457NGPGGUZ",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/RightClickFinderSync.appex",
+      "designated_requirement": "identifier \"cc.ggbond.mactools.right-click.finder-sync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"457NGPGGUZ\""
+    }
+  ],
+  "advice": []
+}

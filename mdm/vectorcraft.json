@@ -1,0 +1,52 @@
+{
+  "id": "vectorcraft",
+  "status": "analysed",
+  "analysed": {
+    "version": "0.27.0",
+    "at": "2026-12-28T09:18:37Z",
+    "source_sha256": "7a6e45b3fe405626eedc7410525520034ab9d38d00c7cbfc7d8f9a8445737f52",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "ai.storyteller.vectorcraft",
+    "team_id": "DJ6XS33FX8",
+    "designated_requirement": "identifier \"ai.storyteller.vectorcraft\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DJ6XS33FX8",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/VectorCraft: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/VectorCraft: CGRequestScreenCaptureAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "ai.storyteller.vectorcraft.preview",
+      "team_id": "DJ6XS33FX8",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/VectorCraftPreview.appex",
+      "designated_requirement": "identifier \"ai.storyteller.vectorcraft.preview\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DJ6XS33FX8"
+    },
+    {
+      "bundle_id": "ai.storyteller.vectorcraft.thumbnail",
+      "team_id": "DJ6XS33FX8",
+      "extension_point": "com.apple.quicklook.thumbnail",
+      "path": "Contents/PlugIns/VectorCraftThumbnail.appex",
+      "designated_requirement": "identifier \"ai.storyteller.vectorcraft.thumbnail\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DJ6XS33FX8"
+    }
+  ],
+  "advice": []
+}

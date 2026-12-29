@@ -1,0 +1,30 @@
+id: capacities
+name: Capacities
+vendor: Steffen Bleher
+bundle_id: io.capacities.app
+team_id: 4KZF53XCGH
+homepage: https://capacities.io/
+description: "Note-taking app that stores notes as linked objects in a personal knowledge base."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: electron
+    feed: https://2vks4.upcloudobjects.com/capacities-desktop-app/latest-mac.yml
+    asset: "Capacities-*-arm64.dmg"
+  blocking:
+    - io.capacities.app
+  app: Capacities.app
+uninstall:
+  quit:
+    - io.capacities.app
+  remove:
+    - /Applications/Capacities.app
+  remove_user_data:
+    - ~/Library/Application Support/Capacities
+    - ~/Library/Logs/Capacities
+    - ~/Library/Preferences/io.capacities.app.plist
+    - ~/Library/Saved Application State/io.capacities.app.savedState
+aliases: []
+sources:
+  homebrew: capacities

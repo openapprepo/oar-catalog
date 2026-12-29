@@ -110,8 +110,16 @@ function files(dir: string): string[] {
  * package expanded as pkgutil --expand-full does (<component>.pkg/PackageInfo next to a Payload folder). A partition
  * or file 7-Zip cannot open is left as it is; finding the app then fails, and the app is left to macOS.
  */
-export function unpack(file: string, to: string, sz = sevenZip()): void {
+export function unpack(file: string, to: string, sz = sevenZip(), format?: string): void {
   if (!extract(sz, file, to)) throw new Error("7-Zip could not open the download");
+  // A tar archive: 7-Zip takes off the compression first, which leaves one file, the tar itself.
+  if (format === "tar") {
+    const [only, ...more] = files(to);
+    const tmp = `${to}.tar`;
+    if (!only || more.length || !extract(sz, only, tmp)) throw new Error("7-Zip could not open the tar archive");
+    rmSync(to, { recursive: true, force: true });
+    renameSync(tmp, to);
+  }
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let changed = false;
     for (const f of files(to)) {
@@ -298,7 +306,7 @@ async function main(): Promise<void> {
       const got = await download(url, file);
       if (got.sha256 !== entry!.analysed!.source_sha256) throw new Error("the vendor serves another file than the one macOS checked; the macOS check reads it");
       const dir = join(work, "x");
-      unpack(file, dir, sz);
+      unpack(file, dir, sz, r.install.format);
       rmSync(file);
       const { app, roots } = locate(r, dir);
       if (!hasCode(app)) throw new Error("the app has no code before its package's scripts run; the macOS install test reads it");

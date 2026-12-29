@@ -1,0 +1,30 @@
+id: hey
+name: HEY
+vendor: Fernando Olivares Lozano
+bundle_id: com.hey.app.desktop
+team_id: 473F8PJA84
+homepage: https://hey.com/
+description: "Desktop client for HEY, the email and calendar service from 37signals."
+category: communication
+install:
+  format: zip
+  version_from:
+    type: electron
+    feed: https://hey.com/desktop/latest-mac.yml
+    asset: "HEY-*-arm64-mac.zip"
+  blocking:
+    - com.hey.app.desktop
+  self_updates: true
+  app: HEY.app
+uninstall:
+  quit:
+    - com.hey.app.desktop
+  remove:
+    - /Applications/HEY.app
+  remove_user_data:
+    - ~/Library/Application Support/HEY
+    - ~/Library/Logs/HEY
+    - ~/Library/Preferences/com.hey.app.desktop.plist
+aliases: []
+sources:
+  homebrew: hey-desktop

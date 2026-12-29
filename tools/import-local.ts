@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, join, resolve } from "node:path";
 import { stringify } from "yaml";
 import { githubAsset } from "./recipe.ts";
+import { TAR_NAME_RE } from "./tar.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REVIEW = "REVIEW";
@@ -179,15 +180,15 @@ export function draftRecipe(o: { id: string; name: string; vendor: string; bundl
   // Format and what to install: the label's type when it has a fixed URL, else the cask.
   const install: Json = {};
   const t = o.label.type;
-  if (o.label.downloadURL && t && ["dmg", "zip", "pkg", "pkgInDmg", "pkgInZip"].includes(t)) {
-    install.format = t === "pkgInDmg" ? "dmg" : t === "pkgInZip" ? "zip" : t;
+  if (o.label.downloadURL && t && ["dmg", "zip", "tbz", "pkg", "pkgInDmg", "pkgInZip"].includes(t)) {
+    install.format = t === "pkgInDmg" ? "dmg" : t === "pkgInZip" ? "zip" : t === "tbz" ? "tar" : t;
     if (t === "pkgInDmg" || t === "pkgInZip") install.pkg = o.label.pkgName ?? caskPkg ?? REVIEW;
     else if (t !== "pkg") install.app = app ?? `${o.name}.app`;
     install.download = o.label.downloadURL;
     install.version_from = { type: "extract" };
     review.push("version_from: extract assumes the URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)");
   } else {
-    const ext = /\.(dmg|zip|pkg)(\?|$)/.exec(caskUrl)?.[1];
+    const ext = TAR_NAME_RE.test(caskUrl.replace(/\?.*$/, "")) ? "tar" : /\.(dmg|zip|pkg)(\?|$)/.exec(caskUrl)?.[1];
     install.format = ext ?? REVIEW;
     if ((ext === "dmg" || ext === "zip") && caskPkg) install.pkg = caskPkg;
     else if (ext !== "pkg") install.app = app ?? `${o.name}.app`;
