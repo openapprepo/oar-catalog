@@ -321,3 +321,30 @@ test("a feed that is not well-formed XML is refused, never read around", () => {
   // Escaped or in CDATA, HTML in a description is text.
   assert.equal(parseAppcast(feed("<description>&lt;p hidden&gt;b<![CDATA[<br>]]></description>"), "version", "highest_build").url, "https://x.example/F9.zip");
 });
+
+test("item: first refuses a first item in a channel, unless the recipe is listed with that channel", async () => {
+  const feed = "https://x.example/appcast.xml";
+  const xml = (channel: string) => `<rss><channel>
+    <item><sparkle:channel>${channel}</sparkle:channel><enclosure url="https://x.example/X-2.0.zip" sparkle:version="20" sparkle:shortVersionString="2.0"/></item>
+    <item><enclosure url="https://x.example/X-1.9.zip" sparkle:version="19" sparkle:shortVersionString="1.9"/></item>
+  </channel></rss>`;
+  const get = async (id: string, channel: string, extra: object = { item: "first" }, download?: string) => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(xml(channel))) as typeof fetch;
+    try {
+      return (await resolveDownload({ id, install: { format: "zip", download, version_from: { type: "sparkle", feed, ...extra } } } as unknown as Recipe)).version;
+    } finally {
+      globalThis.fetch = real;
+    }
+  };
+  await assert.rejects(get("x-app", "beta"), /first item is in the channel beta/);
+  await assert.rejects(get("x-app", "release"), /first item is in the channel release/);
+  // Also when the appcast only gives the version.
+  await assert.rejects(get("x-app", "beta", { item: "first" }, "https://x.example/latest.zip"), /first item is in the channel beta/);
+  // A listed recipe takes its own channel and no other.
+  assert.equal(await get("commander", "release"), "2.0");
+  await assert.rejects(get("commander", "beta"), /first item is in the channel beta/);
+  // An empty channel is none, and without item: first an item in a channel never counts.
+  assert.equal(await get("x-app", ""), "2.0");
+  assert.equal(await get("x-app", "beta", {}), "1.9");
+});

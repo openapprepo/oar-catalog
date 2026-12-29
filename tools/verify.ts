@@ -300,6 +300,18 @@ export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: s
   return { url, version };
 }
 
+/**
+ * The recipes with item: first whose first item may be in a sparkle:channel, with the one channel each may take.
+ * item: first takes the first item whatever its channel, so without this a vendor's beta would go to everyone, as
+ * DuckDuckGo's internal-channel did. A recipe is listed only when that channel holds the vendor's normal releases.
+ */
+const FIRST_ITEM_CHANNELS: ReadonlyMap<string, string> = new Map([
+  ["commander", "release"],
+  ["retcon", "release"],
+  // Listed as it was found: the feed does not say whether "express" is meant for everyone.
+  ["white-rabbit", "express"],
+]);
+
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string, feed: string | null): { url: string; version: string | null } {
   const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> };
@@ -307,6 +319,11 @@ function readAppcast(r: Recipe, xml: string, feed: string | null): { url: string
   // enclosure and enclosure_attribute only among the items whose enclosure matches them.
   const pick = vf.item ?? "highest_build";
   const only: AppcastFilter = { enclosure: vf.enclosure, attributes: vf.enclosure_attribute };
+  if (pick === "first") {
+    const item = appcastItem(xml, pick, only, feed);
+    const channel = item === null ? null : appcastChannel(item);
+    if (channel !== null && FIRST_ITEM_CHANNELS.get(r.id) !== channel) throw new Error(`appcast: the first item is in the channel ${channel}, which Sparkle offers only to those who chose it (leave item: first out, or add the recipe to FIRST_ITEM_CHANNELS when the vendor means that channel for everyone)`);
+  }
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
