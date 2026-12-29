@@ -322,29 +322,37 @@ test("a feed that is not well-formed XML is refused, never read around", () => {
   assert.equal(parseAppcast(feed("<description>&lt;p hidden&gt;b<![CDATA[<br>]]></description>"), "version", "highest_build").url, "https://x.example/F9.zip");
 });
 
-test("item: first refuses a first item in a channel, unless the recipe is listed with that channel", async () => {
-  const feed = "https://x.example/appcast.xml";
-  const xml = (channel: string) => `<rss><channel>
-    <item><sparkle:channel>${channel}</sparkle:channel><enclosure url="https://x.example/X-2.0.zip" sparkle:version="20" sparkle:shortVersionString="2.0"/></item>
-    <item><enclosure url="https://x.example/X-1.9.zip" sparkle:version="19" sparkle:shortVersionString="1.9"/></item>
-  </channel></rss>`;
-  const get = async (id: string, channel: string, extra: object = { item: "first" }, download?: string) => {
-    const real = globalThis.fetch;
-    globalThis.fetch = (async () => new Response(xml(channel))) as typeof fetch;
-    try {
-      return (await resolveDownload({ id, install: { format: "zip", download, version_from: { type: "sparkle", feed, ...extra } } } as unknown as Recipe)).version;
-    } finally {
-      globalThis.fetch = real;
-    }
-  };
-  await assert.rejects(get("x-app", "beta"), /first item is in the channel beta/);
-  await assert.rejects(get("x-app", "release"), /first item is in the channel release/);
-  // Also when the appcast only gives the version.
-  await assert.rejects(get("x-app", "beta", { item: "first" }, "https://x.example/latest.zip"), /first item is in the channel beta/);
-  // A listed recipe takes its own channel and no other.
-  assert.equal(await get("commander", "release"), "2.0");
-  await assert.rejects(get("commander", "beta"), /first item is in the channel beta/);
-  // An empty channel is none, and without item: first an item in a channel never counts.
-  assert.equal(await get("x-app", ""), "2.0");
-  assert.equal(await get("x-app", "beta", {}), "1.9");
+test("an item in a channel never counts, also not as the first, unless the recipe names that channel", async () => {
+  const item = (v: string, channel?: string) => `<item>${channel === undefined ? "" : `<sparkle:channel>${channel}</sparkle:channel>`}<enclosure url="https://x.example/X-${v}.zip" sparkle:version="${v}"/></item>`;
+  const xml = item("2.2", "beta") + item("2.1", "release") + item("2.0") + item("1.9", "beta");
+  for (const pick of ["first", "highest_build"] as const) {
+    const version = (channel?: string, of = xml) => appcastVersion(of, "version", pick, { channel });
+    assert.equal(version(), "2.0", pick);
+    assert.equal(version("release"), "2.1", pick);
+    assert.equal(version("beta"), "2.2", pick);
+    // Names are compared exactly, and a channel the appcast does not have changes nothing.
+    assert.equal(version("Beta"), "2.0", pick);
+    // An empty channel, or a name Sparkle ignores, is no channel.
+    assert.equal(version(undefined, item("3", "") + item("2")), "3", pick);
+    assert.equal(version(undefined, item("3", "my beta") + item("2")), "3", pick);
+    // Nothing left refuses the appcast.
+    assert.throws(() => version(undefined, item("2", "beta")), /no item outside a channel/, pick);
+    assert.throws(() => version("release", item("2", "beta")), /no item outside a channel or in the channel release/, pick);
+  }
+  // With channel, an item in it and one without a channel weigh the same.
+  assert.equal(appcastVersion(item("1", "release") + item("2"), "version", "highest_build", { channel: "release" }), "2");
+  assert.throws(() => appcastVersion(item("2", "release") + item("2"), "version", "highest_build", { channel: "release" }), /share the highest/);
+  // The enclosure filter and the channel both apply before the pick.
+  assert.equal(appcastVersion(xml, "version", "first", { enclosure: "*/X-1.9.zip", channel: "beta" }), "1.9");
+  assert.throws(() => appcastVersion(xml, "version", "first", { enclosure: "*/X-1.9.zip" }), /no item outside a channel/);
+  // A recipe's channel reaches the reader, also when the appcast only gives the version.
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(`<rss>${xml}</rss>`)) as typeof fetch;
+  try {
+    const get = async (download?: string) => (await resolveDownload({ id: "x-app", install: { format: "zip", download, version_from: { type: "sparkle", feed: "https://x.example/appcast.xml", version: "version", item: "first", channel: "release" } } } as unknown as Recipe)).version;
+    assert.equal(await get(), "2.1");
+    assert.equal(await get("https://x.example/latest.zip"), "2.1");
+  } finally {
+    globalThis.fetch = real;
+  }
 });
