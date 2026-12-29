@@ -75,6 +75,7 @@ export interface Deps {
   cask: (token: string) => Promise<Record<string, unknown> | null>;
   team: (label: string) => Promise<string | null>;
   now: Date;
+  sleep: (ms: number) => Promise<void>;
 }
 export type Verdict = { do: "skip" | "wait" | "person" | "merge"; sha?: string; reasons: string[] };
 
@@ -292,8 +293,17 @@ export async function judge(number: number, d: Deps): Promise<Verdict> {
     }
     if (!runs.length || seen >= list.total_count || p >= 10) break;
   }
-  if (pr.mergeable === false) person.push("has a conflict with main");
-  else if (pr.mergeable !== true) wait.push("GitHub does not know yet whether it can be merged");
+  // GitHub works this out only when it is asked, and again after every merge into main: ask a few times, or a run would
+  // merge one pull request and find all others unknown.
+  let mergeable = pr.mergeable;
+  for (let i = 0; i < 5 && mergeable === null && !wait.length && !person.length; i++) {
+    await d.sleep(3_000);
+    const again = await api("GET", `/pulls/${number}`);
+    if (again.head?.sha !== pr.head.sha) return { do: "wait", reasons: ["a new push came in"] };
+    mergeable = again.mergeable;
+  }
+  if (mergeable === false) person.push("has a conflict with main");
+  else if (mergeable !== true) wait.push("GitHub does not know yet whether it can be merged");
 
   // Its recipes, against what the check found.
   if (full.run && !wait.length) {
@@ -458,6 +468,7 @@ async function main(): Promise<void> {
     cask: async (t) => (await readCask(t)) as Record<string, unknown> | null,
     team: labelTeam,
     now: new Date(),
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   };
   await sweep(deps, on ? client(process.env.MERGE_TOKEN!, repo) : null, say, only);
 }
