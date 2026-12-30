@@ -2,9 +2,9 @@
   "id": "one-switch",
   "status": "analysed",
   "analysed": {
-    "version": "1.35.4",
-    "at": "2026-12-23T15:13:57Z",
-    "source_sha256": "3c52cfa634a0806385527aea1053bf09ef556d50e97a18ba4349d9a5b481ce9a",
+    "version": "2.2.1",
+    "at": "2026-12-30T11:25:27Z",
+    "source_sha256": "b2dc79dcf4068ccd65cf09dbb7e7fd900a71625ae029774ef47c2145428d222e",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -17,18 +17,11 @@
   },
   "helpers": [
     {
-      "path": "Contents/Library/LaunchServices/studio.fireball.OneSwitch.PrivilegedHelper",
+      "path": "Contents/MacOS/studio.fireball.OneSwitch.PrivilegedHelper",
       "identifier_type": "path",
       "identifier": "studio.fireball.OneSwitch.PrivilegedHelper",
       "team_id": "KAQ3M6FSM7",
       "designated_requirement": "anchor apple generic and identifier \"studio.fireball.OneSwitch.PrivilegedHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KAQ3M6FSM7)"
-    },
-    {
-      "path": "Contents/Library/LoginItems/OneSwitchHelper.app",
-      "identifier_type": "bundleID",
-      "identifier": "studio.fireball.OneSwitch.OneSwitchHelper",
-      "team_id": "KAQ3M6FSM7",
-      "designated_requirement": "anchor apple generic and identifier \"studio.fireball.OneSwitch.OneSwitchHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = KAQ3M6FSM7)"
     }
   ],
   "declared_privacy": [
@@ -40,7 +33,9 @@
       "service": "Accessibility",
       "level": "requested",
       "evidence": [
-        "Contents/MacOS/One Switch: AXIsProcessTrustedWithOptions"
+        "Contents/MacOS/One Switch: AXIsProcessTrusted",
+        "Contents/MacOS/One Switch: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/One Switch: Privacy_Accessibility"
       ]
     },
     {
@@ -52,9 +47,9 @@
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/One Switch: CGEventPost"
+        "Contents/MacOS/One Switch: CGRequestPostEventAccess"
       ]
     },
     {
@@ -77,11 +72,11 @@
   "kernel_extensions": [],
   "background_items": [
     {
-      "kind": "login_item",
+      "kind": "daemon",
       "found_in": "app",
-      "label": "studio.fireball.OneSwitch.OneSwitchHelper",
-      "bundle_id": "studio.fireball.OneSwitch.OneSwitchHelper",
-      "program": "Contents/Library/LoginItems/OneSwitchHelper.app",
+      "label": "studio.fireball.OneSwitch.Daemon",
+      "bundle_id": "studio.fireball.OneSwitch",
+      "program": "Contents/MacOS/studio.fireball.OneSwitch.PrivilegedHelper",
       "team_id": "KAQ3M6FSM7"
     }
   ],
