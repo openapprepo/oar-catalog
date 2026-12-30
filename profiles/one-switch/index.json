@@ -2,8 +2,40 @@
   "schema": "oar.profiles.v1",
   "id": "one-switch",
   "name": "One Switch",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2026-12-30",
+      "file": "One-Switch_Permissions_v2.mobileconfig",
+      "privacy_file": "One-Switch_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "One-Switch_Notifications_v2.mobileconfig",
+      "declaration": "One-Switch_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "7e5ad6f18924dd2f4e2b48f90d7288174a9aa0d35509c11e889fb440c63992b5",
+      "schema": "27.3",
+      "app_version": "2.2.1",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "login-items.rules Label studio.fireball.OneSwitch.Daemon (KAQ3M6FSM7)"
+      ],
+      "removed": [
+        "login-items.rules BundleIdentifier studio.fireball.OneSwitch.OneSwitchHelper (KAQ3M6FSM7)"
+      ],
+      "facts_sha256": "0bb840824ce3c76d36f8135e02d2295e7b398d0a58199b6a85b24ebb52d1b360",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "app-settings.privacy.Bluetooth Allow",
+        "login-items.rules Label studio.fireball.OneSwitch.Daemon (KAQ3M6FSM7)",
+        "notifications.settings studio.fireball.OneSwitch",
+        "pppc.Accessibility Allow",
+        "pppc.BluetoothAlways Allow",
+        "pppc.ListenEvent AllowStandardUserToSetSystemService",
+        "pppc.PostEvent Allow"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-23",
