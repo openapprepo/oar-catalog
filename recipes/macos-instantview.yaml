@@ -1,0 +1,30 @@
+id: macos-instantview
+name: macOS InstantView
+vendor: SILICON MOTION, INC.
+bundle_id: com.SMI-Inc.InstantView
+team_id: JAGYSS7E9A
+homepage: https://www.siliconmotion.com/
+description: "Driver and companion app for USB display adapters and docks with Silicon Motion chips, to add extra monitors."
+category: utilities
+version_number: leading
+install:
+  format: zip
+  version_from:
+    type: sparkle
+    feed: https://www.siliconmotion.com/downloads/InstantView/Mac/MacAppupdate.xml
+  blocking:
+    - com.SMI-Inc.InstantView
+  self_updates: true
+  app: macOS InstantView.app
+uninstall:
+  quit:
+    - com.SMI-Inc.InstantView
+  remove:
+    - /Applications/macOS InstantView.app
+  remove_user_data:
+    - ~/Library/Application Support/InstantView
+    - ~/Library/Caches/com.SMI-Inc.InstantView
+aliases: []
+sources:
+  installomator: instantview
+  homebrew: instantview

@@ -2,9 +2,9 @@
   "id": "electerm",
   "status": "analysed",
   "analysed": {
-    "version": "6.8.6",
-    "at": "2026-12-24T06:24:59Z",
-    "source_sha256": "921786614c3d1b4fd03ced0f9ca0a707ed9fa5ed7af5681c3a1fdef6e2710839",
+    "version": "7.0.6",
+    "at": "2026-12-31T12:25:05Z",
+    "source_sha256": "15298ee7dc35da5c4e756ec6e100efc06d62f651399b781eda458126b8eae4d3",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -23,10 +23,32 @@
   ],
   "detected_privacy": [
     {
-      "service": "ScreenCapture",
-      "level": "possible",
+      "service": "Accessibility",
+      "level": "requested",
       "evidence": [
-        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+        "Contents/Resources/app.asar: isTrustedAccessibilityClient",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-arm64/node.napi.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-arm64/node.napi.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-x64/node.napi.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-x64/node.napi.node: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-arm64/node.napi.node: CGEventPost",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-x64/node.napi.node: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-arm64/node.napi.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-arm64/node.napi.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-x64/node.napi.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/robotjs/prebuilds/darwin-x64/node.napi.node: CGRequestScreenCaptureAccess"
       ]
     }
   ],

@@ -1,0 +1,59 @@
+{
+  "id": "macos-instantview",
+  "status": "analysed",
+  "analysed": {
+    "version": "4.8",
+    "at": "2026-12-28T11:26:39Z",
+    "source_sha256": "a8eab9a59fda149c35270b8ca467dad6f13f489b82c1ed0b13299440aac362b2",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.SMI-Inc.InstantView",
+    "team_id": "JAGYSS7E9A",
+    "designated_requirement": "anchor apple generic and identifier \"com.SMI-Inc.InstantView\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JAGYSS7E9A)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/macOS InstantViewHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.SMI-Inc.InstantViewHelper",
+      "team_id": "JAGYSS7E9A",
+      "designated_requirement": "anchor apple generic and identifier \"com.SMI-Inc.InstantViewHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JAGYSS7E9A)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/macOS InstantView: Privacy_ScreenCapture"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.SMI-Inc.InstantViewHelper",
+      "bundle_id": "com.SMI-Inc.InstantViewHelper",
+      "program": "Contents/Library/LoginItems/macOS InstantViewHelper.app",
+      "team_id": "JAGYSS7E9A"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.smiUsbDisplay.macOSInstantView.loginscreen",
+      "program": "/Applications/macOS InstantView.app/Contents/MacOS/macOS InstantView"
+    }
+  ],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
