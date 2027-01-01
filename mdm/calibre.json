@@ -2,11 +2,12 @@
   "id": "calibre",
   "status": "analysed",
   "analysed": {
-    "version": "9.20.0",
-    "at": "2026-12-17T23:39:17Z",
-    "source_sha256": "f8537b8c34f9694eecead09343683ba6f0cebee029926d376ea18c510f998faf",
+    "version": "9.22.0",
+    "at": "2027-01-01T07:29:10Z",
+    "source_sha256": "093d662bdd2994c54da9f2ab85af65110e3832ea08de025ec179d74d49ef7693",
     "method": "install",
-    "detector": 2
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "net.kovidgoyal.calibre",
@@ -19,34 +20,55 @@
   "detected_privacy": [
     {
       "service": "Accessibility",
-      "level": "requested",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: AXIsProcessTrustedWithOptions (bundled runtime)",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
       ]
     },
     {
       "service": "ListenEvent",
       "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost"
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
       ]
     },
     {
       "service": "ScreenCapture",
-      "level": "used",
+      "level": "possible",
       "evidence": [
-        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureScreenInput",
-        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent",
-        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCStream",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: SCScreenshotManager",
-        "Contents/PlugIns/platforms/libqcocoa.dylib: SCShareableContent"
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: CGPreflightScreenCaptureAccess (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: CGRequestScreenCaptureAccess (bundled runtime)",
+        "Contents/Frameworks/QtWebEngineCore.framework/Versions/A/QtWebEngineCore: CGRequestScreenCaptureAccess (web engine)",
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureScreenInput (bundled runtime)",
+        "Contents/PlugIns/multimedia/libffmpegmediaplugin.dylib: SCShareableContent (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Frameworks/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureDeviceTypeExternalUnknown (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureAudioDataOutput (bundled runtime)",
+        "Contents/Frameworks/libavdevice.63.dylib: AVCaptureDeviceTypeBuiltInMicrophone (bundled runtime)",
+        "Contents/PlugIns/multimedia/libdarwinmediaplugin.dylib: AVCaptureAudioDataOutput (bundled runtime)"
       ]
     }
   ],
@@ -54,5 +76,7 @@
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
