@@ -2,9 +2,9 @@
   "id": "magicquit",
   "status": "analysed",
   "analysed": {
-    "version": "1.4",
-    "at": "2026-12-26T12:12:02Z",
-    "source_sha256": "2deebd8efc69f06ae51cbc17eecfa15310a8a6a46a800645b285d2be360fd922",
+    "version": "2.0",
+    "at": "2027-01-01T11:34:37Z",
+    "source_sha256": "eb7a42caa1318d977750d3421bbc13a34bc0694f35aeb3d010ec190dd6e0553f",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -19,7 +19,17 @@
   "declared_privacy": [
     "AppleEvents"
   ],
-  "detected_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MagicQuit: AXIsProcessTrusted",
+        "Contents/MacOS/MagicQuit: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/MagicQuit: Privacy_Accessibility"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
