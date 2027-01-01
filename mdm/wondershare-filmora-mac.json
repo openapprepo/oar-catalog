@@ -2,9 +2,9 @@
   "id": "wondershare-filmora-mac",
   "status": "analysed",
   "analysed": {
-    "version": "13.0.25",
-    "at": "2026-12-26T18:08:29Z",
-    "source_sha256": "c7bd2b1519fed1062cf9a20a4979d9a0a0321fd172be4f3e372108b2eeadcdb9",
+    "version": "16.1.11",
+    "at": "2027-01-01T14:35:49Z",
+    "source_sha256": "13f9630f9c89d5a48d4679845156af4318e8696a13fd15e524aebd3ca8b15719",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -28,51 +28,63 @@
       "service": "Accessibility",
       "level": "requested",
       "evidence": [
-        "Contents/Frameworks/libFFCore.dylib: AXIsProcessTrusted"
+        "Contents/Frameworks/libFFFilmoraCore.dylib: AXIsProcessTrusted"
       ]
     },
     {
       "service": "ListenEvent",
-      "level": "possible",
+      "level": "requested",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+        "Contents/Frameworks/libFFWidgets.dylib: CGPreflightListenEventAccess",
+        "Contents/Frameworks/libFFilmoraModule.dylib: CGPreflightListenEventAccess",
+        "Contents/Frameworks/libFFilmoraModule.dylib: CGRequestListenEventAccess",
+        "Contents/MacOS/ScreenRecorderUX: CGPreflightListenEventAccess",
+        "Contents/MacOS/ScreenRecorderUX: CGRequestListenEventAccess"
       ]
     },
     {
       "service": "PostEvent",
-      "level": "possible",
+      "level": "used",
       "evidence": [
-        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+        "Contents/MacOS/ScreenRecorderUX: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
       "level": "requested",
       "evidence": [
-        "Contents/Frameworks/libFFCore.dylib: Privacy_ScreenCapture",
-        "Contents/MacOS/ScreenRecorder: Privacy_ScreenCapture"
+        "Contents/Frameworks/libFFCore.dylib: CGPreflightScreenCaptureAccess",
+        "Contents/Frameworks/libFFCore.dylib: CGRequestScreenCaptureAccess",
+        "Contents/Frameworks/libFFCore.dylib: Privacy_ScreenCapture"
       ]
     },
     {
       "service": "Camera",
       "level": "requested",
       "evidence": [
-        "Contents/Frameworks/libFFCore.dylib: Privacy_Camera",
-        "Contents/Frameworks/libFFRecord.dylib: Privacy_Camera"
+        "Contents/Frameworks/libFCommonView.dylib: Privacy_Camera",
+        "Contents/Frameworks/libFFFilmoraCore.dylib: Privacy_Camera"
       ]
     },
     {
       "service": "Microphone",
       "level": "requested",
       "evidence": [
-        "Contents/Frameworks/libFFCore.dylib: Privacy_Microphone"
+        "Contents/Frameworks/libFFFilmoraCore.dylib: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/libWSAirPlayPlugin.dylib: NSNetServiceBrowser"
       ]
     },
     {
       "service": "Photos",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/Frameworks/WSPhotoLibrary.framework/Versions/A/WSPhotoLibrary: PHPhotoLibrary"
+        "Contents/Frameworks/libFFFilmoraCore.dylib: Privacy_Photos"
       ]
     }
   ],
