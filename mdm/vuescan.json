@@ -2,10 +2,12 @@
   "id": "vuescan",
   "status": "analysed",
   "analysed": {
-    "version": "9.8.60",
-    "at": "2026-12-09T09:11:01Z",
-    "source_sha256": "a68c46670b1489aed19a8421f6f8ee2078ebf5dfa4e07745c32031f70832c120",
-    "method": "install"
+    "version": "9.8.61",
+    "at": "2027-01-01T23:40:01Z",
+    "source_sha256": "d29abf2bb4742b892975bb7d190f7e416ebde2fa6fe5995516d3efbec8852da8",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.hamrick.vuescan",
@@ -18,9 +20,27 @@
     "Camera",
     "LocalNetwork"
   ],
+  "detected_privacy": [
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/VueScan: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/VueScan: DNSServiceBrowse"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
