@@ -2,9 +2,9 @@
   "id": "protopie",
   "status": "analysed",
   "analysed": {
-    "version": "9.0.0",
-    "at": "2026-12-25T14:02:51Z",
-    "source_sha256": "f0324271712b257563b45c45f5cd7f4b2dfae30721f330c75a5f5c697f78c902",
+    "version": "10.7.0",
+    "at": "2027-01-01T04:25:16Z",
+    "source_sha256": "2ec743a2d0c6cdc5f3e58b0ee696b56be74408ad205c4aa031c16876adf43853",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -24,39 +24,89 @@
   "detected_privacy": [
     {
       "service": "Accessibility",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/Resources/extbin/coscript: AXUIElementCreateSystemWide",
-        "Contents/Resources/extbin/coscript: AXUIElementSetAttributeValue"
+        "Contents/Resources/app.asar: Privacy_Accessibility"
       ]
     },
     {
       "service": "PostEvent",
       "level": "used",
       "evidence": [
-        "Contents/Resources/extbin/coscript: CGEventPost"
+        "Contents/Resources/coscript: CGEventPost"
       ]
     },
     {
       "service": "ScreenCapture",
       "level": "requested",
       "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
         "Contents/Resources/app.asar: getMediaAccessStatus(\"screen\")"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera"
       ]
     },
     {
       "service": "Microphone",
       "level": "requested",
       "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
         "Contents/Resources/app.asar: askForMediaAccess(\"microphone\")",
         "Contents/Resources/app.asar: getMediaAccessStatus(\"microphone\")"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_LocationServices"
       ]
     },
     {
       "service": "LocalNetwork",
       "level": "used",
       "evidence": [
-        "Contents/Resources/extbin/adb/adb: DNSServiceBrowse"
+        "Contents/Resources/adb/adb: DNSServiceBrowse"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Contacts"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Calendars"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Reminders"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Photos"
       ]
     }
   ],
@@ -67,6 +117,14 @@
   "notification_senders": [
     "io.protopie"
   ],
-  "app_extensions": [],
+  "app_extensions": [
+    {
+      "bundle_id": "io.protopie.PieQuickLook",
+      "team_id": "24V7JB28L6",
+      "extension_point": "com.apple.quicklook.preview",
+      "path": "Contents/PlugIns/PieQuickLook.appex",
+      "designated_requirement": "identifier \"io.protopie.PieQuickLook\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"24V7JB28L6\""
+    }
+  ],
   "advice": []
 }
