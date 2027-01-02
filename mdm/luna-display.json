@@ -2,9 +2,9 @@
   "id": "luna-display",
   "status": "analysed",
   "analysed": {
-    "version": "5.3.5",
-    "at": "2026-12-27T07:00:19Z",
-    "source_sha256": "fdb6371d7a41caf7a5a9d69767cb94cd8267917930f7104091d760902ae535b7",
+    "version": "5.3.10",
+    "at": "2027-01-02T13:25:43Z",
+    "source_sha256": "369ee92c1234c275035d2fd6b96e648bb4c156f86563621c165f2056fa8bd27e",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -33,7 +33,8 @@
       "level": "requested",
       "evidence": [
         "Contents/MacOS/Luna Display: AXIsProcessTrusted",
-        "Contents/MacOS/Luna Display: AXIsProcessTrustedWithOptions"
+        "Contents/MacOS/Luna Display: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Luna Display: Privacy_Accessibility"
       ]
     },
     {
@@ -56,17 +57,11 @@
       ]
     },
     {
-      "service": "Location",
-      "level": "used",
-      "evidence": [
-        "Contents/Frameworks/Sentry.framework/Versions/A/Sentry: CLLocationManager"
-      ]
-    },
-    {
       "service": "LocalNetwork",
       "level": "used",
       "evidence": [
         "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: DNSServiceBrowse",
+        "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: NSNetServiceBrowser",
         "Contents/Frameworks/Liquid.framework/Versions/A/Liquid: NWBrowser"
       ]
     }
@@ -83,8 +78,10 @@
       "team_id": "8356ZZ8Y5K"
     }
   ],
-  "notifications": false,
-  "notification_senders": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.astro-hq.LunaDisplayMac"
+  ],
   "app_extensions": [],
   "advice": []
 }
