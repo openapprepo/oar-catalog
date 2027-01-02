@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask filen. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (3.0.55), so it is not a latest link; find the vendor's feed
+id: filen
+name: Filen
+vendor: Filen Cloud Dienste UG (haftungsbeschraenkt)
+bundle_id: io.filen.desktop
+team_id: 7YTW5D2K7P
+homepage: https://filen.io/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - io.filen.desktop
+  self_updates: true
+  app: Filen.app
+uninstall:
+  quit:
+    - io.filen.desktop
+  remove:
+    - /Applications/Filen.app
+  remove_user_data:
+    - ~/Library/Application Support/@filen
+    - ~/Library/Application Support/filen-desktop
+    - ~/Library/Caches/@filendesktop-updater
+    - ~/Library/Caches/io.filen.desktop
+    - ~/Library/Caches/io.filen.desktop.ShipIt
+    - ~/Library/HTTPStorages/io.filen.desktop
+    - ~/Library/Logs/filen-desktop
+    - ~/Library/Preferences/io.filen.desktop.plist
+    - ~/Library/Saved Application State/io.filen.desktop.savedState
+aliases: []
+sources:
+  homebrew: filen
