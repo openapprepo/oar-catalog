@@ -1,0 +1,131 @@
+{
+  "id": "cisco-jabber",
+  "status": "analysed",
+  "analysed": {
+    "version": "15.3.1",
+    "at": "2026-12-25T09:10:57Z",
+    "source_sha256": "4324d47203e6c4375c9f22b9513248ff60d862bfcc0de146368b5920b2e95732",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.cisco.Jabber",
+    "team_id": "DE8Y96K9QP",
+    "designated_requirement": "identifier \"com.cisco.Jabber\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DE8Y96K9QP",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/JabberHelper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.cisco.JabberHelper",
+      "team_id": "DE8Y96K9QP",
+      "designated_requirement": "identifier \"com.cisco.JabberHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DE8Y96K9QP"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents",
+    "Bluetooth",
+    "Calendar",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cisco Jabber: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cisco Jabber: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libgstapplemedia.so: AVCaptureVideoDataOutput",
+        "Contents/MacOS/Cisco Jabber: AVCapturePhotoOutput",
+        "Contents/MacOS/Cisco Jabber: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Cisco Jabber: AVAudioRecorder"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "/Library/Cisco/Jabber/Accessories/CiscoPlugin/CiscoJabberPlugin.dylib: IOBluetoothDevice",
+        "/Library/Cisco/Jabber/Accessories/PlantronicsPlugin/Spokes3GSDKLite.framework/Versions/A/Frameworks/libUtilityDynamic.dylib: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Cisco Jabber: requestAlwaysAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libjabbermeeting.dylib: CNContactStore",
+        "Contents/MacOS/Cisco Jabber: ABAddressBook",
+        "Contents/MacOS/Cisco Jabber: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/libjabbermeeting.dylib: predicateForEventsWithStartDate"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/libjabbermeeting.dylib: EKEventStore"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.cisco.JabberHelper",
+      "bundle_id": "com.cisco.JabberHelper",
+      "program": "Contents/Library/LoginItems/JabberHelper.app",
+      "team_id": "DE8Y96K9QP"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.cisco.Jabber"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.cisco.webex.Cisco-WebEx-Start.CWSSafariExtension",
+      "team_id": "DE8Y96K9QP",
+      "extension_point": "com.apple.Safari.extension",
+      "path": "Contents/Resources/Cisco WebEx Start.app/Contents/PlugIns/Webex Extension.appex",
+      "designated_requirement": "identifier \"com.cisco.webex.Cisco-WebEx-Start.CWSSafariExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = DE8Y96K9QP"
+    }
+  ],
+  "advice": []
+}
