@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask qgis. Check before merging:
+#   - name: the request says QGIS, the app is called QGIS-final-4_4_0
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - version_from: redirect, https://download.qgis.org/downloads/macos/pr/qgis_pr_final-4_4_0.dmg redirects to qgis_pr_final-4_4_0.dmg, which names 4_4_0, the version of the downloaded app
+id: qgis-final-4-4-0
+name: QGIS-final-4_4_0
+vendor: Open Source Geospatial Foundation
+bundle_id: org.qgis.qgis3
+team_id: 4F7N4UDA22
+homepage: https://www.qgis.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: redirect
+  blocking:
+    - org.qgis.qgis3
+  app: QGIS-final-4_4_0.app
+  download: https://download.qgis.org/downloads/macos/pr/qgis_pr_final-4_4_0.dmg
+uninstall:
+  quit:
+    - org.qgis.qgis3
+  remove:
+    - /Applications/QGIS-final-4_4_0.app
+  remove_user_data:
+    - ~/Library/Application Support/QGIS
+    - ~/Library/Caches/QGIS
+aliases: []
+sources:
+  homebrew: qgis
