@@ -1,0 +1,29 @@
+id: endnote-2025
+name: EndNote 2025
+vendor: Thomson Reuters (Scientific) Inc.
+bundle_id: com.ThomsonResearchSoft.EndNote
+team_id: 2Y4P62NL52
+homepage: https://endnote.com/
+description: "Reference manager for collecting sources and PDFs, sharing libraries and citing while you write in Word, with thousands of citation styles."
+category: productivity
+install:
+  format: dmg
+  download: https://download.endnote.com/downloads/2025/EndNote2025Installer.dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.ThomsonResearchSoft.EndNote
+  self_updates: true
+  app: EndNote/EndNote 2025.app
+uninstall:
+  quit:
+    - com.ThomsonResearchSoft.EndNote
+  remove:
+    - /Applications/EndNote/EndNote 2025.app
+  remove_user_data:
+    - ~/Library/Caches/com.ThomsonResearchSoft.EndNote
+    - ~/Library/Preferences/com.ThomsonResearchSoft.EndNote.plist
+    - ~/Library/Saved Application State/com.ThomsonResearchSoft.EndNote.savedState
+aliases: []
+sources:
+  homebrew: endnote
