@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says ScanSnap Home, the app is called SSHDownloadInstaller
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: sshdownloadinstaller
+name: SSHDownloadInstaller
+vendor: PFU LIMITED
+bundle_id: com.fujitsu.pfu.scansnap.Home.DLInstall
+team_id: XW4U7W2E9L
+homepage: https://www.pfu.ricoh.com/global/scanners/scansnap/sshome/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.fujitsu.pfu.scansnap.Home.DLInstall
+  app: SSHDownloadInstaller.app
+  download: https://origin.pfultd.com/downloads/ss/sshinst/m-420/MacSSHOfflineInstaller_4_2_0.dmg
+uninstall:
+  quit:
+    - com.fujitsu.pfu.scansnap.Home.DLInstall
+  remove:
+    - /Applications/SSHDownloadInstaller.app
+  remove_user_data:
+    - ~/Library/Caches/com.fujitsu.pfu.scansnap.Home.DLInstall
+    - ~/Library/HTTPStorages/com.fujitsu.pfu.scansnap.Home.DLInstall
+    - ~/Library/Preferences/com.fujitsu.pfu.scansnap.Home.DLInstall.plist
+    - ~/Library/Saved Application State/com.fujitsu.pfu.scansnap.Home.DLInstall.savedState
+aliases: []
+sources: {}
