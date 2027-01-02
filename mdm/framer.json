@@ -1,0 +1,142 @@
+{
+  "id": "framer",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.48.1",
+    "at": "2026-12-23T08:56:50Z",
+    "source_sha256": "1f7e0c09bc3073837cbb03a0a0b5808e9267572cf607134c4d48f805263b3b87",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.framer.electron",
+    "team_id": "JZ2M63CZ28",
+    "designated_requirement": "identifier \"com.framer.electron\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = JZ2M63CZ28",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Accessibility",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrusted",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: AXIsProcessTrustedWithOptions",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ListenEvent",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDCheckAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: IOHIDRequestAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ListenEvent"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_ScreenCapture",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGPreflightScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CGRequestScreenCaptureAccess",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_AllFiles",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Camera",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Microphone",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Microphone"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CBCentralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestAlwaysAuthorization",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestWhenInUseAuthorization"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToEventsWithCompletion",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestWriteOnlyAccessToEventsWithCompletion"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: requestFullAccessToRemindersWithCompletion"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_Photos",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_Photos"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/app.asar: Privacy_SpeechRecognition",
+        "Contents/Resources/app.asar.unpacked/node_modules/node-mac-permissions/build/Release/permissions.node: Privacy_SpeechRecognition"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.framer.electron"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
