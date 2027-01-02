@@ -72,8 +72,10 @@ export type VersionFrom =
    * for an appcast that lists several apps, such as TeamViewer's with TeamViewer and TeamViewer Host.
    * `enclosure_attribute` names attributes of the enclosure with the value they must have, such as
    * teamviewer:module: host; with both, an item must match both.
+   * `channel` names the one sparkle:channel whose items count too, for a vendor that puts its normal releases in one;
+   * without it an item in a channel never counts, also not with item: first.
    */
-  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> }
+  | { type: "sparkle"; feed: string; version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string>; channel?: string }
   /**
    * Without `download` the feed only gives the version and install.download is the fixed "latest" URL. Both are paths
    * (parseJsonPath), which can choose from a list: `items[platform=mac][max:version].version`.
@@ -787,7 +789,7 @@ export const RECIPE_FIELDS = {
   installer: ["app", "kind"],
   version_from: {
     github: ["type", "repo", "asset", "tag_prefix"],
-    sparkle: ["type", "feed", "version", "item", "enclosure", "enclosure_attribute"],
+    sparkle: ["type", "feed", "version", "item", "enclosure", "enclosure_attribute", "channel"],
     json: ["type", "url", "version", "download"],
     electron: ["type", "feed", "asset"],
     redirect: ["type"],
@@ -927,6 +929,7 @@ export function checkRecipe(file: string, raw: unknown): Recipe {
       if (vf.version !== undefined && vf.version !== "shortVersionString" && vf.version !== "version") throw bad("install.version_from.version", "shortVersionString | version");
       if (vf.item !== undefined && vf.item !== "first") throw bad("install.version_from.item", "first");
       if (vf.enclosure !== undefined && !enclosurePattern(vf.enclosure)) throw bad("install.version_from.enclosure", 'a pattern for the whole download URL: https:// or "*" first, "*" for any text, at most 300 characters, no white space, more than "*" alone');
+      if (vf.channel !== undefined && (typeof vf.channel !== "string" || !/^[A-Za-z0-9._-]{1,60}$/.test(vf.channel))) throw bad("install.version_from.channel", "the name of a sparkle:channel: 1 to 60 letters, digits, \".\", \"_\" or \"-\"");
       if (vf.enclosure_attribute !== undefined && !enclosureAttributes(vf.enclosure_attribute)) throw bad("install.version_from.enclosure_attribute", "1 to 4 attributes of the enclosure, each a name such as teamviewer:module (not url, length, type or a sparkle: one) with the text it must have, at most 100 characters");
     } else if (vf.type === "json") {
       only(vf, "install.version_from.", RECIPE_FIELDS.version_from.json);

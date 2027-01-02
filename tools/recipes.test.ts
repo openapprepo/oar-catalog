@@ -62,6 +62,10 @@ test("the format accepts a complete recipe and every version_from type", () => {
     assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure })), enclosure);
   }
   assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute: { "teamviewer:module": "host" } })));
+  assert.ok(checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", item: "first", channel: "release" })));
+  for (const channel of ["", "my beta", "a/b", "x".repeat(61), 1, ["release"], null]) {
+    assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", channel } as never)), /install\.version_from\.channel/, JSON.stringify(channel));
+  }
   for (const enclosure_attribute of [{}, [], "host", { module: "host" }, { "sparkle:version": "1" }, { "teamviewer:module": "" }, { "teamviewer:module": " host" }, { "teamviewer:module": 1 }, { "a:a": "1", "a:b": "1", "a:c": "1", "a:d": "1", "a:e": "1" }]) {
     assert.throws(() => checkRecipe("x-app.yaml", feed({ type: "sparkle", feed: "https://x.example/appcast.xml", enclosure_attribute } as never)), /install\.version_from\.enclosure_attribute/, JSON.stringify(enclosure_attribute));
   }

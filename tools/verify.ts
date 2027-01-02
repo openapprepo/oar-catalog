@@ -300,28 +300,13 @@ export function readJsonFeed(r: Pick<Recipe, "install">, doc: unknown): { url: s
   return { url, version };
 }
 
-/**
- * The recipes with item: first whose first item may be in a sparkle:channel, with the one channel each may take.
- * item: first takes the first item whatever its channel, so without this a vendor's beta would go to everyone, as
- * DuckDuckGo's internal-channel did. A recipe is listed only when that channel holds the vendor's normal releases.
- */
-const FIRST_ITEM_CHANNELS: ReadonlyMap<string, string> = new Map([
-  ["commander", "release"],
-  ["retcon", "release"],
-]);
-
 /** Download and version from the text of an appcast, as version_from asks for them. */
 function readAppcast(r: Recipe, xml: string, feed: string | null): { url: string; version: string | null } {
-  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string> };
+  const vf = r.install.version_from as { version?: "shortVersionString" | "version"; item?: "first"; enclosure?: string; enclosure_attribute?: Record<string, string>; channel?: string };
   // Like Sparkle itself: the item with the highest build, unless the recipe asks for the first (see appcastItem); with
   // enclosure and enclosure_attribute only among the items whose enclosure matches them.
   const pick = vf.item ?? "highest_build";
-  const only: AppcastFilter = { enclosure: vf.enclosure, attributes: vf.enclosure_attribute };
-  if (pick === "first") {
-    const item = appcastItem(xml, pick, only, feed);
-    const channel = item === null ? null : appcastChannel(item);
-    if (channel !== null && FIRST_ITEM_CHANNELS.get(r.id) !== channel) throw new Error(`appcast: the first item is in the channel ${channel}, which Sparkle offers only to those who chose it (leave item: first out, or add the recipe to FIRST_ITEM_CHANNELS when the vendor means that channel for everyone)`);
-  }
+  const only: AppcastFilter = { enclosure: vf.enclosure, attributes: vf.enclosure_attribute, channel: vf.channel };
   // With a fixed download the appcast only gives the version; then an appcast without one is of no use at all.
   if (r.install.download !== undefined) {
     const read = vf.version ?? "shortVersionString";
@@ -579,6 +564,8 @@ function appcastField(item: AppcastItem, read: "shortVersionString" | "version")
  * install.version_from.enclosure and enclosure_attribute) keeps only the items whose enclosure URL matches the pattern
  * and whose enclosure has every attribute with that value, for an appcast that lists several apps (TeamViewer lists
  * TeamViewer and TeamViewer Host with one build, marked teamviewer:module="full" and "host"); none left refuses it too.
+ * An item in a sparkle:channel never counts, also not with item: first, unless the recipe names that channel
+ * (install.version_from.channel) because the vendor puts its normal releases in it.
  * How an item is read is in appcastItems. A reader on the Mac picks the same item.
  */
 export function appcastItem(xml: string, pick: "first" | "highest_build" = "first", filter: AppcastFilter = {}, feed: string | null = null): AppcastItem | null {
@@ -589,13 +576,18 @@ export function appcastItem(xml: string, pick: "first" | "highest_build" = "firs
     items = items.filter((item) => (re === null || re.test(item.url ?? "")) && Object.entries(attributes ?? {}).every(([k, v]) => item.enclosure?.get(k) === v));
     if (items.length === 0) throw new Error(`appcast: no item with an enclosure that matches ${[enclosure, ...Object.entries(attributes ?? {}).map(([k, v]) => `${k}="${v}"`)].filter(Boolean).join(" and ")}`);
   }
+  // An item in a channel is for those who chose that channel in the app, so it never counts, also not as the first,
+  // unless the recipe names the channel: then an item in it counts like one without a channel.
+  if (items.length > 0) {
+    items = items.filter((item) => [null, filter.channel].includes(appcastChannel(item)));
+    if (items.length === 0) throw new Error(`appcast: no item outside a channel${filter.channel === undefined ? "" : ` or in the channel ${filter.channel}`}`);
+  }
   if (pick === "first") return items[0] ?? null;
   // An item with a link counts, also one whose link is refused: that refuses the appcast only when it is the one picked.
   items = items.filter((item) => item.url !== undefined);
   let best: { item: AppcastItem; parts: number[] } | null = null;
   let tie = false;
   for (const item of items) {
-    if (appcastChannel(item) !== null) continue;
     const raw = appcastField(item, "version");
     const v = raw === null ? null : raw.trim();
     if (v === null || !/^\d{1,12}(\.\d{1,12}){0,11}$/.test(v)) throw new Error("appcast: an item without a numeric sparkle:version, so no item has the highest build (the recipe may say item: first)");
@@ -611,8 +603,8 @@ export function appcastItem(xml: string, pick: "first" | "highest_build" = "firs
   return best.item;
 }
 
-/** Which items of an appcast count: those whose enclosure URL matches `enclosure` and that have every attribute. */
-export type AppcastFilter = { enclosure?: string; attributes?: Record<string, string> };
+/** Which items of an appcast count: those whose enclosure URL matches `enclosure` and that have every attribute, without a channel or in `channel`. */
+export type AppcastFilter = { enclosure?: string; attributes?: Record<string, string>; channel?: string };
 
 /** A recipe's enclosure pattern as a matcher for a whole URL: "*" stands for any text, everything else for itself. */
 export function enclosureMatcher(pattern: string): RegExp {
