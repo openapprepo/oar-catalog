@@ -1,0 +1,53 @@
+# Draft from an app request: the download, Installomator label omnissahorizonclient and Homebrew cask omnissa-horizon-client. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (8.20.1), so it is not a latest link; find the vendor's feed
+#   - install: the package holds more than one app; the draft took Omnissa Horizon Client.app, not HTML5VideoPlayer.app, Omnissa Horizon Client Next.app: check which one the request means
+id: omnissa-horizon-client
+name: Omnissa Horizon Client
+vendor: Wandering WiFi LLC
+bundle_id: com.omnissa.horizon.client.mac
+team_id: S2ZMFGQM93
+homepage: https://www.omnissa.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.omnissa.horizonapp
+  self_updates: true
+  pkg: Omnissa Horizon Client.pkg
+uninstall:
+  quit:
+    - com.omnissa.horizonapp
+  remove:
+    - /Applications/Omnissa Horizon Client.app
+  launchd:
+    - com.omnissa.horizon.CDSHelper
+    - com.ws1.deem.MacUIEvents
+    - com.ws1.deemd
+    - com.ws1.deemdCompat
+    - com.ws1.ws1etlm
+    - com.ws1.ws1etlmu
+  pkgutil:
+    - com.omnissa.horizon.client.mac
+    - com.omnissa.html5videoplayer
+    - com.ws1.Deem
+    - com.ws1.Deem.InstallerHelper
+    - com.ws1.EndpointTelemetryService
+  remove_user_data:
+    - ~/Library/Application Support/Omnissa Horizon Client
+    - ~/Library/Caches/com.omnissa.horizon.client.mac
+    - ~/Library/Logs/Omnissa Horizon Client
+    - ~/Library/Logs/Omnissa
+    - ~/Library/Preferences/com.omnissa.horizon.client.mac.plist
+    - ~/Library/Preferences/com.omnissa.horizon.keyboard.plist
+    - ~/Library/Saved Application State/com.omnissa.horizon.client.mac.savedState
+    - ~/Library/WebKit/com.omnissa.horizon.client.mac
+aliases: []
+sources:
+  installomator: omnissahorizonclient
+  homebrew: omnissa-horizon-client
