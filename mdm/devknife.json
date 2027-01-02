@@ -2,9 +2,9 @@
   "id": "devknife",
   "status": "analysed",
   "analysed": {
-    "version": "1.20.0",
-    "at": "2026-12-26T22:09:33Z",
-    "source_sha256": "a7ad36f962c3c91cb2e0f21a63e97150af54e3ec071c28a9afad7f9afb44eec7",
+    "version": "1.21.0",
+    "at": "2027-01-02T00:25:58Z",
+    "source_sha256": "bd7a3b7b6bd973d9629c5fd685c33962845c6fe995b02c090b1ae7728b639037",
     "method": "install",
     "detector": 6,
     "platform": "macos"
@@ -16,8 +16,18 @@
     "requirement_from": "app"
   },
   "helpers": [],
-  "declared_privacy": [],
-  "detected_privacy": [],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/DevKnife: NSNetServiceBrowser"
+      ]
+    }
+  ],
   "system_extensions": [],
   "kernel_extensions": [],
   "background_items": [],
