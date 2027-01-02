@@ -2,8 +2,36 @@
   "schema": "oar.profiles.v1",
   "id": "luna-display",
   "name": "Luna Display",
-  "current": 1,
+  "current": 2,
   "versions": [
+    {
+      "version": 2,
+      "date": "2027-01-02",
+      "file": "Luna-Display_Permissions_v2.mobileconfig",
+      "privacy_file": "Luna-Display_Privacy-REVIEW_v2.mobileconfig",
+      "notifications_file": "Luna-Display_Notifications_v2.mobileconfig",
+      "declaration": "Luna-Display_Privacy-REVIEW_v2.app-settings.json",
+      "hash": "ac223cf211ff10f4bddfb97c4bd52da48584737979b551b7504e3c8e7c25e61f",
+      "schema": "27.3",
+      "app_version": "5.3.10",
+      "causes": [
+        "app"
+      ],
+      "added": [
+        "notifications.settings com.astro-hq.LunaDisplayMac"
+      ],
+      "removed": [],
+      "facts_sha256": "63211eabb7a831ec50897d684394b8c20dcaf610aa57636dce43d4d455c24b4e",
+      "schema_commit": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c",
+      "grants": [
+        "app-settings.privacy.Accessibility Allow",
+        "login-items.rules BundleIdentifier com.astro-hq.AstroLauncher (8356ZZ8Y5K)",
+        "notifications.settings com.astro-hq.LunaDisplayMac",
+        "pppc.Accessibility Allow",
+        "pppc.PostEvent Allow",
+        "pppc.ScreenCapture AllowStandardUserToSetSystemService"
+      ]
+    },
     {
       "version": 1,
       "date": "2026-12-27",
