@@ -1,0 +1,71 @@
+{
+  "id": "hue-sync",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.13.1",
+    "at": "2026-12-28T07:25:17Z",
+    "source_sha256": "520d2a6895ae0fee73718a9a6a1be356afe346daa1ae90783750bff3cb12d354",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.lighting.huesync",
+    "team_id": "PREPN2W95S",
+    "designated_requirement": "identifier \"com.lighting.huesync\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PREPN2W95S",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/HueSync: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/MacOS/HueSync: CGEventTapCreate",
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/PlugIns/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/HueSync: AVCaptureScreenInput",
+        "Contents/MacOS/HueSync: CGDisplayCreateImage",
+        "Contents/MacOS/HueSync: SCShareableContent",
+        "Contents/MacOS/HueSync: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/HueSync: AVCaptureVideoDataOutput"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
