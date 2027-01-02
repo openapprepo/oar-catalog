@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says lghub, the app is called lghub_installer
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: lghub-installer
+name: lghub_installer
+vendor: Logitech Inc.
+bundle_id: com.logi.ghub.installer
+team_id: QED4VVPZWA
+homepage: https://www.logitechg.com/en-us/innovation/g-hub.html
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - com.logi.ghub.installer
+  app: lghub_installer.app
+  download: https://download01.logi.com/web/ftp/pub/techsupport/gaming/lghub_installer.zip
+uninstall:
+  quit:
+    - com.logi.ghub.installer
+  remove:
+    - /Applications/lghub_installer.app
+  remove_user_data:
+    - ~/Library/Caches/com.logi.ghub.installer
+    - ~/Library/HTTPStorages/com.logi.ghub.installer
+    - ~/Library/Preferences/com.logi.ghub.installer.plist
+    - ~/Library/Saved Application State/com.logi.ghub.installer.savedState
+aliases: []
+sources: {}
