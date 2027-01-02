@@ -1,0 +1,34 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask pale-moon. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (35.1.0), so it is not a latest link; find the vendor's feed
+id: pale-moon
+name: Pale Moon
+vendor: Brian Smith
+bundle_id: org.mozilla.pale moon
+team_id: Q2CJ6Y7329
+homepage: https://www.palemoon.org/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - org.mozilla.pale moon
+  app: Pale Moon.app
+uninstall:
+  quit:
+    - org.mozilla.pale moon
+  remove:
+    - /Applications/Pale Moon.app
+  remove_user_data:
+    - ~/Library/Application Support/Pale Moon
+    - ~/Library/Caches/Pale Moon
+    - ~/Library/Preferences/org.mozilla.pale moon.plist
+    - ~/Library/Saved Application State/org.mozilla.pale moon.savedState
+    - ~/Library/Saved Application State/org.mozilla.white star.savedState
+aliases: []
+sources:
+  homebrew: pale-moon
