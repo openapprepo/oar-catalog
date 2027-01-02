@@ -1,0 +1,32 @@
+id: whispering
+name: Whispering
+vendor: Braden Wong
+bundle_id: com.bradenwong.whispering
+team_id: 3C7J97QA5Z
+homepage: https://whispering.epicenter.so/
+description: "Speech-to-text app: press a keyboard shortcut, speak, and the transcription is pasted where the cursor is."
+category: productivity
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: EpicenterHQ/epicenter
+    asset: Whispering_*_aarch64.dmg
+  blocking:
+    - com.bradenwong.whispering
+  app: Whispering.app
+uninstall:
+  quit:
+    - com.bradenwong.whispering
+  remove:
+    - /Applications/Whispering.app
+  remove_user_data:
+    - ~/Library/Application Support/com.bradenwong.whispering
+    - ~/Library/Caches/com.bradenwong.whispering
+    - ~/Library/Logs/com.bradenwong.whispering
+    - ~/Library/Preferences/com.bradenwong.whispering.plist
+    - ~/Library/Saved Application State/com.bradenwong.whispering.savedState
+    - ~/Library/WebKit/com.bradenwong.whispering
+aliases: []
+sources:
+  homebrew: whispering
