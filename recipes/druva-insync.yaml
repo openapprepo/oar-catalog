@@ -1,0 +1,47 @@
+# Draft from an app request: the download, Installomator label druvainsync and Homebrew cask druva-insync. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (8.2.1), so it is not a latest link; find the vendor's feed
+id: druva-insync
+name: Druva inSync
+vendor: Druva Technologies PTE LTD
+bundle_id: com.druva.inSync
+team_id: JN6HK3RMAP
+homepage: https://www.druva.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - com.druva.inSyncClient
+  pkg: Install inSync.pkg
+uninstall:
+  quit:
+    - com.druva.inSyncClient
+  remove:
+    - /Applications/Druva inSync.app
+    - /Library/LaunchAgents/inSyncAgent.plist
+    - /Library/LaunchAgents/inSyncUpgrade.plist
+    - /Library/LaunchDaemons/inSyncDecommission.plist
+    - /Library/LaunchDaemons/inSyncUpgradeDaemon.plist
+  launchd:
+    - com.druva.inSyncAgent
+    - com.druva.inSyncDecom
+    - com.druva.inSyncUpgrade
+    - com.druva.inSyncUpgradeDaemon
+  pkgutil:
+    - com.druva.inSync.pkg
+  remove_user_data:
+    - ~/Library/Application Support/inSync
+    - ~/Library/Application Support/inSyncClient
+    - ~/Library/Containers/com.druva.inSync.FinderPlugin
+    - ~/Library/Group Containers/com.druva.inSync.sharedDefaults
+    - ~/Library/Preferences/com.druva.inSync.plist
+    - ~/Library/Preferences/com.druva.inSyncClient.plist
+aliases: []
+sources:
+  installomator: druvainsync
+  homebrew: druva-insync
