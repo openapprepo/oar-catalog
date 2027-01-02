@@ -1,0 +1,104 @@
+{
+  "id": "ultimaker-cura",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.14.1",
+    "at": "2026-12-21T15:45:42Z",
+    "source_sha256": "9c0e722f2ee3d77ceca984b39f341cc62c7284ea3ffd8836776ffdd6f034f3c5",
+    "method": "install",
+    "detector": 5,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "nl.ultimaker.cura_UltiMaker_Cura",
+    "team_id": "V4B3JXRRQS",
+    "designated_requirement": "identifier \"nl.ultimaker.cura_UltiMaker_Cura\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = V4B3JXRRQS",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: addGlobalMonitorForEventsMatchingMask (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventTapCreateForPid (bundled runtime)"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGEventPost (bundled runtime)"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib: CGDisplayCreateImageForRect (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeBuiltInWideAngleCamera (bundled runtime)",
+        "Contents/Frameworks/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeContinuityCamera (bundled runtime)",
+        "Contents/Frameworks/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternal (bundled runtime)",
+        "Contents/Frameworks/PyQt6/Qt6/lib/QtMultimedia.framework/Versions/A/QtMultimedia: AVCaptureDeviceTypeExternalUnknown (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: CBCentralManager (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: CLLocationManager (bundled runtime)",
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: requestAlwaysAuthorization (bundled runtime)",
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: requestWhenInUseAuthorization (bundled runtime)"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: CNContactStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/PyQt6/QtCore.abi3.so: EKEventStore (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
