@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask fleet-desktop. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.6.0), so it is not a latest link; find the vendor's feed
+id: fleet-desktop
+name: Fleet Desktop
+vendor: Fleet Device Management Inc
+bundle_id: com.fleetdm.fleet-desktop
+team_id: 8VBZ3948LU
+homepage: https://fleetdm.com/guides/fleet-desktop
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.fleetdm.fleet-desktop
+uninstall:
+  quit:
+    - com.fleetdm.fleet-desktop
+  remove:
+    - /Applications/Fleet Desktop.app
+  pkgutil:
+    - com.fleetdm.fleet-desktop
+  remove_user_data:
+    - ~/Library/Application Scripts/com.fleetdm.fleet-desktop.pssoextension
+    - ~/Library/Caches/com.fleetdm.fleet-desktop
+    - ~/Library/Containers/com.fleetdm.fleet-desktop.pssoextension
+    - ~/Library/HTTPStorages/com.fleetdm.fleet-desktop
+    - ~/Library/HTTPStorages/com.fleetdm.fleet-desktop.binarycookies
+    - ~/Library/Preferences/com.fleetdm.fleet-desktop.plist
+    - ~/Library/Saved Application State/com.fleetdm.fleet-desktop.savedState
+    - ~/Library/WebKit/com.fleetdm.fleet-desktop
+aliases: []
+sources:
+  homebrew: fleet-desktop

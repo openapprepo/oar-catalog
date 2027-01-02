@@ -1,0 +1,36 @@
+{
+  "id": "fleet-desktop",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.0",
+    "at": "2026-12-27T16:59:46Z",
+    "source_sha256": "739b67d0fb8ad8d1373d50df4680deceb53054d954761eccdfa54402621d9eca",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.fleetdm.fleet-desktop",
+    "team_id": "8VBZ3948LU",
+    "designated_requirement": "identifier \"com.fleetdm.fleet-desktop\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8VBZ3948LU\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [
+    {
+      "bundle_id": "com.fleetdm.fleet-desktop.pssoextension",
+      "team_id": "8VBZ3948LU",
+      "extension_point": "com.apple.AppSSO.idp-extension",
+      "path": "Contents/PlugIns/FleetPSSOExtension.appex",
+      "designated_requirement": "identifier \"com.fleetdm.fleet-desktop.pssoextension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8VBZ3948LU\""
+    }
+  ],
+  "advice": []
+}
