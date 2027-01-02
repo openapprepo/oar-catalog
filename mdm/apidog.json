@@ -1,0 +1,42 @@
+{
+  "id": "apidog",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.8.58",
+    "at": "2026-12-22T23:56:55Z",
+    "source_sha256": "13b7c58d12500e96dab02e344304c9f655b5d292b27e7d14b12fd94c0bb70244",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.apidog.app",
+    "team_id": "8554M245SA",
+    "designated_requirement": "identifier \"com.apidog.app\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"8554M245SA\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGPreflightScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.apidog.app"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
