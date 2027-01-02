@@ -1,0 +1,85 @@
+{
+  "id": "prisma-access-browser",
+  "status": "analysed",
+  "analysed": {
+    "version": "159.21.9.113",
+    "at": "2026-12-27T09:52:48Z",
+    "source_sha256": "ee1432d130519e21ba35227c99793c7dbd44512497d1f447c50c50c5570582c3",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.talon-sec.Work",
+    "team_id": "XZMH593AYG",
+    "designated_requirement": "(identifier \"com.talon-sec.Work\" or identifier \"com.talon-sec.Work.beta\" or identifier \"com.talon-sec.Work.nightly\" or identifier \"com.talon-sec.Work.preview\") and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XZMH593AYG",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.talon-sec.Work.UpdaterPrivilegedHelper",
+      "identifier_type": "path",
+      "identifier": "com.talon-sec.Work.UpdaterPrivilegedHelper",
+      "team_id": "XZMH593AYG",
+      "designated_requirement": "identifier \"com.talon-sec.Work.UpdaterPrivilegedHelper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = XZMH593AYG"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Prisma Access Browser Framework.framework/Versions/159.21.9.113/Prisma Access Browser Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/Prisma Access Browser Framework.framework/Versions/159.21.9.113/Libraries/oesis-canary/libwadeviceinfo.dylib: CLLocationManager",
+        "Contents/Frameworks/Prisma Access Browser Framework.framework/Versions/159.21.9.113/Libraries/oesis/libwadeviceinfo.dylib: CLLocationManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.paloaltonetworks.prismaaccessbrowserupdater.agent"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.paloaltonetworks.prismaaccessbrowserupdater.daemon"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "install",
+      "label": "com.paloaltonetworks.PrismaAccessBrowserUpdater.wake.system",
+      "bundle_id": "com.paloaltonetworks.PrismaAccessBrowserUpdater",
+      "program": "/Library/Application Support/PAB/PrismaAccessBrowserUpdater/Current/PrismaAccessBrowserUpdater.app/Contents/MacOS/PrismaAccessBrowserUpdater",
+      "team_id": "XZMH593AYG"
+    },
+    {
+      "kind": "unknown",
+      "found_in": "recipe",
+      "label": "com.paloaltonetworks.prismaaccessbrowserupdater.xpcservice"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.talon-sec.Work",
+    "com.talon-sec.Work.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
