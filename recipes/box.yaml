@@ -1,0 +1,44 @@
+# Draft from an app request: the download, Installomator label boxdrive and Homebrew cask (none). Check before merging:
+#   - name: the request says Box Drive, the app is called Box
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (2.56.281), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took Box.app, not Box Autoupdater.app, Box Helper.app, BoxDriveInstaller.app: check which one the request means
+#   - uninstall.pkgutil: com.box.desktop.installer.local.appsupport, com.box.desktop.installer.autoupdater, com.box.desktop.installer.desktop came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.box.desktop.autoupdater, com.box.desktop.helper came from the install test; drop any that another app of the vendor shares
+id: box
+name: Box
+vendor: Box, Inc.
+bundle_id: com.box.desktop
+team_id: M683GB7CPW
+homepage: https://www.box.com/drive
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.box.desktop
+uninstall:
+  quit:
+    - com.box.desktop
+  remove:
+    - /Applications/Box.app
+  launchd:
+    - com.box.desktop.autoupdater
+    - com.box.desktop.helper
+  pkgutil:
+    - com.box.desktop.installer.local.appsupport
+    - com.box.desktop.installer.autoupdater
+    - com.box.desktop.installer.desktop
+  remove_user_data:
+    - ~/Library/Caches/com.box.desktop
+    - ~/Library/HTTPStorages/com.box.desktop
+    - ~/Library/Preferences/com.box.desktop.plist
+    - ~/Library/Saved Application State/com.box.desktop.savedState
+aliases: []
+sources:
+  installomator: boxdrive
