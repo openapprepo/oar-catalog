@@ -1,0 +1,58 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says NDI Tools, the app is called NDI Access Manager
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took NDI Access Manager.app, not NDI Discovery.app, NDI Router.app, NDI Scan Converter.app, NDI Test Patterns.app, NDI Launcher.app, NDI Video Monitor.app, NDI Virtual Input.app: check which one the request means
+#   - uninstall.pkgutil: com.newtek.DAL.NDIpluginlaunchdaemon, com.newtek.DAL.NDIplugin, com.newtek.ndi.recording, com.newtek.Application-Mac-NDI-ScanConverter, com.newtek.Test-Patterns-Mac-, com.newtek.ndidiscovery, com.newtek.NDI-Transmit-AdobeCC, com.newtek.HAL.NDIaudioplugin, com.newtek.Application-Mac-NDI-StudioMonitor, com.newtek.NDI-HX-Driver, com.newtek.Application-Mac-NDI-AccessManager, com.newtek.NDIRouter, com.newtek.Application-Mac-NDI-VirtualInput, com.newtek.driver.NDIAudio, com.newtek.NDI-Tools, com.newtek.NewTek-Import-SpeedHQ, com.newtek.NDI.prefpane came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.newtek.cmio.DPA.NDI came from the install test; drop any that another app of the vendor shares
+id: ndi-access-manager
+name: NDI Access Manager
+vendor: NewTek, Inc.
+bundle_id: com.newtek.Application-Mac-NDI-AccessManager
+team_id: W8U66ET244
+homepage: https://ndi.video/tools/
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from:
+    type: extract
+  blocking:
+    - com.newtek.Application-Mac-NDI-AccessManager
+  download: https://downloads.ndi.tv/Tools/NDIToolsInstaller.pkg
+uninstall:
+  quit:
+    - com.newtek.Application-Mac-NDI-AccessManager
+  remove:
+    - /Applications/NDI Access Manager.app
+  launchd:
+    - com.newtek.cmio.DPA.NDI
+  pkgutil:
+    - com.newtek.DAL.NDIpluginlaunchdaemon
+    - com.newtek.DAL.NDIplugin
+    - com.newtek.ndi.recording
+    - com.newtek.Application-Mac-NDI-ScanConverter
+    - com.newtek.Test-Patterns-Mac-
+    - com.newtek.ndidiscovery
+    - com.newtek.NDI-Transmit-AdobeCC
+    - com.newtek.HAL.NDIaudioplugin
+    - com.newtek.Application-Mac-NDI-StudioMonitor
+    - com.newtek.NDI-HX-Driver
+    - com.newtek.Application-Mac-NDI-AccessManager
+    - com.newtek.NDIRouter
+    - com.newtek.Application-Mac-NDI-VirtualInput
+    - com.newtek.driver.NDIAudio
+    - com.newtek.NDI-Tools
+    - com.newtek.NewTek-Import-SpeedHQ
+    - com.newtek.NDI.prefpane
+  remove_user_data:
+    - ~/Library/Caches/com.newtek.Application-Mac-NDI-AccessManager
+    - ~/Library/HTTPStorages/com.newtek.Application-Mac-NDI-AccessManager
+    - ~/Library/Preferences/com.newtek.Application-Mac-NDI-AccessManager.plist
+    - ~/Library/Saved Application State/com.newtek.Application-Mac-NDI-AccessManager.savedState
+aliases: []
+sources: {}
