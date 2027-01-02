@@ -1,0 +1,34 @@
+id: phoenix-code
+name: Phoenix Code
+vendor: CORE.AI SCIENTIFIC TECHNOLOGIES PRIVATE LIMITED
+bundle_id: io.phcode
+team_id: 8F632A866K
+homepage: https://phcode.io/
+description: "Code editor for web development with live preview of HTML and CSS, built on the Brackets editor."
+category: development
+install:
+  format: dmg
+  version_from:
+    type: github
+    repo: phcode-dev/phoenix-desktop
+    asset: Phoenix.Code_*_aarch64.dmg
+    tag_prefix: prod-app-
+  blocking:
+    - io.phcode
+  self_updates: true
+  app: Phoenix Code.app
+uninstall:
+  quit:
+    - io.phcode
+  remove:
+    - /Applications/Phoenix Code.app
+  remove_user_data:
+    - ~/Library/Application Support/io.phcode
+    - ~/Library/Caches/io.phcode
+    - ~/Library/HTTPStorages/io.phcode.binarycookies
+    - ~/Library/Saved Application State/io.phcode.savedState
+    - ~/Library/WebKit/io.phcode
+aliases: []
+sources:
+  installomator: phoenixcode
+  homebrew: phoenix-code

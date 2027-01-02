@@ -1,0 +1,31 @@
+id: flexoptix-app
+name: FLEXOPTIX App
+vendor: Flexoptix GmbH
+bundle_id: net.flexoptix.flexoptix.app
+team_id: C5JETSFPHL
+homepage: https://www.flexoptix.net/en/flexoptix-app/#
+description: "Configures and updates FLEXOPTIX optical transceivers through the FLEXBOX hardware."
+category: utilities
+version_number: leading
+install:
+  format: dmg
+  download: https://flexbox.reconfigure.me/download/electron/mac/arm64/current
+  version_from:
+    type: extract
+  blocking:
+    - net.flexoptix.flexoptix.app
+  self_updates: true
+  app: FLEXOPTIX App.app
+uninstall:
+  quit:
+    - net.flexoptix.flexoptix.app
+  remove:
+    - /Applications/FLEXOPTIX App.app
+  remove_user_data:
+    - ~/Library/Application Support/flexoptix-app
+    - ~/Library/Preferences/net.flexoptix.flexoptix.app.plist
+    - ~/Library/Saved Application State/net.flexoptix.flexoptix.app.savedState
+aliases: []
+sources:
+  installomator: flexoptixapp
+  homebrew: flexoptix
