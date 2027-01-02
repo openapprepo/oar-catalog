@@ -1,0 +1,48 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says Dorico, the app is called Dorico 6
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.steinberg.dorico.fonts, net.steinberg.vstsound.B15183E185E74A63B989ABA56349EDBE, net.steinberg.vstsound.9D265F7ED4C14F309724721A4A2D6A9F, com.steinberg.dorico.examples, com.steinberg.dorico.extra-smufl-font-metadata, com.steinberg.dorico6, net.steinberg.vstsound.EDFE55748323416B9461F85C3E56DBC0, com.steinberg.dorico.smufl-font-metadata, com.steinberg.dorico.extra-fonts.crimsonpro, net.steinberg.Dorico6.AppSupport came from the install test; drop any that another app of the vendor shares
+id: dorico-6
+name: Dorico 6
+vendor: Steinberg Media Technologies GmbH
+bundle_id: com.steinberg.dorico6
+team_id: 5PMY476BJ6
+homepage: https://www.steinberg.net/dorico/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.steinberg.dorico6
+  pkg: Dorico 6.pkg
+  download: https://download.steinberg.net/automated_updates/sda_downloads/27a07da9-fcfa-41e3-939e-e39e7ecf1d8c/Dorico_6.2.31_Installer_mac.dmg
+uninstall:
+  quit:
+    - com.steinberg.dorico6
+  remove:
+    - /Applications/Dorico 6.app
+  pkgutil:
+    - com.steinberg.dorico.fonts
+    - net.steinberg.vstsound.B15183E185E74A63B989ABA56349EDBE
+    - net.steinberg.vstsound.9D265F7ED4C14F309724721A4A2D6A9F
+    - com.steinberg.dorico.examples
+    - com.steinberg.dorico.extra-smufl-font-metadata
+    - com.steinberg.dorico6
+    - net.steinberg.vstsound.EDFE55748323416B9461F85C3E56DBC0
+    - com.steinberg.dorico.smufl-font-metadata
+    - com.steinberg.dorico.extra-fonts.crimsonpro
+    - net.steinberg.Dorico6.AppSupport
+  remove_user_data:
+    - ~/Library/Caches/com.steinberg.dorico6
+    - ~/Library/HTTPStorages/com.steinberg.dorico6
+    - ~/Library/Preferences/com.steinberg.dorico6.plist
+    - ~/Library/Saved Application State/com.steinberg.dorico6.savedState
+aliases: []
+sources: {}
