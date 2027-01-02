@@ -1,0 +1,68 @@
+{
+  "id": "blockblock-installer",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.5.2",
+    "at": "2026-12-21T10:24:19Z",
+    "source_sha256": "7e5a332a4da6a22e8b494418c3cac241d24b43176c8bfc4bb2ef8bdc640bd4c7",
+    "method": "install",
+    "detector": 4
+  },
+  "code": {
+    "identifier": "com.objective-see.blockblock.installer",
+    "team_id": "VBG97UB4TA",
+    "designated_requirement": "anchor apple generic and identifier \"com.objective-see.blockblock.installer\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.objective-see.blockblock.installerHelper",
+      "identifier_type": "path",
+      "identifier": "com.objective-see.blockblock.installerHelper",
+      "team_id": "VBG97UB4TA",
+      "designated_requirement": "anchor apple generic and identifier \"com.objective-see.blockblock.installerHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)"
+    },
+    {
+      "path": "Contents/Resources/BlockBlock Helper.app/Contents/Resources/BlockBlock Installer.app/Contents/Library/LaunchServices/com.objective-see.blockblock.installerHelper",
+      "identifier_type": "path",
+      "identifier": "com.objective-see.blockblock.installerHelper",
+      "team_id": "VBG97UB4TA",
+      "designated_requirement": "anchor apple generic and identifier \"com.objective-see.blockblock.installerHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VBG97UB4TA)"
+    }
+  ],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/Resources/BlockBlock Helper.app/Contents/MacOS/BlockBlock Helper: AXIsProcessTrusted",
+        "Contents/Resources/BlockBlock Helper.app/Contents/MacOS/BlockBlock Helper: AXIsProcessTrustedWithOptions"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/BlockBlock Installer: Privacy_AllFiles",
+        "Contents/Resources/BlockBlock Helper.app/Contents/Resources/BlockBlock Installer.app/Contents/MacOS/BlockBlock Installer: Privacy_AllFiles"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "unknown",
+      "found_in": "template",
+      "label": "com.objective-see.blockblock",
+      "program": "/Library/Objective-See/BlockBlock/BlockBlock.app/Contents/MacOS/BlockBlock"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.objective-see.blockblock.helper"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
