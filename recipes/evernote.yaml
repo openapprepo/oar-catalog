@@ -1,0 +1,39 @@
+id: evernote
+name: Evernote
+vendor: Evernote Corporation
+bundle_id: com.evernote.Evernote
+team_id: Q79WDW8YH9
+homepage: https://evernote.com/
+description: "Note-taking app that keeps notes, web clippings, PDFs, tasks and calendars together, with search across text in images and documents."
+category: productivity
+install:
+  format: dmg
+  download: https://evernote.com/download/get.php?file=EvernoteMac
+  version_from:
+    type: extract
+  blocking:
+    - com.evernote.Evernote
+    - com.evernote.EvernoteHelper
+  self_updates: true
+  app: Evernote.app
+uninstall:
+  quit:
+    - com.evernote.Evernote
+    - com.evernote.EvernoteHelper
+  remove:
+    - /Applications/Evernote.app
+  remove_user_data:
+    - ~/Library/Application Support/Caches/evernote-client-updater
+    - ~/Library/Application Support/com.evernote.Evernote
+    - ~/Library/Application Support/com.evernote.EvernoteHelper
+    - ~/Library/Application Support/Evernote
+    - ~/Library/Caches/com.evernote.Evernote
+    - ~/Library/Cookies/com.evernote.Evernote.binarycookies
+    - ~/Library/Logs/Evernote
+    - ~/Library/Preferences/com.evernote.Evernote.plist
+    - ~/Library/Preferences/com.evernote.EvernoteHelper.plist
+    - ~/Library/Saved Application State/com.evernote.Evernote.savedState
+aliases: []
+sources:
+  installomator: evernote
+  homebrew: evernote
