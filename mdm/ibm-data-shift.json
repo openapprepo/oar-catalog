@@ -1,0 +1,45 @@
+{
+  "id": "ibm-data-shift",
+  "status": "analysed",
+  "analysed": {
+    "version": "2.0.0",
+    "at": "2026-12-27T17:50:27Z",
+    "source_sha256": "aaaabfaf6114d3023904145e42f0c849649a5f27b6fb2a8709ecc8f7e16ba556",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.ibm.cio.datashift",
+    "team_id": "PETKK2G752",
+    "designated_requirement": "identifier \"com.ibm.cio.datashift\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = PETKK2G752",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "LocalNetwork"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/IBM Data Shift: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/IBM Data Shift: Privacy_LocalNetwork"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
