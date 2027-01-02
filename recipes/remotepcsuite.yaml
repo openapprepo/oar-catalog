@@ -1,0 +1,54 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask (none). Check before merging:
+#   - name: the request says RemotePC, the app is called RemotePCSuite
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - install: the package holds more than one app; the draft took RemotePCSuite.app, not RemotePCUninstaller.app, File Transfer.app, Host File Transfer.app, HostUtilityTransfer.app, RPCNote.app, RemotePCAgent.app, RemotePCChat.app, RemotePCDesktop.app, RemotePCView.app, ViewerUtilityTransfer.app: check which one the request means
+#   - uninstall.pkgutil: com.Idrive.pkg.RpcPerformance, com.iDrive.plistDaemon, com.iDrive.RemotePCSuite, com.Idrive.pkg.RpcPerformance1, com.iDrive.RemotePrint, com.mygreatcompany.pkg.untitled-package, com.iDrive.Dynlibs, com.idrive.desktopPlist, com.iDrive.RemotePCSound came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.iDrive.RPCDaemon, com.iDrive.RPCHelper, com.iDrive.RemotePCSuite, com.idrive.RemotePCAgent came from the install test; drop any that another app of the vendor shares
+id: remotepcsuite
+name: RemotePCSuite
+vendor: IDrive Incorporated
+bundle_id: com.prosoftnet.remotepcSuite
+team_id: JWDCNYZ922
+homepage: https://www.remotepc.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.prosoftnet.remotepcSuite
+  pkg: RemotePCSuite.pkg
+  download: https://download.remotepc.com/downloads/rpc/190925/RemotePCSuite.dmg
+uninstall:
+  quit:
+    - com.prosoftnet.remotepcSuite
+  remove:
+    - /Applications/RemotePCSuite.app
+  launchd:
+    - com.iDrive.RPCDaemon
+    - com.iDrive.RPCHelper
+    - com.iDrive.RemotePCSuite
+    - com.idrive.RemotePCAgent
+  pkgutil:
+    - com.Idrive.pkg.RpcPerformance
+    - com.iDrive.plistDaemon
+    - com.iDrive.RemotePCSuite
+    - com.Idrive.pkg.RpcPerformance1
+    - com.iDrive.RemotePrint
+    - com.mygreatcompany.pkg.untitled-package
+    - com.iDrive.Dynlibs
+    - com.idrive.desktopPlist
+    - com.iDrive.RemotePCSound
+  remove_user_data:
+    - ~/Library/Caches/com.prosoftnet.remotepcSuite
+    - ~/Library/HTTPStorages/com.prosoftnet.remotepcSuite
+    - ~/Library/Preferences/com.prosoftnet.remotepcSuite.plist
+    - ~/Library/Saved Application State/com.prosoftnet.remotepcSuite.savedState
+aliases: []
+sources: {}
