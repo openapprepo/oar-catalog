@@ -1,0 +1,99 @@
+{
+  "id": "jumpshare",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.6.0",
+    "at": "2026-12-28T10:16:10Z",
+    "source_sha256": "c2805646d9e09f536b19f29401b301a91a84d704bf471e4b37d67c82805a8e87",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.jumpshare.Jumpshare",
+    "team_id": "697K87ALT7",
+    "designated_requirement": "anchor apple generic and identifier \"com.jumpshare.Jumpshare\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"697K87ALT7\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LoginItems/JumpshareLauncher.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.jumpshare.JumpshareLoginHelper",
+      "team_id": "697K87ALT7",
+      "designated_requirement": "anchor apple generic and identifier \"com.jumpshare.JumpshareLoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"697K87ALT7\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Jumpshare: AXIsProcessTrusted",
+        "Contents/MacOS/Jumpshare: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Jumpshare: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/Jumpshare: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Jumpshare: CGPreflightScreenCaptureAccess",
+        "Contents/MacOS/Jumpshare: CGRequestScreenCaptureAccess",
+        "Contents/MacOS/Jumpshare: Privacy_ScreenCapture"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Jumpshare: Privacy_Camera"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Jumpshare: Privacy_Microphone"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.jumpshare.JumpshareLoginHelper",
+      "bundle_id": "com.jumpshare.JumpshareLoginHelper",
+      "program": "Contents/Library/LoginItems/JumpshareLauncher.app",
+      "team_id": "697K87ALT7"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.jumpshare.Jumpshare"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.jumpshare.Jumpshare.JumpshareShareExtension",
+      "team_id": "697K87ALT7",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/JumpshareShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.jumpshare.Jumpshare.JumpshareShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"697K87ALT7\")"
+    }
+  ],
+  "advice": []
+}

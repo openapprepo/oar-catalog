@@ -1,0 +1,32 @@
+id: aptakube
+name: Aptakube
+vendor: Zandar Labs SL
+bundle_id: com.aptakube.Aptakube
+team_id: R69T92A8H6
+homepage: https://aptakube.com/
+description: "Kubernetes desktop client that shows resources, logs and events of several clusters at once."
+category: development
+install:
+  format: tar
+  version_from:
+    type: json
+    url: https://aptakube.com/api/latest
+    version: version
+    download: platforms.darwin-aarch64.url
+  blocking:
+    - com.aptakube.Aptakube
+  self_updates: true
+  app: Aptakube.app
+uninstall:
+  quit:
+    - com.aptakube.Aptakube
+  remove:
+    - /Applications/Aptakube.app
+  remove_user_data:
+    - ~/Library/Application Support/com.aptakube.Aptakube
+    - ~/Library/Caches/com.aptakube.Aptakube
+    - ~/Library/Logs/com.aptakube.Aptakube
+    - ~/Library/WebKit/com.aptakube.Aptakube
+aliases: []
+sources:
+  homebrew: aptakube

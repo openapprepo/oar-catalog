@@ -1,0 +1,56 @@
+{
+  "id": "mailmate",
+  "status": "analysed",
+  "analysed": {
+    "version": "6272",
+    "at": "2026-12-28T10:15:19Z",
+    "source_sha256": "c5e3ff14f0c212ebac5912cf3e82e7ce3e403648ec07a86d51172a74c314784e",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.freron.MailMate",
+    "team_id": "VP8UL4YCJC",
+    "designated_requirement": "identifier \"com.freron.MailMate\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VP8UL4YCJC",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/MailMate: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/MailMate: Privacy_Contacts"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.freron.MailMate"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.freron.MailMate.MailMateShare",
+      "team_id": "VP8UL4YCJC",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/MailMateShare.appex",
+      "designated_requirement": "identifier \"com.freron.MailMate.MailMateShare\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = VP8UL4YCJC"
+    }
+  ],
+  "advice": []
+}

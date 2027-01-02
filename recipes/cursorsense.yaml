@@ -1,0 +1,34 @@
+id: cursorsense
+name: CursorSense
+vendor: Plentycom Systems
+bundle_id: jp.plentycom.CursorSense.app
+team_id: UHEB36849R
+homepage: https://plentycom.jp/en/cursorsense/
+description: "Adjusts the acceleration and sensitivity of the mouse and trackpad pointer beyond the settings of macOS."
+category: utilities
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://plentycom.jp/en/cursorsense/download.php
+  blocking:
+    - jp.plentycom.CursorSense.app
+  app: CursorSense.app
+  download: https://plentycom.jp/ctrl/files_cs/CursorSense*.dmg
+uninstall:
+  quit:
+    - jp.plentycom.CursorSense.app
+  remove:
+    - /Applications/CursorSense.app
+  launchd:
+    - jp.plentycom.CursorSense.boa
+  remove_user_data:
+    - ~/Library/Application Support/SteerMouse & CursorSense
+    - ~/Library/Caches/jp.plentycom.CursorSense.app
+    - ~/Library/HTTPStorages/jp.plentycom.CursorSense.app
+    - ~/Library/LaunchAgents/jp.plentycom.CursorSense.boa.plist
+    - ~/Library/Preferences/jp.plentycom.CursorSense.app.plist
+aliases: []
+sources:
+  homebrew: cursorsense

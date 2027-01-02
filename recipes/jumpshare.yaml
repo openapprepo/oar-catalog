@@ -1,0 +1,35 @@
+id: jumpshare
+name: Jumpshare
+vendor: Jumpshare, Inc.
+bundle_id: com.jumpshare.Jumpshare
+team_id: 697K87ALT7
+homepage: https://jumpshare.com/
+description: "Takes screenshots and screen recordings and shares them as links, with annotations and a cloud library."
+category: productivity
+install:
+  format: tar
+  version_from:
+    type: sparkle
+    feed: https://apps.jumpshare.com/desktop/mac/updates/v2/appcast.xml
+  blocking:
+    - com.jumpshare.Jumpshare
+  self_updates: true
+  app: Jumpshare.app
+uninstall:
+  quit:
+    - com.jumpshare.Jumpshare
+  remove:
+    - /Applications/Jumpshare.app
+  launchd:
+    - com.jumpshare.JumpshareLoginHelper
+  remove_user_data:
+    - ~/Library/Application Scripts/697K87ALT7.com.jumpshare.Jumpshare
+    - ~/Library/Application Scripts/com.jumpshare.JumpshareLoginHelper
+    - ~/Library/Application Support/com.jumpshare.Jumpshare
+    - ~/Library/Containers/com.jumpshare.JumpshareLoginHelper
+    - ~/Library/Cookies/com.jumpshare.Jumpshare.binarycookies
+    - ~/Library/Group Containers/697K87ALT7.com.jumpshare.Jumpshare
+    - ~/Library/Preferences/com.jumpshare.Jumpshare.plist
+aliases: []
+sources:
+  homebrew: jumpshare

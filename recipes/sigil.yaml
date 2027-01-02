@@ -1,0 +1,31 @@
+id: sigil
+name: Sigil
+vendor: Kevin Hendricks
+bundle_id: com.sigil-ebook.Sigil.app
+team_id: 2SMCVQU3CJ
+homepage: https://sigil-ebook.com/
+description: "Editor for EPUB ebooks with a code and a preview view, validation and a table-of-contents generator."
+category: productivity
+install:
+  format: tar
+  version_from:
+    type: github
+    repo: Sigil-Ebook/Sigil
+    asset: Sigil.app-*-Mac-arm64.txz
+  blocking:
+    - com.sigil-ebook.Sigil.app
+  self_updates: true
+  app: Sigil.app
+uninstall:
+  quit:
+    - com.sigil-ebook.Sigil.app
+  remove:
+    - /Applications/Sigil.app
+  remove_user_data:
+    - ~/Library/Application Support/sigil-ebook
+    - ~/Library/Preferences/com.sigil-ebook.Sigil.app.plist
+    - ~/Library/Saved Application State/com.sigil-ebook.Sigil.app.savedState
+aliases: []
+sources:
+  installomator: sigil
+  homebrew: sigil
