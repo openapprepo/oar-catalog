@@ -1,0 +1,42 @@
+# Draft from an app request: the download, Installomator label jamfsetupmanager and Homebrew cask (none). Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - no Homebrew cask found: homepage and uninstall need a person
+#   - version_from: the download URL contains the version (1.5), so it is not a latest link; find the vendor's feed
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+#   - uninstall.pkgutil: com.jamf.setupmanager came from the install test; drop any that another app of the vendor shares
+#   - uninstall.launchd: com.jamf.setupmanager.finished, com.jamf.setupmanager, com.jamf.setupmanager.loginwindow came from the install test; drop any that another app of the vendor shares
+#   - uninstall.remove: the install test found the app in /Applications/Utilities/Setup Manager.app; check install.app and whether its folder holds more to remove
+id: setup-manager
+name: Setup Manager
+vendor: JAMF Software
+bundle_id: com.jamf.setupmanager
+team_id: 483DWKW443
+homepage: https://github.com/jamf/Setup-Manager
+description: REVIEW
+category: REVIEW
+install:
+  format: pkg
+  version_from: REVIEW
+  blocking:
+    - com.jamf.setupmanager
+uninstall:
+  quit:
+    - com.jamf.setupmanager
+  remove:
+    - /Applications/Utilities/Setup Manager.app
+  launchd:
+    - com.jamf.setupmanager.finished
+    - com.jamf.setupmanager
+    - com.jamf.setupmanager.loginwindow
+  pkgutil:
+    - com.jamf.setupmanager
+  remove_user_data:
+    - ~/Library/Caches/com.jamf.setupmanager
+    - ~/Library/HTTPStorages/com.jamf.setupmanager
+    - ~/Library/Preferences/com.jamf.setupmanager.plist
+    - ~/Library/Saved Application State/com.jamf.setupmanager.savedState
+aliases: []
+sources:
+  installomator: jamfsetupmanager
