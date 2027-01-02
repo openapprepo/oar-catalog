@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label selfcontrol and Homebrew cask selfcontrol. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://selfcontrolapp.com/appcast.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: selfcontrol
+name: SelfControl
+vendor: Charles Stigler
+bundle_id: org.eyebeam.SelfControl
+team_id: EG6ZYP3AQH
+homepage: https://selfcontrolapp.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - org.eyebeam.SelfControl
+  self_updates: true
+  app: SelfControl.app
+uninstall:
+  quit:
+    - org.eyebeam.SelfControl
+  remove:
+    - /Applications/SelfControl.app
+  remove_user_data:
+    - ~/Library/Preferences/org.eyebeam.SelfControl.plist
+aliases: []
+sources:
+  installomator: selfcontrol
+  homebrew: selfcontrol
