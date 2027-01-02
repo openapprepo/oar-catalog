@@ -1,0 +1,41 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask propresenter. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://api.renewedvision.com/v1/pro/upgrade comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (appcast: no https enclosure in the first item); settle version_from by hand
+id: propresenter
+name: ProPresenter
+vendor: Renewed Vision LLC
+bundle_id: com.renewedvision.propresenter
+team_id: 97GAAZ6CPX
+homepage: https://renewedvision.com/propresenter/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.renewedvision.propresenter
+  self_updates: true
+  app: ProPresenter.app
+uninstall:
+  quit:
+    - com.renewedvision.propresenter
+  remove:
+    - /Applications/ProPresenter.app
+  remove_user_data:
+    - ~/Library/Application Support/bugsnag-shared-com.renewedvision.propresenter
+    - ~/Library/Application Support/RenewedVision/ProPresenter22
+    - ~/Library/Caches/bugsnag-shared-com.renewedvision.propresenter
+    - ~/Library/Caches/com.renewedvision.propresenter
+    - ~/Library/Caches/com.renewedvision.ProPresenter22
+    - ~/Library/Caches/KSCrashReports/ProPresenter 22
+    - ~/Library/Caches/Sessions/ProPresenter 22
+    - ~/Library/HTTPStorages/com.renewedvision.propresenter
+    - ~/Library/Preferences/com.renewedvision.ProPresenter22.plist
+    - ~/Library/Preferences/com.renewedvision.propresenter.plist
+aliases: []
+sources:
+  homebrew: propresenter
