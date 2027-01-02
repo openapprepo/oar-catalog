@@ -1,0 +1,37 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask badgeify. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://api.badgeify.app/release/appcast/darwin/universal comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast offers https://api.badgeify.app/release/download/darwin/universal/1.15.1, which is not a dmg, and the requested link names version 1.15.1, so it is no latest link to pair with the appcast; settle version_from by hand
+id: badgeify
+name: Badgeify
+vendor: Techflow Studio Limited
+bundle_id: studio.techflow.badgeify
+team_id: C97A45J272
+homepage: https://badgeify.app/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - studio.techflow.badgeify
+  self_updates: true
+  app: Badgeify.app
+uninstall:
+  quit:
+    - studio.techflow.badgeify
+  remove:
+    - /Applications/Badgeify.app
+  remove_user_data:
+    - ~/Library/Application Support/studio.techflow.badgeify
+    - ~/Library/Caches/studio.techflow.badgeify
+    - ~/Library/HTTPStorages/studio.techflow.badgeify
+    - ~/Library/Logs/studio.techflow.badgeify
+    - ~/Library/Preferences/studio.techflow.badgeify.plist
+    - ~/Library/WebKit/studio.techflow.badgeify
+aliases: []
+sources:
+  homebrew: badgeify
