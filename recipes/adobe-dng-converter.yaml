@@ -1,0 +1,38 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask adobe-dng-converter. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - version_number: the app says 19.1 (2837), which a reader cannot compare; the draft sets version_number: leading, so 19.1 counts. Check that the source says the same kind of version
+id: adobe-dng-converter
+name: Adobe DNG Converter
+vendor: Adobe Inc.
+bundle_id: com.adobe.DNGConverter
+team_id: JQ525L2MZD
+homepage: https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html
+description: REVIEW
+category: REVIEW
+version_number: leading
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.adobe.DNGConverter
+  pkg: DNGConverter_19_1.pkg
+  download: https://download.adobe.com/pub/adobe/dng/mac/DNGConverter_19_1.dmg
+uninstall:
+  quit:
+    - com.adobe.DNGConverter
+  remove:
+    - /Applications/Adobe DNG Converter.app
+  pkgutil:
+    - com.adobe.CameraRawProfiles
+    - com.adobe.DNGConverter
+  remove_user_data:
+    - ~/Library/Application Support/Adobe/CameraRaw/GPU/Adobe DNG Converter
+    - ~/Library/Saved Application State/com.adobe.DNGConverter.savedState
+aliases: []
+sources:
+  homebrew: adobe-dng-converter
