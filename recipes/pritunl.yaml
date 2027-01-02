@@ -1,0 +1,39 @@
+# Draft from an app request: the download, Installomator label pritunl and Homebrew cask pritunl. Check before merging:
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: GitHub: pritunl/pritunl-client-electron moved to pritunl/pritunl-client; the draft reads pritunl/pritunl-client
+id: pritunl
+name: Pritunl
+vendor: Pritunl, Inc.
+bundle_id: com.electron.pritunl
+team_id: U22BLATN63
+homepage: https://client.pritunl.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: github
+    repo: pritunl/pritunl-client
+    asset: Pritunl.pkg.zip
+  blocking:
+    - com.electron.pritunl
+  pkg: Pritunl.pkg
+uninstall:
+  quit:
+    - com.electron.pritunl
+  remove:
+    - /Applications/Pritunl.app
+  launchd:
+    - com.pritunl.client
+    - com.pritunl.service
+  pkgutil:
+    - com.pritunl.pkg.Pritunl
+  remove_user_data:
+    - ~/Library/Application Support/pritunl
+    - ~/Library/Caches/pritunl
+aliases: []
+sources:
+  installomator: pritunl
+  homebrew: pritunl
