@@ -1,0 +1,57 @@
+{
+  "id": "spamsieve",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.3.3",
+    "at": "2026-12-24T14:16:16Z",
+    "source_sha256": "25fd3dcbea3448ba4bfd2185c474091dc06a94d6942d6affddaa11f1196520ab",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.c-command.SpamSieve",
+    "team_id": "2XNHYXYT45",
+    "designated_requirement": "identifier \"com.c-command.SpamSieve\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2XNHYXYT45\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AddressBook",
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/Frameworks/SpamSieveFramework.framework/Versions/A/SpamSieveFramework: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/MJTApplication.framework/Versions/A/Resources/MJTCrashReporter.app/Contents/MacOS/MJTCrashReporter: ABAddressBook",
+        "Contents/Frameworks/SpamSieveFramework.framework/Versions/A/SpamSieveFramework: ABAddressBook"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.c-command.SpamSieve"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.c-command.SpamSieve.MailAppExtension",
+      "team_id": "2XNHYXYT45",
+      "extension_point": "com.apple.email.extension",
+      "path": "Contents/PlugIns/SpamSieve.appex",
+      "designated_requirement": "identifier \"com.c-command.SpamSieve.MailAppExtension\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2XNHYXYT45\""
+    }
+  ],
+  "advice": []
+}

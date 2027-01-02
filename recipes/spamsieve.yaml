@@ -1,0 +1,35 @@
+id: spamsieve
+name: SpamSieve
+vendor: C-Command Software, LLC
+bundle_id: com.c-command.SpamSieve
+team_id: 2XNHYXYT45
+homepage: https://c-command.com/spamsieve/
+description: "Spam filter for Apple Mail and other mail apps that learns from the messages you mark."
+category: communication
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.c-command.SpamSieve
+  self_updates: true
+  app: SpamSieve.app
+  download: https://c-command.com/downloads/SpamSieve-current.dmg
+uninstall:
+  quit:
+    - com.c-command.SpamSieve
+  remove:
+    - /Applications/SpamSieve.app
+  remove_user_data:
+    - ~/Library/Application Scripts/com.c-command.SpamSieve.MailAppExtension
+    - ~/Library/Application Support/SpamSieve
+    - ~/Library/Caches/com.c-command.SpamSieve
+    - ~/Library/Containers/com.c-command.SpamSieve.MailAppExtension
+    - ~/Library/HTTPStorages/com.c-command.SpamSieve
+    - ~/Library/LaunchAgents/com.c-command.SpamSieve.LaunchAgent.plist
+    - ~/Library/Logs/SpamSieve
+    - ~/Library/Preferences/com.c-command.SpamSieve.plist
+    - ~/Library/Saved Application State/com.c-command.SpamSieve.savedState
+aliases: []
+sources:
+  homebrew: spamsieve

@@ -1,0 +1,123 @@
+{
+  "id": "qspace-pro",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.1.2",
+    "at": "2026-12-23T02:49:20Z",
+    "source_sha256": "b448ddf64f2cab9d7211d92e211b439899c221f905c1014b9862eb8d87f20490",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.jinghaoshe.qspace.pro",
+    "team_id": "6JAT6A85B6",
+    "designated_requirement": "anchor apple generic and identifier \"com.jinghaoshe.qspace.pro\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JAT6A85B6\")",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "Contents/Library/LaunchServices/com.jinghaoshe.qspace.pro.helper",
+      "identifier_type": "path",
+      "identifier": "com.jinghaoshe.qspace.pro.helper",
+      "team_id": "6JAT6A85B6",
+      "designated_requirement": "anchor apple generic and identifier \"com.jinghaoshe.qspace.pro.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JAT6A85B6\")"
+    },
+    {
+      "path": "Contents/Library/LoginItems/QSpace Pro Login Helper.app",
+      "identifier_type": "bundleID",
+      "identifier": "com.jinghaoshe.qspace.pro.LoginHelper",
+      "team_id": "6JAT6A85B6",
+      "designated_requirement": "anchor apple generic and identifier \"com.jinghaoshe.qspace.pro.LoginHelper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JAT6A85B6\")"
+    }
+  ],
+  "declared_privacy": [
+    "AppleEvents",
+    "Photos",
+    "SystemPolicyDesktopFolder",
+    "SystemPolicyDocumentsFolder",
+    "SystemPolicyDownloadsFolder",
+    "SystemPolicyNetworkVolumes",
+    "SystemPolicyRemovableVolumes"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/QSpace Pro: AXIsProcessTrusted",
+        "Contents/MacOS/QSpace Pro: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/QSpace Pro: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "ListenEvent",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder: CGEventTapCreate"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/QSpace Pro: CGEventPost"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/QSpace Pro: SCScreenshotManager",
+        "Contents/MacOS/QSpace Pro: SCShareableContent"
+      ]
+    },
+    {
+      "service": "SystemPolicyAllFiles",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/QSpace Pro: Privacy_AllFiles"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/QSpace Pro: Privacy_LocalNetwork"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "login_item",
+      "found_in": "app",
+      "label": "com.jinghaoshe.qspace.pro.LoginHelper",
+      "bundle_id": "com.jinghaoshe.qspace.pro.LoginHelper",
+      "program": "Contents/Library/LoginItems/QSpace Pro Login Helper.app",
+      "team_id": "6JAT6A85B6"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.jinghaoshe.qspace.pro"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.jinghaoshe.qspace.pro.FinderExtension",
+      "team_id": "6JAT6A85B6",
+      "extension_point": "com.apple.FinderSync",
+      "path": "Contents/PlugIns/FinderExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.jinghaoshe.qspace.pro.FinderExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JAT6A85B6\")"
+    },
+    {
+      "bundle_id": "com.jinghaoshe.qspace.pro.StashShelfShareExtension",
+      "team_id": "6JAT6A85B6",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/StashShelfShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.jinghaoshe.qspace.pro.StashShelfShareExtension\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"6JAT6A85B6\")"
+    }
+  ],
+  "advice": []
+}

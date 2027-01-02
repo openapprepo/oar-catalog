@@ -1,0 +1,31 @@
+id: advanced-renamer
+name: Advanced Renamer
+vendor: Kim Jensen
+bundle_id: com.HulubuluSoftware.AdvancedRenamer
+team_id: H25R69HUTU
+homepage: https://www.advancedrenamer.com/
+description: "Renames many files and folders at once with rules for text, numbers, dates and metadata."
+category: utilities
+install:
+  format: dmg
+  version_from:
+    type: page
+    url: https://www.advancedrenamer.com/download
+    version: AdvancedRenamer_*.dmg
+  blocking:
+    - com.HulubuluSoftware.AdvancedRenamer
+  app: Advanced Renamer.app
+  download: https://www.advancedrenamer.com/down/macos/arm/AdvancedRenamer_*.dmg
+uninstall:
+  quit:
+    - com.HulubuluSoftware.AdvancedRenamer
+  remove:
+    - /Applications/Advanced Renamer.app
+  remove_user_data:
+    - ~/Library/Application Support/Advanced Renamer
+    - ~/Library/Caches/com.HulubuluSoftware.AdvancedRenamer
+    - ~/Library/HTTPStorages/com.HulubuluSoftware.AdvancedRenamer
+    - ~/Library/Saved Application State/com.HulubuluSoftware.AdvancedRenamer.savedState
+aliases: []
+sources:
+  homebrew: advanced-renamer
