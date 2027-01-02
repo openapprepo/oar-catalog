@@ -1,0 +1,45 @@
+{
+  "id": "opera-gx",
+  "status": "analysed",
+  "analysed": {
+    "version": "142.0.6098.52",
+    "at": "2026-12-23T01:58:54Z",
+    "source_sha256": "4b9e1c1f3e5fa906ef94501f8db5d108c88fa84d5587c15060e4b209431e70c0",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.operasoftware.OperaGX",
+    "team_id": "A2P9LX4JPN",
+    "designated_requirement": "identifier \"com.operasoftware.OperaGX\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"A2P9LX4JPN\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "LocalNetwork",
+    "Location",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Opera Framework.framework/Versions/142.0.6098.52/Opera Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.operasoftware.OperaGX",
+    "com.operasoftware.OperaGX.framework.AlertNotificationService"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
