@@ -2,11 +2,12 @@
   "id": "handy",
   "status": "analysed",
   "analysed": {
-    "version": "0.10.3",
-    "at": "2026-12-18T07:55:27Z",
-    "source_sha256": "b3309a06ff4ed8b9347761051207827a430181038ba9d2f6f589b09032a25a83",
+    "version": "0.10.4",
+    "at": "2027-01-02T10:35:36Z",
+    "source_sha256": "3070f02ab8b6fba6b7c6540d3799c27be20e45edeaa30294f79639c17356a6ff",
     "method": "install",
-    "detector": 3
+    "detector": 6,
+    "platform": "macos"
   },
   "code": {
     "identifier": "com.pais.handy",
@@ -36,9 +37,9 @@
     },
     {
       "service": "PostEvent",
-      "level": "used",
+      "level": "requested",
       "evidence": [
-        "Contents/MacOS/handy: CGEventPost"
+        "Contents/MacOS/handy: CGRequestPostEventAccess"
       ]
     },
     {
@@ -54,5 +55,7 @@
   "kernel_extensions": [],
   "background_items": [],
   "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
   "advice": []
 }
