@@ -1,0 +1,35 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask axure-rp. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - uninstall.remove_user_data: only the folders macOS names after the bundle ID; add the app's own folders (Application Support and the like) by hand
+id: axure-rp-11
+name: Axure RP 11
+vendor: Axure Software Solutions, Inc.
+bundle_id: com.axure.AxureRP11
+team_id: HUMW6UU796
+homepage: https://www.axure.com/
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from:
+    type: extract
+  blocking:
+    - com.axure.AxureRP11
+  app: Axure RP 11.app
+  download: https://axure.cachefly.net/versions/11-0/AxureRP-Setup-4150.dmg
+uninstall:
+  quit:
+    - com.axure.AxureRP11
+  remove:
+    - /Applications/Axure RP 11.app
+  remove_user_data:
+    - ~/Library/Caches/com.axure.AxureRP11
+    - ~/Library/HTTPStorages/com.axure.AxureRP11
+    - ~/Library/Preferences/com.axure.AxureRP11.plist
+    - ~/Library/Saved Application State/com.axure.AxureRP11.savedState
+aliases: []
+sources:
+  homebrew: axure-rp
