@@ -1,0 +1,48 @@
+{
+  "id": "pastebot",
+  "status": "analysed",
+  "analysed": {
+    "version": "3.2.1",
+    "at": "2026-12-25T01:27:28Z",
+    "source_sha256": "4dd3cc839503199f7cdbf77264ec997e467791d22a5ddf751172e5cb8f29343c",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.tapbots.Pastebot3Mac",
+    "team_id": "9JTH7AWHE6",
+    "designated_requirement": "anchor apple generic and identifier \"com.tapbots.Pastebot3Mac\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"9JTH7AWHE6\")",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "AppleEvents"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pastebot: AXIsProcessTrustedWithOptions",
+        "Contents/MacOS/Pastebot: Privacy_Accessibility"
+      ]
+    },
+    {
+      "service": "PostEvent",
+      "level": "requested",
+      "evidence": [
+        "Contents/MacOS/Pastebot: CGRequestPostEventAccess"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.tapbots.Pastebot3Mac"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
