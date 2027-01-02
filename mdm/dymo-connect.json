@@ -1,0 +1,178 @@
+{
+  "id": "dymo-connect",
+  "status": "analysed",
+  "analysed": {
+    "version": "1.6.1.4",
+    "at": "2026-12-25T14:04:36Z",
+    "source_sha256": "5b3b201c99235aadc6178f0dd0dae30d6edb64e7cef6e1de5faa875c5fb5967b",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.dymo.dymo-connect",
+    "team_id": "N3S6676K3E",
+    "designated_requirement": "identifier \"com.dymo.dymo-connect\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N3S6676K3E",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host",
+      "identifier_type": "path",
+      "identifier": "com.dymo.DYMO-WebApi-Mac-Host",
+      "team_id": "N3S6676K3E",
+      "designated_requirement": "identifier \"com.dymo.DYMO-WebApi-Mac-Host\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N3S6676K3E"
+    },
+    {
+      "path": "/Library/Printers/DYMO/Utilities/pnpd",
+      "identifier_type": "path",
+      "identifier": "pnpd",
+      "team_id": "N3S6676K3E",
+      "designated_requirement": "anchor apple generic and identifier pnpd and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N3S6676K3E)"
+    },
+    {
+      "path": "Contents/Library/LaunchServices/com.dymo.dymo-connect.helper",
+      "identifier_type": "path",
+      "identifier": "com.dymo.dymo-connect.helper",
+      "team_id": "N3S6676K3E",
+      "designated_requirement": "anchor apple generic and identifier \"com.dymo.dymo-connect.helper\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N3S6676K3E)"
+    }
+  ],
+  "declared_privacy": [
+    "AddressBook",
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVCaptureScreenInput",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: SCScreenshotManager",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: SCShareableContent",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: SCStream",
+        "Contents/MacOS/DYMO Connect: AVCaptureScreenInput"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVCapturePhotoOutput",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVCaptureStillImageOutput",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVCaptureVideoDataOutput",
+        "Contents/MacOS/DYMO Connect: AVCapturePhotoOutput",
+        "Contents/MacOS/DYMO Connect: AVCaptureStillImageOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVAudioRecorder",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: AVCaptureAudioDataOutput",
+        "Contents/MacOS/DYMO Connect: AVAudioRecorder",
+        "Contents/MacOS/DYMO Connect: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: CBCentralManager",
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: CBPeripheralManager",
+        "Contents/MacOS/DYMO Connect: CBCentralManager",
+        "Contents/MacOS/DYMO Connect: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: CLLocationManager",
+        "Contents/MacOS/DYMO Connect: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: NSNetServiceBrowser",
+        "Contents/MacOS/DYMO Connect: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: CNContactStore",
+        "Contents/MacOS/DYMO Connect: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: EKEvent",
+        "Contents/MacOS/DYMO Connect: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: EKReminder",
+        "Contents/MacOS/DYMO Connect: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: PHPhotoLibrary",
+        "Contents/MacOS/DYMO Connect: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host: SFSpeechRecognizer",
+        "Contents/MacOS/DYMO Connect: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [
+    {
+      "bundle_id": "com.dymo.dymo-connect.usb",
+      "team_id": "N3S6676K3E",
+      "types": [
+        "driver"
+      ],
+      "designated_requirement": "identifier \"com.dymo.dymo-connect.usb\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = N3S6676K3E"
+    }
+  ],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.dymo.dcd.webservice",
+      "program": "/Applications/DYMO.WebApi.Mac.Host.app/Contents/MacOS/DYMO.WebApi.Mac.Host",
+      "team_id": "N3S6676K3E"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.dymo.pnpd",
+      "program": "/Library/Printers/DYMO/Utilities/pnpd",
+      "team_id": "N3S6676K3E"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.dymo.dymo-connect"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
