@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask proton-meet. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the download URL contains the version (1.0.15), so it is not a latest link; find the vendor's feed
+id: proton-meet
+name: Proton Meet
+vendor: Proton AG
+bundle_id: ch.protonmeet.desktop
+team_id: 2SB5Z68H26
+homepage: https://proton.me/meet
+description: REVIEW
+category: REVIEW
+install:
+  format: dmg
+  version_from: REVIEW
+  blocking:
+    - ch.protonmeet.desktop
+  self_updates: true
+  app: Proton Meet.app
+uninstall:
+  quit:
+    - ch.protonmeet.desktop
+  remove:
+    - /Applications/Proton Meet.app
+  remove_user_data:
+    - ~/Library/Application Support/Proton Meet
+    - ~/Library/Logs/Proton Meet
+    - ~/Library/Preferences/ch.protonmeet.desktop.plist
+aliases: []
+sources:
+  homebrew: proton-meet
