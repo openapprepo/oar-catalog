@@ -1,0 +1,43 @@
+{
+  "id": "studio-3t",
+  "status": "analysed",
+  "analysed": {
+    "version": "2026.17.0",
+    "at": "2026-12-23T00:21:29Z",
+    "source_sha256": "da03d052b9b978869636389089d1ccc88af2b4a5fe2364173a865a5ebb9a4596",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.install4j.0526-4458-1435-8154.837",
+    "team_id": "SNN4BCRZGB",
+    "designated_requirement": "identifier \"com.install4j.0526-4458-1435-8154.837\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"SNN4BCRZGB\"",
+    "requirement_from": "catalog"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "PostEvent",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libosxapp.dylib: CGEventPostToPSN"
+      ]
+    },
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Resources/jre.bundle/Contents/Home/lib/libawt_lwawt.dylib: CGWindowListCreateImage (bundled runtime)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
