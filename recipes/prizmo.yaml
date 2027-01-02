@@ -1,0 +1,33 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask prizmo. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: the Sparkle feed https://creaceed.com/appcasts/prizmo4.xml comes from the app's Info.plist; check that it lists the newest version first
+#   - version_from: the appcast could not be read (fetch failed); settle version_from by hand
+id: prizmo
+name: Prizmo
+vendor: Creaceed SRL
+bundle_id: com.creaceed.prizmo2
+team_id: 62UF8HAVJA
+homepage: https://creaceed.com/prizmo
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from: REVIEW
+  blocking:
+    - com.creaceed.prizmo2
+  self_updates: true
+  app: Prizmo.app
+uninstall:
+  quit:
+    - com.creaceed.prizmo2
+  remove:
+    - /Applications/Prizmo.app
+  remove_user_data:
+    - ~/Library/Application Scripts/62UF8HAVJA.com.creaceed.prizmo
+    - ~/Library/Group Containers/62UF8HAVJA.com.creaceed.prizmo
+aliases: []
+sources:
+  homebrew: prizmo
