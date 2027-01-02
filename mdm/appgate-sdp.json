@@ -1,0 +1,72 @@
+{
+  "id": "appgate-sdp",
+  "status": "analysed",
+  "analysed": {
+    "version": "7.0.0",
+    "at": "2026-12-28T07:21:37Z",
+    "source_sha256": "a632d0393a54bedd65d286c4f37ee304f7bc88ebd0cd7f2e80bb6a023a7c4b84",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.appgate.sdp",
+    "team_id": "HYXN7HQ378",
+    "designated_requirement": "identifier \"com.appgate.sdp\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HYXN7HQ378",
+    "requirement_from": "app"
+  },
+  "helpers": [
+    {
+      "path": "/Library/Application Support/Appgate/appgate-starter",
+      "identifier_type": "path",
+      "identifier": "appgate-starter",
+      "team_id": "HYXN7HQ378",
+      "designated_requirement": "identifier \"appgate-starter\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = HYXN7HQ378"
+    }
+  ],
+  "declared_privacy": [
+    "Bluetooth",
+    "Camera",
+    "Microphone"
+  ],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "possible",
+      "evidence": [
+        "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework: CGRequestScreenCaptureAccess (web engine)"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [
+    {
+      "kind": "agent",
+      "found_in": "package",
+      "label": "com.appgate.sdp.client.agent",
+      "program": "/Library/Application Support/Appgate/appgate-starter",
+      "team_id": "HYXN7HQ378"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.appgate.sdp.tun",
+      "program": "/Library/Application Support/Appgate/Appgate Driver",
+      "team_id": "HYXN7HQ378"
+    },
+    {
+      "kind": "daemon",
+      "found_in": "package",
+      "label": "com.appgate.sdp.updater",
+      "program": "/Library/Application Support/Appgate/appgate-starter",
+      "team_id": "HYXN7HQ378"
+    }
+  ],
+  "notifications": true,
+  "notification_senders": [
+    "com.appgate.sdp"
+  ],
+  "app_extensions": [],
+  "advice": []
+}
