@@ -1,0 +1,47 @@
+{
+  "id": "silhouette-studio",
+  "status": "analysed",
+  "analysed": {
+    "version": "5.0.574.001",
+    "at": "2026-12-26T21:48:34Z",
+    "source_sha256": "67cd092dc653c7af19e145c4ace6af9f1fa820d98af16efd3df5e80ac01a56f9",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.silhouettesoftware.Silhouette-Studio",
+    "team_id": "TAX3B9PB9G",
+    "designated_requirement": "identifier \"com.silhouettesoftware.Silhouette-Studio\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = TAX3B9PB9G",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [
+    "Bluetooth"
+  ],
+  "detected_privacy": [
+    {
+      "service": "Accessibility",
+      "level": "used",
+      "evidence": [
+        "Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication",
+        "Contents/Resources/Resources/SPEC_CUTTER/bluetooth/ss_bluetooth.app/Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication",
+        "Contents/Resources/Resources/SPEC_HELPER/AH/srt_helper.app/Contents/Frameworks/XojoFramework.framework/Versions/A/XojoFramework: AXUIElementCreateApplication"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/Resources/Resources/SPEC_CUTTER/bluetooth/ss_bluetooth.app/Contents/Frameworks/BluetoothIO.dylib: CBCentralManager"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": false,
+  "notification_senders": [],
+  "app_extensions": [],
+  "advice": []
+}
