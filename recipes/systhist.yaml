@@ -1,0 +1,36 @@
+# Draft from an app request: the download, Installomator label (none) and Homebrew cask systhist. Check before merging:
+#   - version_from: choose github, sparkle or json from the vendor's own feed, else redirect or extract (see the README)
+#   - remove_user_data: drop paths shared with other apps (for example a vendor's updater)
+#   - category: pick one
+#   - description: write it in our own words, never copied from Homebrew or another catalog, factual, 20 to 200 characters
+#   - version_from: extract assumes the requested URL always serves the latest version; CI reads the version from that file for versions.json. Check it, and prefer a source the Mac can read itself (see the README)
+#   - install: the app is installed into a folder, /Applications/systhist122/SystHist.app; check that the app alone is complete and whether the folder holds more to remove
+id: systhist
+name: SystHist
+vendor: Howard Oakley
+bundle_id: co.eclecticlight.SystHist
+team_id: QWY4LRW926
+homepage: https://eclecticlight.co/lockrattler-systhist/
+description: REVIEW
+category: REVIEW
+install:
+  format: zip
+  version_from:
+    type: extract
+  blocking:
+    - co.eclecticlight.SystHist
+  app: systhist122/SystHist.app
+  download: https://eclecticlight.co/wp-content/uploads/2026/06/systhist122.zip
+uninstall:
+  quit:
+    - co.eclecticlight.SystHist
+  remove:
+    - /Applications/systhist122/SystHist.app
+  remove_user_data:
+    - ~/Library/Caches/co.eclecticlight.SystHist
+    - ~/Library/HTTPStorages/co.eclecticlight.SystHist
+    - ~/Library/Preferences/co.eclecticlight.SystHist.plist
+    - ~/Library/Saved Application State/co.eclecticlight.SystHist.savedState
+aliases: []
+sources:
+  homebrew: systhist
