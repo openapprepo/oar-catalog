@@ -1,0 +1,123 @@
+{
+  "id": "em-client",
+  "status": "analysed",
+  "analysed": {
+    "version": "11.0.1953",
+    "at": "2026-12-23T02:45:13Z",
+    "source_sha256": "18fd3ebbaf2db17c390f67d9eb62b7e671ccd1652438c445a13db6d42ff663d7",
+    "method": "install",
+    "detector": 6,
+    "platform": "macos"
+  },
+  "code": {
+    "identifier": "com.emclient.mail.client",
+    "team_id": "2ED6AKD5KA",
+    "designated_requirement": "identifier \"com.emclient.mail.client\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2ED6AKD5KA\"",
+    "requirement_from": "app"
+  },
+  "helpers": [],
+  "declared_privacy": [],
+  "detected_privacy": [
+    {
+      "service": "ScreenCapture",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: AVCaptureScreenInput",
+        "Contents/MacOS/eM Client: SCScreenshotManager",
+        "Contents/MacOS/eM Client: SCShareableContent",
+        "Contents/MacOS/eM Client: SCStream"
+      ]
+    },
+    {
+      "service": "Camera",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: AVCapturePhotoOutput",
+        "Contents/MacOS/eM Client: AVCaptureStillImageOutput",
+        "Contents/MacOS/eM Client: AVCaptureVideoDataOutput"
+      ]
+    },
+    {
+      "service": "Microphone",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: AVAudioRecorder",
+        "Contents/MacOS/eM Client: AVCaptureAudioDataOutput"
+      ]
+    },
+    {
+      "service": "Bluetooth",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: CBCentralManager",
+        "Contents/MacOS/eM Client: CBPeripheralManager"
+      ]
+    },
+    {
+      "service": "Location",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: CLLocationManager"
+      ]
+    },
+    {
+      "service": "LocalNetwork",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: NSNetServiceBrowser"
+      ]
+    },
+    {
+      "service": "AddressBook",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: CNContactStore"
+      ]
+    },
+    {
+      "service": "Calendar",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: EKEvent"
+      ]
+    },
+    {
+      "service": "Reminders",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: EKReminder"
+      ]
+    },
+    {
+      "service": "Photos",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: PHPhotoLibrary"
+      ]
+    },
+    {
+      "service": "SpeechRecognition",
+      "level": "used",
+      "evidence": [
+        "Contents/MacOS/eM Client: SFSpeechRecognizer"
+      ]
+    }
+  ],
+  "system_extensions": [],
+  "kernel_extensions": [],
+  "background_items": [],
+  "notifications": true,
+  "notification_senders": [
+    "com.emclient.mail.client"
+  ],
+  "app_extensions": [
+    {
+      "bundle_id": "com.emclient.mail.client.share",
+      "team_id": "2ED6AKD5KA",
+      "extension_point": "com.apple.share-services",
+      "path": "Contents/PlugIns/ShareExtension.appex",
+      "designated_requirement": "anchor apple generic and identifier \"com.emclient.mail.client.share\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2ED6AKD5KA\")"
+    }
+  ],
+  "advice": []
+}
